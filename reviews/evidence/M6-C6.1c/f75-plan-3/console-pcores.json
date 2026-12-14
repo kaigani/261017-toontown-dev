@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 137.5,
+ "failures": []
+}
+idle frames 300 work p95 0.1 long 0.0 scene {'n': 3, 'p50': 17.6, 'p95': 377.7, 'max': 377.7} parse {'n': 3, 'p50': 2.6, 'p95': 2.7, 'max': 2.7}
+  trip (3 answers) p50/p95 ms: ask 1.157/1.705, build 1.969/2.073, decode 0.2/13.3, frameWait 12.6/17.5, hostTail 0.15/0.17, ipc 0.638/268.411, kB 20.944/1154.214, parse 2.6/2.7, pool 0.066/0.082, queue 4.206/83.725, swap 0.1/0.2, toValue 8.987/9.109, total 33/397.4, transfer 0.838/281.711, wire 5.024/23.139
+navigate frames 300 work p95 6.6 long 0.0 scene {'n': 117, 'p50': 17.6, 'p95': 32.4, 'max': 377.7} parse {'n': 117, 'p50': 1.4, 'p95': 2.6, 'max': 2.9}
+  trip (114 answers) p50/p95 ms: ask 1.394/1.861, build 1.967/2.495, decode 0.2/0.3, frameWait 11.1/16, hostTail 0.137/0.22, ipc 2.137/13.249, kB 17.623/20.748, parse 1.4/2.4, pool 0.072/0.115, queue 3.493/6.272, swap 0.1/0.2, toValue 8.579/10.226, total 32.3/40.8, transfer 2.337/13.49, wire 4.723/6.306
+drags frames 300 work p95 0.3 long 0.0 scene {'n': 300, 'p50': 23.3, 'p95': 78.2, 'max': 92} parse {'n': 300, 'p50': 1.4, 'p95': 2.5, 'max': 3.4}
+  trip (208 answers) p50/p95 ms: ask 1.604/5.009, build 1.942/2.535, decode 0.3/2.5, frameWait 10.7/22.8, hostTail 0.138/0.2, ipc 8.417/38.605, kB 21.157/174.139, parse 1.4/2.6, pool 0.075/0.146, queue 4.581/35.75, swap 0.1/0.2, toValue 8.708/10.107, total 37.5/100.2, transfer 8.721/41.642, wire 4.758/5.731

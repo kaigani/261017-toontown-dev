@@ -105,4 +105,31 @@ describe('the camera list (01 §5.7)', () => {
       expect(list().disabled).toBe(true);
     });
   });
+
+  it('a played frame reads no camera; another app-state change reads them again (ruling E-84)', async () => {
+    const h = await toolbar(
+      () => [{ id: 'cam_1', name: 'Camera' }],
+      () => 'cam_1',
+    );
+    await waitFor(() => {
+      expect(list().value).toBe('cam_1');
+    });
+    const reads = () => h.sent.filter((s) => s.command === 'anim.camera.list').length;
+    const before = reads();
+    act(() => {
+      for (let f = 2; f <= 6; f++)
+        h.event('app.state.changed', { changed: ['frame'], state: { ...STATE, frame: f } });
+      h.event('app.state.changed', { changed: ['frame', 'playback'], state: { ...STATE, frame: 7 } });
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(reads()).toBe(before);
+    act(() => {
+      h.event('app.state.changed', { changed: ['scene'], state: STATE });
+    });
+    await waitFor(() => {
+      expect(reads()).toBe(before + 1);
+    });
+  });
 });

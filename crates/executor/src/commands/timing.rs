@@ -434,6 +434,11 @@ pub(crate) fn emit_cells(cx: &mut Cx, changed: &[CellChange]) -> Result<(), Comm
 pub(crate) fn emit_state(cx: &mut Cx, scene: &Id, ids: &[String], change: &str) {
     if !ids.is_empty() {
         cx.emit("element.state.changed", json!({ "sceneId": scene.as_str(), "elementIds": ids, "change": change }));
+        // 05 line 1313: an attachment or order change raises `anim.hierarchy.changed` too, whichever family made it
+        // (one state, one event; design note 3 §5; M6 C6.1).
+        if matches!(change, "reparented" | "reordered") {
+            cx.emit("anim.hierarchy.changed", json!({ "sceneId": scene.as_str(), "nodeIds": ids }));
+        }
     }
 }
 
@@ -825,6 +830,8 @@ pub(crate) struct LightItem {
 /// Timeline and Exposure Sheet view state of the session (never document content, never undoable).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct TimelineState {
+    /// The function editor's state (05 §11; M6 C6.2a, design note 6 §4).
+    pub function_editor: super::function_editor::EditorState,
     /// Solo mode: the soloed elements while on (04 §10.3).
     pub solo: Option<Vec<Id>>,
     /// Static light tables by scene ID, in stacking order (04 §15; saved with the scene in `session.json`, 04 §15.3,
@@ -856,6 +863,12 @@ pub(crate) struct TimelineState {
     /// The window's Timeline presses awaiting their release, by grab id (the timing-gesture interpreter, E-10).
     pub grabs: BTreeMap<u64, crate::timing_gesture::Grab>,
     pub grab_seq: u64,
+    /// The nodes whose motion path is shown by their own switch, by scene ID (`anim.node.pathDisplay.set`, 05 §4 line
+    /// 371; saved in `session.json`, SI-229; M6 C6.1).
+    pub path_display: BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// The scene views' presses awaiting their release, by grab id (design note 2 §7; M6 C6.1).
+    pub scene_grabs: BTreeMap<u64, crate::scene_gesture::Press>,
+    pub scene_grab_seq: u64,
 }
 
 // ----- cell notes (04 §7.2; SI-093) ------------------------------------------------------------------------------------

@@ -5,12 +5,18 @@
 //! parameters. Every other spec A entry has a generated declaration (`tt_registry::declared`, ADR-0013 §1).
 
 pub(crate) mod agent;
+pub(crate) mod anim_bone;
 pub(crate) mod anim_camera;
+pub(crate) mod anim_clipboard;
 pub(crate) mod anim_common;
+pub(crate) mod anim_display;
 pub(crate) mod anim_eval;
 pub(crate) mod anim_function;
+pub(crate) mod anim_hierarchy;
 pub(crate) mod anim_key;
+pub(crate) mod anim_node;
 pub(crate) mod anim_path;
+pub(crate) mod anim_record;
 pub(crate) mod anim_tool;
 pub(crate) mod anim_transform;
 pub(crate) mod anim_view;
@@ -43,6 +49,7 @@ pub(crate) mod edit_ops;
 pub(crate) mod element;
 pub(crate) mod element_bank;
 pub(crate) mod element_read;
+pub(crate) mod function_editor;
 pub(crate) mod inspect;
 pub(crate) mod job;
 pub(crate) mod keymap;
@@ -51,6 +58,7 @@ pub(crate) mod prefs;
 pub(crate) mod project;
 pub(crate) mod render;
 pub(crate) mod render_list;
+pub(crate) mod render_skin;
 pub(crate) mod timeline;
 pub(crate) mod timing;
 pub(crate) mod tool;
@@ -68,6 +76,37 @@ use tt_registry::Command;
 
 /// Every typed declaration.
 pub(crate) static ALL: &[&Command] = &[
+    // staging display options, peg-only mode, snap last keyframe, preferences (M6 C6.1)
+    &anim_display::ANIM_DISPLAY_ALL_PEGS_SET,
+    &anim_display::ANIM_DISPLAY_PIVOT_PATH_SET,
+    &anim_display::ANIM_DISPLAY_PEG_GHOSTS_SET,
+    &anim_display::ANIM_DISPLAY_ARMS_SET,
+    &anim_display::ANIM_DISPLAY_FRAME_MARKERS_SET,
+    &anim_display::ANIM_DISPLAY_ENVELOPES_SET,
+    &anim_display::ANIM_DISPLAY_SMOOTH_PATHS_SET,
+    &anim_display::ANIM_DISPLAY_ANTIALIAS_TOOL_OVERLAYS_SET,
+    &anim_display::ANIM_DISPLAY_GET,
+    &anim_display::ANIM_DISPLAY_CHANGED,
+    &anim_display::ANIM_PEG_ONLY_MODE_SET,
+    &anim_display::ANIM_SNAP_LAST_KEY_SET,
+    &anim_display::ANIM_PREFS_GET,
+    &anim_display::ANIM_PREFS_SET,
+    &anim_view::ANIM_VIEW_GET,
+    &anim_view::ANIM_VIEW_SLOT_SELECT,
+    &anim_view::ANIM_VIEW_TYPE_SET,
+    &anim_node::ANIM_NODE_GET,
+    &anim_node::ANIM_NODE_OPTIONS_SET,
+    &anim_node::ANIM_NODE_PATH_DISPLAY_SET,
+    &anim_node::ANIM_FLIP_APPLY,
+    &anim_node::ANIM_DEPTH_MOVE,
+    &anim_node::ANIM_RESET_APPLY,
+    &anim_node::ANIM_STRETCH_APPLY,
+    &anim_hierarchy::ANIM_PEG_CREATE,
+    &anim_hierarchy::ANIM_HIERARCHY_ATTACH,
+    &anim_hierarchy::ANIM_HIERARCHY_DETACH,
+    &anim_hierarchy::ANIM_HIERARCHY_GET,
+    &anim_hierarchy::ANIM_HIERARCHY_SELECT,
+    &anim_hierarchy::ANIM_HIERARCHY_CHANGED,
     // the Timeline and interactive playback (M5 C5.1a)
     &timeline::TIMELINE_CURRENT_FRAME_SET,
     &timeline::TIMELINE_CURRENT_FRAME_MOVE,
@@ -474,6 +513,38 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_path::ANIM_PATH_POINT_ADD,
     &anim_path::ANIM_PATH_POINT_SET,
     &anim_path::ANIM_PATH_POINT_REMOVE,
+    &anim_path::ANIM_PATH_POINT_SELECT,
+    &function_editor::ANIM_FUNCTION_EDITOR_OPEN,
+    &function_editor::ANIM_FUNCTION_EDITOR_GET,
+    &function_editor::ANIM_FUNCTION_EDITOR_SYNC_FRAME_SET,
+    &function_editor::ANIM_FUNCTION_EDITOR_VIEW_SET,
+    &anim_record::ANIM_RECORD_OPTIONS_GET,
+    &anim_record::ANIM_RECORD_OPTIONS_SET,
+    &anim_record::ANIM_RECORD_RUN,
+    &anim_record::ANIM_RECORD_COMPLETED,
+    &anim_camera::ANIM_CAMERA_SELECT,
+    // M6 C6.3a (design note 11 §3): bones and skeletons.
+    &anim_bone::ANIM_SKELETON_CREATE,
+    &anim_bone::ANIM_SKELETON_GET,
+    &anim_bone::ANIM_SKELETON_DEFORM_GET,
+    &anim_bone::ANIM_BONE_CREATE,
+    &anim_bone::ANIM_BONE_REST_SET,
+    &anim_bone::ANIM_BONE_POSE_SET,
+    &anim_bone::ANIM_SKELETON_SET,
+    &anim_bone::ANIM_BONE_INFLUENCE_SET,
+    &anim_bone::ANIM_SKELETON_ROOT_SELECT,
+    &anim_bone::ANIM_SKELETON_REST_POSE_APPLY,
+    &anim_bone::ANIM_SKELETON_SKIN_ADD,
+    &anim_bone::ANIM_SKELETON_SKIN_REMOVE,
+    &anim_bone::ANIM_SKELETON_DELETE,
+    &anim_bone::ANIM_BONE_PARENT_SET,
+    &anim_bone::ANIM_BONE_DELETE,
+    &anim_bone::ANIM_BONE_REACH_APPLY,
+    &anim_clipboard::ANIM_POINT_COPY,
+    &anim_clipboard::ANIM_POINT_PASTE,
+    &anim_clipboard::ANIM_CHANNEL_COPY,
+    &anim_clipboard::ANIM_CHANNEL_CUT,
+    &anim_clipboard::ANIM_CHANNEL_PASTE,
     &anim_path::ANIM_PATH_LOCK_DEPTH_SET,
     &anim_function::ANIM_FUNCTION_LIST,
     &anim_function::ANIM_FUNCTION_GET,

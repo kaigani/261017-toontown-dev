@@ -20,7 +20,7 @@ import { useRenderProbe } from '../state/renderProbe';
 import { appMode, frameOnlyNotice, projectOpen, sceneName } from '../state/selectors';
 import type { Binding } from '../state/types';
 import { isMac, sequenceOf } from '../keys/sequence';
-import { useReadGate } from '../state/readGate';
+import { useReadGate, useReadQueue } from '../state/readGate';
 import { modifiersOf, platformOf } from '../timeline/geometry';
 import { TimelineGesture, type Preview } from '../timeline/gesture';
 import { drawFrameNumbers, drawGrid, type GridModel } from './draw';
@@ -42,6 +42,7 @@ import {
   type SheetAnswer,
   type XsheetView,
 } from './model';
+import { recordingHeld } from '../canvas/recordingHold';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -140,6 +141,8 @@ export function ExposureSheetPanel() {
   const sheetGate = useReadGate();
   const viewGate = useReadGate();
   const selGate = useReadGate();
+  // One read of the selection in flight at a time (ruling F-82 item 3): the current frame is part of it.
+  const selQueue = useReadQueue();
 
   const gridRef = useRef<HTMLCanvasElement | null>(null);
   const numbersRef = useRef<HTMLCanvasElement | null>(null);
@@ -214,10 +217,10 @@ export function ExposureSheetPanel() {
       .catch(() => undefined);
   }, [engine, viewGate]);
 
-  const readSelection = useCallback(() => {
-    if (!open) return;
+  const readSelection = useCallback((): Promise<void> => {
+    if (!open) return Promise.resolve();
     const live = selGate();
-    void engine
+    return engine
       .run('cell.selection.get', {})
       .done.then((env) => {
         if (!live() || env.status !== 'ok') return;
@@ -250,7 +253,7 @@ export function ExposureSheetPanel() {
     const readAll = () => {
       readers.current.readView();
       readers.current.readSheet();
-      readers.current.readSelection();
+      selQueue(() => readers.current.readSelection());
     };
     void engine
       .onEvent((e) => {
@@ -273,7 +276,8 @@ export function ExposureSheetPanel() {
         if (e.name === 'prefs.changed') setPrefsTick((n) => n + 1);
         // A playback frame's notice is not read for (E-84 item 3): the current frame comes with
         // `timeline.currentFrame.changed` below.
-        if (SELECTION.has(e.name) && !frameOnlyNotice(e.name, e.payload)) readers.current.readSelection();
+        if (SELECTION.has(e.name) && !frameOnlyNotice(e.name, e.payload))
+          selQueue(() => readers.current.readSelection());
         if (e.name === 'timeline.currentFrame.changed') {
           const f = obj(e.payload)['frame'];
           if (typeof f === 'number') setCurrent((c) => ({ ...c, frame: f }));
@@ -290,15 +294,15 @@ export function ExposureSheetPanel() {
       stopped = true;
       off?.();
     };
-  }, [engine]);
+  }, [engine, selQueue]);
 
   // A project opened, or the frames to read changed (a scroll past the read margin): the cells are read again.
   useEffect(() => {
     if (open) readSheet();
   }, [open, readSheet]);
   useEffect(() => {
-    if (open) readSelection();
-  }, [open, readSelection]);
+    if (open) selQueue(readSelection);
+  }, [open, selQueue, readSelection]);
 
   // ----- size and scroll ------------------------------------------------------------------------------------------------
 
@@ -667,6 +671,9 @@ export function ExposureSheetPanel() {
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    // Ruling F-105 item 3: a key left with this panel while a recording's press is held elsewhere moves nothing (the
+    // window's guard prevents the key's default, which this handler does not read).
+    if (recordingHeld() || e.defaultPrevented) return;
     if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
     const tgt = e.target;
     if (

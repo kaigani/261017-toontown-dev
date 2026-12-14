@@ -1,0 +1,650 @@
+[
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Add Camera: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1277; 05 \u00a73.2 lines 326-328; design note 4 \u00a73.5)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.camera.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.create",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Camera",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Camera",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Previous Motion Point: runs in the OS form only (the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Next Motion Point: runs in the OS form only (the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Animation \u203a Select Current Camera: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1284; 05 \u00a76.2; design note 10 \u00a75)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.camera.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.select",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step): runs in the OS form only (a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Timeline row menu \u203a Add Default Keyframe: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1257; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.key.add",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800GHVDNHRD0R2PNXZD"
+            ],
+            "frame": "the current frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.key.add",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800GHVDNHRD0R2PNXZD"
+              ],
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Add Default Keyframe: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1257; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.key.add",
+          "params": {
+            "nodeIds": [
+              "TlA"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.key.add",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800MV6WNABNV5MR85GS"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Copy Keys: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1307; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.channel.copy",
+          "params": {
+            "nodeId": "el_01K7JJN800P38AGDF2HGQE5V2S",
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.copy",
+            "params": {
+              "nodeId": "el_01K7JJN800P38AGDF2HGQE5V2S",
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Cut Keys: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1308; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.channel.cut",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800ZBGZ0825ZB27CC2E"
+            ],
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.cut",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800ZBGZ0825ZB27CC2E"
+              ],
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Cut Special",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Cut Special",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Paste Keys: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1309; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.channel.paste",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800PQZWQPGHY32R8B4F"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.paste",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800PQZWQPGHY32R8B4F"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Paste Keyframes",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Paste Keyframes",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Element page Velocity\u2026: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Peg page Velocity\u2026: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Channel: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Curve type: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Grid: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Fit: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Add key: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Delete key: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Sync current frame: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Reshape: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Frame (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Value (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Constant segment: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X in: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X out: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y in: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y out: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a key drag sets its value: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a Shift drag moves the key in time: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a primary drag duplicates the key: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: an alternate click on the curve adds a key: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: an alternate click on a key removes it: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Offset X (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Offset Y (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Offset Z (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Roll (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page FOV (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page FOV mode: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Velocity\u2026: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Z (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Frame (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Lock in time: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Constant segment: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Rotation (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Tension (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Continuity (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Bias (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Motion recording \u203a Capture speed (typed): runs in the OS form only (the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Motion recording \u203a Smoothness (typed): runs in the OS form only (the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Motion recording \u203a Extend exposures: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1302; 05 \u00a714.2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      },
+      {
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline \u203a the layout settles: runs in the OS form only (the canvas's size is the window's layout, read through the webview's debugging port in the OS form)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the layout settles: runs in the OS form only (the panel's size is the window's layout, read through the webview's debugging port in the OS form)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the window tree's Open Recent entry names its full path (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "mcp",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-k8_u9iox\\D39-recent.animpkg",
+      "node": {
+        "id": "dyn:recent:0",
+        "label": "D39",
+        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-k8_u9iox\\D39-recent.animpkg"
+      },
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "mcp",
+      "statusItem": {
+        "label": "Status Bar",
+        "commandId": "ui.statusBar.set"
+      },
+      "effectsItem": {
+        "label": "Effects in Views",
+        "commandId": "fx.allEffects.set",
+        "enabled": false,
+        "reason": "arrives with M7 C7.2"
+      },
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "kernelQuiet": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 Animation \u203a Select Current Camera: disabled in the window's tree while the precheck refuses (no project, 01 \u00a71.3 lines 71-75)",
+    "ok": true,
+    "detail": {
+      "target": [
+        "menu",
+        [
+          "Animation",
+          "Select Current Camera"
+        ]
+      ],
+      "present": true,
+      "enabled": false,
+      "ok": true
+    }
+  }
+]

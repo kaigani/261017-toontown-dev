@@ -215,6 +215,18 @@ export function loopable(type: string): boolean {
   return !CELL_BASED.has(type) && type !== 'camera';
 }
 
+/** Types with a transformation, so a motion path (05 §1.6; the model's `PivotSet::of`): the rows that carry the
+ *  motion-path switch (05 §4 line 371; SI-229; M6 C6.1b). */
+export const TRANSFORMABLE = new Set([
+  'drawing',
+  'image',
+  'annotation',
+  'media',
+  'peg',
+  'skeleton',
+  'camera',
+]);
+
 /** Types that can be parents (04 §9.2; the kernel's `parentable`). */
 export const PARENTABLE = new Set(['peg', 'effect', 'skeleton', 'bone', 'camera']);
 

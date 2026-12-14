@@ -1,0 +1,620 @@
+{
+  "step": 1,
+  "checks": [],
+  "dpr": 1,
+  "summary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M92ZVKYT1AY9JMXF1VQVRNTE",
+        "handles": [
+          [
+            -1157.7520000000002,
+            -1890.50544
+          ],
+          [
+            2437.7520000000004,
+            -1890.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null
+  },
+  "display": {
+    "allPegs": true,
+    "pivotPath": false,
+    "pegGhosts": false,
+    "arms": false,
+    "frameMarkers": true,
+    "effects": true,
+    "envelopes": false,
+    "smoothPaths": true,
+    "antialiasToolOverlays": true
+  },
+  "captureBefore": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3"
+  },
+  "panBefore": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "toolHeld": {
+    "toolId": "grabber",
+    "temporaryToolId": null,
+    "group": "navigate"
+  },
+  "buttonDownInjected": true,
+  "lastGesture": {
+    "origin": "user",
+    "tool": "grabber",
+    "view": "topView",
+    "pointerType": "mouse",
+    "drawingToView": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "eventCount": 50,
+    "status": "ok",
+    "code": null,
+    "commands": [
+      {
+        "commandId": "edit.selection.set",
+        "params": {
+          "context": "staging",
+          "ids": [],
+          "mode": "replace"
+        }
+      }
+    ],
+    "firstEvent": {
+      "type": "down",
+      "x": 768,
+      "y": 412,
+      "modifiers": [],
+      "dt": 0,
+      "pressure": 1,
+      "button": "left"
+    },
+    "lastEvent": {
+      "type": "up",
+      "x": 816,
+      "y": 436,
+      "modifiers": [],
+      "dt": 4,
+      "pressure": 1
+    }
+  },
+  "inputTrace": {
+    "counts": {
+      "pointermove": 52,
+      "pointerdown": 2,
+      "pointerup": 2
+    },
+    "keys": [],
+    "firstPointer": {
+      "type": "pointermove",
+      "x": 771,
+      "y": 453
+    },
+    "lastPointer": {
+      "type": "pointermove",
+      "x": 816,
+      "y": 520
+    }
+  },
+  "panAfter": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "captureAfter": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3"
+  },
+  "afterSummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M92ZVKYT1AY9JMXF1VQVRNTE",
+        "handles": [
+          [
+            -1157.7520000000002,
+            -1890.50544
+          ],
+          [
+            2437.7520000000004,
+            -1890.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "grabber",
+      "view": "topView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "events": [
+        {
+          "type": "down",
+          "x": 768,
+          "y": 412,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        {
+          "type": "move",
+          "x": 769,
+          "y": 413,
+          "modifiers": [],
+          "dt": 3,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 770,
+          "y": 413,
+          "modifiers": [],
+          "dt": 34,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 771,
+          "y": 413,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 772,
+          "y": 414,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 773,
+          "y": 415,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 774,
+          "y": 415,
+          "modifiers": [],
+          "dt": 33,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 775,
+          "y": 415,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 776,
+          "y": 416,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 777,
+          "y": 417,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 778,
+          "y": 417,
+          "modifiers": [],
+          "dt": 34,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 779,
+          "y": 417,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 780,
+          "y": 418,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 781,
+          "y": 419,
+          "modifiers": [],
+          "dt": 33,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 782,
+          "y": 419,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 783,
+          "y": 419,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 784,
+          "y": 420,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 785,
+          "y": 421,
+          "modifiers": [],
+          "dt": 33,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 786,
+          "y": 421,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 787,
+          "y": 421,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 788,
+          "y": 422,
+          "modifiers": [],
+          "dt": 35,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 789,
+          "y": 423,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 790,
+          "y": 423,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 791,
+          "y": 423,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 792,
+          "y": 424,
+          "modifiers": [],
+          "dt": 34,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 793,
+          "y": 425,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 794,
+          "y": 425,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 795,
+          "y": 425,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 796,
+          "y": 426,
+          "modifiers": [],
+          "dt": 35,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 797,
+          "y": 427,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 798,
+          "y": 427,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 799,
+          "y": 427,
+          "modifiers": [],
+          "dt": 34,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 800,
+          "y": 428,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 801,
+          "y": 429,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 802,
+          "y": 429,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 803,
+          "y": 429,
+          "modifiers": [],
+          "dt": 32,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 804,
+          "y": 430,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 805,
+          "y": 431,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 806,
+          "y": 431,
+          "modifiers": [],
+          "dt": 33,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 807,
+          "y": 431,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 808,
+          "y": 432,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 809,
+          "y": 433,
+          "modifiers": [],
+          "dt": 34,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 810,
+          "y": 433,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 811,
+          "y": 433,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 812,
+          "y": 434,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 813,
+          "y": 435,
+          "modifiers": [],
+          "dt": 33,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 814,
+          "y": 435,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 815,
+          "y": 435,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 816,
+          "y": 436,
+          "modifiers": [],
+          "dt": 35,
+          "pressure": 1
+        },
+        {
+          "type": "up",
+          "x": 816,
+          "y": 436,
+          "modifiers": [],
+          "dt": 4,
+          "pressure": 1
+        }
+      ],
+      "eventCount": 50,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "edit.selection.set",
+          "params": {
+            "context": "staging",
+            "ids": [],
+            "mode": "replace"
+          }
+        }
+      ]
+    }
+  },
+  "translatedPixelDifference": [
+    0,
+    26,
+    1080,
+    487
+  ]
+}

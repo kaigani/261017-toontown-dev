@@ -459,10 +459,9 @@ select:focus-visible {
   color: var(--tt-accentText);
 }
 
+/* A status-bar popup is placed by StatusPopup (fixed, outside the bar, which clips its own overflow; F-132 item 1). */
 .agent-popover {
-  position: absolute;
-  right: 0;
-  bottom: 26px;
+  position: fixed;
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -972,6 +971,23 @@ select:focus-visible {
   touch-action: none;
 }
 
+/* A view's notice line (form 1.9, §19.2): a skin's deformation pending or cancelled, over the canvas's top edge. It
+   takes no pointer events, so a press still reaches the canvas. */
+.view-canvas-notice {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  background: var(--tt-surface);
+  color: var(--tt-text);
+  border: 1px solid var(--tt-border);
+  border-radius: 3px;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 /* A measurement value in the UI tree (`--canvas-metrics` only): present for the tree, never seen. */
 .tt-probe {
   position: absolute;
@@ -981,9 +997,14 @@ select:focus-visible {
   clip-path: inset(50%);
 }
 
-/* The progress window (01 §9.5; C43B-R2-06): the running jobs, above the status bar's jobs segment. */
+/* The progress window (01 §9.5; C43B-R2-06): the running jobs, above the status bar's jobs segment. The segment keeps
+   its width while no job runs (F-132 item 2): its place never changes when a job starts. */
 .status-jobs-area {
   position: relative;
+}
+
+.status-jobs {
+  min-width: 10em;
 }
 
 .status-jobs:disabled {
@@ -992,9 +1013,7 @@ select:focus-visible {
 }
 
 .jobs-window {
-  position: absolute;
-  right: 0;
-  bottom: 26px;
+  position: fixed;
   z-index: 40;
   display: flex;
   flex-direction: column;

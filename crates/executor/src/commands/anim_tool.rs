@@ -1,11 +1,11 @@
-//! The scene-planning tool (05 §5.0, §19.3; M4 C4.3a): `anim.tool.set`, `anim.tool.get`, `anim.tool.changed`. The
-//! Select and Transform tools are C4.3's (C4.3 plan answer 2); the others of 05 §5.0's table, their tools, and the
-//! *cycle rotate tools* command are M6's.
+//! The scene-planning tool (05 §5.0, §19.3; M4 C4.3a; M6 C6.1): `anim.tool.set`, `anim.tool.get`, `anim.tool.changed`.
+//! Select and Transform are C4.3's; Rotate, Skew, Scale and *cycle rotate tools* C6.1's; Motion and Record C6.2's and the
+//! bone tools C6.3a's (ruling F-2; their gestures in `bone_gesture`).
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use tt_registry::{CommandError, codes, command};
+use tt_registry::{CommandError, command};
 
 use super::common::NoParams;
 use crate::cx::Cx;
@@ -80,49 +80,56 @@ pub(crate) struct ToolResult {
     tool: String,
 }
 
-fn owned_by_m6(what: &str) -> CommandError {
-    CommandError::with_details(
-        codes::COMMAND_NOT_IMPLEMENTED,
-        format!("{what} arrives with M6 (C4.3 builds Select and Transform)"),
-        json!({ "owner": "M6" }),
-    )
-}
-
-/// `anim.tool.set`: the tools C4.3 builds (the precheck and the handler give the same refusal, ruling O-24).
-pub(crate) fn precheck_tool(_cx: &Cx, v: &serde_json::Value) -> Result<(), CommandError> {
-    if v.get("cycleRotate").and_then(serde_json::Value::as_bool) == Some(true) {
-        return Err(owned_by_m6("the cycle rotate tools command"));
+/// The tool `anim.tool.set` selects (05 §5.0 line 393's *cycle rotate tools*: Rotate becomes Skew and Skew Rotate; from
+/// any other tool the cycle starts at `tool` when that is Rotate or Skew, else at Rotate).
+fn chosen(current: &str, tool: &str, cycle: bool) -> String {
+    if !cycle {
+        return tool.to_owned();
     }
-    match v.get("tool").and_then(serde_json::Value::as_str) {
-        Some("select" | "transform") | None => Ok(()),
-        Some(t) if SCENE_TOOLS.contains(&t) => Err(owned_by_m6(&format!("the `{t}` scene tool"))),
-        Some(_) => Ok(()),
+    match current {
+        "rotate" => "skew".to_owned(),
+        "skew" => "rotate".to_owned(),
+        _ if tool == "skew" => "skew".to_owned(),
+        _ => "rotate".to_owned(),
     }
 }
 
 #[command(
     id = "anim.tool.set",
-    precheck = precheck_tool,
     kind = ui,
     label = "Select a scene tool",
     scopes = [ui],
     needs_project,
     example(title = "The Transform tool", params = r#"{"tool": "transform"}"#),
-    gui = "the Camera view's scene tools (05 §5); wired in M4 C4.3",
+    example(title = "Cycle the rotate tools", params = r#"{"tool": "rotate", "cycleRotate": true}"#),
+    gui = "the scene views' tools and the Animation tools palette (05 §5); wired in M4 C4.3, M6 C6.1",
 )]
 pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, CommandError> {
-    if p.cycle_rotate {
-        return Err(owned_by_m6("the cycle rotate tools command"));
-    }
-    if !matches!(p.tool, SceneTool::Select | SceneTool::Transform) {
-        return Err(owned_by_m6(&format!("the `{}` scene tool", p.tool.name())));
-    }
-    let tool = p.tool.name();
+    let tool = chosen(&cx.ui().shell().scene_tool, &p.tool.name(), p.cycle_rotate);
     let shell = cx.ui_mut().shell_mut();
     let changed = shell.scene_tool != tool;
+    let left_motion = changed && shell.scene_tool == "motion";
     shell.scene_tool.clone_from(&tool);
     // A Camera view now runs the scene tools (SI-148).
     shell.scene_family = true;
+    // Ruling F-99 item 5: the generic edit commands act on a selected motion point under any tool (05 lines 458, 1088),
+    // so the point selection is kept honest: leaving the Motion tool clears the selected motion points (the function
+    // editor's other selected keys stay).
+    if left_motion {
+        let ctx = super::common::EditContext::FunctionEditor;
+        let before = super::edit::selection_in(cx, ctx);
+        let kept: Vec<String> =
+            before.iter().filter(|r| cx.resolve_as(r, tt_model::ObjectType::MotionPoint).is_err()).cloned().collect();
+        if kept.len() != before.len() {
+            cx.app_mut().set_selection(ctx.as_str(), kept);
+        }
+    }
+    // Ruling F-102 item 1 (05 line 1032): choosing the Motion recording tool (the palette, its key or an agent) shows its
+    // panel and brings its tab forward; closing the panel later leaves the tool chosen. View state: the arrangement's
+    // change is announced with the invocation (`workspace.changed`), and no undo step is made.
+    if tool == "record" {
+        cx.ui_mut().set_panel("motionRecording", Some(true), None, false, None)?;
+    }
     if changed {
         cx.emit("anim.tool.changed", json!({ "tool": tool }));
     }
@@ -136,7 +143,7 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
     scopes = [read],
     needs_project,
     example(title = "The scene-planning tool", params = "{}"),
-    gui = "the Camera view's scene tools (05 §5); wired in M4 C4.3",
+    gui = "the scene views' tools and the Animation tools palette (05 §5); wired in M4 C4.3, M6 C6.1",
 )]
 pub(crate) fn anim_tool_get(cx: &mut Cx, _p: NoParams) -> Result<ToolResult, CommandError> {
     Ok(ToolResult { tool: cx.ui().shell().scene_tool.clone() })

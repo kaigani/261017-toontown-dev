@@ -1,0 +1,1 @@
+Step 5: c61a_r2_rotation, 1 passed, 0 failed. Scaled peg arms and Rotate circle at world (1,0); positive 90-degree quarter turn; artwork point (0.5,0) stays fixed under evaluated committed world matrix.

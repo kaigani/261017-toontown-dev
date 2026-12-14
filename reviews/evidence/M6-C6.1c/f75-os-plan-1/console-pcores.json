@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 147.0,
+ "failures": []
+}
+idle frames 300 work p95 0.1 long 0.0 scene {'n': 3, 'p50': 16, 'p95': 376.9, 'max': 376.9} parse {'n': 3, 'p50': 1.9, 'p95': 3.1, 'max': 3.1}
+  trip (3 answers) p50/p95 ms: ask 1.183/1.657, build 1.882/2.264, decode 0.4/13.2, frameWait 14.9/17.8, hostTail 0.159/0.226, ipc 0.766/273.777, kB 20.944/1154.214, parse 1.9/3.1, pool 0.072/0.116, queue 2.429/78.279, swap 0.1/0.2, toValue 8.384/9.368, total 34.2/396.6, transfer 0.966/287.077, wire 6.319/28.222
+navigate frames 300 work p95 6.8 long 0.0 scene {'n': 119, 'p50': 15.4, 'p95': 25, 'max': 376.9} parse {'n': 119, 'p50': 1.4, 'p95': 2.7, 'max': 3.3}
+  trip (116 answers) p50/p95 ms: ask 1.583/3.685, build 2.048/2.804, decode 0.2/0.3, frameWait 10.9/18, hostTail 0.149/0.206, ipc 0.334/9.047, kB 17.698/20.748, parse 1.4/2.6, pool 0.078/0.121, queue 1.887/5.892, swap 0.1/0.2, toValue 8.48/9.954, total 31.5/35.8, transfer 0.561/9.346, wire 4.815/6.419
+drags frames 300 work p95 0.1 long 0.0 scene {'n': 300, 'p50': 15.4, 'p95': 56, 'max': 78.7} parse {'n': 300, 'p50': 1.4, 'p95': 2.3, 'max': 3.6}
+  trip (300 answers) p50/p95 ms: ask 1.744/2.483, build 1.97/4.688, decode 0.3/2.2, frameWait 10.8/25, hostTail 0.141/0.202, ipc 0.754/31.025, kB 21.157/174.139, parse 1.4/2.3, pool 0.078/0.124, queue 1.895/21.63, swap 0.1/0.2, toValue 8.146/9.537, total 32.3/71.3, transfer 0.979/31.325, wire 4.729/5.37

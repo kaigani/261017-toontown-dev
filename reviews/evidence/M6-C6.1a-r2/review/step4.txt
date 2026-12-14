@@ -1,0 +1,2 @@
+Step 4: c61a_r2_ticks, 2 passed, 0 failed. Keys/current ticks at frames 2 and 5000; pointer picks 9999 and changes current frame; small zoom-1 scene keeps 1..24.
+Test correction: initial small-scene failure missing frame 1 was outside default viewport. Read node_ticks: off-view exclusion; enlarged headless viewport to hold 12 fields. Not a product finding. Initial compile error corrected.

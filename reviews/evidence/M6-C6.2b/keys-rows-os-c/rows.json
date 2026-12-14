@@ -1,0 +1,1090 @@
+[
+  {
+    "name": "Timeline cell menu \u203a Copy Keys",
+    "spec": "spec/05_scene_planning.md:1307; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.copyKeys",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN8009PSSAW491DQX9KEA"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.96
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.8
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.05
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real secondary click on timeline.tracks, then real OS click on the item",
+        "expected": {
+          "command": "anim.channel.copy",
+          "params": {
+            "nodeId": "el_01K7JJN8009PSSAW491DQX9KEA",
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.copy",
+            "params": {
+              "nodeId": "el_01K7JJN8009PSSAW491DQX9KEA",
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8000NER87GTY5S55686",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN8009PSSAW491DQX9KEA",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800TZMM8DB833WJWPYJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M94RE9QZHKV4Q0QVSW0SFBFV",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8000NER87GTY5S55686"
+          ],
+          "clip": "{\"itemCount\": 84, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94RE9QYNJX2NQGHB53XJN0A\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8000NER87GTY5S55686\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 7, \"sceneId\": \"sc_01M94RE9QZHKV4Q0QVSW0SFBFS\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8000NER87GTY5S55686": [],
+            "el_01K7JJN8009PSSAW491DQX9KEA": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800TZMM8DB833WJWPYJ": [],
+            "el_01M94RE9QZHKV4Q0QVSW0SFBFV": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN8009PSSAW491DQX9KEA\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800THF2C1MB0KY63RP2\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800JZE2H9DBB81W29D3\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800G54K1PZ7XE2SE4TV\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800D4RPTC9P5TXF3349\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800ZQKNNHE71V5EVPEY\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN8004194A6BMKZ5XNRR0\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800XX70KYWDTD3A4F2X\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800T9K0FVFD72CWPDG2\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800BT4KH1912BKRPGW5\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800YR35AS9WSBHYWKJA\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800RKX9BEMEA1E665J7\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800WYARG7WKHA07ZQM8\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN8009PSSAW491DQX9KEA\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8000NER87GTY5S55686",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN8009PSSAW491DQX9KEA",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800TZMM8DB833WJWPYJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M94RE9QZHKV4Q0QVSW0SFBFV",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8000NER87GTY5S55686"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94RE9QYNJX2NQGHB53XJN0A\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8000NER87GTY5S55686\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 7, \"sceneId\": \"sc_01M94RE9QZHKV4Q0QVSW0SFBFS\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8000NER87GTY5S55686": [],
+            "el_01K7JJN8009PSSAW491DQX9KEA": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800TZMM8DB833WJWPYJ": [],
+            "el_01M94RE9QZHKV4Q0QVSW0SFBFV": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN8009PSSAW491DQX9KEA\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800THF2C1MB0KY63RP2\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800JZE2H9DBB81W29D3\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800G54K1PZ7XE2SE4TV\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800D4RPTC9P5TXF3349\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800ZQKNNHE71V5EVPEY\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN8004194A6BMKZ5XNRR0\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800XX70KYWDTD3A4F2X\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800T9K0FVFD72CWPDG2\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800BT4KH1912BKRPGW5\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800YR35AS9WSBHYWKJA\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800RKX9BEMEA1E665J7\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN801478JG5SFV7VA63D7/mp_01K7JJN800WYARG7WKHA07ZQM8\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN8009PSSAW491DQX9KEA\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline cell menu \u203a Cut Keys",
+    "spec": "spec/05_scene_planning.md:1308; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.cutKeys",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN800D9PJ4R3E9RN5BAA4"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.92
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.8
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.05
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real secondary click on timeline.tracks, then real OS click on the item",
+        "expected": {
+          "command": "anim.channel.cut",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800D9PJ4R3E9RN5BAA4"
+            ],
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.cut",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800D9PJ4R3E9RN5BAA4"
+              ],
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Cut Special",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Cut Special",
+            "user"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800V7S062VEBAT2CNF9",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800D9PJ4R3E9RN5BAA4",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800TZMM8DB833WJWPYJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M94RE9QZHKV4Q0QVSW0SFBFV",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800V7S062VEBAT2CNF9"
+          ],
+          "clip": "{\"itemCount\": 84, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94RE9QYNJX2NQGHB53XJN0A\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800V7S062VEBAT2CNF9\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 23, \"sceneId\": \"sc_01M94RE9QZHKV4Q0QVSW0SFBFS\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800V7S062VEBAT2CNF9": [],
+            "el_01K7JJN800D9PJ4R3E9RN5BAA4": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800TZMM8DB833WJWPYJ": [],
+            "el_01M94RE9QZHKV4Q0QVSW0SFBFV": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800D9PJ4R3E9RN5BAA4\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800483J60ZKCQ15NZSH\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800M072FC68QPC053G9\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800FB3G9RZ6RF5YP2RR\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN8004D12NY17HHSHTKPZ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800KVJ83PHYHWJHZ435\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800D6GCPFN1R3ZR1810\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800Y624R17X737TZNQC\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800CHA3A56AB14D1AJK\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800HJSVMWYN44013ENT\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800Q04A3WEQR16GGBJR\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800QEC23N4Z65PK8EHE\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800ESYQMSFA1SBG7GMK\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800D9PJ4R3E9RN5BAA4\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800V7S062VEBAT2CNF9",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800D9PJ4R3E9RN5BAA4",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800TZMM8DB833WJWPYJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M94RE9QZHKV4Q0QVSW0SFBFV",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800V7S062VEBAT2CNF9"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94RE9QYNJX2NQGHB53XJN0A\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800V7S062VEBAT2CNF9\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 23, \"sceneId\": \"sc_01M94RE9QZHKV4Q0QVSW0SFBFS\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800V7S062VEBAT2CNF9": [],
+            "el_01K7JJN800D9PJ4R3E9RN5BAA4": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800TZMM8DB833WJWPYJ": [],
+            "el_01M94RE9QZHKV4Q0QVSW0SFBFV": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800D9PJ4R3E9RN5BAA4\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800483J60ZKCQ15NZSH\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800M072FC68QPC053G9\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN8004D12NY17HHSHTKPZ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800KVJ83PHYHWJHZ435\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800D6GCPFN1R3ZR1810\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800Y624R17X737TZNQC\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800CHA3A56AB14D1AJK\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800HJSVMWYN44013ENT\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800Q04A3WEQR16GGBJR\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800QEC23N4Z65PK8EHE\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN801MGPFJG1KJCGH3KJ9/mp_01K7JJN800ESYQMSFA1SBG7GMK\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [{\"constantSegment\": false, \"frame\": 3.0, \"handleMode\": \"smooth\", \"left\": {\"dt\": 0.0, \"dv\": 0.0}, \"preset\": \"linear\", \"right\": {\"dt\": 0.0, \"dv\": 0.0}, \"value\": 0.0}], \"nodeId\": \"el_01K7JJN800D9PJ4R3E9RN5BAA4\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline cell menu \u203a Paste Keys",
+    "spec": "spec/05_scene_planning.md:1309; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.pasteKeys",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN80073YZ63S1DPXCADJT"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.73
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.78
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.05
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real secondary click on timeline.tracks, then real OS click on the item",
+        "expected": {
+          "command": "anim.channel.paste",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN80073YZ63S1DPXCADJT"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.paste",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80073YZ63S1DPXCADJT"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Paste Keyframes",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Paste Keyframes",
+            "user"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8002D724E0D95F3J60S",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN80073YZ63S1DPXCADJT",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800TZMM8DB833WJWPYJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M94RE9QZHKV4Q0QVSW0SFBFV",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8002D724E0D95F3J60S"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94RE9QYNJX2NQGHB53XJN0A\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8002D724E0D95F3J60S\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 40, \"sceneId\": \"sc_01M94RE9QZHKV4Q0QVSW0SFBFS\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8002D724E0D95F3J60S": [],
+            "el_01K7JJN80073YZ63S1DPXCADJT": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                20,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800TZMM8DB833WJWPYJ": [],
+            "el_01M94RE9QZHKV4Q0QVSW0SFBFV": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN80073YZ63S1DPXCADJT\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801WV7Z0WRTXPRNS4TY/mp_01K7JJN80030TE0CP62AFKT8ET\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 20.0, \"id\": \"ch_01K7JJN801WV7Z0WRTXPRNS4TY/mp_01K7JJN80057N950CAA2WXAN36\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN80073YZ63S1DPXCADJT\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 20.0, \"value\": 0.0}]}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8002D724E0D95F3J60S",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN80073YZ63S1DPXCADJT",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800TZMM8DB833WJWPYJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M94RE9QZHKV4Q0QVSW0SFBFV",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8002D724E0D95F3J60S"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94RE9QYNJX2NQGHB53XJN0A\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8002D724E0D95F3J60S\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 40, \"sceneId\": \"sc_01M94RE9QZHKV4Q0QVSW0SFBFS\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8002D724E0D95F3J60S": [],
+            "el_01K7JJN80073YZ63S1DPXCADJT": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                20,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800TZMM8DB833WJWPYJ": [],
+            "el_01M94RE9QZHKV4Q0QVSW0SFBFV": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN80073YZ63S1DPXCADJT\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801WV7Z0WRTXPRNS4TY/mp_01K7JJN80030TE0CP62AFKT8ET\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801WV7Z0WRTXPRNS4TY/mp_01K7JJN800G16WJH5AB14MY0CD\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 20.0, \"id\": \"ch_01K7JJN801WV7Z0WRTXPRNS4TY/mp_01K7JJN80057N950CAA2WXAN36\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN80073YZ63S1DPXCADJT\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 20.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline \u203a the layout settles",
+    "spec": "04 lines 600-610; M5 C5.1b",
+    "samples": [
+      {
+        "canvas": [
+          75,
+          75
+        ],
+        "panel": [
+          616,
+          771
+        ],
+        "canvasBottom": 745,
+        "scroll": 0
+      },
+      {
+        "canvas": [
+          75,
+          75
+        ],
+        "panel": [
+          616,
+          771
+        ],
+        "canvasBottom": 745,
+        "scroll": 0
+      },
+      {
+        "canvas": [
+          75,
+          75
+        ],
+        "panel": [
+          616,
+          771
+        ],
+        "canvasBottom": 745,
+        "scroll": 0
+      }
+    ],
+    "ok": true
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1,
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "os",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-t6d0o7vo\\D39-recent.animpkg",
+    "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-t6d0o7vo\\D39-recent.animpkg",
+    "before": "",
+    "afterClose": "",
+    "sent": [],
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "os",
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "onStatusBar": [
+      "Status Bar",
+      "Status Bar"
+    ],
+    "onEffectsInViews": [
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "before": [
+      "",
+      ""
+    ],
+    "afterClose": [
+      "",
+      ""
+    ],
+    "sent": [],
+    "ok": true
+  }
+]

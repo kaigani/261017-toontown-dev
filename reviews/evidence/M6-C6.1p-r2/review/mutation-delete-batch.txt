@@ -1,0 +1,31 @@
+warning: method `remove_entry` is never used
+   --> crates\model\src\document\index.rs:465:8
+    |
+271 | impl Index {
+    | ---------- method in this implementation
+...
+465 |     fn remove_entry(&mut self, key: &EntryKey) {
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tt-model` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 39s
+     Running tests\c61p_r2_batch.rs (target\debug\deps\c61p_r2_batch-a82b366af16b36c3.exe)
+
+running 1 test
+toontown: system fonts read in 7 ms (169 faces)
+
+thread 'deletion_only_inside_atomic_batch_carries_internal' (69708) panicked at crates\executor\tests\common\mod.rs:75:57:
+called `Result::unwrap()` on an `Err` value: Error("missing field `label`", line: 0, column: 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test deletion_only_inside_atomic_batch_carries_internal ... FAILED
+
+failures:
+
+failures:
+    deletion_only_inside_atomic_batch_carries_internal
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p tt-executor --test c61p_r2_batch`

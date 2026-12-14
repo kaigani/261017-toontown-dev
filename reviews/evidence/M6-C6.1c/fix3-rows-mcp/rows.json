@@ -1,0 +1,2417 @@
+[
+  {
+    "name": "Top view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 line 658; ruling F-83 item 1 (C61C-R2-01)",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_rect.<locals>.pts at 0x0000017A490A5D00>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.41
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.32
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 9.5625,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": -75,
+                "y": -129
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 220,
+              "y": 172,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 230,
+              "y": 176,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 250,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 260,
+              "y": 188,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "zoom": 9.5625,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.pan.set",
+              "params": {
+                "viewId": "topView",
+                "by": {
+                  "x": -75,
+                  "y": -129
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.07041685342954385, \"y\": -0.1834937028219344}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.502632318404461, \"y\": -0.4246930947373392}",
+          "zoom": 9.5625,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 1",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A490A60C0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.56
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.31
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.43221546497491714, \"y\": -0.6081867975592735}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.5754777579334182, \"y\": -0.6684866455381246}",
+          "zoom": 2.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a a double click with the Zoom tool resets the zoom (no step)",
+    "spec": "02 line 659; ruling F-83 item 2 (C61C-R2-02)",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A490A6480>",
+      [],
+      "double"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.56
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.4
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "doubleClick",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "zoom": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.5050609045038743, \"y\": -0.8519803483600591}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.21853631858687161, \"y\": -0.7313806524023565}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 2",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A490A6840>",
+      [
+        "alt"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.58
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.32
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": -1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": -1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.14811946515732777, \"y\": -0.914874355224291}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.13840512075967504, \"y\": -0.7942746592665884}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Side view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 line 658; ruling F-83 item 1 (C61C-R2-01)",
+    "action": [
+      "gesture",
+      "sideView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_rect.<locals>.pts at 0x0000017A490A6D40>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.57
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.36
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "zoom": 6.46875,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "sideView",
+              "by": {
+                "x": -75,
+                "y": -145.5
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "sideView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 220,
+              "y": 172,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 230,
+              "y": 176,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 250,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 260,
+              "y": 188,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "sideView",
+                "zoom": 6.46875,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.pan.set",
+              "params": {
+                "viewId": "sideView",
+                "by": {
+                  "x": -75,
+                  "y": -145.5
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.07041685342954374, \"y\": -0.1834937028219344}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.5440071012461645, \"y\": -0.47959928605309055}",
+          "zoom": 6.46875,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Side view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 1",
+    "action": [
+      "gesture",
+      "sideView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A490A7100>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.61
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.33
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "sideView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "sideView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.4735902478166206, \"y\": -0.663092988875025}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.6281365724592226, \"y\": -0.7383672526672629}",
+          "zoom": 2.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Side view \u203a a double click with the Zoom tool resets the zoom (no step)",
+    "spec": "02 line 659; ruling F-83 item 2 (C61C-R2-02)",
+    "action": [
+      "gesture",
+      "sideView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A490A74C0>",
+      [],
+      "double"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.63
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.36
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "zoom": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "sideView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "doubleClick",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "sideView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "sideView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "sideView",
+                "zoom": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.5577197190296788, \"y\": -0.9218609554891972}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.24862706974447435, \"y\": -0.7713124279047212}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Side view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 2",
+    "action": [
+      "gesture",
+      "sideView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A490A7880>",
+      [
+        "alt"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.63
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.34
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "steps": -1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "sideView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "sideView",
+                "steps": -1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.1782102163149305, \"y\": -0.9548061307266555}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.13088243297027402, \"y\": -0.8042576031421798}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view (scene planning) \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 line 658; ruling F-83 item 1 (C61C-R2-01)",
+    "action": [
+      "gesture",
+      "cameraView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_rect.<locals>.pts at 0x0000017A490A7D80>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.6
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.36
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "zoom": 31.125,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "cameraView",
+              "by": {
+                "x": 175,
+                "y": 41.5
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.9167252241135029,
+            1.444356055564916,
+            1.444356055564916,
+            -1.9167252241135029,
+            454.9999999999999,
+            196.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 220,
+              "y": 172,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 230,
+              "y": 176,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 250,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 260,
+              "y": 188,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "cameraView",
+                "zoom": 31.125,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.pan.set",
+              "params": {
+                "viewId": "cameraView",
+                "by": {
+                  "x": 175,
+                  "y": 41.5
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.07041685342954374, \"y\": -0.18349370282193433}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.7568190939257367, \"y\": -0.48421976692462493}",
+          "zoom": 31.125,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view (scene planning) \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 1",
+    "action": [
+      "gesture",
+      "cameraView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A49090180>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.57
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.34
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.9167252241135029,
+            1.444356055564916,
+            1.444356055564916,
+            -1.9167252241135029,
+            669.9999999999999,
+            213
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "cameraView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.8272359473552804, \"y\": -0.6677134697465592}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.9988365074793288, \"y\": -0.7428949857722318}",
+          "zoom": 2.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view (scene planning) \u203a a double click with the Zoom tool resets the zoom (no step)",
+    "spec": "02 line 659; ruling F-83 item 2 (C61C-R2-02)",
+    "action": [
+      "gesture",
+      "cameraView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A49090540>",
+      [],
+      "double"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.57
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.38
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "zoom": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.9167252241135029,
+            1.444356055564916,
+            1.444356055564916,
+            -1.9167252241135029,
+            753.7499999999999,
+            198.37500000000023
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "doubleClick",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "cameraView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "cameraView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "cameraView",
+                "zoom": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -1.0692533609088728, \"y\": -0.9263886885941661}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.7260522406607766, \"y\": -0.77602565654282}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view (scene planning) \u203a the alternate modifier and a click with the Zoom tool zooms out (no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 2",
+    "action": [
+      "gesture",
+      "cameraView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A49090900>",
+      [
+        "alt"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.59
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.32
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "steps": -1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.9167252241135029,
+            1.444356055564916,
+            1.444356055564916,
+            -1.9167252241135029,
+            706.2499999999998,
+            152.62500000000023
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "cameraView",
+                "steps": -1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.7964690940903201, \"y\": -0.9595193593647544}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.45326797384222406, \"y\": -0.8091563273134087}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Drawing view \u203a a double click with the Zoom tool resets the zoom (no step)",
+    "spec": "02 line 659; ruling F-83 item 2 (C61C-R2-02)",
+    "action": [
+      "gesture",
+      "drawingView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A49090D60>",
+      [],
+      "double"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.62
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.38
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "drawingView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "drawingView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "drawingView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "drawingView",
+              "zoom": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "drawingView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.1979532650709392,
+            0.9027225347280724,
+            0.9027225347280724,
+            -1.1979532650709392,
+            455,
+            196.49999999999997
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "doubleClick",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "drawingView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "drawingView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "drawingView",
+                "zoom": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -11.266696548726998, \"y\": -29.358992451509522}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 43.64548269096838, \"y\": -5.300907323294268}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Drawing view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 2",
+    "action": [
+      "gesture",
+      "drawingView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000017A49091120>",
+      [
+        "alt"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.33
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.3
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "drawingView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "drawingView",
+              "steps": -1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "drawingView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.1979532650709392,
+            0.9027225347280724,
+            0.9027225347280724,
+            -1.1979532650709392,
+            407.50000000000006,
+            150.74999999999997
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "drawingView",
+                "steps": -1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 32.37878614224138, \"y\": -34.65989977480379}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 87.29096538193676, \"y\": -10.601814646588537}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "status bar \u203a the description of the Grid button is cleared, as drawn, when the pointer leaves",
+    "spec": "01 line 876; ruling F-83 item 3 (C61C-R2-03)",
+    "ok": true,
+    "notRun": "the pointer and the drawn status bar are the person's; the agent reads ui.statusBar.get"
+  },
+  {
+    "name": "status bar \u203a the description of the Brush tool is cleared, as drawn, when the pointer leaves",
+    "spec": "01 line 876; ruling F-83 item 3 (C61C-R2-03)",
+    "ok": true,
+    "notRun": "the pointer and the drawn status bar are the person's; the agent reads ui.statusBar.get"
+  },
+  {
+    "name": "Top view \u203a a key bound to Centre on Pointer centres on the point under the pointer (no step)",
+    "spec": "01 line 595; ruling F-83 item 5",
+    "ok": true,
+    "notRun": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-u52vzi4b\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-u52vzi4b\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

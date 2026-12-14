@@ -3,7 +3,7 @@
   "scene": {
     "sceneForm": "1.1",
     "viewId": "cameraView",
-    "viewType": "top",
+    "viewType": "front",
     "background": [
       255,
       255,

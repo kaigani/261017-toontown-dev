@@ -3,7 +3,7 @@
 
 import { packMap, type PreviewMap } from './envelope';
 import { compose, type Affine } from './geometry';
-import { residentKey, type Rgba, type Scene, type SceneEntry, type SceneGrid } from './scene';
+import { entryMatrix, residentKey, type Rgba, type Scene, type SceneEntry, type SceneGrid } from './scene';
 
 export interface LayerOps {
   /** Layer 1: the background. Starts the static layers. */
@@ -35,7 +35,8 @@ export function entryToView(
   drawingToView: Affine,
   preview: { transform: Affine; elements: ReadonlySet<string> } | null = null,
 ): Affine {
-  const m = e.matrix && cameraToView ? compose(cameraToView, e.matrix) : drawingToView;
+  const em = entryMatrix(e);
+  const m = em && cameraToView ? compose(cameraToView, em) : drawingToView;
   // The live preview moves the selected occurrences (preview note §3).
   return preview && e.elementId && preview.elements.has(e.elementId) ? compose(preview.transform, m) : m;
 }

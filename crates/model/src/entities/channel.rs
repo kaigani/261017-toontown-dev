@@ -123,6 +123,17 @@ model_struct! {
 impl_object!(Key, Key);
 
 impl Key {
+    /// A key with default handles, the given easing and constant segment (the animation commands' new keys, F-29).
+    #[must_use]
+    pub fn shaped(id: Id, frame: u32, value: f64, easing: Easing, constant_segment: bool) -> Self {
+        Self { easing: Some(easing), constant_segment, ..Self::new(id, frame, value) }
+    }
+
+    /// Sets the key's value (a typed key edit, F-29).
+    pub fn set_value(&mut self, value: f64) {
+        self.value = value;
+    }
+
     /// A key with default handles.
     #[must_use]
     pub fn new(id: Id, frame: u32, value: f64) -> Self {
@@ -247,6 +258,29 @@ impl Channel {
             points: None,
             meta: Meta::new(),
             ext: Ext::default(),
+        }
+    }
+}
+
+impl Channel {
+    /// The keys of a 1-D channel, for a typed edit (F-29); `None` for a motion path.
+    pub fn keys_mut(&mut self) -> Option<&mut Vec<Key>> {
+        self.keys.as_mut()
+    }
+
+    /// The channel without its keys and points (the key edits' change records build its own view from it).
+    #[must_use]
+    pub(crate) fn shell_clone(&self) -> Channel {
+        Channel {
+            id: self.id.clone(),
+            ty: self.ty,
+            rev: self.rev,
+            name: self.name.clone(),
+            curve_type: self.curve_type,
+            keys: None,
+            points: None,
+            meta: self.meta.clone(),
+            ext: self.ext.clone(),
         }
     }
 }

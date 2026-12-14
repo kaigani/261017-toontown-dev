@@ -10,9 +10,10 @@
 //! value, so the model's own checks hold too; the values the patch writes are unchanged (restored objects carry their
 //! old revisions until the replay stamps them).
 //!
-//! Cost: the entry's JSON is read once per replayed entry. Operations are checked against it directly unless the patch
-//! inserts into or removes from an array (later indices shift) or addresses one value twice (an atomic batch's steps
-//! on one property), in which case each operation is applied to a working copy before the next is checked.
+//! Cost: the entry's JSON is read once per replayed entry (for a patch of an element's channels alone, only those
+//! channels: ruling F-59 item 3). Operations are checked against it directly unless the patch inserts into or removes
+//! from an array (later indices shift) or addresses one value twice (an atomic batch's steps on one property), in which
+//! case each operation is applied to a working copy before the next is checked.
 
 use serde_json::{Value, json};
 use tt_model::ObjectType;
@@ -78,12 +79,180 @@ pub(crate) fn prepare(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Re
     if !patch.iter().any(checked) {
         return Ok(patch.to_vec());
     }
-    let progressive = patch.iter().any(shifts) || overlapping(patch);
+    // A patch of an element's channels alone (the key edits' undo and redo) is checked against those channels, not the
+    // whole entry serialised and copied at each operation (ruling F-59 item 3); a refusal there is reported by the
+    // whole entry's check, and test builds compare a success with it.
+    let fast = typed_items(doc, entry, patch).or_else(|| {
+        let (mut parts, slots) = channels_parts(doc, entry, patch)?;
+        prepare_on(&mut parts, &|i| slots.get(i).copied().unwrap_or(0), entry, patch).ok()
+    });
+    if let Some(out) = fast {
+        #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+        {
+            let whole = prepare_on(&mut [doc.entry_raw_json(entry)?], &|_| 0, entry, patch)?;
+            if whole != out {
+                return Err(CommandError::internal(
+                    "the replay's channel check differs from the whole entry's (ruling F-59 item 3)",
+                ));
+            }
+        }
+        return Ok(out);
+    }
     // An entry the step created (redo) or removes (undo) is added or removed by a root operation of the same merged
     // patch, next to the settle pass's patch of its content.
-    let mut cur = if doc.has_entry(entry) { doc.entry_raw_json(entry)? } else { Value::Null };
+    let cur = if doc.has_entry(entry) { doc.entry_raw_json(entry)? } else { Value::Null };
+    prepare_on(&mut [cur], &|_| 0, entry, patch)
+}
+
+/// A patch that only removes or replaces whole keys or motion points of an element's channels, or replaces a member of
+/// one (the undo of a key add, the redo of a key remove, a key move's replay), each item addressed once, checked against
+/// the typed items themselves (a position mapped back through the patch's earlier removals): each item serialised alone
+/// (as in the entry) and compared modulo revisions. `None` for any other patch, or when an item differs (the whole
+/// entry's check then reports it).
+fn typed_items(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Option<Vec<PatchOp>> {
+    let EntryKey::Element(id) = entry else { return None };
+    let held = doc.element(id)?.channels().as_ref()?;
+    // Per list: the original positions of the items removed so far (ascending), and of every item addressed so far.
+    let mut lists: Vec<(&str, Vec<usize>, Vec<usize>)> = Vec::new();
+    // The channels addressed whole.
+    let mut whole: Vec<&str> = Vec::new();
     let mut out = Vec::with_capacity(patch.len());
     for op in patch {
+        if !matches!(op.op, "remove" | "replace") || op.from.is_some() || op.range.is_some() {
+            return None;
+        }
+        let old = op.old_value.as_ref()?;
+        let rest = op.path.strip_prefix("/channels/")?;
+        let (escaped, tail) = match rest.split_once('/') {
+            Some((e, t)) => (e, Some(t)),
+            None => (rest, None),
+        };
+        let name = tt_model::pointer::parse(&format!("/{escaped}")).ok()?.into_iter().next()?;
+        // A whole channel removed or replaced (the undo of a key add that created the node's motion path): that channel
+        // alone serialised, and no other operation of the patch may reach it.
+        let channel_scope = &op.path[..op.path.len() - tail.map_or(0, |t| t.len() + 1)];
+        if whole.contains(&channel_scope) {
+            return None;
+        }
+        let Some(tail) = tail else {
+            if lists
+                .iter()
+                .any(|(s, _, _)| s.starts_with(channel_scope) && s.as_bytes().get(channel_scope.len()) == Some(&b'/'))
+            {
+                return None;
+            }
+            whole.push(channel_scope);
+            let live = serde_json::to_value(held.get(&name)?).ok()?;
+            if without_revs(&live) != without_revs(old) {
+                return None;
+            }
+            let mut op = op.clone();
+            op.old_value = Some(live);
+            out.push(op);
+            continue;
+        };
+        let (list, at) = tail.split_once('/')?;
+        let (index, member) = match at.split_once('/') {
+            Some((i, m)) => (i, Some(m)),
+            None => (at, None),
+        };
+        let index: usize = index.parse().ok()?;
+        // A whole item may be removed or replaced; a member only replaced, and not a revision (the whole entry's check
+        // treats a model object's `rev` as bookkeeping).
+        if member.is_some_and(|m| op.op != "replace" || m == "rev" || m.ends_with("/rev")) {
+            return None;
+        }
+        // The item's position before the patch: each earlier removal at or below it shifted it down by one.
+        let scope = &op.path[..op.path.len() - tail.len() + list.len()];
+        let slot = match lists.iter().position(|(s, _, _)| *s == scope) {
+            Some(i) => i,
+            None => {
+                lists.push((scope, Vec::new(), Vec::new()));
+                lists.len() - 1
+            }
+        };
+        let (_, removed, addressed) = lists.get_mut(slot)?;
+        let mut original = index;
+        for r in removed.iter() {
+            if *r <= original {
+                original += 1;
+            }
+        }
+        // An item addressed twice (its value changed by the earlier operation) is the whole entry's to check.
+        if addressed.contains(&original) {
+            return None;
+        }
+        addressed.push(original);
+        if op.op == "remove" && member.is_none() {
+            let at = removed.partition_point(|r| *r < original);
+            removed.insert(at, original);
+        }
+        let channel = held.get(&name)?;
+        let item = match list {
+            "keys" => serde_json::to_value(channel.keys().as_ref()?.get(original)?).ok()?,
+            "points" => serde_json::to_value(channel.points().as_ref()?.get(original)?).ok()?,
+            _ => return None,
+        };
+        let live = match member {
+            Some(m) => item.pointer(&format!("/{m}"))?.clone(),
+            None => item,
+        };
+        if without_revs(&live) != without_revs(old) {
+            return None;
+        }
+        let mut op = op.clone();
+        op.old_value = Some(live);
+        out.push(op);
+    }
+    Some(out)
+}
+
+/// The parts of an element entry a patch of its channels alone reads, one a channel: `{"channels": {name: channel}}`,
+/// the channel serialised as in the entry (or absent, as there), so that each operation's path resolves to the same
+/// value as in the whole entry; with the part each operation reads (operations on different channels never reach each
+/// other's values). `None` when an operation reaches anything else (or moves or copies).
+fn channels_parts(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Option<(Vec<Value>, Vec<usize>)> {
+    let EntryKey::Element(id) = entry else { return None };
+    let held = doc.element(id)?.channels().as_ref()?;
+    let mut names: Vec<String> = Vec::new();
+    let mut parts: Vec<Value> = Vec::new();
+    let mut slots = Vec::with_capacity(patch.len());
+    for op in patch {
+        if op.from.is_some() {
+            return None;
+        }
+        let rest = op.path.strip_prefix("/channels/")?;
+        let escaped = rest.split('/').next()?;
+        let name = tt_model::pointer::parse(&format!("/{escaped}")).ok()?.into_iter().next()?;
+        let slot = match names.iter().position(|n| *n == name) {
+            Some(i) => i,
+            None => {
+                let mut map = serde_json::Map::new();
+                if let Some(channel) = held.get(&name) {
+                    map.insert(name.clone(), serde_json::to_value(channel).ok()?);
+                }
+                names.push(name);
+                parts.push(json!({ "channels": map }));
+                parts.len() - 1
+            }
+        };
+        slots.push(slot);
+    }
+    Some((parts, slots))
+}
+
+/// [`prepare`] against the entry's JSON, or the parts of it the patch reads: operation `i` reads and changes
+/// `parts[slot(i)]`.
+fn prepare_on(
+    parts: &mut [Value],
+    slot: &dyn Fn(usize) -> usize,
+    entry: &EntryKey,
+    patch: &[PatchOp],
+) -> Result<Vec<PatchOp>, CommandError> {
+    let progressive = patch.iter().any(shifts) || overlapping(patch);
+    let mut out = Vec::with_capacity(patch.len());
+    for (i, op) in patch.iter().enumerate() {
+        let cur = parts.get_mut(slot(i)).ok_or_else(|| CommandError::internal("a replay part out of range"))?;
         let mut op = op.clone();
         if checked(&op) {
             let old = op.old_value.as_ref().map(without_revs);
@@ -104,10 +273,10 @@ pub(crate) fn prepare(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Re
             }
         }
         if progressive {
-            cur = match (op.op, op.path.is_empty()) {
+            *cur = match (op.op, op.path.is_empty()) {
                 ("remove", true) => Value::Null,
                 (_, true) => op.value.clone().unwrap_or(Value::Null),
-                _ => change::apply(&cur, std::slice::from_ref(&op))?,
+                _ => change::apply(cur, std::slice::from_ref(&op))?,
             };
         }
         out.push(op);

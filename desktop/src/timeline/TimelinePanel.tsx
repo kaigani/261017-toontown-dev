@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { useActions } from '../shell/actionsApi';
-import type { CommandRef } from '../shell/availability';
+import type { Availability, CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useMessages } from '../shell/messagesApi';
 import { useShell, useStoreValue } from '../state/context';
@@ -27,6 +27,7 @@ import {
   visibleFrames,
   type ViewPosition,
 } from './geometry';
+import { rowDropRefused } from './rowDrop';
 import { TimelineGesture, type Preview } from './gesture';
 import { cellMenu, rowMenu, rulerMenu, type DialogItem, type TimelineMenu } from './menus';
 import {
@@ -39,6 +40,7 @@ import {
   parseTransferOptions,
   parseView,
   shownRows,
+  TRANSFORMABLE,
   type RowDisplay,
   type RowsAnswer,
   type Run,
@@ -52,6 +54,7 @@ import { parseSheet } from '../xsheet/model';
 import { dialogCommand, openTimelineDialog } from './dialogOpen';
 import { TransferOptionsDialog } from './dialogs';
 import { useDialogs } from '../shell/dialogsApi';
+import { recordingHeld } from '../canvas/recordingHold';
 
 /** The layer list's width (CSS pixels). */
 const LAYER_LIST_WIDTH = 220;
@@ -670,6 +673,9 @@ export function TimelinePanel() {
   // The arrow keys in the Timeline move the current cell (plan §6.5): Left and Right a frame, Up and Down a shown row
   // (`xsheet.currentCell.set`, the cell a click selects). A text field or a slider keeps its own arrows.
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    // Ruling F-105 item 3: a key left with this panel while a recording's press is held elsewhere moves nothing (the
+    // window's guard prevents the key's default, which this handler does not read).
+    if (recordingHeld() || e.defaultPrevented) return;
     if (!open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const t = e.target;
     if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement)
@@ -690,6 +696,22 @@ export function TimelinePanel() {
   // Solo mode, a toggle (04 line 604): the reference names the selected rows (none: the kernel's default, the selected
   // rows, else the current element); the kernel completes `enabled` to the next state and says whether solo is on.
   const selectedKey = selectedRows.join('|');
+  // F-130 item 7: a row drag over a place where its drop does nothing (onto its own descendant, its own parent, or
+  // between rows inside what moves) shows the no-drop cursor; the kernel's rule, copied (`rowDrop.ts`).
+  const pressedRow = preview?.target.kind === 'row' ? preview.target['row'] : null;
+  const noDrop =
+    preview !== null &&
+    preview.dragged &&
+    preview.layout.surface === 'layers' &&
+    typeof pressedRow === 'number' &&
+    rowDropRefused(
+      shown,
+      pressedRow,
+      new Set(selectedRows),
+      preview.last.y + preview.layout.scrollTop,
+      LAYOUT.rowHeight,
+      LAYOUT.dropZoneBetween,
+    );
   const soloRefs = useMemo<readonly CommandRef[]>(
     () => [
       {
@@ -734,11 +756,17 @@ export function TimelinePanel() {
       ? (shown.find((x) => x.elementId === selection?.currentElementId) ?? shown[0])
       : rowAtY(e.clientY - r.top);
     if (!row) return;
+    const frame = keyboard ? currentFrame : frameAtX(e.clientX - r.left);
+    // The cell selection is the key items' span when it holds the row and the frame (design note 10 §7).
+    const range =
+      selection?.elementIds.includes(row.elementId) && frame >= selection.from && frame <= selection.to
+        ? { from: selection.from, to: selection.to }
+        : undefined;
     setMenu({
       at: menuAt(e),
       id: 'timeline.cellMenu',
       label: 'Timeline cells',
-      menu: cellMenu(row, keyboard ? currentFrame : frameAtX(e.clientX - r.left)),
+      menu: cellMenu(row, frame, range),
     });
   };
   const openRulerMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -859,6 +887,14 @@ export function TimelinePanel() {
 
   const total = (rows?.sceneLength ?? 1) + LAYOUT.emptyFramesPastEnd;
   const list = rowWindow(shown.length, scrollTop, tracksHeight);
+  // The motion-path switch of each transformable row on screen (05 §4 line 371; SI-229; M6 C6.1b): a toggle the kernel
+  // completes (`visible`, the next state) and marks (O-10), as the solo button.
+  const onScreen = shown
+    .slice(list.first, list.last + 1)
+    .filter((r) => TRANSFORMABLE.has(r.type))
+    .map((r) => r.elementId)
+    .join('|');
+  const pathAvailability = usePathAvailability(onScreen);
 
   return (
     <div
@@ -984,6 +1020,7 @@ export function TimelinePanel() {
             role="list"
             data-tt-role="list"
             data-tt-id="timeline.layers"
+            data-tt-drop={noDrop ? 'none' : undefined}
             tabIndex={0}
             // Rename in place (04 §4.1; ruling E-50 item 1): a double click on a row. The list's pointer handler captures
             // the pointer at each press, so the browser sends the click and the double click to the list, not to the row
@@ -1011,6 +1048,7 @@ export function TimelinePanel() {
               position: 'relative',
               userSelect: 'none',
               WebkitUserSelect: 'none',
+              ...(noDrop ? { cursor: 'no-drop' } : {}),
             }}
             onScroll={(e) => {
               setScrollTop(e.currentTarget.scrollTop);
@@ -1073,6 +1111,20 @@ export function TimelinePanel() {
                       visible: !r.visibleInScene,
                     })
                   }
+                  {...(TRANSFORMABLE.has(r.type)
+                    ? {
+                        path: {
+                          facts: pathAvailability(pathRef(r.elementId)),
+                          onToggle: () => {
+                            const facts = pathAvailability(pathRef(r.elementId));
+                            void actions.run(
+                              'anim.node.pathDisplay.set',
+                              completedOf(facts, { nodeIds: [r.elementId] }),
+                            );
+                          },
+                        },
+                      }
+                    : {})}
                 />
               ))}
             </div>
@@ -1209,7 +1261,29 @@ function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number,
   ctx.restore();
 }
 
-/** One row of the layer list: disclosure, visibility, name (double click renames in place), state glyphs. */
+/** A row's motion-path switch reference: the state left open for the kernel to complete (O-10). */
+const pathRef = (elementId: string): CommandRef => ({
+  commandId: 'anim.node.pathDisplay.set',
+  params: { nodeIds: [elementId] },
+});
+
+/** The parameters as the kernel completed them, or the reference's own while it has not answered. */
+const completedOf = (
+  facts: Availability | undefined,
+  own: Record<string, unknown>,
+): Record<string, unknown> =>
+  facts && facts.params !== null && typeof facts.params === 'object'
+    ? (facts.params as Record<string, unknown>)
+    : own;
+
+/** The kernel's answers for the path switches of the rows `ids` names (joined with `|`). */
+function usePathAvailability(ids: string): (ref: CommandRef) => Availability | undefined {
+  const refs = useMemo<readonly CommandRef[]>(() => (ids === '' ? [] : ids.split('|').map(pathRef)), [ids]);
+  return useAvailability(refs);
+}
+
+/** One row of the layer list: disclosure, visibility, path switch, name (double click renames in place), state
+ *  glyphs. */
 function LayerRow(props: {
   row: TimelineRow;
   top: number;
@@ -1226,6 +1300,9 @@ function LayerRow(props: {
   onContextMenu: (e: React.MouseEvent<HTMLElement>) => void;
   onToggleCollapsed: () => void;
   onToggleVisible: () => void;
+  /** The motion-path switch (transformable rows): the kernel's answer for `anim.node.pathDisplay.set {nodeIds: [row]}`
+   *  (its check mark, the state it completes; O-10), and the click. */
+  path?: { facts: Availability | undefined; onToggle: () => void };
 }) {
   const { row: r } = props;
   const parent = props.parent || r.collapsed;
@@ -1296,6 +1373,23 @@ function LayerRow(props: {
       >
         {r.visibleInScene ? 'o' : '-'}
       </button>
+      {props.path && (
+        <button
+          type="button"
+          className="timeline-path"
+          aria-pressed={props.path.facts?.checked === true}
+          disabled={!enabledIn(props.path.facts)}
+          title="Show or hide this node's motion path in the scene views (anim.node.pathDisplay.set)"
+          data-tt-role="button"
+          data-tt-id={`timeline.row.${r.elementId}.path`}
+          data-tt-command="anim.node.pathDisplay.set"
+          data-tt-params={JSON.stringify(completedOf(props.path.facts, { nodeIds: [r.elementId] }))}
+          onPointerDown={stop}
+          onClick={props.path.onToggle}
+        >
+          {props.path.facts?.checked === true ? 'p' : '.'}
+        </button>
+      )}
       {props.renaming !== null ? (
         <input
           ref={editor}

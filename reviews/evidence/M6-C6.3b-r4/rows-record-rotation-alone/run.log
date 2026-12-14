@@ -1,0 +1,14 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Camera view › the Record tool's rotation handle (drawn) records rotation keys only: the window sends exactly the command, changes the state and makes the spec's undo steps (05 §14.3 lines 1045, 1047; docs/canvas-format.md §17; ruling F-102 item 2)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "all",
+ "seconds": 45.3,
+ "rows": 4,
+ "failed": [],
+ "failures": []
+}

@@ -36,6 +36,17 @@
     "width": 480,
     "height": 270
   },
+  "skinned-bent-joint": {
+    "command": "render.frame.run",
+    "params": {
+      "frame": 1,
+      "scale": 0.25
+    },
+    "sha256": "f5e83dbc4cdceb3fe5c6b7d484e930fbe2984f9d808412cf207dfa1e9c1bb4f3",
+    "bytes": 3564,
+    "width": 480,
+    "height": 270
+  },
   "staging": {
     "command": "render.frame.run",
     "params": {

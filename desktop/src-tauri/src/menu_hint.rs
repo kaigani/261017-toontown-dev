@@ -8,18 +8,48 @@
 //! Recent is the menu whose leading item labels are exactly the current entries' labels (entry `i` is inserted at
 //! position `i`). **macOS:** each entry's `NSMenuItem` gets its path as its tool tip after every rebuild.
 //!
+//! A highlighted item's description (01 §9.1; M6 C6.1c item 3, rulings F-55 to F-57): **Windows** from the same
+//! `WM_MENUSELECT`; **macOS** from an `NSMenuDelegate` set on every submenu of the main menu after each rebuild
+//! (`menu:willHighlightItem:`, `menuDidClose:`; ruling F-73). Both give the highlighted item's menu labels and position
+//! to `description`, the same safe mapping (`menu_model::description_for`).
+//!
 //! A highlight changes nothing in the document or the application: no command is sent.
 
 use std::sync::{Mutex, OnceLock, PoisonError};
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 use serde_json::json;
 use tauri::AppHandle;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 use tauri::Emitter;
 
 /// Event name of a menu hint for the main window's status bar (`{text: string | null}`).
 pub const MENU_HINT_EVENT: &str = "menu-hint";
+
+/// Event name of a highlighted native item's description for the status bar's description segment (`{text: string |
+/// null}`; 01 §9.1, M6 C6.1c item 3); the kernel's `ui.statusBar.get` answers the same text.
+pub const MENU_DESCRIPTION_EVENT: &str = "menu-description";
+
+/// The menu model the native menu was last made from (`menu_model::model`'s nodes).
+fn model() -> &'static Mutex<Vec<serde_json::Value>> {
+    static M: OnceLock<Mutex<Vec<serde_json::Value>>> = OnceLock::new();
+    M.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// Records the menu model after each refresh (the descriptions are read from it).
+pub fn set_model(menus: Vec<serde_json::Value>) {
+    *model().lock().unwrap_or_else(PoisonError::into_inner) = menus;
+}
+
+/// The description of the item at `position` of a native menu labelled `menu_labels` (`menu_model::description_for`,
+/// the registry's labels).
+#[must_use]
+pub fn description(menu_labels: &[String], position: usize) -> Option<String> {
+    let menus = model().lock().unwrap_or_else(PoisonError::into_inner).clone();
+    let registry = tt_executor::registry().ok();
+    let label_of = |id: &str| registry.and_then(|r| r.get(id)).and_then(|e| e.command).map(|c| c.decl.label.to_owned());
+    crate::menu_model::description_for(&menus, menu_labels, position, &normalised, &label_of)
+}
 
 #[derive(Default)]
 struct Entries {
@@ -70,7 +100,43 @@ pub fn set_entries(app: &AppHandle, labels: Vec<String>, paths: Vec<String>) {
     }
     #[cfg(target_os = "macos")]
     {
-        let _ = app.run_on_main_thread(move || macos::set_tool_tips(&labels, &paths));
+        let _ = app.run_on_main_thread(move || {
+            macos::set_tool_tips(&labels, &paths);
+            // The rebuild may have made new submenus: each gets the description delegate (F-73).
+            macos::install_delegates();
+        });
+    }
+}
+
+/// The description last reported (the kernel's and the window's), `None` before the first.
+static REPORTED: Mutex<Option<Option<String>>> = Mutex::new(None);
+
+/// The description last sent to the kernel and the window: what a test that drives the platform's highlight reads
+/// back (F-73 item 4); `None` before the first report, `Some(None)` after a highlight with no description.
+#[doc(hidden)]
+#[must_use]
+pub fn reported_description() -> Option<Option<String>> {
+    REPORTED.lock().unwrap_or_else(PoisonError::into_inner).clone()
+}
+
+/// Sends a description to the kernel (`ui.statusBar.get`'s `description`) and to the main window when it changed.
+#[cfg(any(windows, target_os = "macos"))]
+fn send_description(text: Option<String>) {
+    {
+        let mut last = REPORTED.lock().unwrap_or_else(PoisonError::into_inner);
+        if last.as_ref() == Some(&text) {
+            return;
+        }
+        *last = Some(text.clone());
+    }
+    let Some(app) = app().get() else { return };
+    let report: Result<tt_executor::host::ShellReport, _> =
+        serde_json::from_value(json!({ "description": text.clone().unwrap_or_default() }));
+    if let (Some(host), Ok(report)) = (tauri::Manager::try_state::<crate::host::Host>(app), report) {
+        host.exec().report_shell(report);
+    }
+    if let Ok(t) = tt_engine::wire::to_wire_json(&json!({ "text": text })) {
+        let _ = app.emit_to("main", MENU_DESCRIPTION_EVENT, t);
     }
 }
 
@@ -167,10 +233,12 @@ mod windows_hint {
         let hmenu = HMENU(lparam.0 as *mut c_void);
         if flags == 0xFFFF && hmenu.0.is_null() {
             super::send(None); // the menu closed
+            super::send_description(None);
             return;
         }
         if hmenu.0.is_null() || flags & MF_POPUP.0 != 0 {
             super::send(None); // a submenu's own item (Open Recent itself) is highlighted
+            super::send_description(None);
             return;
         }
         // SAFETY: `hmenu` is the menu the system reports as shown in this message; read here only, never kept.
@@ -193,16 +261,113 @@ mod windows_hint {
             let e = super::entries().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             super::hint_for(&labels, p, &e.labels, &e.paths)
         });
+        // The item's long description in the status bar's description segment (01 §9.1; C6.1c item 3).
+        super::send_description(position.and_then(|p| super::description(&labels, p)));
         super::send(hint);
     }
 }
 
+// Ruling F-73: D-59's exception extended to this module only, for the delegate that reports the highlighted item (an
+// Objective-C class declared for `NSMenuDelegate`; the platform gives the highlight no other way). Its conditions,
+// kept here: every unsafe block states its invariant; no pointer outlives its callback (the menu and the item are
+// borrowed for the call and never stored); a failure of any step degrades to no description, never to a panic or a
+// wrong item (`catch_unwind` around the callbacks; an item not found in its menu gives no description). The mapping
+// from the item to its text is the safe `description`, shared with Windows; only this glue is `unsafe`.
+/// macOS: Open Recent's tool tips, and the description delegate on the main menu's submenus (ruling F-73).
 #[cfg(target_os = "macos")]
-mod macos {
+#[allow(unsafe_code, reason = "the menu's highlight is an Objective-C delegate callback (01 §9.1; F-56; F-73)")]
+pub mod macos {
+    use std::cell::OnceCell;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+
     use objc2::rc::Retained;
-    use objc2::{MainThreadMarker, Message};
-    use objc2_app_kit::{NSApplication, NSMenu};
+    use objc2::runtime::{NSObject, NSObjectProtocol, ProtocolObject};
+    use objc2::{MainThreadMarker, MainThreadOnly, Message, define_class, msg_send};
+    use objc2_app_kit::{NSApplication, NSMenu, NSMenuDelegate, NSMenuItem};
     use objc2_foundation::NSString;
+
+    define_class!(
+        // SAFETY: `NSObject` has no subclassing requirements; the class adds no instance variables and overrides no
+        // method of `NSObject`; it is used on the main thread only (`MainThreadOnly`), as AppKit's menus are.
+        #[unsafe(super(NSObject))]
+        #[name = "TTMenuDescriptionDelegate"]
+        #[thread_kind = MainThreadOnly]
+        struct DescriptionDelegate;
+
+        // SAFETY: `NSObjectProtocol` asks nothing beyond what `NSObject` provides.
+        unsafe impl NSObjectProtocol for DescriptionDelegate {}
+
+        // SAFETY: the two methods have the protocol's selectors and signatures (`menu:willHighlightItem:` takes the
+        // menu and an optional item, `menuDidClose:` the menu; both return nothing); the arguments are borrowed for the
+        // call only.
+        unsafe impl NSMenuDelegate for DescriptionDelegate {
+            #[unsafe(method(menu:willHighlightItem:))]
+            fn menu_will_highlight_item(&self, menu: &NSMenu, item: Option<&NSMenuItem>) {
+                // A failure while reading the menu degrades to no description: a panic never unwinds into AppKit.
+                let text = catch_unwind(AssertUnwindSafe(|| item.and_then(|item| text_of(menu, item))));
+                super::send_description(text.unwrap_or(None));
+            }
+
+            #[unsafe(method(menuDidClose:))]
+            fn menu_did_close(&self, _menu: &NSMenu) {
+                super::send_description(None);
+            }
+        }
+    );
+
+    impl DescriptionDelegate {
+        fn new(mtm: MainThreadMarker) -> Retained<Self> {
+            let this = Self::alloc(mtm).set_ivars(());
+            // SAFETY: `init` is `NSObject`'s designated initialiser, sent once to the freshly allocated object.
+            unsafe { msg_send![super(this), init] }
+        }
+    }
+
+    /// The highlighted item's description: its menu's titles and its position, through the shared mapping. An item
+    /// its menu does not list (`indexOfItem` answers -1) has none.
+    fn text_of(menu: &NSMenu, item: &NSMenuItem) -> Option<String> {
+        let position = usize::try_from(menu.indexOfItem(item)).ok()?;
+        let n = menu.numberOfItems().clamp(0, 256);
+        let labels: Vec<String> =
+            (0..n).map(|i| menu.itemAtIndex(i).map(|it| it.title().to_string()).unwrap_or_default()).collect();
+        super::description(&labels, position)
+    }
+
+    /// A second delegate object, not the one `install_delegates` sets (a test's stand-in for another library's delegate
+    /// on the menu bar: the install must leave it as it is, F-78 item 3). Main thread only.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn another_delegate(mtm: MainThreadMarker) -> Retained<ProtocolObject<dyn NSMenuDelegate>> {
+        ProtocolObject::from_retained(DescriptionDelegate::new(mtm))
+    }
+
+    thread_local! {
+        /// The one delegate (a menu holds its delegate weakly): made on the main thread, kept for the process.
+        static DELEGATE: OnceCell<Retained<DescriptionDelegate>> = const { OnceCell::new() };
+    }
+
+    /// Sets the description delegate on every submenu of the main menu (main thread; after each rebuild). The menu
+    /// bar's own delegate stays the menu library's (it reads it back to find its menus); the highlighted items are in
+    /// the submenus.
+    pub fn install_delegates() {
+        let Some(mtm) = MainThreadMarker::new() else { return };
+        let Some(main) = NSApplication::sharedApplication(mtm).mainMenu() else { return };
+        let delegate = DELEGATE.with(|d| d.get_or_init(|| DescriptionDelegate::new(mtm)).retain());
+        set_on_submenus(&main, &delegate, 0);
+    }
+
+    fn set_on_submenus(menu: &NSMenu, delegate: &DescriptionDelegate, depth: usize) {
+        // Menus nest a few levels; the bound keeps a malformed tree from recursing without end.
+        if depth > 8 {
+            return;
+        }
+        for i in 0..menu.numberOfItems().clamp(0, 256) {
+            if let Some(sub) = menu.itemAtIndex(i).and_then(|it| it.submenu()) {
+                sub.setDelegate(Some(ProtocolObject::from_ref(delegate)));
+                set_on_submenus(&sub, delegate, depth + 1);
+            }
+        }
+    }
 
     /// The menu under `menu` (itself included) whose leading item titles are exactly `labels`.
     fn find(menu: &NSMenu, labels: &[String]) -> Option<Retained<NSMenu>> {

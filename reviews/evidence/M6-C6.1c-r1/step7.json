@@ -1,0 +1,268 @@
+{
+  "step": 7,
+  "checks": [
+    {
+      "label": "plan top",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3",
+      "windowHash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3",
+      "pixelDifferenceBox": null,
+      "lastGesture": null
+    },
+    {
+      "label": "plan side",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "08ba936477c546930f752db221930f3183073ee152182c9aa2e7d3b0b4ba952d",
+      "windowHash": "08ba936477c546930f752db221930f3183073ee152182c9aa2e7d3b0b4ba952d",
+      "pixelDifferenceBox": null,
+      "lastGesture": null
+    },
+    {
+      "label": "plan camera",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "c2e121de8a4213f9c915dfc350c1c938820150f9ccc97f45d63dcfc9cef61016",
+      "windowHash": "c2e121de8a4213f9c915dfc350c1c938820150f9ccc97f45d63dcfc9cef61016",
+      "pixelDifferenceBox": null,
+      "lastGesture": null
+    },
+    {
+      "label": "plan top",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3",
+      "windowHash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3",
+      "pixelDifferenceBox": null,
+      "lastGesture": null
+    },
+    {
+      "label": "new document",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 0,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
+      "windowHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
+      "pixelDifferenceBox": null,
+      "lastGesture": null
+    },
+    {
+      "label": "back to plan",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3",
+      "windowHash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3",
+      "pixelDifferenceBox": null,
+      "lastGesture": null
+    }
+  ],
+  "dpr": 1,
+  "summary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M92ZVKYT1AY9JMXF1VQVRNTE",
+        "handles": [
+          [
+            -1157.7520000000002,
+            -1890.50544
+          ],
+          [
+            2437.7520000000004,
+            -1890.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null
+  },
+  "display": {
+    "allPegs": true,
+    "pivotPath": false,
+    "pegGhosts": false,
+    "arms": false,
+    "frameMarkers": true,
+    "effects": true,
+    "envelopes": false,
+    "smoothPaths": true,
+    "antialiasToolOverlays": true
+  },
+  "captureBefore": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3"
+  },
+  "panBefore": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "sceneShape": {
+    "keys": [
+      "sceneForm",
+      "documentRev",
+      "viewId",
+      "viewType",
+      "background",
+      "grid",
+      "entries",
+      "colours",
+      "paletteStamp",
+      "drawingPivot",
+      "selection",
+      "frame",
+      "ortho",
+      "segments",
+      "cameras",
+      "staging",
+      "segmentsStamp"
+    ],
+    "stagingKeys": [
+      "paths",
+      "markers",
+      "pivotPaths",
+      "ghosts",
+      "arms",
+      "nudge",
+      "furniture",
+      "thinned",
+      "capped",
+      "display"
+    ]
+  }
+}

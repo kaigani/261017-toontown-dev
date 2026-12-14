@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 75.5,
+ "failures": []
+}
+idle frames 300 work p95 0.4 long 0.0 scene {'n': 6, 'p50': 4.4, 'p95': 77.3, 'max': 77.3} parse {'n': 6, 'p50': 0.2, 'p95': 0.6, 'max': 0.6}
+  trip (6 answers) p50/p95 ms: ask 0.704/0.947, build 0.07/0.137, decode 0.1/0.2, frameWait 12.9/15.2, hostTail 0.029/0.036, ipc 1.942/3.382, kB 1.264/12.699, parse 0.2/0.6, pool 0.017/0.026, queue 0.573/74.616, swap 0.1/0.1, toValue 0.369/0.548, total 16.8/93.1, transfer 2.042/3.382, wire 0.213/0.54
+navigate frames 300 work p95 0.5 long 0.0 scene {'n': 124, 'p50': 7, 'p95': 16.6, 'max': 77.3} parse {'n': 124, 'p50': 0.1, 'p95': 0.2, 'max': 0.6}
+  trip (118 answers) p50/p95 ms: ask 0.888/2.594, build 0.072/0.173, decode 0/0.1, frameWait 7.3/14.2, hostTail 0.022/0.042, ipc 1.736/5.707, kB 1.28/1.293, parse 0.1/0.2, pool 0.021/0.054, queue 3.312/13.049, swap 0/0.1, toValue 0.219/0.36, total 16.4/24, transfer 1.825/5.807, wire 0.151/0.26
+drags frames 300 work p95 0.2 long 0.0 scene {'n': 300, 'p50': 6.1, 'p95': 28.4, 'max': 41.1} parse {'n': 300, 'p50': 0.1, 'p95': 0.2, 'max': 0.3}
+  trip (300 answers) p50/p95 ms: ask 1.115/3.65, build 0.072/0.151, decode 0.1/0.2, frameWait 12.2/15.8, hostTail 0.024/0.063, ipc 1.641/7.974, kB 1.478/2.928, parse 0.1/0.2, pool 0.022/0.065, queue 2.545/21.437, swap 0/0.1, toValue 0.263/0.554, total 17.6/35.5, transfer 1.711/8.123, wire 0.189/0.381

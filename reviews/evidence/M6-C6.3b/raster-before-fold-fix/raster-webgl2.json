@@ -1,0 +1,622 @@
+{
+  "kind": "toontown.c63b.skin-raster",
+  "tolerancePx": 2,
+  "when": "2026-12-13T01:50:58",
+  "backend": "webgl2",
+  "backendSeen": "webgl2",
+  "cases": [
+    {
+      "backend": "webgl2",
+      "skin": "vector",
+      "quality": "medium",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 13230,
+      "kernelArea": 12800,
+      "differing": 430,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 270,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "vector",
+      "quality": "medium",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9634,
+      "kernelArea": 7255,
+      "differing": 2473,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 1806,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "vector",
+      "quality": "medium",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 17685,
+      "kernelArea": 17200,
+      "differing": 485,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 270,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "vector",
+      "quality": "highest",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 13230,
+      "kernelArea": 12800,
+      "differing": 430,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 270,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "vector",
+      "quality": "highest",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 10117,
+      "kernelArea": 7277,
+      "differing": 2912,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 2172,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "vector",
+      "quality": "highest",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 17685,
+      "kernelArea": 17200,
+      "differing": 485,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 270,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "bitmap",
+      "quality": "medium",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 128322,
+      "kernelArea": 12800,
+      "differing": 115842,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 114370,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "bitmap",
+      "quality": "medium",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 128449,
+      "kernelArea": 9650,
+      "differing": 118971,
+      "worstEdgeDistancePx": 198,
+      "beyondTolerance": 117689,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "bitmap",
+      "quality": "medium",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 128295,
+      "kernelArea": 17200,
+      "differing": 111523,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 109982,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "bitmap",
+      "quality": "highest",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 128322,
+      "kernelArea": 12800,
+      "differing": 115842,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 114370,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "bitmap",
+      "quality": "highest",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 128445,
+      "kernelArea": 9854,
+      "differing": 118781,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 117480,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "bitmap",
+      "quality": "highest",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 128295,
+      "kernelArea": 17200,
+      "differing": 111523,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 109982,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "translucent",
+      "quality": "medium",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 116000,
+      "kernelArea": 12800,
+      "differing": 128164,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 125766,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "translucent",
+      "quality": "medium",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 121551,
+      "kernelArea": 7230,
+      "differing": 128131,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 125002,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "translucent",
+      "quality": "medium",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 111815,
+      "kernelArea": 17280,
+      "differing": 128349,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 125584,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "translucent",
+      "quality": "highest",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 116000,
+      "kernelArea": 12800,
+      "differing": 128164,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 125766,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "translucent",
+      "quality": "highest",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 121515,
+      "kernelArea": 7275,
+      "differing": 128124,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 124780,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    },
+    {
+      "backend": "webgl2",
+      "skin": "translucent",
+      "quality": "highest",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 111815,
+      "kernelArea": 17280,
+      "differing": 128349,
+      "worstEdgeDistancePx": 199,
+      "beyondTolerance": 125584,
+      "background": {
+        "view": [
+          179,
+          179,
+          179
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": false
+    }
+  ],
+  "pass": false
+}

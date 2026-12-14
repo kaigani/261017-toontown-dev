@@ -40,7 +40,16 @@ pub fn wait(h: &ExecutorHandle, started: &Value) -> Value {
     rec
 }
 
+/// The system font list read before a job starts (ruling E-43, SI-215): a render job that meets text or checks missing
+/// fonts waits for the list at most 20 s and then refuses `fontsLoading` for a later retry. On a slow runner the first
+/// read took longer (run 47103485832, `c33_range::names_conflicts_and_formats` on `windows-latest`); these tests are
+/// about the jobs, not the scan, so they wait for it first, generously.
+pub fn fonts_read() {
+    let _ = tt_vector::fonts::ready_within(Duration::from_secs(300));
+}
+
 pub fn job_ok(h: &ExecutorHandle, id: &str, params: Value) -> Value {
+    fonts_read();
     let started = ok(h, id, params.clone());
     let rec = wait(h, &started);
     assert_eq!(rec["state"], "succeeded", "{id} {params}: {rec}");
@@ -48,6 +57,7 @@ pub fn job_ok(h: &ExecutorHandle, id: &str, params: Value) -> Value {
 }
 
 pub fn job_err(h: &ExecutorHandle, id: &str, params: Value) -> Value {
+    fonts_read();
     let started = ok(h, id, params.clone());
     let rec = wait(h, &started);
     assert_eq!(rec["state"], "failed", "{id} {params}: {rec}");

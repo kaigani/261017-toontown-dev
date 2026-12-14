@@ -24,6 +24,7 @@ function scene(grid: Scene['grid'], entries: SceneEntry[]): Scene {
   return {
     viewId: 'drawingView',
     documentRev: null,
+    buildSeq: null,
     background: [1, 2, 3, 255],
     grid,
     entries,

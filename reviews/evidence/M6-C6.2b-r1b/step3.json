@@ -1,0 +1,50 @@
+{
+  "step": 3,
+  "checks": [],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800AVCSJXY23C0CXB62"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800CQ5HPC720N3NVZGY",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "captureRuntime": "C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-b\\runtime\\c52b-r1b-pyoc5ash\\furniture.png"
+}

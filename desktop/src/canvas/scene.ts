@@ -1,12 +1,26 @@
-// A view's composition as `canvas_scene` answers it: the scene answer of docs/canvas-format.md §11, form 1.2 (the
+// A view's composition as `canvas_scene` answers it: the scene answer of docs/canvas-format.md §11-§12, form 1.3 (the
 // Drawing view, M4 C4.2b; the Camera view, M4 C4.3; the Contour Editor's overlay, M4 C4.4b; the Rust type is
-// `tt_executor::canvas::Scene`). Validated here, rules R1-R10 of §11.5 included (R7: every member with a domain is
+// `tt_executor::canvas::Scene`; the Top and Side views and the staging overlays, M6 C6.1, §12). Validated here, rules
+// R1-R10 of §11.5 and R11-R14 of §12.3 included (R7: every member with a domain is
 // checked against it): a malformed answer is refused, never half-applied.
 //
 // 64-bit identities (the engine generation and drawing revisions, u64 in Rust) are carried exactly as `bigint`
 // (docs/canvas-format.md §6): the host's JSON is parsed losslessly (`parseWireJson`), and an integer the parser kept
 // as a number is converted. Coordinates and opacities stay floating numbers.
 
+import {
+  orthoCamerasOf,
+  orthoOf,
+  segmentsOf,
+  stampOf,
+  toViewPixels,
+  stagingOf,
+  type PlaneParts,
+  type SceneOrtho,
+  type SceneOrthoCamera,
+  type SceneSegment,
+  type StagingOverlay,
+} from './sceneStaging';
 import type { Anchor6, SceneContours } from './contour';
 import type { Box, Pt, SceneSelection } from './selection';
 
@@ -25,8 +39,47 @@ export interface SceneEntry {
   outline: boolean;
   /** Camera view: the element this occurrence draws (§11.3). */
   elementId?: string;
-  /** Camera view: drawing units → camera output pixels, the final renderer's plane matrix (§11.3). */
+  /** Camera view: drawing units → camera output pixels, the final renderer's plane matrix (§11.3); a skin entry's too,
+   *  in every state (its undeformed placement, form 1.9 as amended by F-127 item 6, §19.1). */
   matrix?: Matrix;
+  /** Form 1.9 (§19.1): the entry is drawn deformed from its TTSK payload. */
+  skin?: SceneSkin;
+  /** Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn from its deformed outline at `pose`. */
+  skinOutline?: SceneSkinOutline;
+  /** The canvas model's choice for a ready skin entry (never on the wire; §19.2): the resident it draws and the matrix
+   *  it draws it through. The payload of the entry's stamp through the skeleton's plane; a payload of an earlier stamp
+   *  still held, with its own last matrices (F-130 item 1: never deformed by another stamp's D_i); or, while the payload
+   *  loads or after it failed, the drawing's TTRD through `matrix`, undeformed. */
+  drawn?: { key: string; matrix: Matrix };
+}
+
+/** A skin entry's payload key and state (form 1.9, §19.1). */
+export interface SceneSkin {
+  skeletonId: string;
+  /** 16 lower-case hexadecimal digits. */
+  stamp: string;
+  state: 'ready' | 'pending' | 'cancelled' | 'tooLarge';
+  /** A ready entry's skeleton plane (the parser copies it from `skeletons`): its deformed vertices, the skeleton's
+   *  drawing units, are drawn through it (§19.1). */
+  plane?: Matrix;
+}
+
+/** An outline entry's deformed outline (form 1.9, §19.7). */
+export interface SceneSkinOutline {
+  skeletonId: string;
+  /** 16 lower-case hexadecimal digits: the skin's stamp and the frame's D_i. */
+  pose: string;
+  /** The skeleton's plane (the parser copies it from `skeletons`): the deformed outline is drawn through it. */
+  plane: Matrix;
+}
+
+/** A skeleton with a ready skin entry (form 1.9, §19.1). */
+export interface SceneSkeleton {
+  id: string;
+  /** The skeleton's drawing units → camera output pixels. */
+  plane: Matrix;
+  /** D_i per bone (05 §13.3 step 1), the skeleton's drawing units, in its payloads' bone order. */
+  d: Matrix[];
 }
 
 /** An affine `[a, b, c, d, e, f]`: `(x, y) → (a x + c y + e, b x + d y + f)`. */
@@ -62,6 +115,9 @@ export interface Scene {
   viewId: string;
   /** The document revision the scene was built at (u64, exact; C43B-R3S-02). `null` from an answer without it. */
   documentRev: bigint | null;
+  /** Form 1.7 (docs/canvas-format.md §16; ruling F-83 item 6): the engine's build order of its answers; `null` in an
+   *  older form. Two answers of the same `documentRev` are ordered by it. */
+  buildSeq: bigint | null;
   background: Rgba;
   grid: SceneGrid;
   entries: SceneEntry[];
@@ -74,8 +130,8 @@ export interface Scene {
   selection: SceneSelection | null;
   /** The answer's form (§11.2): `1.0` when absent. */
   sceneForm: string;
-  /** `drawing` (absent) or `camera`. */
-  viewType: 'drawing' | 'camera';
+  /** `drawing` (absent), `camera`, or (form 1.3) `top` or `side`. */
+  viewType: 'drawing' | 'camera' | 'top' | 'side';
   /** Camera view: the scene frame shown. */
   frame: number | null;
   /** Camera view: the camera, `null` without a current camera (SI-147); `null` in the Drawing view too. */
@@ -92,6 +148,19 @@ export interface Scene {
   textBoxes: SceneTextBox[] | null;
   /** The current colour (03 §2.4), for a canvas that mounts after it was chosen (D-85 item 2); `null` when absent. */
   currentColour?: string | null;
+  /** Form 1.3, Top and Side views: the mapping, the elements edge-on and the cameras (§12.1); `null` elsewhere. */
+  ortho?: SceneOrtho | null;
+  segments?: SceneSegment[] | null;
+  /** Form 1.4: the segments' stamp (Top, Side). */
+  segmentsStamp?: string | null;
+  cameras?: SceneOrthoCamera[] | null;
+  /** Form 1.3, the scene views: the staging overlays and the tool's furniture (§12.2); `null` when absent. */
+  staging?: StagingOverlay | null;
+  /** Form 1.9, Camera view: the skeletons with a ready skin entry (§19.1); `null` when absent. */
+  skeletons?: SceneSkeleton[] | null;
+  /** Form 1.5, Top and Side: the geometry as the answer gave it, in plane units (§14), the overlay's anchored
+   *  triangles built from it; `segments`, `cameras` and `staging` above are the same in view pixels. */
+  plane?: PlaneParts | null;
 }
 
 /** The Text tool's edit session (§11.10), drawing units. */
@@ -221,7 +290,8 @@ function matrixOf(v: unknown, where: string): Matrix {
   throw new TypeError(`${where}: not a matrix`);
 }
 
-function orderedBox(v: unknown, where: string): Box {
+/** A box `[x0, y0, x1, y1]` with its minimum first (the overlays' boxes). */
+export function orderedBox(v: unknown, where: string): Box {
   const b = box(v, where);
   if (!(b[0] <= b[2] && b[1] <= b[3])) throw new TypeError(`${where}: min above max`);
   return b;
@@ -383,6 +453,75 @@ function textBoxesOf(v: unknown): SceneTextBox[] | null {
   });
 }
 
+/** The minor number of a `sceneForm` `1.<minor>` (validated by R1 first). */
+function formMinor(form: string): number {
+  return Number(form.split('.')[1] ?? '0');
+}
+
+/** The parts of the last answers the window holds (form 1.4, docs/canvas-format.md §13): each staging path by node, and
+ *  the segments, as the answer sent them (with their stamps). */
+export interface HeldParts {
+  paths: Map<string, { stamp: string; item: unknown }>;
+  segments: { stamp: string; list: unknown } | null;
+}
+
+/** The `known` member of a request: the stamps of the parts held (§13.1). */
+export function knownOf(held: HeldParts): Record<string, unknown> {
+  const paths: Record<string, string> = {};
+  for (const [node, p] of held.paths) paths[node] = p.stamp;
+  return held.segments ? { paths, segments: held.segments.stamp } : { paths };
+}
+
+/** A form 1.4 answer with its kept parts replaced by the held parts they stand for (§13.2), ready for
+ *  `parseSceneAnswer` (R15 then checks the assembled lists). R16: a kept part the window does not hold refuses the answer
+ *  (a TypeError naming it); the caller asks again without `known`. */
+export function assembleSceneAnswer(raw: unknown, held: HeldParts): unknown {
+  const a = obj(raw);
+  const s = a ? obj(a['scene']) : null;
+  if (!a || !s) return raw;
+  const out: Record<string, unknown> = { ...s };
+  const staging = obj(s['staging']);
+  const paths = staging ? staging['paths'] : undefined;
+  if (staging && Array.isArray(paths)) {
+    const whole = (paths as unknown[]).map((p, i) => {
+      const r = obj(p);
+      const kept = r ? r['kept'] : undefined;
+      if (kept === undefined) return p;
+      const node = typeof r?.['nodeId'] === 'string' ? r['nodeId'] : '';
+      const h = held.paths.get(node);
+      if (h?.stamp !== kept)
+        throw new TypeError(`staging/paths/${String(i)}/kept: a part the window does not hold`);
+      return h.item;
+    });
+    out['staging'] = { ...staging, paths: whole };
+  }
+  const seg = obj(s['segments']);
+  if (seg && 'kept' in seg) {
+    if (!held.segments || held.segments.stamp !== seg['kept'])
+      throw new TypeError('segments/kept: a part the window does not hold');
+    out['segments'] = held.segments.list;
+    out['segmentsStamp'] = held.segments.stamp;
+  }
+  return { ...a, scene: out };
+}
+
+/** The parts of an assembled answer the window holds from now on (§13.2): its stamped paths and segments. */
+export function heldOf(assembled: unknown): HeldParts {
+  const held: HeldParts = { paths: new Map(), segments: null };
+  const s = obj(obj(assembled)?.['scene']);
+  const staging = s ? obj(s['staging']) : null;
+  const paths = staging?.['paths'];
+  if (Array.isArray(paths))
+    for (const p of paths as unknown[]) {
+      const r = obj(p);
+      if (r && typeof r['nodeId'] === 'string' && typeof r['stamp'] === 'string')
+        held.paths.set(r['nodeId'], { stamp: r['stamp'], item: p });
+    }
+  if (s && typeof s['segmentsStamp'] === 'string' && Array.isArray(s['segments']))
+    held.segments = { stamp: s['segmentsStamp'], list: s['segments'] };
+  return held;
+}
+
 /** Validates a `canvas_scene` answer; throws a TypeError naming the first malformed field. */
 export function parseSceneAnswer(v: unknown): SceneAnswer {
   const a = obj(v);
@@ -398,11 +537,19 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
   const formRaw = s['sceneForm'];
   const sceneForm = formRaw === undefined ? '1.0' : str(formRaw, 'sceneForm');
   if (!/^1\.\d+$/.test(sceneForm)) throw new TypeError(`sceneForm: unknown ${sceneForm}`);
-  // R2.
+  // R2 (form 1.3 adds the Top and Side views).
   const viewTypeRaw = s['viewType'] === undefined ? 'drawing' : str(s['viewType'], 'viewType');
-  if (viewTypeRaw !== 'drawing' && viewTypeRaw !== 'camera')
+  if (
+    viewTypeRaw !== 'drawing' &&
+    viewTypeRaw !== 'camera' &&
+    viewTypeRaw !== 'top' &&
+    viewTypeRaw !== 'side'
+  )
     throw new TypeError(`viewType: unknown ${viewTypeRaw}`);
   const camera = viewTypeRaw === 'camera';
+  const orthographic = viewTypeRaw === 'top' || viewTypeRaw === 'side';
+  // R24, R26 (form 1.9): the skeletons with a ready skin entry, a Camera view answer's alone.
+  const skeletons = skeletonsOf(s['skeletons'], camera, formMinor(sceneForm));
   const entriesRaw = s['entries'];
   if (!Array.isArray(entriesRaw)) throw new TypeError('entries: not an array');
   const entries = entriesRaw.map((e: unknown, i): SceneEntry => {
@@ -414,12 +561,26 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       throw new TypeError(`entries/${String(i)}/role: ${role} is not a Camera view role`);
     const tint = o['tint'];
     const at = `entries/${String(i)}`;
-    // R4 (Camera view: every occurrence names its element and matrix) and R6 (Drawing view: no matrix).
-    let occurrence: { elementId?: string; matrix?: Matrix } = {};
+    // R4 (Camera view: every occurrence names its element and matrix, a skin entry's in every state, R25) and R6
+    // (Drawing view: no matrix).
+    let occurrence: {
+      elementId?: string;
+      matrix?: Matrix;
+      skin?: SceneSkin;
+      skinOutline?: SceneSkinOutline;
+    } = {};
+    const skin = skinOf(o['skin'], at, camera, formMinor(sceneForm), skeletons);
+    const outline = bool(o['outline'], `${at}/outline`);
+    const skinOutline = skinOutlineOf(o['skinOutline'], at, camera, formMinor(sceneForm), skeletons, outline);
     if (camera) {
       const id = str(o['elementId'], `${at}/elementId`);
       if (id === '') throw new TypeError(`${at}/elementId: empty`);
-      occurrence = { elementId: id, matrix: matrixOf(o['matrix'], `${at}/matrix`) };
+      occurrence = {
+        elementId: id,
+        matrix: matrixOf(o['matrix'], `${at}/matrix`),
+        ...(skin ? { skin } : {}),
+        ...(skinOutline ? { skinOutline } : {}),
+      };
     } else if (o['matrix'] !== undefined) {
       throw new TypeError(`${at}/matrix: a Drawing view entry has no matrix`);
     }
@@ -431,7 +592,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       opacity: unit(o['opacity'], `entries/${String(i)}/opacity`),
       tint: tint === null ? null : rgba(tint, `entries/${String(i)}/tint`),
       shade: bool(o['shade'], `entries/${String(i)}/shade`),
-      outline: bool(o['outline'], `entries/${String(i)}/outline`),
+      outline,
     };
   });
   // R3, R4, R5, R6: the Camera view's members.
@@ -450,9 +611,43 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       throw new TypeError('overlays.cameraFrame: not [0, 0, width, height] of camera.size');
     if (s['drawingPivot'] != null) throw new TypeError('drawingPivot: a Camera view answer has none');
     if (s['selection'] != null) throw new TypeError('selection: a Camera view answer has none');
+  } else if (orthographic) {
+    // R17 (form 1.4, docs/canvas-format.md §13): a Top or Side answer of an older form is refused whole, not half-read.
+    if (formMinor(sceneForm) < 5)
+      throw new TypeError(`sceneForm: a Top or Side view answer is form 1.5, not ${sceneForm}`);
+    // R11: a Top or Side answer has its mapping, segments and cameras, no drawings, no camera image, no overlays.
+    frame = positiveInt(s['frame'], 'frame');
+    if (entries.length > 0) throw new TypeError('entries: a Top or Side view answer has none');
+    if (s['camera'] !== undefined || s['overlays'] !== undefined)
+      throw new TypeError('camera: a Top or Side view answer has no camera or overlays');
   } else if (s['camera'] !== undefined || s['overlays'] !== undefined) {
     throw new TypeError('camera: a Drawing view answer has no camera or overlays');
   }
+  // R14: the Top and Side views' members belong to those views.
+  if (!orthographic && (s['ortho'] != null || s['segments'] != null || s['cameras'] != null))
+    throw new TypeError('ortho: only a Top or Side view answer has a plane mapping, segments and cameras');
+  // Form 1.5 (§14): the Top and Side views' geometry comes in plane units, mapped once to view pixels here (R19 first).
+  const ortho = orthographic ? orthoOf(s['ortho']) : null;
+  if (ortho?.thinnedAt === null) throw new TypeError('ortho/thinnedAt: missing');
+  const segments = orthographic ? segmentsOf(s['segments']) : null;
+  const cameras = orthographic ? orthoCamerasOf(s['cameras']) : null;
+  const staging =
+    s['staging'] == null || viewTypeRaw === 'drawing'
+      ? null
+      : stagingOf(
+          s['staging'],
+          formMinor(sceneForm) >= 4,
+          formMinor(sceneForm) >= 6,
+          formMinor(sceneForm) >= 8,
+          formMinor(sceneForm) >= 9,
+        );
+  // R20 (§14.1): a Top or Side furniture gives its corners in plane units, a Camera view's its box in view pixels.
+  const fu = staging?.furniture ?? null;
+  if (fu && orthographic && !fu.corners) throw new TypeError('staging/furniture/corners: missing');
+  if (fu && !orthographic && fu.corners)
+    throw new TypeError('staging/furniture/corners: only a Top or Side view answer has them');
+  const plane: PlaneParts | null = ortho && segments && cameras ? { segments, cameras, staging } : null;
+  const view = ortho && plane ? toViewPixels(ortho.planeToView, plane) : null;
   const coloursRaw = obj(s['colours']);
   if (!coloursRaw) throw new TypeError('colours: not an object');
   const colours: Record<string, Rgba> = {};
@@ -462,6 +657,13 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     scene: {
       viewId: str(s['viewId'], 'viewId'),
       // C43B-R3S-02: the revision the scene was built at (absent from an answer of an earlier form).
+      // R22 (form 1.7): the build sequence, an unsigned 64-bit integer.
+      buildSeq:
+        formMinor(sceneForm) >= 7
+          ? u64(s['buildSeq'], 'buildSeq')
+          : s['buildSeq'] === undefined || s['buildSeq'] === null
+            ? null
+            : u64(s['buildSeq'], 'buildSeq'),
       documentRev:
         s['documentRev'] === undefined || s['documentRev'] === null
           ? null
@@ -488,11 +690,153 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       textEdit: textEditOf(s['textEdit']),
       textBoxes: textBoxesOf(s['textBoxes']),
       currentColour: typeof s['currentColour'] === 'string' ? s['currentColour'] : null,
+      ortho,
+      segments: view ? view.segments : segments,
+      // R18: a form 1.4 Top or Side answer's segments carry their stamp.
+      segmentsStamp: orthographic ? stampOf(s['segmentsStamp'], 'segmentsStamp') : null,
+      cameras: view ? view.cameras : cameras,
+      staging: view ? view.staging : staging,
+      plane,
+      skeletons,
     },
   };
 }
 
-/** The resident key of an entry: the drawing, and its outline-only form apart (02 §10.2). */
-export function residentKey(e: Pick<SceneEntry, 'drawingId' | 'outline'>): string {
-  return e.outline ? `${e.drawingId}#outline` : e.drawingId;
+/** R24 and R26: `skeletons`, present only in a Camera view answer of form 1.9 or later; each a non-empty, distinct
+ *  `id`, an invertible `plane` and a non-empty `d` of matrices. */
+export function skeletonsOf(v: unknown, camera: boolean, minor: number): SceneSkeleton[] | null {
+  if (v === undefined || v === null) return null;
+  if (!camera || minor < 9)
+    throw new TypeError('skeletons: only in a Camera view answer of form 1.9 or later');
+  if (!Array.isArray(v)) throw new TypeError('skeletons: not an array');
+  const seen = new Set<string>();
+  return v.map((k: unknown, i): SceneSkeleton => {
+    const at = `skeletons/${String(i)}`;
+    const o = obj(k);
+    if (!o) throw new TypeError(`${at}: not an object`);
+    const id = str(o['id'], `${at}/id`);
+    if (id === '') throw new TypeError(`${at}/id: empty`);
+    if (seen.has(id)) throw new TypeError(`${at}/id: given twice`);
+    seen.add(id);
+    const d = o['d'];
+    if (!Array.isArray(d) || d.length === 0) throw new TypeError(`${at}/d: not a non-empty array`);
+    return {
+      id,
+      plane: matrixOf(o['plane'], `${at}/plane`),
+      d: d.map((m: unknown, j) => finiteMatrix(m, `${at}/d/${String(j)}`)),
+    };
+  });
+}
+
+/** Six finite numbers (a D_i may be singular: a bone scaled to nothing). */
+function finiteMatrix(v: unknown, where: string): Matrix {
+  if (Array.isArray(v) && v.length === 6 && v.every((x) => typeof x === 'number' && Number.isFinite(x)))
+    return v as unknown as Matrix;
+  throw new TypeError(`${where}: not six finite numbers`);
+}
+
+/** R25 and R26: an entry's `skin`. */
+function skinOf(
+  v: unknown,
+  at: string,
+  camera: boolean,
+  minor: number,
+  skeletons: SceneSkeleton[] | null,
+): SceneSkin | undefined {
+  if (v === undefined) return undefined;
+  if (!camera || minor < 9)
+    throw new TypeError(`${at}/skin: only in a Camera view answer of form 1.9 or later`);
+  const o = obj(v);
+  if (!o) throw new TypeError(`${at}/skin: not an object`);
+  const skeletonId = str(o['skeletonId'], `${at}/skin/skeletonId`);
+  if (skeletonId === '') throw new TypeError(`${at}/skin/skeletonId: empty`);
+  const stamp = str(o['stamp'], `${at}/skin/stamp`);
+  if (!/^[0-9a-f]{16}$/.test(stamp))
+    throw new TypeError(`${at}/skin/stamp: not 16 lower-case hexadecimal digits`);
+  const state = str(o['state'], `${at}/skin/state`);
+  if (state !== 'ready' && state !== 'pending' && state !== 'cancelled' && state !== 'tooLarge')
+    throw new TypeError(`${at}/skin/state: unknown ${state}`);
+  const k = (skeletons ?? []).find((x) => x.id === skeletonId);
+  if (state === 'ready' && !k)
+    throw new TypeError(`${at}/skin/skeletonId: a ready skin's skeleton is not in skeletons`);
+  return { skeletonId, stamp, state, ...(state === 'ready' && k ? { plane: k.plane } : {}) };
+}
+
+/** R28: an outline entry's `skinOutline`. */
+function skinOutlineOf(
+  v: unknown,
+  at: string,
+  camera: boolean,
+  minor: number,
+  skeletons: SceneSkeleton[] | null,
+  outline: boolean,
+): SceneSkinOutline | undefined {
+  if (v === undefined) return undefined;
+  if (!camera || minor < 9)
+    throw new TypeError(`${at}/skinOutline: only in a Camera view answer of form 1.9 or later`);
+  if (!outline) throw new TypeError(`${at}/skinOutline: only on an outline entry`);
+  const o = obj(v);
+  if (!o) throw new TypeError(`${at}/skinOutline: not an object`);
+  const skeletonId = str(o['skeletonId'], `${at}/skinOutline/skeletonId`);
+  if (skeletonId === '') throw new TypeError(`${at}/skinOutline/skeletonId: empty`);
+  const pose = str(o['pose'], `${at}/skinOutline/pose`);
+  if (!/^[0-9a-f]{16}$/.test(pose))
+    throw new TypeError(`${at}/skinOutline/pose: not 16 lower-case hexadecimal digits`);
+  const k = (skeletons ?? []).find((x) => x.id === skeletonId);
+  if (!k) throw new TypeError(`${at}/skinOutline/skeletonId: not in skeletons`);
+  return { skeletonId, pose, plane: k.plane };
+}
+
+/** An outline entry's deformed-outline resident key (§19.7): by drawing, element and pose (the bucket is the
+ *  resident's own). */
+export function skinOutlineKey(
+  e: Pick<SceneEntry, 'drawingId' | 'elementId' | 'skinOutline'>,
+): string | null {
+  return e.skinOutline ? `${e.drawingId}#outline:${e.elementId ?? ''}@${e.skinOutline.pose}` : null;
+}
+
+/** A skin entry's TTSK resident key: its drawing's, per element (§19.1: each skin element deforms its drawing by its
+ *  own weights). */
+export function skinKey(e: Pick<SceneEntry, 'drawingId' | 'elementId'>): string {
+  return `${e.drawingId}#skin:${e.elementId ?? ''}`;
+}
+
+/** The resident key an entry is drawn from: the canvas model's choice for a ready skin entry or its outline entry
+ *  (`drawn`); else the
+ *  drawing, its outline-only form apart (02 §10.2), a ready skin entry's TTSK payload apart again ([`skinKey`]). */
+export function residentKey(
+  e: Pick<SceneEntry, 'drawingId' | 'outline' | 'skin' | 'elementId' | 'drawn'>,
+): string {
+  if (e.drawn) return e.drawn.key;
+  if (e.outline) return `${e.drawingId}#outline`;
+  return e.skin?.state === 'ready' ? skinKey(e) : e.drawingId;
+}
+
+export const NOTICE_PENDING = 'Deforming the skin…';
+export const NOTICE_TOO_LARGE = 'Skin too large to deform (over 8,388,608 bone weights): drawn undeformed';
+export const NOTICE_FAILED = 'Skin could not be loaded: drawn undeformed';
+export const NOTICE_CANCELLED = 'Skin deformation cancelled';
+
+/** The view's notice line for its skin entries (form 1.9, §19.2; F-93, F-127 item 3): the first that applies of a
+ *  pending entry, a too-large one, one whose payload failed to load (`failed`), a cancelled one; else none. */
+export function skinNotice(
+  scene: Pick<Scene, 'entries'> | null,
+  failed: (e: SceneEntry) => boolean = () => false,
+): string | null {
+  if (!scene) return null;
+  let rank = 4;
+  for (const e of scene.entries) {
+    const s = e.skin?.state;
+    if (s === 'pending') return NOTICE_PENDING;
+    if (s === 'tooLarge') rank = Math.min(rank, 1);
+    else if (s === 'ready' && failed(e)) rank = Math.min(rank, 2);
+    else if (s === 'cancelled') rank = Math.min(rank, 3);
+  }
+  return [null, NOTICE_TOO_LARGE, NOTICE_FAILED, NOTICE_CANCELLED, null][rank] ?? null;
+}
+
+/** The matrix a Camera-view entry is drawn through (camera output pixels): its own, or a ready skin's skeleton plane. */
+export function entryMatrix(e: Pick<SceneEntry, 'matrix' | 'skin' | 'drawn'>): Matrix | undefined {
+  if (e.drawn) return e.drawn.matrix;
+  return e.skin?.state === 'ready' ? (e.skin.plane ?? e.matrix) : e.matrix;
 }

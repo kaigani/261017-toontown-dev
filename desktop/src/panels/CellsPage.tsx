@@ -15,7 +15,7 @@ import { useMessages } from '../shell/messagesApi';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
-import { useReadGate } from '../state/readGate';
+import { useReadGate, useReadQueue } from '../state/readGate';
 import { parseSheet } from '../xsheet/model';
 import { changedMeanwhile, sameOrder } from '../xsheet/windowDrag';
 
@@ -61,6 +61,8 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
   const [preview, setPreview] = useState(true);
   const [png, setPng] = useState<string | null>(null);
   const gate = useReadGate();
+  // One read of the cell in flight at a time (ruling F-82 item 3): the current frame changes every played frame.
+  const queue = useReadQueue();
   const thumbGate = useReadGate();
   const sending = useRef(false);
   /** The slider's press: the cells and the bank's order then (E-82 item 4). */
@@ -69,10 +71,10 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
   const slid = useRef<{ cells: string; bank: readonly string[]; at: number } | null>(null);
   const cellsKey = (x: Subject) => `${x.elementIds.join(',')}:${String(x.from)}-${String(x.to)}`;
 
-  const read = useCallback(() => {
-    if (!open) return;
+  const read = useCallback((): Promise<void> => {
+    if (!open) return Promise.resolve();
     const live = gate();
-    void (async () => {
+    return (async () => {
       const sel = await engine.run('cell.selection.get', {}).done;
       if (!live() || sel.status !== 'ok') return;
       const r = obj(sel.result);
@@ -125,8 +127,8 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
     reader.current = read;
   });
   useEffect(() => {
-    read();
-  }, [read]);
+    queue(read);
+  }, [queue, read]);
 
   // The drawing shown: the slider's during a drag, else the cell's.
   const shown = dragAt !== null && subject ? (subject.bank[dragAt] ?? null) : (subject?.drawing ?? null);
@@ -154,7 +156,7 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
     void engine
       .onEvent((e) => {
         // A playback frame's notice is not read for (E-84 item 3): the frame comes with `timeline.currentFrame.changed`.
-        if (REREAD.has(e.name) && !frameOnlyNotice(e.name, e.payload)) reader.current();
+        if (REREAD.has(e.name) && !frameOnlyNotice(e.name, e.payload)) queue(() => reader.current());
         if (e.name === 'shell.thumbnailsReady') thumbReader.current();
       })
       .then((u) => {
@@ -165,7 +167,7 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
       stopped = true;
       off?.();
     };
-  }, [engine]);
+  }, [engine, queue]);
   useEffect(() => {
     readThumb();
   }, [readThumb]);

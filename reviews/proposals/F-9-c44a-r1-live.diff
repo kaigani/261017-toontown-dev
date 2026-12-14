@@ -1,0 +1,16 @@
+--- a/tests/adversarial/c44a-r1-live.py
++++ b/tests/adversarial/c44a-r1-live.py
+@@ -119,7 +119,12 @@
+    await c('edit.selection.set',{'context':'staging','ids':[eid] if selection else []})
+    await open_at('cameraView.canvas');tree=await d.McpTable.tree(t)
+    items=[x for x in flatten(tree) if '.sceneMenu.' in x.get('id','') and x.get('role')=='menuitem']
+-   t.run.check(len(items)==5 and {x.get('command',{}).get('commandId') for x in items}==required,'L1b Camera scene inventory '+str(selection),items)
++   commands={x.get('command',{}).get('commandId') for x in items}
++   # 05 §3.2 lines 326-328 (M6 C6.1, ruling F-9): the view's context offers at least cut, copy, paste, select all,
++   # deselect all, stacking order, collapse/expand, hierarchy navigation, attach to next object, detach from parent,
++   # lock and unlock all, and show/hide of the display options of 05 §4 (previous/next motion point is M6 C6.2's).
++   scene05={'element.order.move','element.collapsed.set','anim.hierarchy.select','anim.hierarchy.attach','anim.hierarchy.detach','element.lock.set','anim.display.allPegs.set','anim.display.pivotPath.set','anim.display.pegGhosts.set','anim.display.arms.set','anim.display.frameMarkers.set','anim.display.envelopes.set','anim.display.smoothPaths.set','anim.display.antialiasToolOverlays.set'}
++   t.run.check(required.issubset(commands) and scene05.issubset(commands),'L1b Camera scene inventory '+str(selection),items)
+    for initial in items:
+     await c('edit.selection.set',{'context':'staging','ids':[eid] if selection else []})
+     await open_at('cameraView.canvas');node=d.McpTable.node(await d.McpTable.tree(t),initial['id']);ref=node.get('command',{})

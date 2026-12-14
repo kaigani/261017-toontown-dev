@@ -1,0 +1,12 @@
+ok   the Camera view draws the skin with its metrics
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   playback: at least 100 frames measured
+ok   playback: every measured frame was drawn while playing (the intervals span less than the play time)
+ok   playback: work per frame p95 <= 8.0 ms (plan §12)
+ok   playback: at most 1% of intervals over twice the control's median
+{
+ "frames": 300,
+ "workP95": 3.8,
+ "long": 0.0,
+ "failures": []
+}

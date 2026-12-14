@@ -85,8 +85,17 @@ fn cv1_the_occurrences_are_the_renderers_elements_and_plane_matrices() {
     ok(&h, "element.parent.set", json!({ "elementIds": [child], "parentId": peg }));
     ok(&h, "element.visibility.set", json!({ "elementIds": [hidden, peg], "scope": "scene", "visible": false }));
     ok(&h, "app.context.set", json!({ "elementId": BOB, "frame": 1 }));
+    // Selection always visible stays off by default (M4's; ruling F-15 with c43a_r1_review case 6): hidden elements are
+    // absent, as the renderer has them.
     let s = scene(&h);
-    assert_eq!(s["sceneForm"], "1.2", "form 1.2 since C4.4b (the tools' overlays, docs/canvas-format.md §11.8-§11.9)");
+    assert_eq!(
+        s["sceneForm"], "1.9",
+        "form 1.9 since M6 C6.3b (the deformed skin, docs/canvas-format.md §19; 1.8 the Record tool's rotation handle, §17; 1.7 the \
+         build sequence, §16; 1.6 the selected motion \
+         points, §15; 1.5 the Top and Side overlay \
+         in plane units, §14; 1.4 the answer cut down to what changed, §13; 1.3 the Top and Side views and the staging \
+         overlays, §12)"
+    );
     assert_eq!(s["viewType"], "camera");
     assert_eq!(s["frame"], 1);
     let ids: Vec<&str> = s["entries"].as_array().unwrap().iter().map(|e| e["elementId"].as_str().unwrap()).collect();

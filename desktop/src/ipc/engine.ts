@@ -64,6 +64,9 @@ export interface ShellReport {
   focusedView?: 'timeline' | 'xsheet' | '';
   description?: string;
   pointer?: string;
+  /** The pointer's last position over a view's canvas, view pixels (View › Centre on Pointer, `view.pan.set
+   *  {atPointer}`, 01 line 595; C61C-R1-01). */
+  viewPointer?: { viewId: string; at: [number, number] | null };
   viewSizes?: Record<string, { width: number; height: number }>;
   /** The Timeline's track viewport width in pixels (`timeline.view.set`'s `lastFrame`; M5 C5.1). */
   timelineViewport?: number;
@@ -110,8 +113,38 @@ export interface TokenDelivery {
   delivery: number;
 }
 
+/** A canvas view that takes part in the window's commit trip (ruling F-75; design note 4 §8.5): the window's own commit,
+ *  undo and redo bring its scene answer back with the command's answer. */
+export interface SceneTripView {
+  /** The stamps of the parts the view holds (its `known`, §13.1), or `undefined` (asked whole). */
+  known(): Record<string, unknown> | undefined;
+  /** The view's scene answer from the trip (as `canvasScene` would give it), or the host's error for it; `command` the
+   *  command whose trip it was and `sentAt` when it was sent (`performance.now()`; the command-to-frame measurement). */
+  deliver(entry: ({ answer: unknown } | { error: unknown }) & { command: string; sentAt: number }): void;
+  /** The trip was sent at `sentAt` for `command`: the view's model as it was then is the one the frame must pass (the
+   *  change notice may arrive before the trip's answer, so the model at delivery may already be the newer one). */
+  sent?(command: string, sentAt: number): void;
+}
+
+/** The commands whose window answer may carry the views' scenes (F-75; the commit is `gestureCommit`). */
+const SCENE_TRIP_COMMANDS = new Set(['edit.undo', 'edit.redo']);
+
 export interface EngineApi {
   run(command: string, params?: Record<string, unknown>, options?: RunOptions): Running;
+  /** F-75: registers a canvas view for the commit trip; the returned function unregisters it. */
+  registerSceneView?(viewId: string, view: SceneTripView): () => void;
+  /** M6 C6.2b (design note 10 §2): the function editor's plot (`function_plot`), on the generation the window follows;
+   *  still unvalidated. Rejects with the host's error value. */
+  functionPlot?(request: Record<string, unknown>): Promise<unknown>;
+  /** The Motion tool's drag preview (`scene_path_preview`): the path through the dragged point. */
+  scenePathPreview?(request: Record<string, unknown>): Promise<unknown>;
+  /** A bone tool's drag preview (`scene_bone_preview`; ruling F-131 item 1): the bone overlay, the furniture, the skins'
+   *  stamps and the skeletons' matrices as a release at the point would show them. */
+  sceneBonePreview?(request: Record<string, unknown>): Promise<unknown>;
+  /** The motion recording's dots for the samples so far (`record_dots`). */
+  recordDots?(request: Record<string, unknown>): Promise<unknown>;
+  /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
+  motionPoints?(request: Record<string, unknown>): Promise<unknown>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -125,7 +158,9 @@ export interface EngineApi {
   onEvent(handler: (event: EngineEvent) => void): Promise<Unlisten>;
   /** `canvas_scene` (M4 C4.2b; design note 1 §9): a Drawing view's composition, still unvalidated
    *  (`canvas/scene.ts` validates it). Rejects with the host's error value. */
-  canvasScene(viewId: string): Promise<unknown>;
+  canvasScene(viewId: string, known?: Record<string, unknown>): Promise<unknown>;
+  /** The last `canvas_scene` answer's arrival (epoch ms), decode time and size (M6 C6.1c step (b) measurements). */
+  sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
   /** `canvas_load`: one drawing's TTRD payload (validated by `canvas/format.ts`). Rejects with the host's error value. */
   canvasLoad(
     drawingId: string,
@@ -134,7 +169,13 @@ export interface EngineApi {
     fastPencil?: boolean,
     /** Which objects (M4 C4.3b, preview note §3): every object, the selected ones, or the rest. */
     part?: 'all' | 'selection' | 'rest',
+    /** An outline entry's deformed outline (canvas-format §19.7): the skin element and the pose its `skinOutline` names.
+     *  Rejects with `canvas.stale` when the pose is no longer the element's. */
+    skin?: { elementId: string; pose: string; viewId?: string },
   ): Promise<ArrayBuffer>;
+  /** `canvas_skin` (canvas-format §19.4): a skin element's TTSK payload when its stamp is still `stamp` (validated by
+   *  `canvas/skin.ts`). Rejects with the host's error value (`canvas.stale`, `canvas.pending`, `ref.notFound`). */
+  canvasSkin?(elementId: string, stamp: string, viewId?: string): Promise<ArrayBuffer>;
   /** `gesture_commit` (M4 C4.2b; design note 2 §6): a gesture made in a view window, as `pointer` request fields; the
    *  host runs the headless `pointer` driver with the user's origin and answers its envelope. The request names the
    *  generation the window follows; a gesture of a replaced engine is refused, nothing run (D-7b). */
@@ -143,6 +184,8 @@ export interface EngineApi {
     pointerType?: 'mouse' | 'pen' | 'penEraser';
     events: unknown[];
     agentRequest?: number;
+    /** The grab a scene view's press recorded (`sceneGesture`; design note 2 §7): the gesture acts on what it found. */
+    grabId?: number;
   }): Promise<Envelope>;
   /** `gesture_abort` (P2; SI-135): a user press interrupted the agent gesture `agentRequest` the window was playing. */
   gestureAbort(agentRequest: number): Promise<void>;
@@ -174,6 +217,10 @@ export interface EngineApi {
    *  answers `{grabId, target}`; the release `{plan, envelopes}` or `{cancelled: true, error}` (E-10, E-23, E-28); the
    *  abort `{aborted: true}`. A refusal (no project, a stale generation, an unknown grab) is `{ok: false, error}`. */
   timingGesture(request: TimingGestureRequest): Promise<TimingGestureAnswer>;
+  /** `scene_gesture` (M6 C6.1b; design note 2 §7): a press in a scene view records what it grabs and answers
+   *  `{grabId, tool, grab}` (the release is `gestureCommit` with the grab id); an abort drops the grab (Escape, a lost
+   *  capture). On the generation the window follows (D-7b); a refusal is `{ok: false, error}`. */
+  sceneGesture(request: SceneGestureRequest): Promise<TimingGestureAnswer>;
   /** `canvas_presence`: this window's canvas for `viewId` is at `rect` (view pixels), or (`null`) went away. */
   canvasPresence(
     viewId: string,
@@ -239,6 +286,23 @@ export type TimingGestureRequest =
   | { readonly phase: 'press'; readonly layout: TimingLayout; readonly sample: TimingSample }
   | { readonly phase: 'release'; readonly grabId: number; readonly samples: readonly TimingSample[] }
   | { readonly phase: 'abort'; readonly grabId: number };
+
+/** A scene view's press (view pixels, the modifiers held) or the abort of its grab (M6 C6.1b). */
+export type SceneGestureRequest =
+  | {
+      readonly phase: 'press';
+      readonly view: string;
+      readonly x: number;
+      readonly y: number;
+      readonly modifiers: readonly string[];
+    }
+  | {
+      readonly phase: 'abort';
+      readonly grabId: number;
+      /** A lost capture asks the comparison a release makes (ruling F-45 item 1): the answer refuses
+       *  `gesture.targetChanged` when a target changed; Escape leaves it out and only drops the grab. */
+      readonly check?: boolean;
+    };
 
 export type TimingGestureAnswer =
   | { readonly ok: true; readonly value: Readonly<Record<string, unknown>> }
@@ -330,6 +394,9 @@ export function paramProblems(command: string, params: unknown): string[] {
   return violations(ref(entry.params), params, '', DEFS);
 }
 
+/** The last `canvas_scene` answer's arrival (epoch ms), decode time and size (M6 C6.1c step (b) measurements). */
+let lastSceneDecode: { receivedAt: number; decodeMs: number; bytes: number } | null = null;
+
 function decode(value: unknown): unknown {
   if (typeof value === 'string') return parseWireJson(value);
   if (value instanceof ArrayBuffer) {
@@ -394,9 +461,57 @@ export function createEngineApi(transport: HostTransport): EngineApi {
   const invoke = async (command: string, args: unknown): Promise<unknown> =>
     transport.invoke(command, { json: stringifyWireJson(args) });
   let generation = 0;
+  // F-75 (design note 4 §8.5): the open canvas views, asked in the window's commit trip.
+  const sceneViews = new Map<string, SceneTripView>();
+  const sceneAsks = (command: string, sentAt: number): Record<string, unknown>[] =>
+    [...sceneViews].map(([viewId, v]) => {
+      v.sent?.(command, sentAt);
+      const known = v.known();
+      return known ? { viewId, known } : { viewId };
+    });
+  /** The command's answer from a trip that asked for scenes: each view's entry handed to it, the envelope returned. The
+   *  host answers `{envelope, scenes}` only for a step; otherwise the envelope as before. */
+  const unwrapScenes = (value: unknown, command: string, sentAt: number): unknown => {
+    const v = decode(value);
+    if (typeof v !== 'object' || v === null || !('envelope' in v)) return value;
+    const o = v as { envelope: unknown; scenes?: unknown };
+    for (const e of Array.isArray(o.scenes) ? (o.scenes as unknown[]) : []) {
+      if (typeof e !== 'object' || e === null) continue;
+      const entry = e as Record<string, unknown>;
+      const view = typeof entry['viewId'] === 'string' ? sceneViews.get(entry['viewId']) : undefined;
+      if (!view) continue;
+      view.deliver(
+        'answer' in entry
+          ? { answer: entry['answer'], command, sentAt }
+          : { error: entry['error'], command, sentAt },
+      );
+    }
+    return o.envelope;
+  };
 
   return {
     generation: () => generation,
+    async functionPlot(request) {
+      return decode(await invoke('function_plot', { ...request, generation }));
+    },
+    async scenePathPreview(request) {
+      return decode(await invoke('scene_path_preview', { ...request, generation }));
+    },
+    async sceneBonePreview(request) {
+      return decode(await invoke('scene_bone_preview', { ...request, generation }));
+    },
+    async recordDots(request) {
+      return decode(await invoke('record_dots', { ...request, generation }));
+    },
+    async motionPoints(request) {
+      return decode(await invoke('motion_points', { ...request, generation }));
+    },
+    registerSceneView(viewId, view) {
+      sceneViews.set(viewId, view);
+      return () => {
+        if (sceneViews.get(viewId) === view) sceneViews.delete(viewId);
+      };
+    },
     setGeneration(next) {
       if (next === generation) return;
       generation = next;
@@ -419,9 +534,13 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       const request: Record<string, unknown> = { command, params };
       if (token) request['requestToken'] = token;
       if (options.dryRun) request['options'] = { dryRun: true };
+      // F-75: the window's undo and redo bring the open views' scenes back in the same trip.
+      const trip = SCENE_TRIP_COMMANDS.has(command) && !options.dryRun && sceneViews.size > 0;
+      const sentAt = typeof performance === 'undefined' ? 0 : performance.now();
+      if (trip) request['scenes'] = sceneAsks(command, sentAt);
       const done = invoke('run_command', request).then(
         (value) =>
-          asEnvelope(value) ??
+          asEnvelope(trip ? unwrapScenes(value, command, sentAt) : value) ??
           localFailure('ipc.invalidResponse', `the answer to ${command} is not a command envelope`),
         (error: unknown) => failureOf(error),
       );
@@ -456,8 +575,22 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       }
       return null;
     },
-    async canvasScene(viewId) {
-      return decode(await invoke('canvas_scene', { viewId }));
+    async canvasScene(viewId, known) {
+      // Form 1.4 (docs/canvas-format.md §13): the stamps of the parts the canvas holds, so only what changed is sent.
+      const raw = await invoke('canvas_scene', known ? { viewId, known } : { viewId });
+      // M6 C6.1c step (b): the decode's time and the answer's size, read by the canvas's measurements.
+      const receivedAt = performance.timeOrigin + performance.now();
+      const t0 = performance.now();
+      const v = decode(raw);
+      lastSceneDecode = {
+        receivedAt,
+        decodeMs: performance.now() - t0,
+        bytes: raw instanceof ArrayBuffer ? raw.byteLength : typeof raw === 'string' ? raw.length : 0,
+      };
+      return v;
+    },
+    sceneDecode() {
+      return lastSceneDecode;
     },
     async agentActing() {
       const v = decode(await invoke('agent_acting', {}));
@@ -504,9 +637,19 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async gestureCommit(request) {
       try {
-        const v = await transport.invoke('gesture_commit', { json: gestureJson({ ...request, generation }) });
+        // F-75: the user's own commit brings the open views' scenes back in the same trip (an agent's gesture the
+        // window played goes by the notice, as any other source of change).
+        const trip = request.agentRequest === undefined && sceneViews.size > 0;
+        const sentAt = typeof performance === 'undefined' ? 0 : performance.now();
+        const v = await transport.invoke('gesture_commit', {
+          json: gestureJson(
+            trip
+              ? { ...request, generation, scenes: sceneAsks('gesture_commit', sentAt) }
+              : { ...request, generation },
+          ),
+        });
         return (
-          asEnvelope(v) ??
+          asEnvelope(trip ? unwrapScenes(v, 'gesture_commit', sentAt) : v) ??
           localFailure('ipc.invalidResponse', 'the answer to a gesture is not a command envelope')
         );
       } catch (error) {
@@ -586,6 +729,23 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         return { ok: false, error: failure ?? { code: 'ipc.failed', message: String(error) } };
       }
     },
+    async sceneGesture(request) {
+      try {
+        const v = decode(
+          await transport.invoke('scene_gesture', { json: gestureJson({ ...request, generation }) }),
+        );
+        if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
+          return { ok: true, value: v as Record<string, unknown> };
+        }
+        return {
+          ok: false,
+          error: { code: 'ipc.invalidResponse', message: 'the answer to a scene press is not an object' },
+        };
+      } catch (error) {
+        const failure = failureOf(error).error;
+        return { ok: false, error: failure ?? { code: 'ipc.failed', message: String(error) } };
+      }
+    },
     async canvasPresence(viewId, rect, dpr) {
       await invoke('canvas_presence', { viewId, rect, dpr });
     },
@@ -610,11 +770,15 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         }
       });
     },
-    async canvasLoad(drawingId, bucket, outline = false, fastPencil = false, part = 'all') {
+    async canvasLoad(drawingId, bucket, outline = false, fastPencil = false, part = 'all', skin) {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_load', {
-        json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part }),
+        json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part, ...(skin ?? {}) }),
       });
+    },
+    async canvasSkin(elementId, stamp, viewId = 'cameraView') {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_skin', { json: stringifyWireJson({ elementId, stamp, viewId }) });
     },
     onEvent(handler) {
       return transport.listen(ENGINE_EVENT, (payload) => {

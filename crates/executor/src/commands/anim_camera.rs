@@ -313,7 +313,7 @@ pub(crate) struct CameraGetResult {
     scopes = [read],
     needs_project,
     example(title = "The current camera at frame 1", params = r#"{"frame": 1}"#),
-    agent_only = "agents read the evaluated camera (05 §19.1.5); the Properties panel shows it (M6 C6.2)",
+    gui = "read by the Properties panel's camera page (05 §12.3; M6 C6.2b, design note 10 §5)",
 )]
 pub(crate) fn anim_camera_get(cx: &mut Cx, p: GetParams) -> Result<CameraGetResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -427,7 +427,7 @@ pub(crate) fn anim_camera_set(cx: &mut Cx, p: SetParams) -> Result<CameraResult,
     if !ops.is_empty() {
         changes.push(EntryKey::Element(id.clone()), ops);
     }
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     emit_static(cx, &id, &["camera"]);
@@ -585,4 +585,46 @@ pub(crate) fn coalesce_changed(effects: &mut Vec<crate::cx::Effect>) {
     for i in remove.into_iter().rev() {
         effects.remove(i);
     }
+}
+
+// ----- anim.camera.select ------------------------------------------------------------------------------------------------
+
+/// The current scene's current camera (`anim.notFound` when the scene has none).
+fn current_camera(cx: &Cx) -> Result<Id, CommandError> {
+    let doc = cx.document()?;
+    let scene = scene_id(cx, None)?;
+    doc.scene(&scene)
+        .and_then(|s| s.current_camera_id().clone())
+        .filter(|c| doc.element(c).is_some())
+        .ok_or_else(|| not_found("current camera", scene.as_str()))
+}
+
+/// `anim.camera.select`'s precheck: the handler's check (the current scene has a current camera).
+pub(crate) fn precheck_select(cx: &Cx, _v: &Value) -> Result<(), CommandError> {
+    current_camera(cx).map(|_| ())
+}
+
+#[command(
+    id = "anim.camera.select",
+    precheck = precheck_select,
+    kind = ui,
+    label = "Select Current Camera",
+    scopes = [ui],
+    needs_project,
+    example(title = "Select the current scene's camera", params = "{}"),
+    gui = "Animation menu: Select Current Camera (05 §6.2; window M6 C6.2b)",
+)]
+pub(crate) fn anim_camera_select(cx: &mut Cx, _p: NoParams) -> Result<CameraResult, CommandError> {
+    // 05 §6.2: selected in the views and in the Timeline (the window shows its properties from the selection).
+    let camera = current_camera(cx)?;
+    let ids = vec![camera.as_str().to_owned()];
+    // Ruling F-102 item 6 (C62B-R1B-06): the camera's row is the Timeline's selected row, so a cell selection gives way
+    // (the Timeline draws the cells' rows while cells are selected, `cell.selection.get`).
+    cx.app_mut().set_selection(super::common::EditContext::Xsheet.as_str(), Vec::new());
+    cx.app_mut().set_selection(super::common::EditContext::Staging.as_str(), ids.clone());
+    cx.app_mut().set_selection(super::common::EditContext::Timeline.as_str(), ids);
+    // As a click on its row name does (element.select, element.current.set): the camera is the current element, whose
+    // page (the Properties panel's Element page, the camera's fields, 05 §12.3) the window brings forward (F-102 item 6).
+    super::element_read::put_current_element(cx, &camera)?;
+    Ok(CameraResult { camera_id: camera.as_str().to_owned() })
 }

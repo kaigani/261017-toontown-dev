@@ -17,6 +17,7 @@
 //!   it to straight alpha with `round(c × 255 / a)`.
 
 pub mod canvas;
+pub mod skin;
 
 use std::sync::Arc;
 
@@ -131,6 +132,16 @@ pub enum Item {
         transform: [f64; 6],
         /// Items, back to front.
         items: Vec<Item>,
+    },
+    /// Tiles that meet edge to edge, each under its own paint (a skin's warped fill, M6 C6.3b ruling F-140 item 2): each
+    /// tile replaces what the earlier tiles drew where it covers (its antialiased edge mixes the two), so where grown
+    /// tiles overlap the paint is drawn once, and the whole is composited over the scene once, clipped to `clip` (the
+    /// tiles' union, non-zero), whose edge is the only antialiased one. The tiles are grown past `clip` on every side.
+    Mosaic {
+        /// The union's outline.
+        clip: Vec<El>,
+        /// The tiles, each a fill.
+        tiles: Vec<Item>,
     },
 }
 
@@ -285,6 +296,18 @@ fn draw_items(
             }
             Item::Layer { transform, items } => {
                 draw_items(ctx, items, base * kurbo::Affine::new(*transform), keep_going, counter)?;
+            }
+            Item::Mosaic { clip, tiles } => {
+                ctx.set_transform(base);
+                ctx.reset_paint_transform();
+                ctx.set_fill_rule(PenikoFill::NonZero);
+                ctx.push_layer(Some(&bez(clip)), None, None, None, None);
+                let before = ctx.blend_mode();
+                ctx.set_blend_mode(peniko::BlendMode::new(peniko::Mix::Normal, peniko::Compose::Copy));
+                let drawn = draw_items(ctx, tiles, base, keep_going, counter);
+                ctx.set_blend_mode(before);
+                ctx.pop_layer();
+                drawn?;
             }
         }
     }

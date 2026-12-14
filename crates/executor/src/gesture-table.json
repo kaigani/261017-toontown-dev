@@ -1,5 +1,5 @@
 {
-  "$comment": "The gesture driver's table (M4 C4.3b; parity note \u00a72, ruling D-25): for each view type and tool, every command its gestures can end in (gesture.rs, scene_gesture.rs). Data, not prose: crates/executor/tests/c43/parity.rs verifies it against the driver both ways, and the parity manifest (desktop/src/ui-bindings/parity.json) copies it as the canvas surface. The rows of view `timeline` (M5 C5.1b) are the Timeline's gestures, the gesture's id as `tool`, and the commands the timing-gesture interpreter (timing_gesture.rs) commits for them; crates/executor/tests/c51b_timeline_gesture_table.rs verifies those rows against the interpreter both ways.",
+  "$comment": "The gesture driver's table (M4 C4.3b; parity note §2, ruling D-25): for each view type and tool (the Top and Side views from M6 C6.1, design note 2 §6), every command its gestures can end in (gesture.rs, scene_gesture.rs). Data, not prose: crates/executor/tests/c43/parity.rs verifies it against the driver both ways, and the parity manifest (desktop/src/ui-bindings/parity.json) copies it as the canvas surface. The rows of view `timeline` (M5 C5.1b) are the Timeline's gestures, the gesture's id as `tool`, and the commands the timing-gesture interpreter (timing_gesture.rs) commits for them; crates/executor/tests/c51b_timeline_gesture_table.rs verifies those rows against the interpreter both ways.",
   "rows": [
     {
       "view": "drawing",
@@ -339,24 +339,131 @@
       "view": "camera",
       "tool": "scene:select",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
       "view": "camera",
       "tool": "scene:transform",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
       "view": "camera",
       "tool": "scene:skew",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:rotate",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:scale",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.bone.pose.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:motion",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:record",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.record.run",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneCreate",
+      "commands": [
+        "anim.skeleton.create",
+        "anim.bone.create"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneSetup",
+      "commands": [
+        "anim.bone.rest.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneManipulate",
+      "commands": [
+        "anim.bone.pose.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneInverse",
+      "commands": [
+        "anim.bone.reach.apply"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneForward",
+      "commands": [
+        "anim.bone.reach.apply"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneInfluence",
+      "commands": [
+        "anim.bone.influence.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneParent",
+      "commands": [
+        "anim.bone.parent.set"
       ]
     },
     {
@@ -404,7 +511,10 @@
       "commands": [
         "element.order.set",
         "element.parent.set",
-        "element.parent.remove"
+        "element.parent.remove",
+        "anim.bone.parent.set",
+        "anim.skeleton.skin.add",
+        "anim.skeleton.skin.remove"
       ]
     },
     {
@@ -434,6 +544,157 @@
       "tool": "tracks:moveCells",
       "commands": [
         "cell.range.move"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "*",
+      "commands": [
+        "anim.tool.set",
+        "view.zoom.set",
+        "anim.camera.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:select",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:transform",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:skew",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:rotate",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:scale",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:motion",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "*",
+      "commands": [
+        "anim.tool.set",
+        "view.zoom.set",
+        "anim.camera.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:select",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:transform",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:skew",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:rotate",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:scale",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:motion",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
       ]
     }
   ]

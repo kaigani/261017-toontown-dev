@@ -1,0 +1,110 @@
+{
+  "cores": "ecores",
+  "logicalProcessors": "16-31",
+  "scene": "plan",
+  "seconds": 214.8,
+  "navigationWorkP95": 15.7,
+  "releaseToFrame": {
+    "n": 20,
+    "p50": 152.6,
+    "p95": 176.8,
+    "max": 181.3
+  },
+  "undoFrame": {
+    "n": 20,
+    "p50": 149.8,
+    "p95": 210.4,
+    "max": 217.3
+  },
+  "undoAndChangeFrame": {
+    "n": 40,
+    "p50": 121.7,
+    "p95": 172.1,
+    "max": 188.3
+  },
+  "dragSteps": [
+    {
+      "steps": 1,
+      "undoShownS": 0.462
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.587
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.461
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.469
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.801
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.667
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.449
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.664
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.773
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.733
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.453
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.459
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.684
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.796
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.473
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.53
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.445
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.446
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.659
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.818
+    }
+  ],
+  "measurementFailures": [
+    "navigate: work per frame p95 <= 8.0 ms (plan \u00a711): 15.7"
+  ]
+}

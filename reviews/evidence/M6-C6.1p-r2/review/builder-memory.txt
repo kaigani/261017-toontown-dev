@@ -1,0 +1,14 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 35s
+     Running tests\c61p_index_weight.rs (target\release\deps\c61p_index_weight-9f5c0bf0452486b0.exe)
+
+running 3 tests
+test a_snapshot_step_counts_its_documents_own_index_trees ... toontown: system fonts read in 6 ms (169 faces)
+the snapshot step and the rename counted 6758745 B
+ok
+test the_log_estimate_counts_each_kept_index_and_holds_within_1_5_times_of_the_memory ... 20000 pegs, 256 renames: 256 records, 79 kept documents, counted 266865653 B (3378046 B a kept document), held 264220686 B (0.99 x counted)
+ok
+test with_a_small_budget_the_log_releases_documents_to_stay_within_it ... budget 135043880 B: 258 records, 39 kept documents, counted 131858313 B
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.51s
+

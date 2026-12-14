@@ -1,0 +1,1635 @@
+{
+ "step": 10,
+ "checks": [
+  {
+   "label": "initial",
+   "rig": {
+    "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+    "boneGroupId": "el_01K7JJN801JNGG4WW821Y7GNTQ",
+    "skinGroupId": "el_01K7JJN802P053B8AYWJEN4JJG",
+    "skinIds": [
+     "el_01K7JJN800X6Q7QHX7D7AKBFPK"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800ASRZB8X6XF92XCG3",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 40.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.532088886237956,
+        "y": 1.2855752193730785
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800ZQYE2B1CTEQMGF6G",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 25.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.72504622962932,
+        "y": -0.9619053906074404
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": []
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 20.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-56f036",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:20.059Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-56f036",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:20.152Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800ASRZB8X6XF92XCG3"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "fields": [
+    {
+     "id": "properties.page.toolOptions",
+     "tag": "BUTTON",
+     "text": "Tool options",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.pen",
+     "tag": "BUTTON",
+     "text": "Pen",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.drawing",
+     "tag": "BUTTON",
+     "text": "Drawing",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.element",
+     "tag": "BUTTON",
+     "text": "Element",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.cells",
+     "tag": "BUTTON",
+     "text": "Cells",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.motionPoint",
+     "tag": "BUTTON",
+     "text": "Motion point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone",
+     "tag": "DIV",
+     "title": ""
+    },
+    {
+     "id": "properties.element.name",
+     "tag": "SPAN",
+     "text": "Hand",
+     "title": ""
+    },
+    {
+     "id": "properties.element.start",
+     "tag": "SPAN",
+     "text": "1",
+     "title": ""
+    },
+    {
+     "id": "properties.element.duration",
+     "tag": "SPAN",
+     "text": "48",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.mode",
+     "tag": "P",
+     "text": "At frame 1",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.length",
+     "tag": "INPUT",
+     "text": "",
+     "value": "2",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.rotation",
+     "tag": "INPUT",
+     "text": "",
+     "value": "40",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influence",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType",
+     "tag": "SELECT",
+     "value": "infinite",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType.infinite",
+     "tag": "OPTION",
+     "text": "Infinite",
+     "value": "infinite",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType.elliptical",
+     "tag": "OPTION",
+     "text": "Elliptical",
+     "value": "elliptical",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.lengthRadius",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1.5",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.widthRadius",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0.7",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.region",
+     "tag": "SPAN",
+     "text": "None",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.regionClear",
+     "tag": "BUTTON",
+     "text": "Clear",
+     "value": "",
+     "disabled": true,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.functionEditor",
+     "tag": "BUTTON",
+     "text": "Function editor\u2026",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    }
+   ],
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800V4BXP7VYA7NFHWY6",
+      "rev": 8,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800Y5PQDCNFQWEAWNYZ#skin:el_01K7JJN800X6Q7QHX7D7AKBFPK",
+      "rev": 5,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      64.00000000000006,
+      -22.99999999999997
+     ],
+     [
+      736,
+      355
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+      "boneId": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+      "root": [
+       232.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+      "boneId": "el_01K7JJN800ASRZB8X6XF92XCG3",
+      "root": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       429.79697762932557,
+       94.00778771510761
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+      "boneId": "el_01K7JJN800ZQYE2B1CTEQMGF6G",
+      "root": [
+       400.00000000000006,
+       238.80000000000004
+      ],
+      "tip": [
+       440.6025888592419,
+       219.86670187401668
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 15995384,
+    "lastError": null
+   }
+  },
+  {
+   "label": "final",
+   "rig": {
+    "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+    "boneGroupId": "el_01K7JJN801JNGG4WW821Y7GNTQ",
+    "skinGroupId": "el_01K7JJN802P053B8AYWJEN4JJG",
+    "skinIds": [
+     "el_01K7JJN800X6Q7QHX7D7AKBFPK"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800ASRZB8X6XF92XCG3",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 40.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.532088886237956,
+        "y": 1.2855752193730785
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800ZQYE2B1CTEQMGF6G",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 25.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.72504622962932,
+        "y": -0.9619053906074404
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": []
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 20.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-56f036",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:20.059Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-56f036",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:20.152Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800818GKH8RHDE7MDD4"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "fields": [
+    {
+     "id": "properties.page.toolOptions",
+     "tag": "BUTTON",
+     "text": "Tool options",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.pen",
+     "tag": "BUTTON",
+     "text": "Pen",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.drawing",
+     "tag": "BUTTON",
+     "text": "Drawing",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.element",
+     "tag": "BUTTON",
+     "text": "Element",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.cells",
+     "tag": "BUTTON",
+     "text": "Cells",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.motionPoint",
+     "tag": "BUTTON",
+     "text": "Motion point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton",
+     "tag": "DIV",
+     "title": ""
+    },
+    {
+     "id": "properties.element.name",
+     "tag": "SPAN",
+     "text": "Body",
+     "title": ""
+    },
+    {
+     "id": "properties.element.start",
+     "tag": "SPAN",
+     "text": "1",
+     "title": ""
+    },
+    {
+     "id": "properties.element.duration",
+     "tag": "SPAN",
+     "text": "48",
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.velocity",
+     "tag": "BUTTON",
+     "text": "Velocity\u2026",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.loops",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.constantZ",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.transformation",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.offsetEW",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.offsetEW.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Offset EW in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.offsetNS",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.offsetNS.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Offset NS in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.offsetFB",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.offsetFB.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Offset FB in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.rotation",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.rotation.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Rotation in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.skew",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.skew.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Skew in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.scaleEW",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.scaleEW.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Scale EW in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.scaleNS",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.scaleNS.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Scale NS in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.controls",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.keepProportions",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.useChildDrawingPivot",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.orientToPath",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.pivotEW",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.pivotEW.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Pivot EW in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.pivotNS",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.pivotNS.function",
+     "tag": "BUTTON",
+     "text": "f(x)",
+     "value": "",
+     "disabled": true,
+     "title": "Edit Pivot NS in the function editor \u2014 arrives with M6 C6.2"
+    },
+    {
+     "id": "properties.skeleton.pivotAppliesTo",
+     "tag": "SELECT",
+     "value": "rotation",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.pivotAppliesTo.rotation",
+     "tag": "OPTION",
+     "text": "Rotation",
+     "value": "rotation",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.pivotAppliesTo.scaling",
+     "tag": "OPTION",
+     "text": "Scaling",
+     "value": "scaling",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.pivotAppliesTo.both",
+     "tag": "OPTION",
+     "text": "Both",
+     "value": "both",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.advanced",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.groupOnExport",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.compositeForExportGroup",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.boneColour",
+     "tag": "INPUT",
+     "text": "",
+     "value": "#7fa3c8",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.showTrack",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.showRoot",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": true,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.showBones",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": true,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.showInfluence",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.vectorQuality",
+     "tag": "SELECT",
+     "value": "medium",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.vectorQuality.low",
+     "tag": "OPTION",
+     "text": "Low",
+     "value": "low",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.vectorQuality.medium",
+     "tag": "OPTION",
+     "text": "Medium",
+     "value": "medium",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.vectorQuality.high",
+     "tag": "OPTION",
+     "text": "High",
+     "value": "high",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.vectorQuality.highest",
+     "tag": "OPTION",
+     "text": "Highest",
+     "value": "highest",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.deformationEnabled",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": true,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.restPoseFrame",
+     "tag": "BUTTON",
+     "text": "Copy Rest Pose to Current Frame",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.skeleton.restPoseAll",
+     "tag": "BUTTON",
+     "text": "Copy Rest Pose to All Keyframes",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    }
+   ],
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800V4BXP7VYA7NFHWY6",
+      "rev": 8,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800Y5PQDCNFQWEAWNYZ#skin:el_01K7JJN800X6Q7QHX7D7AKBFPK",
+      "rev": 5,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:select",
+     "box": [
+      224.72000000000008,
+      158.72000000000003,
+      575.28,
+      173.28000000000003
+     ]
+    },
+    "cameraFrame": [
+     [
+      64.00000000000006,
+      -22.99999999999997
+     ],
+     [
+      736,
+      355
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+      "boneId": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+      "root": [
+       232.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+      "boneId": "el_01K7JJN800ASRZB8X6XF92XCG3",
+      "root": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       429.79697762932557,
+       94.00778771510761
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800818GKH8RHDE7MDD4",
+      "boneId": "el_01K7JJN800ZQYE2B1CTEQMGF6G",
+      "root": [
+       400.00000000000006,
+       238.80000000000004
+      ],
+      "tip": [
+       440.6025888592419,
+       219.86670187401668
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 15995384,
+    "lastError": null
+   }
+  }
+ ],
+ "dpr": 1,
+ "dpi": 96,
+ "ids": {
+  "Bob": "el_01K7JJN800X6Q7QHX7D7AKBFPK",
+  "Background": "el_01K7JJN800ZNSV084XQPSB87CH",
+  "sk": "el_01K7JJN800818GKH8RHDE7MDD4",
+  "Arm": "el_01K7JJN800PCNTE6H0C3VVXXDS",
+  "Hand": "el_01K7JJN800ASRZB8X6XF92XCG3",
+  "Leg": "el_01K7JJN800ZQYE2B1CTEQMGF6G"
+ },
+ "skeletonFields": [
+  {
+   "id": "properties.page.toolOptions",
+   "tag": "BUTTON",
+   "text": "Tool options",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.pen",
+   "tag": "BUTTON",
+   "text": "Pen",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.drawing",
+   "tag": "BUTTON",
+   "text": "Drawing",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.element",
+   "tag": "BUTTON",
+   "text": "Element",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.cells",
+   "tag": "BUTTON",
+   "text": "Cells",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.motionPoint",
+   "tag": "BUTTON",
+   "text": "Motion point",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton",
+   "tag": "DIV",
+   "title": ""
+  },
+  {
+   "id": "properties.element.name",
+   "tag": "SPAN",
+   "text": "Body",
+   "title": ""
+  },
+  {
+   "id": "properties.element.start",
+   "tag": "SPAN",
+   "text": "1",
+   "title": ""
+  },
+  {
+   "id": "properties.element.duration",
+   "tag": "SPAN",
+   "text": "48",
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.velocity",
+   "tag": "BUTTON",
+   "text": "Velocity\u2026",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.loops",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.constantZ",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.transformation",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.offsetEW",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.offsetEW.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Offset EW in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.offsetNS",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.offsetNS.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Offset NS in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.offsetFB",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.offsetFB.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Offset FB in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.rotation",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.rotation.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Rotation in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.skew",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.skew.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Skew in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.scaleEW",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.scaleEW.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Scale EW in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.scaleNS",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.scaleNS.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Scale NS in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.controls",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.keepProportions",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.useChildDrawingPivot",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.orientToPath",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.pivotEW",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.pivotEW.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Pivot EW in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.pivotNS",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.pivotNS.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Pivot NS in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.skeleton.pivotAppliesTo",
+   "tag": "SELECT",
+   "value": "rotation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.pivotAppliesTo.rotation",
+   "tag": "OPTION",
+   "text": "Rotation",
+   "value": "rotation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.pivotAppliesTo.scaling",
+   "tag": "OPTION",
+   "text": "Scaling",
+   "value": "scaling",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.pivotAppliesTo.both",
+   "tag": "OPTION",
+   "text": "Both",
+   "value": "both",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.advanced",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.groupOnExport",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.compositeForExportGroup",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.boneColour",
+   "tag": "INPUT",
+   "text": "",
+   "value": "#7fa3c8",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.showTrack",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.showRoot",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": true,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.showBones",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": true,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.showInfluence",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.vectorQuality",
+   "tag": "SELECT",
+   "value": "medium",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.vectorQuality.low",
+   "tag": "OPTION",
+   "text": "Low",
+   "value": "low",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.vectorQuality.medium",
+   "tag": "OPTION",
+   "text": "Medium",
+   "value": "medium",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.vectorQuality.high",
+   "tag": "OPTION",
+   "text": "High",
+   "value": "high",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.vectorQuality.highest",
+   "tag": "OPTION",
+   "text": "Highest",
+   "value": "highest",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.deformationEnabled",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": true,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.restPoseFrame",
+   "tag": "BUTTON",
+   "text": "Copy Rest Pose to Current Frame",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.skeleton.restPoseAll",
+   "tag": "BUTTON",
+   "text": "Copy Rest Pose to All Keyframes",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  }
+ ],
+ "captures": [
+  "step10-skeleton-page.png"
+ ]
+}

@@ -6,6 +6,7 @@
 import type { EngineApi, EngineEvent, Envelope } from '../ipc';
 import { refKey, type Availability, type CommandRef } from '../shell/availability';
 import { noteToolFamily, resetToolFamily } from '../canvas/toolFamily';
+import { readQueue } from './readGate';
 
 /** A slice name and the query that fills it. */
 export const SLICES = {
@@ -39,6 +40,9 @@ export const AVAILABILITY_EVENTS: ReadonlySet<string> = new Set([
   'draw.selection.changed',
   'edit.selection.changed',
   'shell.view',
+  // The scene views' display options and the per-node motion-path switches (05 §4; M6 C6.1b): their check marks and
+  // the toggles' completed states (the Timeline row's path switch, View › Staging Display, the scene context menu).
+  'anim.display.changed',
   // The system font list read or still being read (ruling E-43): a precheck that answered `fontsLoading` is asked again
   // (C5.1b round 1 observation; a control disabled while the fonts loaded stayed disabled until another refresh).
   'shell.fontsLoading',
@@ -187,6 +191,8 @@ export function createStore(engine: EngineApi): Store {
     }
   };
 
+  // A played frame's status-bar refresh: one in flight, the newest after it (ruling F-82 item 3).
+  const frameRefresh = readQueue();
   const refresh = async (names: readonly SliceName[], availability = true) => {
     const unique = [...new Set(names)];
     const results = await Promise.all(
@@ -278,7 +284,10 @@ export function createStore(engine: EngineApi): Store {
           const p = event.payload as { state?: unknown } | null;
           if (p?.state !== undefined) set({ ...state, slices: { ...state.slices, appState: p.state } });
         }
-        if (stale.length > 0) await refresh(stale, !frameAlone);
+        // A played frame refreshes the status bar alone; it is not awaited, so the events behind it are not held, and
+        // while one is in flight the frames after it make one more refresh, not one each (ruling F-82 item 3).
+        if (stale.length > 0 && frameAlone) frameRefresh(() => refresh(stale, false));
+        else if (stale.length > 0) await refresh(stale, !frameAlone);
         else if (AVAILABILITY_EVENTS.has(event.name)) await readAvailability();
       }
       set({ ...state, seq: Math.max(state.seq, event.seq) });

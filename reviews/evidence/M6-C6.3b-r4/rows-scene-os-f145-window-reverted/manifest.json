@@ -1,0 +1,13 @@
+{
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "all",
+  "seconds": 135.2,
+  "rows": 15,
+  "failed": [
+    "Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only"
+  ],
+  "failures": [
+    "D-39 Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a714.3 lines 1045, 1047; docs/canvas-format.md \u00a717; ruling F-102 item 2): [{\"expected\": {\"command\": \"anim.record.run\", \"params\": {}}, \"sent\": [], \"effect\": false, \"steps\": [], \"expectedSteps\": [[\"Record Motion\", \"user\"]]}]"
+  ]
+}

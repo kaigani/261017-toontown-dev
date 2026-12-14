@@ -1,0 +1,958 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a712.4 (line 903), \u00a719.1 item 1 (lines 1174-1177); ruling F-3; design note 9)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01M9SPE0X6V5MRTXCV0WNAWQCX",
+              "fov": 40.63945555988778,
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a75.1, \u00a73.1; ruling F-81 item 3 (round 1's step 3))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.transform.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN8004J72HSNDDP6J3C5V"
+              ],
+              "target": "static",
+              "position": {
+                "x": 0.125,
+                "z": 0.03333333333333333
+              },
+              "relative": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Move Element",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Element",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step): the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a714.3; spec/05_scene_planning.md:1304; design note 10 \u00a76)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.record.run",
+            "params": {
+              "nodeId": "el_01K7JJN8004J72HSNDDP6J3C5V",
+              "kind": "translate",
+              "handle": "corner",
+              "startFrame": 1,
+              "samples": [
+                {
+                  "t": 0,
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "t": 0.048,
+                  "x": 0.0123177082330087,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.064,
+                  "x": 0.0246354164660174,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.098,
+                  "x": 0.0369531246990261,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.131,
+                  "x": 0.0492708329320348,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.164,
+                  "x": 0.061588541165043496,
+                  "y": 0
+                },
+                {
+                  "t": 0.198,
+                  "x": 0.0739062493980522,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.215,
+                  "x": 0.08622395763106089,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.248,
+                  "x": 0.0985416658640696,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.282,
+                  "x": 0.1108593740970783,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.315,
+                  "x": 0.12317708233008699,
+                  "y": 0
+                },
+                {
+                  "t": 0.348,
+                  "x": 0.13549479056309569,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.382,
+                  "x": 0.1478124987961044,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.399,
+                  "x": 0.1601302070291131,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.432,
+                  "x": 0.17244791526212178,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.465,
+                  "x": 0.18476562349513048,
+                  "y": 0
+                },
+                {
+                  "t": 0.499,
+                  "x": 0.1970833317281392,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.533,
+                  "x": 0.2094010399611479,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.55,
+                  "x": 0.2217187481941566,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.583,
+                  "x": 0.23403645642716528,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.616,
+                  "x": 0.24635416466017399,
+                  "y": 0
+                },
+                {
+                  "t": 0.65,
+                  "x": 0.25867187289318266,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.683,
+                  "x": 0.27098958112619137,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.699,
+                  "x": 0.2833072893592001,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.732,
+                  "x": 0.2956249975922088,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.765,
+                  "x": 0.3079427058252175,
+                  "y": 0
+                },
+                {
+                  "t": 0.808,
+                  "x": 0.3079427058252175,
+                  "y": 0
+                }
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a714.3 lines 1045, 1047; docs/canvas-format.md \u00a717; ruling F-102 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.record.run",
+            "params": {
+              "nodeId": "el_01K7JJN8004J72HSNDDP6J3C5V",
+              "kind": "rotate",
+              "handle": "corner",
+              "startFrame": 1,
+              "samples": [
+                {
+                  "t": 0,
+                  "x": 0.12317708233008652,
+                  "y": 0.5881705681261654
+                },
+                {
+                  "t": 0.032,
+                  "x": 0.15397135291260827,
+                  "y": 0.5881705681261654
+                },
+                {
+                  "t": 0.065,
+                  "x": 0.17860676937862566,
+                  "y": 0.5881705681261654
+                },
+                {
+                  "t": 0.098,
+                  "x": 0.2094010399611474,
+                  "y": 0.582011714009661
+                },
+                {
+                  "t": 0.131,
+                  "x": 0.24019531054366916,
+                  "y": 0.582011714009661
+                },
+                {
+                  "t": 0.164,
+                  "x": 0.2648307270096866,
+                  "y": 0.5696940057766523
+                },
+                {
+                  "t": 0.181,
+                  "x": 0.2956249975922083,
+                  "y": 0.563535151660148
+                },
+                {
+                  "t": 0.214,
+                  "x": 0.32641926817473005,
+                  "y": 0.5573762975436436
+                },
+                {
+                  "t": 0.247,
+                  "x": 0.35105468464074746,
+                  "y": 0.5450585893106349
+                },
+                {
+                  "t": 0.28,
+                  "x": 0.3756901011067649,
+                  "y": 0.5327408810776263
+                },
+                {
+                  "t": 0.313,
+                  "x": 0.4064843716892866,
+                  "y": 0.5204231728446176
+                },
+                {
+                  "t": 0.347,
+                  "x": 0.431119788155304,
+                  "y": 0.5019466104951045
+                },
+                {
+                  "t": 0.364,
+                  "x": 0.4557552046213214,
+                  "y": 0.4896289022620958
+                },
+                {
+                  "t": 0.397,
+                  "x": 0.4803906210873388,
+                  "y": 0.47115233991258276
+                },
+                {
+                  "t": 0.43,
+                  "x": 0.4988671834368518,
+                  "y": 0.4526757775630697
+                },
+                {
+                  "t": 0.464,
+                  "x": 0.5235025999028693,
+                  "y": 0.43419921521355664
+                },
+                {
+                  "t": 0.497,
+                  "x": 0.5419791622523823,
+                  "y": 0.40956379874753923
+                },
+                {
+                  "t": 0.53,
+                  "x": 0.5604557246018953,
+                  "y": 0.39108723639802623
+                },
+                {
+                  "t": 0.547,
+                  "x": 0.5850911410679127,
+                  "y": 0.3664518199320088
+                },
+                {
+                  "t": 0.58,
+                  "x": 0.5974088493009214,
+                  "y": 0.34797525758249576
+                },
+                {
+                  "t": 0.613,
+                  "x": 0.6158854116504344,
+                  "y": 0.32333984111647834
+                },
+                {
+                  "t": 0.646,
+                  "x": 0.6343619739999475,
+                  "y": 0.29254557053395663
+                },
+                {
+                  "t": 0.679,
+                  "x": 0.6466796822329562,
+                  "y": 0.2679101540679392
+                },
+                {
+                  "t": 0.696,
+                  "x": 0.658997390465965,
+                  "y": 0.2432747376019218
+                },
+                {
+                  "t": 0.729,
+                  "x": 0.6713150986989737,
+                  "y": 0.21863932113590442
+                },
+                {
+                  "t": 0.762,
+                  "x": 0.677473952815478,
+                  "y": 0.18784505055338266
+                },
+                {
+                  "t": 0.805,
+                  "x": 0.677473952815478,
+                  "y": 0.18784505055338266
+                }
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a keys pressed during a held recording do not run; the release records once: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; ruling F-90)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a arrow keys left with the Timeline during a held recording move nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; rulings F-90, F-105 item 3)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 31
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; rulings F-90, F-105 item 3)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 31
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Escape during a held recording cancels it; nothing is committed: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056, line 399; ruling F-90)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a Motion tool click on a motion point shows its Properties page: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 449; spec/05_scene_planning.md:1254; ruling F-101 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803WTPKS62XQMSX357P/mp_01K7JJN801AXC26SMBXKPHZJ5T"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 line 702, line 397; SI-245; ruling F-107 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN80332RF85JFSBVW4R29/mp_01K7JJN801H4RQPKVYRW9X15WZ",
+                "ch_01K7JJN80332RF85JFSBVW4R29/mp_01K7JJN802SCM8DNPQ029XEMJ1"
+              ],
+              "tension": 0.76
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks: Delete removes both: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/01_application_shell.md:1098; 05 line 457; SI-245; ruling F-107 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "edit.delete",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Delete",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Delete",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1,
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "os",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-qbhpw2uu\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-qbhpw2uu\\D39-recent.animpkg",
+      "before": "Zoom tool: Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off",
+      "afterClose": "Zoom tool: Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off",
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "os",
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "onStatusBar": [
+        "Status Bar",
+        "Status Bar"
+      ],
+      "onEffectsInViews": [
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "before": [
+        "",
+        ""
+      ],
+      "afterClose": [
+        "",
+        ""
+      ],
+      "sent": [],
+      "ok": true
+    }
+  }
+]

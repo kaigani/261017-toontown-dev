@@ -175,6 +175,48 @@ pub(crate) struct MotionPointPasteOptions {
     scale_pivot: bool,
 }
 
+impl MotionPointPasteOptions {
+    /// The properties these options choose, in 05 §15's order (`anim.point.paste`'s names).
+    pub(crate) fn chosen(&self) -> Vec<super::anim_clipboard::Property> {
+        use super::anim_clipboard::Property as P;
+        [
+            (self.x, P::X),
+            (self.y, P::Y),
+            (self.z, P::Z),
+            (self.tension, P::Tension),
+            (self.continuity, P::Continuity),
+            (self.bias, P::Bias),
+            (self.angle, P::Rotation),
+            (self.rotation_pivot, P::RotationPivot),
+            (self.scale_x, P::ScaleX),
+            (self.scale_y, P::ScaleY),
+            (self.scale_pivot, P::ScalePivot),
+        ]
+        .into_iter()
+        .filter_map(|(on, p)| on.then_some(p))
+        .collect()
+    }
+
+    /// The options that choose exactly `chosen`.
+    pub(crate) fn of(chosen: &[super::anim_clipboard::Property]) -> Self {
+        use super::anim_clipboard::Property as P;
+        let on = |p: P| chosen.contains(&p);
+        Self {
+            x: on(P::X),
+            y: on(P::Y),
+            z: on(P::Z),
+            tension: on(P::Tension),
+            continuity: on(P::Continuity),
+            bias: on(P::Bias),
+            angle: on(P::Rotation),
+            rotation_pivot: on(P::RotationPivot),
+            scale_x: on(P::ScaleX),
+            scale_y: on(P::ScaleY),
+            scale_pivot: on(P::ScalePivot),
+        }
+    }
+}
+
 impl Default for MotionPointPasteOptions {
     fn default() -> Self {
         Self {
@@ -207,7 +249,7 @@ fn stored_key(operation: &str) -> Option<&'static str> {
 /// Remembers an operation's options (and that it ran this session, for paste special again): the members the caller
 /// gave are stored in the one store (ruling E-19: the dialog gives every member it shows, so confirming it stores them
 /// all); the motion-point set is stored whole.
-fn remember(
+pub(crate) fn remember(
     cx: &mut Cx,
     operation: &str,
     options: Map<String, Value>,
@@ -234,7 +276,7 @@ fn remember(
     Ok(())
 }
 
-fn merged<T: Default + Serialize + for<'de> Deserialize<'de>>(
+pub(crate) fn merged<T: Default + Serialize + for<'de> Deserialize<'de>>(
     cx: &Cx,
     operation: &str,
     given: Option<&Map<String, Value>>,
@@ -453,6 +495,21 @@ fn copy_content(
                 for (id, parent) in picked {
                     let mut m = raw(&id)?;
                     m.insert("parentId".into(), json!(parent));
+                    // A bone names its skeleton and its rest frame in skeleton space (ruling F-121 item 1), so a paste
+                    // places it without the source bone, which a cut removes.
+                    if let Ok(bone) = Id::parse(&id)
+                        && doc.element(&bone).is_some_and(|e| *e.element_type() == ElementType::Bone)
+                    {
+                        if let Some(sk) = super::anim_bone::skeleton_above(doc, &bone) {
+                            m.insert("sourceSkeletonId".into(), json!(sk.as_str()));
+                        }
+                        if let Ok((root, direction, length)) = super::anim_bone::rest_frame(doc, &bone) {
+                            m.insert(
+                                "restFrame".into(),
+                                json!({ "x": root[0], "y": root[1], "rotation": direction, "length": length }),
+                            );
+                        }
+                    }
                     // The copy carries the element's drawing bank (C31-R1-04).
                     if let Some(b) = m.get("drawingBankId").and_then(Value::as_str).and_then(|b| Id::parse(b).ok()) {
                         payload.capture_bank(cx, doc, &b)?;
@@ -495,12 +552,9 @@ fn copy_content(
             (ClipboardKind::Keyframes, items)
         }
         Picked::Points(keys) => {
+            // One clipboard with `anim.point.copy` (design note 8 §1): the point and, for a keyframe, its values.
             let Some(k) = keys.first() else { return Err(nothing_selected(context)) };
-            let (channel, element, _) = channel_of(doc, k)?;
-            (
-                ClipboardKind::MotionPoint,
-                vec![obj(json!({ "channel": channel, "elementId": element, "point": doc.object_raw_json(k)?.1 }))],
-            )
+            (ClipboardKind::MotionPoint, vec![super::anim_clipboard::point_item(doc, k)?.0])
         }
         Picked::Library(keys) => {
             (ClipboardKind::Templates, top_level_library(doc, keys).iter().map(|k| raw(k)).collect::<Result<_, _>>()?)
@@ -648,9 +702,11 @@ fn with_descendants(doc: &Document, keys: &[String]) -> Result<Vec<(String, Fore
 }
 
 /// Derived and transient element properties (AG-04): carried on the clipboard as information, never stored.
-const ELEMENT_DERIVED: [&str; 11] = [
+const ELEMENT_DERIVED: [&str; 13] = [
     "path",
     "parentId",
+    "sourceSkeletonId",
+    "restFrame",
     "childIds",
     "depth",
     "timelineIndex",
@@ -809,8 +865,23 @@ fn delete_with(
     descendants: bool,
     replacing: bool,
 ) -> Result<Vec<String>, CommandError> {
+    deletion_refusal(&cx.document()?.clone(), picked, descendants, replacing)?;
+    // A deleted skeleton takes its bones and rows, its skin moving out to its place, as `element.delete` does (ruling
+    // F-130 item 8). A deleted bone's surviving chains go to its nearest surviving ancestor bone, keeping their rest
+    // place, as `anim.bone.delete` hands them up (ruling F-118 item 2): before the deletion reads the document. A cut
+    // takes a skeleton's whole subtree, as it takes a peg's.
+    let extended;
+    let picked = match picked {
+        Picked::Elements(keys) if !descendants => {
+            let ids: Vec<Id> = keys.iter().filter_map(|k| Id::parse(k).ok()).collect();
+            let ids = super::anim_bone::with_skeleton_rows(cx, &ids, true)?;
+            super::anim_bone::hand_up_chains(cx, &ids)?;
+            extended = Picked::Elements(ids.iter().map(|i| i.as_str().to_owned()).collect());
+            &extended
+        }
+        _ => picked,
+    };
     let doc = cx.document()?.clone();
-    deletion_refusal(&doc, picked, descendants, replacing)?;
     match picked {
         Picked::Drawing(keys) => {
             let keys = top_level(&doc, keys);
@@ -1175,11 +1246,51 @@ fn paste(
             // A live bank with the copy's bank ID is the source bank only when the copy was made in this project.
             let same_project = copied_here(clip, &doc);
             let mut scene_ops = Vec::new();
+            // A pasted bone that is a root of the copy has no place at the top level (05 §13.1; rulings F-118 item 1,
+            // F-121 item 1): the chain joins, freestanding, the bone group of the skeleton of the current selection (a
+            // bone, a skeleton or a skin element of one), else of the skeleton it was copied from when that still
+            // exists in this scene; its root keeps its rest place and direction in skeleton space (a chained source's
+            // rest made absolute, 05 §13.2). Otherwise the document's rule refuses the paste (`tree.invalid`).
+            let selected_skeleton = cx
+                .app()
+                .selection_list("staging")
+                .iter()
+                .chain(cx.app().selection_list("timeline").iter())
+                .filter_map(|k| Id::parse(k).ok())
+                .find_map(|id| super::anim_bone::skeleton_above(&doc, &id))
+                .filter(|sk| doc.scene_of(sk) == Some(&scene));
+            let mut bone_home: BTreeMap<String, String> = BTreeMap::new();
             for (old, parent, mut v) in prepared {
                 let id = map.get(&old).cloned().ok_or_else(|| internal("mapped id"))?;
                 match parent.as_ref().and_then(|p| map.get(p)) {
                     Some(np) => children.entry(np.clone()).or_default().push(id.clone()),
                     None => roots.push(id.clone()),
+                }
+                let is_root = parent.as_ref().and_then(|p| map.get(p)).is_none();
+                if is_root && v.get("elementType").and_then(Value::as_str) == Some("bone") {
+                    let src = Id::parse(&old).ok().filter(|s| doc.element(s).is_some());
+                    // The source skeleton: as the clipboard names it, else (a reference item) the live bone's.
+                    let source_skeleton = v
+                        .get("sourceSkeletonId")
+                        .and_then(Value::as_str)
+                        .and_then(|k| Id::parse(k).ok())
+                        .or_else(|| src.as_ref().and_then(|s| super::anim_bone::skeleton_above(&doc, s)))
+                        .filter(|sk| doc.element(sk).is_some() && doc.scene_of(sk) == Some(&scene));
+                    let home = selected_skeleton.clone().or(source_skeleton);
+                    if let Some(skeleton) = home
+                        && let Ok((group, _)) = super::anim_bone::groups(&doc, &skeleton)
+                        && let Some(at) = tree_pointer(sc.tree(), &group, "/tree")
+                    {
+                        let frame = v.get("restFrame").cloned().or_else(|| {
+                            src.as_ref()
+                                .and_then(|s| super::anim_bone::rest_frame(&doc, s).ok())
+                                .map(|(r, d, l)| json!({ "x": r[0], "y": r[1], "rotation": d, "length": l }))
+                        });
+                        if let Some(f) = frame {
+                            v["bone"]["rest"] = f;
+                        }
+                        bone_home.insert(id.clone(), format!("{at}/children/-"));
+                    }
                 }
                 if let Some(bank) = v.get("drawingBankId").and_then(Value::as_str).map(str::to_owned)
                     && !(same_project && Id::parse(&bank).ok().is_some_and(|b| doc.bank(&b).is_some()))
@@ -1250,7 +1361,8 @@ fn paste(
                 json!({ "id": id, "children": kids })
             }
             for r in &roots {
-                scene_ops.push(op("add", "/tree/-", Some(node(r, &children))));
+                let at = bone_home.get(r).map_or("/tree/-", String::as_str);
+                scene_ops.push(op("add", at, Some(node(r, &children))));
             }
             changes.push((EntryKey::Scene(scene), scene_ops));
         }
@@ -1424,6 +1536,10 @@ fn paste(
             if context != EditContext::FunctionEditor && dest.function.is_none() {
                 return Err(not_allowed(clip.kind, context, "keys paste into a function"));
             }
+            if items.iter().any(|it| it.contains_key("point")) {
+                return Err(not_allowed(clip.kind, context, "motion keyframes paste onto nodes")
+                    .hint("paste channel keys that include the motion path with anim.channel.paste"));
+            }
             let base = dest.frame.unwrap_or(cx.app().frame).max(1);
             let first = items
                 .iter()
@@ -1508,9 +1624,11 @@ fn paste(
             }
         }
         ClipboardKind::MotionPoint => {
-            let opts = match special {
-                Special::MotionPoint(o) => o,
-                _ => MotionPointPasteOptions::default(),
+            // One paste with `anim.point.paste` (design note 8 §1): a plain paste takes every property, paste special
+            // its options; the properties skipped are reported as `edit.optionNotApplied` for paste special.
+            let chosen = match special {
+                Special::MotionPoint(o) => o.chosen(),
+                _ => super::anim_clipboard::ALL.to_vec(),
             };
             let targets: Vec<String> = match &dest.objects {
                 Some(ids) => ids.clone(),
@@ -1526,42 +1644,16 @@ fn paste(
                 return Err(not_allowed(clip.kind, context, "select motion points to paste onto"));
             }
             cx.set_targets(json!({ "context": context.as_str(), "destination": { "objectIds": points } }));
-            let src = items.first().and_then(|it| it.get("point")).cloned().unwrap_or(Value::Null);
-            let mut ops = Vec::new();
-            for (flag, path) in [
-                (opts.x, "/position/x"),
-                (opts.y, "/position/y"),
-                (opts.z, "/position/z"),
-                (opts.tension, "/tension"),
-                (opts.continuity, "/continuity"),
-                (opts.bias, "/bias"),
-            ] {
-                if flag && let Some(v) = src.pointer(path) {
-                    ops.push(op("replace", path, Some(v.clone())));
+            let pasted = super::anim_clipboard::paste_point(cx, clip, &points, &chosen)?;
+            if matches!(special, Special::MotionPoint(_)) {
+                for s in pasted.skipped {
+                    out.warnings.push(Warning {
+                        code: "edit.optionNotApplied".into(),
+                        message: format!("option {} was not pasted ({})", s.property.as_str(), s.reason.as_str()),
+                        object_ids: s.point_ids,
+                    });
                 }
             }
-            let inapplicable: Vec<&str> = [
-                (opts.angle, "angle"),
-                (opts.rotation_pivot, "rotationPivot"),
-                (opts.scale_x, "scaleX"),
-                (opts.scale_y, "scaleY"),
-                (opts.scale_pivot, "scalePivot"),
-            ]
-            .into_iter()
-            .filter(|(f, _)| *f && matches!(special, Special::MotionPoint(_)))
-            .map(|(_, n)| n)
-            .collect();
-            if !inapplicable.is_empty() {
-                out.warnings.push(Warning {
-                    code: "edit.optionNotApplied".into(),
-                    message: format!(
-                        "options {} do not apply to a motion point without time-locked rotation/scale keys",
-                        inapplicable.join(", ")
-                    ),
-                    object_ids: points.clone(),
-                });
-            }
-            cx.patch_objects(points.iter().map(|p| (p.clone(), ops.clone())).collect())?;
             out.modified_ids.extend(points);
             return Ok(out);
         }
@@ -1688,7 +1780,7 @@ pub(crate) struct ClipResult {
     example(title = "Cut the peg Bob-P with what is attached to it", params = r#"{"context": "staging", "objectIds": ["scene:\"Intro\"/element:\"Bob-P\""]}"#),
 )]
 pub(crate) fn edit_cut(cx: &mut Cx, p: ObjectsParams) -> Result<ClipResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
     let clip = copy_content(cx, context, &picked, None)?;
@@ -1707,7 +1799,7 @@ pub(crate) fn edit_cut(cx: &mut Cx, p: ObjectsParams) -> Result<ClipResult, Comm
     example(title = "Copy two cells of a column", params = r#"{"context": "xsheet", "objectIds": ["scene:#1/element:\"Bob\"/cell:#1", "scene:#1/element:\"Bob\"/cell:#2"]}"#),
 )]
 pub(crate) fn edit_copy(cx: &mut Cx, p: ObjectsParams) -> Result<ClipResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
     let clip = copy_content(cx, context, &picked, None)?;
@@ -1734,7 +1826,7 @@ pub(crate) struct DeleteResult {
     example(title = "Clear the first cell of a column", params = r#"{"context": "xsheet", "objectIds": ["scene:#1/element:\"Bob\"/cell:#1"]}"#),
 )]
 pub(crate) fn edit_delete(cx: &mut Cx, p: ObjectsParams) -> Result<DeleteResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
     // Plain Delete clears cells in both views (01 §6.2, as built since M3; ruling E-17).
@@ -1775,7 +1867,7 @@ pub(crate) struct PasteParams {
     example(title = "Paste copied cells at frame 30 of a column", params = r#"{"context": "xsheet", "destination": {"elementId": "scene:#1/element:\"Bob\"", "frame": 30}}"#),
 )]
 pub(crate) fn edit_paste(cx: &mut Cx, p: PasteParams) -> Result<PasteResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let clip = clipboard(cx)?;
     let dest = p.destination.unwrap_or_default();
     paste(cx, context, &clip, &dest, Special::None)
@@ -1806,7 +1898,7 @@ pub(crate) struct CutSpecialParams {
 
 #[command(
     id = "edit.cutSpecial",
-    precheck = precheck_cut,
+    precheck = precheck_cut_special,
     kind = action,
     label = "Cut Special",
     scopes = [edit],
@@ -1817,6 +1909,7 @@ pub(crate) struct CutSpecialParams {
 )]
 pub(crate) fn edit_cut_special(cx: &mut Cx, p: CutSpecialParams) -> Result<ClipResult, CommandError> {
     let context = resolve_edit_context(cx, p.context);
+    agent_cut_special_in_staging(cx, context)?;
     let opts: TimelineEditOptions = merged(cx, "cutSpecial", p.options.as_ref())?;
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
@@ -1879,7 +1972,7 @@ pub(crate) struct PasteSpecialParams {
     gui = "Edit menu (M4)",
 )]
 pub(crate) fn edit_paste_special(cx: &mut Cx, p: PasteSpecialParams) -> Result<PasteResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let clip = clipboard(cx)?;
     let dest = p.destination.unwrap_or_default();
     let motion = clip.kind == ClipboardKind::MotionPoint;
@@ -2226,6 +2319,14 @@ pub(crate) fn paste_elements(cx: &mut Cx, scene: &Id) -> Result<Vec<String>, Com
     Ok(r.created_ids)
 }
 
+/// The JSON pointer of node `id` in a scene tree (`at` the pointer of `nodes`), if it is there.
+fn tree_pointer(nodes: &[tt_model::entities::scene::TreeNode], id: &Id, at: &str) -> Option<String> {
+    nodes.iter().enumerate().find_map(|(i, n)| {
+        let here = format!("{at}/{i}");
+        if &n.id == id { Some(here) } else { tree_pointer(&n.children, id, &format!("{here}/children")) }
+    })
+}
+
 /// The fixes of the references an element's JSON holds to deleted elements (`element.delete`; SI-022), last
 /// pointer first.
 pub(crate) fn element_reference_fixes(v: &Value, ids: &BTreeSet<String>) -> Vec<PatchOp> {
@@ -2250,9 +2351,9 @@ enum Use {
 /// work: [`pick`] (the selection of the context, or `objectIds`; the kinds a context edits; cells with exposure), then
 /// for a cut or a delete [`deletion_refusal`] (locked drawings and elements, the last camera). On the selection the
 /// result is computed once per selection list and document revision (`memo`); an empty selection is one lookup.
-fn precheck_use(cx: &Cx, v: &Value, how: Use) -> Result<(), CommandError> {
+fn precheck_use(cx: &Cx, v: &Value, how: Use, points: bool) -> Result<(), CommandError> {
     let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
-    let context = resolve_edit_context(cx, context);
+    let context = if points { clip_context(cx, context) } else { resolve_edit_context(cx, context) };
     let check = |ids: Option<Vec<String>>| -> Result<(), CommandError> {
         let picked = pick(cx, context, ids)?;
         match how {
@@ -2284,15 +2385,40 @@ fn precheck_use(cx: &Cx, v: &Value, how: Use) -> Result<(), CommandError> {
 }
 
 pub(crate) fn precheck_copy(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    precheck_use(cx, v, Use::Copy)
+    precheck_use(cx, v, Use::Copy, true)
 }
 
 pub(crate) fn precheck_cut(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    precheck_use(cx, v, Use::Cut)
+    precheck_use(cx, v, Use::Cut, true)
+}
+
+/// `edit.cutSpecial`: as `edit.cut`, on the selected nodes (Cut Special chooses their channels, 05 §15), never on a
+/// selected motion point.
+pub(crate) fn precheck_cut_special(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
+    agent_cut_special_in_staging(cx, resolve_edit_context(cx, context))?;
+    precheck_use(cx, v, Use::Cut, false)
+}
+
+/// Rulings F-88 and F-100 (the interim until the user rules SI-244): an agent's Cut Special in the staging context is
+/// refused, naming `anim.channel.cut`. A's row cuts cells with the Timeline's edit options and the staging context has
+/// none; 05 §15's Cut special chooses channels, never removes nodes. For the user's origin nothing changes: the Edit
+/// menu's item takes its enabled state from this precheck, and the window never sends `edit.cutSpecial` there (it
+/// opens "Cut Channel Keys" and sends `anim.channel.cut`). The precheck and the handler both call this (D-35 per origin).
+fn agent_cut_special_in_staging(cx: &Cx, context: EditContext) -> Result<(), CommandError> {
+    if context == EditContext::Staging && matches!(cx.origin(), crate::types::Origin::Agent { .. }) {
+        return Err(CommandError::with_details(
+            codes::COMMAND_DISABLED,
+            "Cut Special in the staging context chooses channels: use anim.channel.cut with the nodes and channels",
+            json!({ "context": "staging", "reason": "useChannelCut", "command": "anim.channel.cut" }),
+        )
+        .hint("anim.channel.cut {nodeIds, channels} copies then removes the chosen channels' keys (05 §15; SI-244)"));
+    }
+    Ok(())
 }
 
 pub(crate) fn precheck_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    precheck_use(cx, v, Use::Delete)
+    precheck_use(cx, v, Use::Delete, true)
 }
 
 /// The clipboard's kind, read without decoding its items.
@@ -2393,7 +2519,24 @@ fn paste_refusal(cx: &Cx, context: EditContext, v: &Value) -> Result<(), Command
 
 fn paste_context(cx: &Cx, v: &Value) -> EditContext {
     let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
-    resolve_edit_context(cx, context)
+    clip_context(cx, context)
+}
+
+/// The context the clipboard commands and Delete act in (05 §15: "with a motion point selected, the generic clipboard
+/// commands act on the point"; line 458; M6 C6.2b, design note 10 §7, ruling F-99 item 5): with no context named, the
+/// staging context with a motion point selected is the point's (`functionEditor`), whatever the scene tool (leaving the
+/// Motion tool clears the point selection, `anim.tool.set`); otherwise the focused context. Select All and Cut Special
+/// keep the focused one (Cut Special chooses the selected nodes' channels).
+pub(crate) fn clip_context(cx: &Cx, c: EditContext) -> EditContext {
+    let resolved = resolve_edit_context(cx, c);
+    let point_selected = || {
+        selection_in(cx, EditContext::FunctionEditor).iter().any(|r| cx.resolve_as(r, ObjectType::MotionPoint).is_ok())
+    };
+    if c == EditContext::Auto && resolved == EditContext::Staging && point_selected() {
+        EditContext::FunctionEditor
+    } else {
+        resolved
+    }
 }
 
 /// `edit.paste`: [`paste_refusal`].

@@ -1,0 +1,956 @@
+{
+  "step": 16,
+  "checks": [
+    {
+      "label": "selected",
+      "elements": {
+        "elements": [
+          {
+            "id": "el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+            "name": "Path peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 0
+          },
+          {
+            "id": "el_01K7JJN800CMQJK6CYAERTTX8M",
+            "name": "Live peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 1
+          },
+          {
+            "id": "el_01K7JJN800EQ3P71R6AD5MZA4P",
+            "name": "Live drawing",
+            "type": "drawing",
+            "parentId": "el_01K7JJN800CMQJK6CYAERTTX8M",
+            "depth": 1,
+            "index": 0
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "name": "Camera Peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 2
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9N",
+            "name": "Camera",
+            "type": "camera",
+            "parentId": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "depth": 1,
+            "index": 0
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9P",
+            "name": "Drawing",
+            "type": "drawing",
+            "parentId": null,
+            "depth": 0,
+            "index": 3
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01M954GK6R66KJQGHPA16S2T9N"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M954GK6R66KJQGHPA16S2T5F",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M954GK6R66KJQGHPA16S2T9K",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800EQ3P71R6AD5MZA4P",
+          "name": "Live drawing",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800T9B8G9EJ9AB8EYGM",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "timeline",
+          "ids": [
+            "el_01M954GK6R66KJQGHPA16S2T9N"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-db35c3",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:36:22.104Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nPath peg\n-\no\n.\nLive peg\no\n.\nLive drawing\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Get selection)",
+      "timeline": [
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P",
+          "selected": null,
+          "class": "timeline-row current"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N",
+          "selected": null,
+          "class": "timeline-row selected"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.label",
+          "selected": null,
+          "class": "timeline-name"
+        }
+      ],
+      "cameraCanvas": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      }
+    },
+    {
+      "label": "added",
+      "elements": {
+        "elements": [
+          {
+            "id": "el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+            "name": "Path peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 0
+          },
+          {
+            "id": "el_01K7JJN800CMQJK6CYAERTTX8M",
+            "name": "Live peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 1
+          },
+          {
+            "id": "el_01K7JJN800EQ3P71R6AD5MZA4P",
+            "name": "Live drawing",
+            "type": "drawing",
+            "parentId": "el_01K7JJN800CMQJK6CYAERTTX8M",
+            "depth": 1,
+            "index": 0
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "name": "Camera Peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 2
+          },
+          {
+            "id": "el_01K7JJN8003PT7TC0920ZW75HC",
+            "name": "Camera_1",
+            "type": "camera",
+            "parentId": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "depth": 1,
+            "index": 0
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9N",
+            "name": "Camera",
+            "type": "camera",
+            "parentId": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "depth": 1,
+            "index": 1
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9P",
+            "name": "Drawing",
+            "type": "drawing",
+            "parentId": null,
+            "depth": 0,
+            "index": 3
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01M954GK6R66KJQGHPA16S2T9N"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M954GK6R66KJQGHPA16S2T5F",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M954GK6R66KJQGHPA16S2T9K",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8003PT7TC0920ZW75HC",
+          "name": "Camera_1",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "timeline",
+          "ids": [
+            "el_01K7JJN8003PT7TC0920ZW75HC"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-db35c3",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:36:22.104Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "ui": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nPath peg\n-\no\n.\nLive peg\no\n.\nLive drawing\n-\no\n.\nCamera Peg\no\n.\nCamera_1\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Get selection)",
+      "timeline": [
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8003PT7TC0920ZW75HC",
+          "selected": null,
+          "class": "timeline-row selected current"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8003PT7TC0920ZW75HC.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8003PT7TC0920ZW75HC.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8003PT7TC0920ZW75HC.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8003PT7TC0920ZW75HC.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.label",
+          "selected": null,
+          "class": "timeline-name"
+        }
+      ],
+      "cameraCanvas": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      }
+    },
+    {
+      "label": "undo",
+      "elements": {
+        "elements": [
+          {
+            "id": "el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+            "name": "Path peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 0
+          },
+          {
+            "id": "el_01K7JJN800CMQJK6CYAERTTX8M",
+            "name": "Live peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 1
+          },
+          {
+            "id": "el_01K7JJN800EQ3P71R6AD5MZA4P",
+            "name": "Live drawing",
+            "type": "drawing",
+            "parentId": "el_01K7JJN800CMQJK6CYAERTTX8M",
+            "depth": 1,
+            "index": 0
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "name": "Camera Peg",
+            "type": "peg",
+            "parentId": null,
+            "depth": 0,
+            "index": 2
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9N",
+            "name": "Camera",
+            "type": "camera",
+            "parentId": "el_01M954GK6R66KJQGHPA16S2T9M",
+            "depth": 1,
+            "index": 0
+          },
+          {
+            "id": "el_01M954GK6R66KJQGHPA16S2T9P",
+            "name": "Drawing",
+            "type": "drawing",
+            "parentId": null,
+            "depth": 0,
+            "index": 3
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01M954GK6R66KJQGHPA16S2T9N"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M954GK6R66KJQGHPA16S2T5F",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M954GK6R66KJQGHPA16S2T9K",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+          "name": "Path peg",
+          "type": "peg"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "timeline",
+          "ids": [],
+          "kinds": []
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-db35c3",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:36:22.104Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "ui": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nPath peg\n-\no\n.\nLive peg\no\n.\nLive drawing\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (Get selection)",
+      "timeline": [
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ",
+          "selected": null,
+          "class": "timeline-row current"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN8006TJBNYDJ1WFVG4GZ.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800CMQJK6CYAERTTX8M.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01K7JJN800EQ3P71R6AD5MZA4P.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9M.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9N.label",
+          "selected": null,
+          "class": "timeline-name"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P",
+          "selected": null,
+          "class": "timeline-row"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.collapsed",
+          "selected": null,
+          "class": "timeline-disclosure"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.visible",
+          "selected": null,
+          "class": "timeline-visibility"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.path",
+          "selected": null,
+          "class": "timeline-path"
+        },
+        {
+          "id": "timeline.row.el_01M954GK6R66KJQGHPA16S2T9P.label",
+          "selected": null,
+          "class": "timeline-name"
+        }
+      ],
+      "cameraCanvas": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      }
+    }
+  ],
+  "cameraCreate": null,
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800T9B8G9EJ9AB8EYGM",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "menu": [
+    {
+      "id": "cameraView.sceneMenu.addCamera",
+      "text": "Add Camera"
+    }
+  ]
+}

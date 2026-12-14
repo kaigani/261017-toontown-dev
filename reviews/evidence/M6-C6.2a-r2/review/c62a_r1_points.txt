@@ -1,0 +1,5 @@
+Command: cargo test -p tt-executor --test c62a_r1_points --features commit-oracle
+running 2 tests
+test all_properties_control_source_and_scaling_only_target ... ok
+test next_prev_with_both_frame_flags ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

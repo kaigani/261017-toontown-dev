@@ -97,6 +97,8 @@ pub(crate) struct Entry {
     /// Bounds in output pixels.
     pub pixel_box: Option<Rect>,
     pub verdict: Verdict,
+    /// Drawn deformed by a skeleton (05 §13.3; `render_skin`): where, and with which pose.
+    pub skin: Option<super::render_skin::SkinPlacement>,
 }
 
 /// A frame's render list, back to front.
@@ -264,6 +266,74 @@ fn entry_bounds(
     Ok((crate::fonts_gate::drawing_bounds(d, false)?, crate::fonts_gate::drawing_bounds(d, true)?))
 }
 
+/// What a shared render list depends on besides the document: the project and revision, the request, and whether the
+/// system font list is read (before it is, a text's bounds are unknown under `never_wait`).
+#[derive(PartialEq)]
+struct SharedKey {
+    project: String,
+    /// The project's opening (`OpenProject::generation`): revisions repeat across a reopen (C61A-R1S-04).
+    generation: u64,
+    rev: u64,
+    scene: Id,
+    frame: u32,
+    width: u32,
+    height: u32,
+    never_wait: bool,
+    fonts_read: bool,
+}
+
+/// Render lists kept per thread (the document thread answers the views and their presses).
+const SHARED: usize = 4;
+
+thread_local! {
+    static LISTS: std::cell::RefCell<Vec<(SharedKey, std::rc::Rc<RenderList>)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// [`build`] for the scene views' answers and presses (M6 C6.1, ruling F-14): the list of a plain request (the scene's
+/// current camera, every element, no override) on the committed document is kept by revision, so a press after the
+/// answer that drew the view, and the other views of the same frame, build none.
+///
+/// # Errors
+/// As [`build`].
+pub(crate) fn shared(
+    cx: &crate::cx::Cx,
+    req: &Request<'_>,
+    ev: &mut Evaluator<'_, CommandError>,
+) -> Result<std::rc::Rc<RenderList>, CommandError> {
+    let doc = cx.document()?;
+    let plain = req.camera.is_none()
+        && req.only.is_none()
+        && req.overrides.include.is_empty()
+        && req.overrides.exclude.is_empty()
+        && cx.reads_committed();
+    if !plain {
+        return build(doc, req, ev).map(std::rc::Rc::new);
+    }
+    let key = SharedKey {
+        project: doc.project().id().as_str().to_owned(),
+        generation: cx.project().map_or(0, |p| p.generation),
+        rev: doc.document_rev(),
+        scene: req.scene.clone(),
+        frame: req.frame,
+        width: req.width,
+        height: req.height,
+        never_wait: req.never_wait,
+        fonts_read: crate::fonts_gate::now().is_some(),
+    };
+    if let Some(hit) = LISTS.with(|l| l.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
+        return Ok(hit);
+    }
+    let made = std::rc::Rc::new(build(doc, req, ev)?);
+    LISTS.with(|l| {
+        let mut l = l.borrow_mut();
+        if l.len() >= SHARED {
+            l.remove(0);
+        }
+        l.push((key, made.clone()));
+    });
+    Ok(made)
+}
+
 /// Builds the render list of a frame.
 ///
 /// # Errors
@@ -302,6 +372,7 @@ pub(crate) fn build(
     }
     let mut hidden = BTreeSet::new();
     hidden_subtrees(doc, scene.tree(), false, &mut hidden);
+    let mut skins = super::render_skin::Skins::new(doc, scene);
     let mut entries = Vec::new();
     for (i, id) in order.iter().enumerate() {
         if req.only.is_some_and(|only| !only.contains(id)) {
@@ -325,8 +396,11 @@ pub(crate) fn build(
             && drawing.is_some();
         let (bounds, extent) = entry_bounds(shown, may_draw, req.never_wait)?;
         let to_pixel = plane_to_pixel(&view, &world);
-        let pixel_box = match (&to_pixel, &bounds) {
-            (Some(m), Some(b)) => Some(map_rect(m, b)),
+        // A skin element drawn deformed has its deformed box (05 §13.3; design note 11 §4.3).
+        let skin = if may_draw { skins.placement(ev, &view, id, &world, f)? } else { None };
+        let pixel_box = match (&skin, &to_pixel, &bounds) {
+            (Some(s), Some(_), Some(b)) => Some(s.pixel_box(b)),
+            (None, Some(m), Some(b)) => Some(map_rect(m, b)),
             _ => None,
         };
         let verdict = if excluded.contains(id) {
@@ -365,6 +439,7 @@ pub(crate) fn build(
             extent,
             pixel_box,
             verdict,
+            skin,
         });
     }
     composite_order(&mut entries);
@@ -377,6 +452,18 @@ pub(crate) fn build(
         height: req.height,
         entries,
     })
+}
+
+/// Warns that skin element `element` is drawn undeformed, its weights past `docs/canvas-format.md` §18.6's bound
+/// (`reached` the pairs its geometry would have held): `render.skinTooLarge`, never silently (design note 12 §5, §9).
+fn undeformed(b: &mut Builder, element: &str, reached: Option<usize>) {
+    b.warnings.push(serde_json::json!({
+        "code": "render.skinTooLarge",
+        "objectId": element,
+        "colourId": null,
+        "weights": reached,
+        "limit": tt_render::skin::MAX_WEIGHTS,
+    }));
 }
 
 /// The rasteriser items of a render list: each drawn element's drawing, built in drawing units and wrapped in a layer
@@ -396,13 +483,73 @@ pub(crate) fn items(
     let mut b = Builder::in_drawing_units(doc, blobs, styles, work);
     let mut out = Vec::new();
     for en in list.entries.iter().filter(|en| en.verdict == Verdict::Drawn) {
-        let (Some(d), Some(m)) = (en.drawing.as_ref().and_then(|d| doc.drawing(d)), en.to_pixel) else { continue };
-        let zones: BTreeMap<String, crate::planar::LayerZones> =
-            crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-        b.nodes(d.nodes(), &zones)?;
-        let items = b.take_items();
-        if !items.is_empty() {
-            out.push(Item::Layer { transform: m.0, items });
+        let (Some(d), Some(m)) = (en.drawing.as_ref().and_then(|d| doc.drawing_shared(d)), en.to_pixel) else {
+            continue;
+        };
+        // A skin drawn deformed (05 §13.3; `render_skin`): its geometry and weights kept per key (design note 11 §4.2),
+        // so a frame at a new pose only sums each point's deformation.
+        let kept = en.skin.as_ref().and_then(|s| {
+            let key = s.stamp(&en.id, d.id(), *d.rev());
+            super::render_skin::cached_geometry(&key, d).map(|g| (key, g))
+        });
+        let geometry = match (&en.skin, kept) {
+            (Some(_), Some((_, g))) if g.too_large().is_none() => Some(g),
+            (_, kept) => {
+                // A kept geometry past the bound (`docs/canvas-format.md` §18.6): drawn undeformed again.
+                let over = kept.and_then(|(_, g)| g.too_large());
+                let zones: BTreeMap<String, crate::planar::LayerZones> =
+                    crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
+                if en.skin.is_some() {
+                    b.tags = Some(Vec::new());
+                }
+                b.nodes(d.nodes(), &zones)?;
+                let items = b.take_items();
+                let tags = b.tags.take().unwrap_or_default();
+                if items.is_empty() {
+                    continue;
+                }
+                match &en.skin {
+                    Some(_) if over.is_some() => {
+                        undeformed(&mut b, en.id.as_str(), over);
+                        out.push(Item::Layer { transform: m.0, items });
+                        None
+                    }
+                    Some(s) => {
+                        // 03 §7.5: whether each item's swatch follows the deformation (a gradient or texture asks).
+                        let follows: Vec<bool> = tags
+                            .iter()
+                            .map(|t| match t {
+                                super::draw_render::Tag::Colour(c) => super::render_skin::swatch_deformable(doc, c),
+                                super::draw_render::Tag::Bitmap(_) => false,
+                            })
+                            .collect();
+                        let g = std::sync::Arc::new(s.geometry(items, &follows));
+                        super::render_skin::keep_geometry(s.stamp(&en.id, d.id(), *d.rev()), d, g.clone());
+                        if g.too_large().is_some() {
+                            // Past the bound: its items went into the geometry, so walk the drawing again (once; the
+                            // kept geometry says so from now on), and draw it undeformed with the warning.
+                            b.nodes(d.nodes(), &zones)?;
+                            let items = b.take_items();
+                            undeformed(&mut b, en.id.as_str(), g.too_large());
+                            out.push(Item::Layer { transform: m.0, items });
+                            None
+                        } else {
+                            Some(g)
+                        }
+                    }
+                    None => {
+                        out.push(Item::Layer { transform: m.0, items });
+                        None
+                    }
+                }
+            }
+        };
+        if let (Some(s), Some(g)) = (&en.skin, geometry) {
+            let deformed = s.instantiate(&g);
+            // The deformation's work: each deformed point against each bone, at an eighth of a unit (a builder unit is
+            // an anchor's whole drawing work).
+            b.charge(s.work(&deformed))?;
+            out.push(Item::Layer { transform: s.to_pixel.0, items: deformed });
         }
     }
     let used = b.work();

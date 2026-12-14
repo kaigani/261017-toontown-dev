@@ -1,0 +1,250 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a714.3 lines 1045, 1047; docs/canvas-format.md \u00a717; ruling F-102 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.record.run",
+            "params": {
+              "nodeId": "el_01K7JJN800PBH5JE5E5W5WMF41",
+              "kind": "rotate",
+              "handle": "corner",
+              "startFrame": 1,
+              "samples": [
+                {
+                  "t": 0,
+                  "x": 0,
+                  "y": 0.5906250000000001
+                },
+                {
+                  "t": 0.042,
+                  "x": 0.025000000000000005,
+                  "y": 0.5906250000000001
+                },
+                {
+                  "t": 0.075,
+                  "x": 0.05625000000000001,
+                  "y": 0.5906250000000001
+                },
+                {
+                  "t": 0.092,
+                  "x": 0.08750000000000001,
+                  "y": 0.5843750000000001
+                },
+                {
+                  "t": 0.125,
+                  "x": 0.11250000000000002,
+                  "y": 0.5843750000000001
+                },
+                {
+                  "t": 0.158,
+                  "x": 0.14375000000000002,
+                  "y": 0.571875
+                },
+                {
+                  "t": 0.191,
+                  "x": 0.16875000000000004,
+                  "y": 0.565625
+                },
+                {
+                  "t": 0.225,
+                  "x": 0.20000000000000004,
+                  "y": 0.5593750000000001
+                },
+                {
+                  "t": 0.242,
+                  "x": 0.22500000000000003,
+                  "y": 0.546875
+                },
+                {
+                  "t": 0.275,
+                  "x": 0.25625000000000003,
+                  "y": 0.534375
+                },
+                {
+                  "t": 0.308,
+                  "x": 0.28125,
+                  "y": 0.5218750000000001
+                },
+                {
+                  "t": 0.342,
+                  "x": 0.3062500000000001,
+                  "y": 0.503125
+                },
+                {
+                  "t": 0.375,
+                  "x": 0.33125000000000004,
+                  "y": 0.49062500000000003
+                },
+                {
+                  "t": 0.408,
+                  "x": 0.35625000000000007,
+                  "y": 0.47187500000000004
+                },
+                {
+                  "t": 0.425,
+                  "x": 0.37500000000000006,
+                  "y": 0.45312500000000006
+                },
+                {
+                  "t": 0.458,
+                  "x": 0.4000000000000001,
+                  "y": 0.43437500000000007
+                },
+                {
+                  "t": 0.491,
+                  "x": 0.41875000000000007,
+                  "y": 0.4156250000000001
+                },
+                {
+                  "t": 0.524,
+                  "x": 0.43750000000000006,
+                  "y": 0.39062500000000006
+                },
+                {
+                  "t": 0.557,
+                  "x": 0.45625000000000004,
+                  "y": 0.37187500000000007
+                },
+                {
+                  "t": 0.574,
+                  "x": 0.47500000000000003,
+                  "y": 0.34687500000000004
+                },
+                {
+                  "t": 0.607,
+                  "x": 0.49375,
+                  "y": 0.3218750000000001
+                },
+                {
+                  "t": 0.641,
+                  "x": 0.5062500000000001,
+                  "y": 0.296875
+                },
+                {
+                  "t": 0.675,
+                  "x": 0.525,
+                  "y": 0.27187500000000003
+                },
+                {
+                  "t": 0.708,
+                  "x": 0.5375000000000001,
+                  "y": 0.246875
+                },
+                {
+                  "t": 0.741,
+                  "x": 0.5437500000000001,
+                  "y": 0.21562500000000004
+                },
+                {
+                  "t": 0.758,
+                  "x": 0.55625,
+                  "y": 0.19062500000000002
+                },
+                {
+                  "t": 0.806,
+                  "x": 0.55625,
+                  "y": 0.19062500000000002
+                }
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1,
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "os",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-6hjuiwhy\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-6hjuiwhy\\D39-recent.animpkg",
+      "before": "",
+      "afterClose": "",
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "os",
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "onStatusBar": [
+        "Status Bar",
+        "Status Bar"
+      ],
+      "onEffectsInViews": [
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "before": [
+        "",
+        ""
+      ],
+      "afterClose": [
+        "",
+        ""
+      ],
+      "sent": [],
+      "ok": true
+    }
+  }
+]

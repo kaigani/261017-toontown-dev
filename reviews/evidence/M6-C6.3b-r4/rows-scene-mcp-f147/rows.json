@@ -1,0 +1,121 @@
+[
+  {
+    "name": "Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line",
+    "spec": "05 \u00a712.4 (line 903), \u00a719.1 item 1 (lines 1174-1177); ruling F-3; design note 9",
+    "ok": true,
+    "notRun": "the drag is the window's real input; an agent sets the field of view with anim.camera.set (c62a_wedge's three-way row)"
+  },
+  {
+    "name": "Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step)",
+    "spec": "05 \u00a75.1, \u00a73.1; ruling F-81 item 3 (round 1's step 3)",
+    "ok": true,
+    "notRun": "the pan, the zoom and the drag are the person's real input on the panned view; an agent moves an element with anim.transform.set"
+  },
+  {
+    "name": "Camera view \u203a a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why",
+    "spec": "05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)",
+    "ok": true,
+    "notRun": "the status line is the window's: an agent's press answers the refusal to the agent"
+  },
+  {
+    "name": "Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step)",
+    "spec": "05 \u00a714.3; spec/05_scene_planning.md:1304; design note 10 \u00a76",
+    "ok": true,
+    "notRun": "a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples"
+  },
+  {
+    "name": "Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only",
+    "spec": "05 \u00a714.3 lines 1045, 1047; docs/canvas-format.md \u00a717; ruling F-102 item 2",
+    "ok": true,
+    "notRun": "a recording is the person's real drag in real time; an agent records rotation with anim.record.run {kind: rotate}"
+  },
+  {
+    "name": "Camera view \u203a keys pressed during a held recording do not run; the release records once",
+    "spec": "05 line 1056; ruling F-90",
+    "ok": true,
+    "notRun": "the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12)"
+  },
+  {
+    "name": "Camera view \u203a arrow keys left with the Timeline during a held recording move nothing",
+    "spec": "05 line 1056; rulings F-90, F-105 item 3",
+    "ok": true,
+    "notRun": "the held press and the keys are the person's real input"
+  },
+  {
+    "name": "Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once",
+    "spec": "05 line 1056; rulings F-90, F-105 item 3",
+    "ok": true,
+    "notRun": "the held press and the accelerators are the person's real input"
+  },
+  {
+    "name": "Camera view \u203a Escape during a held recording cancels it; nothing is committed",
+    "spec": "05 line 1056, line 399; ruling F-90",
+    "ok": true,
+    "notRun": "the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12)"
+  },
+  {
+    "name": "Top view \u203a a Motion tool click on a motion point shows its Properties page",
+    "spec": "05 line 449; spec/05_scene_planning.md:1254; ruling F-101 item 2",
+    "ok": true,
+    "notRun": "the page shown is the window's answer to the person's own click; an agent's selection changes no page (F-101 item 2)"
+  },
+  {
+    "name": "Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both",
+    "spec": "spec/05_scene_planning.md:1252; 05 line 702, line 397; SI-245; ruling F-107 item 1",
+    "ok": true,
+    "notRun": "the clicks are the person's; an agent names the points in anim.path.point.select"
+  },
+  {
+    "name": "Top view \u203a two motion points selected by clicks: Delete removes both",
+    "spec": "spec/01_application_shell.md:1098; 05 line 457; SI-245; ruling F-107 item 1",
+    "ok": true,
+    "notRun": "the clicks and the key are the person's; an agent names the points"
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-tbt3xhva\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-tbt3xhva\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

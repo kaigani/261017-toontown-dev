@@ -1,0 +1,176 @@
+{
+  "kind": "toontown.c63b.e4-interactive",
+  "tolerance": 1e-06,
+  "when": "2026-12-13T17:03:17",
+  "mode": "mcp",
+  "checks": [
+    {
+      "name": "the first drag made one skeleton (none active, a drawing selected)",
+      "ok": true,
+      "detail": [
+        "el_01K7JJN800XGSNCV37GH9EEA55"
+      ]
+    },
+    {
+      "name": "three bones, in creation order",
+      "ok": true,
+      "detail": [
+        "el_01K7JJN803RC6RDHXBQBVERV59",
+        "el_01K7JJN800CZQ5K58YGX7JNCC2",
+        "el_01K7JJN800YNSX2YKM936RWP7Y"
+      ]
+    },
+    {
+      "name": "Lower is chained to Upper; Tail is freestanding (Alt)",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN803RC6RDHXBQBVERV59": null,
+        "el_01K7JJN800CZQ5K58YGX7JNCC2": "el_01K7JJN803RC6RDHXBQBVERV59",
+        "el_01K7JJN800YNSX2YKM936RWP7Y": null
+      }
+    },
+    {
+      "name": "the rest rotations made by the drags read back within 1e-06 degrees",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN803RC6RDHXBQBVERV59": [
+          80.40109693145824,
+          80.40109693145821
+        ],
+        "el_01K7JJN800CZQ5K58YGX7JNCC2": [
+          41.44638626602958,
+          41.44638626602962
+        ],
+        "el_01K7JJN800YNSX2YKM936RWP7Y": [
+          141.62131364181693,
+          141.62131364181693
+        ]
+      }
+    },
+    {
+      "name": "the poses made by the manipulator's drags read back within 1e-06 degrees at frame 12",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN800CZQ5K58YGX7JNCC2": [
+          -8.954710665428678,
+          -8.954710665428678
+        ],
+        "el_01K7JJN800YNSX2YKM936RWP7Y": [
+          125.20015133113239,
+          125.20015133113236
+        ]
+      }
+    },
+    {
+      "name": "a click on a bone with the manipulator selects it alone, with no undo step",
+      "ok": true,
+      "detail": {
+        "selection": [
+          "el_01K7JJN800YNSX2YKM936RWP7Y"
+        ],
+        "steps": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "a click in empty space with the manipulator clears the selection, with no undo step",
+      "ok": true,
+      "detail": {
+        "selection": [],
+        "steps": [
+          8,
+          8
+        ]
+      }
+    }
+  ],
+  "points": {
+    "P0": [
+      433.80000000000007,
+      300.6
+    ],
+    "P1": [
+      452.20000000000005,
+      191.8
+    ],
+    "Q2": [
+      518.9000000000001,
+      132.9
+    ],
+    "P3": [
+      299.30000000000007,
+      282.9
+    ],
+    "Q3": [
+      246.90000000000006,
+      241.4
+    ]
+  },
+  "upperInput": "an agent's pointer gesture played by the window (ok)",
+  "live": {},
+  "lowerInput": "an agent's pointer gesture played by the window (ok)",
+  "tailInput": "an agent's pointer gesture played by the window (ok)",
+  "rest": {
+    "rows": {
+      "el_01K7JJN803RC6RDHXBQBVERV59": [
+        80.40109693145824,
+        80.40109693145821
+      ],
+      "el_01K7JJN800CZQ5K58YGX7JNCC2": [
+        41.44638626602958,
+        41.44638626602962
+      ],
+      "el_01K7JJN800YNSX2YKM936RWP7Y": [
+        141.62131364181693,
+        141.62131364181693
+      ]
+    },
+    "worst": 5.684341886080802e-14
+  },
+  "lowerPoseInput": "an agent's pointer gesture played by the window (ok)",
+  "tailPoseInput": "an agent's pointer gesture played by the window (ok)",
+  "pose": {
+    "rows": {
+      "el_01K7JJN800CZQ5K58YGX7JNCC2": [
+        -8.954710665428678,
+        -8.954710665428678
+      ],
+      "el_01K7JJN800YNSX2YKM936RWP7Y": [
+        125.20015133113239,
+        125.20015133113236
+      ]
+    },
+    "worst": 2.842170943040401e-14
+  },
+  "clickTailInput": "an agent's pointer gesture played by the window (ok)",
+  "clickEmptyInput": "an agent's pointer gesture played by the window (ok)",
+  "steps": [
+    [
+      "Transform Nodes",
+      "agent"
+    ],
+    [
+      "Create Bone",
+      "agent"
+    ],
+    [
+      "Create Bone",
+      "agent"
+    ],
+    [
+      "Pencil Tool",
+      "agent"
+    ],
+    [
+      "Pose Bones",
+      "agent"
+    ],
+    [
+      "Pose Bones",
+      "agent"
+    ]
+  ],
+  "pass": true
+}

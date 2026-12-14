@@ -44,15 +44,30 @@ export class CanvasMetrics {
   readonly commitParts: { answerMs: number; drawMs: number }[] = [];
   /** Scene pulls, request to apply (E-C1). */
   readonly scenes: number[] = [];
+  /** The parse of each scene answer on the page's thread (M6 C6.1b). */
+  readonly sceneParses: number[] = [];
+  /** The scene answers' trips in their parts, ms (M6 C6.1c step (b); design note 4 §8.4): the last 300. */
+  readonly trips: Record<string, number>[] = [];
   readonly loads: { key: string; bytes: number; ms: number }[] = [];
   private last: number | null = null;
   private pendingInk: number | null = null;
   private release: { t: number; version: number; answered: number | null } | null = null;
+  /** A document change's notice to the frame drawing it (an undo, an agent's change; ruling F-40's 150 ms). */
+  readonly changes: number[] = [];
+  private change: { t: number; version: number } | null = null;
+  /** The window's own undo or redo (F-75): the command sent to the frame drawing the newer model its trip brought. */
+  readonly commandFrames: number[] = [];
+  private command: { t: number; version: number } | null = null;
   /** Keystroke to glyph (design note 5 §8): a key's timeStamp to the frame drawing a newer model. */
   readonly keys: number[] = [];
   private key: { t: number; version: number; seen: Set<string> } | null = null;
   /** A keystroke's stages (the IPC answer, the engine event, the scene answer, the drawing applied), from the key. */
   readonly keyStages = new Map<string, number[]>();
+
+  /** The window's undo or redo was sent at `t` with the model at `version` (F-75: its scene comes in the same trip). */
+  commandSent(t: number, version: number): void {
+    this.command ??= { t, version };
+  }
 
   /** A key was typed into the Text tool's editor at `t` (its event's timeStamp), with the model at `version`. */
   keyed(t: number, version: number): void {
@@ -99,8 +114,21 @@ export class CanvasMetrics {
     if (this.release?.answered === null) this.release.answered = now;
   }
 
+  /** A document change was announced at `t` (`doc.changed`), with the model at `version`; the first is timed. */
+  changed(t: number, version: number): void {
+    this.change ??= { t, version };
+  }
+
   /** A frame drew the model at `version` at `now`: the committed drawing, when newer than at the release. */
   drawn(version: number, now: number): void {
+    if (this.change && version > this.change.version) {
+      ring(this.changes, Math.max(0, now - this.change.t), 50);
+      this.change = null;
+    }
+    if (this.command && version > this.command.version) {
+      ring(this.commandFrames, Math.max(0, now - this.command.t), 50);
+      this.command = null;
+    }
     if (this.key && version > this.key.version) {
       ring(this.keys, Math.max(0, now - this.key.t), 50);
       this.key = null;
@@ -117,8 +145,60 @@ export class CanvasMetrics {
     }
   }
 
-  scene(ms: number): void {
+  scene(ms: number, parseMs = 0): void {
     ring(this.scenes, ms, 300);
+    ring(this.sceneParses, parseMs, 300);
+  }
+
+  /** One scene answer's trip (`SceneTrip`, epoch ms on both sides): its parts. Without the host's times (a host
+   *  without `--canvas-metrics`) only the page's parts are kept. */
+  trip(t: {
+    askedAt: number;
+    arrivedAt: number;
+    parsedAt: number;
+    swapStartAt: number;
+    swapEndAt: number;
+    host: Record<string, number> | null;
+    decode?: { receivedAt: number; decodeMs: number; bytes: number } | null;
+  }): void {
+    const r = (x: number) => Math.round(x * 1000) / 1000;
+    const parts: Record<string, number> = {
+      parse: r(t.parsedAt - t.arrivedAt),
+      frameWait: r(t.swapStartAt - t.parsedAt),
+      swap: r(t.swapEndAt - t.swapStartAt),
+      total: r(t.swapEndAt - t.askedAt),
+      /** When it was asked (epoch ms): a measurement script separates its phases' trips by it. */
+      at: r(t.askedAt),
+    };
+    const h = t.host;
+    if (
+      h &&
+      ['received', 'pool', 'queued', 'started', 'built', 'valued', 'sent'].every(
+        (k) => typeof h[k] === 'number',
+      )
+    ) {
+      const at = (k: string) => h[k] ?? 0;
+      Object.assign(parts, {
+        ask: r(at('received') - t.askedAt),
+        pool: r(at('pool') - at('received')),
+        queue: r(at('started') - at('queued')),
+        build: r(at('built') - at('started')),
+        toValue: r(at('valued') - at('built')),
+        hostTail: r(at('sent') - at('valued')),
+        transfer: r(t.arrivedAt - at('sent')),
+      });
+      // The transfer split: the host's text encoding (the previous answer's, `wire`), the IPC to the page's receipt,
+      // the page's decode; and the answer's size in kB.
+      if (t.decode) {
+        Object.assign(parts, {
+          ipc: r(t.decode.receivedAt - at('sent')),
+          decode: r(t.decode.decodeMs),
+          kB: r(t.decode.bytes / 1000),
+        });
+      }
+      if (typeof h['wire'] === 'number') parts['wire'] = r(h['wire']);
+    }
+    ring(this.trips, parts, 300);
   }
 
   load(key: string, bytes: number, ms: number): void {
@@ -135,7 +215,14 @@ export class CanvasMetrics {
     commitMs: Stat;
     keyToGlyphMs: Stat;
     keyStagesMs: Record<string, Stat>;
+    /** The window's own undo or redo to its frame (F-75). */
+    commandFrameMs: Stat;
     sceneMs: Stat;
+    sceneParseMs: Stat;
+    /** Each part of the scene answers' trips (C6.1c step (b)), and the raw trips. */
+    sceneTripMs: Record<string, Stat>;
+    sceneTrips: Record<string, number>[];
+    changeMs: Stat;
     commits: number[];
     /** The raw intervals of the last frames, idle and in a gesture (ruling D-33: the share of long intervals). */
     frameIntervals: number[];
@@ -159,7 +246,19 @@ export class CanvasMetrics {
       commitMs: stat(this.commit),
       keyToGlyphMs: stat(this.keys),
       keyStagesMs: Object.fromEntries([...this.keyStages].map(([k, v]) => [k, stat(v)])),
+      commandFrameMs: stat(this.commandFrames),
       sceneMs: stat(this.scenes),
+      sceneParseMs: stat(this.sceneParses),
+      sceneTripMs: Object.fromEntries(
+        [...new Set(this.trips.flatMap((t) => Object.keys(t)))]
+          .filter((k) => k !== 'at')
+          .map((k) => [
+            k,
+            stat(this.trips.map((t) => t[k]).filter((x): x is number => typeof x === 'number')),
+          ]),
+      ),
+      sceneTrips: [...this.trips],
+      changeMs: stat(this.changes),
       commits: this.commit.map((v) => Math.round(v * 100) / 100),
       frameIntervals: this.frames.map((v) => Math.round(v * 100) / 100),
       gestureIntervals: this.gestureFrames.map((v) => Math.round(v * 100) / 100),

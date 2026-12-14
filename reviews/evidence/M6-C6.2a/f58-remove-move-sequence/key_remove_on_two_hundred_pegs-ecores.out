@@ -1,0 +1,7 @@
+
+running 1 test
+test key_remove_on_two_hundred_pegs ... MEASURE {"what":"keyRemove200","keyedPegs":200,"withTheirKeys":{"samples":5,"p50Ms":2382.5145,"p95Ms":2472.9514,"maxMs":2472.9514},"newPegsWithoutKeys":{"samples":5,"p50Ms":100.278,"p95Ms":238.0777,"maxMs":238.0777}}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 29.60s
+

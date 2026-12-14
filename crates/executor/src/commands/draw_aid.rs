@@ -115,7 +115,7 @@ pub(crate) fn draw_aid_state_get(cx: &mut Cx, _p: NoParams) -> Result<AidState, 
         light_table_shade: a.light_table_shade,
         strokes: a.strokes,
         current_on_top: a.current_on_top,
-        selection_display: a.selection_display,
+        selection_display: super::anim_display::selection_display(cx),
         background: a.background,
     })
 }
@@ -481,18 +481,18 @@ pub(crate) fn draw_aid_selection_display_set(
     cx: &mut Cx,
     p: SelectionDisplayParams,
 ) -> Result<SettingsResult, CommandError> {
-    let settings = change(cx, "selectionDisplay", |a| {
-        let s = &mut a.selection_display;
-        if let Some(v) = p.outline_on_selection {
-            s.outline_on_selection = v;
+    // Ruling F-15: one state, the 01 §7.3 keys; `prefs::stage` announces `prefs.changed` and `drawAid.changed`.
+    let keys = super::anim_display::SELECTION_KEYS;
+    let mut values = serde_json::Map::new();
+    for (given, (_, key)) in
+        [p.outline_on_selection, p.box_highlighting, p.keep_selection_visible].into_iter().zip(keys)
+    {
+        if let Some(v) = given {
+            values.insert(key.to_owned(), json!(v));
         }
-        if let Some(v) = p.box_highlighting {
-            s.box_highlighting = v;
-        }
-        if let Some(v) = p.keep_selection_visible {
-            s.keep_selection_visible = v;
-        }
-    });
+    }
+    super::prefs::stage(cx, values)?;
+    let settings = serde_json::to_value(super::anim_display::selection_display(cx)).unwrap_or(Value::Null);
     Ok(SettingsResult { settings })
 }
 

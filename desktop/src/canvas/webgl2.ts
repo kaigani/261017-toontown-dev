@@ -9,14 +9,19 @@
 
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
-import { compose, type Affine, type ViewTris } from './geometry';
+import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
-import { residentKey, type SceneEntry } from './scene';
+import { entryMatrix, residentKey, type SceneEntry } from './scene';
 
 const MESH_VS = `#version 300 es
 layout(location = 0) in vec2 a_pos;
 layout(location = 1) in uint a_slot;
+// Where the vertex is drawn (design note 13 §4): a skin's deformed position, else a_pos itself (the same buffer).
+layout(location = 2) in vec2 a_def;
 uniform mat3 u_d2c;
+// A gradient's unit map reads the rest point (1: a TTRD mesh, or a skin's deformable fill) or the deformed one (0: a
+// skin's rigid fill, TTSK 1.1's bit; 03 §7.5).
+uniform int u_gradRest;
 uniform sampler2D u_slots;
 uniform int u_mapKind;
 uniform vec4 u_map[3];
@@ -39,10 +44,10 @@ vec2 mapPos(vec2 p) {
 flat out vec4 v_col;
 out vec2 v_dpos;
 void main() {
-  vec3 c = u_d2c * vec3(mapPos(a_pos), 1.0);
+  vec3 c = u_d2c * vec3(mapPos(a_def), 1.0);
   gl_Position = vec4(c.xy, 0.0, 1.0);
   v_col = texelFetch(u_slots, ivec2(int(a_slot), 0), 0);
-  v_dpos = a_pos;
+  v_dpos = u_gradRest == 1 ? a_pos : a_def;
 }`;
 
 const MESH_FS = `#version 300 es
@@ -83,9 +88,26 @@ const VIEW_VS = `#version 300 es
 layout(location = 0) in vec2 a_pos;
 layout(location = 1) in vec4 a_col;
 uniform vec2 u_size;
+uniform mat3 u_m;
 out vec4 v_col;
 void main() {
-  gl_Position = vec4(a_pos.x / u_size.x * 2.0 - 1.0, 1.0 - a_pos.y / u_size.y * 2.0, 0.0, 1.0);
+  vec2 p = (u_m * vec3(a_pos, 1.0)).xy;
+  gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
+  v_col = a_col;
+}`;
+
+// The anchored overlay (form 1.5, canvas format §14.3): the anchor through the view's mapping, then its offset in view
+// pixels.
+const ANCHOR_VS = `#version 300 es
+layout(location = 0) in vec2 a_pos;
+layout(location = 1) in vec4 a_col;
+layout(location = 2) in vec2 a_off;
+uniform vec2 u_size;
+uniform mat3 u_m;
+out vec4 v_col;
+void main() {
+  vec2 p = (u_m * vec3(a_pos, 1.0)).xy + a_off;
+  gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
   v_col = a_col;
 }`;
 
@@ -123,10 +145,17 @@ interface GpuMesh {
   stopPos: Float32Array;
   stopCol: Float32Array;
   stopCount: number;
+  /** 0 for a skin's rigid gradient (its unit map reads the deformed point), else 1. */
+  gradRest: number;
+  /** A skin's solid record or rigid gradient (design note 12 §10; ruling F-125): drawn once per sample, its union, by a
+   *  stencil test, so a fold of a translucent paint does not darken. */
+  once: boolean;
 }
 
 interface GpuDrawing {
   meshes: GpuMesh[];
+  /** A skin's deformed vertices (12-byte stride, every record's in turn), written by `deform`; null for TTRD. */
+  def: WebGLBuffer | null;
   slots: WebGLTexture;
   slotIds: string[];
   slotKinds: string[];
@@ -137,6 +166,9 @@ interface GpuDrawing {
 class Target {
   fb: WebGLFramebuffer;
   rb: WebGLRenderbuffer | null = null;
+  /** The stencil of the framebuffer drawn into (a target that draws skins), and the last record number written. */
+  private stencilRb: WebGLRenderbuffer | null = null;
+  private ref = 255;
   resolveFb: WebGLFramebuffer;
   tex: WebGLTexture;
   w = 0;
@@ -145,6 +177,7 @@ class Target {
   constructor(
     private readonly gl: WebGL2RenderingContext,
     public samples: number,
+    private readonly stencil = false,
   ) {
     const fb = gl.createFramebuffer();
     const resolveFb = gl.createFramebuffer();
@@ -175,6 +208,48 @@ class Target {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, this.rb);
     }
+    if (this.stencil) {
+      // The stencil has the colour's sample count, on the framebuffer drawn into (F-125).
+      if (this.stencilRb) gl.deleteRenderbuffer(this.stencilRb);
+      this.stencilRb = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, this.stencilRb);
+      if (this.samples > 0)
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, gl.DEPTH24_STENCIL8, w, h);
+      else gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.resolveFb);
+      gl.framebufferRenderbuffer(
+        gl.FRAMEBUFFER,
+        gl.DEPTH_STENCIL_ATTACHMENT,
+        gl.RENDERBUFFER,
+        this.samples > 0 ? null : this.stencilRb,
+      );
+      if (this.samples > 0) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
+        gl.framebufferRenderbuffer(
+          gl.FRAMEBUFFER,
+          gl.DEPTH_STENCIL_ATTACHMENT,
+          gl.RENDERBUFFER,
+          this.stencilRb,
+        );
+      }
+      this.ref = 255;
+    }
+  }
+  /**
+   * The next record number (1-255) for a record drawn once per sample into this target, which is bound: the stencil
+   * test "not equal r", operation "replace with r" (design note 12 §10). A number is never reused without a clear: the
+   * stencil is cleared when the numbers wrap, so an earlier record's samples never stop a later one.
+   */
+  nextRef(): number {
+    if (this.ref >= 255) {
+      const gl = this.gl;
+      gl.stencilMask(0xff);
+      gl.clearStencil(0);
+      gl.clear(gl.STENCIL_BUFFER_BIT);
+      this.ref = 0;
+    }
+    this.ref++;
+    return this.ref;
   }
   /** The framebuffer to draw into. */
   drawFb(): WebGLFramebuffer {
@@ -188,7 +263,7 @@ class Target {
     gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
   bytes(): number {
-    return this.w * this.h * 4 * (1 + this.samples);
+    return this.w * this.h * 4 * (1 + this.samples + (this.stencil ? Math.max(1, this.samples) : 0));
   }
   sizedSamples(): number {
     return this.sized;
@@ -199,6 +274,7 @@ class Target {
     gl.deleteFramebuffer(this.resolveFb);
     gl.deleteTexture(this.tex);
     if (this.rb) gl.deleteRenderbuffer(this.rb);
+    if (this.stencilRb) gl.deleteRenderbuffer(this.stencilRb);
   }
 }
 
@@ -262,31 +338,76 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     tint: u(meshProg, 'u_tint'),
     mapKind: u(meshProg, 'u_mapKind'),
     map: u(meshProg, 'u_map'),
+    gradRest: u(meshProg, 'u_gradRest'),
   };
-  const vu = { size: u(viewProg, 'u_size') };
+  const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
+  const anchorProg = program(gl, ANCHOR_VS, VIEW_FS);
+  const au = { size: u(anchorProg, 'u_size'), m: u(anchorProg, 'u_m') };
   const cu = { tex: u(compProg, 'u_tex'), alpha: u(compProg, 'u_alpha') };
-  const viewVao = gl.createVertexArray();
-  const viewVbo = gl.createBuffer();
+  // One vertex buffer per kind of view triangles (the grid and the overlay; the moving part, F-40 step 3), each
+  // uploaded only when its triangles change.
+  const viewBuffer = () => {
+    const vao = gl.createVertexArray();
+    const vbo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+    gl.bindVertexArray(null);
+    return { vao, vbo, uploaded: null as ViewTris | null };
+  };
+  const viewBuf = viewBuffer();
+  const movingBuf = viewBuffer();
+  const gestureBuf = viewBuffer();
+  // The anchored overlay's buffer: x, y, ox, oy, r, g, b, a per vertex (32 bytes).
+  const anchorBuf = (() => {
+    const vao = gl.createVertexArray();
+    const vbo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 8);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+    gl.bindVertexArray(null);
+    return { vao, vbo, uploaded: null as AnchorTris | null };
+  })();
   const emptyVao = gl.createVertexArray();
-  gl.bindVertexArray(viewVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, viewVbo);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(1);
-  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
-  gl.bindVertexArray(null);
-  const scene = new Target(gl, samples);
-  const group = new Target(gl, samples);
+  // The targets drawings are drawn into carry a stencil (a skin's records are drawn once per sample, F-125).
+  const scene = new Target(gl, samples, true);
+  const group = new Target(gl, samples, true);
   // The tool overlay's own target (display.smoothToolOverlays), composited over the static layers.
   const overlayTarget = new Target(gl, maxSamples);
+  // The preference's samples for the overlay; a scene view's answer decides its own (F-45 item 4).
+  let prefOverlaySamples = maxSamples;
+  // The moving part's own target (F-40 step 3), redrawn when its triangles, transform, size or samples change.
+  const movingTarget = new Target(gl, maxSamples);
+  let movingDrawn: { tris: ViewTris; m: string; w: number; h: number; samples: number } | null = null;
   // The overlay last drawn into its target: an unchanged overlay (the same triangles, size and samples) is composited
   // from the target without being uploaded or drawn again (C42B-R2-01: a committed long stroke's ink stays on screen
   // until its reload is drawn, and re-uploading 10,000 segments every frame slowed exactly those frames).
-  let overlayDrawn: { tris: ViewTris; w: number; h: number; samples: number } | null = null;
+  let overlayDrawn: {
+    tris: ViewTris | null;
+    anchored: AnchorTris | null;
+    m: string;
+    w: number;
+    h: number;
+    samples: number;
+  } | null = null;
   const drawings = new Map<string, GpuDrawing>();
   let colours: Record<string, FormatRgba> = {};
   const counters = { drawn: 0, staticRedraws: 0, staticReuses: 0 };
   let lastError: string | null = null;
+  let errorReadAt = -Infinity;
+  // A lost context is told by its event at once, not by the error read (which runs at most every 250 ms; F-78 item 4).
+  // Nothing is restored: the canvas reports it (the summary's `lastError`) until the window starts again.
+  canvas.addEventListener('webglcontextlost', () => {
+    lastError = 'webgl2: context lost';
+  });
 
   const slotTexture = (d: GpuDrawing) => {
     gl.bindTexture(gl.TEXTURE_2D, d.slots);
@@ -314,7 +435,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     vertices: Uint8Array,
     indices: Uint32Array,
     count: number,
-  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount'> => {
+    def: { buf: WebGLBuffer; offset: number } | null = null,
+  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'gradRest' | 'once'> => {
     const vao = gl.createVertexArray();
     const vbo = gl.createBuffer();
     const ibo = gl.createBuffer();
@@ -325,6 +447,10 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, VERTEX_LEN, 0);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_SHORT, VERTEX_LEN, 8);
+    // Where it is drawn: a skin's deformed vertices, else its own positions again.
+    if (def) gl.bindBuffer(gl.ARRAY_BUFFER, def.buf);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, VERTEX_LEN, def ? def.offset : 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
@@ -339,6 +465,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       for (const b of m.buffers) gl.deleteBuffer(b);
     }
     gl.deleteTexture(d.slots);
+    if (d.def) gl.deleteBuffer(d.def);
     drawings.delete(id);
   };
 
@@ -357,11 +484,34 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       stopPos: new Float32Array(16),
       stopCol: new Float32Array(64),
       stopCount: 0,
+      gradRest: 1,
+      once: false,
     };
-    for (const r of dd.records) {
+    // A skin (design note 13 §4): one buffer of its deformed vertices, at rest until the first `deform`.
+    const def = dd.skin ? gl.createBuffer() : null;
+    const defAt: number[] = [];
+    if (def && dd.skin) {
+      const rest = new Uint8Array(dd.skin.vertexCount * VERTEX_LEN);
+      let at = 0;
+      for (const r of dd.records) {
+        defAt.push(at);
+        if (r.kind === 'bitmap') continue;
+        rest.set(r.vertices, at);
+        at += r.vertices.byteLength;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, def);
+      gl.bufferData(gl.ARRAY_BUFFER, rest, gl.DYNAMIC_DRAW);
+      bytes += rest.byteLength;
+    }
+    const defOf = (i: number) => (def ? { buf: def, offset: defAt[i] ?? 0 } : null);
+    for (const [i, r] of dd.records.entries()) {
       if (r.kind === 'solid') {
         if (r.indices.length === 0) continue;
-        meshes.push({ ...meshOf(r.vertices, r.indices, r.indices.length), ...none });
+        meshes.push({
+          ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
+          ...none,
+          once: def !== null,
+        });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else if (r.kind === 'gradient') {
         if (r.indices.length === 0) continue;
@@ -378,12 +528,14 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           );
         }
         meshes.push({
-          ...meshOf(r.vertices, r.indices, r.indices.length),
+          ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
           mode: r.radial ? 2 : 1,
           d2u: r.drawingToUnit,
           stopPos,
           stopCol,
           stopCount: n,
+          gradRest: dd.skin?.rigid[i] ? 0 : 1,
+          once: dd.skin?.rigid[i] === true,
         });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else {
@@ -400,6 +552,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     }
     const d: GpuDrawing = {
       meshes,
+      def,
       slots,
       slotIds: dd.slots.map((s) => s.id),
       slotKinds: dd.slots.map((s) => s.kind),
@@ -411,13 +564,32 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     drawings.set(id, d);
   };
 
-  const viewTris = (t: ViewTris | null, w: number, h: number) => {
+  const viewTris = (t: ViewTris | null, w: number, h: number, m: Affine = IDENTITY, buf = viewBuf) => {
     if (!t || t.vertexCount === 0) return;
     gl.useProgram(viewProg);
     gl.uniform2f(vu.size, w, h);
-    gl.bindVertexArray(viewVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, viewVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(t.data), gl.STREAM_DRAW);
+    gl.uniformMatrix3fv(vu.m, false, [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1]);
+    gl.bindVertexArray(buf.vao);
+    if (buf.uploaded !== t) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, t.float32, gl.STREAM_DRAW);
+      buf.uploaded = t;
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, t.vertexCount);
+    gl.bindVertexArray(null);
+  };
+
+  const anchorTris = (t: AnchorTris, w: number, h: number, m: Affine) => {
+    if (t.vertexCount === 0) return;
+    gl.useProgram(anchorProg);
+    gl.uniform2f(au.size, w, h);
+    gl.uniformMatrix3fv(au.m, false, [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1]);
+    gl.bindVertexArray(anchorBuf.vao);
+    if (anchorBuf.uploaded !== t) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, anchorBuf.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, t.float32, gl.STATIC_DRAW);
+      anchorBuf.uploaded = t;
+    }
     gl.drawArrays(gl.TRIANGLES, 0, t.vertexCount);
     gl.bindVertexArray(null);
   };
@@ -440,6 +612,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     tint: SceneEntry['tint'],
     mapKind = 0,
     map: Float32Array | null = null,
+    /** The bound target, for a skin's records drawn once per sample (F-125); null: no stencil. */
+    target: Target | null = null,
   ) => {
     gl.useProgram(meshProg);
     gl.uniformMatrix3fv(mu.d2c, false, d2c);
@@ -455,8 +629,23 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       tint ? tint[2] / 255 : 0,
       tint ? 1 : 0,
     );
+    const stencil = target !== null && d.meshes.some((m) => m.once);
+    if (stencil) {
+      gl.enable(gl.STENCIL_TEST);
+      gl.stencilMask(0xff);
+    }
     for (const m of d.meshes) {
+      if (stencil) {
+        if (m.once) {
+          gl.stencilFunc(gl.NOTEQUAL, target.nextRef(), 0xff);
+          gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+        } else {
+          gl.stencilFunc(gl.ALWAYS, 0, 0xff);
+          gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        }
+      }
       gl.uniform1i(mu.mode, m.mode);
+      gl.uniform1i(mu.gradRest, m.gradRest);
       if (m.d2u) gl.uniformMatrix3fv(mu.d2u, false, mat3(m.d2u));
       gl.uniform1i(mu.stopCount, m.stopCount);
       gl.uniform1fv(mu.stopPos, m.stopPos);
@@ -464,6 +653,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
     }
+    if (stencil) gl.disable(gl.STENCIL_TEST);
     gl.bindVertexArray(null);
   };
 
@@ -471,6 +661,12 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     kind: 'webgl2',
     upload,
     drop,
+    deform(id, positions) {
+      const d = drawings.get(id);
+      if (!d?.def) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.def);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, positions);
+    },
     setColours(next) {
       colours = next;
       for (const d of drawings.values()) applyColours(d);
@@ -480,7 +676,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       group.samples = on ? maxSamples : 0;
     },
     setSmoothOverlays(on) {
-      overlayTarget.samples = on ? maxSamples : 0;
+      prefOverlaySamples = on ? maxSamples : 0;
+      overlayTarget.samples = prefOverlaySamples;
       overlayDrawn = null;
     },
     finish() {
@@ -529,7 +726,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           const rest = split?.drawingId === e.drawingId && !e.outline ? drawings.get(split.rest) : undefined;
           const moving = split && rest ? drawings.get(split.selection) : undefined;
           // The entry's own mapping: a Camera-view occurrence's, else the Drawing view's.
-          const base = e.matrix
+          const base = entryMatrix(e)
             ? entryToView(e, input.cameraToView, input.drawingToView, null)
             : input.drawingToView;
           if (split && rest && moving) {
@@ -562,7 +759,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           if (!d) return;
           counters.drawn++;
           // A Camera-view occurrence through its own matrix (camera-view note §6); a Drawing-view entry through d2c.
-          const m = e.matrix
+          const m = entryMatrix(e)
             ? drawingToClip(
                 entryToView(e, input.cameraToView, input.drawingToView, input.preview),
                 input.width,
@@ -572,7 +769,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           const alpha = Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1);
           if (alpha >= 1) {
             flushGroup();
-            drawMeshes(d, m, e.tint);
+            drawMeshes(d, m, e.tint, 0, null, d.def ? scene : null);
             return;
           }
           if (groupAlpha !== alpha) {
@@ -582,7 +779,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
             gl.clear(gl.COLOR_BUFFER_BIT);
             groupAlpha = alpha;
           }
-          drawMeshes(d, m, e.tint);
+          drawMeshes(d, m, e.tint, 0, null, d.def ? group : null);
         },
         endStatic() {
           flushGroup();
@@ -590,9 +787,41 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
         },
         overlay() {
           const tris = input.overlay && input.overlay.vertexCount > 0 ? input.overlay : null;
-          if (tris) {
+          overlayTarget.samples =
+            input.overlaySmooth === undefined ? prefOverlaySamples : input.overlaySmooth ? maxSamples : 0;
+          // The moving part (F-40 step 3): drawn into its own target only when it changed (a drag moves it by its
+          // transform: nothing uploaded), then composited over the overlay.
+          const mv = input.moving && input.moving.tris.vertexCount > 0 ? input.moving : null;
+          if (mv) {
+            movingTarget.samples = mv.smooth ? maxSamples : 0;
+            const m = mv.transform.join(',');
+            const same =
+              movingDrawn?.tris === mv.tris &&
+              movingDrawn.m === m &&
+              movingDrawn.w === W &&
+              movingDrawn.h === H &&
+              movingDrawn.samples === movingTarget.samples;
+            movingTarget.ensure(W, H);
+            if (!same) {
+              gl.bindFramebuffer(gl.FRAMEBUFFER, movingTarget.drawFb());
+              gl.clearColor(0, 0, 0, 0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+              viewTris(mv.tris, input.width, input.height, mv.transform, movingBuf);
+              movingTarget.resolve();
+              movingDrawn = { tris: mv.tris, m, w: W, h: H, samples: movingTarget.samples };
+            }
+          } else {
+            movingDrawn = null;
+          }
+          // A Top or Side view's anchored still part, under the overlay's other triangles in the same target: an
+          // unchanged set redrawn through a new mapping uploads nothing (form 1.5, canvas format §14.3).
+          const an = input.anchored && input.anchored.tris.vertexCount > 0 ? input.anchored : null;
+          const am = an ? an.planeToView.join(',') : '';
+          if (tris || an) {
             const same =
               overlayDrawn?.tris === tris &&
+              overlayDrawn.anchored === (an?.tris ?? null) &&
+              overlayDrawn.m === am &&
               overlayDrawn.w === W &&
               overlayDrawn.h === H &&
               overlayDrawn.samples === overlayTarget.samples;
@@ -601,9 +830,17 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
               gl.bindFramebuffer(gl.FRAMEBUFFER, overlayTarget.drawFb());
               gl.clearColor(0, 0, 0, 0);
               gl.clear(gl.COLOR_BUFFER_BIT);
+              if (an) anchorTris(an.tris, input.width, input.height, an.planeToView);
               viewTris(tris, input.width, input.height);
               overlayTarget.resolve();
-              overlayDrawn = { tris, w: W, h: H, samples: overlayTarget.samples };
+              overlayDrawn = {
+                tris,
+                anchored: an?.tris ?? null,
+                m: am,
+                w: W,
+                h: H,
+                samples: overlayTarget.samples,
+              };
             }
           } else {
             overlayDrawn = null;
@@ -613,7 +850,11 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           gl.disable(gl.BLEND);
           composite(scene.tex, 1);
           gl.enable(gl.BLEND);
-          if (tris) composite(overlayTarget.tex, 1);
+          if (tris || an) composite(overlayTarget.tex, 1);
+          if (mv) composite(movingTarget.tex, 1);
+          // The gesture's own feedback, small, straight onto the frame (F-40 step 3).
+          const g = input.gesture && input.gesture.vertexCount > 0 ? input.gesture : null;
+          if (g) viewTris(g, input.width, input.height, IDENTITY, gestureBuf);
         },
       };
       const redraw = input.staticDirty || fresh;
@@ -624,10 +865,17 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       drawFrame(input.scene, ops, (id) => drawings.has(id), redraw);
     },
     stats(): BackendStats {
-      let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes();
+      let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes() + movingTarget.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
-      const e = gl.getError();
-      if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
+      // Read at most every 250 ms: each read waits for the GPU (measured in a navigation frame's profile).
+      const now = performance.now();
+      if (now - errorReadAt >= 250) {
+        errorReadAt = now;
+        const e = gl.getError();
+        // A lost context answers CONTEXT_LOST_WEBGL here: the loss is the event's to tell (its text, not this code).
+        if (gl.isContextLost()) lastError = 'webgl2: context lost';
+        else if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
+      }
       return { kind: 'webgl2', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
     },
     destroy() {
@@ -635,8 +883,10 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       scene.destroy();
       group.destroy();
       overlayTarget.destroy();
+      movingTarget.destroy();
       gl.deleteProgram(meshProg);
       gl.deleteProgram(viewProg);
+      gl.deleteProgram(anchorProg);
       gl.deleteProgram(compProg);
     },
   };

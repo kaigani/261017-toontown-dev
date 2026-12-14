@@ -103,6 +103,14 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
         "timeline.targetChanged",
         "What the Timeline gesture acted on changed while it was in progress; nothing was done.",
     ),
+    (
+        "gesture.targetChanged",
+        "What the scene-view gesture acted on changed while it was in progress; nothing was done.",
+    ),
+    (
+        "anim.pegOnlyNoPeg",
+        "Peg-only mode: the picked element has no parent peg (05 line 1161); add a parent peg, or turn the mode off.",
+    ),
     ("inspect.spaceUnavailable", "That coordinate space is not available here."),
     ("integrity.hashMismatch", "A file's content does not match its recorded hash."),
     ("internal", "An unexpected failure; report its message and correlation id. It changed nothing unless said."),
@@ -183,6 +191,26 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ("scene.noTarget", "There is no current scene and no scene was given."),
     ("render.noCamera", "The scene has no camera to render through; add a camera or name one."),
     ("render.noScene", "The project has no scene to show or render; add a scene."),
+    (
+        "canvas.pending",
+        "The skin's deformation is being computed; it is drawn undeformed until the job ends (progress in the status bar).",
+    ),
+    (
+        "anim.busyDeforming",
+        "The skin's deformation is being computed; its drawings and the skeleton's skin cannot change until the job ends or is cancelled.",
+    ),
+    (
+        "canvas.stale",
+        "The skin's geometry asked for is no longer current (its rest pose, zones, quality or drawing changed); ask the scene again.",
+    ),
+    (
+        "canvas.tooLarge",
+        "The skin is too large to deform: its bone weights pass 8,388,608 (canvas-format §18.6), so it is drawn undeformed. A smaller drawing, fewer bones or smaller influence zones bring it under the bound.",
+    ),
+    (
+        "render.skinTooLarge",
+        "A skin was drawn undeformed: its bone weights pass 8,388,608 (canvas-format §18.6). A smaller drawing, fewer bones or smaller influence zones bring it under the bound.",
+    ),
     ("command.timeout", "The command did not answer in time and was cancelled unless it had already committed."),
     ("project.mediaMissing", "Some media referenced by the project are missing; placeholders are shown."),
 ];

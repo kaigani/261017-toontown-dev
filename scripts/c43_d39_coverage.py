@@ -77,6 +77,30 @@ DRAWING_MENU = {"flatten": "Flatten", "optimize": "Optimize", "smooth": "Smooth"
                 "rotate.90ccw": "Rotate 90° CCW", "rotate.180": "Rotate 180°", "group": "Group", "ungroup": "Ungroup",
                 "cut": "Cut", "copy": "Copy", "paste": "Paste", "selectAll": "Select All", "deselectAll": "Deselect All"}
 SCENE_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "selectAll": "Select All", "deselectAll": "Deselect All"}
+#: M6 C6.1b: the scene family's own items of the views' context menu (05 §3.2 lines 326-328; design note 4 §3.5).
+SCENE_OWN = {"order.front": "Bring to Front", "order.forward": "Bring Forward", "order.backward": "Send Backward",
+             "order.back": "Send to Back", "collapse": "Collapse", "expand": "Expand", "select.parent": "Select Parent",
+             "select.children": "Select Children", "select.firstChild": "Select First Child",
+             "select.prevSibling": "Select Previous Sibling", "select.nextSibling": "Select Next Sibling",
+             "attach": "Attach to Next Object", "detach": "Detach from Parent", "lock": "Lock", "unlockAll": "Unlock All",
+             "display.allPegs": "Show All Pegs", "display.pivotPath": "Pivot Path", "display.pegGhosts": "Peg Ghosts",
+             "display.arms": "Element Arms", "display.frameMarkers": "Frame Markers",
+             "display.envelopes": "Bone Envelopes", "display.smoothPaths": "Smooth Paths",
+             "display.antialiasToolOverlays": "Smooth Tool Furniture",
+             # M6 C6.2b (05 §9.6, §12.2).
+             "motionPoint.previous": "Previous Motion Point", "motionPoint.next": "Next Motion Point",
+             "addCamera": "Add Camera",
+             # M6 C6.3b (05 §13.1; design note 13 §7).
+             "select.skeletonRoot": "Select Skeleton Root"}
+#: M6 C6.1b: the Element and Peg pages' transform fields and options (05 §8.1-§8.2; ruling F-5), by control id suffix.
+TRANSFORM = {"offsetEW": "Offset EW", "offsetNS": "Offset NS", "offsetFB": "Offset FB", "rotation": "Rotation",
+             "skew": "Skew", "scaleEW": "Scale EW", "scaleNS": "Scale NS", "keepProportions": "Keep proportions",
+             "orientToPath": "Orient to path"}
+ELEMENT_ONLY = {"rotationPivotEW": "Rotation pivot EW", "rotationPivotNS": "Rotation pivot NS",
+                "scalePivotEW": "Scale pivot EW", "scalePivotNS": "Scale pivot NS", "useRotationPivot": "Use rotation pivot"}
+PEG_ONLY = {"pivotEW": "Pivot EW", "pivotNS": "Pivot NS", "useChildDrawingPivot": "Use child drawing pivot",
+            "groupOnExport": "Group on vector export", "compositeForExportGroup": "Add composite for export group",
+            "pivotAppliesTo*": "Apply pivot to"}
 AGENT_ACCESS = ["port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes", "askInApp", "letAgentMoveView",
                 "highlightAgentChanges", "typedTools", "persist"]
 PEN_SLIDERS = {"minSize": "Minimum size", "maxSize": "Maximum size", "smoothness": "Smoothness", "tipAngle": "Tip angle"}
@@ -101,11 +125,17 @@ TL_ROW_MENU = {**{f"add.{t}": f"Add {label}" for t, label in (
     "annotation": "Set as Annotation", "lock": "Lock", "lockOthers": "Lock All Others", "lockAll": "Lock All",
     "unlockAll": "Unlock All", "clone": "Clone", "duplicate": "Duplicate",
     # Rulings E-2 (b), E-47.
-    "removeKeys": "Remove All Keyframes", "constantZ": "Toggle Constant Z"}
+    "removeKeys": "Remove All Keyframes", "constantZ": "Toggle Constant Z",
+    # M6 C6.2b step 4 (SI-243).
+    "addDefaultKey": "Add Default Keyframe"}
 TL_CELL_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
                 # Rulings E-2 (b), E-47.
                 "addKey": "Add Keyframe", "removeKey": "Remove Keyframe", "constant": "Set Constant Segment",
                 "nonConstant": "Set Non-Constant Segment", "uniformLeft": "Uniform Left", "uniformRight": "Uniform Right",
+                # M6 C6.2b step 4 (SI-243).
+                "addDefaultKey": "Add Default Keyframe",
+                # M6 C6.2b step 6 (design note 10 §7): a peg's or a camera's keys.
+                "cutKeys": "Cut Keys", "copyKeys": "Copy Keys", "pasteKeys": "Paste Keys",
                 # M5 C5.2b (ruling E-2 a): the C5.2 cell commands.
                 "addExposure": "Add Exposure", "removeExposure": "Remove Exposure", "exposure1": "Set Exposure to 1",
                 "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",
@@ -186,6 +216,8 @@ TL_SUBMITS = {
                                   "Set Playback Start Frame (Timeline ruler) › OK"],
     "timelineRangeEnd.submit": ["Change Playback End Frame › OK", "Set Playback End Frame (Timeline ruler) › OK"],
     "timelineTransfer.submit": ["Paste Special › OK", "Cut Special › OK", "Drag and Drop Options › OK"],
+    "pointPaste.submit": ["Paste Motion Point Properties › OK"],
+    "channelCut.submit": ["Cut Channel Keys › OK"],
 }
 
 #: Every commanded control: {"rows": [D-39 row names]}, {"d44": [D-44 row names]} or {"reason": why it has no row}.
@@ -217,6 +249,12 @@ COVERAGE: dict[str, dict] = {
        for i, label in SCENE_MENU.items()},
     **{f"cameraView.sceneMenu.{i}": {"rows": [f"Camera view context menu (scene tool) › {label}"]}
        for i, label in SCENE_MENU.items()},
+    **{f"cameraView.sceneMenu.{i}": {"rows": [f"Camera view context menu (scene tool) › {label}"]}
+       for i, label in SCENE_OWN.items()},
+    # Effects in Views (05 line 376): `fx.allEffects.set` is M7's (SI-226; ruling F-47 item 1, C61B-R1B-02).
+    "cameraView.sceneMenu.display.effects": {"reason": f"fx.allEffects.set {LATER} (owner M7, SI-226); its check mark "
+                                                       "is the views' state, effects shown (ruling F-47 item 1)"},
+    "cameraView.slot": {"rows": both("slot")},
     # Dialog buttons: their D-44 rows.
     "checkProject.repair": {"d44": ["Check Project › Repair"]},
     "confirmSheet.accept": {"d44": ["Confirmation sheet › Accept"]},
@@ -328,14 +366,15 @@ COVERAGE: dict[str, dict] = {
     "timeline.scroll": {"rows": ["Timeline › scroll bar"]},
     "timeline.row.*.collapsed": {"rows": ["Timeline › row disclosure"]},
     "timeline.row.*.visible": {"rows": ["Timeline › row visibility"]},
+    "timeline.row.*.path": {"rows": ["Timeline › row motion-path switch"]},
+    "timeline.rowMenu.timeline.row.pathDisplay": {"rows": ["Timeline row menu › Show Motion Path"]},
     **{f"timeline.rowMenu.timeline.row.{i}": {"rows": [f"Timeline row menu › {label}"]} for i, label in TL_ROW_MENU.items()},
     **{f"timeline.cellMenu.timeline.cell.{i}": {"rows": [f"Timeline cell menu › {label}"]} for i, label in TL_CELL_MENU.items()},
     **{f"timeline.rulerMenu.timeline.ruler.{i}": {"rows": [f"Timeline ruler menu › {label}"]}
        for i, label in TL_RULER_MENU.items()},
     # Ruling E-50 item 1: the row context's Rename opens the in-place editor a double click opens (04 §4.1).
     "timeline.rowMenu.timeline.row.rename": {"rows": ["Timeline row menu › Rename (in place)"]},
-    "timeline.rowMenu.timeline.row.pegReset": {"reason": "anim.reset.apply arrives with M6 C6.1 (registered, not "
-                                                         "implemented): the item is disabled with that reason"},
+    "timeline.rowMenu.timeline.row.pegReset": {"rows": ["Timeline row menu › Peg Reset"]},
     # Ruling E-47: the items 04 lines 704-706 require whose command a later checkpoint implements (registered, not
     # implemented): each is shown disabled with the kernel's "arrives with" reason. Items whose command is deferred, or
     # that no command performs yet, render as placeholders and are not commanded controls.
@@ -388,6 +427,95 @@ COVERAGE: dict[str, dict] = {
     "properties.element.deformable": {"rows": ["Properties › Element page Deformable"]},
     "properties.peg.loops": {"rows": ["Properties › Peg page loops"]},
     "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
+    "properties.element.velocity": {"rows": ["Properties › Element page Velocity…"]},
+    "properties.peg.velocity": {"rows": ["Properties › Peg page Velocity…"]},
+    # M6 C6.2b (design note 10 §3-§5): the function editor panel, the camera page and the motion point page.
+    "functionEditor.channel*": {"rows": ["Function editor › Channel"]},
+    "functionEditor.curveType*": {"rows": ["Function editor › Curve type"]},
+    "functionEditor.grid": {"rows": ["Function editor › Grid"]},
+    "functionEditor.fit": {"rows": ["Function editor › Fit"]},
+    "functionEditor.addKey": {"rows": ["Function editor › Add key"]},
+    "functionEditor.deleteKey": {"rows": ["Function editor › Delete key"]},
+    "functionEditor.syncFrame": {"rows": ["Function editor › Sync current frame"]},
+    "functionEditor.reshape": {"rows": ["Function editor › Reshape"]},
+    "functionEditor.frame": {"rows": ["Function editor › Frame (typed)"]},
+    "functionEditor.value": {"rows": ["Function editor › Value (typed)"]},
+    "functionEditor.constant": {"rows": ["Function editor › Constant segment"]},
+    "functionEditor.zoomX.in": {"rows": ["Function editor › Zoom X in"]},
+    "functionEditor.zoomX.out": {"rows": ["Function editor › Zoom X out"]},
+    "functionEditor.zoomY.in": {"rows": ["Function editor › Zoom Y in"]},
+    "functionEditor.zoomY.out": {"rows": ["Function editor › Zoom Y out"]},
+    # The C6.2b fix round (rulings F-99 item 7, F-101 item 1).
+    "functionEditor.leftAngle": {"rows": ["Function editor › Left handle angle (typed)"]},
+    "functionEditor.leftLength": {"rows": ["Function editor › Left handle length (typed)"]},
+    "functionEditor.rightAngle": {"rows": ["Function editor › Right handle angle (typed)"]},
+    "functionEditor.rightLength": {"rows": ["Function editor › Right handle length (typed)"]},
+    "functionEditor.showPanel": {"rows": ["Function editor › Editing panel"]},
+    "functionEditor.showToolbars": {"rows": ["Function editor › Tool bars"]},
+    "functionEditor.panelSide*": {"rows": ["Function editor › Editing panel side"]},
+    "functionEditor.pointValue": {"rows": ["Function editor › Control point value (typed)"]},
+    "functionEditor.lockInTime": {"rows": ["Function editor › Lock in time"]},
+    "functionEditor.projection*": {"rows": ["Function editor › Projection"]},
+    "properties.camera.offsetX": {"rows": ["Properties › Camera page Offset X (typed)"]},
+    "properties.camera.offsetY": {"rows": ["Properties › Camera page Offset Y (typed)"]},
+    "properties.camera.offsetZ": {"rows": ["Properties › Camera page Offset Z (typed)"]},
+    "properties.camera.roll": {"rows": ["Properties › Camera page Roll (typed)"]},
+    "properties.camera.fov": {"rows": ["Properties › Camera page FOV (typed)"]},
+    # M6 C6.2b (05 §14.2): the Motion recording panel.
+    "motionRecording.captureSpeed": {"rows": ["Motion recording › Capture speed (typed)"]},
+    "motionRecording.smoothness": {"rows": ["Motion recording › Smoothness (typed)"]},
+    "motionRecording.autoExtend": {"rows": ["Motion recording › Extend exposures"]},
+    "properties.camera.fovMode*": {"rows": ["Properties › Camera page FOV mode"]},
+    "properties.camera.velocity": {"rows": ["Properties › Camera page Velocity…"]},
+    # M6 C6.3b (05 §13.5, §13.6; design note 13 §5): the bone and skeleton pages.
+    "properties.bone.rotation": {"rows": ["Properties › Bone page Rotation (typed)",
+                                          "Properties › Bone page Rotation under Bone setup (typed)"]},
+    "properties.bone.length": {"rows": ["Properties › Bone page Length (typed)"]},
+    "properties.bone.x": {"rows": ["Properties › Bone page X (typed)"]},
+    "properties.bone.y": {"rows": ["Properties › Bone page Y (typed)"]},
+    "properties.bone.lengthRadius": {"rows": ["Properties › Bone page Length radius (typed)"]},
+    "properties.bone.widthRadius": {"rows": ["Properties › Bone page Width radius (typed)"]},
+    "properties.bone.influenceType*": {"rows": ["Properties › Bone page Zone type"]},
+    "properties.bone.regionClear": {"rows": ["Properties › Bone page Clear (the zone's region)"]},
+    "properties.bone.functionEditor": {"rows": ["Properties › Bone page Function editor…"]},
+    **{f"properties.skeleton.{f}": {"rows": [f"Properties › Skeleton page {label}"]}
+       for f, label in (("showTrack", "Show track"), ("showRoot", "Show root"), ("showBones", "Show bones"),
+                        ("showInfluence", "Show influence"), ("deformationEnabled", "Deformation"),
+                        ("restPoseFrame", "Copy Rest Pose to Current Frame"),
+                        ("restPoseAll", "Copy Rest Pose to All Keyframes"))},
+    "properties.skeleton.vectorQuality*": {"rows": ["Properties › Skeleton page Vector quality"]},
+    "properties.skeleton.boneColour": {"reason": "a colour input: the choice is made in the operating system's colour "
+                                                 "chooser, which the table's real input does not drive; Vitest "
+                                                 "(SkeletonFields.test.tsx) checks the field sends anim.skeleton.set "
+                                                 "with the colour, and the manual script (C6.3b-bones-and-skin.md step "
+                                                 "7) the chooser"},
+    **{f"properties.skeleton.{f}": {"reason": "the peg page's own field, rendered on the skeleton page by the same "
+                                              "component (05 §13.1: the skeleton transforms like a peg); its rows are "
+                                              "the Peg page's"}
+       for f in ("constantZ", "loops", "velocity")},
+    "properties.motionPoint.x": {"rows": ["Properties › Motion point page X (typed)"]},
+    "properties.motionPoint.y": {"rows": ["Properties › Motion point page Y (typed)"]},
+    "properties.motionPoint.z": {"rows": ["Properties › Motion point page Z (typed)"]},
+    "properties.motionPoint.frame": {"rows": ["Properties › Motion point page Frame (typed)"]},
+    "properties.motionPoint.lockInTime": {"rows": ["Properties › Motion point page Lock in time"]},
+    "properties.motionPoint.constantSegment": {"rows": ["Properties › Motion point page Constant segment"]},
+    "properties.motionPoint.rotation": {"rows": ["Properties › Motion point page Rotation (typed)"]},
+    "properties.motionPoint.scaleX": {"rows": ["Properties › Motion point page Scale X (typed)"]},
+    "properties.motionPoint.scaleY": {"rows": ["Properties › Motion point page Scale Y (typed)"]},
+    "properties.motionPoint.pivotX": {"rows": ["Properties › Motion point page Pivot X (typed)"]},
+    "properties.motionPoint.pivotY": {"rows": ["Properties › Motion point page Pivot Y (typed)"]},
+    "properties.motionPoint.tension": {"rows": ["Properties › Motion point page Tension (slider)"]},
+    "properties.motionPoint.continuity": {"rows": ["Properties › Motion point page Continuity (slider)"]},
+    "properties.motionPoint.bias": {"rows": ["Properties › Motion point page Bias (slider)"]},
+    # The pivot path's projection (ruling F-104 item 1).
+    "functionEditor.pivotProjection*": {"rows": ["Function editor › Pivot projection (the pivot path's Y)"]},
+    # 05 §9.4's actions row (the C6.2b fix round).
+    **{f"properties.motionPoint.{i}": {"rows": [f"Properties › Motion point page › {label}"]}
+       for i, label in {"addKey": "Add keyframe", "addControl": "Add control point", "remove": "Remove",
+                        "previous": "Previous", "next": "Next"}.items()},
+    **{f"properties.element.{i}": {"rows": [f"Properties › Element page {label}"]}
+       for i, label in {**TRANSFORM, **ELEMENT_ONLY}.items()},
+    **{f"properties.peg.{i}": {"rows": [f"Properties › Peg page {label}"]} for i, label in {**TRANSFORM, **PEG_ONLY}.items()},
     **{c: {"d44": d44_both(n)} for c, n in XS_SUBMITS.items()},
 }
 
@@ -401,6 +529,8 @@ NUMERIC: dict[str, str] = {
     "toolOptions.thickness": "Tool options › Pencil: fixed thickness",
     "toolOptions.snapRadius": "Tool options › Polyline: snap radius",
     "properties.peg.loops": "Properties › Peg page loops",
+    "properties.element.skew": "Properties › Element page Skew",
+    "properties.peg.skew": "Properties › Peg page Skew",
     **{f"agentAccess.{k}": f"Preferences › Agent access › {k}"
        for k in ("port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes")},
 }

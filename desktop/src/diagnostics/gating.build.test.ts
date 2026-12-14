@@ -70,6 +70,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'restart_engine',
       'canvas_scene',
       'canvas_load',
+      'canvas_skin',
       'gesture_commit',
       'gesture_abort',
       // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -89,8 +90,17 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'text_input',
       // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
       'timing_gesture',
+      // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
+      'scene_gesture',
       // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
       'agent_acting',
+      // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
+      'function_plot',
+      'scene_path_preview',
+      // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
+      'scene_bone_preview',
+      'record_dots',
+      'motion_points',
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');

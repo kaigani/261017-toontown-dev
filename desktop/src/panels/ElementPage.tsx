@@ -2,8 +2,10 @@
 // panel (drawing, image, media, annotation) and the Peg panel build the fields whose commands M5 owns: name, start and
 // duration (read-only), Type and Deformable (`element.properties.set`), the peg's loops (`anim.loop.set`, one state with
 // the Timeline's `element.timing.set {loops}`, E-3) and Constant Z (the segment at the current frame, as the Timeline's
-// toggle). The transform fields and velocity are 05's (owner M6, SI-096 unresolved): present and disabled with that
-// owner. The camera panel is M6's and the sound panel M8's (E-59). Read with the C5.1b discipline: a read gate per read,
+// toggle). The transform fields and options are 05's (M6 C6.1b: `TransformFields.tsx`, static values per SI-225's
+// interim and ruling F-5). Velocity… opens the function editor on the node's `velocity` channel (M6 C6.2b, design note
+// 10 §5), and the camera page shows the camera's fields (`CameraFields.tsx`, 05 §12.3). The sound panel is M8's
+// (E-59). Read with the C5.1b discipline: a read gate per read,
 // the subscription made once per engine, a read again only after a notice that can change what is shown.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -15,14 +17,11 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
-import { useReadGate } from '../state/readGate';
-import {
-  parseElement,
-  SOUND_OWNER,
-  TRANSFORM_OWNER,
-  VELOCITY_OWNER,
-  type ElementFacts,
-} from './elementModel';
+import { useReadGate, useReadQueue } from '../state/readGate';
+import { CameraFields } from './CameraFields';
+import { BoneFields, SkeletonFields } from './SkeletonFields';
+import { TransformFields } from './TransformFields';
+import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -48,26 +47,6 @@ const REREAD = new Set([
 /** Events after which the current element is read again. */
 const CURRENT = new Set(['cell.selection.changed', 'app.state.changed', 'timeline.currentFrame.changed']);
 
-/** A field present and disabled with its owner (E-59: disabled rather than hidden). */
-function Owned(props: { id: string; label: string; owner: string }) {
-  return (
-    <label className="field owned">
-      {props.label}{' '}
-      <input
-        disabled
-        aria-label={props.label}
-        title={`${props.label} — arrives with ${props.owner}`}
-        data-tt-role="field"
-        data-tt-id={props.id}
-        data-tt-gui-only="placeholder"
-        data-tt-disabled-reason={`arrives with ${props.owner}`}
-        value=""
-        onChange={() => undefined}
-      />
-    </label>
-  );
-}
-
 function ReadOnly(props: { id: string; label: string; value: string }) {
   return (
     <div className="field">
@@ -78,39 +57,6 @@ function ReadOnly(props: { id: string; label: string; value: string }) {
     </div>
   );
 }
-
-const ELEMENT_TRANSFORM: readonly (readonly [string, string])[] = [
-  ['rotation', 'Rotation'],
-  ['skew', 'Skew'],
-  ['offsetEW', 'Offset EW'],
-  ['offsetNS', 'Offset NS'],
-  ['offsetFB', 'Offset FB'],
-  ['scaleEW', 'Scale EW'],
-  ['scaleNS', 'Scale NS'],
-  ['keepProportions', 'Keep proportions'],
-  ['rotationPivotEW', 'Rotation pivot EW'],
-  ['rotationPivotNS', 'Rotation pivot NS'],
-  ['useRotationPivot', 'Use rotation pivot'],
-  ['scalePivotEW', 'Scale pivot EW'],
-  ['scalePivotNS', 'Scale pivot NS'],
-  ['orientToPath', 'Orient to path'],
-];
-const PEG_TRANSFORM: readonly (readonly [string, string])[] = [
-  ['scaleEW', 'Scale EW'],
-  ['scaleNS', 'Scale NS'],
-  ['keepProportions', 'Keep proportions'],
-  ['skew', 'Skew'],
-  ['rotation', 'Rotation'],
-  ['pivotApplication', 'Pivot application'],
-  ['orientToPath', 'Orient to path'],
-];
-const CAMERA_FIELDS: readonly (readonly [string, string])[] = [
-  ['resolution', 'Resolution'],
-  ['offsetEW', 'Offset EW'],
-  ['offsetNS', 'Offset NS'],
-  ['offsetFB', 'Offset FB'],
-  ['fieldOfView', 'Field of view'],
-];
 
 export function ElementPage() {
   const { engine } = useShell();
@@ -123,13 +69,15 @@ export function ElementPage() {
   /** The motion keyframe that starts the segment at the current frame (a peg's Constant Z), when there is one. */
   const [segmentStart, setSegmentStart] = useState<number | null>(null);
   const currentGate = useReadGate();
+  // One read of the current element in flight at a time (ruling F-82 item 3): it follows every played frame.
+  const currentQueue = useReadQueue();
   const elementGate = useReadGate();
   const keysGate = useReadGate();
 
-  const readCurrent = useCallback(() => {
-    if (!open) return;
+  const readCurrent = useCallback((): Promise<void> => {
+    if (!open) return Promise.resolve();
     const live = currentGate();
-    void engine
+    return engine
       .run('cell.selection.get', {})
       .done.then((env) => {
         if (!live() || env.status !== 'ok') return;
@@ -151,7 +99,8 @@ export function ElementPage() {
       .catch(() => undefined);
   }, [engine, elementGate, open, currentId]);
 
-  const peg = el?.type === 'peg';
+  // A skeleton is a peg with bones (05 §13.6): its page carries the peg's fields.
+  const peg = el?.type === 'peg' || el?.type === 'skeleton';
   const readKeys = useCallback(() => {
     if (!open || currentId === null || !peg) return;
     const live = keysGate();
@@ -183,7 +132,8 @@ export function ElementPage() {
     void engine
       .onEvent((e) => {
         // A playback frame's notice is not read for (E-84 item 3): the frame comes with `timeline.currentFrame.changed`.
-        if (CURRENT.has(e.name) && !frameOnlyNotice(e.name, e.payload)) readers.current.readCurrent();
+        if (CURRENT.has(e.name) && !frameOnlyNotice(e.name, e.payload))
+          currentQueue(() => readers.current.readCurrent());
         if (REREAD.has(e.name)) {
           readers.current.readElement();
           readers.current.readKeys();
@@ -197,10 +147,10 @@ export function ElementPage() {
       stopped = true;
       off?.();
     };
-  }, [engine]);
+  }, [engine, currentQueue]);
   useEffect(() => {
-    readCurrent();
-  }, [readCurrent]);
+    currentQueue(readCurrent);
+  }, [currentQueue, readCurrent]);
   useEffect(() => {
     readElement();
   }, [readElement]);
@@ -211,13 +161,19 @@ export function ElementPage() {
   // The editable fields' references, asked of the kernel (O-10).
   const refs = useMemo<readonly CommandRef[]>(() => {
     if (!el) return [];
+    // Velocity… (design note 10 §5), last: the pages read their own references by position.
+    const velocityRef: CommandRef = {
+      commandId: 'anim.functionEditor.open',
+      params: { nodeId: el.id, channel: 'velocity' },
+    };
     if (CELL_BASED.has(el.type)) {
       return [
         { commandId: 'element.properties.set', params: { elementId: el.id, role: el.role } },
         { commandId: 'element.properties.set', params: { elementId: el.id, deformable: !el.deformable } },
+        velocityRef,
       ];
     }
-    if (el.type === 'peg') {
+    if (el.type === 'peg' || el.type === 'skeleton') {
       return [
         { commandId: 'anim.loop.set', params: { nodeId: el.id, loops: el.loops } },
         {
@@ -227,8 +183,10 @@ export function ElementPage() {
               ? { nodeId: el.id, frame, enabled: true }
               : { nodeId: el.id, frame: segmentStart },
         },
+        velocityRef,
       ];
     }
+    if (el.type === 'camera' || el.type === 'bone') return [velocityRef];
     return [];
   }, [el, segmentStart, frame]);
   const availability = useAvailability(refs);
@@ -247,14 +205,24 @@ export function ElementPage() {
       <ReadOnly id="properties.element.duration" label="Duration" value={String(el.duration)} />
     </>
   );
+  // Velocity… (05 §10.3; design note 10 §5): the function editor on the node's `velocity` channel, the panel shown.
+  const velocityParams = { nodeId: el.id, channel: 'velocity' };
+  const velocityFacts = availability({ commandId: 'anim.functionEditor.open', params: velocityParams });
   const velocity = (
     <button
       type="button"
-      disabled
-      title={`Velocity — arrives with ${VELOCITY_OWNER}`}
+      disabled={!enabledIn(velocityFacts)}
+      {...(velocityFacts?.reason ? { title: velocityFacts.reason } : {})}
       data-tt-role="button"
-      data-tt-id="properties.element.velocity"
-      data-tt-gui-only="placeholder"
+      data-tt-id={`properties.${['peg', 'camera', 'skeleton', 'bone'].includes(el.type) ? el.type : 'element'}.velocity`}
+      data-tt-command="anim.functionEditor.open"
+      data-tt-params={JSON.stringify(velocityParams)}
+      onClick={() => {
+        void actions.perform('anim.functionEditor.open', velocityParams).then((env) => {
+          if (env?.status === 'ok')
+            void actions.perform('window.panel.set', { panelId: 'functionEditor', visible: true });
+        });
+      }}
     >
       Velocity…
     </button>
@@ -320,15 +288,14 @@ export function ElementPage() {
           />{' '}
           Deformable
         </label>
-        {ELEMENT_TRANSFORM.map(([id, label]) => (
-          <Owned key={id} id={`properties.element.${id}`} label={label} owner={TRANSFORM_OWNER} />
-        ))}
+        <TransformFields nodeId={el.id} frame={frame} prefix="properties.element" />
       </div>
     );
   }
 
-  if (el.type === 'peg') {
+  if (el.type === 'peg' || el.type === 'skeleton') {
     const [loopRef, depthRef] = refs;
+    const kind = el.type;
     const loopFacts = loopRef ? availability(loopRef) : undefined;
     const depthFacts = depthRef ? availability(depthRef) : undefined;
     const depthParams =
@@ -336,13 +303,18 @@ export function ElementPage() {
         ? (depthFacts.params as Record<string, unknown>)
         : (depthRef?.params ?? {});
     return (
-      <div className="element-page" data-tt-role="group" data-tt-id="properties.peg" data-tt-label="Peg">
+      <div
+        className="element-page"
+        data-tt-role="group"
+        data-tt-id={`properties.${kind}`}
+        data-tt-label={kind === 'peg' ? 'Peg' : 'Skeleton'}
+      >
         {common}
         {velocity}
         <label className="field">
           Loops (1: not looped){' '}
           <NumericField
-            id="properties.peg.loops"
+            id={`properties.${kind}.loops`}
             label="Loops"
             role="field"
             command="anim.loop.set"
@@ -362,7 +334,7 @@ export function ElementPage() {
             disabled={!enabledIn(depthFacts)}
             {...(depthFacts?.reason ? { title: depthFacts.reason } : {})}
             data-tt-role="checkbox"
-            data-tt-id="properties.peg.constantZ"
+            data-tt-id={`properties.${kind}.constantZ`}
             data-tt-command="anim.path.lockDepth.set"
             data-tt-params={JSON.stringify(depthParams)}
             onChange={() => {
@@ -371,9 +343,17 @@ export function ElementPage() {
           />{' '}
           Constant Z
         </label>
-        {PEG_TRANSFORM.map(([id, label]) => (
-          <Owned key={id} id={`properties.peg.${id}`} label={label} owner={TRANSFORM_OWNER} />
-        ))}
+        <TransformFields nodeId={el.id} frame={frame} prefix={`properties.${kind}`} />
+        {kind === 'skeleton' && <SkeletonFields skeletonId={el.id} frame={frame} />}
+      </div>
+    );
+  }
+
+  if (el.type === 'bone') {
+    return (
+      <div className="element-page" data-tt-role="group" data-tt-id="properties.bone" data-tt-label="Bone">
+        {common}
+        <BoneFields boneId={el.id} frame={frame} />
       </div>
     );
   }
@@ -387,9 +367,8 @@ export function ElementPage() {
         data-tt-label="Camera"
       >
         <ReadOnly id="properties.element.name" label="Name" value={el.name} />
-        {CAMERA_FIELDS.map(([id, label]) => (
-          <Owned key={id} id={`properties.camera.${id}`} label={label} owner={TRANSFORM_OWNER} />
-        ))}
+        {velocity}
+        <CameraFields cameraId={el.id} frame={frame} />
       </div>
     );
   }

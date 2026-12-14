@@ -93,6 +93,10 @@ pub fn owner_of(id: &str) -> &'static str {
     if ["colour.fillMapping", "colour.selection", "colour.recolour"].iter().any(|p| id.starts_with(p)) {
         return "M2 C2.3";
     }
+    // Bones and skeletons are C6.3's (05 §13), implemented or not (the generated table lists only stubs).
+    if ["anim.bone.", "anim.skeleton."].iter().any(|p| id.starts_with(p)) {
+        return "M6 C6.3";
+    }
     let namespace = id.split('.').next().unwrap_or_default();
     match namespace {
         // Section 01 shell commands not delivered at kernel level in C1.2 belong to the desktop shell (C4.1); the

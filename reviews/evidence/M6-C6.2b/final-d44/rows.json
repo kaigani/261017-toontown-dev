@@ -1,0 +1,213 @@
+[
+  {
+    "name": "Paste Motion Point Properties \u203a OK",
+    "spec": "05 \u00a715; spec/01_application_shell.md:1100",
+    "path": [
+      "Edit",
+      "Paste Special"
+    ],
+    "choice": "OK",
+    "input": "real native menu Edit \u203a Paste Special, a real click on OK",
+    "expected": [
+      {
+        "command": "edit.pasteSpecial",
+        "must": {
+          "options": "<predicate>"
+        },
+        "absent": []
+      }
+    ],
+    "sent": [
+      {
+        "command": "edit.pasteSpecial",
+        "params": {
+          "options": {
+            "x": true,
+            "y": true,
+            "z": true,
+            "tension": false,
+            "continuity": true,
+            "bias": true,
+            "angle": true,
+            "rotationPivot": true,
+            "scaleX": true,
+            "scaleY": true,
+            "scalePivot": true
+          }
+        }
+      }
+    ],
+    "dryRuns": [],
+    "otherSent": [
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      }
+    ],
+    "exact": true,
+    "effect": true,
+    "before": {
+      "x": 100.0,
+      "tension": 0.0
+    },
+    "after": {
+      "x": 0.0,
+      "tension": 0.0
+    },
+    "ok": true,
+    "observed": {}
+  },
+  {
+    "name": "Paste Motion Point Properties \u203a Cancel",
+    "spec": "05 \u00a715; spec/01_application_shell.md:1100",
+    "path": [
+      "Edit",
+      "Paste Special"
+    ],
+    "choice": "Cancel",
+    "input": "real native menu Edit \u203a Paste Special, a real click on Cancel",
+    "expected": [],
+    "sent": [],
+    "dryRuns": [],
+    "otherSent": [
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      }
+    ],
+    "exact": true,
+    "effect": true,
+    "before": {
+      "x": 100.0,
+      "tension": 0.0
+    },
+    "after": {
+      "x": 100.0,
+      "tension": 0.0
+    },
+    "ok": true,
+    "observed": {}
+  },
+  {
+    "name": "Cut Channel Keys \u203a OK",
+    "spec": "05 \u00a715; spec/05_scene_planning.md:1308",
+    "path": [
+      "Edit",
+      "Cut Special"
+    ],
+    "choice": "OK",
+    "input": "real native menu Edit \u203a Cut Special, a real click on OK",
+    "expected": [
+      {
+        "command": "anim.channel.cut",
+        "must": {
+          "nodeIds": [
+            "el_01K7JJN80055WDF7FFXT31XKXK"
+          ],
+          "channels": [
+            "position"
+          ]
+        },
+        "absent": []
+      }
+    ],
+    "sent": [
+      {
+        "command": "anim.channel.cut",
+        "params": {
+          "nodeIds": [
+            "el_01K7JJN80055WDF7FFXT31XKXK"
+          ],
+          "channels": [
+            "position"
+          ]
+        }
+      }
+    ],
+    "dryRuns": [],
+    "otherSent": [
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      }
+    ],
+    "exact": true,
+    "effect": true,
+    "before": [
+      "position",
+      "rotation"
+    ],
+    "after": [
+      "rotation"
+    ],
+    "ok": true,
+    "observed": {}
+  },
+  {
+    "name": "Cut Channel Keys \u203a Cancel",
+    "spec": "05 \u00a715; spec/05_scene_planning.md:1308",
+    "path": [
+      "Edit",
+      "Cut Special"
+    ],
+    "choice": "Cancel",
+    "input": "real native menu Edit \u203a Cut Special, a real click on Cancel",
+    "expected": [],
+    "sent": [],
+    "dryRuns": [],
+    "otherSent": [
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      },
+      {
+        "command": "timeline.view.set",
+        "params": {}
+      }
+    ],
+    "exact": true,
+    "effect": true,
+    "before": [
+      "position",
+      "rotation"
+    ],
+    "after": [
+      "position",
+      "rotation"
+    ],
+    "ok": true,
+    "observed": {}
+  }
+]

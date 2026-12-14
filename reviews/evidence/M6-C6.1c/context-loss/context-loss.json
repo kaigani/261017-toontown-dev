@@ -1,0 +1,16 @@
+{
+  "backend": "webgl2",
+  "lastErrorBefore": null,
+  "before": "ce77d9ed006794344bd17a1657c4edf49eb759a80c57ab468fab07a9048f8070",
+  "lost": true,
+  "lastErrorAfterMs": 58,
+  "lastErrorAfter": "webgl2: context lost",
+  "lastErrorFinal": "webgl2: context lost",
+  "after": "d1dd045c7ebbaaf5966756278a2fdadcfadfbdc89b1fb07b3dd3f4ecdb129f9b",
+  "afterEdit": "d1dd045c7ebbaaf5966756278a2fdadcfadfbdc89b1fb07b3dd3f4ecdb129f9b",
+  "statusLine": "",
+  "messages": [
+    "Drawing view opened",
+    "Scene-1 \u00b7 frame 11 selectedAgent: mcp"
+  ]
+}

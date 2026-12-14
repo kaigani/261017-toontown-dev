@@ -1,0 +1,62 @@
+{
+ "kind": "toontown.c51b.timing-three-way",
+ "external": true,
+ "exitCode": 0,
+ "seconds": 72.1,
+ "rows": 7,
+ "failed": [],
+ "error": null,
+ "platform": "windows",
+ "input": [
+  {
+   "index": 3,
+   "name": "layer list: a click on a row name selects it",
+   "input": "real OS drag",
+   "press": 186104.183892,
+   "release": 186104.2940891
+  },
+  {
+   "index": 8,
+   "name": "layer list: a row dropped between rows of its level reorders",
+   "input": "real OS drag",
+   "press": 186105.5998996,
+   "release": 186105.7709238
+  },
+  {
+   "index": 9,
+   "name": "layer list: a row dropped onto a peg row is attached",
+   "input": "real OS drag",
+   "press": 186107.1020972,
+   "release": 186107.2731455
+  },
+  {
+   "index": 10,
+   "name": "layer list: a row dropped between rows of another level",
+   "input": "real OS drag",
+   "press": 186108.5887124,
+   "release": 186108.7597001
+  },
+  {
+   "index": 31,
+   "name": "layer list: a bone row dropped onto another bone row chains it",
+   "input": "real OS drag",
+   "press": 186110.2795395,
+   "release": 186110.4513385
+  },
+  {
+   "index": 32,
+   "name": "layer list: an element row dropped onto the skin group joins the skin",
+   "input": "real OS drag",
+   "press": 186112.1655334,
+   "release": 186112.3396934
+  },
+  {
+   "index": 33,
+   "name": "layer list: a skin element dropped between rows of the top level leaves the skin",
+   "input": "real OS drag",
+   "press": 186114.0675072,
+   "release": 186114.2402813
+  }
+ ],
+ "ok": true
+}

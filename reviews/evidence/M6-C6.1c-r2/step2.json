@@ -1,0 +1,990 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "action": "temporary pan",
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 20
+      },
+      "nodeBefore": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "nodeAfter": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M92ZVKYT1AY9JMXF1VQVRNP8",
+          "name": "TopMeasure",
+          "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\c52b-r1b-f0swy72f\\plan.animpkg",
+          "dirty": false,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M92ZVKYT1AY9JMXF1VQVRNTC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8AGMG77GGHWBDRK9TSQ",
+          "name": "P199",
+          "type": "peg"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "topView",
+          "panelId": "topView",
+          "type": "top"
+        },
+        "focusedPanel": "topView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-66639a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-66639a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "action": "scene drag after Space",
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:50:08.698Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 1,
+          "cleanPosition": 0,
+          "total": 1
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 21
+      },
+      "nodeBefore": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "nodeAfter": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8,
+            "y": 0.0,
+            "z": 0.1
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M92ZVKYT1AY9JMXF1VQVRNP8",
+          "name": "TopMeasure",
+          "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\c52b-r1b-f0swy72f\\plan.animpkg",
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M92ZVKYT1AY9JMXF1VQVRNTC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8AGMG77GGHWBDRK9TSQ",
+          "name": "P199",
+          "type": "peg"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "topView",
+          "panelId": "topView",
+          "type": "top"
+        },
+        "focusedPanel": "topView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-66639a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-66639a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "action": "Space alone",
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:50:08.698Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 1,
+          "cleanPosition": 0,
+          "total": 1
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 21
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:50:08.698Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 1,
+          "cleanPosition": 0,
+          "total": 1
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 21
+      },
+      "nodeBefore": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8,
+            "y": 0.0,
+            "z": 0.1
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "nodeAfter": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8,
+            "y": 0.0,
+            "z": 0.1
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M92ZVKYT1AY9JMXF1VQVRNP8",
+          "name": "TopMeasure",
+          "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\c52b-r1b-f0swy72f\\plan.animpkg",
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M92ZVKYT1AY9JMXF1VQVRNTC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8AGMG77GGHWBDRK9TSQ",
+          "name": "P199",
+          "type": "peg"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "topView",
+          "panelId": "topView",
+          "type": "top"
+        },
+        "focusedPanel": "topView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-66639a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-66639a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "action": "Space during scene drag",
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:50:08.698Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 1,
+          "cleanPosition": 0,
+          "total": 1
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 21
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.19999999999999973,
+            "y": 0.10000000000000009
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:50:08.698Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:50:13.139Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 2,
+          "cleanPosition": 0,
+          "total": 2
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 22
+      },
+      "nodeBefore": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8,
+            "y": 0.0,
+            "z": 0.1
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "nodeAfter": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.2
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M92ZVKYT1AY9JMXF1VQVRNP8",
+          "name": "TopMeasure",
+          "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\c52b-r1b-f0swy72f\\plan.animpkg",
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M92ZVKYT1AY9JMXF1VQVRNTC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8AGMG77GGHWBDRK9TSQ",
+          "name": "P199",
+          "type": "peg"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "topView",
+          "panelId": "topView",
+          "type": "top"
+        },
+        "focusedPanel": "topView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-66639a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-66639a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    }
+  ],
+  "dpr": 1,
+  "keymap": {
+    "bindings": []
+  }
+}

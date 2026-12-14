@@ -14,8 +14,8 @@ use tt_model::entities::element::{Element, ElementType, FovMode};
 use tt_registry::{CommandError, command};
 
 use super::anim_common::{
-    ChannelEdit, channel_names, check_channel, data_of, default_shape, emit_changed, frame_invalid, frame_of,
-    key_frame, new_key, node, node_id, nodes, scene_frame, transformable, unsupported,
+    ChannelEdit, channel_names, check_channel, check_value, data_of, default_shape, emit_changed, frame_invalid,
+    frame_of, key_frame, new_key, node, node_id, nodes, scene_frame, transformable, unsupported,
 };
 use super::anim_function::{edit_path, motion_frames, pose_value, put_key};
 use super::anim_path::{key_exists, put_motion_key, remove_point, retime_velocity};
@@ -23,7 +23,16 @@ use super::timing::{Budget, Changes, as_u32, scene_of};
 use crate::cx::Cx;
 
 /// The channels of a full pose for a node kind (05 §10.1); the velocity pin comes with the motion key.
-fn pose_channels(e: &Element) -> Vec<&'static str> {
+fn pose_channels(doc: &tt_model::document::Document, e: &Element) -> Vec<&'static str> {
+    // A bone's pose (05 line 736: "for bones position, rotation and length"; ruling F-116 item 3): position only for a
+    // root bone (05 line 933: a chained bone's position channels are not used).
+    if *e.element_type() == ElementType::Bone {
+        return if super::anim_bone::chained(doc, e.id()) {
+            vec!["rotation", "bone.length"]
+        } else {
+            vec!["bone.x", "bone.y", "rotation", "bone.length"]
+        };
+    }
     if *e.element_type() == ElementType::Camera {
         let dynamic = e.camera().as_ref().is_some_and(|c| c.fov_mode == FovMode::Dynamic);
         let mut v = vec!["position", "rotation"];
@@ -38,8 +47,8 @@ fn pose_channels(e: &Element) -> Vec<&'static str> {
 /// Every local frame a node has a key at, across channels.
 fn keyed_frames(edit: &ChannelEdit) -> Vec<u32> {
     let mut out: Vec<u32> = edit.points().iter().filter_map(frame_of).collect();
-    for name in edit.channels.keys() {
-        out.extend(edit.keys(name).iter().filter_map(frame_of));
+    for name in edit.names() {
+        out.extend(edit.keys(&name).iter().filter_map(frame_of));
     }
     out.sort_unstable();
     out.dedup();
@@ -99,7 +108,7 @@ pub(crate) struct KeyAddResult {
 
 #[command(
     id = "anim.key.add",
-    precheck = super::anim_key::precheck_transformable,
+    precheck = super::anim_key::precheck_keyable,
     kind = action,
     label = "Add keyframe",
     scopes = [edit],
@@ -115,8 +124,9 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
     let scene = scene_frame(cx, p.frame.map(|f| f as f64))?;
     let mut budget = Budget::new("adding keyframes");
     let mut all: Vec<(Id, bool)> = Vec::new();
+    let mut ev = super::anim_common::evaluator(&doc, "adding keyframes");
     for id in &ids {
-        transformable(&doc, id)?;
+        keyable(&doc, id)?;
         if !all.iter().any(|(x, _)| x == id) {
             all.push((id.clone(), true));
         }
@@ -147,7 +157,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                 };
                 usable
             }
-            None => pose_channels(e).iter().map(|c| (*c).to_owned()).collect(),
+            None => pose_channels(&doc, e).iter().map(|c| (*c).to_owned()).collect(),
         };
         let mut frames = vec![scene];
         if let Some(b) = p.at_segment_bounds {
@@ -179,7 +189,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                 budget.spend(1)?;
                 match c.as_str() {
                     "position" => {
-                        if !edit.points().iter().any(|q| frame_of(q) == Some(local)) {
+                        if !edit.has_point_at(local) {
                             put_motion_key(cx, &mut edit, &data, local, [None; 3])?;
                             keyed.push(c.clone());
                         }
@@ -187,7 +197,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                     "velocity" => {
                         let path = edit_path(&edit, &data)?;
                         if !motion_frames(&path).contains(&f)
-                            && !edit.keys("velocity").iter().any(|k| frame_of(k) == Some(local))
+                            && !edit.has_key_at("velocity", local)
                             && path.key_indices().len() >= 2
                         {
                             let j = tt_anim::tcb::key_segment(&path, f);
@@ -199,8 +209,15 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                         }
                     }
                     channel => {
-                        if !edit.keys(channel).iter().any(|k| frame_of(k) == Some(local)) {
-                            let v = pose_value(&data, channel, f);
+                        if !edit.has_key_at(channel, local) {
+                            let v = if *e.element_type() == ElementType::Bone {
+                                bone_value(&mut ev, id, channel, scene)?
+                            } else {
+                                pose_value(&data, channel, f)
+                            };
+                            // A key holds a value of the channel's domain (SI-101), as every other key writer checks: a
+                            // frame where the curve passes outside it (a scale through 0) takes no key.
+                            check_value(channel, v)?;
                             put_key(cx, &mut edit, e, channel, local, v)?;
                             keyed.push(c.clone());
                         }
@@ -211,7 +228,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                 out.push(AddedKeys { node_id: id.as_str().to_owned(), frame: tidy(scene), channels: keyed });
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -265,9 +282,7 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
     let ids = nodes(cx, p.node_ids.as_deref())?;
     let scene = scene_frame(cx, p.frame.map(|f| f as f64))?;
     let mut budget = Budget::new("removing keyframes");
-    let wanted = p.channels.as_deref().map(channel_names).unwrap_or_else(|| {
-        ["position", "rotation", "scale.x", "scale.y", "skew"].iter().map(|c| (*c).to_owned()).collect()
-    });
+    let given = p.channels.as_deref().map(channel_names);
     let mut changes = Changes::default();
     let mut removed = 0usize;
     let mut warnings = Vec::new();
@@ -277,14 +292,15 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
         let data = data_of(&doc, id, &mut budget)?;
         let mut edit = ChannelEdit::read(&doc, id)?;
         if p.all {
-            let names: Vec<String> = edit.channels.keys().cloned().collect();
-            for name in names {
-                removed += edit.keys(&name).len() + edit.channels[&name]["points"].as_array().map_or(0, Vec::len);
-                edit.channels.remove(&name);
-                edit.changed.insert(name);
+            for name in edit.names() {
+                let points = edit.channel_json(&name).and_then(|c| c["points"].as_array().map(Vec::len)).unwrap_or(0);
+                removed += edit.keys(&name).len() + points;
+                edit.remove(&name);
             }
         } else {
             let local = key_frame(&data, scene)?;
+            let wanted =
+                given.clone().unwrap_or_else(|| removed_by_default(e).iter().map(|c| (*c).to_owned()).collect());
             for c in &wanted {
                 check_channel(e, c)?;
                 budget.spend(1)?;
@@ -306,7 +322,7 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
                 }
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit, id.clone()));
     }
     changes.stage(cx)?;
@@ -396,8 +412,8 @@ pub(crate) fn anim_key_list(cx: &mut Cx, p: KeyListParams) -> Result<KeyListResu
             }
         }
     }
-    for name in edit.channels.keys() {
-        for key in edit.keys(name) {
+    for name in edit.names() {
+        for key in edit.keys(&name) {
             if let Some(f) = frame_of(&key) {
                 budget.spend(1)?;
                 let k = entry(&mut map, data.bar.scene(f64::from(f)));
@@ -477,13 +493,12 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
         Some(c) => channel_names(c),
         None => {
             let mut v: Vec<String> = edit
-                .channels
-                .keys()
+                .names()
+                .into_iter()
                 .filter(|n| {
                     edit.keys(n).iter().any(|k| frame_of(k) == Some(from))
                         || (n.as_str() == "position" && edit.points().iter().any(|q| frame_of(q) == Some(from)))
                 })
-                .cloned()
                 .collect();
             // A velocity record at a moved pin travels with the pin below.
             if v.iter().any(|c| c == "position") {
@@ -562,7 +577,7 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
         edit.touch(to);
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(KeyMoveResult { node_id: id.as_str().to_owned(), to_frame: p.to_frame })
@@ -620,7 +635,7 @@ pub(crate) fn anim_segment_set(cx: &mut Cx, p: SegmentSetParams) -> Result<Segme
         let explicit = wanted.is_some();
         let names: Vec<String> = match &wanted {
             Some(w) => w.clone(),
-            None => edit.channels.keys().filter(|n| n.as_str() != "velocity").cloned().collect(),
+            None => edit.names().into_iter().filter(|n| n.as_str() != "velocity").collect(),
         };
         for c in &names {
             check_channel(e, c)?;
@@ -657,7 +672,7 @@ pub(crate) fn anim_segment_set(cx: &mut Cx, p: SegmentSetParams) -> Result<Segme
                 touched.push(c.clone());
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -735,11 +750,10 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
         Some(c) => channel_names(c),
         None => {
             let mut v: Vec<String> = edit
-                .channels
-                .keys()
+                .names()
+                .into_iter()
                 .filter(|n| n.as_str() != "position" && n.as_str() != "velocity")
                 .filter(|n| edit.keys(n).iter().any(|k| frame_of(k) == Some(local)))
-                .cloned()
                 .collect();
             if at_motion_key {
                 v.push("velocity".to_owned());
@@ -778,14 +792,14 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
             let at = keys.iter().position(|k| frame_of(k) == Some(f0 as u32));
             if let Some(a) = at {
                 straighten(&mut keys, a);
-            } else if edit.channels.contains_key("velocity") {
+            } else if edit.has("velocity") {
                 let shape = default_shape(cx);
                 let mut k = new_key(cx, f0 as u32, 0.0, shape)?;
                 k["easing"] = json!(Easing::Linear);
                 let pos = keys.partition_point(|o| frame_of(o).is_some_and(|x| f64::from(x) < f0));
                 keys.insert(pos, k);
             }
-            if edit.channels.contains_key("velocity") {
+            if edit.has("velocity") {
                 edit.set_keys(cx, "velocity", keys)?;
             }
         } else if c == "position" {
@@ -809,10 +823,20 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
         done.push(c.clone());
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(UniformResult { node_id: id.as_str().to_owned(), channels: done })
+}
+
+/// The channels `anim.key.remove` takes without `channels`: a bone's four (05 §13.1; ruling F-116 item 3), else 05's
+/// list.
+fn removed_by_default(e: &Element) -> &'static [&'static str] {
+    if *e.element_type() == ElementType::Bone {
+        &["bone.x", "bone.y", "rotation", "bone.length"]
+    } else {
+        &["position", "rotation", "scale.x", "scale.y", "skew"]
+    }
 }
 
 /// `anim.key.remove` (ruling O-23): without `all`, every default channel exists on every target node.
@@ -825,7 +849,7 @@ pub(crate) fn precheck_key_remove(cx: &Cx, v: &Value) -> Result<(), CommandError
         let doc = cx.document()?;
         for id in &ids {
             let e = node(doc, id)?;
-            for c in ["position", "rotation", "scale.x", "scale.y", "skew"] {
+            for c in removed_by_default(e) {
                 check_channel(e, c)?;
             }
         }
@@ -835,6 +859,48 @@ pub(crate) fn precheck_key_remove(cx: &Cx, v: &Value) -> Result<(), CommandError
 
 pub(crate) fn precheck_node_ids(v: &Value) -> Option<Vec<String>> {
     v.get("nodeIds").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect())
+}
+
+/// A node `anim.key.add` keys: one with a transformation, or a bone (05 line 736; ruling F-116 item 3).
+fn keyable<'a>(doc: &'a tt_model::document::Document, id: &Id) -> Result<&'a Element, CommandError> {
+    let e = node(doc, id)?;
+    if *e.element_type() == ElementType::Bone {
+        return Ok(e);
+    }
+    transformable(doc, id)
+}
+
+/// A bone channel's evaluated value at a scene frame: its keys, or its rest value where it has none (05 §13.2).
+fn bone_value(
+    ev: &mut tt_anim::eval::Evaluator<'_, CommandError>,
+    bone: &Id,
+    channel: &str,
+    scene: f64,
+) -> Result<f64, CommandError> {
+    let v = ev
+        .node(bone)
+        .map_err(super::anim_common::eval_error)?
+        .bone_values(scene)
+        .ok_or_else(|| super::anim_common::not_found("bone", bone.as_str()))?;
+    Ok(match channel {
+        "bone.x" => v[0],
+        "bone.y" => v[1],
+        "rotation" => v[2],
+        _ => v[3],
+    })
+}
+
+/// `anim.key.add`'s precheck: its handler's targets (a bone, or a node with a transformation) at the frame.
+pub(crate) fn precheck_keyable(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    super::element::on_elements(cx, v, "transformable", || {
+        let ids = nodes(cx, precheck_node_ids(v).as_deref())?;
+        super::anim_common::scene_frame(cx, v.get("frame").and_then(Value::as_f64))?;
+        let doc = cx.document()?;
+        for id in &ids {
+            keyable(doc, id)?;
+        }
+        Ok(())
+    })
 }
 
 /// `anim.key.add` and `anim.transform.set`: the targets (`nodeIds`, else the selection or the current element) at

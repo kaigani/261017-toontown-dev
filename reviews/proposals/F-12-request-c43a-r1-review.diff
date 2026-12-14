@@ -1,0 +1,96 @@
+Proposed (not applied): the reviewer file crates/executor/tests/c43a_r1_review.rs, four assertions that pin the
+Top and Side refusals ("arrive with that view (M6 C6.1)"), which M6 C6.1 removes. Each refusal assertion is replaced by
+an assertion of the new behaviour from the spec (line cited); nothing else in the file changes.
+
+Hunks 1 and 2 fail today on the C6.1a kernel. Hunks 3 and 4 pass today and fail once C6.1a renders the Top and Side
+views headless (render.frame.run {composition: "activeView"} and the headless inspect.screenshot), which is in the
+C6.1a scope (design note 1 §3; the views' composition).
+
+--- a/crates/executor/tests/c43a_r1_review.rs
++++ b/crates/executor/tests/c43a_r1_review.rs
+@@ mod mapping, fn scene_depth_projection_round_trips_and_refusals (lines 133-137) @@
+-        for view in ["topView", "sideView"] {
+-            let e = err(&h, "anim.view.coords.get", json!({"viewId":view,"points":[{"x":0,"y":0}],"from":"view"}));
+-            assert_eq!(e.code, "command.notImplemented");
+-            assert!(e.message.contains("M6 C6.1"));
+-        }
++        // 05:330-343 (M6 C6.1): orthographic Top (X right, -Z up) and Side (-Z right, Y up); `depth` is the axis the
++        // view does not show (SI-227: Top Y, Side X). A view point round-trips through scene space.
++        for (view, depth_axis) in [("topView", "y"), ("sideView", "x")] {
++            let s = ok(&h, "anim.view.coords.get", json!({"viewId":view,"points":[{"x":40.,"y":-30.}],"from":"view","depth":2.5}));
++            assert_eq!(s["points"][0][depth_axis].as_f64(), Some(2.5));
++            let v = ok(&h, "anim.view.coords.get", json!({"viewId":view,"points":s["points"],"from":"scene"}));
++            assert!((v["points"][0]["x"].as_f64().unwrap() - 40.).abs() < 1e-9);
++            assert!((v["points"][0]["y"].as_f64().unwrap() + 30.).abs() < 1e-9);
++        }
+@@ mod part_c_mapping, fn case5_top_side_refuse (lines 672-705) @@
+     #[test]
+     fn case5_top_side_refuse() {
+-        // V8: each Top/Side cell refuses command.notImplemented, owner M6 C6.1.
++        // V8 as M6 C6.1 builds it: in a Top/Side window, view and scene points convert (05:330-343; SI-227), a drawing
++        // point does not exist (no drawing plane, 05:322), and a click is the scene tools' (a selection, no undo step).
+         let (h, id) = ready();
+         for ty in ["top", "side"] {
+             ok(&h, "view.type.set", json!({"viewId":"cameraView","type":ty}));
+             let before = get(&h, &id);
+             let hist = ok(&h, "edit.history.get", json!({}));
+-            for (cmd, p) in [
+-                (
+-                    "view.coordinates.convert",
+-                    json!({"viewId":"cameraView","point":{"x":1.,"y":2.},"from":"view","to":"scene"}),
+-                ),
+-                ("anim.view.coords.get", json!({"viewId":"cameraView","points":[{"x":1.,"y":2.}],"from":"view"})),
+-                ("draw.pivot.set", json!({"space":"view","view":"cameraView","point":{"x":1.,"y":2.}})),
+-            ] {
+-                let e = err(&h, cmd, p);
+-                assert_eq!(e.code, "command.notImplemented");
+-                assert!(e.message.contains("M6 C6.1"), "{e:?}");
+-            }
+-            let e = h
+-                .pointer(
+-                    tt_executor::Origin::User,
+-                    json!({"view":"cameraView","events":[{"type":"down","x":1.,"y":2.},{"type":"up","x":1.,"y":2.}]}),
+-                )
+-                .error
+-                .unwrap();
+-            assert_eq!(e.code, "command.notImplemented");
+-            assert!(e.message.contains("M6 C6.1"));
++            let s = ok(&h, "view.coordinates.convert", json!({"viewId":"cameraView","point":{"x":1.,"y":2.},"from":"view","to":"scene"}));
++            let v = ok(&h, "view.coordinates.convert", json!({"viewId":"cameraView","point":s["point"],"from":"scene","to":"view"}));
++            assert!((v["point"]["x"].as_f64().unwrap() - 1.).abs() < 1e-9 && (v["point"]["y"].as_f64().unwrap() - 2.).abs() < 1e-9);
++            ok(&h, "anim.view.coords.get", json!({"viewId":"cameraView","points":[{"x":1.,"y":2.}],"from":"view"}));
++            let e = err(&h, "draw.pivot.set", json!({"space":"view","view":"cameraView","point":{"x":1.,"y":2.}}));
++            assert_eq!((e.code.as_str(), e.details["viewType"].as_str()), ("arg.invalid", Some(ty)));
++            let click = h.pointer(
++                tt_executor::Origin::User,
++                json!({"view":"cameraView","events":[{"type":"down","x":1.,"y":2.},{"type":"up","x":1.,"y":2.}]}),
++            );
++            assert!(click.is_ok(), "{click:?}");
+             assert_eq!(before, get(&h, &id));
+             assert_eq!(hist, ok(&h, "edit.history.get", json!({})));
+         }
+     }
+@@ the activeView composition test (lines 1211-1216) @@
+         for view in ["topView", "sideView"] {
+             ok(&h, "view.active.set", json!({"viewId":view}));
+-            let e = err(&h, "render.frame.run", json!({"composition":"activeView"}));
+-            assert_eq!(e.code, "render.compositionUnavailable");
+-            assert_eq!(e.details["owner"], "M6 C6.1");
++            // M6 C6.1: the Top and Side views render (05:330-343); deterministic, and the headless screenshot of the
++            // view is the same picture (as the Drawing view's above).
++            let a = c33_support::render(&h, json!({"composition":"activeView","background":"#F0F0F0FF"}));
++            assert_eq!(a.png, c33_support::render(&h, json!({"composition":"activeView","background":"#F0F0F0FF"})).png);
++            let shot = c33_support::decode(ok(&h, "inspect.screenshot", json!({"target":view})));
++            assert_eq!((shot.w, shot.h), (a.w, a.h));
+         }
+@@ mod ..., fn case8_screenshot (lines 1267-1271) @@
+         for view in ["topView", "sideView"] {
+-            let e = err(&h, "inspect.screenshot", json!({"target":view}));
+-            assert_eq!(e.code, "command.notImplemented");
+-            assert_eq!(e.details["milestone"], "M6 C6.1");
++            // M6 C6.1: the headless screenshot of a Top or Side view is a PNG of the view's size (11:627).
++            let raw = ok(&h, "inspect.screenshot", json!({"target":view}));
++            let s = c33_support::decode(raw.clone());
++            assert_eq!(raw["viewId"], view);
++            assert_eq!(raw["sha256"], tt_persist::fsx::sha256(&s.png));
+         }

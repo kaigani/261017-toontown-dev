@@ -1,0 +1,19 @@
+test hash_order_child ... ok
+test sharing_does_not_leak_between_the_documents_the_session_keeps ... ok
+test observable_outputs_are_the_same_in_two_processes ... ok
+test the_cross_entry_check_keeps_a_linear_shape ... ok
+test the_verified_diffs_fallback_is_rare ... ok
+test random_sequences_keep_every_index_equal_to_the_full_derivation ... FAILED
+failures:
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: object counts 70+25 against 72+25
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: object counts 79+32 against 81+32
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: object counts 77+30 against 79+32
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: object counts 70+23 against 72+25
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: object counts 63+9 against 72+25
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: object counts 68+25 against 70+25
+assertion `left != right` failed: edit.undo: the incremental derivation differs from the full one: object counts 73+25 against 76+25
+assertion `left != right` failed: edit.undo: the incremental derivation differs from the full one: object counts 70+25 against 73+25
+assertion `left != right` failed: edit.undo: the incremental derivation differs from the full one: object counts 70+25 against 72+25
+assertion `left != right` failed: edit.undo: the incremental derivation differs from the full one: object counts 70+25 against 71+25
+Test failed: assertion `left != right` failed: edit.undo: the incremental derivation differs from the full one: object counts 70+25 against 71+25
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s

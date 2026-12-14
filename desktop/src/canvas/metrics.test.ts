@@ -105,4 +105,13 @@ describe('canvas metrics', () => {
     expect(s['event']).toMatchObject({ n: 1, p50: 3 });
     expect(s['loaded']).toMatchObject({ n: 1, p50: 20 });
   });
+
+  it("F-75: the window's undo or redo to the frame drawing the newer model", () => {
+    const m = new CanvasMetrics();
+    m.commandSent(100, 3);
+    m.commandSent(110, 3); // the first send is the one measured
+    m.drawn(3, 120); // the same model: not yet
+    m.drawn(4, 145);
+    expect(m.snapshot().commandFrameMs).toMatchObject({ n: 1, p50: 45 });
+  });
 });

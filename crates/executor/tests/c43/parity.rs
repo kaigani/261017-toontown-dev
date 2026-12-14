@@ -273,6 +273,7 @@ fn the_gesture_table_is_the_drivers_both_ways() {
     named.extend(named_commands(include_str!("../../src/scene_gesture.rs")));
     named.extend(named_commands(include_str!("../../src/contour_gesture.rs")));
     named.extend(named_commands(include_str!("../../src/envelope_gesture.rs")));
+    named.extend(named_commands(include_str!("../../src/bone_gesture.rs")));
     // The Text tool's module also holds its input path, whose keystrokes apply a pending format with
     // `draw.textFormat.set` (SI-195): typing, not a gesture, so not a gesture row (the Text panel binds it).
     named.extend(
@@ -324,7 +325,9 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
     let mut out: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
     let mut put = |view: &str, tool: &str, cmds: Vec<String>| {
         for c in cmds {
-            let row = if matches!(c.as_str(), "tool.active.set" | "anim.tool.set") { "*" } else { tool };
+            // The tool choice, and the wedge drag (any scene tool, design note 9), are every tool's.
+            let row =
+                if matches!(c.as_str(), "tool.active.set" | "anim.tool.set" | "anim.camera.set") { "*" } else { tool };
             out.entry((view.to_owned(), row.to_owned())).or_default().insert(c);
         }
     };
@@ -430,6 +433,260 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
         let from = if row == "scene:skew" { (c.0, bx[1]) } else { c };
         let events = drag(&[from, (from.0 + 30.0, from.1 + 10.0)], mods);
         put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
+    }
+    // M6 C6.1 (design note 2 §6): Rotate and Scale in the Camera view, every scene tool's click on a frame marker (05
+    // line 375), and the Top and Side views (a click selects, a drag inside the box moves, a marker click sets the frame).
+    for (row, tool) in [("scene:rotate", "rotate"), ("scene:scale", "scale")] {
+        let h = ready();
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+        let (bx, _) = furniture(&h);
+        let c = centre(&bx);
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "tool": tool, "events": click(c, &[]) })));
+        let from = if row == "scene:scale" { (bx[2], bx[3]) } else { (bx[2] + 30.0, c.1) };
+        let events = drag(&[from, (from.0 + 20.0, from.1 + 30.0)], &[]);
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
+    }
+    for tool in ["select", "transform", "skew", "rotate", "scale"] {
+        let row = format!("scene:{tool}");
+        let h = ready();
+        ok(&h, "anim.tool.set", json!({ "tool": tool }));
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+        let bob = crate::camera::id_of(&h, crate::camera::BOB);
+        let mk = s["staging"]["markers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            // A tick the 2-pixel rule keeps (M6 ruling F-19 item 5), not the current frame's.
+            .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+            .max_by_key(|m| m["frame"].as_u64())
+            .cloned()
+            .unwrap();
+        let at = crate::camera::apply(&v, mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
+        put("camera", &row, answered(&h, json!({ "view": "cameraView", "events": click(at, &[]) })));
+    }
+    for (view, req) in [("top", "topView"), ("side", "sideView")] {
+        let h = ready();
+        put(view, "*", answered(&h, json!({ "view": req, "tool": "select", "events": [] })));
+        put(
+            view,
+            "*",
+            answered(
+                &h,
+                json!({ "view": req, "events": [{ "type": "wheel", "x": 400.0, "y": 300.0, "wheelDelta": -1.0 }] }),
+            ),
+        );
+        // M6 C6.2a (design note 9): a camera's wedge handle dragged outward sets its field of view.
+        let s = serde_json::to_value(h.canvas_scene(req).unwrap()).unwrap();
+        let cam = &s["cameras"][0];
+        let (p, a) = (&cam["position"], &cam["handles"][0]);
+        let a = (a[0].as_f64().unwrap(), a[1].as_f64().unwrap());
+        let out = (a.0 + (a.0 - p[0].as_f64().unwrap()) * 0.3, a.1 + (a.1 - p[1].as_f64().unwrap()) * 0.3);
+        put(view, "*", answered(&h, json!({ "view": req, "events": drag(&[a, out], &[]) })));
+        for tool in ["select", "transform", "skew", "rotate", "scale"] {
+            let row = format!("scene:{tool}");
+            let h = ready();
+            ok(&h, "anim.tool.set", json!({ "tool": tool }));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+            let s = serde_json::to_value(h.canvas_scene(req).unwrap()).unwrap();
+            let b = s["staging"]["furniture"]["box"].clone();
+            let c = (
+                (b[0].as_f64().unwrap() + b[2].as_f64().unwrap()) / 2.0,
+                (b[1].as_f64().unwrap() + b[3].as_f64().unwrap()) / 2.0,
+            );
+            let bob = crate::camera::id_of(&h, crate::camera::BOB);
+            let mk = s["staging"]["markers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                // The earliest tick the 2-pixel rule keeps (M6 ruling F-19 item 5), not the current frame's: the drag
+                // below starts from the box at the frame the click makes current.
+                .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+                .min_by_key(|m| m["frame"].as_u64())
+                .cloned()
+                .unwrap();
+            let at = (mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
+            put(view, &row, answered(&h, json!({ "view": req, "events": click(at, &[]) })));
+            put(view, &row, answered(&h, json!({ "view": req, "events": drag(&[c, (c.0 + 30.0, c.1 + 10.0)], &[]) })));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+            put(view, &row, answered(&h, json!({ "view": req, "events": click(c, &[]) })));
+        }
+    }
+    // M6 C6.2a (design note 6 §2): the Motion tool in the three views: a frame-marker click, a click and a drag on a
+    // keyframe, a click on the current-frame indicator and on the path between points, a drag from the indicator (the
+    // node), a click on content with nothing selected.
+    for (view, req) in [("camera", "cameraView"), ("top", "topView"), ("side", "sideView")] {
+        let row = "scene:motion";
+        let fresh = |frame: u32| {
+            let h = ready();
+            ok(&h, "app.context.set", json!({ "elementId": crate::camera::BOB, "frame": frame }));
+            ok(&h, "anim.tool.set", json!({ "tool": "motion" }));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+            ok(&h, "anim.node.pathDisplay.set", json!({ "nodeIds": [crate::camera::BOB], "visible": true }));
+            // Bob's path lies along X; its last keyframe moved in Z spreads it in the Side view too.
+            let last = ok(&h, "anim.path.get", json!({ "nodeId": crate::camera::BOB }))["points"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .rev()
+                .find(|q| q["kind"] == "key")
+                .cloned()
+                .unwrap();
+            ok(&h, "anim.path.point.set", json!({ "pointIds": [last["id"]], "z": last["z"].as_f64().unwrap() + 6.0 }));
+            let s = serde_json::to_value(h.canvas_scene(req).unwrap()).unwrap();
+            let bob = crate::camera::id_of(&h, crate::camera::BOB);
+            let to_view = |a: &Value| {
+                let (x, y) = (a[0].as_f64().unwrap(), a[1].as_f64().unwrap());
+                if req == "cameraView" {
+                    crate::camera::apply(&crate::camera::matrix(&s["camera"]["cameraToView"]), x, y)
+                } else {
+                    (x, y)
+                }
+            };
+            let path =
+                s["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).cloned().unwrap();
+            let key =
+                path["motionPoints"].as_array().unwrap().iter().rev().find(|q| q["kind"] == "key").cloned().unwrap();
+            let pts = path["points"].as_array().unwrap();
+            let on_path = to_view(&pts[pts.len() / 3]);
+            let current = to_view(&path["current"]);
+            let key_at = to_view(&key["at"]);
+            // A tick of Bob's away from his drawn points and indicator (those outrank a marker, 05 line 354).
+            let drawn: Vec<(f64, f64)> =
+                path["motionPoints"].as_array().unwrap().iter().map(|q| to_view(&q["at"])).chain([current]).collect();
+            let marker = s["staging"]["markers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+                .map(|m| to_view(&m["at"]))
+                .find(|a| drawn.iter().all(|d| (d.0 - a.0).hypot(d.1 - a.1) > 12.0));
+            (h, key_at, current, on_path, marker)
+        };
+        let (h, _, _, _, marker) = fresh(6);
+        if let Some(at) = marker {
+            put(view, row, answered(&h, json!({ "view": req, "events": click(at, &[]) })));
+        }
+        let (h, key_at, _, _, _) = fresh(6);
+        put(view, row, answered(&h, json!({ "view": req, "events": click(key_at, &[]) })));
+        let (h, key_at, _, _, _) = fresh(6);
+        put(
+            view,
+            row,
+            answered(&h, json!({ "view": req, "events": drag(&[key_at, (key_at.0 + 24.0, key_at.1 + 24.0)], &[]) })),
+        );
+        let (h, _, current, _, _) = fresh(6);
+        put(view, row, answered(&h, json!({ "view": req, "events": click(current, &[]) })));
+        let (h, _, _, on_path, _) = fresh(30);
+        put(view, row, answered(&h, json!({ "view": req, "events": click(on_path, &[]) })));
+        let (h, _, current, _, _) = fresh(6);
+        put(
+            view,
+            row,
+            answered(&h, json!({ "view": req, "events": drag(&[current, (current.0 + 24.0, current.1 + 10.0)], &[]) })),
+        );
+        let (h, _, current, _, _) = fresh(6);
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+        put(view, row, answered(&h, json!({ "view": req, "events": click(current, &[]) })));
+    }
+    // M6 C6.2a (design note 7 §3): the Record tool in the Camera view: a drag inside the box records, a click on content
+    // selects, a frame-marker click sets the frame.
+    {
+        let row = "scene:record";
+        let fresh = || {
+            let h = ready();
+            ok(&h, "app.context.set", json!({ "elementId": crate::camera::BOB, "frame": 30 }));
+            ok(&h, "anim.tool.set", json!({ "tool": "record" }));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+            h
+        };
+        let h = fresh();
+        let (bx, _) = furniture(&h);
+        let c = centre(&bx);
+        let events: Vec<Value> = (0..=10)
+            .map(|i| {
+                let ty = match i {
+                    0 => "down",
+                    10 => "up",
+                    _ => "move",
+                };
+                json!({ "type": ty, "x": c.0 + 6.0 * f64::from(i), "y": c.1, "dt": if i == 0 { 0.0 } else { 50.0 } })
+            })
+            .collect();
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
+        let h = fresh();
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": click(c, &[]) })));
+        let h = fresh();
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+        let bob = crate::camera::id_of(&h, crate::camera::BOB);
+        let mk = s["staging"]["markers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+            .max_by_key(|m| m["frame"].as_u64())
+            .cloned()
+            .unwrap();
+        let at = crate::camera::apply(&v, mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": click(at, &[]) })));
+    }
+    // M6 C6.3a (design note 11 §6): the bone tools in the Camera view, each from the bone overlay's points (the
+    // fixture's skeleton "Rig" and its bone "Arm", selected).
+    {
+        let fresh = |tool: &str| {
+            let h = ready();
+            ok(&h, "anim.tool.set", json!({ "tool": tool }));
+            let arm = crate::camera::id_of(&h, "scene:\"Intro\"/element:\"Arm\"");
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [arm] }));
+            let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+            let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+            let p = |q: &Value| crate::camera::apply(&v, q[0].as_f64().unwrap(), q[1].as_f64().unwrap());
+            let b = &s["staging"]["bones"][0]["bones"][0];
+            (h, p(&b["root"]), p(&b["tip"]))
+        };
+        let req = |pts: &[(f64, f64)]| json!({ "view": "cameraView", "events": drag(pts, &[]) });
+        let mid = |a: (f64, f64), b: (f64, f64)| ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+        // The Bone creator: chained to the selected Arm; and, with Bob selected and no skeleton active, a skeleton made
+        // with the bone.
+        let (h, _, tip) = fresh("boneCreate");
+        put("camera", "scene:boneCreate", answered(&h, req(&[tip, (tip.0 + 40.0, tip.1 - 20.0)])));
+        let (h, _, _) = fresh("boneCreate");
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+        put("camera", "scene:boneCreate", answered(&h, req(&[(300.0, 300.0), (360.0, 260.0)])));
+        for (tool, row) in [
+            ("boneSetup", "scene:boneSetup"),
+            ("boneManipulate", "scene:boneManipulate"),
+            ("boneInverse", "scene:boneInverse"),
+        ] {
+            let (h, _, tip) = fresh(tool);
+            put("camera", row, answered(&h, req(&[tip, (tip.0 + 20.0, tip.1 - 30.0)])));
+        }
+        let (h, root, tip) = fresh("boneForward");
+        let m = mid(root, tip);
+        put("camera", "scene:boneForward", answered(&h, req(&[m, (m.0, m.1 - 30.0)])));
+        let (h, _, _) = fresh("boneInfluence");
+        ok(
+            &h,
+            "anim.bone.influence.set",
+            json!({ "boneId": "scene:\"Intro\"/element:\"Arm\"", "type": "elliptical", "regionPath": [] }),
+        );
+        ok(&h, "anim.display.envelopes.set", json!({ "enabled": true }));
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+        let z = &s["staging"]["bones"][0]["zones"][0]["points"][0];
+        let at = crate::camera::apply(&v, z[0].as_f64().unwrap(), z[1].as_f64().unwrap());
+        put("camera", "scene:boneInfluence", answered(&h, req(&[at, (at.0 + 15.0, at.1)])));
+        let (h, root, tip) = fresh("boneParent");
+        let m = mid(root, tip);
+        put("camera", "scene:boneParent", answered(&h, req(&[m, (m.0 + 300.0, m.1 + 200.0)])));
+        // The Scale tool on a selected bone (05 line 440; F-114): its tip dragged along the bone keys its length.
+        let (h, root, tip) = fresh("scale");
+        let out = (tip.0 + (tip.0 - root.0) * 0.25, tip.1 + (tip.1 - root.1) * 0.25);
+        put("camera", "scene:scale", answered(&h, req(&[tip, out])));
     }
     // The Contour Editor (C4.4b; design note 3 §2): every row of its gesture table in both views, and the Delete key the
     // kernel's key dispatch routes to it while it is active (SI-184).

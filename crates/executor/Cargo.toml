@@ -9,6 +9,8 @@ publish.workspace = true
 [features]
 # Dev-only measurement hooks (never in a product build; the product feature proofs check headless and desktop).
 test-hooks = []
+# M6 C6.1p (ruling F-21): the commit oracle in a release build (debug builds always run it).
+commit-oracle = ["tt-model/commit-oracle"]
 
 [dependencies]
 tt-model.workspace = true

@@ -1,0 +1,40 @@
+{
+  "tool": "c63b_preparation",
+  "cores": "pcores",
+  "profile": "release",
+  "receiptSkin": {
+    "linePoints": 480,
+    "bones": 30,
+    "payloadVertices": 10095,
+    "sessions": 10,
+    "p50Ms": 13.6008,
+    "maxMs": 14.5717,
+    "throughJob": 10
+  },
+  "growthHighestOneBone": [
+    {
+      "linePoints": 600,
+      "ms": 310.4673,
+      "job": true,
+      "payloadVertices": 66487
+    },
+    {
+      "linePoints": 1200,
+      "ms": 688.5074,
+      "job": true,
+      "payloadVertices": 92331
+    },
+    {
+      "linePoints": 2400,
+      "ms": 3496.5222000000003,
+      "job": true,
+      "payloadVertices": 203714
+    },
+    {
+      "linePoints": 4800,
+      "ms": 38951.379799999995,
+      "job": true,
+      "payloadVertices": 811180
+    }
+  ]
+}

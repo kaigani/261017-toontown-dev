@@ -108,8 +108,21 @@ pub(crate) fn session_json(
         .filter(|(e, _)| tt_model::Id::parse(e).is_ok_and(|e| doc.element(&e).is_some()))
         .map(|(e, w)| (e.clone(), json!(w)))
         .collect();
+    // The per-node path display (SI-229), for nodes this document still has.
+    let paths: serde_json::Map<String, Value> = timeline
+        .path_display
+        .iter()
+        .filter(|(scene, _)| scene_ok(scene))
+        .map(|(scene, ids)| {
+            let kept: Vec<&String> =
+                ids.iter().filter(|e| tt_model::Id::parse(e).is_ok_and(|e| doc.element(&e).is_some())).collect();
+            (scene.clone(), json!(kept))
+        })
+        .filter(|(_, ids)| ids.as_array().is_some_and(|a| !a.is_empty()))
+        .collect();
     json!({
         "playbackRanges": ranges,
+        "pathDisplay": paths,
         "lightTables": light_tables,
         "xsheetColumnWidths": widths,
         "format": "toontown-session",
@@ -170,6 +183,25 @@ pub(crate) fn restore_session(
                 .collect();
             if !kept.is_empty() {
                 timeline.light_tables.insert(scene.clone(), kept);
+            }
+        }
+    }
+    timeline.path_display.clear();
+    if let Some(m) = v.get("pathDisplay").and_then(Value::as_object) {
+        for (scene, ids) in m {
+            if !tt_model::Id::parse(scene).is_ok_and(|s| doc.scene(&s).is_some()) {
+                continue;
+            }
+            let kept: std::collections::BTreeSet<String> = ids
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .filter(|e| tt_model::Id::parse(e).is_ok_and(|e| doc.element(&e).is_some()))
+                .map(str::to_owned)
+                .collect();
+            if !kept.is_empty() {
+                timeline.path_display.insert(scene.clone(), kept);
             }
         }
     }

@@ -1,0 +1,6 @@
+toontown: system fonts read in 6 ms (169 faces)
+stage: drawings exposed at 26 s
+stage: 25 key frames at 56 s
+stage: 50 key frames at 166 s
+stage: 75 key frames at 348 s
+stage: 100 key frames at 639 s

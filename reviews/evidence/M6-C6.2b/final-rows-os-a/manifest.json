@@ -1,0 +1,13 @@
+{
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "all",
+  "seconds": 280.5,
+  "rows": 61,
+  "failed": [
+    "Function editor \u203a the layout settles"
+  ],
+  "failures": [
+    "D-39 Function editor \u203a the layout settles: the plot keeps its size and the values stay inside the panel and the window: {\"name\": \"Function editor \\u203a the layout settles\", \"spec\": \"05 \\u00a711.1; design note 10 \\u00a73\", \"samples\": [{\"canvas\": [830, 368], \"panelBottom\": 771, \"valuesBottom\": null, \"window\": 800}, {\"canvas\": [830, 295], \"panelBottom\": 771, \"valuesBottom\": 771, \"window\": 800}, {\"canvas\": [830, 295], \"panelBottom\": 771, \"valuesBottom\": 771, \"window\": 800}], \"ok\": false}"
+  ]
+}

@@ -1,0 +1,22 @@
+warning: method `remove_entry` is never used
+   --> crates\model\src\document\index.rs:465:8
+    |
+271 | impl Index {
+    | ---------- method in this implementation
+...
+465 |     fn remove_entry(&mut self, key: &EntryKey) {
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tt-model` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+     Running tests\c61p_r2_batch.rs (target\debug\deps\c61p_r2_batch-a82b366af16b36c3.exe)
+
+running 1 test
+toontown: system fonts read in 6 ms (169 faces)
+Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "batch.stepFailed", message: "step 1 (`element.delete`) failed: the incremental derivation differs from the full one: object counts 68+24 against 70+25", details: Object {"stepIndex": Number(1), "commandId": String("element.delete"), "error": Object {"code": String("internal"), "message": String("the incremental derivation differs from the full one: object counts 68+24 against 70+25"), "details": Object {"first": String("object counts 68+24 against 70+25")}}}, hint: None }), dry_run: false, steps: Some([Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: object counts 68+24 against 70+25", details: Object {"first": String("object counts 68+24 against 70+25")}, hint: None }), dry_run: false, steps: None, committed: false }]), committed: false }
+test deletion_only_inside_atomic_batch_carries_internal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

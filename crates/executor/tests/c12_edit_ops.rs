@@ -314,6 +314,17 @@ fn motion_point_paste_special_pastes_selected_values() {
     );
     assert_eq!(get(&h, &last)["position"]["x"], x0);
     assert_eq!(r["modifiedIds"].as_array().unwrap().len(), 1);
+    // M6 C6.2a (design note 8 §5): a copied keyframe carries its rotation, scale and pivot values, so every option
+    // applies; a copied control point has none, and those options are listed as not applied (01 §12.4).
+    assert!(r["warnings"].as_array().unwrap().is_empty(), "{r}");
+    let control = points[1]["id"].as_str().unwrap().to_owned();
+    assert_eq!(get(&h, &control)["frame"], Value::Null, "the middle point is a control point");
+    ok(&h, "edit.copy", json!({ "context": "functionEditor", "objectIds": [control] }));
+    let r = ok(
+        &h,
+        "edit.pasteSpecial",
+        json!({ "context": "functionEditor", "destination": { "objectIds": [last] }, "options": { "x": true, "y": false } }),
+    );
     assert_eq!(r["warnings"][0]["code"], "edit.optionNotApplied", "inapplicable options are listed (01 §12.4)");
 }
 

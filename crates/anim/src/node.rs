@@ -143,6 +143,8 @@ pub struct NodeData {
     pub curves: BTreeMap<String, Curve>,
     /// Position looping mode.
     pub position_loop: PositionLoop,
+    /// A bone's rest values `[x, y, rotation, length]` (05 §13.1; M6 C6.3a); `None` for every other node.
+    pub bone: Option<[f64; 4]>,
 }
 
 impl NodeData {
@@ -211,7 +213,19 @@ impl NodeData {
             velocity,
             curves,
             position_loop: *e.position_loop(),
+            bone: e.bone().as_ref().map(|b| [b.rest.x, b.rest.y, b.rest.rotation, b.rest.length]),
         }
+    }
+
+    /// A bone's values at a scene frame, `[x, y, rotation, length]` (05 §13.2: "bone channels hold absolute values (not
+    /// offsets from rest). A channel with no keys uses the rest value"), through the bone's own bar; `None` for another
+    /// node.
+    #[must_use]
+    pub fn bone_values(&self, frame: f64) -> Option<[f64; 4]> {
+        let rest = self.bone?;
+        let (fc, _) = self.bar.cycle_frame(self.bar.local(frame));
+        let at = |c: &str, d: f64| self.curve_at(c, fc).unwrap_or(d);
+        Some([at("bone.x", rest[0]), at("bone.y", rest[1]), at("rotation", rest[2]), at("bone.length", rest[3])])
     }
 
     /// V at a cycle frame (the node's arc length, 0 without a path).

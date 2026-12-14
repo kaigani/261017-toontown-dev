@@ -1243,7 +1243,8 @@ fn evaluate_reports_the_shape_and_changes_nothing() {
     let bone = ok(&h, "doc.object.find", json!({ "type": "element", "where": { "elementType": "bone" }, "limit": 1 }))
         ["items"][0]["id"]
         .clone();
-    assert_eq!(err(&h, "anim.evaluate", json!({ "nodeIds": [bone] })).code, "anim.notTransformable");
+    // M6 C6.3a (design note 11 §2): bones evaluate (their kinematics are `c63a_kinematics`'s).
+    assert!(run(&h, "anim.evaluate", json!({ "nodeIds": [bone] })).error.is_none());
     // Nothing moved: no revision, selection, zone or saved default.
     assert_eq!(rev(&h), before);
     assert_eq!(ok(&h, "app.state.get", json!({})), state);

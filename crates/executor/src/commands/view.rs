@@ -69,7 +69,8 @@ pub(crate) fn drawing_view<'a>(cx: &'a Cx, view: Option<&str>) -> Result<&'a Vie
             "this needs the Drawing view's mapping; Camera-view points are converted through the current element",
             json!({ "pointer": "/view", "viewId": id, "viewType": w.ty }),
         )),
-        _ => Err(crate::camera_view::staging_owner(w, "view-space points")),
+        // The Top and Side views show the scene edge-on: no drawing plane (05 line 322; SI-227).
+        _ => Err(crate::ortho_view::no_drawing_plane(w, "/view")),
     }
 }
 
@@ -84,13 +85,13 @@ pub(crate) fn pixels_per_du(w: &ViewWindow) -> f64 {
 // ----- shared ---------------------------------------------------------------------------------------------------------
 
 /// The view a command addresses: `viewId`, else the active view window (01 §4).
-fn view_id(cx: &Cx, given: Option<&str>) -> Result<String, CommandError> {
+pub(crate) fn view_id(cx: &Cx, given: Option<&str>) -> Result<String, CommandError> {
     let id = given.map_or_else(|| cx.ui().active_view().to_owned(), str::to_owned);
     cx.ui().shell().view(&id).map(|_| id)
 }
 
 /// An agent may move the user's views only with `letAgentMoveView` (11 §6.4; SI-128).
-fn agent_may_move(cx: &Cx) -> Result<(), CommandError> {
+pub(crate) fn agent_may_move(cx: &Cx) -> Result<(), CommandError> {
     if !matches!(cx.origin(), Origin::Agent { .. }) {
         return Ok(());
     }
@@ -110,7 +111,7 @@ fn agent_may_move(cx: &Cx) -> Result<(), CommandError> {
 }
 
 /// Announces a view window's state to the host (`shell.view`).
-fn announce(cx: &mut Cx, id: &str) {
+pub(crate) fn announce(cx: &mut Cx, id: &str) {
     let Ok(w) = cx.ui().shell().view(id) else { return };
     let state = json!({
         "viewId": w.view_id,
@@ -200,8 +201,28 @@ pub(crate) fn precheck_rotation(_cx: &Cx, v: &Value) -> Result<(), CommandError>
     one_of(v, &["degrees", "steps"])
 }
 
-pub(crate) fn precheck_pan(_cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    one_of(v, &["centre", "by", "atPointer"])
+pub(crate) fn precheck_pan(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    one_of(v, &["centre", "by", "atPointer"])?;
+    // Centre on Pointer is available only where the handler runs it: a view the pointer was last over (C6.1c fix
+    // round; the window reports the position, `ShellReport.viewPointer`).
+    if v.get("atPointer").and_then(Value::as_bool) == Some(true) {
+        let id = view_id(cx, v.get("viewId").and_then(Value::as_str))?;
+        no_pointer(cx, &id)?;
+    }
+    Ok(())
+}
+
+/// The refusal of Centre on Pointer where the pointer's position over view `id` is unknown (the handler's and the
+/// precheck's one rule).
+fn no_pointer(cx: &Cx, id: &str) -> Result<(), CommandError> {
+    if cx.ui().shell().view(id)?.pointer.is_none() {
+        return Err(CommandError::with_details(
+            codes::ARG_INVALID,
+            "the pointer is not over this view",
+            json!({ "pointer": "/atPointer", "viewId": id }),
+        ));
+    }
+    Ok(())
 }
 
 // ----- view.list ------------------------------------------------------------------------------------------------------
@@ -350,16 +371,20 @@ pub(crate) fn view_type_set(cx: &mut Cx, p: TypeParams) -> Result<TypeResult, Co
     let id = view_id(cx, p.view_id.as_deref())?;
     agent_may_move(cx)?;
     let w = cx.ui_mut().shell_mut().view_mut(&id)?;
-    let next = match p.ty {
-        TypeParam::Drawing => ViewType::Drawing,
-        TypeParam::Camera => ViewType::Camera,
-        TypeParam::Top => ViewType::Top,
-        TypeParam::Side => ViewType::Side,
-        TypeParam::Previous => w.previous.unwrap_or(w.ty),
-    };
-    if next != w.ty {
-        w.previous = Some(w.ty);
-        w.ty = next;
+    let before = (w.ty, w.transform());
+    match p.ty {
+        TypeParam::Drawing => w.switch_type(ViewType::Drawing),
+        TypeParam::Camera => w.switch_type(ViewType::Camera),
+        TypeParam::Top => w.switch_type(ViewType::Top),
+        TypeParam::Side => w.switch_type(ViewType::Side),
+        // Switch active view is the other slot (SI-228: one state with `anim.view.slot.select`).
+        TypeParam::Previous => {
+            let other = 1 - w.active_slot;
+            w.select_slot(other);
+        }
+    }
+    let next = w.ty;
+    if (w.ty, w.transform()) != before {
         announce(cx, &id);
     }
     Ok(TypeResult { view_id: id, ty: next })
@@ -514,7 +539,9 @@ pub(crate) struct PanParams {
     needs_project,
     example(title = "Centre the view on a drawing point", params = r#"{"viewId": "drawingView", "centre": {"x": 100, "y": 50}}"#),
     example(title = "Pan by 40 pixels to the right", params = r#"{"by": {"x": 40, "y": 0}}"#),
-    gui = "Grabber tool; Space-drag; View > Centre on Pointer / Recentre (M4 C4.2)",
+    gui = "Grabber tool; Space-drag; View > Centre on Pointer (a key bound to it centres on the point under the \
+           pointer; the menu item on the pointer's last position over the view's canvas, where it left for the menu \
+           bar: SI-242, ruling F-83 item 5) / Recentre (M4 C4.2)",
 )]
 pub(crate) fn view_pan_set(cx: &mut Cx, p: PanParams) -> Result<ViewTransform, CommandError> {
     exactly_one(&[("centre", p.centre.is_some()), ("by", p.by.is_some()), ("atPointer", p.at_pointer)])?;
@@ -522,12 +549,8 @@ pub(crate) fn view_pan_set(cx: &mut Cx, p: PanParams) -> Result<ViewTransform, C
     let by = p.by.map(|b| finite(b, "/by")).transpose()?;
     let id = view_id(cx, p.view_id.as_deref())?;
     let pointer = cx.ui().shell().view(&id)?.pointer;
-    if p.at_pointer && pointer.is_none() {
-        return Err(CommandError::with_details(
-            codes::ARG_INVALID,
-            "the pointer is not over this view",
-            json!({ "pointer": "/atPointer", "viewId": id }),
-        ));
+    if p.at_pointer {
+        no_pointer(cx, &id)?;
     }
     // A staging view's `centre` is a scene point (01 §12.1 item 13): the Camera view centres on the table-plane point's
     // place in camera space (views note §6).
@@ -603,7 +626,7 @@ pub(crate) struct ResetParams {
 pub(crate) fn view_transform_reset(cx: &mut Cx, p: ResetParams) -> Result<ViewTransform, CommandError> {
     let id = view_id(cx, p.view_id.as_deref())?;
     change(cx, &id, |_, t, _| ViewTransform {
-        zoom: if p.parts.contains(&Part::Zoom) { 1.0 } else { t.zoom },
+        zoom: if p.parts.contains(&Part::Zoom) { shell::ZOOM_RESET } else { t.zoom },
         rotation_degrees: if p.parts.contains(&Part::Rotation) { 0.0 } else { t.rotation_degrees },
         centre: if p.parts.contains(&Part::Pan) { Point { x: 0.0, y: 0.0 } } else { t.centre },
     })
@@ -673,15 +696,14 @@ fn scene_of(cx: &Cx, p: Point, into_scene: bool) -> Result<Point, CommandError> 
     }
 }
 
-/// Conversions in a Top or Side view window arrive with those views (M6 C6.1; C4.3 plan answer 1); the precheck and
-/// the handler give the same refusal (ruling O-24; C42A-R1-08). The Drawing and Camera views convert.
-fn staging_refusal(w: &ViewWindow, converts: bool) -> Result<(), CommandError> {
-    if matches!(w.ty, ViewType::Top | ViewType::Side) && converts {
-        let mut e = crate::camera_view::staging_owner(w, "conversions");
-        if let Some(d) = e.details.as_object_mut() {
-            d.insert("pointer".into(), json!("/viewId"));
-        }
-        return Err(e);
+/// Conversions in a Top or Side view window (M6 C6.1; design note 1 §2; SI-227): view pixels and scene points (the visible
+/// axes' scene values) convert; a drawing point does not exist there (no drawing plane, 05 line 322). The precheck and
+/// the handler give the same refusal (ruling O-24; C42A-R1-08).
+fn staging_refusal(w: &ViewWindow, from: Space, to: Space) -> Result<(), CommandError> {
+    if matches!(w.ty, ViewType::Top | ViewType::Side) && from != to && (from == Space::Drawing || to == Space::Drawing)
+    {
+        let pointer = if from == Space::Drawing { "/from" } else { "/to" };
+        return Err(crate::ortho_view::no_drawing_plane(w, pointer));
     }
     Ok(())
 }
@@ -690,7 +712,9 @@ fn staging_refusal(w: &ViewWindow, converts: bool) -> Result<(), CommandError> {
 pub(crate) fn precheck_convert(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     let Some(id) = v.get("viewId").and_then(Value::as_str) else { return Ok(()) };
     let Ok(w) = cx.ui().shell().view(id) else { return Ok(()) };
-    staging_refusal(w, v.get("from") != v.get("to"))
+    let space = |k: &str| serde_json::from_value::<Space>(v.get(k).cloned().unwrap_or(Value::Null)).ok();
+    let (Some(from), Some(to)) = (space("from"), space("to")) else { return Ok(()) };
+    staging_refusal(w, from, to)
 }
 
 #[command(
@@ -706,9 +730,17 @@ pub(crate) fn precheck_convert(cx: &Cx, v: &Value) -> Result<(), CommandError> {
 pub(crate) fn view_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Result<PointResult, CommandError> {
     let point = finite(p.point, "/point")?;
     let w = cx.ui().shell().view(&p.view_id)?.clone();
-    staging_refusal(&w, p.from != p.to)?;
+    staging_refusal(&w, p.from, p.to)?;
     if w.ty == ViewType::Camera && p.from != p.to {
         return camera_convert(cx, &w, point, p.from, p.to);
+    }
+    if matches!(w.ty, ViewType::Top | ViewType::Side) && p.from != p.to {
+        let o = crate::ortho_view::ortho(cx, &w)?;
+        let out = match p.from {
+            Space::View => o.plane_to_scene2(crate::camera_view::apply(&o.view_to_plane, point)),
+            _ => crate::camera_view::apply(&o.plane_to_view, o.scene2_to_plane(point)),
+        };
+        return Ok(PointResult { point: out });
     }
     // Into drawing space, then out of it.
     let d = match p.from {

@@ -1,0 +1,243 @@
+{
+  "step": 7,
+  "checks": [
+    {
+      "temporary": false,
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.2999999999999998,
+            "y": 0.1499999999999999
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:38.265Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Add Keyframe",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:38.290Z",
+              "objectCount": 2
+            }
+          ],
+          "position": 2,
+          "cleanPosition": 0,
+          "total": 2
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 22
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "temporary": true,
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.2999999999999998,
+            "y": 0.1499999999999999
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:38.265Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Add Keyframe",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:38.290Z",
+              "objectCount": 2
+            }
+          ],
+          "position": 2,
+          "cleanPosition": 0,
+          "total": 2
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 22
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.5999999999999996,
+            "y": 0.2999999999999998
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:38.265Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Add Keyframe",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:38.290Z",
+              "objectCount": 2
+            },
+            {
+              "index": 3,
+              "stepId": "u-3",
+              "label": "Move Element",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:41.705Z",
+              "objectCount": 1
+            },
+            {
+              "index": 4,
+              "stepId": "u-4",
+              "label": "Add Keyframe",
+              "source": "agent",
+              "agentSessionId": "s1-8773c4",
+              "agentName": "mcp",
+              "time": "2026-12-05T20:00:41.718Z",
+              "objectCount": 2
+            }
+          ],
+          "position": 4,
+          "cleanPosition": 0,
+          "total": 4
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 24
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    }
+  ],
+  "dpr": 1,
+  "edits": [
+    {
+      "nodeIds": [
+        "el_01K7JJN805T6MZQZRD59S4JBTB"
+      ],
+      "keyedChannels": [],
+      "warnings": []
+    },
+    {
+      "keys": [
+        {
+          "nodeId": "el_01K7JJN8000Z5Q2X8XKN9EARZX",
+          "frame": 7.0,
+          "channels": [
+            "position"
+          ]
+        }
+      ]
+    },
+    {
+      "nodeIds": [
+        "el_01K7JJN805T6MZQZRD59S4JBTB"
+      ],
+      "keyedChannels": [],
+      "warnings": []
+    },
+    {
+      "keys": [
+        {
+          "nodeId": "el_01K7JJN8000Z5Q2X8XKN9EARZX",
+          "frame": 11.0,
+          "channels": [
+            "position"
+          ]
+        }
+      ]
+    }
+  ]
+}

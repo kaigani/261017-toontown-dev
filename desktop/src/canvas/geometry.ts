@@ -39,9 +39,18 @@ export function compose(a: Affine, b: Affine): Affine {
 export function mapTris(t: ViewTris, m: Affine): ViewTris {
   const out = new ViewTris();
   const d = t.data;
+  out.reserve(d.length);
   for (let i = 0; i + 5 < d.length; i += 6) {
-    const [x, y] = apply(m, d[i] ?? 0, d[i + 1] ?? 0);
-    out.data.push(x, y, d[i + 2] ?? 0, d[i + 3] ?? 0, d[i + 4] ?? 0, d[i + 5] ?? 0);
+    const x = d[i] ?? 0;
+    const y = d[i + 1] ?? 0;
+    out.vertex(
+      m[0] * x + m[2] * y + m[4],
+      m[1] * x + m[3] * y + m[5],
+      d[i + 2] ?? 0,
+      d[i + 3] ?? 0,
+      d[i + 4] ?? 0,
+      d[i + 5] ?? 0,
+    );
   }
   return out;
 }
@@ -51,22 +60,89 @@ export function scaleOf(m: Affine): number {
   return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
 }
 
-/** Coloured triangles in view pixels: per vertex x, y, r, g, b, a (colour 0-1, straight alpha). */
+/** Coloured triangles in view pixels: per vertex x, y, r, g, b, a (colour 0-1, straight alpha). The vertices live in
+ *  a growable `Float64Array` (M6 C6.1b: a Top view's overlay of 1,000 elements and 200 paths was built with a
+ *  `number[]` push per float and converted again at each upload; the navigation budget's profile named it). */
 export class ViewTris {
-  readonly data: number[] = [];
+  private buf: Float64Array;
+  private n = 0;
+  /** The data as the GPU takes it, made once (ruling F-40 step 2: not converted again at every redraw); dropped by an
+   *  addition. A worker's build arrives with it made (`wrap`). */
+  private f32: Float32Array | null = null;
 
-  get vertexCount(): number {
-    return this.data.length / 6;
+  /** `capacity`: the floats first reserved (a small item of the incremental overlay starts small, F-40 step 2). */
+  constructor(capacity = 1536) {
+    this.buf = new Float64Array(Math.max(6, capacity));
   }
 
-  private v(x: number, y: number, c: Rgba) {
-    this.data.push(x, y, c[0] / 255, c[1] / 255, c[2] / 255, c[3] / 255);
+  /** Triangles already built (the incremental overlay's joined parts, ruling F-40 step 2): the data as it is, no copy. */
+  static wrap(data: Float64Array, float32: Float32Array | null = null): ViewTris {
+    const t = new ViewTris(6);
+    t.buf = data;
+    t.n = data.length - (data.length % 6);
+    t.f32 = float32 !== null && float32.length === t.n ? float32 : null;
+    return t;
+  }
+
+  /** The vertex data (a view of the buffer; valid until the next addition). */
+  get data(): Float64Array {
+    return this.buf.subarray(0, this.n);
+  }
+
+  /** The vertex data in single precision, as the back ends upload it: converted once per set of triangles. */
+  get float32(): Float32Array {
+    if (this.f32?.length !== this.n) this.f32 = new Float32Array(this.data);
+    return this.f32;
+  }
+
+  get vertexCount(): number {
+    return this.n / 6;
+  }
+
+  /** Room for `floats` more values. */
+  reserve(floats: number): void {
+    const need = this.n + floats;
+    if (need <= this.buf.length) return;
+    let size = this.buf.length * 2;
+    while (size < need) size *= 2;
+    const next = new Float64Array(size);
+    next.set(this.buf.subarray(0, this.n));
+    this.buf = next;
+  }
+
+  /** One vertex, its colour already 0-1. */
+  vertex(x: number, y: number, r: number, g: number, b: number, a: number): void {
+    this.f32 = null;
+    if (this.n + 6 > this.buf.length) this.reserve(6);
+    const d = this.buf;
+    const i = this.n;
+    d[i] = x;
+    d[i + 1] = y;
+    d[i + 2] = r;
+    d[i + 3] = g;
+    d[i + 4] = b;
+    d[i + 5] = a;
+    this.n = i + 6;
+  }
+
+  /** Every vertex of `other`, after this one's. */
+  append(other: ViewTris): void {
+    this.f32 = null;
+    const d = other.data;
+    this.reserve(d.length);
+    this.buf.set(d, this.n);
+    this.n += d.length;
   }
 
   tri(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, c: Rgba) {
-    this.v(ax, ay, c);
-    this.v(bx, by, c);
-    this.v(cx, cy, c);
+    const r = c[0] / 255;
+    const g = c[1] / 255;
+    const b = c[2] / 255;
+    const a = c[3] / 255;
+    this.reserve(18);
+    this.vertex(ax, ay, r, g, b, a);
+    this.vertex(bx, by, r, g, b, a);
+    this.vertex(cx, cy, r, g, b, a);
   }
 
   /** A segment `width` view pixels wide. */
@@ -155,6 +231,256 @@ export class ViewTris {
     const g = h - 1;
     this.tri(cx - g, cy - g, cx + g, cy - g, cx + g, cy + g, fill);
     this.tri(cx - g, cy - g, cx + g, cy + g, cx - g, cy + g, fill);
+  }
+}
+
+type Pt2 = readonly [number, number];
+const ZERO: Pt2 = [0, 0];
+
+/** What the scene views' overlay is drawn with (M6 C6.1c step (a); canvas format §14.3): points in the pen's own space,
+ *  sizes (widths, radii, squares, strokes' offsets) in view pixels. A `ViewPen` writes view-pixel triangles through a
+ *  map; an `AnchorPen` writes anchored ones, each vertex a point and its view-pixel offset, the view's mapping applied
+ *  by the vertex stage. */
+export interface Pen {
+  /** The view direction from `a` to `b` (its direction is what counts). */
+  direction(a: Pt2, b: Pt2): [number, number];
+  /** A segment `width` view pixels wide. */
+  line(a: Pt2, b: Pt2, width: number, c: Rgba): void;
+  disc(at: Pt2, r: number, c: Rgba): void;
+  square(at: Pt2, size: number, fill: Rgba, edge: Rgba): void;
+  /** A polyline with round joins and caps when wider than 2 (as `ViewTris.polyline`). */
+  polyline(points: readonly Pt2[], width: number, c: Rgba, closed?: boolean): void;
+  /** A segment from `at + o0` to `at + o1`, the offsets in view pixels (a tick, a cross, a ring's side). */
+  stroke(at: Pt2, o0: Pt2, o1: Pt2, width: number, c: Rgba): void;
+}
+
+/** A pen writing view-pixel triangles, its points mapped by `map` (none: already view pixels, written as they are). */
+export class ViewPen implements Pen {
+  constructor(
+    readonly t: ViewTris,
+    private readonly map: Affine | null = null,
+  ) {}
+
+  private at(p: Pt2): Pt2 {
+    return this.map ? apply(this.map, p[0], p[1]) : p;
+  }
+
+  direction(a: Pt2, b: Pt2): [number, number] {
+    const p = this.at(a);
+    const q = this.at(b);
+    return [q[0] - p[0], q[1] - p[1]];
+  }
+
+  line(a: Pt2, b: Pt2, width: number, c: Rgba): void {
+    const p = this.at(a);
+    const q = this.at(b);
+    this.t.line(p[0], p[1], q[0], q[1], width, c);
+  }
+
+  disc(at: Pt2, r: number, c: Rgba): void {
+    const p = this.at(at);
+    this.t.disc(p[0], p[1], r, c);
+  }
+
+  square(at: Pt2, size: number, fill: Rgba, edge: Rgba): void {
+    const p = this.at(at);
+    this.t.square(p[0], p[1], size, fill, edge);
+  }
+
+  polyline(points: readonly Pt2[], width: number, c: Rgba, closed = false): void {
+    const map = this.map;
+    this.t.polyline(
+      map ? points.map((p) => apply(map, p[0], p[1])) : (points as [number, number][]),
+      width,
+      c,
+      closed,
+    );
+  }
+
+  stroke(at: Pt2, o0: Pt2, o1: Pt2, width: number, c: Rgba): void {
+    const p = this.at(at);
+    this.t.line(p[0] + o0[0], p[1] + o0[1], p[0] + o1[0], p[1] + o1[1], width, c);
+  }
+}
+
+/** Anchored triangles (M6 C6.1c step (a); canvas format §14.3): per vertex an anchor in the view plane's units, an
+ *  offset in view pixels and a colour (x, y, ox, oy, r, g, b, a), drawn as `planeToView × anchor + offset`: a pan or a
+ *  zoom redraws them through a new uniform, nothing rebuilt or uploaded. */
+export class AnchorTris {
+  static readonly FLOATS = 8;
+  private buf: Float64Array;
+  private n = 0;
+  private f32: Float32Array | null = null;
+
+  constructor(capacity = 2048) {
+    this.buf = new Float64Array(Math.max(AnchorTris.FLOATS, capacity));
+  }
+
+  /** Triangles already built (the joined items): the data as it is, no copy. */
+  static wrap(data: Float64Array): AnchorTris {
+    const t = new AnchorTris(AnchorTris.FLOATS);
+    t.buf = data;
+    t.n = data.length - (data.length % AnchorTris.FLOATS);
+    return t;
+  }
+
+  get data(): Float64Array {
+    return this.buf.subarray(0, this.n);
+  }
+
+  /** The vertex data in single precision, as the back ends upload it: converted once per set of triangles. */
+  get float32(): Float32Array {
+    if (this.f32?.length !== this.n) this.f32 = new Float32Array(this.data);
+    return this.f32;
+  }
+
+  get vertexCount(): number {
+    return this.n / AnchorTris.FLOATS;
+  }
+
+  reserve(floats: number): void {
+    const need = this.n + floats;
+    if (need <= this.buf.length) return;
+    let size = this.buf.length * 2;
+    while (size < need) size *= 2;
+    const next = new Float64Array(size);
+    next.set(this.buf.subarray(0, this.n));
+    this.buf = next;
+  }
+
+  /** One vertex: its anchor, its offset in view pixels, its colour 0-1. */
+  vertex(x: number, y: number, ox: number, oy: number, r: number, g: number, b: number, a: number): void {
+    this.f32 = null;
+    if (this.n + AnchorTris.FLOATS > this.buf.length) this.reserve(AnchorTris.FLOATS);
+    const d = this.buf;
+    const i = this.n;
+    d[i] = x;
+    d[i + 1] = y;
+    d[i + 2] = ox;
+    d[i + 3] = oy;
+    d[i + 4] = r;
+    d[i + 5] = g;
+    d[i + 6] = b;
+    d[i + 7] = a;
+    this.n = i + AnchorTris.FLOATS;
+  }
+
+  /** The view-pixel triangles these draw through `m` (what the vertex stage computes; the tests' and a reader's form). */
+  toView(m: Affine): ViewTris {
+    const out = new ViewTris();
+    const d = this.data;
+    out.reserve((d.length / AnchorTris.FLOATS) * 6);
+    for (let i = 0; i + 7 < d.length; i += AnchorTris.FLOATS) {
+      const x = d[i] ?? 0;
+      const y = d[i + 1] ?? 0;
+      out.vertex(
+        m[0] * x + m[2] * y + m[4] + (d[i + 2] ?? 0),
+        m[1] * x + m[3] * y + m[5] + (d[i + 3] ?? 0),
+        d[i + 4] ?? 0,
+        d[i + 5] ?? 0,
+        d[i + 6] ?? 0,
+        d[i + 7] ?? 0,
+      );
+    }
+    return out;
+  }
+}
+
+/** The directions of `m` without its scale (a Top or Side mapping: a uniform scale, the view's flip, a translation). */
+export function unitLinear(m: Affine): readonly [number, number, number, number] {
+  const s = scaleOf(m);
+  return s > 0 ? [m[0] / s, m[1] / s, m[2] / s, m[3] / s] : [1, 0, 0, 1];
+}
+
+/** A pen writing anchored triangles: points in the plane's units, directions taken through `dir` (`unitLinear` of the
+ *  view's mapping; its scale changes no direction, so a zoom keeps what was written). */
+export class AnchorPen implements Pen {
+  constructor(
+    readonly t: AnchorTris,
+    private readonly dir: readonly [number, number, number, number],
+  ) {}
+
+  direction(a: Pt2, b: Pt2): [number, number] {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const u = this.dir;
+    return [u[0] * dx + u[2] * dy, u[1] * dx + u[3] * dy];
+  }
+
+  private tri(a: Pt2, ao: Pt2, b: Pt2, bo: Pt2, c: Pt2, co: Pt2, ink: Rgba): void {
+    const r = ink[0] / 255;
+    const g = ink[1] / 255;
+    const bl = ink[2] / 255;
+    const al = ink[3] / 255;
+    this.t.reserve(3 * AnchorTris.FLOATS);
+    this.t.vertex(a[0], a[1], ao[0], ao[1], r, g, bl, al);
+    this.t.vertex(b[0], b[1], bo[0], bo[1], r, g, bl, al);
+    this.t.vertex(c[0], c[1], co[0], co[1], r, g, bl, al);
+  }
+
+  /** A segment between two anchors, each end offset by `o0` / `o1` (view pixels), `d` its view direction. */
+  private band(a: Pt2, o0: Pt2, b: Pt2, o1: Pt2, d: Pt2, width: number, c: Rgba): void {
+    const len = Math.hypot(d[0], d[1]);
+    if (!(len > 0)) return;
+    const nx = (-d[1] / len) * (width / 2);
+    const ny = (d[0] / len) * (width / 2);
+    const ap: Pt2 = [o0[0] + nx, o0[1] + ny];
+    const am: Pt2 = [o0[0] - nx, o0[1] - ny];
+    const bp: Pt2 = [o1[0] + nx, o1[1] + ny];
+    const bm: Pt2 = [o1[0] - nx, o1[1] - ny];
+    this.tri(a, ap, b, bp, b, bm, c);
+    this.tri(a, ap, b, bm, a, am, c);
+  }
+
+  line(a: Pt2, b: Pt2, width: number, c: Rgba): void {
+    this.band(a, ZERO, b, ZERO, this.direction(a, b), width, c);
+  }
+
+  disc(at: Pt2, r: number, c: Rgba): void {
+    if (!(r > 0)) return;
+    const n = Math.max(8, Math.min(64, Math.ceil(r * 1.5)));
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2;
+      const a1 = ((i + 1) / n) * Math.PI * 2;
+      this.tri(
+        at,
+        ZERO,
+        at,
+        [Math.cos(a0) * r, Math.sin(a0) * r],
+        at,
+        [Math.cos(a1) * r, Math.sin(a1) * r],
+        c,
+      );
+    }
+  }
+
+  square(at: Pt2, size: number, fill: Rgba, edge: Rgba): void {
+    const h = size / 2;
+    this.tri(at, [-h, -h], at, [h, -h], at, [h, h], edge);
+    this.tri(at, [-h, -h], at, [h, h], at, [-h, h], edge);
+    const g = h - 1;
+    this.tri(at, [-g, -g], at, [g, -g], at, [g, g], fill);
+    this.tri(at, [-g, -g], at, [g, g], at, [-g, g], fill);
+  }
+
+  polyline(points: readonly Pt2[], width: number, c: Rgba, closed = false): void {
+    const n = points.length;
+    if (n === 0) return;
+    for (let i = 0; i + 1 < n; i++) {
+      const p = points[i];
+      const q = points[i + 1];
+      if (p && q) this.line(p, q, width, c);
+    }
+    if (closed && n > 2) {
+      const p = points[n - 1];
+      const q = points[0];
+      if (p && q) this.line(p, q, width, c);
+    }
+    if (width > 2) for (const p of points) this.disc(p, width / 2, c);
+  }
+
+  stroke(at: Pt2, o0: Pt2, o1: Pt2, width: number, c: Rgba): void {
+    this.band(at, o0, at, o1, [o1[0] - o0[0], o1[1] - o0[1]], width, c);
   }
 }
 

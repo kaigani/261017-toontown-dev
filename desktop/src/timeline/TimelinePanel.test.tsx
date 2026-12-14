@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { createScriptedHost, fail, ok, type ScriptedHost } from '../test-support/scriptedHost';
+import { LAYOUT } from './geometry';
 import { cssColour } from './model';
 
 afterEach(cleanup);
@@ -770,7 +771,8 @@ describe('a context menu while the engine is not responding', () => {
       expect(item.getAttribute('aria-disabled')).toBe('true');
     });
     expect(item.textContent).toContain('the engine is not responding');
-    // A later owner's item gives the engine's reason too while the engine is stopped (E-52's observation).
+    // Another item gives the engine's reason too while the engine is stopped (E-52's observation; Add Default
+    // Keyframe was a later owner's item until M6 C6.2b).
     const owned = el('timeline.rowMenu.timeline.row.addDefaultKey');
     expect(owned.textContent).toContain('the engine is not responding');
     expect(owned.textContent).not.toContain('arrives with');
@@ -838,6 +840,48 @@ describe('the store at a frame change', () => {
     });
     await waitFor(() => {
       expect(count('window.panel.list')).toBeGreaterThan(before[0] ?? 0);
+    });
+  });
+});
+
+describe('a row drag where its drop does nothing (F-130 item 7)', () => {
+  const bone = (elementId: string, name: string, parentId: string | null, depth: number) => ({
+    ...BOB,
+    elementId,
+    name,
+    type: 'bone',
+    parentId,
+    depth,
+  });
+  const rows = [bone('el_arm', 'Arm', null, 0), bone('el_hand', 'Hand', 'el_arm', 1), { ...BOB }];
+
+  it('shows the no-drop cursor over its own descendant, and not over a place it can go', async () => {
+    const h = await timeline({}, () => rows);
+    h.handlers['timing_gesture'] = (p) =>
+      p['phase'] === 'press'
+        ? { grabId: 1, target: { kind: 'row', row: 0, element: 'el_arm' } }
+        : { cancelled: true };
+    const list = el('timeline.layers');
+    const y = (row: number, frac: number) => (row + frac) * LAYOUT.rowHeight;
+    await act(async () => {
+      fireEvent.pointerDown(list, { button: 0, pointerId: 1, clientX: 40, clientY: y(0, 0.5) });
+      await Promise.resolve();
+    });
+    // Onto Hand, Arm's own child: the drop does nothing, and the list says so.
+    act(() => {
+      fireEvent.pointerMove(list, { pointerId: 1, clientX: 40, clientY: y(1, 0.5) });
+    });
+    await waitFor(() => {
+      expect(list.getAttribute('data-tt-drop')).toBe('none');
+      expect(list.style.cursor).toBe('no-drop');
+    });
+    // Above Bob, at the top level: a move.
+    act(() => {
+      fireEvent.pointerMove(list, { pointerId: 1, clientX: 40, clientY: y(2, 0.1) });
+    });
+    await waitFor(() => {
+      expect(list.getAttribute('data-tt-drop')).toBeNull();
+      expect(list.style.cursor).toBe('');
     });
   });
 });

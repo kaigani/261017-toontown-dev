@@ -282,6 +282,10 @@ pub(crate) struct Observed {
     range: Option<(crate::commands::timeline::RangeMode, u32, u32)>,
     /// The Timeline's view state as the host-only notice `shell.timelineView` carries it (SI-210).
     view: Value,
+    /// The function editor's state as the host-only notice `shell.functionEditor` carries it (design note 6 §4).
+    editor: Value,
+    /// The `functionEditor` edit context's selection (shared list): the editor's selected frames follow it (F-67).
+    editor_selection: Option<crate::app::Ids>,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -312,6 +316,8 @@ pub(crate) fn observe(s: &Session) -> Observed {
             _ => None,
         },
         view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
+        editor: crate::commands::function_editor::notice(s),
+        editor_selection: s.app.selections.get(crate::commands::common::EditContext::FunctionEditor.as_str()).cloned(),
     }
 }
 
@@ -575,8 +581,7 @@ fn back_of(t: &Txn) -> Back {
 /// The revisions the objects a transaction stamped had before it (so `doc.diff` can rebuild them; C12-R1-08).
 fn earlier_revs(t: &Txn) -> Vec<(String, u64)> {
     t.after
-        .locations()
-        .filter(|l| l.rev == t.rev)
+        .locations_with_rev(t.rev)
         .filter_map(|l| t.before.locate(&l.key).filter(|b| b.key == l.key).map(|b| (l.key.clone(), b.rev)))
         .collect()
 }
@@ -1038,10 +1043,17 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
         crate::persistence::clear_cache(&s.env, &old);
         s.emit("project.closed", json!({ "projectId": old.doc.project().id().as_str() }));
     }
+    for id in s.agents.project_replaced() {
+        s.emit(
+            "shell.agentConfirmation",
+            json!({ "confirmationId": id, "outcome": "expired", "reason": "the project was replaced" }),
+        );
+    }
     let Install { project, repairs, restore } = inst;
     s.app = AppContext::for_document(&project.doc);
     s.timeline.ranges.clear();
     s.timeline.views.clear();
+    s.timeline.function_editor = crate::commands::function_editor::EditorState::default();
     if let Some(v) = &restore {
         crate::persistence::restore_session(&mut s.app, &mut s.timeline, &project.doc, v);
     }
@@ -1227,7 +1239,7 @@ impl Core {
     }
 
     /// A view's composition for the canvas (M4 C4.2b, design note 1 §9; the Camera view, M4 C4.3a, camera-view note
-    /// §3): by the view window's type. Top and Side views are M6 C6.1's.
+    /// §3; the Top and Side views, M6 C6.1, design note 1 §3): by the view window's type.
     pub(crate) fn canvas_scene(&mut self, view_id: &str) -> Result<crate::canvas::Scene, CommandError> {
         let session = self.session().ok_or_else(crate::cx::no_project)?;
         let ty = session.ui.shell().view(view_id).map(|w| (w.ty, w.clone()));
@@ -1248,8 +1260,12 @@ impl Core {
                     })
                     .unwrap_or_else(|| Err(crate::cx::no_project()));
             }
-            Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, w)) => {
-                return Err(crate::camera_view::staging_owner(&w, "canvases"));
+            Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, _)) => {
+                // The Top and Side views' composition (M6 C6.1, design note 1 §3).
+                let view = view_id.to_owned();
+                return self
+                    .with_lent_session(move |cx| crate::canvas::ortho_scene(cx, &view))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()));
             }
             _ => {}
         }
@@ -1292,6 +1308,36 @@ impl Core {
         })
     }
 
+    /// A skin element's payload source as the Camera view `view_id` draws it now (TTSK, `docs/canvas-format.md` §19.4):
+    /// `ref.notFound` for an element the view does not draw deformed.
+    pub(crate) fn skin_source(
+        &mut self,
+        view_id: &str,
+        element: &str,
+    ) -> Result<crate::canvas::SkinSource, CommandError> {
+        let id = tt_model::Id::parse(element)?;
+        let view = view_id.to_owned();
+        let found = self
+            .with_lent_session(|cx| crate::canvas::skin_entry(cx, &view, &id))
+            .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+        let Some((drawing, placement)) = found else {
+            return Err(CommandError::with_details(
+                "ref.notFound",
+                format!("`{element}` is not drawn deformed in `{view_id}`"),
+                serde_json::json!({ "elementId": element, "viewId": view_id }),
+            ));
+        };
+        let rev = *self
+            .session()
+            .and_then(|s| s.project.as_ref())
+            .and_then(|p| p.doc.drawing(&drawing))
+            .ok_or_else(crate::cx::no_project)?
+            .rev();
+        let stamp = placement.stamp(&id, &drawing, rev);
+        let canvas = self.canvas_source(Some(drawing.as_str()))?;
+        Ok(crate::canvas::SkinSource { canvas, element: id, placement, stamp })
+    }
+
     pub(crate) fn session_mut(&mut self) -> Option<&mut Session> {
         self.session.as_mut()
     }
@@ -1324,6 +1370,8 @@ impl Core {
             s.app.repair_checked(&doc, Some(&zones), !unchanged);
             s.selection_checked = Some((key.0, key.1, lists(&s.app)));
         }
+        // The function editor's selected frames follow its selection and, with Sync on, the current frame (F-67).
+        crate::commands::function_editor::follow(s, before.cells.3, before.editor_selection.as_ref());
         let after = observe(s);
         let mut changed = changed_fields(&before.state, &after.state);
         if after.selection != before.selection && !changed.iter().any(|c| c == "selection") {
@@ -1363,6 +1411,11 @@ impl Core {
             before.range,
             &before.view,
         );
+        // The function editor follows the selection and the document (05 §11.1): the window reads it again on a change.
+        let editor = crate::commands::function_editor::notice(s);
+        if editor != before.editor {
+            s.emit("shell.functionEditor", editor);
+        }
         if after.history != before.history
             && let Some(p) = &s.project
         {

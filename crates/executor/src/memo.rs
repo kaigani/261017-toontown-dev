@@ -106,7 +106,13 @@ pub(crate) fn memo_rev<T: Clone + 'static>(tag: &str, rev: u64, f: impl FnOnce()
 /// The document's identity and revision, for facts that read the document: the project ID (revisions of different
 /// projects can coincide) and `documentRev`. Empty and 0 without a project.
 pub(crate) fn document_version(cx: &crate::cx::Cx) -> (String, u64) {
-    cx.document().map_or_else(|_| (String::new(), 0), |d| (d.project().id().as_str().to_owned(), d.document_rev()))
+    // The project's opening is part of it: a project closed without saving and opened again reaches the same revision
+    // numbers with other content (M6 C6.1a, finding C61A-R1S-04; the thumbnails' rule, E-74).
+    let generation = cx.project().map_or(0, |p| p.generation);
+    cx.document().map_or_else(
+        |_| (String::new(), 0),
+        |d| (format!("{}#{generation}", d.project().id().as_str()), d.document_rev()),
+    )
 }
 
 /// The shared selection lists of `contexts` (an empty or absent list as a fixed marker), for [`memo_many`].

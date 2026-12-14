@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.54s
+     Running tests\c21_r1_retention.rs (target\debug\deps\c21_r1_retention-bbe57a0bb48bf7d5.exe)
+
+running 1 test
+toontown: system fonts read in 6 ms (169 faces)
+test eviction_by_object_budget_preserves_exact_diff_and_checkpoint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.45s
+

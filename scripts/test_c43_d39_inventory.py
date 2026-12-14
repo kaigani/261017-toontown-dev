@@ -34,8 +34,9 @@ class Inventory(unittest.TestCase):
 
     def test_every_numeric_control_has_an_invalid_and_an_out_of_range_row(self):
         # D-61 item 3: each numeric control's rows include one invalid entry and one out-of-range entry.
-        # M5 C5.2b: the Peg panel's loops (04 §6.3) is the eighteenth.
-        self.assertEqual(len(cov.NUMERIC), 18)
+        # M5 C5.2b: the Peg panel's loops (04 §6.3) is the eighteenth. M6 C6.1b: the Element and Peg pages' Skew
+        # (05 §8.1-§8.2, the transform fields with a declared range) are the nineteenth and twentieth.
+        self.assertEqual(len(cov.NUMERIC), 20)
         for control, base in cov.NUMERIC.items():
             self.assertIn(control, cov.inventory())
             for kind in ("invalid", "out of range"):

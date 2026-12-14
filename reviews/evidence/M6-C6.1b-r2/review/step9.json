@@ -1,0 +1,2903 @@
+{
+  "step": 9,
+  "checks": [
+    {
+      "label": "fixture",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    },
+    {
+      "label": "tick6",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 6,
+        "element": {
+          "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.909090909090909,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "beforeGhost",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 1.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 14
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 6,
+        "element": {
+          "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.909090909090909,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "ghostDrag",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.5,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 1.0,
+                    "y": 1.5,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 15,
+        "cleanPosition": 0,
+        "total": 15
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 6,
+        "element": {
+          "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.909090909090909,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "beforeStretch",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.5,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 1.0,
+                    "y": 1.5,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800B5P4DVKX3M7KSKKV"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 16,
+        "cleanPosition": 0,
+        "total": 16
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+          "name": "Peg-A",
+          "type": "peg"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800B5P4DVKX3M7KSKKV"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "stretched",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.5,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 1.0,
+                    "y": 1.5,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800B5P4DVKX3M7KSKKV"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 17,
+        "cleanPosition": 0,
+        "total": 17
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+          "name": "Peg-A",
+          "type": "peg"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800B5P4DVKX3M7KSKKV"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "stretchCancelled",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.5,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 1.0,
+                    "y": 1.5,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800B5P4DVKX3M7KSKKV"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 17,
+        "cleanPosition": 0,
+        "total": 17
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+          "name": "Peg-A",
+          "type": "peg"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800B5P4DVKX3M7KSKKV"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "beforeFlip",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.5,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 1.0,
+                    "y": 1.5,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 17,
+        "cleanPosition": 0,
+        "total": 17
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+          "name": "Peg-A",
+          "type": "peg"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "label": "flipped",
+      "anim.node.get": {
+        "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": -1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.5,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 1.0,
+                    "y": 1.5,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800MDHQEQA3HK5G6KYF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    -1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 180.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": -1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "position": 18,
+        "cleanPosition": 0,
+        "total": 18
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8Z2TFMG8MZTFHE73NDABXMV",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+          "name": "Peg-A",
+          "type": "peg"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "modal": null
+      },
+      "bob": {
+        "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 1.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800MDHQEQA3HK5G6KYF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "peg": {
+        "id": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+        "kind": "peg",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "pivotAppliesTo": "rotation",
+          "useChildDrawingPivot": false,
+          "groupOnExport": false,
+          "compositeForExportGroup": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 0,
+            "value": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": [
+          "el_01K7JJN800WR6E2EHAKF99RRVK"
+        ]
+      },
+      "statusUI": [
+        {
+          "id": "status.line",
+          "value": null,
+          "text": "",
+          "title": ""
+        },
+        {
+          "id": "status.description",
+          "value": null,
+          "text": "",
+          "title": ""
+        }
+      ]
+    }
+  ],
+  "inputs": [],
+  "camera": {
+    "elementId": "el_01M8Z2TFMG8MZTFHE73NDABXMX",
+    "size": [
+      1920,
+      1080
+    ],
+    "cameraToView": [
+      0.49999999999999994,
+      0,
+      0,
+      0.49999999999999994,
+      -60.49999999999994,
+      -44.99999999999994
+    ]
+  },
+  "bobBefore": {
+    "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+    "kind": "drawing",
+    "static": {
+      "position": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "rotation": 0.0,
+      "skew": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "rotationPivot": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "scalePivot": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    "options": {
+      "role": "normal",
+      "deformable": false,
+      "keepProportions": false,
+      "orientToPath": false,
+      "lockDepth": false,
+      "rotateAboutPivot": false
+    },
+    "channels": [],
+    "loop": {
+      "loops": 1,
+      "loopType": "count",
+      "positionLoop": "cycle",
+      "cycleLength": null
+    },
+    "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+    "childIds": []
+  },
+  "bobAfter": {
+    "id": "el_01K7JJN800WR6E2EHAKF99RRVK",
+    "kind": "drawing",
+    "static": {
+      "position": {
+        "x": 1.0,
+        "y": 1.5,
+        "z": 0.0
+      },
+      "rotation": 0.0,
+      "skew": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "rotationPivot": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "scalePivot": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    "options": {
+      "role": "normal",
+      "deformable": false,
+      "keepProportions": false,
+      "orientToPath": false,
+      "lockDepth": false,
+      "rotateAboutPivot": false
+    },
+    "channels": [],
+    "loop": {
+      "loops": 1,
+      "loopType": "count",
+      "positionLoop": "cycle",
+      "cycleLength": null
+    },
+    "parentId": "el_01K7JJN800B5P4DVKX3M7KSKKV",
+    "childIds": []
+  },
+  "keysBeforeStretch": {
+    "keys": [
+      {
+        "frame": 1.0,
+        "channels": [
+          "position"
+        ],
+        "constant": [],
+        "descendantKeyed": false
+      },
+      {
+        "frame": 12.0,
+        "channels": [
+          "position"
+        ],
+        "constant": [],
+        "descendantKeyed": false
+      }
+    ]
+  },
+  "stretchDialogBefore": "Camera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nAlice\n-\no\n.\nPeg-A\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nTop view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nProperties\n\u00d7\nTool optionsPenDrawingElementCells\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp\nStretch\nNew duration (frames) \nCancel\nOK",
+  "stretchTyped": [
+    {
+      "id": "animStretch",
+      "text": "StretchNew duration (frames) CancelOK"
+    },
+    {
+      "id": "animStretch.value",
+      "value": "23",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "id": "animStretch.cancel",
+      "value": "",
+      "text": "Cancel",
+      "disabled": false
+    },
+    {
+      "id": "animStretch.submit",
+      "value": "",
+      "text": "OK",
+      "disabled": false
+    }
+  ],
+  "keysStretched": {
+    "keys": [
+      {
+        "frame": 1.0,
+        "channels": [
+          "position"
+        ],
+        "constant": [],
+        "descendantKeyed": false
+      },
+      {
+        "frame": 23.0,
+        "channels": [
+          "position"
+        ],
+        "constant": [],
+        "descendantKeyed": false
+      }
+    ]
+  },
+  "keysCancelled": {
+    "keys": [
+      {
+        "frame": 1.0,
+        "channels": [
+          "position"
+        ],
+        "constant": [],
+        "descendantKeyed": false
+      },
+      {
+        "frame": 23.0,
+        "channels": [
+          "position"
+        ],
+        "constant": [],
+        "descendantKeyed": false
+      }
+    ]
+  }
+}

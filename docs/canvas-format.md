@@ -382,3 +382,537 @@ of the box's left and right edges, and the run size at the caret (the editor's p
 every text box of the current drawing (`{textId, quad}`) for frames and cursors. The window draws the caret (steady),
 the highlight and the edited box's frame and handles through each view's drawing-to-view mapping, and focuses its
 editor in the session's view only. A form 1.1 reader ignores both.
+
+## 12. Form 1.3: the Top and Side views and the staging overlays (M6 C6.1; design notes M6-design-scene-views §3, M6-design-scene-tools §4-§5)
+
+`sceneForm` is `"1.3"` from M6 C6.1. A form 1.2 reader reads the members it knows (R1): a Camera view answer of form
+1.3 is drawn as before without its staging overlays; a Top or Side answer is never sent to a 1.2 reader (the host and
+the window ship together).
+
+### 12.1 Members added
+
+| Member | Type | Views | Meaning |
+|---|---|---|---|
+| `viewType` | adds `"top"`, `"side"` | — | 05 §3.3-§3.4. |
+| `ortho` | `{planeToView: matrix, pixelsPerField: number}` | Top, Side | Plane coordinates (fields, y up: Top (X, −Z), Side (−Z, Y)) → view pixels; the view pixels per field at zoom 1 (the project camera's width ÷ 12, SI-227). |
+| `segments` | array, back to front | Top, Side | Each element the render list shows (drawn, out of frame, behind the camera; a hidden one kept by the selection): `{elementId, outline: [4 points], selected, locked, current}`, the outline in **view pixels** (the drawing bounds' four corners through the world matrix, projected to the plane): four collinear points for a cel facing the camera. |
+| `cameras` | array | Top, Side | `{elementId, current, selected, position: point, wedge: [point, point], handles: [point, point]}` in view pixels: the camera's position, the ends of its field-of-view wedge's edges (horizontal FOV in Top, vertical in Side), the wedge handles. |
+| `staging` | object | Camera, Top, Side | The display options' overlays and the tool's furniture (§12.2). |
+
+In a Top or Side answer `entries` is empty, `camera` and `overlays` are absent, `grid.visible` is false, `colours` is
+empty and `paletteStamp` 0 (no drawing geometry is loaded: cels are seen edge-on), `frame` is the scene frame shown.
+
+### 12.2 `staging`
+
+All points are in the view's **overlay space**: camera output pixels in the Camera view (mapped by `cameraToView`, as
+§11.4's overlays), view pixels in the Top and Side views; except `furniture`, which is in **view pixels** in every view
+(its handles have fixed sizes on screen).
+
+| Member | Type | Meaning |
+|---|---|---|
+| `paths` | array | Each displayed node's motion path (05 line 371): `{nodeId, points: [point], motionPoints: [{id, kind: "key"\|"control", frame, at}], current: point \| null}`. |
+| `markers` | array | Frame ticks (05 line 375): `{nodeId, frame (integer), at}`, in frame order per node. A tick at every integer frame of the node's keyed span, left out only within 2 view pixels of the tick kept before it on its path or outside the view; the ticks at a key and at the current frame are always present (M6 ruling F-19 item 5). The press picks from these, the nearest within 4 pixels. Empty when the option is off. |
+| `pivotPaths` | array | `{nodeId, points}` (05 line 372). |
+| `ghosts` | array | `{elementId, pegId, points}` (05 line 373). |
+| `arms` | array | `{pegId, from: point, to: [point], elementIds: [string]}` (05 line 374): with the Rotate tool only. |
+| `nudge` | object or null | `{nodeId, right: {x, y, z}, up: {x, y, z}}`: the parent-space delta of one view pixel right and up of the first node the nudge moves (the staging selection resolved as a press resolves it: in peg-only mode the parent peg, M6 ruling F-53 item 1) (05 line 350; the arrow keys send it, the window computes nothing). |
+| `furniture` | object or null | `{tool, box: [minX, minY, maxX, maxY], handles: [{kind: "corner"\|"side"\|"skew", index, at}], pivot: point \| null, circle: {centre, radius} \| null}`: the scene tool's furniture over the selection as the kernel hits it. Null without a selection, or in a Camera view running a drawing tool. |
+| `display` | object or null | The display options of 05 §4 the overlay was built with, `anim.display.get`'s members (`allPegs`, `pivotPath`, `pegGhosts`, `arms`, `frameMarkers`, `effects`, `envelopes`, `smoothPaths`, `antialiasToolOverlays`): one state with the query and the display items' check marks (M6 ruling F-44); the window smooths the paths by `smoothPaths` and the furniture by `antialiasToolOverlays` (F-45 item 4). |
+| `thinned` | bool | Something was left out: a frame tick within 2 view pixels of a kept one, a point of a path, pivot path or ghost within 2 view pixels of the last kept one where the polyline turns by 30 degrees or less (M6 ruling F-40 step 1), or a list cut to 10,000 points. A path's points at its keys are never left out: the path is sampled at each key's frame and the line passes through each key's square (M6 ruling F-53 item 4). |
+| `capped` | bool | A safety ceiling cut frame ticks the 2-pixel rule would have kept: more than 100,000 integer frames to examine (a frame stride was taken) or more than 10,000 ticks kept (the ticks other than keys' and the current frame's cut evenly). The ticks at keys and at the current frame are never cut. |
+
+### 12.3 Validation (the window's `parseSceneAnswer`, C6.1b)
+
+- **R11** With `viewType` `"top"` or `"side"`: `ortho` is present with a `planeToView` of six finite numbers and a
+  non-zero determinant and a positive finite `pixelsPerField`; `segments` and `cameras` are arrays; `entries` is
+  empty; `camera` and `overlays` are absent.
+- **R12** Every point of `segments`, `cameras` and `staging` is two finite numbers; every `frame` of `markers` is an
+  integer ≥ 1; `kind` of a motion point is `key` or `control`; a handle's `kind` is `corner`, `side` or `skew` and its
+  `index` 0-3.
+- **R13** `staging`, when present, has every member of §12.2 (`nudge`, `furniture` and a path's `current` may be null).
+- **R14** With `viewType: "camera"` or `"drawing"`: `ortho`, `segments` and `cameras` are absent.
+- **R15** The ceilings (M6 ruling F-45 item 6), checked before anything is built from a list: a polyline (a path's or
+  pivot path's `points`, a ghost's `points`, an arm's `to`, a path's `motionPoints`) at most 10,000 items (the kernel cuts
+  every placed list to it); `markers` at most 100,000 (the frames the kernel examines per answer); `segments`,
+  `cameras`, `paths`, `pivotPaths`, `ghosts` and `arms` at most 100,000 each (the kernel bounds them only by the
+  scene's elements: a safety ceiling). An answer over one is refused whole.
+
+### 12.4 Golden corpus
+
+`desktop/src/canvas/testdata/scene/valid/camera.json` carries a `staging` member from C6.1a; C6.1b adds a valid Top
+answer, a valid Side answer and one corrupt answer per rule R11-R14 (and per member R12 names), with what they decode
+to, as §11.7 describes.
+
+## 13. Form 1.4: an answer cut down to what changed (M6 C6.1c step (b); design note M6-design-staging-window §8.4)
+
+`sceneForm` is `"1.4"` from M6 C6.1c. On the plan's scene a Top view answer was 1.88 MB, of which the staging paths were
+1.62 MB and the segments' outlines 0.20 MB, and its size drove the trip from the host to the page (the text encoding,
+the transfer, the decode, the model's comparison). An answer of form 1.4 sends those parts only when they changed.
+
+### 13.1 The request
+
+`canvas_scene {viewId, known?}`. `known`, when given, names the parts the window holds, each by the stamp its answer
+gave it: `{paths: {<nodeId>: <stamp>}, segments: <stamp>}` (both members optional). Without `known` (the window's first
+ask, a new generation, a refused answer) every part is sent whole.
+
+### 13.2 Stamps and kept parts
+
+- A **stamp** is a string of 16 lower-case hexadecimal digits: a hash of the part's content as the answer sends it (the
+  kernel's choice of hash; the window compares stamps for equality only). Equal content gives an equal stamp; a stamp
+  says nothing about the content's age.
+- **`staging.paths`**: each item is either the path whole with its stamp, `{nodeId, stamp, points, motionPoints,
+  current}`, or kept, `{nodeId, kept: <stamp>}`, when `known.paths[nodeId]` equals the stamp the path would have. The
+  list's order and membership are the answer's as before: a node whose path is no longer displayed is absent; a kept
+  item stands exactly for the item of that stamp the window holds.
+- **`segments`** (Top, Side): either the array as before with `segmentsStamp: <stamp>` beside it in the answer, or
+  `{kept: <stamp>}` when `known.segments` equals it.
+- Every other member is sent whole in every answer (together under 0.1 MB on the plan's scene).
+
+### 13.3 Validation (the window's `parseSceneAnswer`, C6.1c)
+
+- **R16** A kept part names a stamp the window holds for that part (the path of that node, the segments); an answer with
+  a kept part the window does not hold is refused whole, and the window asks again without `known`.
+- **R17** A Top or Side answer is of form 1.4: an older form there is refused whole (not half-read). A Camera or Drawing
+  view answer of an older form is read as before (R1), its paths whole.
+- **R18** A stamp is 16 lower-case hexadecimal digits; a whole path or segments list carries one.
+- **R15** holds for the answer as the window assembles it (the kept parts replaced by the parts they stand for): the
+  ceilings on `paths`, `segments` and each polyline are checked on the assembled lists, and an answer over one is
+  refused whole.
+
+### 13.4 Golden corpus
+
+C6.1c adds a valid Top answer with kept paths and kept segments (and the held parts it is read against), and one corrupt
+answer per rule R16-R18, as §11.7 describes.
+
+## 14. Form 1.5: the Top and Side overlay in plane units (M6 C6.1c step (a); design note M6-design-staging-window §8.4)
+
+`sceneForm` is `"1.5"` from M6 C6.1c step (a). Until form 1.4 a Top or Side answer gave its geometry in view pixels, so
+every pan or zoom step changed every point, every part's stamp (§13) and every triangle the window had built. From form
+1.5 that geometry is in **plane units** (fields, y up: Top (X, −Z), Side (−Z, Y); §12.1's plane), and the answer's
+`ortho.planeToView` maps it to view pixels, applied by the window's vertex stage. A pan, or a zoom within the thinning
+bucket below, changes no part: with §13's stamps every part is kept, the answer carries the new mapping, and the window
+redraws what it holds with it.
+
+### 14.1 What is in plane units (Top, Side)
+
+- `segments[].outline`; `cameras[]` `position`, `wedge`, `handles`;
+- in `staging`: every point of `paths` (`points`, `motionPoints[].at`, `current`), `markers[].at`, `pivotPaths`,
+  `ghosts`, `arms` (`from`, `to`);
+- in `staging.furniture`: `handles[].at`, `pivot`, `circle.centre`, and `corners` in place of `box`: the box the kernel
+  hits is axis-aligned in view pixels, which through a rotated view is no axis-aligned box in the plane, so a Top or Side
+  answer sends its four corners `[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]` (the view box's order) in plane units, and the
+  window maps them back and takes their extent: the kernel's box under any mapping (C61C-R1S-01). The furniture's sizes
+  stay in view pixels: a handle's size and `circle.radius` (a Top or Side mapping is a uniform scale with a rotation and
+  a flip, so a radius in view pixels needs no conversion).
+
+What the window draws keeps its sizes in view pixels whatever the zoom: line widths, a key's square, a tick's length, a
+handle, a disc (an offset added after the mapping; §14.3).
+
+### 14.2 The thinning bucket
+
+`ortho.thinnedAt` (a positive finite number): the view pixels per field the answer's thinning used (the 2-pixel rules
+of §12.2: path points, ticks). The kernel thins at the zoom's power-of-two bucket (`pixelsPerField × 2^floor(log2
+zoom)`: the zoom table's values two by two, so the 2-pixel rule is at most 3 pixels on screen), not at the zoom itself, so a zoom within a bucket keeps the parts and their stamps; the window asks as before
+and the answer, its parts kept, is small. Past a bucket the parts are thinned again and sent whole.
+
+### 14.3 Meaning for the window
+
+Each item is built once in plane units with its offsets in view pixels taken at the mapping's rotation (the offsets'
+directions; a Top or Side mapping has no rotation of its own, only the view's), and drawn as `planeToView × anchor +
+offset`. An answer whose `planeToView` differs only by scale and translation redraws the items it keeps; a new rotation
+rebuilds them.
+
+### 14.4 Validation
+
+- **R19** A Top or Side answer of form 1.5 has `ortho.thinnedAt` (positive finite); R17 reads "form 1.5" for these views
+  from step (a): an older form is refused whole.
+- R12's points are two finite numbers in plane units for these views (unchanged rule, new unit); R15's ceilings
+  unchanged.
+- **R20** A Top or Side answer of form 1.5 whose `staging.furniture` is not null gives `corners` (four points) and no
+  `box`; a Camera view's furniture gives `box` (view pixels) and no `corners`. Either refused whole.
+
+### 14.5 Golden corpus
+
+The valid Top answers of §13.4 move to form 1.5 (plane units, `thinnedAt`), with one corrupt answer for R19; a valid
+Top answer with furniture under a rotated mapping (`top-1.5-rotated.json`) and one corrupt answer for R20 (a Top
+furniture with `box`).
+
+## 15. Form 1.6: the selected motion points (M6 C6.2b step 3; design note M6-design-anim-window §4)
+
+`sceneForm` is `"1.6"` from M6 C6.2b. The Motion tool selects motion points (`anim.path.point.select`, the
+`functionEditor` context's selection), and 05 line 446 draws the selection in the selection accent. The answer says
+which drawn points are selected.
+
+### 15.1 Member added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `staging.pointSelection` | array of strings | The ids of the selected motion points that the answer draws: each is the `id` of a `motionPoints` item of a path in the same answer. Points selected on a path not drawn are not listed. Empty when none is selected. |
+
+It is not stamped (§13.2): a short list, sent whole, and compared with the rest of the staging overlays (a selection
+change rebuilds the path overlay). A form 1.5 reader ignores it (R1). A Top or Side answer still gives its points in
+plane units (§14); the member holds ids only.
+
+### 15.2 Validation
+
+- **R21** In an answer of form 1.6, `staging.pointSelection` is present (when `staging` is), an array of at most 10,000
+  strings, each naming a `motionPoints` id of a path in the same answer as the window assembles it (R16's kept parts
+  replaced). An answer naming another id is refused.
+- R17 and R19 read "form 1.5 or later" for the Top and Side views.
+
+### 15.3 Meaning for the window
+
+A selected point is drawn in the selection accent (a keyframe's filled square, a control point's hollow one), over
+the path's own ink. Nothing else changes.
+
+### 15.4 Golden corpus
+
+One valid Top answer of form 1.6 with a selected keyframe and a selected control point (`top-1.6-point-selection.json`)
+and one corrupt answer for R21 (a selected id that no drawn path has).
+
+## 16. Form 1.7: the build sequence (M6 C6.1c fix round 3, ruling F-83 item 6; design note M6-design-staging-window §8.5)
+
+`sceneForm` is `"1.7"` from C6.1c's fix round 3. Two answers of the same `documentRev` can describe different states:
+a change that makes no revision (an agent's `view.zoom.set`, a frame or selection change) comes between them. Since
+F-75 an answer can reach the window by two channels: a view's own `canvas_scene` request, and the window's commit,
+undo or redo trip. Neither channel orders an answer against the other. A trip's answer, built before the change,
+can arrive after the answer the change's notice asked for.
+
+### 16.1 Member added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `buildSeq` | unsigned 64-bit integer | The order in which the engine built its answers: every scene answer the engine builds takes the next number, for any view and by either channel. Answers are built one at a time on the engine's thread, so a higher number describes a later state. |
+
+### 16.2 Validation and meaning
+
+- **R22** In an answer of form 1.7, `buildSeq` is present and an unsigned 64-bit integer (as `generation`, R7).
+- **Meaning for the window:** of two answers of the same generation, the one with the lower `documentRev`, or the
+  same `documentRev` and the lower `buildSeq`, is older. A view drops an older answer whichever channel brought it
+  (design note 4 §8.5). An answer without `buildSeq` (an older form) is ordered by `documentRev` alone, as before.
+
+### 16.3 Golden corpus
+
+The valid Top answer of form 1.6 moves to 1.7 with a `buildSeq` (`top-1.7.json`), with one corrupt answer for R22 (a
+negative `buildSeq`).
+
+## 17. Form 1.8: the Record tool's rotation handle (M6 C6.2b fix round, ruling F-102 item 2; design note M6-design-recording §3)
+
+`sceneForm` is `"1.8"` from the C6.2b fix round. 05 §14.3 item 1 gives the Record tool's box "scale handles and a
+rotation handle", and item 2 records rotation from "the rotation handle or a corner rotation zone". Before this form the
+furniture listed the scale handles only; the rotation zone (outside a corner) was hit but not drawn, so a person could
+not find it (C62B-R1B-02). The kernel now lists the rotation handle, and the window draws it from the answer.
+
+### 17.1 Member changed
+
+| Member | Change |
+|---|---|
+| `staging.furniture.handles[].kind` | May be `"rotate"`: the Record tool's rotation handle, index 0, at a point above the box's top side (the kernel places it 24 view pixels above the top side's midpoint). A press within the handle size of it records rotation, as the rotation zone does. Only the Record tool's furniture lists it, at most once. |
+
+A form 1.7 reader refuses the new kind (R12), so the form changes; nothing else does.
+
+### 17.2 Validation
+
+- **R12** reads, for an answer of form 1.8 or later: a handle's `kind` is `corner`, `side`, `skew` or `rotate`. In an
+  older form `rotate` is refused as before.
+- **R23** In an answer of form 1.8, a `rotate` handle has index 0, and a furniture lists at most one. An answer with
+  another index or a second one is refused.
+
+### 17.3 Meaning for the window
+
+The window draws the rotation handle as a disc on a stem from the box's top side. A press on it is the kernel's to
+resolve (`Handle::Rotate`), like every handle.
+
+### 17.4 Golden corpus
+
+One valid Camera answer of form 1.8 with the Record tool's furniture and its rotation handle (`camera-1.8-record.json`),
+and one corrupt answer for R23 (a `rotate` handle with index 1).
+
+## 18. TTSK 2.0: a skin element's deformable geometry (M6 C6.3; design note M6-design-skinning §1-§3)
+
+Status: normative (design note 12, ruling F-92 (B)), written before its code (F-56). One TTSK payload is one skin
+element's drawing at one revision, discretised once in the kernel by the skeleton's vector quality (05 §13.3 step 5),
+in the skeleton's rest space, with each vertex's bone weights (steps 2 and 3). The window deforms its vertices (§19);
+it does not tessellate, sample curves or compute weights. It travels as the binary answer of the host command
+`canvas_skin {elementId, stamp}` (§19.4).
+
+TTSK reuses TTRD 1.0's conventions (§1), colour table (§3), records (§4) and numeric rules (§6). It differs in the
+header, in the coordinates (the skeleton's drawing units in the rest pose, not the drawing's), and in the weights
+section that follows the records.
+
+**TTSK 2.0 (C6.3 fix pass; ruling F-127).** The weights section lists each vertex's non-zero weights only (§18.3), and
+a skin has at most 8,388,608 of them (§18.6). 1.x held every vertex's `B` weights, `N × B × 4` bytes: a 600-bone skin
+of some tens of thousands of vertices was hundreds of megabytes, and the window did not survive loading it. F-127 named
+the change 1.2; §7 makes a change of layout a new major version, so it is 2.0 (built on that rule, not a stop: the
+payload is never stored, only sent by the kernel to its own window, so no 1.x payload outlives a build). A 2.0 reader
+refuses 1.x under S2.
+
+### 18.1 Header (152 bytes)
+
+| Offset | Size | Type | Field | Meaning |
+|---|---|---|---|---|
+| 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTSK` (`54 54 53 4B`) |
+| 4 | 2 | `u16` | major | 2 (1 until the C6.3 fix pass: dense weights) |
+| 6 | 2 | `u16` | minor | 0; a 2.x reader reads any minor, §7's rule. (1.1 added §18.2's rigid-fill flag, which 2.0 keeps.) |
+| 8 | 2 | `u16` | header length | 152 |
+| 10 | 1 | `u8` | vector quality | 0 low, 1 medium, 2 high, 3 highest (05 §13.6); any other value is refused (S8) |
+| 11 | 1 | `u8` | reserved | |
+| 12 | 4 | `u32` | colour slot count | as TTRD (§3) |
+| 16 | 8 | `u64` | engine generation | as TTRD |
+| 24 | 8 | `u64` | drawing revision | the skin drawing's revision |
+| 32 | 26 | `bytes[26]` | drawing id | the skin drawing's ULID, as TTRD (V10's alphabet) |
+| 58 | 2 | `u16` | flags | reserved |
+| 60 | 4 | `u32` | record count | as TTRD (§4) |
+| 64 | 4 | `u32` | bone count `B` | at least 1: the skeleton's bones, in the order of `anim.skeleton.get` (depth first, the bone group's order) |
+| 68 | 4 | `u32` | vertex count `N` | every mesh vertex of every record, in record order (§18.3) |
+| 72 | 16 | 4 × `f32` | bounds | min x, min y, max x, max y of every vertex and corner, rest-space skeleton drawing units |
+| 88 | 26 | `bytes[26]` | element id | the skin element's ULID (its id is `el_` followed by these characters) |
+| 114 | 2 | | padding | |
+| 116 | 26 | `bytes[26]` | skeleton id | the skeleton's ULID |
+| 142 | 2 | | padding | |
+| 144 | 8 | `bytes[8]` | stamp | the payload's key (design note 12 §3) as 8 bytes; the scene answer writes it as 16 lower-case hexadecimal digits, byte 144 first |
+
+The colour table follows at offset 152, then the records, then the weights.
+
+### 18.2 Records
+
+TTRD 1.0's mesh records (§4.1-§4.3: kinds 1 and 2) in painter order, with every coordinate in the skeleton's
+rest-space drawing units (y up). TTSK holds no bitmap reference (kind 3, refused under S7):
+
+- **Fills** are the drawing's fills, their rings sampled by the quality and triangulated in rest space (kind 1 or 2),
+  cell by cell of the skin's fill grid (C6.3b round 2, ruling F-138 item 1; design note M6-design-skinning §13): the
+  grid's lines are the multiples of its side, the larger side of the skin's fills' rest bounds over the quality's grid
+  divisions (8, 16, 32 or 64, the bitmap grid's), and no fill triangle is wider than a cell, so a triangle's straight
+  sides do not cut across a bend. A fill's triangles may span several records of its kind. The record layout is
+  unchanged. A gradient's matrix maps a rest-space point to unit space, so a gradient follows the skin.
+- **The rigid-fill flag (TTSK 1.1; 03 §7.5).** A gradient record's flags bit 0 (1) set: the fill's swatch has its
+  *deformable* flag off, so "the fill keeps its undeformed mapping and the deformed shape moves over it". The window
+  then applies the gradient's matrix to the deformed point (05 §13.3 step 4's p′, in the skeleton's drawing units,
+  before the plane). Clear (1.0's meaning, §7): the matrix applies to the rest-space point, and the fill warps with the
+  skin (the swatch's flag on). Only gradient records (kind 2) carry it; a solid record's bit 0 is written 0. A texture
+  slot is drawn in its mean colour until pixel transport (SI-137), so the flag changes nothing for it yet. The kernel's
+  renders follow the same flag (design note 11 §4.3). Bits 1-15 stay reserved.
+- **Strokes** are their round-capped, round-joined outline pieces (the pieces the kernel's render deforms), unioned
+  in rest space, then triangulated (kind 1, vertex flag 1).
+- **Bitmaps** are cut on the quality's grid and carried as one solid mesh (kind 1): the grid's vertices row by row from
+  the image's top-left, two triangles per cell, every vertex in the image's texture slot. It is drawn in the slot's
+  mean colour, as TTRD draws a bitmap reference until bitmap pixels are transported (SI-137). A kind 3 record means
+  the whole image's corners and cannot stand for a cell, so the image coordinates of the grid come with pixel
+  transport, in a later major version.
+
+### 18.3 Weights
+
+Immediately after the last record, vertex by vertex (the vertices in record order and, within a record, in vertex
+order):
+
+| Size | Type | Field | Meaning |
+|---|---|---|---|
+| 4 | `u32` | count `k` | the vertex's non-zero weights, 0 to `B` |
+| `k` × 8 | `k` × (`u32`, `f32`) | pairs | each a bone index (0 to `B − 1`, in the header's bone order) and its weight; the bone indices strictly increase |
+
+A vertex's weights are 05 §13.3's normalised weights at its rest position, written as `f32`. The pairs list exactly
+the bones whose `f32` weight is not zero: no threshold, so a bone the vertex's weights reach with any non-zero value is
+listed, and a listed weight is never 0. The listed weights sum to 1 (within 1e-5); a vertex no bone reaches has
+`k = 0` and is drawn at its rest place, moved rigidly by the skeleton. Every unlisted weight is 0.
+
+The payload ends with the last vertex's last pair (S5).
+
+### 18.4 Validation
+
+A reader validates the whole payload and refuses it with the first rule it breaks, in this order:
+
+1. Fewer than 4 bytes, or the magic is not `TTSK`: **S1**.
+2. Fewer than 8 bytes: **S3**. Major other than 2: **S2**.
+3. Fewer than 152 bytes, or a header length other than 152: **S3**.
+4. The header in offset order:
+   - a drawing, element or skeleton id is not 26 characters of V10's alphabet: **S10**;
+   - a vector quality above 3: **S8**;
+   - a bone count of 0: **S4**;
+   - a bounds value not finite: **S9**.
+5. The colour table and the records under TTRD's rules (§8 steps 6 and 7), reported as TTRD's V4-V9; then a record of
+   kind 3: **S7**.
+6. The vertex count differs from the vertices the records hold: **S4**.
+7. The weights, vertex by vertex, each vertex's checks in this order:
+   - the bytes end inside the vertex's count or pairs: **S5**;
+   - a count above `B`: **S11**;
+   - the counts read so far sum to more than 8,388,608 (§18.6): **S12**, before the vertex's pairs are read, so a
+     reader never holds more than the bound;
+   - a bone index of `B` or more, or not above the vertex's previous one: **S11**;
+   - a weight not finite, 0 or less, or above 1: **S9**;
+   - a vertex with `k > 0` whose weights do not sum to 1 within 1e-5: **S6**.
+
+   Then bytes after the last vertex: **S5**.
+
+| Rule | What it refuses |
+|---|---|
+| S1 | not a TTSK payload (magic) |
+| S2 | another major version |
+| S3 | a payload shorter than the header, or another header length |
+| S4 | a bone count of 0, or a vertex count that does not match the records |
+| S5 | a weights section of the wrong length (truncated, or bytes after the last vertex) |
+| S6 | a vertex's listed weights that do not sum to 1 |
+| S7 | a bitmap reference (kind 3), which TTSK does not hold |
+| S8 | an unknown vector quality |
+| S9 | a non-finite float, or a listed weight that is not above 0 and at most 1 |
+| S10 | an id that is not 26 Crockford base-32 characters |
+| S11 | a vertex's count above `B`, or a bone index out of range, repeated or out of order (2.0) |
+| S12 | more than 8,388,608 weights in all (§18.6; 2.0) |
+
+### 18.5 Golden corpus
+
+`desktop/src/canvas/testdata/skin/`: one valid payload for a vector skin (with a gradient record carrying the
+rigid-fill bit, and vertices listing one, two and no weights) and one for a bitmap skin, each with the JSON it decodes
+to (`recordFlags` beside the records; `weights` as each vertex's pairs), and one corrupt payload per rule S1-S12
+(`corrupt.json`; S12's is a header and counts only, not 64 MiB of pairs). `cargo test -p tt-render --test c63_skin`
+encodes the valid ones byte for byte and refuses the corrupt ones; `desktop/src/canvas/skin.test.ts` decodes the same
+files.
+
+### 18.6 The size bound (ruling F-127)
+
+A skin's payload holds at most **8,388,608** (2^23) non-zero weights in all. So its weights section is at most
+64 MiB plus 4 bytes per vertex; the records are as large as the drawing's own TTRD payload at that quality. (A
+1,200-point pencil line under 60 bones with infinite zones, a new bone's, lists 4,804,800 over 80,080 vertices: 57% of
+the bound. Infinite zones list every bone at every vertex.)
+
+- **The kernel computes the weights vertex by vertex and stops** when the next vertex would take the total past the
+  bound. It does not build the payload: the key is **too large**. That holds until the key changes (a pose keeps it,
+  design note 12 §3), and an explicit ask (`canvas_skin`) does not start it again. A smaller drawing, fewer bones or
+  smaller influence zones change the key.
+- **The kernel's own renders** (`render.frame.run`, the export, hit testing) hold each point's non-zero weights the
+  same way, under the same bound over their own points. A skin over it is drawn undeformed in those renders, with the
+  warning `render.skinTooLarge` (design note 12 §9).
+- **No table of `N × B` weights is held anywhere,** in the kernel or the window: a vertex's `B` weights are computed
+  and dropped before the next vertex's.
+
+## 19. Form 1.9: the deformed skin (M6 C6.3; design note M6-design-skinning §4-§5)
+
+`sceneForm` is `"1.9"` from C6.3. 05 §13.3 deforms a skeleton's skin every frame. The Camera view draws a deformed skin
+element from its TTSK payload (§18), loaded once per key, and from the per-frame matrices this form adds.
+
+### 19.1 Members added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `skeletons` | array | Camera view, when at least one entry is a skin entry (§19.2) in state `ready`; else absent. One item per such skeleton: `{id: string, plane: matrix, d: [matrix]}`. `plane` maps the skeleton's drawing units to camera output pixels: the final renderer's map for the skeleton's plane. `d` holds D_i (05 §13.3 step 1) per bone in the skeleton's drawing units, in its payloads' bone order, so `d` has `B` items. The member is sent whole in every answer: a few numbers per bone. |
+| `entries[].skin` | object | Camera view: the entry's element is drawn deformed (in a skin group, deformable, under a skeleton with deformation on). `{skeletonId: string, stamp: string of 16 lower-case hexadecimal digits, state: "ready"\|"pending"\|"cancelled"\|"tooLarge"}`. |
+
+**A skin entry's `matrix`** is present in every state (from the C6.3 fix pass, F-127 item 6; before it, a `ready`
+entry had none): the element's undeformed placement, as an ordinary entry's.
+- `ready`: the window draws the TTSK payload of `stamp`, each vertex p at `plane · Σ_i w_i · D_i · p` over the
+  vertex's listed weights, or `plane · p` when it lists none. Until the payload is loaded, and if loading it fails, it
+  draws the drawing's own TTRD payload through `matrix`, undeformed (§19.2).
+- `pending` (the payload's weights are being computed, design note 12 §5), `cancelled` (that computation was
+  cancelled) or `tooLarge` (the key is over §18.6's bound): the window draws the drawing's own TTRD payload through
+  `matrix`, undeformed, as an ordinary entry, and does not ask for the TTSK payload.
+
+### 19.2 Meaning for the window
+
+- **Loading.** The window loads a TTSK payload with `canvas_skin {elementId, stamp}` once per stamp, and keeps it
+  while the stamp is unchanged; a pose change keeps the stamp (design note 12 §3). An answer for a stamp that is no
+  longer current is refused with `canvas.stale`, and the window asks for the scene again.
+- **A failed load.** Any other refusal (`canvas.tooLarge` among them), a payload the decoder refuses (S1-S12), or a
+  transport failure: the window keeps the stamp as failed, draws the entry undeformed through its `matrix`, and does
+  not ask for that stamp again; a new stamp is asked for as usual. The view, the window and the agent connection carry
+  on (F-127 item 6).
+- **The notice line.** The first that applies, over every skin entry:
+  1. one is `pending`: "Deforming the skin…";
+  2. one is `tooLarge`: "Skin too large to deform (over 8,388,608 bone weights): drawn undeformed";
+  3. one failed to load: "Skin could not be loaded: drawn undeformed";
+  4. one is `cancelled`: "Skin deformation cancelled".
+
+  Otherwise it shows none. A smaller drawing, fewer bones or smaller influence zones bring a too-large skin under
+  the bound (manual, C6.3b step 14).
+- **Unchanged.** Everything else about a mesh is drawn as TTRD's: slots, gradients, painter order and bitmap quads.
+  Hit testing stays the kernel's: a press goes to the kernel, whose render list deforms the same geometry.
+
+### 19.3 Validation (the window's `parseSceneAnswer`)
+
+- **R24** `skeletons`, when present:
+  - an array whose items each have a non-empty `id`;
+  - a `plane` of six finite numbers with a non-zero determinant;
+  - a `d` that is a non-empty array of matrices of six finite numbers;
+  - the `id`s are distinct.
+- **R25** An entry's `skin`, when present:
+  - it has a non-empty `skeletonId`, a `stamp` of 16 lower-case hexadecimal digits, and a `state` of `ready`,
+    `pending`, `cancelled` or `tooLarge`;
+  - `matrix` is present;
+  - with `state: "ready"`, `skeletonId` names an item of `skeletons`.
+- **R26** `skeletons` and `skin` appear only with `viewType: "camera"` and a form of 1.9 or later.
+
+Form 1.9 changes the form: a 1.8 reader would draw a ready skin entry through its `matrix`, undeformed, without a
+word. The fix pass's changes to 1.9 (`tooLarge`; `matrix` in every state) keep the form at 1.9: no 1.9 answer has
+left the branch that builds it.
+
+### 19.4 The host command `canvas_skin`
+
+`canvas_skin {elementId, stamp}` answers the TTSK payload of the element's current key when its stamp equals `stamp`,
+as a binary answer like `canvas_load`'s. It refuses with:
+- `canvas.stale` when the key's stamp differs (the scene moved on);
+- `ref.notFound` for an element that is not drawn deformed;
+- `canvas.pending` while the payload's job runs;
+- `canvas.tooLarge` when the key is over §18.6's bound (`details: {elementId, stamp, weights, limit}`, `weights` the
+  count reached when the kernel stopped). The ask does not start it again.
+
+The scene answer never names a stamp as `ready` before its payload exists, and names a too-large key `tooLarge`, so
+the window does not ask for it.
+
+### 19.7 A skin's outline entry (C6.3 fix pass; ruling F-126; design note 12 §11)
+
+In the Camera view an outline entry (`outline: true`: a selected occurrence drawn again as outlines in the highlight
+colour, "Show outline on selection", 02 lines 959-961) of a skin entry in state `ready` is drawn deformed, as the skin
+is (05 lines 956-958 make no exception for a display form).
+
+| Member | Type | Meaning |
+|---|---|---|
+| `entries[].skinOutline` | object | Camera view, an outline entry whose element's skin entry is `ready`: `{skeletonId: string, pose: string of 16 lower-case hexadecimal digits}`. `pose` keys the deformed outline: the skin's stamp (§18.1) and the frame's D_i. |
+
+- **The payload.** `canvas_load {drawingId, bucket, outline: true, elementId, pose}` answers a TTRD payload of the
+  outline-only form (header flag 1, §3): the drawing's brush outlines and pencil centre lines (planar fills left out),
+  each path sampled at the skeleton's vector quality (§18.2's samples), each point moved by its non-zero weights,
+  `Σ_i w_i · D_i · p` (§18.3; `p` itself when it has none), in the skeleton's drawing units, then stroked one view
+  pixel wide at the bucket's top zoom. The window draws it through the skeleton's `plane` (§19.1's `skeletons`).
+- **A stale pose.** `canvas_load` refuses with `canvas.stale` (`details: {pose}`, the current one) when `pose` is no
+  longer the element's; the window asks for the scene again.
+- **The window** keys the payload by drawing, element, bucket and pose: a new pose loads again. Until it is loaded the
+  entry is drawn from the last pose loaded for it, through the skeleton's current `plane`, as a skin keeps its last
+  vertices while a new stamp loads (§19.2; F-130 item 1); with no pose loaded, or when loading it fails, it is drawn as
+  an ordinary outline entry: the drawing's outline payload through its `matrix`, undeformed. A failed pose is not asked
+  for again.
+- **Absent** for an outline entry whose skin entry is `pending`, `cancelled` or `tooLarge`: drawn undeformed through
+  its `matrix`, as the skin is.
+- **Validation (R28).** `skinOutline`, when present: the entry has `outline: true` and a `matrix`; `skeletonId` is
+  non-empty and names an item of `skeletons`; `pose` is 16 lower-case hexadecimal digits; `viewType` is `"camera"` and
+  the form 1.9 or later.
+
+The form stays 1.9, as §19.3 says of the fix pass's other changes.
+
+### 19.6 The bone overlay (design note M6-design-bones §6-§7)
+
+05 §13.4: "All bone tools act in the Camera view". The kernel picks a bone tool's press from this overlay's
+geometry, so a press lands on what the window draws (the furniture rule).
+
+| Member | Type | Meaning |
+|---|---|---|
+| `staging.bones` | array | Camera view; absent in the Top and Side views. One item per skeleton whose bones are shown (05 §13.6 *show bones*), in camera output pixels (overlay space, §12.2): `{skeletonId, colour: RGBA8, rootMarker: point \| null, bones: [{boneId, parentBoneId: string \| null, root: point, tip: point, selected: bool}], zones: [{boneId, points: [point]}]}`. `colour` is the skeleton's bone colour (05 §13.6), or the interface preference `interface.elementColours.bone` when it has none (C6.3b, design note 13 §3). `rootMarker` is the skeleton's origin, when *show root* is on. `zones` lists each elliptical bone's zone, when *show influence* or the envelope display option (05 line 377) is on, and the selected bone's whatever they say while the Bone influence tool is active (05 line 976; ruling F-131 item 4): the ellipse sampled at 32 points, or the custom region's vertices. `bones` lists the bones depth first, as `anim.skeleton.get` does. |
+| `staging.furniture.handles[].kind` | string | With a bone tool active and a bone selected, also: `boneRoot` (the square root handle, a root bone's only), `boneTip` (the round tip handle). With the Bone influence tool: `zoneLength` and `zoneWidth` (an elliptical zone's radii, on its axes), or `regionVertex` (each vertex of a custom region, `index` its place). In view pixels, like every handle. The furniture's `box` is the selected bone's segment box; with the Bone influence tool, its zone's bounding box (the 32 samples' or the region's; the segment box for an infinite zone). |
+
+**Validation.**
+- **R27** `staging.bones`, when present: an array of items, each with a non-empty `skeletonId`, a `colour` that is an
+  RGBA8 (four integers 0-255), a `rootMarker` that is a point or null, `bones` items with a non-empty `boneId`, a `parentBoneId` that is a string or null, two points and a
+  boolean `selected`, and `zones` items with a `boneId` and at least three points.
+- **R12** reads, for an answer of form 1.9 or later: a handle's `kind` is one of `corner`, `side`, `skew`, `rotate`,
+  `boneRoot`, `boneTip`, `zoneLength`, `zoneWidth`, `regionVertex`.
+
+**Meaning for the window** (C6.3b): it draws each bone as a tapered segment from root to tip in the skeleton's bone
+colour (05 §13.6), the selected one accented, the root marker as a cross, the zones as outlines. A press goes to the
+kernel, which picks in this order:
+1. a handle of the active bone tool;
+2. a bone's tip, then its body (within 4 view pixels of the segment);
+3. empty space.
+
+### 19.5 Golden corpus
+
+One valid Camera answer of form 1.9 with a ready skin entry and its skeleton (`camera-1.9-skin.json`). One with a
+pending entry (`camera-1.9-skin-pending.json`), one with a too-large entry (`camera-1.9-skin-too-large.json`). One with the bone overlay and a bone tool's furniture
+(`camera-1.9-bones.json`). One with an outline entry's deformed outline (`camera-1.9-skin-outline.json`, §19.7). One
+corrupt answer per rule R24-R28.

@@ -299,9 +299,12 @@ pub fn parse_cell_ref(k: &str) -> Option<(String, u32)> {
     cell_ref_parts(k).map(|(e, f)| (e.to_owned(), f))
 }
 
+/// The prefix of every cell reference (`element:@<element>/cell:#<frame>`): no object key starts with it.
+pub(crate) const CELL_REF_PREFIX: &str = "element:@";
+
 /// [`parse_cell_ref`] without allocating: the element part borrowed from `k`.
 pub(crate) fn cell_ref_parts(k: &str) -> Option<(&str, u32)> {
-    let rest = k.strip_prefix("element:@")?;
+    let rest = k.strip_prefix(CELL_REF_PREFIX)?;
     let (element, frame) = rest.split_once("/cell:#")?;
     Some((element, frame.parse().ok()?))
 }

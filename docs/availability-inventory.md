@@ -46,8 +46,10 @@ All on the sample document (scene `Intro`, drawing element `Bob`) unless named o
 selected in the Timeline); `cell-selected` (Bob's cell at frame 1 selected); `peg-selected` (a peg selected in the Timeline); `locked-element-selected` (Bob locked and
 selected); `camera-selected` (the scene's only camera selected); `sound-current` (a sound element current, which has no
 transformation); `no-camera` (a new project with a drawing element and no camera); `clipboard-empty` (nothing
-copied); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
-the Camera view focused); `frame-3` (Bob current at frame 3); `no-project` (no project open); `drawing-view` (the
+copied); `clipboard-point` (Bob's keyframe at frame 24 copied, `anim.point.copy`; M6 C6.2a); `clipboard-keys` (Bob's
+rotation keys copied, `anim.channel.copy`; M6 C6.2a); `point-pasted-special` (a paste special of the copied point's X
+onto Bob's first keyframe, `anim.point.paste {properties}`; M6 C6.2a); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
+the Camera view focused); `frame-3` (Bob current at frame 3); `frame-60` (Bob current at frame 60, after his motion path's last point); `no-project` (no project open); `drawing-view` (the
 Drawing view window made active, M4 C4.2); `painted-zone-selected` (a closed rectangle on a new layer, its zone
 painted and selected, no brush stroke; M4 C4.2); `drawing-view-as-camera` (the Drawing view window switched to the
 Camera view type; M4 C4.2); `top-view` (the Top view window made active; M4 C4.3a); `drawing-view-as-top` (the
@@ -57,6 +59,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 
 | command | code | class | reason |
 |---|---|---|---|
+| `*` | `anim.boneChained` | execution | a key the command would leave on a chained bone's `bone.x` or `bone.y` (05 line 933; ruling F-116 item 2): every key writer stages its channel edit through one check, so the refusal is known only when the edit is staged, and only for a chained bone's position channel |
+| `*` | `anim.valueOutOfRange` | execution | a bone length key of 0.01 field or less the command would leave (05 line 989; ruling F-116 item 4): checked where every key writer stages its channel edit, so known only when the edit is staged, and only for a bone's `bone.length` |
+| `*` | `anim.busyDeforming` | execution | a change staged to a skin drawing (or the skeleton's skin) while that skin's weights are computed by a job (05 §13.3; F-93): known only when the change is staged, and only while the job runs |
 | `*` | `command.timeout` | execution | the caller's watchdog budget passed while the work ran |
 | `*` | `confirmation.declined` | parameter | only agent callers are asked to confirm (11 §6.3); the GUI calls as the user |
 | `*` | `confirmation.expired` | parameter | only agent callers are asked to confirm (11 §6.3); the GUI calls as the user |
@@ -75,11 +80,18 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.set` | `anim.channelUnsupported` | parameter | a value the caller gives does not apply to the camera |  |
 | `anim.camera.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.camera.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
+| `anim.functionEditor.get` | `anim.notFound` | precheck | the editor shows no node: the selected or current node has no channels | refuse: sound-current {} · pass: element {} |
+| `anim.functionEditor.open` | `anim.channelUnsupported` | parameter | the channel the caller names is not one the editor lists for the node |  |
+| `anim.functionEditor.open` | `anim.notFound` | precheck | no node given and none selected or current (or the node the caller names does not exist) | untestable: a project always has a current element (a new one's camera), so a node is always there by default; the node the caller names is the parameter case |
+| `anim.functionEditor.open` | `arg.invalid` | parameter | a projection the caller gives for a channel that is not the motion path |  |
+| `anim.functionEditor.view.set` | `arg.invalid` | parameter | a zoom the caller gives outside 0.01-1000 |  |
+| `anim.functionEditor.syncFrame.set` | `anim.notFound` | unreachable | the selected key at the current frame is read on the node the editor shows, which the editor resolves from the document (no node: nothing to read) |  |
 | `anim.key.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
-| `anim.path.point.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
-| `anim.path.point.remove` | `anim.notFound` | parameter | the motion point the caller names does not exist |  |
+| `anim.path.point.select` | `anim.notFound` | precheck | no motion point in the given direction from the selected point or the current frame (or a point or path the caller names does not exist) | refuse: frame-60 {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} |
+| `anim.path.point.select` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.path.point.select` | `arg.invalid` | parameter | neither points nor a node and a relation, points of two nodes, or a node alone |  |
 | `anim.path.point.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.path.point.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.path.point.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -90,7 +102,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.viewMapping.get` | `anim.notFound` | parameter | only when the caller names a Camera view: the transform evaluation of the current element or the camera |  |
 | `draw.viewMapping.get` | `anim.valueOutOfRange` | parameter | only when the caller names a Camera view: a singular or out-of-range transform on the way (the evaluator's refusal) |  |
 | `draw.viewMapping.get` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `draw.viewMapping.get` | `command.notImplemented` | parameter | the caller names a Top or Side view window (M6 C6.1) |  |
 | `draw.viewMapping.get` | `drawing.noTarget` | parameter | only when the caller names a Camera view: no current drawing element (the Drawing view's mapping needs none) |  |
 | `draw.viewMapping.get` | `drawing.notVectorElement` | parameter | only when the caller names a Camera view: the current element is not a drawing or annotation element |  |
 | `draw.viewMapping.get` | `inspect.behindCamera` | parameter | only when the caller names a Camera view: the current element's plane is at or behind the camera's near plane (SI-145) |  |
@@ -120,8 +131,14 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `anim.camera.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
 | `anim.camera.current.get` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.camera.get` | `command.disabled` | execution | no current scene (the camera page's read, M6 C6.2b) | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.camera.get` | `anim.frameInvalid` | parameter | the frame the caller gives is outside 1-100000 |  |
+| `anim.camera.get` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
+| `anim.camera.get` | `anim.valueOutOfRange` | execution | the camera's evaluation at the frame reaches a value out of range |  |
 | `anim.camera.current.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.list` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.camera.select` | `anim.notFound` | precheck | the current scene has no current camera | untestable: every scene is created with a camera that is current (05 §2.7), and a scene's last camera cannot be deleted (`anim.lastCamera`) |
+| `anim.camera.select` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `anim.function.curveType.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.curveType.set` | `anim.curveTypeUnsupported` | parameter | the curve type the caller names does not apply |  |
 | `anim.function.curveType.set` | `anim.notFound` | parameter | the function the caller names does not exist |  |
@@ -157,6 +174,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.key.add` | `anim.notFound` | parameter | the node, function or key the caller names does not exist |  |
 | `anim.key.add` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.key.add` | `anim.valueOutOfRange` | execution | the curve's value at the frame lies outside the channel's domain (SI-101: a scale passing through 0), so no key can hold it; known only once the channel is evaluated there | refuse: `c62a_key_model` |
 | `anim.key.add` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `anim.key.move` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.move` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
@@ -183,10 +201,112 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
-| `anim.path.sample` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
-| `anim.path.sample` | `anim.notFound` | parameter | the path the caller names does not exist |  |
-| `anim.path.sample` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
-| `anim.path.sample` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.bone.reach.apply` | `anim.channelUnsupported` | unreachable | a bone has a rotation channel, the only one a reach keys |  |
+| `anim.bone.reach.apply` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame) outside 1-100000 or a bone's range |  |
+| `anim.bone.reach.apply` | `anim.frameNotInteger` | unreachable | the frame is an integer by its type, or the current frame |  |
+| `anim.bone.reach.apply` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
+| `anim.bone.reach.apply` | `anim.valueOutOfRange` | parameter | the frame the caller gives is out of range |  |
+| `anim.bone.reach.apply` | `arg.invalid` | parameter | `ik` without a target, `fk` without a rotation change, or a value that is not finite |  |
+| `anim.bone.parent.set` | `anim.hierarchyCycle` | parameter | the parent bone the caller names is the bone itself or a bone of its chain |  |
+| `anim.bone.parent.set` | `anim.notFound` | parameter | the bone or the parent bone the caller names does not exist or is not a bone |  |
+| `anim.bone.parent.set` | `arg.invalid` | parameter | the parent bone is in another skeleton |  |
+| `anim.bone.parent.set` | `element.notFound` | unreachable | the bone moved is checked first (anim.notFound) |  |
+| `anim.bone.delete` | `anim.frameInvalid` | unreachable | a deleted bone's surviving chains move up keeping their world placement at the current frame, which is always within 1-100000 |  |
+| `anim.bone.delete` | `anim.hierarchyCycle` | unreachable | a child chain moves to an ancestor bone or to the bone group, never inside itself |  |
+| `anim.bone.delete` | `anim.lastCamera` | unreachable | the deleted nodes are bones, never a camera |  |
+| `anim.bone.delete` | `anim.notFound` | parameter | a bone the caller names does not exist or is not a bone |  |
+| `anim.bone.delete` | `arg.invalid` | unreachable | the bones and their chains are in one skeleton's scene, and no parameter element is named |  |
+| `anim.bone.delete` | `element.notFound` | unreachable | every node moved or deleted is read from the bones' own subtrees |  |
+| `anim.skeleton.set` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.set` | `arg.invalid` | parameter | a bone colour that is not #RRGGBB or #RRGGBBAA |  |
+| `anim.skeleton.delete` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.delete` | `anim.hierarchyCycle` | unreachable | the skin elements move to the skeleton's own level, outside the skeleton |  |
+| `anim.skeleton.delete` | `anim.lastCamera` | unreachable | a skeleton's subtree holds bones, its groups and drawing or image skin elements, never a camera |  |
+| `anim.skeleton.delete` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.delete` | `anim.valueOutOfRange` | parameter | keeping a skin element's world placement at the skeleton's level would need a value outside its range |  |
+| `anim.skeleton.delete` | `arg.invalid` | unreachable | the skin elements and the deleted nodes are all in the skeleton's scene, and no parameter element is named |  |
+| `anim.skeleton.delete` | `element.notFound` | unreachable | every node named is read from the skeleton's own subtree |  |
+| `anim.skeleton.restPose.apply` | `anim.channelUnsupported` | unreachable | a bone has every channel the rest pose keys (rotation, bone.length, bone.x, bone.y) |  |
+| `anim.skeleton.restPose.apply` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame) outside a bone's range |  |
+| `anim.skeleton.restPose.apply` | `anim.frameNotInteger` | parameter | a keyframe of the skeleton that is not a whole frame of every bone (bones with different bars) |  |
+| `anim.skeleton.restPose.apply` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.skin.add` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.skin.add` | `anim.hierarchyCycle` | unreachable | the skin group and the skeleton's level are never inside a skin element (skin elements are drawings or images, which take no children here) |  |
+| `anim.skeleton.skin.add` | `anim.notFound` | parameter | the skeleton or an element the caller names does not exist |  |
+| `anim.skeleton.skin.add` | `anim.valueOutOfRange` | parameter | keeping an element's world placement under the skin group would need a value outside its range |  |
+| `anim.skeleton.skin.add` | `arg.invalid` | parameter | an element in another scene than the skeleton's |  |
+| `anim.skeleton.skin.add` | `element.notFound` | unreachable | every node moved is checked in the skeleton's scene first (arg.invalid with its pointer) |  |
+| `anim.skeleton.skin.remove` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.skin.remove` | `anim.hierarchyCycle` | unreachable | the skin group and the skeleton's level are never inside a skin element (skin elements are drawings or images, which take no children here) |  |
+| `anim.skeleton.skin.remove` | `anim.notFound` | parameter | the skeleton or an element the caller names does not exist |  |
+| `anim.skeleton.skin.remove` | `anim.valueOutOfRange` | parameter | keeping an element's world placement at the skeleton's level would need a value outside its range |  |
+| `anim.skeleton.skin.remove` | `arg.invalid` | parameter | an element that is not in this skeleton's skin group, or in another scene |  |
+| `anim.skeleton.skin.remove` | `element.notFound` | unreachable | every node moved is checked in the skeleton's scene first (arg.invalid with its pointer) |  |
+| `anim.skeleton.root.select` | `anim.notFound` | parameter | the node the caller names (or the current element) has no skeleton above it: not a bone, a skin element or a skeleton |  |
+| `anim.bone.influence.set` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
+| `anim.bone.influence.set` | `arg.invalid` | parameter | a radius that is negative or not finite, a region of one or two points, or a region point that is not finite |  |
+| `anim.path.point.remove` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
+| `anim.path.point.remove` | `anim.frameInvalid` | execution | the integrity rule (05 §9.6) finds no free frame for the end point it converts to a keyframe |  |
+| `anim.bone.create` | `anim.notFound` | parameter | the skeleton or the parent bone the caller names does not exist or is not of that kind |  |
+| `anim.bone.create` | `arg.invalid` | parameter | a root given for a chained bone, neither a root nor a parent bone, a parent bone in another skeleton, a tip within 0.01 field of the root, or a coordinate that is not finite |  |
+| `anim.bone.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken in the skeleton's scene |  |
+| `anim.bone.pose.set` | `anim.boneChained` | parameter | an x or y given for a chained bone (it starts at its parent's tip, 05 §13.2) |  |
+| `anim.bone.pose.set` | `anim.channelUnsupported` | unreachable | a bone has every channel the pose keys (rotation, bone.length, bone.x, bone.y): the key writer's channel check never refuses here |  |
+| `anim.bone.pose.set` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame by default) outside 1-100000 or outside the bone's range |  |
+| `anim.bone.pose.set` | `anim.frameNotInteger` | parameter | the frame the caller gives is not a whole frame of the bone (keys sit on whole frames) |  |
+| `anim.bone.pose.set` | `anim.notFound` | parameter | a bone the caller names does not exist or is not a bone |  |
+| `anim.bone.pose.set` | `arg.invalid` | parameter | a rotation, x or y that is not finite, or a length of 0.01 field or less |  |
+| `anim.bone.rest.set` | `anim.boneChained` | parameter | a rest x or y given for a chained bone (05 §13.2) |  |
+| `anim.bone.rest.set` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
+| `anim.bone.rest.set` | `arg.invalid` | parameter | a value that is not finite, or a length of 0.01 field or less |  |
+| `anim.skeleton.create` | `anim.frameInvalid` | unreachable | the skin's world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.create` | `anim.hierarchyCycle` | unreachable | the skin group is new: moving the skin elements into it makes no cycle |  |
+| `anim.skeleton.create` | `anim.notFound` | parameter | a skin element the caller names does not exist |  |
+| `anim.skeleton.create` | `anim.valueOutOfRange` | parameter | keeping a skin element's world placement under the skin group would need a value outside its range |  |
+| `anim.skeleton.create` | `arg.invalid` | parameter | a parameter value element.create refuses (an empty name) |  |
+| `anim.skeleton.create` | `command.disabled` | unreachable | a project always has a current scene: it is created with one, and no implemented command removes it |  |
+| `anim.skeleton.create` | `element.countOutOfRange` | unreachable | one skeleton is created (element.create's count is 1) |  |
+| `anim.skeleton.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
+| `anim.skeleton.create` | `element.nameTooLong` | parameter | the name is too long |  |
+| `anim.skeleton.create` | `element.notCellBased` | unreachable | no cell parameter is passed to element.create |  |
+| `anim.skeleton.create` | `element.notFound` | parameter | the parent the caller names does not exist |  |
+| `anim.skeleton.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `anim.skeleton.get` | `anim.frameInvalid` | parameter | the frame the caller gives is outside 1-100000 |  |
+| `anim.skeleton.get` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.get` | `anim.valueOutOfRange` | parameter | the frame the caller gives is out of range |  |
+| `anim.record.options.set` | `arg.invalid` | parameter | a capture speed or smoothness the caller gives outside 05 §14.2's ranges |  |
+| `anim.record.run` | `anim.channelUnsupported` | parameter | the node the caller names has no channel of the recorded kind |  |
+| `anim.record.run` | `anim.frameInvalid` | parameter | the start frame the caller gives (or the current frame chosen by default) outside 1-100000 or inside a repeated loop cycle, or a recording that would end past frame 100000, or a drawing recorded past its range with auto-extend off |  |
+| `anim.record.run` | `anim.frameNotInteger` | unreachable | the start frame is an integer (its type, or the current frame) |  |
+| `anim.record.run` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.record.run` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.record.run` | `anim.samplesInvalid` | parameter | the sample list the caller gives: empty, not starting at t = 0, times decreasing, a value not finite, or a scale whose press lies on the pivot |  |
+| `anim.record.run` | `anim.valueOutOfRange` | execution | an evaluated value of the node out of range, known once the node is evaluated |  |
+| `anim.record.run` | `arg.invalid` | parameter | a capture speed or smoothness the caller gives outside 05 §14.2's ranges |  |
+| `anim.record.run` | `cell.frameBeforeSelection` | unreachable | the exposure is extended only from a last exposed frame before the last recorded one |  |
+| `anim.record.run` | `cell.frameOutOfRange` | parameter | a recording on a drawing (or a peg with drawing descendants) with auto-extend on that ends past frame 9999, the exposure commands' bound |  |
+| `anim.record.run` | `cell.noTarget` | unreachable | the exposure extension names its element explicitly |  |
+| `anim.record.run` | `cell.notApplicable` | unreachable | a drawing whose last exposed cell is blank is skipped (the refusal is caught: nothing to hold) |  |
+| `anim.record.run` | `element.notFound` | unreachable | the duration extension names the recorded node, which exists |  |
+| `anim.record.run` | `element.notLoopable` | unreachable | the duration extension sets no loop |  |
+| `anim.channel.paste` | `anim.frameInvalid` | precheck | the frame, or the end of the pasted keys from it, is outside the target's range | refuse: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 40} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 20} |
+| `anim.channel.paste` | `anim.frameNotInteger` | unreachable | the frame parameter is an integer (its type) |  |
+| `anim.channel.paste` | `anim.notFound` | parameter | a node the caller names does not exist |  |
+| `anim.channel.paste` | `anim.notTransformable` | parameter | a node the caller names has no transformation |  |
+| `anim.channel.paste` | `anim.pasteIncompatible` | precheck | the clipboard holds no channel keys, none of the chosen channels, keys of a number of nodes other than 1 or the targets', or a channel a target kind does not have | refuse: clipboard-cells {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} |
+| `anim.channel.paste` | `arg.invalid` | parameter | no node named |  |
+| `anim.channel.paste` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} |
+| `anim.channel.paste` | `element.notFound` | unreachable | `nodeIds` is required: the selection fallback of `nodes` is not taken |  |
+| `anim.channel.cut` | `anim.channelUnsupported` | parameter | a channel the caller names is not one of a node kind's (or a motion path projection) |  |
+| `anim.channel.cut` | `anim.frameInvalid` | execution | removing the copied motion points converts a control point left beyond an end and finds no free frame for it (`remove_point`) |  |
+| `anim.channel.cut` | `anim.notFound` | precheck | the chosen channels have no keys in the range on any node (or a node the caller names does not exist) | refuse: element {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "channels": ["skew"]} · pass: element {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "channels": ["rotation"]} |
+| `anim.channel.cut` | `arg.invalid` | parameter | no channel named, or from after to |  |
+| `anim.channel.cut` | `edit.clipboardInvalid` | unreachable | the copied keys and motion points are the document's own objects, valid by construction (`keyframes_clipboard`) |  |
+| `anim.channel.cut` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.channel.copy` | `anim.channelUnsupported` | parameter | a channel the caller names is not one of the node kind's (or a motion path projection) |  |
+| `anim.channel.copy` | `anim.notFound` | precheck | the chosen channels have no keys in the range (or the node the caller names does not exist) | refuse: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["skew"]} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["rotation"]} |
+| `anim.channel.copy` | `arg.invalid` | parameter | no channel named, or from after to |  |
+| `anim.channel.copy` | `edit.clipboardInvalid` | unreachable | the copied keys and motion points are the document's own objects, valid by construction (`keyframes_clipboard`) |  |
 | `anim.segment.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.segment.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -196,7 +316,71 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.segment.uniform.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.uniform.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.uniform.apply` | `anim.notFound` | parameter | the function the caller names does not exist |  |
-| `anim.tool.set` | `command.notImplemented` | parameter | the caller's `tool` or `cycleRotate`: the scene tools other than Select and Transform, and cycle rotate, are M6's (C4.3 plan answer 2) |  |
+| `anim.depth.move` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.depth.move` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |
+| `anim.depth.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.depth.move` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.evaluate` | `anim.frameInvalid` | parameter | a frame value the caller gives is outside 1-100000 |  |
+| `anim.evaluate` | `anim.notFound` | parameter | a node the caller names does not exist |  |
+| `anim.evaluate` | `anim.notTransformable` | parameter | a node the caller names has no transformation |  |
+| `anim.flip.apply` | `anim.channelUnsupported` | precheck | a camera among the targets (a camera is rigid, 05 §2.6) | refuse: camera-selected · pass: element |
+| `anim.flip.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 or outside the node's range |  |
+| `anim.flip.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
+| `anim.flip.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.flip.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.flip.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.flip.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.hierarchy.attach` | `anim.frameInvalid` | unreachable | the frame is the current frame (`scene_frame` without a value), always within 1-100000 |  |
+| `anim.hierarchy.attach` | `anim.hierarchyCycle` | parameter | the parent the caller names would make a cycle |  |
+| `anim.hierarchy.attach` | `anim.noAttachTarget` | parameter | the caller asks for the next object above and there is none at that level (05 line 528) |  |
+| `anim.hierarchy.attach` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.hierarchy.attach` | `anim.valueOutOfRange` | parameter | only with `keepWorld`: the new parent's world matrix is singular, or the evaluator's refusal |  |
+| `anim.hierarchy.attach` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.hierarchy.attach` | `element.hierarchyCycle` | parameter | the parent the caller names would make a cycle |  |
+| `anim.hierarchy.attach` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist) |  |
+| `anim.hierarchy.attach` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `anim.hierarchy.detach` | `anim.frameInvalid` | unreachable | the frame is the current frame (`scene_frame` without a value), always within 1-100000 |  |
+| `anim.hierarchy.detach` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.hierarchy.detach` | `anim.valueOutOfRange` | parameter | only with `keepWorld`: the new parent's world matrix is singular, or the evaluator's refusal |  |
+| `anim.hierarchy.detach` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.hierarchy.detach` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist) |  |
+| `anim.hierarchy.select` | `command.disabled` | parameter | the relative the caller asks for does not exist (a root has no parent) |  |
+| `anim.hierarchy.select` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.node.get` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 or outside the node's range |  |
+| `anim.node.get` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.node.get` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.node.get` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.node.options.set` | `anim.channelUnsupported` | parameter | an option the caller gives does not apply to the node kind |  |
+| `anim.node.options.set` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.node.options.set` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.node.options.set` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.node.pathDisplay.set` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.node.pathDisplay.set` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.peg.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.peg.create` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.peg.create` | `element.countOutOfRange` | parameter | the count is out of range |  |
+| `anim.peg.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
+| `anim.peg.create` | `element.nameTooLong` | parameter | the name is too long |  |
+| `anim.peg.create` | `element.notCellBased` | parameter | a cell parameter given for an element type without cells |  |
+| `anim.peg.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist) |  |
+| `anim.peg.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `anim.reset.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.reset.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.reset.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.stretch.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.stretch.apply` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.stretch.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.view.get` | `anim.notFound` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `anim.valueOutOfRange` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `arg.invalid` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `render.noCamera` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `render.noScene` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `anim.notFound` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `anim.valueOutOfRange` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `arg.invalid` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `render.noCamera` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `render.noScene` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
 | `anim.transform.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.transform.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.transform.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -223,6 +407,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.clipboard.apply` | `edit.wrongElementType` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
 | `cell.clipboard.apply` | `element.notCellBased` | unreachable | `applicable` admits only cell-based kinds before the column lookup, and every cell-based element is a column of its scene (04 §13.20: a peg reports `cell.notApplicable`, E-67) |  |
 | `cell.clipboard.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `cell.clipboard.apply` | `anim.notFound` | unreachable | it pastes a cells or elements clipboard only (`clipboard_cells`): the motion point branch of `paste` is not taken |  |
+| `cell.clipboard.apply` | `anim.pasteIncompatible` | unreachable | it pastes a cells or elements clipboard only (`clipboard_cells`): the motion point branch of `paste` is not taken |  |
 | `cell.blank.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.blank.add` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `cell.blank.add` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
@@ -322,7 +508,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.fillMapping.set` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
 | `colour.gap.close` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `colour.gap.close` | `colour.noGapFound` | parameter | no stroke ends near both ends of the drag the caller gives |  |
-| `colour.gap.close` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.gap.close` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.gap.close` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.gap.close` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
@@ -337,7 +522,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paint.apply` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
 | `colour.paint.apply` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
 | `colour.paint.apply` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
-| `colour.paint.apply` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.paint.apply` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paint.apply` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.paint.apply` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
@@ -350,7 +534,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paint.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `colour.paint.remove` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
 | `colour.paint.remove` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
-| `colour.paint.remove` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.paint.remove` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paint.remove` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.paint.remove` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
@@ -365,7 +548,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paintUnpainted.apply` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
 | `colour.paintUnpainted.apply` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
 | `colour.paintUnpainted.apply` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
-| `colour.paintUnpainted.apply` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.paintUnpainted.apply` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paintUnpainted.apply` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.paintUnpainted.apply` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
@@ -376,7 +558,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paintUnpainted.apply` | `render.noCamera` | parameter | only when the caller names a Camera view: its scene has no camera to look through (SI-147) |  |
 | `colour.paintUnpainted.apply` | `render.noScene` | parameter | only when the caller names a Camera view: the project has no scene |  |
 | `colour.pick` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `colour.pick` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.pick` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} · pass: drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} |
 | `colour.pick` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
 | `colour.pick` | `anim.notFound` | parameter | only for points the caller gives in scene space or a Camera view's pixels (`space`, `view`; M4 C4.3a): the transform evaluation of the element or the camera they pass through |  |
@@ -567,7 +748,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.point.delete` | `drawing.nothingToDo` | precheck | nothing selected in the drawing | refuse: drawing · pass: anchors-selected |
 | `draw.point.delete` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
 | `draw.point.delete` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
-| `draw.point.move` | `command.notImplemented` | parameter | the caller's `view` (or `space: "view"`) names a view window that does not show the Drawing view (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `draw.point.move` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `draw.point.move` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `draw.point.move` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
@@ -590,7 +770,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.polyline.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `draw.polyline.add` | `arg.missing` | parameter | a parameter the call needs is missing |  |
 | `draw.polyline.add` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
-| `draw.polyline.add` | `command.notImplemented` | parameter | the caller's `view` (or `space: "view"`) names a view window that does not show the Drawing view (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `draw.polyline.add` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `draw.polyline.add` | `drawing.noTarget` | precheck | no current drawing | refuse: blank-cell {"createDrawing": false} · pass: blank-cell {} |
 | `draw.polyline.add` | `drawing.notVectorElement` | precheck | the addressed element is not a drawing or annotation element | refuse: peg-current · pass: drawing |
@@ -632,7 +811,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.segment.move` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
 | `draw.segment.move` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
 | `draw.selection.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `draw.selection.set` | `command.notImplemented` | parameter | the caller's `view` (or `space: "view"`) names a view window that does not show the Drawing view (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `draw.selection.set` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing {"by": "all"} · pass: drawing {"by": "all"} |
 | `draw.selection.set` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
 | `draw.selection.set` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
@@ -715,6 +893,10 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.copy` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
 | `edit.copy` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
 | `edit.copy` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
+| `edit.copy` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.cut` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
+| `edit.cut` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
+| `edit.cut` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `edit.cut` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cut` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.cut` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -723,14 +905,23 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cut` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.cut` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cut` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.cut` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.cutSpecial` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
+| `edit.cutSpecial` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
+| `edit.cutSpecial` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `edit.cutSpecial` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cutSpecial` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
-| `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
+| `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene; an agent's call in the staging context (rulings F-88, F-100: `reason: "useChannelCut"`, the user's origin unchanged; both origins in `c62b_cut_special_origin`) | refuse: element · pass: element-selected |
 | `edit.cutSpecial` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing-selected {"context": "drawing"} · pass: drawing-selected {"context": "drawing"} |
 | `edit.cutSpecial` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
 | `edit.cutSpecial` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.cutSpecial` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cutSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.cutSpecial` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.delete` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
+| `edit.delete` | `anim.notFound` | unreachable | handing a deleted bone's chains up reads its skeleton's bone group, which every skeleton holds (05 §13.1, the document rule of ruling F-118 item 1) |  |
+| `edit.delete` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
+| `edit.delete` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `edit.delete` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.delete` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.delete` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -749,6 +940,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.paste` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-cells · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.paste` | `edit.wrongElementType` | precheck | the target or a selected element has no exposure | refuse: clipboard-cells+peg-current {"context": "xsheet"} · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.paste` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.paste` | `anim.notFound` | unreachable | the targets are resolved and filtered to motion points before the paste (`resolve_objects`) |  |
+| `edit.paste` | `anim.pasteIncompatible` | unreachable | the motion point branch runs on a motion point clipboard, onto targets filtered to motion points |  |
 | `edit.pasteAsNewElement` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `edit.pasteAsNewElement` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty · pass: clipboard-cells |
 | `edit.pasteAsNewElement` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-elements · pass: clipboard-cells |
@@ -763,6 +956,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.pasteSpecial` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-cells · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.pasteSpecial` | `edit.wrongElementType` | precheck | the target or a selected element has no exposure | refuse: clipboard-cells+peg-current {"context": "xsheet"} · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.pasteSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.pasteSpecial` | `anim.notFound` | unreachable | the targets are resolved and filtered to motion points before the paste (`resolve_objects`) |  |
+| `edit.pasteSpecial` | `anim.pasteIncompatible` | unreachable | the motion point branch runs on a motion point clipboard, onto targets filtered to motion points |  |
 | `edit.undo` | `undo.notTop` | parameter | the step the caller names (`ifTop`) is not the most recent one |  |
 | `element.annotation.set` | `element.notDrawing` | parameter | the element the caller names is not a drawing element |  |
 | `element.annotation.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
@@ -784,7 +979,10 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `element.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `element.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
 | `element.current.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `element.delete` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
+| `element.delete` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `element.delete` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
+| `element.delete` | `anim.notFound` | unreachable | handing a deleted bone's chains up reads its skeleton's bone group, which every skeleton holds (05 §13.1, the document rule of ruling F-118 item 1) |  |
 | `element.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `element.delete` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `element.drawing.delete` | `drawing.inUse` | parameter | a drawing the caller names is exposed in a cell |  |
@@ -870,6 +1068,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.create` | `name.tooLong` | parameter | the name the caller gives is too long |  |
 | `project.create` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
 | `project.open` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
+| `project.open` | `anim.notFound` | unreachable | the function editor's selection follow (settling) reads the shown node's timing and keys and swallows their refusals (`selected_key_frames` answers no frames) |  |
 | `project.recent.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `project.recovery.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `project.recovery.delete` | `project.recoveryInUse` | parameter | the recovery entry the caller names belongs to a running engine |  |
@@ -877,13 +1076,15 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.recovery.open` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
 | `project.recovery.open` | `project.recoveryInUse` | parameter | the recovery entry the caller names belongs to a running engine |  |
 | `project.recovery.open` | `project.recoveryNotFound` | parameter | the recovery entry the caller names does not exist |  |
+| `project.recovery.open` | `anim.notFound` | unreachable | the function editor's selection follow (settling) reads the shown node's timing and keys and swallows their refusals (`selected_key_frames` answers no frames) |  |
 | `project.saveAs` | `project.pathInsideProject` | parameter | the path the caller gives is inside the project |  |
+| `render.frame.run` | `anim.valueOutOfRange` | unreachable | the only site on the Top and Side views' path is the overlay's nudge vector, which drops its refusals (`if let (Ok(r), Ok(u))`) |  |
+| `render.frame.run` | `anim.pegOnlyNoPeg` | unreachable | the only site on the scene views' path is the furniture's selection (`scene_gesture::selected`), which leaves out the elements peg-only mode refuses (`if let Ok(t) = resolver.resolve(..)`) |  |
+| `render.frame.run` | `inspect.behindCamera` | unreachable | the Top and Side views' composition never projects through a camera; `camera_view::behind` is on the Camera view's paths, which a Top or Side render does not take |  |
 | `render.frame.run` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `render.frame.run` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `render.frame.run` | `command.notImplemented` | unreachable | `active_view` runs only while the active view window shows the Drawing view, the window `drawing_view(None)` then returns |  |
 | `render.frame.run` | `drawing.noTarget` | precheck | `composition: "activeView"` with the Drawing view active and no current drawing | refuse: no-drawing+drawing-view {"composition": "activeView"} · pass: drawing+drawing-view {"composition": "activeView"} |
 | `render.frame.run` | `export.fileExists` | parameter | the output file the caller names exists |  |
-| `render.frame.run` | `render.compositionUnavailable` | precheck | `xsheet` (M5 C5.1), or `activeView` while the active view window is a Top or Side view (M6 C6.1; the Drawing view renders since M4 C4.2 and the Camera view since M4 C4.3a) | refuse: drawing+top-view {"composition": "activeView"} · pass: drawing+drawing-view {"composition": "activeView"} |
 | `render.frame.run` | `render.emptyDrawing` | parameter | the drawing the caller names is empty |  |
 | `render.frame.run` | `render.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `render.frame.run` | `render.inlineTooLarge` | parameter | the inline image the caller asks for is too large |  |

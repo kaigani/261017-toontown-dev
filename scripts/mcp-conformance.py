@@ -167,8 +167,10 @@ async def run(binary, workdir):
             check("notifications/progress", bool(progress), progress)
 
             r = await s.call_tool("pointer", {"view": "top", "events": [{"type": "down", "x": 1, "y": 1}]})
-            # The Drawing view (M4 C4.2) and the Camera view (M4 C4.3a) take gestures; the Top and Side views wait for M6 C6.1.
-            check("pointer in the top view answers notImplemented with its milestone", sc(r).get("error", {}).get("details", {}).get("milestone") == "M6 C6.1", sc(r))
+            # The Drawing view (M4 C4.2), the Camera view (M4 C4.3a) and the Top and Side views (M6 C6.1) take gestures; a
+            # Top view shows no drawing plane, so its hover has no drawing point.
+            top = sc(r).get("result", {}).get("hover", {})
+            check("pointer in the top view answers ok with a hover and no drawing point", sc(r).get("status") == "ok" and top.get("viewId") == "topView" and top.get("drawing") is None, sc(r))
             r = await s.call_tool("pointer", {"view": "drawing", "events": [{"type": "hover", "x": 5, "y": 5}]})
             check("pointer in the drawing view answers commands and hover", sc(r).get("status") == "ok" and sc(r).get("result", {}).get("hover", {}).get("view") == {"x": 5.0, "y": 5.0}, sc(r))
 

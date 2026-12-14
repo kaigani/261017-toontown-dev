@@ -1,0 +1,293 @@
+{
+  "kind": "toontown.c63b.e4-interactive",
+  "tolerance": 1e-06,
+  "when": "2026-12-13T14:58:07",
+  "mode": "os",
+  "checks": [
+    {
+      "name": "the first drag made one skeleton (none active, a drawing selected)",
+      "ok": true,
+      "detail": [
+        "el_01K7JJN80039VVN38Q84T0ARW5"
+      ]
+    },
+    {
+      "name": "mid-drag, the Bone creator: the bone being drawn is shown before the release",
+      "ok": true,
+      "detail": {
+        "midVsBefore": {
+          "pixels": 661,
+          "skin": 0
+        },
+        "midVsAfter": {
+          "pixels": 311,
+          "skin": 0
+        },
+        "live": true,
+        "skinFollows": false
+      }
+    },
+    {
+      "name": "three bones, in creation order",
+      "ok": true,
+      "detail": [
+        "el_01K7JJN803924CHEKEWHDGK13B",
+        "el_01K7JJN8007B5AJBW50JH9GGJS",
+        "el_01K7JJN8009VCY6ND99V82ZGQM"
+      ]
+    },
+    {
+      "name": "Lower is chained to Upper; Tail is freestanding (Alt)",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN803924CHEKEWHDGK13B": null,
+        "el_01K7JJN8007B5AJBW50JH9GGJS": "el_01K7JJN803924CHEKEWHDGK13B",
+        "el_01K7JJN8009VCY6ND99V82ZGQM": null
+      }
+    },
+    {
+      "name": "the rest rotations made by the drags read back within 1e-06 degrees",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN803924CHEKEWHDGK13B": [
+          80.62293930569564,
+          80.62293930569564
+        ],
+        "el_01K7JJN8007B5AJBW50JH9GGJS": [
+          41.36704926051183,
+          41.36704926051179
+        ],
+        "el_01K7JJN8009VCY6ND99V82ZGQM": [
+          141.0724564072077,
+          141.0724564072077
+        ]
+      }
+    },
+    {
+      "name": "mid-drag, the manipulator: the bones and the skin follow the pointer before the release",
+      "ok": true,
+      "detail": {
+        "midVsBefore": {
+          "pixels": 2145,
+          "skin": 792
+        },
+        "midVsAfter": {
+          "pixels": 2064,
+          "skin": 754
+        },
+        "live": true,
+        "skinFollows": true
+      }
+    },
+    {
+      "name": "the poses made by the manipulator's drags read back within 1e-06 degrees at frame 12",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN8007B5AJBW50JH9GGJS": [
+          -8.713841237316359,
+          -8.713841237316359
+        ],
+        "el_01K7JJN8009VCY6ND99V82ZGQM": [
+          124.69515353123397,
+          124.69515353123397
+        ]
+      }
+    },
+    {
+      "name": "a click on a bone with the manipulator selects it alone, with no undo step",
+      "ok": true,
+      "detail": {
+        "selection": [
+          "el_01K7JJN8009VCY6ND99V82ZGQM"
+        ],
+        "steps": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "a click in empty space with the manipulator clears the selection, with no undo step",
+      "ok": true,
+      "detail": {
+        "selection": [],
+        "steps": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "mid-drag, natural movement (inverse): the bones and the skin follow the pointer before the release",
+      "ok": true,
+      "detail": {
+        "midVsBefore": {
+          "pixels": 3501,
+          "skin": 1919
+        },
+        "midVsAfter": {
+          "pixels": 3365,
+          "skin": 1845
+        },
+        "live": true,
+        "skinFollows": true
+      }
+    },
+    {
+      "name": "mid-drag, Scale on a bone: the handle and the bone are drawn once transformed, where the release puts them",
+      "ok": true,
+      "detail": {
+        "midVsBefore": {
+          "pixels": 1026,
+          "skin": 196
+        },
+        "midVsAfter": {
+          "pixels": 0,
+          "skin": 0
+        },
+        "live": false,
+        "skinFollows": true,
+        "once": true
+      }
+    }
+  ],
+  "points": {
+    "P0": [
+      434.0,
+      301.0
+    ],
+    "P1": [
+      452.0,
+      192.0
+    ],
+    "Q2": [
+      519.0,
+      133.0
+    ],
+    "P3": [
+      299.0,
+      283.0
+    ],
+    "Q3": [
+      247.0,
+      241.0
+    ]
+  },
+  "upperInput": "a real drag through 11 points",
+  "live": {
+    "creator": {
+      "midVsBefore": {
+        "pixels": 661,
+        "skin": 0
+      },
+      "midVsAfter": {
+        "pixels": 311,
+        "skin": 0
+      },
+      "live": true,
+      "skinFollows": false
+    },
+    "manipulator": {
+      "midVsBefore": {
+        "pixels": 2145,
+        "skin": 792
+      },
+      "midVsAfter": {
+        "pixels": 2064,
+        "skin": 754
+      },
+      "live": true,
+      "skinFollows": true
+    },
+    "natural": {
+      "midVsBefore": {
+        "pixels": 3501,
+        "skin": 1919
+      },
+      "midVsAfter": {
+        "pixels": 3365,
+        "skin": 1845
+      },
+      "live": true,
+      "skinFollows": true
+    },
+    "scale": {
+      "midVsBefore": {
+        "pixels": 1026,
+        "skin": 196
+      },
+      "midVsAfter": {
+        "pixels": 0,
+        "skin": 0
+      },
+      "live": false,
+      "skinFollows": true,
+      "once": true
+    }
+  },
+  "creatorInput": "a real drag through 11 points, held at point 5",
+  "tailInput": "a real drag through 11 points with alt held",
+  "rest": {
+    "rows": {
+      "el_01K7JJN803924CHEKEWHDGK13B": [
+        80.62293930569564,
+        80.62293930569564
+      ],
+      "el_01K7JJN8007B5AJBW50JH9GGJS": [
+        41.36704926051183,
+        41.36704926051179
+      ],
+      "el_01K7JJN8009VCY6ND99V82ZGQM": [
+        141.0724564072077,
+        141.0724564072077
+      ]
+    },
+    "worst": 2.842170943040401e-14
+  },
+  "manipulatorInput": "a real drag through 11 points, held at point 5",
+  "tailPoseInput": "a real drag through 11 points",
+  "pose": {
+    "rows": {
+      "el_01K7JJN8007B5AJBW50JH9GGJS": [
+        -8.713841237316359,
+        -8.713841237316359
+      ],
+      "el_01K7JJN8009VCY6ND99V82ZGQM": [
+        124.69515353123397,
+        124.69515353123397
+      ]
+    },
+    "worst": 0.0
+  },
+  "clickTailInput": "a real drag through 2 points",
+  "clickEmptyInput": "a real drag through 2 points",
+  "naturalInput": "a real drag through 11 points, held at point 5",
+  "scaleInput": "a real drag through 12 points, held at point 11",
+  "steps": [
+    [
+      "Create Bone",
+      "user"
+    ],
+    [
+      "Pencil Tool",
+      "agent"
+    ],
+    [
+      "Pose Bones",
+      "user"
+    ],
+    [
+      "Pose Bones",
+      "user"
+    ],
+    [
+      "Move Bones",
+      "user"
+    ],
+    [
+      "Pose Bones",
+      "user"
+    ]
+  ],
+  "pass": true
+}

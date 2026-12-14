@@ -1,0 +1,6 @@
+400 medium entry replacements, fixture 1, 5004-byte changing notes.
+Allocator growth 14608169 B. Log estimate 7081342 B; history estimate 4655338 B.
+Combined estimate growth 11726484 B; held/estimate 1.245741605.
+401 records, 256 snapshots. Log estimate below 268435456 B.
+Dropped history freed 4692333 B; held/estimate 1.007946791.
+1 passed, 0 failed.

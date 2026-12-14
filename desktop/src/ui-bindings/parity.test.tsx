@@ -240,6 +240,8 @@ const TIMELINE_ROWS = (() => {
       row({ elementId: 'el_grp', name: 'Group', type: 'peg', collapsed: true, childKeyframeFrames: [5] }),
       row({ elementId: 'el_arm', name: 'Arm', type: 'drawing', depth: 1, parentId: 'el_grp' }),
       row({ elementId: 'el_clip', name: 'Clip', type: 'clipping', locked: true }),
+      row({ elementId: 'el_rig', name: 'Rig', type: 'skeleton' }),
+      row({ elementId: 'el_bone', name: 'Bone 1', type: 'bone', depth: 1, parentId: 'el_rig' }),
     ],
   };
 })();
@@ -439,6 +441,16 @@ async function surfaces(): Promise<Surface[]> {
       },
       [],
     ],
+    ...(['skeleton:el_rig', 'bone:el_bone'] as const).map((k): [string, string, () => void, string[]] => [
+      `row:${k.split(':')[0]}`,
+      'timeline.rowMenu',
+      () => {
+        const r = document.querySelector(`[data-tt-id="timeline.row.${k.split(':')[1]}"]`);
+        if (!r) throw new Error('no Timeline row rendered');
+        fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
+      },
+      [],
+    ]),
     [
       'cells',
       'timeline.cellMenu',
@@ -531,6 +543,51 @@ async function surfaces(): Promise<Surface[]> {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
   }
+
+  // M6 C6.2b (05 §15; design note 10 §7): Paste Special with a copied keyframe on the clipboard.
+  const clipBefore = h.handlers['edit.clipboard.get'];
+  h.handlers['edit.clipboard.get'] = () =>
+    ok({ kind: 'motionPoint', itemCount: 1, items: [{ channel: 'position', point: {}, values: {} }] });
+  mark(h);
+  act(() => {
+    h.menu('edit.pasteSpecial', {});
+  });
+  const pointDialog = await screen.findByRole('dialog', { name: 'Paste Motion Point Properties' });
+  out.push(await settled('dialog:Paste Motion Point Properties', pointDialog));
+  act(() => {
+    pointDialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+  });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  if (clipBefore) h.handlers['edit.clipboard.get'] = clipBefore;
+  else delete h.handlers['edit.clipboard.get'];
+
+  // M6 C6.2b (05 §15): Cut Special on a selected peg in the staging context, the channels keyed on it.
+  const selectionBefore = h.handlers['edit.selection.get'];
+  const keysBefore = h.handlers['anim.key.list'];
+  h.handlers['edit.selection.get'] = () => ok({ context: 'staging', ids: ['el_peg'], kinds: ['element'] });
+  h.handlers['anim.key.list'] = () => ok({ keys: [{ frame: 1, channels: ['position', 'rotation'] }] });
+  // The scene tools chosen (the Camera view's clipboard commands act on the drawing with the drawing tools, SI-148).
+  act(() => {
+    h.event('anim.tool.changed', { tool: 'select' });
+  });
+  mark(h);
+  act(() => {
+    h.menu('edit.cutSpecial', {});
+  });
+  const channelDialog = await screen.findByRole('dialog', { name: 'Cut Channel Keys' });
+  out.push(await settled('dialog:Cut Channel Keys', channelDialog));
+  act(() => {
+    channelDialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+  });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  if (selectionBefore) h.handlers['edit.selection.get'] = selectionBefore;
+  else delete h.handlers['edit.selection.get'];
+  if (keysBefore) h.handlers['anim.key.list'] = keysBefore;
+  else delete h.handlers['anim.key.list'];
 
   // The confirmation sheet (M4 C4.4a, D-58): an agent's request asked in the app, two queued.
   const statusBefore = h.handlers['agent.server.status'];
@@ -1128,6 +1185,58 @@ async function surfaces(): Promise<Surface[]> {
     props.handlers['element.get'] = () => ok(facts);
     props.handlers['anim.key.list'] = () =>
       ok({ keys: [{ frame: 1, channels: ['position'], constant: [] }] });
+    // The transform fields (M6 C6.1b): the node's static values and options, and its animated values (F-5's hint).
+    const isPeg = facts.elementType === 'peg';
+    props.handlers['anim.node.get'] = () =>
+      ok({
+        id: elementId,
+        kind: facts.elementType,
+        static: {
+          position: { x: 1, y: -2, z: 0 },
+          rotation: 0,
+          skew: 0,
+          scale: { x: 1, y: 1 },
+          ...(isPeg
+            ? { pivot: { x: 0, y: 0 } }
+            : { rotationPivot: { x: 0, y: 0 }, scalePivot: { x: 0, y: 0 } }),
+        },
+        options: isPeg
+          ? {
+              keepProportions: false,
+              orientToPath: false,
+              pivotAppliesTo: 'rotation',
+              useChildDrawingPivot: false,
+            }
+          : { keepProportions: false, orientToPath: false, rotateAboutPivot: false },
+        channels: [],
+        loop: { loops: 1, loopType: null, positionLoop: null, cycleLength: null },
+        parentId: null,
+        childIds: [],
+      });
+    props.handlers['anim.evaluate'] = () =>
+      ok({
+        frames: [
+          {
+            frame: 5,
+            nodes: [
+              {
+                id: elementId,
+                kind: facts.elementType,
+                localFrame: 5,
+                animated: {
+                  position: { x: isPeg ? 0.5 : 0, y: 0, z: 0 },
+                  rotation: 0,
+                  scale: { x: 1, y: 1 },
+                  skew: 0,
+                  pivot: { x: 0, y: 0 },
+                  velocity: 0,
+                  orientAngle: 0,
+                },
+              },
+            ],
+          },
+        ],
+      });
     mount(props, 'properties');
     await screen.findByText('Draw on Top Layer');
     mark(props);
@@ -1135,9 +1244,283 @@ async function surfaces(): Promise<Surface[]> {
       fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
     });
     await screen.findByText('Duration');
+    await screen.findByText('Transformation');
     out.push(await settled(surface, document.body));
     cleanup();
   }
+
+  // M6 C6.2b (design note 10 §3-§5): the function editor panel on a rotation channel with its second key selected (the
+  // plot, the values panel, the tools); the camera page; the motion point page with a keyframe selected.
+  const plotAnswer = {
+    nodeId: 'el_bob',
+    channel: 'rotation',
+    projection: '',
+    staticOffset: 0,
+    frames: [0, 40],
+    values: [-10, 10],
+    width: 400,
+    height: 200,
+    curve: Array.from({ length: 401 }, (_, x) => 100 - x / 8),
+    keys: [
+      { id: 'ch_r/k1', frame: 4, value: 0, at: [40, 100], constant: false },
+      { id: 'ch_r/k2', frame: 20, value: 5, at: [200, 50], constant: false },
+    ],
+    controlPoints: [],
+    currentFrame: { frame: 12, x: 120 },
+    rulers: { frames: [{ frame: 0, x: 0, label: '0' }], values: [{ value: 0, y: 100, label: '0°' }] },
+  };
+  const editor = host(true);
+  editor.handlers['anim.functionEditor.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'rotation',
+      projection: '',
+      selectedFrames: [20],
+      syncFrame: false,
+      view: { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'left' },
+    });
+  editor.handlers['anim.function.list'] = () =>
+    ok({
+      channels: [
+        { channel: 'position', curveType: null, keyCount: 2, allowedCurveTypes: [] },
+        {
+          channel: 'rotation',
+          curveType: 'spline',
+          keyCount: 2,
+          allowedCurveTypes: ['spline', 'interpolation', 'velocityBased'],
+        },
+      ],
+    });
+  editor.handlers['anim.function.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'rotation',
+      curveType: 'spline',
+      keys: [
+        {
+          frame: 4,
+          value: 0,
+          constantSegment: false,
+          handleMode: 'smooth',
+          left: { dt: -4, dv: 0 },
+          right: { dt: 4, dv: 0 },
+        },
+        {
+          frame: 20,
+          value: 5,
+          constantSegment: false,
+          handleMode: 'smooth',
+          left: { dt: -4, dv: 0 },
+          right: { dt: 4, dv: 0 },
+        },
+      ],
+    });
+  editor.handlers['function_plot'] = () => plotAnswer;
+  mark(editor);
+  mount(editor, 'functionEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="functionEditor.value"]'))
+      throw new Error('no values panel yet');
+  });
+  out.push(await settled('float:functionEditor', document.body));
+  cleanup();
+
+  // The C6.2b fix round (F-99 items 3, 7): a path projection with a control point selected (its value field, Lock in
+  // time).
+  const projection = host(true);
+  projection.handlers['anim.functionEditor.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'position',
+      projection: 'x',
+      selectedFrames: [],
+      syncFrame: false,
+      view: { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'left' },
+    });
+  projection.handlers['anim.function.list'] = () =>
+    ok({ channels: [{ channel: 'position', curveType: null, keyCount: 2, allowedCurveTypes: [] }] });
+  projection.handlers['function_plot'] = () => ({
+    ...plotAnswer,
+    channel: 'position',
+    projection: 'x',
+    controlPoints: [{ id: 'ch_p/mp_c', frame: 12, value: 1, at: [120, 80], selected: true }],
+  });
+  mark(projection);
+  mount(projection, 'functionEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="functionEditor.pointValue"]'))
+      throw new Error('no control point value yet');
+  });
+  out.push(await settled('float:functionEditor:path', document.body));
+  cleanup();
+
+  // Round 2's fix round (F-104 item 1): the pivot path shown, with its Pivot X / Pivot Y selector.
+  const pivot = host(true);
+  pivot.handlers['anim.functionEditor.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'pivot.x',
+      projection: '',
+      selectedFrames: [],
+      syncFrame: false,
+      view: { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'left' },
+    });
+  pivot.handlers['anim.function.list'] = () =>
+    ok({
+      channels: ['pivot.x', 'pivot.y'].map((channel) => ({
+        channel,
+        curveType: 'interpolation',
+        keyCount: 2,
+        allowedCurveTypes: ['spline', 'interpolation'],
+      })),
+    });
+  pivot.handlers['function_plot'] = () => ({ ...plotAnswer, channel: 'pivot.x' });
+  mark(pivot);
+  mount(pivot, 'functionEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="functionEditor.pivotProjection"]'))
+      throw new Error('no pivot projection yet');
+  });
+  out.push(await settled('float:functionEditor:pivot', document.body));
+  cleanup();
+
+  const camera = host(true);
+  camera.handlers['cell.selection.get'] = () =>
+    ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_cam', currentFrame: 5 });
+  camera.handlers['element.get'] = () =>
+    ok({
+      id: 'el_cam',
+      name: 'Camera',
+      elementType: 'camera',
+      start: 1,
+      duration: 48,
+      loops: 1,
+      role: 'normal',
+    });
+  camera.handlers['anim.camera.get'] = () =>
+    ok({
+      id: 'el_cam',
+      position: { x: 0, y: 0, z: 16 },
+      roll: 0,
+      fovMode: 'static',
+      fov: 41.1121,
+      resolution: { w: 1920, h: 1080 },
+    });
+  mount(camera, 'properties');
+  await screen.findByText('Draw on Top Layer');
+  mark(camera);
+  act(() => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+  });
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="properties.camera.roll"]'))
+      throw new Error('no camera page yet');
+  });
+  out.push(await settled('float:properties:camera', document.body));
+  cleanup();
+
+  // The bone and skeleton pages (05 §13.5, §13.6; M6 C6.3b, design note 13 §5).
+  const BONE_ELEMENT = { start: 1, duration: 24, loops: 1, role: 'normal' };
+  const RIG = {
+    skeletonId: 'el_rig',
+    boneGroupId: 'el_bones',
+    skinGroupId: 'el_skin',
+    skinIds: [],
+    boneColour: null,
+    showTrack: false,
+    showRoot: true,
+    showBones: true,
+    showInfluence: false,
+    vectorQuality: 'medium',
+    deformationEnabled: true,
+    bones: [
+      {
+        id: 'el_arm',
+        name: 'Arm',
+        parentBoneId: null,
+        rest: { x: 0, y: 0, rotation: 0, length: 2 },
+        current: { x: 0, y: 0, rotation: 30, length: 2 },
+        influence: {
+          type: 'region',
+          lengthRadius: 0,
+          widthRadius: 0,
+          region: [
+            { x: 0, y: 0 },
+            { x: 1, y: 0 },
+            { x: 0, y: 1 },
+          ],
+        },
+      },
+    ],
+  };
+  for (const [current, elementType, surface, field] of [
+    ['el_arm', 'bone', 'float:properties:bone', 'properties.bone.rotation'],
+    ['el_rig', 'skeleton', 'float:properties:skeleton', 'properties.skeleton.vectorQuality'],
+  ] as const) {
+    const rig = host(true);
+    rig.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: current, currentFrame: 5 });
+    rig.handlers['element.get'] = () => ok({ ...BONE_ELEMENT, id: current, name: current, elementType });
+    rig.handlers['anim.skeleton.get'] = () => ok(RIG);
+    rig.handlers['anim.tool.get'] = () => ok({ tool: 'select' });
+    mount(rig, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(rig);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await waitFor(() => {
+      if (!document.querySelector(`[data-tt-id="${field}"]`)) throw new Error(`no ${elementType} page yet`);
+    });
+    out.push(await settled(surface, document.body));
+    cleanup();
+  }
+
+  const point = host(true);
+  point.handlers['motion_points'] = () => ({
+    points: [
+      {
+        id: 'ch_p/mp_k',
+        nodeId: 'el_peg',
+        nodeName: 'Bob-P',
+        kind: 'key',
+        frame: 6,
+        x: 1,
+        y: 0,
+        z: 0,
+        tension: 0,
+        continuity: 0,
+        bias: 0,
+        constantSegment: false,
+        atFrame: { rotation: 0, scale: { x: 1, y: 1 }, pivot: { x: 0, y: 0 } },
+      },
+    ],
+  });
+  mount(point, 'properties');
+  await screen.findByText('Draw on Top Layer');
+  mark(point);
+  act(() => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Motion point' }));
+  });
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="properties.motionPoint.tension"]'))
+      throw new Error('no point page');
+  });
+  out.push(await settled('float:properties:motionPoint', document.body));
+  cleanup();
+
+  // M6 C6.2b (05 §14.2; design note 10 §6): the Motion recording panel, the Record tool's options.
+  const recording = host(true);
+  recording.handlers['anim.record.options.get'] = () =>
+    ok({ captureSpeed: 1, smoothness: 50, autoExtendExposure: true });
+  mark(recording);
+  mount(recording, 'motionRecording');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="motionRecording.captureSpeed"]'))
+      throw new Error('no recording options yet');
+  });
+  out.push(await settled('float:motionRecording', document.body));
+  cleanup();
   return out;
 }
 

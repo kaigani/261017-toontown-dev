@@ -1,0 +1,623 @@
+{
+ "counts": {
+  "P1": 0,
+  "P2": 0,
+  "P3": 0
+ },
+ "manipulatorHeldReleased": {
+  "changedPixels": 0,
+  "maxChannel": 0,
+  "bounds": null
+ },
+ "manipulatorTenPointMax": 1.4142135623730951,
+ "selectBefore": {
+  "fill": [
+   501,
+   283,
+   978,
+   328
+  ],
+  "selectionInk": [
+   483,
+   265,
+   996,
+   346
+  ]
+ },
+ "selectHeld": {
+  "fill": [
+   561,
+   283,
+   1038,
+   328
+  ],
+  "selectionInk": [
+   543,
+   265,
+   1056,
+   346
+  ]
+ },
+ "selectBoundsDelta": {
+  "fill": [
+   60,
+   0,
+   60,
+   0
+  ],
+  "selectionInk": [
+   60,
+   0,
+   60,
+   0
+  ]
+ },
+ "selectHeldReleased": {
+  "changedPixels": 0,
+  "maxChannel": 0,
+  "bounds": null
+ },
+ "escapeAndUndo": {
+  "before escape": {
+   "keysEqual": true,
+   "history": 12
+  },
+  "escape escaped while held": {
+   "keysEqual": true,
+   "history": 12
+  },
+  "after escape": {
+   "keysEqual": true,
+   "history": 12
+  },
+  "after second": {
+   "keysEqual": false,
+   "history": 13
+  },
+  "after undo": {
+   "keysEqual": true,
+   "history": 12
+  }
+ },
+ "escapePixels": {
+  "changedPixels": 0,
+  "maxChannel": 0,
+  "bounds": null
+ },
+ "undoPixels": {
+  "changedPixels": 0,
+  "maxChannel": 0,
+  "bounds": null
+ },
+ "otherDrags": {
+  "setupDifference": {
+   "changedPixels": 19883,
+   "maxChannel": 239,
+   "bounds": [
+    507,
+    281,
+    980,
+    399
+   ]
+  },
+  "setupEdge": {
+   "samples": [
+    {
+     "fillEdge": [
+      730,
+      283
+     ],
+     "outlinePixel": [
+      730,
+      282
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      753,
+      328
+     ],
+     "outlinePixel": [
+      753,
+      329
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      776,
+      283
+     ],
+     "outlinePixel": [
+      776,
+      282
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      800,
+      328
+     ],
+     "outlinePixel": [
+      800,
+      329
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      823,
+      283
+     ],
+     "outlinePixel": [
+      823,
+      282
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      846,
+      328
+     ],
+     "outlinePixel": [
+      846,
+      329
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      870,
+      283
+     ],
+     "outlinePixel": [
+      870,
+      282
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      893,
+      328
+     ],
+     "outlinePixel": [
+      893,
+      329
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      916,
+      283
+     ],
+     "outlinePixel": [
+      916,
+      282
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      940,
+      328
+     ],
+     "outlinePixel": [
+      940,
+      329
+     ],
+     "distance": 1.0
+    }
+   ],
+   "maximumDistance": 1.0
+  },
+  "setup-afterEdge": {
+   "samples": [
+    {
+     "fillEdge": [
+      687,
+      290
+     ],
+     "outlinePixel": [
+      687,
+      289
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      710,
+      332
+     ],
+     "outlinePixel": [
+      710,
+      333
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      733,
+      304
+     ],
+     "outlinePixel": [
+      733,
+      304
+     ],
+     "distance": 0.0
+    },
+    {
+     "fillEdge": [
+      757,
+      335
+     ],
+     "outlinePixel": [
+      757,
+      334
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      780,
+      317
+     ],
+     "outlinePixel": [
+      780,
+      316
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      804,
+      366
+     ],
+     "outlinePixel": [
+      804,
+      367
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      827,
+      332
+     ],
+     "outlinePixel": [
+      829,
+      330
+     ],
+     "distance": 2.8284271247461903
+    },
+    {
+     "fillEdge": [
+      851,
+      380
+     ],
+     "outlinePixel": [
+      850,
+      381
+     ],
+     "distance": 1.4142135623730951
+    },
+    {
+     "fillEdge": [
+      874,
+      341
+     ],
+     "outlinePixel": [
+      874,
+      340
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      898,
+      391
+     ],
+     "outlinePixel": [
+      897,
+      392
+     ],
+     "distance": 1.4142135623730951
+    }
+   ],
+   "maximumDistance": 2.8284271247461903
+  },
+  "inverseDifference": {
+   "changedPixels": 0,
+   "maxChannel": 0,
+   "bounds": null
+  },
+  "inverseEdge": {
+   "samples": [
+    {
+     "fillEdge": [
+      717,
+      300
+     ],
+     "outlinePixel": [
+      717,
+      299
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      738,
+      325
+     ],
+     "outlinePixel": [
+      738,
+      326
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      760,
+      311
+     ],
+     "outlinePixel": [
+      760,
+      310
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      781,
+      359
+     ],
+     "outlinePixel": [
+      781,
+      360
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      803,
+      325
+     ],
+     "outlinePixel": [
+      803,
+      324
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      825,
+      363
+     ],
+     "outlinePixel": [
+      825,
+      365
+     ],
+     "distance": 2.0
+    },
+    {
+     "fillEdge": [
+      846,
+      295
+     ],
+     "outlinePixel": [
+      845,
+      294
+     ],
+     "distance": 1.4142135623730951
+    },
+    {
+     "fillEdge": [
+      868,
+      334
+     ],
+     "outlinePixel": [
+      869,
+      335
+     ],
+     "distance": 1.4142135623730951
+    },
+    {
+     "fillEdge": [
+      890,
+      257
+     ],
+     "outlinePixel": [
+      890,
+      256
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      911,
+      298
+     ],
+     "outlinePixel": [
+      911,
+      299
+     ],
+     "distance": 1.0
+    }
+   ],
+   "maximumDistance": 2.0
+  },
+  "forwardDifference": {
+   "changedPixels": 0,
+   "maxChannel": 0,
+   "bounds": null
+  },
+  "forwardEdge": {
+   "samples": [
+    {
+     "fillEdge": [
+      728,
+      241
+     ],
+     "outlinePixel": [
+      727,
+      240
+     ],
+     "distance": 1.4142135623730951
+    },
+    {
+     "fillEdge": [
+      748,
+      305
+     ],
+     "outlinePixel": [
+      746,
+      305
+     ],
+     "distance": 2.0
+    },
+    {
+     "fillEdge": [
+      769,
+      215
+     ],
+     "outlinePixel": [
+      769,
+      214
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      789,
+      256
+     ],
+     "outlinePixel": [
+      790,
+      257
+     ],
+     "distance": 1.4142135623730951
+    },
+    {
+     "fillEdge": [
+      810,
+      198
+     ],
+     "outlinePixel": [
+      810,
+      197
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      830,
+      239
+     ],
+     "outlinePixel": [
+      830,
+      240
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      851,
+      188
+     ],
+     "outlinePixel": [
+      851,
+      186
+     ],
+     "distance": 2.0
+    },
+    {
+     "fillEdge": [
+      871,
+      229
+     ],
+     "outlinePixel": [
+      871,
+      230
+     ],
+     "distance": 1.0
+    },
+    {
+     "fillEdge": [
+      892,
+      177
+     ],
+     "outlinePixel": [
+      891,
+      176
+     ],
+     "distance": 1.4142135623730951
+    },
+    {
+     "fillEdge": [
+      913,
+      217
+     ],
+     "outlinePixel": [
+      913,
+      219
+     ],
+     "distance": 2.0
+    }
+   ],
+   "maximumDistance": 2.0
+  }
+ },
+ "boneOnly": {
+  "selection": {
+   "context": "staging",
+   "ids": [
+    "el_01K7JJN8000YE4CDD29SW9609G"
+   ],
+   "kinds": [
+    "element"
+   ]
+  },
+  "heldOutlineEntries": [],
+  "releasedOutlineEntries": [],
+  "heldReleased": {
+   "changedPixels": 0,
+   "maxChannel": 0,
+   "bounds": null
+  },
+  "visual": "Black boundary stroke only on Bob, no blue contour or Bob-sized box. The selected Hand retains its own box."
+ },
+ "motion": {
+  "changedHeldPixels": {
+   "changedPixels": 384,
+   "maxChannel": 223,
+   "bounds": [
+    656,
+    358,
+    822,
+    389
+   ]
+  },
+  "releasedPoint": {
+   "id": "ch_01K7JJN8034RQAAH5X9N7VMX6Z/mp_01K7JJN801WFPE6H73G1X043HJ",
+   "kind": "key",
+   "frame": 12.0,
+   "x": 0.5625,
+   "y": -0.6875,
+   "z": 0.0,
+   "tension": 0.0,
+   "continuity": 0.0,
+   "bias": 0.0,
+   "constantSegment": false,
+   "lockDepth": false,
+   "arcLength": 1.5954549236044058
+  },
+  "visual": "Held middle point at (785,361), 45 pixels right and 25 up; path segments preview it before release. Release resamples the curve; exact picture equality was not required."
+ },
+ "boxVisual": "Manipulator held box encloses the bent bar; inverse and forward boxes follow their bent poses. Setup uses the section 11 last-drawing rule.",
+ "evidenceFiles": 41,
+ "largestEvidenceBytes": 119426
+}

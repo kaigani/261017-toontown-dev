@@ -713,15 +713,33 @@ fn g11_the_scene_tool_and_the_drawing_tool_are_independent() {
     assert_eq!(ok(&h, "anim.tool.get", json!({}))["tool"], "transform");
     ok(&h, "tool.active.set", json!({ "toolId": "pencil" }));
     assert_eq!(ok(&h, "anim.tool.get", json!({}))["tool"], "transform");
-    // The other scene tools are M6's (precheck equal to the handler).
-    for t in ["rotate", "skew", "scale", "motion", "record", "boneCreate"] {
-        let e = err(&h, "anim.tool.set", json!({ "tool": t }));
-        assert_eq!((e.code.as_str(), e.details["owner"].as_str()), ("command.notImplemented", Some("M6")), "{t}");
+    // M6 C6.1 builds Rotate, Skew, Scale and cycle rotate (05 §5.0 line 393), C6.2a the Motion and Record tools (design
+    // notes 6 §2, 7 §3), C6.3a the bone tools (ruling F-2; design note 11 §6). Each change leaves the drawing tool alone.
+    for t in [
+        "rotate",
+        "skew",
+        "scale",
+        "motion",
+        "record",
+        "boneCreate",
+        "boneSetup",
+        "boneManipulate",
+        "boneInverse",
+        "boneForward",
+        "boneInfluence",
+        "boneParent",
+    ] {
+        assert_eq!(ok(&h, "anim.tool.set", json!({ "tool": t }))["tool"], json!(t));
+        assert_eq!(ok(&h, "tool.active.get", json!({}))["toolId"], "pencil");
     }
-    assert_eq!(
-        err(&h, "anim.tool.set", json!({ "tool": "select", "cycleRotate": true })).code,
-        "command.notImplemented"
-    );
+    // Cycle rotate: Rotate ↔ Skew; from another tool it starts at Rotate (or at `tool` when that is Skew).
+    ok(&h, "anim.tool.set", json!({ "tool": "transform" }));
+    assert_eq!(ok(&h, "anim.tool.set", json!({ "tool": "select", "cycleRotate": true }))["tool"], "rotate");
+    assert_eq!(ok(&h, "anim.tool.set", json!({ "tool": "select", "cycleRotate": true }))["tool"], "skew");
+    assert_eq!(ok(&h, "anim.tool.set", json!({ "tool": "select", "cycleRotate": true }))["tool"], "rotate");
+    ok(&h, "anim.tool.set", json!({ "tool": "transform" }));
+    // The drawing tool chosen last runs in the Camera view again (SI-148).
+    ok(&h, "tool.active.set", json!({ "toolId": "pencil" }));
     // The family: after tool.active.set a Camera-view press runs the drawing tool (a pencil stroke), after anim.tool.set
     // the scene tool (a selection change).
     let c = apply(&bob_to_view(&h), 0.0, 0.0);

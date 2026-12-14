@@ -1,0 +1,4 @@
+Command: cargo test -p tt-executor --test c62a_r2_record
+running 1 test
+test a_recording_onto_a_velocity_based_channel ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s

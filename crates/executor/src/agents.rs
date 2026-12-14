@@ -536,6 +536,24 @@ impl AgentHub {
         out
     }
 
+    /// Every pending confirmation ends when the open project is replaced (closed, opened, created, reverted): a token is
+    /// bound to its document (11 §6.3), and a reopened project can reach the same revision number with other content
+    /// (finding C61A-R1S-04's search). An in-app request is marked expired and returned (D-58), as
+    /// [`Self::expire_stale`] does; the others are dropped (their next use answers that the token is unknown).
+    pub fn project_replaced(&mut self) -> Vec<String> {
+        let mut out = Vec::new();
+        self.pending.retain(|_, p| {
+            if p.in_app && p.decision.is_none() && p.expired.is_none() {
+                p.expired = Some("the project was replaced".into());
+                out.push(p.id.clone());
+                true
+            } else {
+                false
+            }
+        });
+        out
+    }
+
     /// Drops expired confirmations.
     pub fn prune(&mut self) {
         let ttl = self.ttl.unwrap_or(CONFIRMATION_TTL);

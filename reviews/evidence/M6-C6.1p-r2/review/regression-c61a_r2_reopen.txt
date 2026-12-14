@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.67s
+     Running tests\c61a_r2_reopen.rs (target\debug\deps\c61a_r2_reopen-4ee1b7927a7ef186.exe)
+
+running 1 test
+toontown: system fonts read in 6 ms (169 faces)
+test same_revision_reopen_matches_fresh_in_all_three_consumers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+

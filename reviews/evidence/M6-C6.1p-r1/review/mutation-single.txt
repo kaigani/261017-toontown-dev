@@ -1,0 +1,16 @@
+test hash_order_child ... ok
+test sharing_does_not_leak_between_the_documents_the_session_keeps ... FAILED
+test the_verified_diffs_fallback_is_rare ... FAILED
+test the_cross_entry_check_keeps_a_linear_shape ... FAILED
+test observable_outputs_are_the_same_in_two_processes ... ok
+test random_sequences_keep_every_index_equal_to_the_full_derivation ... FAILED
+assertion `left == right` failed: anim.key.add {"nodeIds":["scene:\"Intro\"/element:\"Bob-P\""],"frame":3}: envelope Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: entry Element(Id(el_01K742SG101DH4FAEWCWWK4QXC)): object `el_01K742SG101DH4FAEWCWWK4QXC`", details: Object {"first": String("entry Element(Id(el_01K742SG101DH4FAEWCWWK4QXC)): object `el_01K742SG101DH4FAEWCWWK4QXC`")}, hint: None }), dry_run: false, steps: None, committed: false }
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: entry Element(Id(el_01K742SG101DH4FAEWCWWK4QXC)): object `el_01K742SG101DH4FAEWCWWK4QXC`
+assertion `left == right` failed: element.create {"type":"peg","count":99,"name":"Size0"}: envelope Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: entry Scene(Id(sc_01K742SG0YSRA1305J7887BDVZ)): object `sc_01K742SG0YSRA1305J7887BDVZ`", details: Object {"first": String("entry Scene(Id(sc_01K742SG0YSRA1305J7887BDVZ)): object `sc_01K742SG0YSRA1305J7887BDVZ`")}, hint: None }), dry_run: false, steps: None, committed: false }
+assertion `left != right` failed: element.delete: the incremental derivation differs from the full one: entry Scene(Id(sc_01K742SG0YSRA1305J7887BDVZ)): object `sc_01K742SG0YSRA1305J7887BDVZ`
+assertion `left != right` failed: element.parent.set: the incremental derivation differs from the full one: entry Scene(Id(sc_01K742SG0YSRA1305J7887BDVZ)): object `sc_01K742SG0YSRA1305J7887BDVZ`
+assertion `left != right` failed: element.rename: the incremental derivation differs from the full one: entry Element(Id(el_01K742SG101DH4FAEWCWWK4QXC)): object `el_01K742SG101DH4FAEWCWWK4QXC`
+assertion `left != right` failed: element.create: the incremental derivation differs from the full one: entry Project: object `pr_01K742SG00BK0VXTWDM5JRXV37`
+assertion `left != right` failed: element.create: the incremental derivation differs from the full one: entry Scene(Id(sc_01K742SG0YSRA1305J7887BDVZ)): object `sc_01K742SG0YSRA1305J7887BDVZ`
+Test failed: assertion `left != right` failed: element.create: the incremental derivation differs from the full one: entry Scene(Id(sc_01K742SG0YSRA1305J7887BDVZ)): object `sc_01K742SG0YSRA1305J7887BDVZ`
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s

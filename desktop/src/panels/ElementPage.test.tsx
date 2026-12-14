@@ -1,5 +1,5 @@
 // The Properties panel's Element page (04 §6.1, §6.3; ruling E-59): the fields M5 owns send their commands; the
-// transform fields and velocity are present and disabled with owner M6; the page follows the current element.
+// transform fields are live (M6) and Velocity… opens the function editor (C6.2b); the page follows the current element.
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -44,6 +44,13 @@ async function page(current: string, elements: Record<string, unknown>): Promise
     'cell.selection.get': () =>
       ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: current, currentFrame: 5 }),
     'element.get': (p) => ok(elements[String(p['elementId'])]),
+    // The transform fields' read (M6 C6.1b): the kind's default static values.
+    'anim.node.get': (p) =>
+      ok({
+        kind: (elements[String(p['nodeId'])] as { elementType?: string } | undefined)?.elementType,
+        static: {},
+        options: {},
+      }),
     'anim.key.list': () =>
       ok({
         keys: [
@@ -95,17 +102,23 @@ describe('the Element page', () => {
     });
   });
 
-  it('the transform fields and velocity are present and disabled with owner M6 (E-59)', async () => {
-    await page('el_bob', { el_bob: BOB });
+  it('the transform fields are live (M6 C6.1b, TransformFields.test.tsx); Velocity… opens the function editor on velocity (C6.2b)', async () => {
+    const h = await page('el_bob', { el_bob: BOB });
     await waitFor(() => {
-      expect(el('properties.element.rotation', HTMLElement)).toBeTruthy();
+      for (const id of ['rotation', 'skew', 'offsetEW', 'scaleNS', 'orientToPath']) {
+        expect(el(`properties.element.${id}`, HTMLInputElement).disabled).toBe(false);
+      }
     });
-    for (const id of ['rotation', 'skew', 'offsetEW', 'scaleNS', 'orientToPath']) {
-      const f = el(`properties.element.${id}`, HTMLInputElement);
-      expect(f.disabled).toBe(true);
-      expect(f.title).toContain('arrives with M6');
-    }
-    expect(el('properties.element.velocity', HTMLButtonElement).title).toContain('M6 C6.2');
+    const velocity = await waitFor(() => {
+      const b = el('properties.element.velocity', HTMLButtonElement);
+      expect(b.disabled).toBe(false);
+      return b;
+    });
+    fireEvent.click(velocity);
+    await waitFor(() => {
+      expect(sent(h, 'anim.functionEditor.open')).toEqual([{ nodeId: 'el_bob', channel: 'velocity' }]);
+      expect(sent(h, 'window.panel.set')).toContainEqual({ panelId: 'functionEditor', visible: true });
+    });
   });
 
   it("a peg's loops send anim.loop.set; Constant Z names the segment at the current frame", async () => {

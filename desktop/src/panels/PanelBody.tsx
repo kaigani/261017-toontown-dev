@@ -16,6 +16,8 @@ import { TextPanel } from './TextPanel';
 import { TimelinePanel } from '../timeline/TimelinePanel';
 import { CellsPage } from './CellsPage';
 import { ExposureSheetPanel } from '../xsheet/ExposureSheetPanel';
+import { FunctionEditorPanel } from '../functionEditor/FunctionEditorPanel';
+import { MotionRecordingPanel } from './MotionRecordingPanel';
 import { useRenderProbe } from '../state/renderProbe';
 
 export function PanelBody({ panelId }: { panelId: string }) {
@@ -29,6 +31,8 @@ export function PanelBody({ panelId }: { panelId: string }) {
   if (panelId === 'timeline') return <TimelinePanel />;
   if (panelId === 'xsheet') return <ExposureSheetPanel />;
   if (panelId === 'cells') return <CellsPage />;
+  if (panelId === 'functionEditor') return <FunctionEditorPanel />;
+  if (panelId === 'motionRecording') return <MotionRecordingPanel />;
   if (info?.view) return <ViewPanel panelId={panelId} />;
   return (
     <div
@@ -122,9 +126,10 @@ export function ViewPanel({ panelId }: { panelId: string }) {
   const actions = useActions();
   const canvas = useRef<HTMLDivElement | null>(null);
   const info = panelInfo(panelId);
-  // The Drawing and Camera view windows show the canvas, which reports its own size (M4 C4.2b, C4.3b; camera-view note
-  // §6: it follows the scene answer's view type); the Top and Side windows keep the placeholder (M6 C6.1).
-  const drawing = panelId === 'drawingView' || panelId === 'cameraView';
+  // Every view window shows the canvas, which reports its own size and follows the scene answer's view type (M4
+  // C4.2b, C4.3b; the Top and Side windows from M6 C6.1, design note 1 §7). A float of any view type is a view window.
+  const drawing =
+    info?.view === true || ['drawingView', 'cameraView', 'topView', 'sideView'].includes(panelId);
   // The type buttons' references, enabled by the kernel's availability (ruling O-10; C43B-R1S-09).
   const typeRefs = useMemo(
     () => VIEW_TYPES.map((v) => ({ commandId: 'view.type.set', params: { viewId: panelId, type: v.type } })),
@@ -132,6 +137,11 @@ export function ViewPanel({ panelId }: { panelId: string }) {
   );
   // The window's current type (`view.list`), shown on the type buttons (ruling D-30, group 1).
   const [viewType, setViewType] = useState<string | null>(null);
+  // The type shown, for the notice handler (the subscription is made once per engine).
+  const shownType = useRef<string | null>(null);
+  useEffect(() => {
+    shownType.current = viewType;
+  }, [viewType]);
   useEffect(() => {
     let stopped = false;
     let off: (() => void) | null = null;
@@ -150,7 +160,13 @@ export function ViewPanel({ panelId }: { panelId: string }) {
     read();
     void engine
       .onEvent((e) => {
-        if (e.name === 'shell.view' || e.name === 'project.opened') read();
+        // A pan or a zoom changes no type: only this window's notice naming another type is read for (M6 C6.1b, the
+        // Top view's navigation budget: every view window read `view.list` at every zoom step of any of them).
+        if (e.name === 'project.opened') read();
+        if (e.name === 'shell.view') {
+          const p = (e.payload ?? {}) as { viewId?: unknown; type?: unknown };
+          if (p.viewId === panelId && p.type !== shownType.current) read();
+        }
       })
       .then((u) => {
         if (stopped) {

@@ -776,6 +776,9 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
             if moving.iter().all(|m| parents.get(m).cloned().flatten().as_ref() == Some(&r.id)) {
                 return Plan::Nothing;
             }
+            if let Some(p) = skeleton_drop(doc, &moving, Some(&r.id)) {
+                return p;
+            }
             return one("element.parent.set", json!({ "elementIds": ids_json(&moving), "parentId": r.id.as_str() }));
         }
         let before = frac < 0.5;
@@ -822,6 +825,9 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
         }
         return one("element.order.set", params);
     }
+    if let Some(p) = skeleton_drop(doc, &moving, level.as_ref()) {
+        return p;
+    }
     match &level {
         Some(p) => {
             one("element.parent.set", json!({ "elementIds": ids_json(&moving), "parentId": p.as_str(), "index": at }))
@@ -854,6 +860,63 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
             Plan::Batch { label: "Move Rows".to_owned(), steps }
         }
     }
+}
+
+/// A drop into or out of a skeleton (05 §13.1; M6 C6.3b, design note 13 §6), made with the skeleton's own commands:
+/// - bones of one skeleton dropped onto one of its bones, or onto its bone group: `anim.bone.parent.set` per bone
+///   (`parentBoneId` that bone, or null for the group), one undo step;
+/// - elements dropped into a skin group: `anim.skeleton.skin.add` (from another skeleton's skin group too, F-118 item 2);
+/// - skin elements dropped out of their skin group: `anim.skeleton.skin.remove`.
+///
+/// `None` for any other drop, which keeps the generic commands (ruling F-123 converts a bone they move).
+fn skeleton_drop(doc: &Document, moving: &[Id], target: Option<&Id>) -> Option<Plan> {
+    use crate::commands::anim_bone::{parent_of, skeleton_of_bone};
+    use tt_model::entities::element::ParamSlot;
+    let ty = |id: &Id| doc.element(id).map(|e| *e.element_type());
+    let slot = |id: &Id| doc.element(id).and_then(|e| *e.slot());
+    let skin_group_of = |id: &Id| parent_of(doc, id).filter(|p| slot(p) == Some(ParamSlot::Skin));
+    if !moving.is_empty() && moving.iter().all(|m| ty(m) == Some(ElementType::Bone)) {
+        let t = target?;
+        let (parent, skeleton) = match (ty(t), slot(t)) {
+            (Some(ElementType::Bone), _) => (Some(t.clone()), skeleton_of_bone(doc, t)?),
+            (_, Some(ParamSlot::Bones)) => (None, parent_of(doc, t)?),
+            _ => return None,
+        };
+        if moving.iter().any(|m| skeleton_of_bone(doc, m).as_ref() != Some(&skeleton)) {
+            return None;
+        }
+        let steps: Vec<(String, Value)> = moving
+            .iter()
+            .map(|m| {
+                let p = parent.as_ref().map_or(Value::Null, |p| json!(p.as_str()));
+                ("anim.bone.parent.set".to_owned(), json!({ "boneId": m.as_str(), "parentBoneId": p }))
+            })
+            .collect();
+        return Some(match <[_; 1]>::try_from(steps) {
+            Ok([(c, p)]) => one(&c, p),
+            Err(steps) => Plan::Batch { label: "Set Bone Parent".to_owned(), steps },
+        });
+    }
+    if let Some(t) = target.filter(|t| slot(t) == Some(ParamSlot::Skin)) {
+        let adding: Vec<Id> = moving.iter().filter(|m| skin_group_of(m).as_ref() != Some(t)).cloned().collect();
+        if adding.is_empty() {
+            return None;
+        }
+        let skeleton = parent_of(doc, t)?;
+        return Some(one(
+            "anim.skeleton.skin.add",
+            json!({ "skeletonId": skeleton.as_str(), "elementIds": ids_json(&adding) }),
+        ));
+    }
+    let group = skin_group_of(moving.first()?)?;
+    if moving.iter().all(|m| skin_group_of(m).as_ref() == Some(&group)) && target != Some(&group) {
+        let skeleton = parent_of(doc, &group)?;
+        return Some(one(
+            "anim.skeleton.skin.remove",
+            json!({ "skeletonId": skeleton.as_str(), "elementIds": ids_json(moving) }),
+        ));
+    }
+    None
 }
 
 // ----- the window's path ---------------------------------------------------------------------------------------------------

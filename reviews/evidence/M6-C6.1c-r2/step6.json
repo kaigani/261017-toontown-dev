@@ -1,0 +1,85 @@
+{
+  "step": 6,
+  "checks": [
+    {
+      "type": "top",
+      "degrees": 37,
+      "furniture": {
+        "tool": "scene:scale",
+        "circle": null,
+        "handles": [],
+        "pivot": null,
+        "corners": [
+          [
+            0.36,
+            0
+          ],
+          [
+            0.666153,
+            0.230703
+          ],
+          [
+            0.84,
+            0
+          ],
+          [
+            0.533847,
+            -0.230703
+          ]
+        ]
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "type": "side",
+      "degrees": 120,
+      "furniture": {
+        "tool": "scene:scale",
+        "circle": null,
+        "handles": [],
+        "pivot": null,
+        "corners": [
+          [
+            0,
+            -0.96
+          ],
+          [
+            -0.831384,
+            0.48
+          ],
+          [
+            0,
+            0.96
+          ],
+          [
+            0.831384,
+            -0.48
+          ]
+        ]
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    }
+  ],
+  "dpr": 1,
+  "notExercised": "Top/Side expose box only: handles empty, pivot null. Handle drag cannot run (spec/05_scene_planning.md:347-349; scene_gesture.rs:478)."
+}

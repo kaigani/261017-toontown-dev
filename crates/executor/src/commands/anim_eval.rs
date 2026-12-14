@@ -353,10 +353,16 @@ fn node_eval(
     });
     let want_bounds = wants(parts, IncludePart::Bounds);
     let want_screen = wants(parts, IncludePart::Screen);
-    let corners = if want_bounds || want_screen {
-        content_box(doc, e, frame, memo)?.map(|r| world_corners(&world, &r))
-    } else {
+    // A bone's box is its root-to-tip segment in world space (M6 C6.3a, design note 11 §2): root (0, 0) and tip (L, 0)
+    // through its world matrix, L its length at the frame.
+    let bone_length = ev.node(id).map_err(eval_error)?.bone_values(frame).map(|v| v[3]);
+    let corners = if !(want_bounds || want_screen) {
         None
+    } else if let Some(len) = bone_length {
+        let (r, t) = (world.apply([0.0, 0.0, 0.0]), world.apply([len, 0.0, 0.0]));
+        Some([r, t, t, r])
+    } else {
+        content_box(doc, e, frame, memo)?.map(|r| world_corners(&world, &r))
     };
     if corners.as_ref().is_some_and(|c| !c.iter().all(|p| finite(p))) {
         return Err(eval_error(EvalError::NonFinite(id.clone())));
@@ -407,9 +413,17 @@ fn node_eval(
     needs_project,
     example(title = "World transform of Bob at frame 12", params = r#"{"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frames": [12], "include": ["world"]}"#),
     example(title = "A peg at an in-between frame, everything", params = r#"{"nodeIds": ["scene:\"Intro\"/element:\"Bob-P\""], "frames": [7.5]}"#),
-    agent_only = "agents verify placement without rendering (05 §19.1.5); the Properties panel and views show these values (M6)",
+    gui = "read by the Properties panel's transform fields: F-5's hint, a channel's animated value at the current frame (M6 C6.1b; ruling F-19 item 1)",
 )]
 pub(crate) fn anim_evaluate(cx: &mut Cx, p: EvaluateParams) -> Result<EvaluateResult, CommandError> {
+    evaluate_of(cx, p)
+}
+
+/// `anim.evaluate`'s reading, for a read that holds the session shared (the motion point page's, design note 10 §2).
+///
+/// # Errors
+/// As `anim.evaluate`.
+pub(crate) fn evaluate_of(cx: &Cx, p: EvaluateParams) -> Result<EvaluateResult, CommandError> {
     let doc = cx.document()?.clone();
     let mut ids = Vec::with_capacity(p.node_ids.len());
     for r in &p.node_ids {
@@ -567,6 +581,45 @@ fn one() -> f64 {
     1.0
 }
 
+/// One sample of `anim.path.sample` (05 §19.3 line 1255): the node's origin or pivot at a scene frame, in its parent's
+/// space or in world space. The one sampling function of the scene views' paths, frame markers, ghosts and pivot paths
+/// (ruling F-4; design note 2 §5).
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn sample_point(
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    frame: f64,
+    what: SampleWhat,
+    space: SampleSpace,
+) -> Result<[f64; 3], CommandError> {
+    let l = ev.local(id, frame).map_err(eval_error)?;
+    let parent_point = match what {
+        SampleWhat::Origin => l.matrix.translation(),
+        SampleWhat::Pivot => [l.position[0] + l.rotation_pivot[0], l.position[1] + l.rotation_pivot[1], l.position[2]],
+    };
+    Ok(match space {
+        SampleSpace::Parent => parent_point,
+        SampleSpace::World => ev.parent_world(id, frame).map_err(eval_error)?.apply(parent_point),
+    })
+}
+
+/// A node's rotation centre in world space at `frame` (05 lines 194-209): its position plus its rotation pivot in the
+/// parent's space, through the parent's world matrix; the pivot sampler's point. The one function the element arms, the
+/// Rotate tool's circle and the rotation drag's angle measure use (finding C61A-R1S-06): mapping the pivot through the
+/// node's own local matrix would apply its scale to it.
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn rotation_centre(
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    frame: f64,
+) -> Result<[f64; 3], CommandError> {
+    sample_point(ev, id, frame, SampleWhat::Pivot, SampleSpace::World)
+}
+
 /// `anim.path.sample` parameters.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -606,6 +659,15 @@ pub(crate) struct PathSampleResult {
 }
 
 /// The sample frames `from, from + step, …` up to `to`, computed by multiplication (no accumulated rounding).
+/// How many samples `step` apart a span holds, its ends included: a quotient within 1e-9 (relative) of a whole number
+/// counts as that number, so a span that is a whole number of steps keeps its end sample when the division falls just
+/// under it (C62A-R1-02, ruling F-70).
+pub(crate) fn step_count(span: f64, step: f64) -> f64 {
+    let q = span / step;
+    let whole = q.round();
+    if (q - whole).abs() <= 1e-9 * whole.abs().max(1.0) { whole + 1.0 } else { q.floor() + 1.0 }
+}
+
 fn sample_frames(from: f64, to: f64, step: f64) -> Result<Vec<f64>, CommandError> {
     if step <= 0.0 {
         return Err(err(
@@ -617,11 +679,21 @@ fn sample_frames(from: f64, to: f64, step: f64) -> Result<Vec<f64>, CommandError
     if to < from {
         return Err(frame_invalid(to, "`to` is before `from`"));
     }
-    let count = ((to - from) / step).floor() + 1.0;
+    let count = step_count(to - from, step);
     if count > MAX_RESULTS as f64 {
         return Err(too_many(MAX_RESULTS.saturating_add(1)));
     }
-    Ok((0..count as usize).map(|k| from + k as f64 * step).collect())
+    // The last sample is the range's end exactly when the span is a whole number of steps (C62A-R1-02).
+    let n = count as usize;
+    Ok((0..n)
+        .map(|k| {
+            if k + 1 == n && (from + k as f64 * step - to).abs() <= 1e-9 * to.abs().max(1.0) {
+                to
+            } else {
+                from + k as f64 * step
+            }
+        })
+        .collect())
 }
 
 #[command(
@@ -632,7 +704,7 @@ fn sample_frames(from: f64, to: f64, step: f64) -> Result<Vec<f64>, CommandError
     needs_project,
     example(title = "Bob's world origin per frame over frames 1-6", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob\"", "from": 1, "to": 6}"#),
     example(title = "The pivot in parent space on half frames", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob-P\"", "from": 1, "to": 3, "step": 0.5, "what": "pivot", "space": "parent"}"#),
-    gui = "Scene views: frame markers, ghosts and pivot paths (M6 C6.1)",
+    agent_only = "the scene views draw the kernel's own samples from the scene answer (paths, frame markers, ghosts, pivot paths), one sampling function with this command, and the window computes no projection (ruling F-4)",
 )]
 pub(crate) fn anim_path_sample(cx: &mut Cx, p: PathSampleParams) -> Result<PathSampleResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -648,17 +720,7 @@ pub(crate) fn anim_path_sample(cx: &mut Cx, p: PathSampleParams) -> Result<PathS
             return Err(frame_invalid(frame, "outside 1…100000"));
         }
         ev.charge(16)?;
-        let l = ev.local(&id, frame).map_err(eval_error)?;
-        let parent_point = match p.what {
-            SampleWhat::Origin => l.matrix.translation(),
-            SampleWhat::Pivot => {
-                [l.position[0] + l.rotation_pivot[0], l.position[1] + l.rotation_pivot[1], l.position[2]]
-            }
-        };
-        let q = match p.space {
-            SampleSpace::Parent => parent_point,
-            SampleSpace::World => ev.parent_world(&id, frame).map_err(eval_error)?.apply(parent_point),
-        };
+        let q = sample_point(&mut ev, &id, frame, p.what, p.space)?;
         samples.push(PositionSample { frame: tidy(frame), x: tidy(q[0]), y: tidy(q[1]), z: tidy(q[2]) });
     }
     Ok(PathSampleResult { samples })
@@ -705,6 +767,11 @@ pub(crate) struct FunctionSampleResult {
     agent_only = "agents read curves numerically (05 §19.1.5); the function editor plots them (M6 C6.2)",
 )]
 pub(crate) fn anim_function_sample(cx: &mut Cx, p: FunctionSampleParams) -> Result<FunctionSampleResult, CommandError> {
+    function_sample_of(cx, p)
+}
+
+/// [`anim_function_sample`] on a read-only context (the function plot's plain read, ruling F-85).
+pub(crate) fn function_sample_of(cx: &Cx, p: FunctionSampleParams) -> Result<FunctionSampleResult, CommandError> {
     let doc = cx.document()?.clone();
     let id = node_id(cx, &p.node_id)?;
     let e = node(&doc, &id)?;

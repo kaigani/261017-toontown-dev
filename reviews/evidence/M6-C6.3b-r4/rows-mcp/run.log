@@ -1,0 +1,50 @@
+ok   D-39 Camera view context menu (scene tool) › Bone Envelopes: runs in the OS form only (the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself)
+ok   D-39 Camera view context menu (scene tool) › Select Skeleton Root: runs in the OS form only (the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself)
+ok   D-39 Camera view › Bone creator: a drag chains a new bone to the selected one: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1295; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone creator with Alt (the new-chain modifier, SI-246): a freestanding bone at the press: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1295; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone setup: the tip handle's drag sets the rest length and rotation: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1297; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone manipulator: the body's drag keys the rotation at the current frame: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Natural movement (inverse): the tip's drag turns the chain: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1299; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Natural movement (forward): the body's drag turns the bone and its child: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1299; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone influence: the zone's length handle's drag sets the length radius: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone parent: a drag from Leg onto Arm chains Leg to Arm: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1301; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › after an Alt drag with the Bone creator the next key reaches the view (Shift+R chooses Rotate; the menu bar stays asleep): runs in the OS form only (the native menu bar's wake on Alt's release is the operating system's, which only real keys reach)
+ok   D-39 Camera view › a bone tool's click selects the bone in the Timeline, makes it current and shows its page (F-138 item 2): the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1396; 05 line 396; ruling F-138 item 2; design note 2 §6)
+ok   D-39 Camera view › Bone manipulator on a locked bone: the press grabs nothing (F-120): the window declares exactly the command, which changes the state and makes the spec's undo steps (04 line 72; 05 §13.4; ruling F-120 items 1 and 4; design note 13 §8)
+ok   D-39 Camera view › Bone setup on a locked bone: the press grabs nothing (F-120): the window declares exactly the command, which changes the state and makes the spec's undo steps (04 line 72; 05 §13.4; ruling F-120 items 1 and 4; design note 13 §8)
+ok   D-39 Camera view › the arrow nudge of a locked selected element does nothing (F-120): runs in the OS form only (a real arrow key in the focused scene view; an agent's commands act on a locked element by id (D-80))
+ok   D-39 Animation › Select Skeleton Root (from the current bone): the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1293; 05 §13.1; design note 13 §7)
+ok   D-39 Animation › Copy Rest Pose to Current Frame: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 §13.5; design note 13 §7)
+ok   D-39 Animation › Copy Rest Pose to All Keyframes: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 §13.5; design note 13 §7)
+ok   D-39 Timeline row menu › Add Skeleton: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1381; 04 lines 704-706; 09 line 85)
+ok   D-39 Timeline row menu › Select Skeleton Root: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1395; 04 lines 704-706; 09 line 85)
+ok   D-39 Properties › Bone page Rotation (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Length (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page X (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Y (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Rotation under Bone setup (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Length radius (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Width radius (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Zone type: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Clear (the zone's region): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Bone page Function editor…: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Show track: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Show root: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Show bones: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Show influence: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Deformation: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Vector quality: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Copy Rest Pose to Current Frame: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 Properties › Skeleton page Copy Rest Pose to All Keyframes: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the window tree's Open Recent entry names its full path (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "mcp",
+ "share": "all",
+ "seconds": 104.7,
+ "rows": 41,
+ "failed": [],
+ "failures": []
+}

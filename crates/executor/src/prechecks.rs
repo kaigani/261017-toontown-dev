@@ -123,14 +123,7 @@ pub(crate) fn render_range_run(cx: &Cx, v: &Value) -> Result<(), CommandError> {
 pub(crate) fn render_frame_run(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     let composition = v.get("composition").and_then(Value::as_str).unwrap_or("camera");
     if composition == "activeView" {
-        // The Drawing view (C4.2) and the Camera view (C4.3a) render; Top and Side views are M6 C6.1's.
-        if matches!(cx.ui().active_view_type(), crate::shell::ViewType::Top | crate::shell::ViewType::Side) {
-            return Err(CommandError::with_details(
-                "render.compositionUnavailable",
-                "the `activeView` composition arrives with M6 C6.1",
-                json!({ "composition": "activeView", "owner": "M6 C6.1" }),
-            ));
-        }
+        // Every view type renders (the Drawing view C4.2, the Camera view C4.3a, the Top and Side views M6 C6.1).
         // The Drawing view renders its current drawing (SI-107; M4 C4.2).
         if cx.ui().active_view_type() == crate::shell::ViewType::Drawing
             && cx.document().ok().and_then(|d| cx.app().current_drawing(d)).is_none()

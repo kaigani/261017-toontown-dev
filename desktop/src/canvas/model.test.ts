@@ -81,8 +81,11 @@ interface Pending<T> {
 
 class FakeHost implements CanvasHost {
   scenes: Pending<unknown>[] = [];
+  /** The `known` member of each scene request (form 1.4). */
+  knowns: (Record<string, unknown> | undefined)[] = [];
   loads: (Pending<ArrayBuffer> & { drawingId: string; bucket: number; outline: boolean })[] = [];
-  canvasScene(): Promise<unknown> {
+  canvasScene(_viewId: string, known?: Record<string, unknown>): Promise<unknown> {
+    this.knowns.push(known);
     return new Promise((resolve, reject) => this.scenes.push({ resolve, reject }));
   }
   canvasLoad(drawingId: string, bucket: number, outline: boolean): Promise<ArrayBuffer> {
@@ -462,5 +465,202 @@ describe('the canvas pull loop', () => {
     model.frame();
     expect(sink.uploads.length).toBe(0);
     expect(model.failures[0]).toMatch(/V1/);
+  });
+});
+
+describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/canvas-format.md §13)', () => {
+  const here = new URL('./testdata/scene/valid/', import.meta.url);
+  const top = async (name: string): Promise<unknown> => {
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const { parseWireJson } = await import('../ipc/wireJson');
+    return parseWireJson(readFileSync(fileURLToPath(new URL(name, here)), 'utf8'));
+  };
+
+  it('the first ask is whole; the next names the stamps; a kept answer is assembled from them', async () => {
+    const { host, model } = setup();
+    model.frame();
+    expect(host.knowns[0]).toBeUndefined();
+    host.scenes[0]?.resolve(await top('top-1.5.json'));
+    await flush();
+    model.frame();
+    const shown = model.scene;
+    model.markDirty();
+    const known = host.knowns[1] as { paths: Record<string, string>; segments: string } | undefined;
+    expect(Object.values(known?.paths ?? {}).length).toBeGreaterThan(0);
+    expect(known?.segments).toMatch(/^[0-9a-f]{16}$/);
+    host.scenes[1]?.resolve(await top('top-1.5-kept.json'));
+    await flush();
+    model.frame();
+    expect(model.scene).toEqual(shown);
+  });
+
+  it('a new mapping is a new composition; the same answer again is not (its text compared only then)', async () => {
+    const { host, model } = setup();
+    const panned = async (dx: number): Promise<unknown> => {
+      const a = (await top('top-1.5.json')) as { scene: { ortho: { planeToView: number[] } } };
+      const m = a.scene.ortho.planeToView;
+      a.scene.ortho.planeToView = [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0, m[3] ?? 0, (m[4] ?? 0) + dx, m[5] ?? 0];
+      return a;
+    };
+    model.frame();
+    host.scenes[0]?.resolve(await panned(0));
+    await flush();
+    model.frame();
+    let want = model.version;
+    // Each answer's pan, and whether it is a new composition (a new mapping) or the same one again.
+    for (const [k, dx, changed] of [
+      [1, 24, true],
+      [2, 24, false],
+      [3, 24, false],
+      [4, 48, true],
+      [5, 48, false],
+    ] as const) {
+      model.markDirty();
+      model.frame();
+      host.scenes[k]?.resolve(await panned(dx));
+      await flush();
+      model.frame();
+      if (changed) want++;
+      expect(model.version, `answer ${String(k)}`).toBe(want);
+    }
+  });
+
+  it('a new generation asks whole: the old engine’s held parts are dropped (C61C-R1S-02)', async () => {
+    const { host, model } = setup();
+    model.frame();
+    host.scenes[0]?.resolve(await top('top-1.5.json')); // generation 1
+    await flush();
+    model.frame();
+    model.markDirty();
+    expect(host.knowns[1]).toBeDefined();
+    host.scenes[1]?.resolve(await top('top-1.5.json'));
+    await flush();
+    model.frame();
+    model.setGeneration(2);
+    model.frame();
+    expect(host.knowns[2]).toBeUndefined();
+  });
+
+  it('an older generation’s late answer restores no held parts (C61C-R1S-02)', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // the ask of generation 1, in flight
+    model.setGeneration(2);
+    host.scenes[0]?.resolve(await top('top-1.5.json')); // generation 1's answer, late
+    await flush();
+    model.frame();
+    expect(model.scene).toBeNull();
+    expect(host.knowns.length).toBe(2);
+    expect(host.knowns[1]).toBeUndefined();
+  });
+
+  /** The corpus Top answer at `rev` (its `documentRev`). */
+  const atRev = async (rev: number): Promise<unknown> => {
+    const a = (await top('top-1.5.json')) as { scene: { documentRev: unknown } };
+    a.scene.documentRev = rev;
+    return a;
+  };
+
+  it('F-75: a pushed answer is drawn in a frame and covers its revision; a notice above it does not', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // the first ask (a new model is dirty)
+    host.scenes[0]?.resolve(await atRev(4));
+    await flush();
+    model.frame();
+    model.pushAnswer(await atRev(5));
+    model.frame();
+    expect(model.scene?.documentRev).toBe(5n);
+    expect(model.covers(5n)).toBe(true);
+    expect(model.covers(4n)).toBe(true);
+    expect(model.covers(6n)).toBe(false);
+    // Nothing more was asked: the push needed no trip of its own.
+    expect(host.scenes.length).toBe(1);
+  });
+
+  it('F-75: an answer older than the one held is dropped, pushed or from a trip', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // a trip in flight
+    model.pushAnswer(await atRev(7));
+    model.frame();
+    host.scenes[0]?.resolve(await atRev(6)); // the slower trip's older answer
+    await flush();
+    model.frame();
+    expect(model.scene?.documentRev).toBe(7n);
+    model.pushAnswer(await atRev(6));
+    model.frame();
+    expect(model.scene?.documentRev).toBe(7n);
+  });
+
+  it('F-75: a pushed answer leaves the model’s own trip in flight (one request at a time)', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // a trip in flight
+    model.pushAnswer(await atRev(3));
+    model.frame();
+    model.markDirty();
+    model.frame();
+    expect(host.scenes.length).toBe(1);
+  });
+
+  /** The corpus Top answer of form 1.7 at `rev`, built `seq`, at scene `frame` (the state it describes). */
+  const built = async (rev: number, seq: number, frame: number): Promise<unknown> => {
+    const a = (await top('top-1.7.json')) as {
+      scene: { documentRev: unknown; buildSeq: unknown; frame: unknown };
+    };
+    a.scene.documentRev = rev;
+    a.scene.buildSeq = seq;
+    a.scene.frame = frame;
+    return a;
+  };
+
+  it('F-83 item 6: of two answers of the same revision, the one built later wins, whichever channel and order', async () => {
+    // The trip built its scene at state S0 (frame 2, sequence 10); a change that makes no revision then gave S1
+    // (frame 3), whose notice asked again; that answer (sequence 20) arrives first, the trip's after it.
+    const a = setup();
+    a.model.setGeneration(1);
+    a.model.frame();
+    a.host.scenes[0]?.resolve(await built(5, 20, 3));
+    await flush();
+    a.model.frame();
+    a.model.pushAnswer(await built(5, 10, 2));
+    a.model.frame();
+    expect(a.model.scene?.frame).toBe(3);
+    // The other order: the trip's first, then the later build; the view ends at S1 as well.
+    const b = setup();
+    b.model.setGeneration(1);
+    b.model.pushAnswer(await built(5, 10, 2));
+    b.model.frame();
+    expect(b.model.scene?.frame).toBe(2);
+    b.model.markDirty();
+    b.model.frame();
+    const ask = b.host.scenes.length - 1;
+    b.host.scenes[ask]?.resolve(await built(5, 20, 3));
+    await flush();
+    b.model.frame();
+    expect(b.model.scene?.frame).toBe(3);
+  });
+
+  it('F-75 with R16: a pushed answer with a kept part the canvas does not hold asks again, whole', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.pushAnswer(await top('top-1.5-kept.json'));
+    model.frame();
+    expect(model.scene).toBeNull();
+    expect(host.knowns.length).toBe(1);
+    expect(host.knowns[0]).toBeUndefined();
+  });
+
+  it('R16: a kept part the canvas does not hold is asked for again, whole', async () => {
+    const { host, model } = setup();
+    model.frame();
+    host.scenes[0]?.resolve(await top('top-1.5-kept.json'));
+    await flush();
+    model.frame();
+    expect(model.scene).toBeNull();
+    expect(host.knowns.length).toBe(2);
+    expect(host.knowns[1]).toBeUndefined();
   });
 });

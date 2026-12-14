@@ -61,15 +61,6 @@ pub(crate) fn no_camera(scene: &Id) -> CommandError {
     )
 }
 
-/// The refusal for a Top or Side view window, whose views are M6 C6.1's (C4.3 plan answer 1).
-pub(crate) fn staging_owner(w: &ViewWindow, what: &str) -> CommandError {
-    CommandError::with_details(
-        tt_registry::codes::COMMAND_NOT_IMPLEMENTED,
-        format!("{what} of the {} view arrive with that view (M6 C6.1)", w.ty.as_str()),
-        json!({ "viewId": w.view_id, "viewType": w.ty, "milestone": "M6 C6.1" }),
-    )
-}
-
 /// The Camera view's chain at the current frame, at the camera's output size (the project's camera size).
 #[derive(Debug, Clone)]
 pub(crate) struct Chain {
@@ -160,7 +151,11 @@ pub(crate) fn pixels_per_unit(cx: &Cx, w: &ViewWindow) -> f64 {
             },
             |c| c.pixels_per_field,
         ),
-        _ => shell::pixels_per_unit(w.ty, 1920.0),
+        // The Top and Side views: the default camera's pixels per field at the table plane (SI-227).
+        _ => {
+            let width = cx.document().map_or(1920.0, |d| f64::from(*d.project().camera_width()));
+            shell::pixels_per_unit(w.ty, width)
+        }
     }
 }
 
@@ -325,7 +320,8 @@ pub(crate) fn addressing_for(
                 let inv = invert(&to_view).ok_or_else(|| behind(&e))?;
                 Ok((Some(inv), scale_of(&to_view)))
             }
-            _ => Err(staging_owner(w, "view-space points")),
+            // The Top and Side views show the scene edge-on: no drawing plane (05 line 322; SI-227).
+            _ => Err(crate::ortho_view::no_drawing_plane(w, "/view")),
         }
     };
     match space {

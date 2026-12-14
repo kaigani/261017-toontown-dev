@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
-import { createScriptedHost, NO_PROJECT_STATE, ok } from '../test-support/scriptedHost';
+import { createScriptedHost, fail, NO_PROJECT_STATE, ok } from '../test-support/scriptedHost';
 
 afterEach(cleanup);
 
@@ -111,5 +111,112 @@ describe('the progress window (C43B-R2-06)', () => {
     expect(win.querySelector('[data-tt-id="jobsWindow.cancel.job-3"]')).not.toBeNull();
     fireEvent.click(must(segment, 'jobs segment'));
     expect(screen.queryByRole('dialog', { name: 'Jobs' })).toBeNull();
+  });
+
+  // Ruling F-134 item 1: a job may see a cancel late (a skin's preparation is not divided, design note 12 §12), so the
+  // person's click is acknowledged at once: the step reads "Cancelling…" and Cancel is disabled until the job ends,
+  // even while the kernel's record still says the job runs; a refused cancel gives the row back.
+  it('a Cancel is acknowledged at once and stays so until the job ends; a refused one is given back', async () => {
+    let refuse = false;
+    let jobs: unknown[] = [];
+    const h = createScriptedHost({
+      'app.state.get': () => ok(PROJECT_STATE),
+      'agent.server.status': () => ok({ enabled: true, sessions: [] }),
+      'job.list': () => ok(jobs),
+      'job.cancel': (p) => (refuse ? fail('job.notFound', 'gone') : ok({ jobId: p['jobId'] })),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App />
+      </HostProvider>,
+    );
+    const set = (next: unknown[]) => {
+      jobs = next;
+      act(() => {
+        h.event('job.progress', {});
+      });
+    };
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    set([{ ...job('job-6', 'user', true), commandId: 'canvas_skin', message: 'Preparing the skin' }]);
+    const segment = must(document.querySelector<HTMLButtonElement>('[data-tt-id="status.jobs"]'), 'segment');
+    await waitFor(() => {
+      expect(segment.textContent).toBe('1 job running');
+    });
+    fireEvent.click(segment);
+    const win = await screen.findByRole('dialog', { name: 'Jobs' });
+    const step = () => win.querySelector('[data-tt-id="jobsWindow.step.job-6"]')?.textContent;
+    const cancel = () => win.querySelector<HTMLButtonElement>('[data-tt-id="jobsWindow.cancel.job-6"]');
+    expect(step()).toBe('Preparing the skin');
+    fireEvent.click(must(cancel(), 'Cancel'));
+    expect(step()).toBe('Cancelling…');
+    expect(cancel()?.disabled).toBe(true);
+    // The kernel's record: still running, its Cancel no longer offered (the request recorded), no progress yet.
+    set([{ ...job('job-6', 'user', false), commandId: 'canvas_skin', message: 'Preparing the skin' }]);
+    await waitFor(() => {
+      expect(h.actions().filter((a) => a.command === 'job.cancel')).toHaveLength(1);
+    });
+    expect(step()).toBe('Cancelling…');
+    expect(cancel()?.disabled).toBe(true);
+    set([]);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Jobs' })).toBeNull();
+    });
+    // A refused cancel: the row is given back with its own step and an enabled Cancel.
+    refuse = true;
+    set([{ ...job('job-7', 'user', true), message: 'Rendering' }]);
+    await waitFor(() => {
+      expect(segment.textContent).toBe('1 job running');
+    });
+    fireEvent.click(segment);
+    const again = await screen.findByRole('dialog', { name: 'Jobs' });
+    fireEvent.click(must(again.querySelector('[data-tt-id="jobsWindow.cancel.job-7"]'), 'Cancel'));
+    // The refusal is surfaced as every refused action is (a message box); the row comes back once it is answered.
+    fireEvent.click(await screen.findByRole('button', { name: 'OK' }));
+    await waitFor(() => {
+      expect(again.querySelector('[data-tt-id="jobsWindow.step.job-7"]')?.textContent).toBe('Rendering');
+    });
+    expect(again.querySelector<HTMLButtonElement>('[data-tt-id="jobsWindow.cancel.job-7"]')?.disabled).toBe(
+      false,
+    );
+  });
+
+  // Ruling F-132 item 1 (C63B-R1B-02): the status bar clips its own overflow, so a popup inside it was invisible and a
+  // click at its Cancel reached the view beneath. Both status-bar popups are outside the bar (in the page's body),
+  // placed above their segments. The OS form's row proves the visibility: a hit test at Cancel's centre is Cancel.
+  it('the progress window and the agent sessions are outside the status bar, placed above their segments', async () => {
+    const { set } = setup();
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    set([job('job-4', 'agent:s1', true)]);
+    const win = await screen.findByRole('dialog', { name: 'Jobs' });
+    const bar = must(document.querySelector('[data-tt-id="statusBar"]'), 'status bar');
+    expect(bar.contains(win)).toBe(false);
+    expect(win.parentElement).toBe(document.body);
+    expect(win.style.right).toMatch(/^\d+px$/);
+    expect(win.style.bottom).toMatch(/^\d+px$/);
+    fireEvent.click(must(document.querySelector('[data-tt-id="agent.toggle"]'), 'agent toggle'));
+    const sessions = await screen.findByRole('dialog', { name: 'Agent sessions' });
+    expect(bar.contains(sessions)).toBe(false);
+    expect(sessions.parentElement).toBe(document.body);
+    expect(sessions.style.bottom).toMatch(/^\d+px$/);
+  });
+
+  // Ruling F-132 item 2: the jobs segment is the bar's last, present (its width reserved) while no job runs, so the
+  // agent indicator's text growing never moves it and a job's start never moves it under the pointer.
+  it("the jobs segment is the status bar's last, there before any job runs", async () => {
+    const { set } = setup();
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    const bar = must(document.querySelector('[data-tt-id="statusBar"]'), 'status bar');
+    const segment = must(
+      document.querySelector<HTMLButtonElement>('[data-tt-id="status.jobs"]'),
+      'jobs segment',
+    );
+    expect(segment.className).toBe('status-jobs');
+    expect(bar.lastElementChild?.contains(segment)).toBe(true);
+    set([job('job-5', 'user', true)]);
+    await waitFor(() => {
+      expect(segment.textContent).toBe('1 job running');
+    });
+    expect(document.querySelector('[data-tt-id="status.jobs"]')).toBe(segment);
+    expect(bar.lastElementChild?.contains(segment)).toBe(true);
   });
 });

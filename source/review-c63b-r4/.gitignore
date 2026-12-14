@@ -1,0 +1,3 @@
+runtime/
+__pycache__/
+# Runtime profiles contain discovery credentials and are never evidence.

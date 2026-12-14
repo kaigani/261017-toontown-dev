@@ -1,0 +1,111 @@
+{
+ "step": 17,
+ "checks": [],
+ "runs": [
+  {
+   "run": 1,
+   "error": null,
+   "afterJobsClick": {
+    "now": 6959.9000000059605,
+    "firstSeen": 6521.100000023842,
+    "disabled": false,
+    "window": true,
+    "notice": "Deforming the skin\u2026",
+    "events": [
+     {
+      "id": "status.jobs",
+      "tag": "BUTTON",
+      "trusted": true,
+      "t": 6709.600000023842
+     }
+    ],
+    "rows": [
+     {
+      "id": "jobsWindow.step.job-3",
+      "text": "Preparing the skin"
+     }
+    ]
+   },
+   "firstJob": {
+    "now": 6532,
+    "firstSeen": 6521.100000023842,
+    "disabled": false,
+    "window": false,
+    "notice": "Deforming the skin\u2026",
+    "events": [],
+    "rows": []
+   },
+   "cancelHit": "jobsWindow.cancel.job-3"
+  },
+  {
+   "run": 2,
+   "error": null,
+   "afterJobsClick": {
+    "now": 6909,
+    "firstSeen": 6474.200000017881,
+    "disabled": false,
+    "window": true,
+    "notice": "Deforming the skin\u2026",
+    "events": [
+     {
+      "id": "status.jobs",
+      "tag": "BUTTON",
+      "trusted": true,
+      "t": 6659
+     }
+    ],
+    "rows": [
+     {
+      "id": "jobsWindow.step.job-3",
+      "text": "Preparing the skin"
+     }
+    ]
+   },
+   "firstJob": {
+    "now": 6483.700000017881,
+    "firstSeen": 6474.200000017881,
+    "disabled": false,
+    "window": false,
+    "notice": "Deforming the skin\u2026",
+    "events": [],
+    "rows": []
+   },
+   "cancelHit": "jobsWindow.cancel.job-3"
+  },
+  {
+   "run": 3,
+   "error": null,
+   "afterJobsClick": {
+    "now": 6983.4000000059605,
+    "firstSeen": 6528.800000011921,
+    "disabled": false,
+    "window": true,
+    "notice": "Deforming the skin\u2026",
+    "events": [
+     {
+      "id": "status.jobs",
+      "tag": "BUTTON",
+      "trusted": true,
+      "t": 6733.5
+     }
+    ],
+    "rows": [
+     {
+      "id": "jobsWindow.step.job-3",
+      "text": "Preparing the skin"
+     }
+    ]
+   },
+   "firstJob": {
+    "now": 6557,
+    "firstSeen": 6528.800000011921,
+    "disabled": false,
+    "window": false,
+    "notice": "Deforming the skin\u2026",
+    "events": [],
+    "rows": []
+   },
+   "cancelHit": "jobsWindow.cancel.job-3"
+  }
+ ]
+}

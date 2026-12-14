@@ -1,0 +1,3826 @@
+{
+ "step": 5,
+ "checks": [
+  {
+   "label": "initial",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 83342432,
+    "lastError": null
+   },
+   "tool": {
+    "tool": "select"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800FY7FYHT9R1WRBACD"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.361Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.410Z",
+      "objectCount": 4
+     },
+     {
+      "index": 3,
+      "stepId": "u-3",
+      "label": "Create Drawing",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.434Z",
+      "objectCount": 3
+     },
+     {
+      "index": 4,
+      "stepId": "u-4",
+      "label": "Rectangle Tool",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.443Z",
+      "objectCount": 3
+     },
+     {
+      "index": 5,
+      "stepId": "u-5",
+      "label": "Paint",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.447Z",
+      "objectCount": 2
+     },
+     {
+      "index": 6,
+      "stepId": "u-6",
+      "label": "Add Skeleton",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.493Z",
+      "objectCount": 5
+     },
+     {
+      "index": 7,
+      "stepId": "u-7",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.514Z",
+      "objectCount": 2
+     },
+     {
+      "index": 8,
+      "stepId": "u-8",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.525Z",
+      "objectCount": 2
+     },
+     {
+      "index": 9,
+      "stepId": "u-9",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.540Z",
+      "objectCount": 2
+     },
+     {
+      "index": 10,
+      "stepId": "u-10",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.558Z",
+      "objectCount": 2
+     },
+     {
+      "index": 11,
+      "stepId": "u-11",
+      "label": "Apply Rest Pose",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:37.650Z",
+      "objectCount": 28
+     },
+     {
+      "index": 12,
+      "stepId": "u-12",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:38.166Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 12,
+    "cleanPosition": 0,
+    "total": 12
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+     "name": "Live A",
+     "path": null,
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN800BA29KNK8HGWGBAJV",
+     "name": "Background",
+     "type": "drawing"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "timeline",
+     "ids": [
+      "el_01K7JJN800BA29KNK8HGWGBAJV"
+     ],
+     "kinds": [
+      "element"
+     ]
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-c7388c",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-c7388c",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBackground\nStart\n1\nDuration\n0\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\n1 selected\nAgent acting: mcp (Get selection)",
+   "rig": {
+    "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "boneGroupId": "el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "skinGroupId": "el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "skinIds": [
+     "el_01K7JJN8000DMMTS9PF85Y1BE8"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 3.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "final",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN80004622Q7PABPQY2WX",
+      "rev": 15,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 12,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 1,
+     "boxes": 1,
+     "otherCameras": 0,
+     "handles": 12
+    },
+    "furniture": {
+     "tool": "scene:select",
+     "box": [
+      672,
+      390,
+      808,
+      430
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101465532,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "select",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.7999999999999999,
+      0,
+      0,
+      -0.7999999999999999,
+      740,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 580,
+       "y": 306,
+       "modifiers": [
+        "shift"
+       ],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 580,
+       "y": 306,
+       "modifiers": [
+        "shift"
+       ],
+       "dt": 6,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 39,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "element.select",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN800BA29KNK8HGWGBAJV"
+        ],
+        "mode": "replace"
+       }
+      },
+      {
+       "commandId": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [
+         "el_01K7JJN800BA29KNK8HGWGBAJV"
+        ],
+        "mode": "replace"
+       }
+      }
+     ]
+    }
+   },
+   "tool": {
+    "tool": "select"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BA29KNK8HGWGBAJV"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.361Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.410Z",
+      "objectCount": 4
+     },
+     {
+      "index": 3,
+      "stepId": "u-3",
+      "label": "Create Drawing",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.434Z",
+      "objectCount": 3
+     },
+     {
+      "index": 4,
+      "stepId": "u-4",
+      "label": "Rectangle Tool",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.443Z",
+      "objectCount": 3
+     },
+     {
+      "index": 5,
+      "stepId": "u-5",
+      "label": "Paint",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.447Z",
+      "objectCount": 2
+     },
+     {
+      "index": 6,
+      "stepId": "u-6",
+      "label": "Add Skeleton",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.493Z",
+      "objectCount": 5
+     },
+     {
+      "index": 7,
+      "stepId": "u-7",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.514Z",
+      "objectCount": 2
+     },
+     {
+      "index": 8,
+      "stepId": "u-8",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.525Z",
+      "objectCount": 2
+     },
+     {
+      "index": 9,
+      "stepId": "u-9",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.540Z",
+      "objectCount": 2
+     },
+     {
+      "index": 10,
+      "stepId": "u-10",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:36.558Z",
+      "objectCount": 2
+     },
+     {
+      "index": 11,
+      "stepId": "u-11",
+      "label": "Apply Rest Pose",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:37.650Z",
+      "objectCount": 28
+     },
+     {
+      "index": 12,
+      "stepId": "u-12",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-c7388c",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:34:38.166Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+     "name": "Live A",
+     "path": null,
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN8000DMMTS9PF85Y1BE8",
+     "name": "Bob",
+     "type": "drawing"
+    },
+    "drawing": {
+     "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK",
+     "name": "1"
+    },
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "staging",
+     "ids": [
+      "el_01K7JJN800BA29KNK8HGWGBAJV"
+     ],
+     "kinds": [
+      "element"
+     ]
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-c7388c",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-c7388c",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBob\nStart\n1\nDuration\n48\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\n1 selected\nAgent: mcp",
+   "rig": {
+    "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "boneGroupId": "el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "skinGroupId": "el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "skinIds": [
+     "el_01K7JJN8000DMMTS9PF85Y1BE8"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 3.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "assertions": [
+  {
+   "check": "tool boneSetup",
+   "pass": true,
+   "detail": {
+    "tool": "boneSetup"
+   }
+  },
+  {
+   "check": "tool select",
+   "pass": true,
+   "detail": {
+    "tool": "select"
+   }
+  }
+ ],
+ "dpr": 1,
+ "windowDpi": 96,
+ "ids": {
+  "Bob": "el_01K7JJN8000DMMTS9PF85Y1BE8",
+  "sk": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+  "Arm": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+  "Hand": "el_01K7JJN800FY7FYHT9R1WRBACD",
+  "Finger": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+  "Leg": "el_01K7JJN800VC03BKNAX0QNSAFE",
+  "Background": "el_01K7JJN800BA29KNK8HGWGBAJV"
+ },
+ "gestures": [
+  {
+   "from": [
+    580.0,
+    306.0
+   ],
+   "to": [
+    580.0,
+    306.0
+   ],
+   "sentFrom": [
+    580.0,
+    306.0
+   ],
+   "sentTo": [
+    580.0,
+    306.0
+   ],
+   "modifier": null,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 1,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:boneSetup",
+     "box": [
+      660,
+      306,
+      820,
+      306
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "boneHandles": [
+     {
+      "kind": "boneTip",
+      "index": 0,
+      "at": [
+       820,
+       306
+      ]
+     }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 101457632,
+    "lastError": null
+   }
+  },
+  {
+   "from": [
+    740.0,
+    306.0
+   ],
+   "to": [
+    740.0,
+    306.0
+   ],
+   "sentFrom": [
+    740.0,
+    306.0
+   ],
+   "sentTo": [
+    740.0,
+    306.0
+   ],
+   "modifier": null,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 2,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:boneSetup",
+     "box": [
+      500,
+      306,
+      660,
+      306
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "boneHandles": [
+     {
+      "kind": "boneRoot",
+      "index": 0,
+      "at": [
+       500,
+       306
+      ]
+     },
+     {
+      "kind": "boneTip",
+      "index": 0,
+      "at": [
+       660,
+       306
+      ]
+     }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 101457632,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "boneSetup",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.7999999999999999,
+      0,
+      0,
+      -0.7999999999999999,
+      740,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 580,
+       "y": 306,
+       "modifiers": [],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 580,
+       "y": 306,
+       "modifiers": [],
+       "dt": 4,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 39,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "element.select",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN800JDGMSDXXVM8EVP0Q"
+        ],
+        "mode": "replace"
+       }
+      },
+      {
+       "commandId": "element.current.set",
+       "params": {
+        "elementId": "el_01K7JJN800JDGMSDXXVM8EVP0Q"
+       }
+      },
+      {
+       "commandId": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [
+         "el_01K7JJN800JDGMSDXXVM8EVP0Q"
+        ],
+        "mode": "replace"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    740.0,
+    394.0
+   ],
+   "to": [
+    740.0,
+    394.0
+   ],
+   "sentFrom": [
+    740.0,
+    394.0
+   ],
+   "sentTo": [
+    740.0,
+    394.0
+   ],
+   "modifier": null,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN80004622Q7PABPQY2WX",
+      "rev": 15,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101465532,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "boneSetup",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.8000000000000005,
+      0,
+      0,
+      -0.7999999999999999,
+      500,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 740,
+       "y": 306,
+       "modifiers": [],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 740,
+       "y": 306,
+       "modifiers": [],
+       "dt": 2,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 39,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "element.select",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN800FY7FYHT9R1WRBACD"
+        ],
+        "mode": "replace"
+       }
+      },
+      {
+       "commandId": "element.current.set",
+       "params": {
+        "elementId": "el_01K7JJN800FY7FYHT9R1WRBACD"
+       }
+      },
+      {
+       "commandId": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [
+         "el_01K7JJN800FY7FYHT9R1WRBACD"
+        ],
+        "mode": "replace"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    580.0,
+    306.0
+   ],
+   "to": [
+    580.0,
+    306.0
+   ],
+   "sentFrom": [
+    580.0,
+    306.0
+   ],
+   "sentTo": [
+    580.0,
+    306.0
+   ],
+   "modifier": 16,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN80004622Q7PABPQY2WX",
+      "rev": 15,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 12,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 1,
+     "boxes": 1,
+     "otherCameras": 0,
+     "handles": 12
+    },
+    "furniture": {
+     "tool": "scene:select",
+     "box": [
+      672,
+      390,
+      808,
+      430
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101465532,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "select",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.8000000000000005,
+      0,
+      0,
+      -0.7999999999999999,
+      660,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 740,
+       "y": 394,
+       "modifiers": [],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 740,
+       "y": 394,
+       "modifiers": [],
+       "dt": 9,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 39,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "element.select",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN800BA29KNK8HGWGBAJV"
+        ],
+        "mode": "replace"
+       }
+      },
+      {
+       "commandId": "element.current.set",
+       "params": {
+        "elementId": "el_01K7JJN800BA29KNK8HGWGBAJV"
+       }
+      },
+      {
+       "commandId": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [
+         "el_01K7JJN800BA29KNK8HGWGBAJV"
+        ],
+        "mode": "replace"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    580.0,
+    306.0
+   ],
+   "to": [
+    580.0,
+    306.0
+   ],
+   "sentFrom": [
+    580.0,
+    306.0
+   ],
+   "sentTo": [
+    580.0,
+    306.0
+   ],
+   "modifier": 16,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN80004622Q7PABPQY2WX",
+      "rev": 15,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 1fae1cdd6e4ff824\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"1fae1cdd6e4ff824\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 64d155a2844fb3dd\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"64d155a2844fb3dd\"}}",
+     "load dr_01K7JJN800YWX1EV9AQN4B5DWK#skin:el_01K7JJN8000DMMTS9PF85Y1BE8: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8000DMMTS9PF85Y1BE8` is now at stamp 5516e5a6e1f4dcc3\",\"details\":{\"elementId\":\"el_01K7JJN8000DMMTS9PF85Y1BE8\",\"stamp\":\"5516e5a6e1f4dcc3\"}}"
+    ],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 12,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 2,
+     "boxes": 2,
+     "otherCameras": 0,
+     "handles": 12
+    },
+    "furniture": {
+     "tool": "scene:select",
+     "box": [
+      499.20000000000005,
+      281.2,
+      980.8,
+      430
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800FY7FYHT9R1WRBACD",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN8000MSKFBZWG9GVPFR3",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8007DWW5N1WNS4Q49YH",
+      "boneId": "el_01K7JJN800VC03BKNAX0QNSAFE",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101465532,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "select",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.7999999999999999,
+      0,
+      0,
+      -0.7999999999999999,
+      740,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 580,
+       "y": 306,
+       "modifiers": [
+        "shift"
+       ],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 580,
+       "y": 306,
+       "modifiers": [
+        "shift"
+       ],
+       "dt": 3,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 39,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "element.select",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN800BA29KNK8HGWGBAJV",
+         "el_01K7JJN8000DMMTS9PF85Y1BE8"
+        ],
+        "mode": "replace"
+       }
+      },
+      {
+       "commandId": "element.current.set",
+       "params": {
+        "elementId": "el_01K7JJN8000DMMTS9PF85Y1BE8"
+       }
+      },
+      {
+       "commandId": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [
+         "el_01K7JJN800BA29KNK8HGWGBAJV",
+         "el_01K7JJN8000DMMTS9PF85Y1BE8"
+        ],
+        "mode": "replace"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "Arm": {
+  "state": {
+   "project": {
+    "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+    "name": "Live A",
+    "path": null,
+    "dirty": true,
+    "globalLibraryDirty": false,
+    "readOnly": false
+   },
+   "scene": {
+    "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+    "name": "Scene-1",
+    "frameCount": 48
+   },
+   "frame": 12,
+   "element": {
+    "id": "el_01K7JJN800JDGMSDXXVM8EVP0Q",
+    "name": "Arm",
+    "type": "bone"
+   },
+   "drawing": null,
+   "mode": "staging",
+   "activeView": {
+    "viewId": "cameraView",
+    "panelId": "cameraView",
+    "type": "camera"
+   },
+   "focusedPanel": "cameraView",
+   "activeTool": null,
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800JDGMSDXXVM8EVP0Q"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "workspace": {
+    "name": "Default",
+    "modified": true
+   },
+   "playback": {
+    "playing": false
+   },
+   "startScreenVisible": false,
+   "modal": null,
+   "agentSessions": [
+    {
+     "sessionId": "s1-c7388c",
+     "name": "mcp",
+     "acting": false
+    }
+   ],
+   "fullScreen": false,
+   "agent": {
+    "sessionId": "s1-c7388c",
+    "client": "mcp",
+    "policy": "autonomous",
+    "scopes": [
+     "read",
+     "edit",
+     "ui",
+     "input",
+     "files.read",
+     "files.write",
+     "prefs",
+     "library.global"
+    ],
+    "paused": false,
+    "limits": {
+     "policy": "autonomous",
+     "maxJobs": 2,
+     "maxBatchSteps": 1000,
+     "maxInlineImagePx": 2048,
+     "maxInlineBytes": 52428800,
+     "askInApp": true,
+     "letAgentMoveView": true,
+     "highlightAgentChanges": true
+    }
+   }
+  },
+  "staging": {
+   "context": "staging",
+   "ids": [
+    "el_01K7JJN800JDGMSDXXVM8EVP0Q"
+   ],
+   "kinds": [
+    "element"
+   ]
+  },
+  "history": {
+   "entries": [
+    {
+     "index": 1,
+     "stepId": "u-1",
+     "label": "Delete Elements",
+     "source": "agent",
+     "agentSessionId": "s1-c7388c",
+     "agentName": "mcp",
+     "time": "2026-12-14T04:34:36.361Z",
+     "objectCount": 4
+    }
+   ],
+   "position": 12,
+   "cleanPosition": 0,
+   "total": 12
+  },
+  "rows": [
+   {
+    "id": "timeline.row.el_01K7JJN800BA29KNK8HGWGBAJV",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800JDGMSDXXVM8EVP0Q",
+    "selected": "true",
+    "current": true,
+    "className": "timeline-row selected current"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800FY7FYHT9R1WRBACD",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000MSKFBZWG9GVPFR3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800VC03BKNAX0QNSAFE",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX426Z",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX4270",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   }
+  ],
+  "properties": [
+   {
+    "id": "properties.page.toolOptions",
+    "text": "Tool options",
+    "value": ""
+   },
+   {
+    "id": "properties.page.pen",
+    "text": "Pen",
+    "value": ""
+   },
+   {
+    "id": "properties.page.drawing",
+    "text": "Drawing",
+    "value": ""
+   },
+   {
+    "id": "properties.page.element",
+    "text": "Element",
+    "value": ""
+   },
+   {
+    "id": "properties.page.cells",
+    "text": "Cells",
+    "value": ""
+   },
+   {
+    "id": "properties.page.motionPoint",
+    "text": "Motion point",
+    "value": ""
+   },
+   {
+    "id": "properties.bone",
+    "text": null
+   },
+   {
+    "id": "properties.element.name",
+    "text": "Arm"
+   },
+   {
+    "id": "properties.element.start",
+    "text": "1"
+   },
+   {
+    "id": "properties.element.duration",
+    "text": "48"
+   },
+   {
+    "id": "properties.bone.mode",
+    "text": "Rest values (Bone setup)"
+   },
+   {
+    "id": "properties.bone.x",
+    "text": "",
+    "value": "3 W"
+   },
+   {
+    "id": "properties.bone.y",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.bone.length",
+    "text": "",
+    "value": "2"
+   },
+   {
+    "id": "properties.bone.rotation",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.bone.influence",
+    "text": null
+   },
+   {
+    "id": "properties.bone.influenceType",
+    "text": null,
+    "value": "infinite"
+   },
+   {
+    "id": "properties.bone.influenceType.infinite",
+    "text": "Infinite",
+    "value": "infinite"
+   },
+   {
+    "id": "properties.bone.influenceType.elliptical",
+    "text": "Elliptical",
+    "value": "elliptical"
+   },
+   {
+    "id": "properties.bone.lengthRadius",
+    "text": "",
+    "value": "1.5"
+   },
+   {
+    "id": "properties.bone.widthRadius",
+    "text": "",
+    "value": "0.7"
+   },
+   {
+    "id": "properties.bone.region",
+    "text": "None"
+   },
+   {
+    "id": "properties.bone.regionClear",
+    "text": "Clear",
+    "value": ""
+   },
+   {
+    "id": "properties.bone.functionEditor",
+    "text": "Function editor\u2026",
+    "value": ""
+   }
+  ]
+ },
+ "captures": [
+  "step5-Arm.png",
+  "step5-Hand.png",
+  "step5-Background.png",
+  "step5-Both drawings.png",
+  "step5-Background only.png"
+ ],
+ "Hand": {
+  "state": {
+   "project": {
+    "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+    "name": "Live A",
+    "path": null,
+    "dirty": true,
+    "globalLibraryDirty": false,
+    "readOnly": false
+   },
+   "scene": {
+    "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+    "name": "Scene-1",
+    "frameCount": 48
+   },
+   "frame": 12,
+   "element": {
+    "id": "el_01K7JJN800FY7FYHT9R1WRBACD",
+    "name": "Hand",
+    "type": "bone"
+   },
+   "drawing": null,
+   "mode": "staging",
+   "activeView": {
+    "viewId": "cameraView",
+    "panelId": "cameraView",
+    "type": "camera"
+   },
+   "focusedPanel": "cameraView",
+   "activeTool": null,
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800FY7FYHT9R1WRBACD"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "workspace": {
+    "name": "Default",
+    "modified": true
+   },
+   "playback": {
+    "playing": false
+   },
+   "startScreenVisible": false,
+   "modal": null,
+   "agentSessions": [
+    {
+     "sessionId": "s1-c7388c",
+     "name": "mcp",
+     "acting": false
+    }
+   ],
+   "fullScreen": false,
+   "agent": {
+    "sessionId": "s1-c7388c",
+    "client": "mcp",
+    "policy": "autonomous",
+    "scopes": [
+     "read",
+     "edit",
+     "ui",
+     "input",
+     "files.read",
+     "files.write",
+     "prefs",
+     "library.global"
+    ],
+    "paused": false,
+    "limits": {
+     "policy": "autonomous",
+     "maxJobs": 2,
+     "maxBatchSteps": 1000,
+     "maxInlineImagePx": 2048,
+     "maxInlineBytes": 52428800,
+     "askInApp": true,
+     "letAgentMoveView": true,
+     "highlightAgentChanges": true
+    }
+   }
+  },
+  "staging": {
+   "context": "staging",
+   "ids": [
+    "el_01K7JJN800FY7FYHT9R1WRBACD"
+   ],
+   "kinds": [
+    "element"
+   ]
+  },
+  "history": {
+   "entries": [
+    {
+     "index": 1,
+     "stepId": "u-1",
+     "label": "Delete Elements",
+     "source": "agent",
+     "agentSessionId": "s1-c7388c",
+     "agentName": "mcp",
+     "time": "2026-12-14T04:34:36.361Z",
+     "objectCount": 4
+    }
+   ],
+   "position": 12,
+   "cleanPosition": 0,
+   "total": 12
+  },
+  "rows": [
+   {
+    "id": "timeline.row.el_01K7JJN800BA29KNK8HGWGBAJV",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800JDGMSDXXVM8EVP0Q",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800FY7FYHT9R1WRBACD",
+    "selected": "true",
+    "current": true,
+    "className": "timeline-row selected current"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000MSKFBZWG9GVPFR3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800VC03BKNAX0QNSAFE",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX426Z",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX4270",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   }
+  ],
+  "properties": [
+   {
+    "id": "properties.page.toolOptions",
+    "text": "Tool options",
+    "value": ""
+   },
+   {
+    "id": "properties.page.pen",
+    "text": "Pen",
+    "value": ""
+   },
+   {
+    "id": "properties.page.drawing",
+    "text": "Drawing",
+    "value": ""
+   },
+   {
+    "id": "properties.page.element",
+    "text": "Element",
+    "value": ""
+   },
+   {
+    "id": "properties.page.cells",
+    "text": "Cells",
+    "value": ""
+   },
+   {
+    "id": "properties.page.motionPoint",
+    "text": "Motion point",
+    "value": ""
+   },
+   {
+    "id": "properties.bone",
+    "text": null
+   },
+   {
+    "id": "properties.element.name",
+    "text": "Hand"
+   },
+   {
+    "id": "properties.element.start",
+    "text": "1"
+   },
+   {
+    "id": "properties.element.duration",
+    "text": "48"
+   },
+   {
+    "id": "properties.bone.mode",
+    "text": "Rest values (Bone setup)"
+   },
+   {
+    "id": "properties.bone.length",
+    "text": "",
+    "value": "2"
+   },
+   {
+    "id": "properties.bone.rotation",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.bone.influence",
+    "text": null
+   },
+   {
+    "id": "properties.bone.influenceType",
+    "text": null,
+    "value": "infinite"
+   },
+   {
+    "id": "properties.bone.influenceType.infinite",
+    "text": "Infinite",
+    "value": "infinite"
+   },
+   {
+    "id": "properties.bone.influenceType.elliptical",
+    "text": "Elliptical",
+    "value": "elliptical"
+   },
+   {
+    "id": "properties.bone.lengthRadius",
+    "text": "",
+    "value": "1.5"
+   },
+   {
+    "id": "properties.bone.widthRadius",
+    "text": "",
+    "value": "0.7"
+   },
+   {
+    "id": "properties.bone.region",
+    "text": "None"
+   },
+   {
+    "id": "properties.bone.regionClear",
+    "text": "Clear",
+    "value": ""
+   },
+   {
+    "id": "properties.bone.functionEditor",
+    "text": "Function editor\u2026",
+    "value": ""
+   }
+  ]
+ },
+ "drawingClickHistoryStart": 14,
+ "Background": {
+  "state": {
+   "project": {
+    "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+    "name": "Live A",
+    "path": null,
+    "dirty": true,
+    "globalLibraryDirty": false,
+    "readOnly": false
+   },
+   "scene": {
+    "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+    "name": "Scene-1",
+    "frameCount": 48
+   },
+   "frame": 12,
+   "element": {
+    "id": "el_01K7JJN800BA29KNK8HGWGBAJV",
+    "name": "Background",
+    "type": "drawing"
+   },
+   "drawing": {
+    "id": "dr_01K7JJN80004622Q7PABPQY2WX",
+    "name": "1"
+   },
+   "mode": "staging",
+   "activeView": {
+    "viewId": "cameraView",
+    "panelId": "cameraView",
+    "type": "camera"
+   },
+   "focusedPanel": "cameraView",
+   "activeTool": null,
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BA29KNK8HGWGBAJV"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "workspace": {
+    "name": "Default",
+    "modified": true
+   },
+   "playback": {
+    "playing": false
+   },
+   "startScreenVisible": false,
+   "modal": null,
+   "agentSessions": [
+    {
+     "sessionId": "s1-c7388c",
+     "name": "mcp",
+     "acting": false
+    }
+   ],
+   "fullScreen": false,
+   "agent": {
+    "sessionId": "s1-c7388c",
+    "client": "mcp",
+    "policy": "autonomous",
+    "scopes": [
+     "read",
+     "edit",
+     "ui",
+     "input",
+     "files.read",
+     "files.write",
+     "prefs",
+     "library.global"
+    ],
+    "paused": false,
+    "limits": {
+     "policy": "autonomous",
+     "maxJobs": 2,
+     "maxBatchSteps": 1000,
+     "maxInlineImagePx": 2048,
+     "maxInlineBytes": 52428800,
+     "askInApp": true,
+     "letAgentMoveView": true,
+     "highlightAgentChanges": true
+    }
+   }
+  },
+  "staging": {
+   "context": "staging",
+   "ids": [
+    "el_01K7JJN800BA29KNK8HGWGBAJV"
+   ],
+   "kinds": [
+    "element"
+   ]
+  },
+  "history": {
+   "entries": [
+    {
+     "index": 1,
+     "stepId": "u-1",
+     "label": "Delete Elements",
+     "source": "agent",
+     "agentSessionId": "s1-c7388c",
+     "agentName": "mcp",
+     "time": "2026-12-14T04:34:36.361Z",
+     "objectCount": 4
+    }
+   ],
+   "position": 14,
+   "cleanPosition": 0,
+   "total": 14
+  },
+  "rows": [
+   {
+    "id": "timeline.row.el_01K7JJN800BA29KNK8HGWGBAJV",
+    "selected": "true",
+    "current": true,
+    "className": "timeline-row selected current"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800JDGMSDXXVM8EVP0Q",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800FY7FYHT9R1WRBACD",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000MSKFBZWG9GVPFR3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800VC03BKNAX0QNSAFE",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX426Z",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX4270",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   }
+  ],
+  "properties": [
+   {
+    "id": "properties.page.toolOptions",
+    "text": "Tool options",
+    "value": ""
+   },
+   {
+    "id": "properties.page.pen",
+    "text": "Pen",
+    "value": ""
+   },
+   {
+    "id": "properties.page.drawing",
+    "text": "Drawing",
+    "value": ""
+   },
+   {
+    "id": "properties.page.element",
+    "text": "Element",
+    "value": ""
+   },
+   {
+    "id": "properties.page.cells",
+    "text": "Cells",
+    "value": ""
+   },
+   {
+    "id": "properties.page.motionPoint",
+    "text": "Motion point",
+    "value": ""
+   },
+   {
+    "id": "properties.element",
+    "text": null
+   },
+   {
+    "id": "properties.element.name",
+    "text": "Background"
+   },
+   {
+    "id": "properties.element.start",
+    "text": "1"
+   },
+   {
+    "id": "properties.element.duration",
+    "text": "48"
+   },
+   {
+    "id": "properties.element.velocity",
+    "text": "Velocity\u2026",
+    "value": ""
+   },
+   {
+    "id": "properties.element.type",
+    "text": null,
+    "value": "normal"
+   },
+   {
+    "id": "properties.element.type.normal",
+    "text": "Normal",
+    "value": "normal"
+   },
+   {
+    "id": "properties.element.type.foreground",
+    "text": "Foreground",
+    "value": "foreground"
+   },
+   {
+    "id": "properties.element.type.background",
+    "text": "Background",
+    "value": "background"
+   },
+   {
+    "id": "properties.element.type.envelope",
+    "text": "Envelope",
+    "value": "envelope"
+   },
+   {
+    "id": "properties.element.deformable",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.transformation",
+    "text": null
+   },
+   {
+    "id": "properties.element.offsetEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetEW.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.offsetNS",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetNS.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.offsetFB",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetFB.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.rotation",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.rotation.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.skew",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.skew.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.scaleEW",
+    "text": "",
+    "value": "1"
+   },
+   {
+    "id": "properties.element.scaleEW.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.scaleNS",
+    "text": "",
+    "value": "1"
+   },
+   {
+    "id": "properties.element.scaleNS.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.controls",
+    "text": null
+   },
+   {
+    "id": "properties.element.keepProportions",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.useRotationPivot",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.orientToPath",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.rotationPivotEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.rotationPivotNS",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.scalePivotEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.scalePivotNS",
+    "text": "",
+    "value": "0"
+   }
+  ]
+ },
+ "Both drawings": {
+  "state": {
+   "project": {
+    "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+    "name": "Live A",
+    "path": null,
+    "dirty": true,
+    "globalLibraryDirty": false,
+    "readOnly": false
+   },
+   "scene": {
+    "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+    "name": "Scene-1",
+    "frameCount": 48
+   },
+   "frame": 12,
+   "element": {
+    "id": "el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "name": "Bob",
+    "type": "drawing"
+   },
+   "drawing": {
+    "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK",
+    "name": "1"
+   },
+   "mode": "staging",
+   "activeView": {
+    "viewId": "cameraView",
+    "panelId": "cameraView",
+    "type": "camera"
+   },
+   "focusedPanel": "cameraView",
+   "activeTool": null,
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BA29KNK8HGWGBAJV",
+     "el_01K7JJN8000DMMTS9PF85Y1BE8"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "workspace": {
+    "name": "Default",
+    "modified": true
+   },
+   "playback": {
+    "playing": false
+   },
+   "startScreenVisible": false,
+   "modal": null,
+   "agentSessions": [
+    {
+     "sessionId": "s1-c7388c",
+     "name": "mcp",
+     "acting": false
+    }
+   ],
+   "fullScreen": false,
+   "agent": {
+    "sessionId": "s1-c7388c",
+    "client": "mcp",
+    "policy": "autonomous",
+    "scopes": [
+     "read",
+     "edit",
+     "ui",
+     "input",
+     "files.read",
+     "files.write",
+     "prefs",
+     "library.global"
+    ],
+    "paused": false,
+    "limits": {
+     "policy": "autonomous",
+     "maxJobs": 2,
+     "maxBatchSteps": 1000,
+     "maxInlineImagePx": 2048,
+     "maxInlineBytes": 52428800,
+     "askInApp": true,
+     "letAgentMoveView": true,
+     "highlightAgentChanges": true
+    }
+   }
+  },
+  "staging": {
+   "context": "staging",
+   "ids": [
+    "el_01K7JJN800BA29KNK8HGWGBAJV",
+    "el_01K7JJN8000DMMTS9PF85Y1BE8"
+   ],
+   "kinds": [
+    "element"
+   ]
+  },
+  "history": {
+   "entries": [
+    {
+     "index": 1,
+     "stepId": "u-1",
+     "label": "Delete Elements",
+     "source": "agent",
+     "agentSessionId": "s1-c7388c",
+     "agentName": "mcp",
+     "time": "2026-12-14T04:34:36.361Z",
+     "objectCount": 4
+    }
+   ],
+   "position": 14,
+   "cleanPosition": 0,
+   "total": 14
+  },
+  "rows": [
+   {
+    "id": "timeline.row.el_01K7JJN800BA29KNK8HGWGBAJV",
+    "selected": "true",
+    "current": false,
+    "className": "timeline-row selected"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800JDGMSDXXVM8EVP0Q",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800FY7FYHT9R1WRBACD",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000MSKFBZWG9GVPFR3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800VC03BKNAX0QNSAFE",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "selected": "true",
+    "current": true,
+    "className": "timeline-row selected current"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX426Z",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX4270",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   }
+  ],
+  "properties": [
+   {
+    "id": "properties.page.toolOptions",
+    "text": "Tool options",
+    "value": ""
+   },
+   {
+    "id": "properties.page.pen",
+    "text": "Pen",
+    "value": ""
+   },
+   {
+    "id": "properties.page.drawing",
+    "text": "Drawing",
+    "value": ""
+   },
+   {
+    "id": "properties.page.element",
+    "text": "Element",
+    "value": ""
+   },
+   {
+    "id": "properties.page.cells",
+    "text": "Cells",
+    "value": ""
+   },
+   {
+    "id": "properties.page.motionPoint",
+    "text": "Motion point",
+    "value": ""
+   },
+   {
+    "id": "properties.element",
+    "text": null
+   },
+   {
+    "id": "properties.element.name",
+    "text": "Bob"
+   },
+   {
+    "id": "properties.element.start",
+    "text": "1"
+   },
+   {
+    "id": "properties.element.duration",
+    "text": "48"
+   },
+   {
+    "id": "properties.element.velocity",
+    "text": "Velocity\u2026",
+    "value": ""
+   },
+   {
+    "id": "properties.element.type",
+    "text": null,
+    "value": "normal"
+   },
+   {
+    "id": "properties.element.type.normal",
+    "text": "Normal",
+    "value": "normal"
+   },
+   {
+    "id": "properties.element.type.foreground",
+    "text": "Foreground",
+    "value": "foreground"
+   },
+   {
+    "id": "properties.element.type.background",
+    "text": "Background",
+    "value": "background"
+   },
+   {
+    "id": "properties.element.type.envelope",
+    "text": "Envelope",
+    "value": "envelope"
+   },
+   {
+    "id": "properties.element.deformable",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.transformation",
+    "text": null
+   },
+   {
+    "id": "properties.element.offsetEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetEW.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.offsetNS",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetNS.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.offsetFB",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetFB.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.rotation",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.rotation.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.skew",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.skew.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.scaleEW",
+    "text": "",
+    "value": "1"
+   },
+   {
+    "id": "properties.element.scaleEW.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.scaleNS",
+    "text": "",
+    "value": "1"
+   },
+   {
+    "id": "properties.element.scaleNS.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.controls",
+    "text": null
+   },
+   {
+    "id": "properties.element.keepProportions",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.useRotationPivot",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.orientToPath",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.rotationPivotEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.rotationPivotNS",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.scalePivotEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.scalePivotNS",
+    "text": "",
+    "value": "0"
+   }
+  ]
+ },
+ "Background only": {
+  "state": {
+   "project": {
+    "id": "pr_01M9SD9H1MN9SCZJJT1TJX422T",
+    "name": "Live A",
+    "path": null,
+    "dirty": true,
+    "globalLibraryDirty": false,
+    "readOnly": false
+   },
+   "scene": {
+    "id": "sc_01M9SD9H1MN9SCZJJT1TJX426Y",
+    "name": "Scene-1",
+    "frameCount": 48
+   },
+   "frame": 12,
+   "element": {
+    "id": "el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "name": "Bob",
+    "type": "drawing"
+   },
+   "drawing": {
+    "id": "dr_01K7JJN800YWX1EV9AQN4B5DWK",
+    "name": "1"
+   },
+   "mode": "staging",
+   "activeView": {
+    "viewId": "cameraView",
+    "panelId": "cameraView",
+    "type": "camera"
+   },
+   "focusedPanel": "cameraView",
+   "activeTool": null,
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BA29KNK8HGWGBAJV"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "workspace": {
+    "name": "Default",
+    "modified": true
+   },
+   "playback": {
+    "playing": false
+   },
+   "startScreenVisible": false,
+   "modal": null,
+   "agentSessions": [
+    {
+     "sessionId": "s1-c7388c",
+     "name": "mcp",
+     "acting": false
+    }
+   ],
+   "fullScreen": false,
+   "agent": {
+    "sessionId": "s1-c7388c",
+    "client": "mcp",
+    "policy": "autonomous",
+    "scopes": [
+     "read",
+     "edit",
+     "ui",
+     "input",
+     "files.read",
+     "files.write",
+     "prefs",
+     "library.global"
+    ],
+    "paused": false,
+    "limits": {
+     "policy": "autonomous",
+     "maxJobs": 2,
+     "maxBatchSteps": 1000,
+     "maxInlineImagePx": 2048,
+     "maxInlineBytes": 52428800,
+     "askInApp": true,
+     "letAgentMoveView": true,
+     "highlightAgentChanges": true
+    }
+   }
+  },
+  "staging": {
+   "context": "staging",
+   "ids": [
+    "el_01K7JJN800BA29KNK8HGWGBAJV"
+   ],
+   "kinds": [
+    "element"
+   ]
+  },
+  "history": {
+   "entries": [
+    {
+     "index": 1,
+     "stepId": "u-1",
+     "label": "Delete Elements",
+     "source": "agent",
+     "agentSessionId": "s1-c7388c",
+     "agentName": "mcp",
+     "time": "2026-12-14T04:34:36.361Z",
+     "objectCount": 4
+    }
+   ],
+   "position": 14,
+   "cleanPosition": 0,
+   "total": 14
+  },
+  "rows": [
+   {
+    "id": "timeline.row.el_01K7JJN800BA29KNK8HGWGBAJV",
+    "selected": "true",
+    "current": false,
+    "className": "timeline-row selected"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8007DWW5N1WNS4Q49YH",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN801RTJVA7DRH8NCMNT3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800JDGMSDXXVM8EVP0Q",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800FY7FYHT9R1WRBACD",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000MSKFBZWG9GVPFR3",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN800VC03BKNAX0QNSAFE",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN802Y5T2N8VTTAJ58HJ1",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01K7JJN8000DMMTS9PF85Y1BE8",
+    "selected": "false",
+    "current": true,
+    "className": "timeline-row current"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX426Z",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   },
+   {
+    "id": "timeline.row.el_01M9SD9H1MN9SCZJJT1TJX4270",
+    "selected": "false",
+    "current": false,
+    "className": "timeline-row"
+   }
+  ],
+  "properties": [
+   {
+    "id": "properties.page.toolOptions",
+    "text": "Tool options",
+    "value": ""
+   },
+   {
+    "id": "properties.page.pen",
+    "text": "Pen",
+    "value": ""
+   },
+   {
+    "id": "properties.page.drawing",
+    "text": "Drawing",
+    "value": ""
+   },
+   {
+    "id": "properties.page.element",
+    "text": "Element",
+    "value": ""
+   },
+   {
+    "id": "properties.page.cells",
+    "text": "Cells",
+    "value": ""
+   },
+   {
+    "id": "properties.page.motionPoint",
+    "text": "Motion point",
+    "value": ""
+   },
+   {
+    "id": "properties.element",
+    "text": null
+   },
+   {
+    "id": "properties.element.name",
+    "text": "Bob"
+   },
+   {
+    "id": "properties.element.start",
+    "text": "1"
+   },
+   {
+    "id": "properties.element.duration",
+    "text": "48"
+   },
+   {
+    "id": "properties.element.velocity",
+    "text": "Velocity\u2026",
+    "value": ""
+   },
+   {
+    "id": "properties.element.type",
+    "text": null,
+    "value": "normal"
+   },
+   {
+    "id": "properties.element.type.normal",
+    "text": "Normal",
+    "value": "normal"
+   },
+   {
+    "id": "properties.element.type.foreground",
+    "text": "Foreground",
+    "value": "foreground"
+   },
+   {
+    "id": "properties.element.type.background",
+    "text": "Background",
+    "value": "background"
+   },
+   {
+    "id": "properties.element.type.envelope",
+    "text": "Envelope",
+    "value": "envelope"
+   },
+   {
+    "id": "properties.element.deformable",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.transformation",
+    "text": null
+   },
+   {
+    "id": "properties.element.offsetEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetEW.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.offsetNS",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetNS.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.offsetFB",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.offsetFB.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.rotation",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.rotation.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.skew",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.skew.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.scaleEW",
+    "text": "",
+    "value": "1"
+   },
+   {
+    "id": "properties.element.scaleEW.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.scaleNS",
+    "text": "",
+    "value": "1"
+   },
+   {
+    "id": "properties.element.scaleNS.function",
+    "text": "f(x)",
+    "value": ""
+   },
+   {
+    "id": "properties.element.controls",
+    "text": null
+   },
+   {
+    "id": "properties.element.keepProportions",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.useRotationPivot",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.orientToPath",
+    "text": "",
+    "value": "on"
+   },
+   {
+    "id": "properties.element.rotationPivotEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.rotationPivotNS",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.scalePivotEW",
+    "text": "",
+    "value": "0"
+   },
+   {
+    "id": "properties.element.scalePivotNS",
+    "text": "",
+    "value": "0"
+   }
+  ]
+ },
+ "finalHistory": 14,
+ "clickHistoryStart": 12
+}

@@ -24,6 +24,20 @@ import {
   TransferOptionsDialog,
 } from '../timeline/dialogs';
 import { parseTransferOptions, type TransferOptions } from '../timeline/model';
+import { PointPasteDialog } from '../functionEditor/PointPasteDialog';
+import {
+  copiedKeyframe,
+  skippedLine,
+  targetPivots,
+  type PointPasteOptions,
+} from '../functionEditor/pointPaste';
+import { requestPlotView, steppedZoom } from '../functionEditor/plotView';
+import { actedSurface } from './actedSurface';
+import { maxZoom } from '../timeline/geometry';
+import { ChannelCutDialog } from '../functionEditor/ChannelCutDialog';
+import { keyedChannels, stagingCut } from '../functionEditor/channelCut';
+import { sceneFamilyChosen } from '../canvas/toolFamily';
+import { showPropertiesPage } from '../panels/propertiesPage';
 import type { CompletedRef } from '../timeline/dialogOpen';
 
 /** The engine's own failures, which a typed value's submission leaves to the failure path (E-82 items 5 and 8). */
@@ -150,6 +164,21 @@ export function makeActions(
     }
   };
 
+  /** A looped node's cycle length (`anim.node.get`'s `loop.cycleLength`), or null when it is not looped or the read
+   *  fails: the Stretch dialog's default (05 §8.4). */
+  const readCycle = async (nodeId: string): Promise<number | null> => {
+    try {
+      const env = await services.engine.run('anim.node.get', { nodeId }).done;
+      const r: unknown = env.status === 'ok' ? env.result : null;
+      const loop = typeof r === 'object' && r !== null ? (r as Record<string, unknown>)['loop'] : null;
+      const c =
+        typeof loop === 'object' && loop !== null ? (loop as Record<string, unknown>)['cycleLength'] : null;
+      return typeof c === 'number' && c >= 1 ? c : null;
+    } catch {
+      return null;
+    }
+  };
+
   /** Save As with the native location choice; null when the user cancels the choice. */
   const saveAs = async (): Promise<Envelope | null> => {
     const path = await pick('save', 'Save As');
@@ -234,6 +263,50 @@ export function makeActions(
     }
   };
 
+  /** A generic view command on the function editor's plot: its zoom through `anim.functionEditor.view.set`, its pan
+   *  the panel's own (F-104 item 2). The plot does not rotate. */
+  /** View › Zoom In / Zoom Out on the Timeline (04 line 650): its zoom ladder stepped, within its ends. */
+  const timelineZoom = async (steps: number): Promise<Envelope | null> => {
+    const got = await services.engine.run('timeline.view.set', {}).done;
+    if (got.status !== 'ok') return got;
+    const now = (got.result as { zoomLevel?: unknown }).zoomLevel;
+    const level = typeof now === 'number' ? now : 0;
+    const next = Math.min(maxZoom(), Math.max(0, level + Math.round(steps)));
+    return next === level ? got : run('timeline.view.set', { zoomLevel: next });
+  };
+
+  const plotView = async (command: string, p: Record<string, unknown>): Promise<Envelope | null> => {
+    if (command === 'view.rotation.set') {
+      messages.status("The function editor's plot does not rotate.", 'warning');
+      return null;
+    }
+    if (command === 'view.pan.set') {
+      if (p['atPointer'] === true) requestPlotView({ centreOnPointer: true });
+      return null;
+    }
+    if (command === 'view.transform.reset') {
+      const parts = Array.isArray(p['parts']) ? (p['parts'] as unknown[]) : ['zoom', 'rotation', 'pan'];
+      if (parts.includes('pan') || parts.includes('zoom')) requestPlotView({ clearPan: true });
+      if (parts.includes('zoom')) return run('anim.functionEditor.view.set', { fit: true });
+      if (!parts.includes('pan')) messages.status("The function editor's plot does not rotate.", 'warning');
+      return null;
+    }
+    // view.zoom.set: table steps on both axes, or an absolute factor; the plot's own pan is dropped (the zoom is about
+    // the plot's fitted view).
+    const got = await services.engine.run('anim.functionEditor.get', {}).done;
+    const view =
+      (got.status === 'ok' ? (got.result as { view?: Record<string, unknown> }).view : undefined) ?? {};
+    const zx = typeof view['zoomX'] === 'number' ? view['zoomX'] : 1;
+    const zy = typeof view['zoomY'] === 'number' ? view['zoomY'] : 1;
+    const steps = typeof p['steps'] === 'number' ? p['steps'] : null;
+    const zoom = typeof p['zoom'] === 'number' ? p['zoom'] : null;
+    requestPlotView({ clearPan: true });
+    return run('anim.functionEditor.view.set', {
+      zoomX: zoom ?? steppedZoom(zx, steps ?? 0),
+      zoomY: zoom ?? steppedZoom(zy, steps ?? 0),
+    });
+  };
+
   const perform = async (command: string, params: Record<string, unknown> = {}): Promise<Envelope | null> => {
     const p: Record<string, unknown> = { ...params };
     if (DISCARDING.has(command) && p['onUnsaved'] === undefined) {
@@ -241,6 +314,24 @@ export function makeActions(
       if (choice === null) return null;
       if (choice === 'discard') p['onUnsaved'] = 'discard';
     }
+    // The generic view commands with no view named go to the surface the person last acted in (01 lines 584-585; ruling
+    // F-108 item 2, `actedSurface.ts`): the function editor's plot (05 line 851; F-104 item 2, `functionEditor/
+    // plotView.ts`); the Timeline for zoom in and out (04 line 650); otherwise the active view window, as the kernel
+    // routes them. The menu's items and their keys both arrive here.
+    const generic =
+      p['viewId'] === undefined &&
+      (command === 'view.zoom.set' ||
+        command === 'view.transform.reset' ||
+        command === 'view.rotation.set' ||
+        command === 'view.pan.set');
+    if (generic && actedSurface() === 'functionEditor') return plotView(command, p);
+    if (
+      generic &&
+      actedSurface() === 'timeline' &&
+      command === 'view.zoom.set' &&
+      typeof p['steps'] === 'number'
+    )
+      return timelineZoom(p['steps']);
     switch (command) {
       case 'project.create': {
         if (p['name'] === undefined) {
@@ -320,6 +411,42 @@ export function makeActions(
             />
           ));
           return ref ? sent : null;
+        }
+        return run(command, p);
+      }
+      // Animation › Stretch… (05 §8.4; design note 4 §3.8; D-44): the new duration of the current element's animation,
+      // from its current duration. OK sends the command while the dialog stays open (E-85): taken, it closes; refused,
+      // it stays with the value and the reason under the field (E-53). Cancel and Escape send nothing.
+      case 'anim.stretch.apply': {
+        if (p['duration'] === undefined) {
+          const id = typeof p['nodeId'] === 'string' ? p['nodeId'] : state()?.element?.id;
+          if (!id) return run(command, p);
+          const current = await readElement(id);
+          // The span the command re-times (05 §8.4): a looped node's cycle, else its duration.
+          const cycle = await readCycle(id);
+          const duration =
+            cycle ?? (typeof current['duration'] === 'number' ? Math.max(1, current['duration']) : 1);
+          let sent: Envelope | null = null;
+          const render = (close: (n: number | null) => void) => (
+            <NumberDialog
+              id="animStretch"
+              title="Stretch"
+              label="New duration (frames)"
+              initial={duration}
+              min={1}
+              max={100_000}
+              command={command}
+              submit={async (n) => {
+                const answer = await sendTyped(command, { ...p, nodeId: id, duration: n });
+                sent = answer.env;
+                return answer.refusal;
+              }}
+              onDone={close}
+            />
+          );
+          // The title written where the dialog opens (the D-44 inventory, scripts/c43_d44_coverage.py).
+          const n = await dialogs.open<number>('Stretch', render);
+          return n === null ? null : sent;
         }
         return run(command, p);
       }
@@ -451,6 +578,57 @@ export function makeActions(
       // and an explicit set skip the dialog.
       case 'edit.pasteSpecial':
       case 'edit.cutSpecial': {
+        // A motion point on the clipboard (05 §15; M6 C6.2b): Paste Special chooses the point's properties to paste
+        // onto the selected point(s); the kernel applies it to the selected motion point.
+        if (command === 'edit.pasteSpecial' && p['options'] === undefined && p['useLast'] !== true) {
+          const clip = await services.engine.run('edit.clipboard.get', { includeData: true }).done;
+          const content = clip.status === 'ok' ? (clip.result as { kind?: unknown } | null) : null;
+          if (content?.kind === 'motionPoint') {
+            const keyframe = copiedKeyframe(content);
+            // F-87: the targets (the selected motion points) say which pivot rows apply to any of them.
+            const read = services.engine.motionPoints
+              ? await services.engine.motionPoints({}).catch(() => null)
+              : null;
+            const pivots = targetPivots(read);
+            const options = await dialogs.open<PointPasteOptions>(
+              'Paste Motion Point Properties',
+              (close) => <PointPasteDialog keyframe={keyframe} pivots={pivots} onDone={close} />,
+            );
+            if (!options) return null;
+            const env = await run(command, { ...p, options });
+            // The targets a property skipped, as the kernel reports them, on the status line (F-87). A refusal is
+            // the run's own refusal line (F-91).
+            const line = env.status === 'ok' ? skippedLine(env.result) : null;
+            if (line) messages.status(line, 'warning');
+            return env;
+          }
+        }
+        // Cut Special on pegs or elements (05 §15; M6 C6.2b): in the staging context it chooses the channels to cut
+        // from the selected nodes (`anim.channel.cut`); the channels offered are those keyed on them.
+        if (command === 'edit.cutSpecial' && p['options'] === undefined && p['context'] === undefined) {
+          const sel = await services.engine.run('edit.selection.get', {}).done;
+          const got = sel.status === 'ok' ? (sel.result as { context?: unknown; ids?: unknown }) : null;
+          const ids = Array.isArray(got?.ids)
+            ? got.ids.filter((x): x is string => typeof x === 'string')
+            : [];
+          if (
+            stagingCut(got?.context, state()?.focusedPanel ?? null, sceneFamilyChosen()) &&
+            ids.length > 0
+          ) {
+            const lists = await Promise.all(
+              ids.map((nodeId) => services.engine.run('anim.key.list', { nodeId }).done),
+            );
+            const nodeIds = ids.filter((_, i) => lists[i]?.status === 'ok');
+            if (nodeIds.length > 0) {
+              const channels = keyedChannels(lists.map((l) => (l.status === 'ok' ? l.result : null)));
+              const chosen = await dialogs.open<string[]>('Cut Channel Keys', (close) => (
+                <ChannelCutDialog channels={channels} onDone={close} />
+              ));
+              if (!chosen) return null;
+              return run('anim.channel.cut', { nodeIds, channels: chosen });
+            }
+          }
+        }
         const ctx = typeof p['context'] === 'string' ? p['context'] : state()?.focusedPanel;
         if (p['options'] === undefined && p['useLast'] !== true && (ctx === 'timeline' || ctx === 'xsheet')) {
           const operation = command === 'edit.pasteSpecial' ? 'paste' : 'cut';
@@ -574,6 +752,20 @@ export function makeActions(
           Object.assign(p, chosen);
         }
         return run(command, p);
+      }
+      // Previous / Next Motion Point (or any person's motion point selection by an action): the point's page comes
+      // forward (F-101 item 2).
+      case 'anim.path.point.select': {
+        const env = await run(command, p);
+        if (env.status === 'ok') showPropertiesPage('motionPoint');
+        return env;
+      }
+      // Select Current Camera (F-102 item 6): the camera is selected in the views and the Timeline and made current; its
+      // page (the Element page, the camera's fields) comes forward. One rule with F-101 item 2 (propertiesPage.ts).
+      case 'anim.camera.select': {
+        const env = await run(command, p);
+        if (env.status === 'ok') showPropertiesPage('element');
+        return env;
       }
       default:
         return run(command, p);

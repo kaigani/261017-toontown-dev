@@ -1,0 +1,106 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1b/d39-hand/run-3",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d39-bindings.py target/release/toontown.exe <out> --mode os --share scene --only \"Camera view › a lost pointer capture\"",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "scene",
+  "seconds": 10.1,
+  "rows": 1,
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's change applies after the gesture: the window sends exactly the command, changes the state and makes the spec's undo steps (11 §6.4 (user priority); D-12; plan lines 225-228; E-86 item 1; ruling F-45 item 1 (C61B-R1S-01); F-47 (by real input))"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's change applies after the gesture",
+   "spec": "11 §6.4 (user priority); D-12; plan lines 225-228; E-86 item 1; ruling F-45 item 1 (C61B-R1S-01); F-47 (by real input)",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     3.0
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real press held on Ann's furniture; an agent's move asked; the canvas's capture released; the release",
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [
+      [
+       "Move Element",
+       "agent"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 152,
+   "sha256": "ce8db5817130f0c7a6854468168eb7894d2bbdcbf255257305e6d056317de61f"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 2170,
+   "sha256": "af6ccc9db4d1074e4e937d88c92de7293d178d1ac544d89e8a890d8c4f7967c0"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 925,
+   "sha256": "a5dcc840195a4b82f78384c961aa29603a7c3f7996c4f3a9f3ad7ffb64058ead"
+  }
+ ]
+}

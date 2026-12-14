@@ -3,7 +3,7 @@
 // `drawFrame`'s layer order, and reports what it holds.
 
 import type { PreviewMap } from './envelope';
-import type { Affine, ViewTris } from './geometry';
+import type { Affine, AnchorTris, ViewTris } from './geometry';
 import type { ResidentSink } from './model';
 import type { Scene } from './scene';
 
@@ -43,6 +43,21 @@ export interface FrameInput {
   grid: ViewTris | null;
   /** Layer 9's triangles in view pixels. */
   overlay: ViewTris | null;
+  /** The overlay's smoothing (ruling F-45 item 4): multisampled when true. A scene view gives its answer's
+   *  `display.smoothPaths`; absent, the `display.smoothToolOverlays` preference decides, as before. */
+  overlaySmooth?: boolean;
+  /** A scene view's moving part (ruling F-40 step 3; design note 4 §8.3): the selection's furniture and, in Top and
+   *  Side, the selected elements edge-on, drawn over the overlay through `transform` (a drag's preview, the identity
+   *  otherwise) into a target of their own, smoothed by `smooth` (the answer's `display.antialiasToolOverlays`). The
+   *  triangles are uploaded only when they change: a drag's frame moves them by the transform alone. */
+  moving?: { tris: ViewTris; transform: Affine; smooth: boolean } | null;
+  /** A Top or Side view's still overlay (form 1.5, canvas format §14.3): anchored triangles drawn as `planeToView ×
+   *  anchor + offset` under `overlay`, in its target. Uploaded only when the triangles change: a pan or a zoom redraws
+   *  them through the new mapping alone. */
+  anchored?: { tris: AnchorTris; planeToView: Affine } | null;
+  /** A scene view's gesture feedback (a drag's own line), drawn last over everything and uploaded every frame: small,
+   *  kept apart so the overlay's cached triangles are not joined with it at every drag frame (F-40 step 3). */
+  gesture?: ViewTris | null;
 }
 
 export interface BackendStats {

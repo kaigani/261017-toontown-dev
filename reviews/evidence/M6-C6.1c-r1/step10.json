@@ -1,0 +1,2091 @@
+{
+  "step": 10,
+  "checks": [
+    {
+      "label": "select",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "6225d67e7366efd1ce6b3f017bae8fcf3b7aec22589939fd4f7920b8fda8f25e",
+      "windowHash": "6225d67e7366efd1ce6b3f017bae8fcf3b7aec22589939fd4f7920b8fda8f25e",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "static",
+              "position": {
+                "x": 0.4000000000000001,
+                "y": -0.20000000000000004
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "select undo",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e074967d14a788ae6464d21c6f53fccdbd7965e0dc8843c0aff0629d4502646b",
+      "windowHash": "e074967d14a788ae6464d21c6f53fccdbd7965e0dc8843c0aff0629d4502646b",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "static",
+              "position": {
+                "x": 0.4000000000000001,
+                "y": -0.20000000000000004
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "rotate",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "5072cdfbabf7d339a6cb5ec177cc8e461238fc56dd842a8e7cb7cd6c51a12eb9",
+      "windowHash": "5072cdfbabf7d339a6cb5ec177cc8e461238fc56dd842a8e7cb7cd6c51a12eb9",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "rotate",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "rotation": 89.26547896574519,
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "rotate undo",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "392420fa40d88f4b678c148dc3b6514a752d8ecb765a202179a2f83aad70029e",
+      "windowHash": "392420fa40d88f4b678c148dc3b6514a752d8ecb765a202179a2f83aad70029e",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "rotate",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "rotation": 89.26547896574519,
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "scale",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "1c7e318a97e4f2bdadab6666de68ce1d58538d5cfb605911ee787565dad113a4",
+      "windowHash": "1c7e318a97e4f2bdadab6666de68ce1d58538d5cfb605911ee787565dad113a4",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "scale",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "scale": {
+                "x": 0.48979591836734754,
+                "y": 0.4832041343669249
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "scale undo",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "8451c4fe2e223c3f636a0ba7e6988e30e475ad62cf53f54237a6cb33ddec4475",
+      "windowHash": "8451c4fe2e223c3f636a0ba7e6988e30e475ad62cf53f54237a6cb33ddec4475",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "scale",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "scale": {
+                "x": 0.48979591836734754,
+                "y": 0.4832041343669249
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "nudge",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "441067de2674ff4ff0f3d3d5b3e57bed4972f69aafb09b215475042215d13c42",
+      "windowHash": "441067de2674ff4ff0f3d3d5b3e57bed4972f69aafb09b215475042215d13c42",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "scale",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "scale": {
+                "x": 0.48979591836734754,
+                "y": 0.4832041343669249
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "nudge undo",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e074967d14a788ae6464d21c6f53fccdbd7965e0dc8843c0aff0629d4502646b",
+      "windowHash": "e074967d14a788ae6464d21c6f53fccdbd7965e0dc8843c0aff0629d4502646b",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "scale",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "scale": {
+                "x": 0.48979591836734754,
+                "y": 0.4832041343669249
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "coarse nudge",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "3f38c0f2080e1fd7e6b6912d4a5e4b8fb729c3c8658727a64b1288a270d5f9e9",
+      "windowHash": "3f38c0f2080e1fd7e6b6912d4a5e4b8fb729c3c8658727a64b1288a270d5f9e9",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "scale",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "scale": {
+                "x": 0.48979591836734754,
+                "y": 0.4832041343669249
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "coarse nudge undo",
+      "ortho": null,
+      "kernelSceneForm": "1.5",
+      "segments": 0,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e074967d14a788ae6464d21c6f53fccdbd7965e0dc8843c0aff0629d4502646b",
+      "windowHash": "e074967d14a788ae6464d21c6f53fccdbd7965e0dc8843c0aff0629d4502646b",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "scale",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "key",
+              "frame": 1,
+              "scale": {
+                "x": 0.48979591836734754,
+                "y": 0.4832041343669249
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "side move",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 10,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "3c8a9ddde2b26019a02fbb08b7f9fe6e9132b1c9f6dba60417d0528f64c0dbe3",
+      "windowHash": "3c8a9ddde2b26019a02fbb08b7f9fe6e9132b1c9f6dba60417d0528f64c0dbe3",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "static",
+              "position": {
+                "y": -0.1,
+                "z": -0.2
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "side move undo",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 10,
+      "paths": 2,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "17da010f5c281a332db2869e2104212eb85136a5a601b713d860ab57a39ef659",
+      "windowHash": "17da010f5c281a332db2869e2104212eb85136a5a601b713d860ab57a39ef659",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN80SX2J5CYENKGPY4TPW"
+              ],
+              "target": "static",
+              "position": {
+                "y": -0.1,
+                "z": -0.2
+              },
+              "relative": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "dpr": 1,
+  "summary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M9319W8EARTHR6H3870M6WYR",
+        "handles": [
+          [
+            -1217.7520000000002,
+            -1917.50544
+          ],
+          [
+            2377.7520000000004,
+            -1917.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null
+  },
+  "display": {
+    "allPegs": true,
+    "pivotPath": false,
+    "pegGhosts": false,
+    "arms": false,
+    "frameMarkers": true,
+    "effects": true,
+    "envelopes": false,
+    "smoothPaths": true,
+    "antialiasToolOverlays": true
+  },
+  "captureBefore": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "749fbbe76313e53b82c390d78a91b40deb3d2ff4033cf070b4fdb1b5959fa6ad"
+  },
+  "panBefore": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "states": [
+    {
+      "label": "camera pick",
+      "documentRev": 3,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "select before",
+      "documentRev": 3,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "select after",
+      "documentRev": 4,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.4000000000000001,
+            "y": -0.20000000000000004,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 3
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "34614d96e8656b261ba670bb39f6858c2a2472ccf994da9dd44d9372ddef34d4",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "select undone",
+      "documentRev": 5,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "rotate before",
+      "documentRev": 5,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "rotate after",
+      "documentRev": 6,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "rotation",
+            "keyCount": 1,
+            "value": 89.26547896574519
+          }
+        ],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 3
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "7362e3856db7b9983f111150d777166bc132473c9521084890c6f005f6d31f81",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "rotate undone",
+      "documentRev": 7,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "scale before",
+      "documentRev": 7,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "scale after",
+      "documentRev": 8,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "scale.x",
+            "keyCount": 1,
+            "value": 0.48979591836734754
+          },
+          {
+            "channel": "scale.y",
+            "keyCount": 1,
+            "value": 0.4832041343669249
+          }
+        ],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 3
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "8266df9bdb565442d5fb64d2e2e89621028c87b1bbd3269ca1bb156cd52c6667",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "scale undone",
+      "documentRev": 9,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "nudge before",
+      "documentRev": 9,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "nudge after",
+      "documentRev": 10,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.012500000000000002,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 3
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "71561868edab48f96ed2ca5746c079ff5b87aca9a4c9d5766faf52570bd5e131",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "nudge undone",
+      "documentRev": 11,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "coarse nudge before",
+      "documentRev": 11,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "coarse nudge after",
+      "documentRev": 12,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.12500000000000003,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 3
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "a5a7d7ffed35f569710452957ce49bc0d991ed27b5ab6abd4e55103dfdaa15af",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "coarse nudge undone",
+      "documentRev": 13,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "side move before",
+      "documentRev": 13,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "side move after",
+      "documentRev": 14,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": -0.1,
+            "z": -0.2
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 3
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "d9c4827b831523ef75778f32621bba8c50560206b2ec089258c8742c0c05cbfb",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    },
+    {
+      "label": "side move undone",
+      "documentRev": 15,
+      "node": {
+        "id": "el_01K7JJN80SX2J5CYENKGPY4TPW",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN800ZJNAEVD5QJBZVSYT",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": -5.9
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 2
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN80SX2J5CYENKGPY4TPW"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "efe0a4b431ddd43dd91f47843d051c789df8290de5268a27a26882aa09f0d14b",
+      "pegSha256": "dac7ea76b425787d5a844653e2ad9bc0cb8af9bc9b58d22e65736aae76674d46"
+    }
+  ],
+  "sceneShape": {
+    "keys": [
+      "sceneForm",
+      "documentRev",
+      "viewId",
+      "viewType",
+      "background",
+      "grid",
+      "entries",
+      "colours",
+      "paletteStamp",
+      "drawingPivot",
+      "selection",
+      "frame",
+      "camera",
+      "overlays",
+      "currentColour",
+      "staging"
+    ],
+    "stagingKeys": [
+      "paths",
+      "markers",
+      "pivotPaths",
+      "ghosts",
+      "arms",
+      "nudge",
+      "furniture",
+      "thinned",
+      "capped",
+      "display"
+    ]
+  }
+}

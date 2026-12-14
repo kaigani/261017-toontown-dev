@@ -154,7 +154,7 @@ export function cameraOverlay(
     shown.handles = handles.length;
   }
   const all = new ViewTris();
-  all.data.push(...t.data);
-  for (const x of sel.data) all.data.push(x);
+  all.append(t);
+  all.append(sel);
   return { tris: all, selection: sel, frame: t, shown, handles };
 }

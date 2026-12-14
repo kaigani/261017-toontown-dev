@@ -210,7 +210,7 @@ pub struct Mods {
 }
 
 impl Mods {
-    fn of(m: &[Modifier]) -> Self {
+    pub(crate) fn of(m: &[Modifier]) -> Self {
         Self {
             constrain: m.contains(&Modifier::Shift),
             alternate: m.contains(&Modifier::Alt),
@@ -237,12 +237,21 @@ impl Stroke {
         self.samples.last()
     }
 
-    /// Whether every sample stays within [`CLICK_SLOP_PX`] of the press.
+    /// Whether every sample stays within [`CLICK_SLOP_PX`] of the press ([`is_click_path`] over its view points).
     #[must_use]
     pub fn is_click(&self) -> bool {
-        let Some(a) = self.first() else { return true };
-        self.samples.iter().all(|s| (s.v.x - a.v.x).hypot(s.v.y - a.v.y) <= CLICK_SLOP_PX)
+        is_click_path(self.samples.iter().map(|s| s.v))
     }
+}
+
+/// The click rule (02 §13.3): whether every view point stays within [`CLICK_SLOP_PX`] of the first (the press). One rule
+/// for the release ([`Stroke::is_click`]) and the bone preview (design note 13 §11; ruling F-137 item 4), so a stroke
+/// that crossed the distance and came back is a drag in both. No point is a click.
+#[must_use]
+pub fn is_click_path(points: impl IntoIterator<Item = Point>) -> bool {
+    let mut points = points.into_iter();
+    let Some(a) = points.next() else { return true };
+    points.all(|p| (p.x - a.x).hypot(p.y - a.y) <= CLICK_SLOP_PX)
 }
 
 /// A gesture: one stroke for most tools, several clicks or click-drags for the Polyline (02 §13.3).
@@ -259,6 +268,8 @@ pub struct Gesture {
     /// The mapping taken at the first press, view pixel -> drawing unit (02 §13.3; a Camera view's is the current
     /// element's plane through the camera, 02 line 61). The Select tool places its handles with its inverse.
     pub press: [f64; 6],
+    /// A scene tool's press record, kept in the session under this grab id (design note 2 §7; M6 C6.1).
+    pub scene_grab: Option<u64>,
 }
 
 /// The tools whose gestures C4.2 builds (design note 3 §2); the others answer `command.notImplemented` (SI-129).
@@ -427,9 +438,7 @@ pub fn to_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, Command
     // Ruling D-79 (findings C44B-R1-02, -03): a gesture never produces an editing command for an element or drawing
     // the person cannot edit interactively in this view. The scene tools pick and transform scene nodes by their own
     // rules (gestures note §7) and are not drawing tools.
-    let scene_tool =
-        [crate::scene_gesture::SCENE_SELECT, crate::scene_gesture::SCENE_TRANSFORM, crate::scene_gesture::SCENE_SKEW]
-            .contains(&g.tool.as_str());
+    let scene_tool = crate::scene_gesture::is_scene(&g.tool);
     let edit = commands.iter().any(|(c, _)| edits(c));
     if !scene_tool
         && (edit || commands.iter().any(|(c, _)| picks(c)))
@@ -517,6 +526,10 @@ pub(crate) fn interactive_target(cx: &Cx, view_id: &str, tool: &str, edit: bool)
 
 /// The commands of a gesture before the interactive-target rule ([`to_commands`]).
 fn commands_of(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandError> {
+    // The scene tools: a move of nodes under different parents sends one command per parent-space delta (C61A-R1S-02).
+    if crate::scene_gesture::is_scene(&g.tool) {
+        return crate::scene_gesture::all_commands(cx, g);
+    }
     if g.tool == crate::contour_gesture::TOOL {
         return crate::contour_gesture::commands(cx, g);
     }
@@ -534,6 +547,17 @@ fn commands_of(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandErro
             let z = w.transform().zoom;
             let fit =
                 (z * (w.size.width / rw).min(w.size.height / rh)).clamp(crate::shell::ZOOM_MIN, crate::shell::ZOOM_MAX);
+            if w.ty != crate::shell::ViewType::Drawing {
+                // A Top, Side or Camera view (C61C-R2-01): the samples' drawing points are not the view's centre space
+                // there (a Top or Side view has no drawing plane; a Camera view's is the current element's), so the
+                // fit works in view pixels: zoom about the rectangle's middle, then pan the middle to the view's centre.
+                let mid = Point { x: (p0.v.x + pn.v.x) / 2.0, y: (p0.v.y + pn.v.y) / 2.0 };
+                let by = Point { x: w.size.width / 2.0 - mid.x, y: w.size.height / 2.0 - mid.y };
+                return Ok(vec![
+                    ("view.zoom.set".into(), json!({ "viewId": g.view_id, "zoom": fit, "anchor": pt(mid) })),
+                    ("view.pan.set".into(), json!({ "viewId": g.view_id, "by": pt(by) })),
+                ]);
+            }
             let centre = Point { x: (p0.d.x + pn.d.x) / 2.0, y: (p0.d.y + pn.d.y) / 2.0 };
             return Ok(vec![
                 ("view.zoom.set".into(), json!({ "viewId": g.view_id, "zoom": fit })),
@@ -551,10 +575,8 @@ fn commands_of(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandErro
 /// `command.notImplemented` for the tools of SI-129; `arg.invalid` for a gesture without samples.
 pub fn to_command(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, CommandError> {
     let tool = g.tool.as_str();
-    // The scene tools in a Camera view (gestures note §7).
-    if [crate::scene_gesture::SCENE_SELECT, crate::scene_gesture::SCENE_TRANSFORM, crate::scene_gesture::SCENE_SKEW]
-        .contains(&tool)
-    {
+    // The scene tools in the scene views (gestures note §7; design note 2).
+    if crate::scene_gesture::is_scene(tool) {
         return crate::scene_gesture::commands(cx, g);
     }
     if !COVERED.contains(&tool) {
@@ -674,6 +696,11 @@ pub fn to_command(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, Comma
             let mut m = obj(json!({ "from": pt(p0.d), "to": pt(pn.d) }));
             space(&mut m);
             ("colour.gap.close", m)
+        }
+        "zoom" if g.double_click => {
+            // A double click resets the zoom (02 line 659; C61C-R2-02), about the double click: the two clicks before
+            // it stepped the zoom about the same point, so the result is the reset zoom whatever they did.
+            ("view.zoom.set", obj(json!({ "viewId": g.view_id, "zoom": crate::shell::ZOOM_RESET, "anchor": pt(p0.v) })))
         }
         "zoom" => {
             // A click steps the zoom about the click (in, or out with the alternate modifier); a marquee fits its
@@ -1018,8 +1045,8 @@ pub(crate) fn tool_choice(camera: bool, tool: &str) -> (&'static str, Value) {
 
 /// [`tool_choice`] for a named view of the session: whether it shows the Camera view.
 pub(crate) fn tool_choice_in(ui: &crate::ui::UiState, view: &str, tool: &str) -> (&'static str, Value) {
-    let camera = ui.shell().view(&view_of(ui, view)).is_ok_and(|w| w.ty == ViewType::Camera);
-    tool_choice(camera, tool)
+    let scene = ui.shell().view(&view_of(ui, view)).is_ok_and(|w| w.ty != ViewType::Drawing);
+    tool_choice(scene, tool)
 }
 
 fn view_of(ui: &crate::ui::UiState, name: &str) -> String {
@@ -1111,6 +1138,7 @@ pub(crate) fn run(
     origin: &Origin,
     req: &PointerRequest,
     hover_objects: bool,
+    grab: Option<u64>,
 ) -> Result<PointerOutcome, CommandError> {
     check(req)?;
     let view_id = {
@@ -1126,13 +1154,23 @@ pub(crate) fn run(
                     json!({ "pointer": "/space", "space": req.space }),
                 ));
             }
-            ViewType::Drawing | ViewType::Camera => {}
-            _ => return Err(crate::camera_view::staging_owner(w, "`pointer` gestures")),
+            // The Top and Side views run the scene tools only (design note 1 §6): a drawing tool has no plane there.
+            // The navigation tools work in all views (02 line 660, 05 §3.1; C61C-R1-01).
+            ViewType::Top | ViewType::Side
+                if req.tool.as_deref().is_some_and(|t| {
+                    !crate::commands::anim_tool::SCENE_TOOLS.contains(&t) && !matches!(t, "zoom" | "grabber")
+                }) =>
+            {
+                return Err(crate::ortho_view::no_drawing_plane(w, "/tool"));
+            }
+            _ => {}
         }
         id
     };
-    let camera =
-        core.session().and_then(|s| s.ui.shell().view(&view_id).ok()).is_some_and(|w| w.ty == ViewType::Camera);
+    let view_ty = core.session().and_then(|s| s.ui.shell().view(&view_id).ok().map(|w| w.ty));
+    let camera = view_ty == Some(ViewType::Camera);
+    let ortho = matches!(view_ty, Some(ViewType::Top | ViewType::Side));
+    let scene_view = camera || ortho;
     let invoke = |core: &mut crate::run::Core, command: &str, params: Value| -> Envelope {
         core.invoke(&Invocation {
             command: command.to_owned(),
@@ -1143,7 +1181,7 @@ pub(crate) fn run(
     };
     let mut out = PointerOutcome { commands: Vec::new(), hover: None };
     if let Some(t) = &req.tool {
-        let (command, params) = tool_choice(camera, t);
+        let (command, params) = tool_choice(scene_view, t);
         let env = invoke(core, command, params.clone());
         let ok = env.is_ok();
         out.commands.push(Answered { command_id: command.into(), params, envelope: env });
@@ -1159,7 +1197,7 @@ pub(crate) fn run(
             .session()
             .and_then(|s| s.ui.shell().view(&view_id).ok().cloned())
             .ok_or_else(|| CommandError::internal("the view is gone"))?;
-        let vp = if camera {
+        let vp = if scene_view {
             let p = Point { x: e.x, y: e.y };
             core.with_lent_session(|cx| crate::scene_gesture::view_point(cx, &w, req.space, p))
                 .unwrap_or_else(|| Err(CommandError::internal("the session is unavailable")))?
@@ -1204,6 +1242,8 @@ pub(crate) fn run(
                 let press = if camera {
                     core.with_lent_session(|cx| crate::scene_gesture::press_matrix(cx, &w))
                         .unwrap_or_else(|| Err(CommandError::internal("the session is unavailable")))
+                } else if ortho {
+                    Err(crate::ortho_view::no_drawing_plane(&w, "/view"))
                 } else {
                     Ok(crate::commands::view::view_to_drawing(&w))
                 };
@@ -1214,19 +1254,21 @@ pub(crate) fn run(
                 };
                 let new_tool = if tool_now.is_empty() {
                     let active = core.session().map(|s| s.ui.drawing().active_tool.clone()).unwrap_or_default();
+                    // The scene family runs in a Camera view when a scene tool was chosen last (SI-148), and in a Top or
+                    // Side view (no drawing plane there, design note 1 §6) unless a navigation tool was chosen last:
+                    // the Grabber and the Zoom tool work in all views (02 line 660, 05 §3.1; C61C-R1-01).
                     let scene = core
                         .session()
-                        .filter(|s| camera && s.ui.shell().scene_family && req.pointer_type != PointerKind::PenEraser)
+                        .filter(|s| {
+                            let navigation = !s.ui.shell().scene_family
+                                && matches!(s.ui.drawing().active_tool.as_str(), "zoom" | "grabber");
+                            (ortho && !navigation)
+                                || camera && s.ui.shell().scene_family && req.pointer_type != PointerKind::PenEraser
+                        })
                         .map(|s| s.ui.shell().scene_tool.clone());
                     let tool = match scene.as_deref() {
-                        // 05 §5.0 line 393: the temporary-select modifier makes the Transform tool the Select tool
-                        // (it also overrides the temporary Skew, which line 393 lists).
-                        Some("transform") if mods.temp_select => crate::scene_gesture::SCENE_SELECT.to_owned(),
-                        // 05 §5.0 line 394: the alternate modifier makes it the Skew tool for this gesture; the
-                        // stored scene tool stays Transform (SI-151).
-                        Some("transform") if mods.alternate => crate::scene_gesture::SCENE_SKEW.to_owned(),
-                        Some("transform") => crate::scene_gesture::SCENE_TRANSFORM.to_owned(),
-                        Some(_) => crate::scene_gesture::SCENE_SELECT.to_owned(),
+                        // 05 §5.0 lines 393-394: the temporary-select and alternate modifiers (SI-151).
+                        Some(stored) => crate::scene_gesture::acting_tool(stored, mods).to_owned(),
                         None => effective_tool(&active, req.pointer_type, mods),
                     };
                     Some(tool)
@@ -1255,12 +1297,28 @@ pub(crate) fn run(
                     }
                     _ => {
                         let tool = new_tool.unwrap_or_default();
+                        // A scene tool's press record (design note 2 §7): the window's grab when it made one at the
+                        // real press, else taken now; kept in the session until the release.
+                        let scene_grab = if crate::scene_gesture::is_scene(&tool) {
+                            match grab {
+                                Some(id) => Some(id),
+                                None => {
+                                    let rec = core
+                                        .with_lent_session(|cx| crate::scene_gesture::press(cx, &view_id, vp, &tool))
+                                        .and_then(Result::ok);
+                                    rec.and_then(|r| store_press(core, r))
+                                }
+                            }
+                        } else {
+                            None
+                        };
                         let g = Gesture {
                             tool,
                             view_id: view_id.clone(),
                             strokes: Vec::new(),
                             double_click: false,
                             press: matrix,
+                            scene_grab,
                         };
                         pending = Some((g, Some(stroke), Some(matrix)));
                     }
@@ -1317,6 +1375,27 @@ pub(crate) fn run(
                         return Ok(out);
                     }
                 } else if pending.is_none()
+                    && core.session().is_some_and(|s| {
+                        // The Zoom tool where it acts: every Drawing view, and a Camera, Top or Side view when a
+                        // navigation tool was chosen last (C61C-R1-01).
+                        s.ui.drawing().active_tool == "zoom" && (!(camera || ortho) || !s.ui.shell().scene_family)
+                    })
+                {
+                    // A double click with the Zoom tool resets the zoom (02 line 659; C61C-R2-02): the window sends it
+                    // after the two clicks' own gestures, as an agent's `pointer` does after its two clicks.
+                    let sample = Sample { v: vp, d: vp, pressure: 1.0, tilt: (0.0, 0.0), t_ms: clock };
+                    let g = Gesture {
+                        tool: "zoom".to_owned(),
+                        view_id: view_id.clone(),
+                        strokes: vec![Stroke { samples: vec![sample], mods: Mods::of(&e.modifiers) }],
+                        double_click: true,
+                        press: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+                        scene_grab: None,
+                    };
+                    if !finish(core, origin, &g, &mut out) {
+                        return Ok(out);
+                    }
+                } else if pending.is_none()
                     && core.session().is_some_and(|s| s.ui.drawing().active_tool == crate::text_edit::TOOL)
                 {
                     // The Text tool's double click selects the word under it (02 §7.6; finding C44B-R1-41): a click
@@ -1342,6 +1421,7 @@ pub(crate) fn run(
                         strokes: vec![Stroke { samples: vec![sample], mods: Mods::of(&e.modifiers) }],
                         double_click: true,
                         press,
+                        scene_grab: None,
                     };
                     if !finish(core, origin, &g, &mut out) {
                         return Ok(out);
@@ -1360,8 +1440,11 @@ pub(crate) fn run(
             return Ok(out);
         }
         // In a Camera view the pointer's drawing point is on the current element's plane; none when that plane cannot
-        // be projected (C43A-R1-03).
-        let hover_drawing = if camera {
+        // be projected (C43A-R1-03), and none in a Top or Side view, which shows no drawing plane (M6 C6.1, design
+        // note 1 §2).
+        let hover_drawing = if ortho {
+            Value::Null
+        } else if camera {
             core.with_lent_session(|cx| crate::scene_gesture::press_matrix(cx, &w).ok())
                 .flatten()
                 .map_or(Value::Null, |m| pt(crate::shell::apply(&m, vp)))
@@ -1391,6 +1474,23 @@ pub(crate) fn run(
     Ok(out)
 }
 
+/// The most scene presses kept at once (a window has one gesture in progress; older ones are abandoned).
+const MAX_SCENE_GRABS: usize = 8;
+
+/// Keeps a scene press record in the session; returns its grab id.
+pub(crate) fn store_press(core: &mut crate::run::Core, press: crate::scene_gesture::Press) -> Option<u64> {
+    let s = core.session_mut()?;
+    let t = &mut s.timeline;
+    t.scene_grab_seq = t.scene_grab_seq.wrapping_add(1);
+    let id = t.scene_grab_seq;
+    t.scene_grabs.insert(id, press);
+    while t.scene_grabs.len() > MAX_SCENE_GRABS {
+        let Some(oldest) = t.scene_grabs.keys().next().copied() else { break };
+        t.scene_grabs.remove(&oldest);
+    }
+    Some(id)
+}
+
 fn polyline_closed(core: &mut crate::run::Core, g: &Gesture) -> bool {
     let n = g.strokes.len();
     if n < 3 {
@@ -1417,7 +1517,43 @@ fn acting_label(g: &Gesture, command: &str) -> Option<&'static str> {
 fn finish(core: &mut crate::run::Core, origin: &Origin, g: &Gesture, out: &mut PointerOutcome) -> bool {
     let built =
         core.with_lent_session(|cx| to_commands(cx, g)).unwrap_or_else(|| Err(CommandError::internal("no session")));
+    // The press record has served its gesture (design note 2 §7).
+    if let Some(id) = g.scene_grab
+        && let Some(s) = core.session_mut()
+    {
+        s.timeline.scene_grabs.remove(&id);
+    }
     match built {
+        // A scene gesture's several commands (a move of nodes under different parents) are one undo step: one atomic
+        // batch labelled as the one command over every node would be (05 line 400; finding C61A-R1S-02).
+        Ok(commands) if commands.len() > 1 && crate::scene_gesture::is_scene(&g.tool) => {
+            let label = core.with_lent_session(|cx| crate::scene_gesture::batch_label(cx, &commands)).flatten();
+            let req = crate::types::BatchRequest {
+                label: label.unwrap_or_else(|| "Transform Nodes".to_owned()),
+                steps: commands
+                    .iter()
+                    .map(|(id, params)| crate::types::BatchStep { id: id.clone(), params: params.clone(), name: None })
+                    .collect(),
+                atomic: true,
+                stop_on_error: true,
+                dry_run: false,
+                expect_rev: std::collections::BTreeMap::new(),
+            };
+            let env = core.batch(&req, origin);
+            let ok = env.is_ok();
+            let steps = env.steps.clone().unwrap_or_default();
+            for (i, (command, params)) in commands.into_iter().enumerate() {
+                // Each command answers with its step's envelope, carrying the batch's undo step.
+                let mut e = steps.get(i).cloned().unwrap_or_else(|| env.clone());
+                e.undo.clone_from(&env.undo);
+                if !ok && e.error.is_none() {
+                    e.error.clone_from(&env.error);
+                    e.status = env.status;
+                }
+                out.commands.push(Answered { command_id: command, params, envelope: e });
+            }
+            ok
+        }
         Ok(commands) => {
             let mut done: Vec<(String, Envelope)> = Vec::new();
             for (command, params) in commands {

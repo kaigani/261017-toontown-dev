@@ -1,0 +1,192 @@
+{
+  "step": 4,
+  "checks": [
+    {
+      "type": "top",
+      "pointer": [
+        768.0,
+        496.2
+      ],
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -3.4625,
+            "y": 2.740625
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      }
+    },
+    {
+      "type": "camera",
+      "pointer": [
+        768.0,
+        496.2
+      ],
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "before": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -2.75,
+            "y": 2.215625
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      }
+    }
+  ],
+  "dpr": 1,
+  "freshMenu": {
+    "state": 2,
+    "status": {
+      "visible": true,
+      "description": "Set working mode",
+      "context": "Scene-1 \u00b7 frame 1",
+      "pointer": "",
+      "playback": "",
+      "agentIndicator": "Agent: mcp"
+    }
+  },
+  "menuItems": [
+    "Drawing Mode",
+    "Staging Mode",
+    "Switch Active View",
+    "",
+    "Zoom In",
+    "Zoom Out",
+    "Reset Zoom",
+    "Rotate View Clockwise",
+    "Rotate View Counter-clockwise",
+    "Reset Rotation",
+    "Recentre",
+    "Reset View",
+    "Centre on Pointer",
+    "",
+    "Previous Frame",
+    "Next Frame",
+    "Previous Drawing",
+    "Next Drawing",
+    "",
+    "Status Bar",
+    "Main Toolbar",
+    "Full Screen",
+    "",
+    "Staging Display"
+  ],
+  "menuState": [
+    {
+      "type": "top",
+      "state": 128,
+      "status": {
+        "visible": true,
+        "description": "Pan view",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      }
+    },
+    {
+      "type": "camera",
+      "state": 128,
+      "status": {
+        "visible": true,
+        "description": "Pan view",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      }
+    }
+  ],
+  "notExercised": "Fresh-launch menu by keyboard before pointer ever entered view not exercised."
+}

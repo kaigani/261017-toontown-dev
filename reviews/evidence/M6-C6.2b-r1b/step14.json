@@ -1,0 +1,583 @@
+{
+  "step": 14,
+  "checks": [
+    {
+      "label": "before",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-a2e5de",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:54.158Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 14
+      },
+      "clipboard": {}
+    },
+    {
+      "label": "cut",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-a2e5de",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:54.158Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 15,
+        "cleanPosition": 0,
+        "total": 15
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954C2PF7Y084H3SF8TXXJRB",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN800QXKQG0XHRKXDGC6A",
+              "type": "key",
+              "rev": 14,
+              "frame": 1,
+              "value": 12.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN80038V8Z9DPRKVWWQAH",
+              "type": "key",
+              "rev": 15,
+              "frame": 10,
+              "value": 42.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    },
+    {
+      "label": "undo",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-a2e5de",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:54.158Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 15
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954C2PF7Y084H3SF8TXXJRB",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN800QXKQG0XHRKXDGC6A",
+              "type": "key",
+              "rev": 14,
+              "frame": 1,
+              "value": 12.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN80038V8Z9DPRKVWWQAH",
+              "type": "key",
+              "rev": 15,
+              "frame": 10,
+              "value": 42.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    },
+    {
+      "label": "cancel",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-a2e5de",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:54.158Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 15
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954C2PF7Y084H3SF8TXXJRB",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN800QXKQG0XHRKXDGC6A",
+              "type": "key",
+              "rev": 14,
+              "frame": 1,
+              "value": 12.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN80038V8Z9DPRKVWWQAH",
+              "type": "key",
+              "rev": 15,
+              "frame": 10,
+              "value": 42.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    },
+    {
+      "label": "empty cancelled",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position",
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-a2e5de",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:54.158Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 15
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954C2PF7Y084H3SF8TXXJRB",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN800QXKQG0XHRKXDGC6A",
+              "type": "key",
+              "rev": 14,
+              "frame": 1,
+              "value": 12.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN8009V7NV03Q5JYV6CMR",
+            "key": {
+              "id": "ky_01K7JJN80038V8Z9DPRKVWWQAH",
+              "type": "key",
+              "rev": 15,
+              "frame": 10,
+              "value": 42.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800S3CW7SWPDP4SC5BY"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800WZ3ST0R130TH43ZA",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "dialog": [
+    {
+      "id": "channelCut",
+      "text": "Cut Channel KeysChannels to cut Position (the motion path) RotationCancelOK"
+    },
+    {
+      "id": "channelCut.position",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "channelCut.rotation",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "channelCut.cancel",
+      "text": "Cancel",
+      "disabled": false
+    },
+    {
+      "id": "channelCut.submit",
+      "text": "OK",
+      "disabled": false
+    }
+  ],
+  "emptyDialog": [
+    {
+      "id": "channelCut",
+      "text": "Cut Channel KeysChannels to cut Position (the motion path) RotationCancelOK"
+    },
+    {
+      "id": "channelCut.position",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "channelCut.rotation",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "channelCut.cancel",
+      "text": "Cancel",
+      "disabled": false
+    },
+    {
+      "id": "channelCut.submit",
+      "text": "OK",
+      "disabled": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Gesture binary: 4 passed, 0 failed.
+Locked root, tip and body: revision unchanged; unlocked controls commit.
+Drawing Transform: locked revision unchanged; unlocked control commits.
+Hidden skeleton and hidden ancestor: overlay absent and no commit; shown controls commit.
+Parent tool: self drop unchanged; descendant cycle unchanged; empty drop preserves (1,0), 0 degrees.
+Inverse tool: locked middle blocks three-bone chain; unlocked gesture keys exactly changed rotations.
+Initial fixture corrections: removed adjacent unlocked bones from isolated lock case;
+set drawing context/frame and restored selection for unlocked control.
+Clippy completed without warnings before final context correction.

@@ -28,6 +28,7 @@ mod addressing;
 pub mod agents;
 mod align;
 mod app;
+mod bone_gesture;
 mod camera_view;
 pub mod canvas;
 pub mod commands;
@@ -46,6 +47,7 @@ pub mod keymap;
 mod load_repair;
 mod maintenance;
 mod memo;
+mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
 mod persistence;
@@ -57,8 +59,12 @@ mod prefs;
 mod rules;
 mod run;
 mod scene_gesture;
+mod scene_mapping;
+mod scene_overlay;
+mod scene_pick;
 mod session;
 pub mod shell;
+mod skin_jobs;
 mod store;
 pub mod text_edit;
 pub mod thumbnails;
@@ -129,6 +135,16 @@ pub const MAX_BATCH_STEPS: usize = 1000;
 
 /// Default never-block budget for one call (11 §14.6; ADR-0013 §3).
 pub const DEFAULT_BUDGET: Duration = Duration::from_secs(30);
+
+/// This machine's system time in microseconds since the Unix epoch (0 before it): the clock the host and the engine
+/// stamp the scene answer's trip with, comparable with the page's `performance.timeOrigin + performance.now()` on the
+/// same machine (M6 C6.1c step (b)).
+#[must_use]
+pub fn epoch_us() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| u64::try_from(d.as_micros()).unwrap_or(u64::MAX))
+}
 
 /// The assembled registry: every spec A entry, typed declarations attached.
 ///
@@ -275,6 +291,8 @@ pub struct ExecutorHandle {
     recovery: Arc<host::RecoveryFence>,
     /// The window's thumbnails, off the document thread (M5 ruling E-56).
     thumbs: Arc<thumbnails::Service>,
+    /// Long skin weight computations (F-93), shared with the session's staging.
+    skin_jobs: Arc<skin_jobs::SkinJobs>,
     _guard: Arc<ShutdownGuard>,
 }
 
@@ -364,6 +382,7 @@ impl ExecutorHandle {
         let recovery = Arc::new(host::RecoveryFence { engine: env.engine.clone(), fence: env.fence.clone() });
         env.poster = Some(Poster(tx.clone()));
         let mut session = session::Session { jobs: jobs.clone(), env, ..session::Session::default() };
+        let skin_jobs = session.skin_jobs.clone();
         // The playback clock (09 §2.3; M5 C5.1a): its control channel lives in the session, its thread starts below.
         let (clock_tx, clock_rx) = mpsc::channel::<commands::playback::ClockControl>();
         session.timeline.playback.clock = Some(clock_tx);
@@ -434,7 +453,7 @@ impl ExecutorHandle {
             })
             .map_err(|e| CommandError::internal(format!("cannot start the playback clock: {e}")))?;
         let guard = Arc::new(ShutdownGuard(tx.clone(), Mutex::new(Some(done_rx))));
-        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, _guard: guard })
+        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, skin_jobs, _guard: guard })
     }
 
     /// Handler panics contained so far (ruling E-29; reported on stderr and by the host-only `shell.handlerPanicked`
@@ -974,6 +993,42 @@ impl ExecutorHandle {
         })?
     }
 
+    /// [`Self::canvas_scene`] with its build sequence number (form 1.7, `docs/canvas-format.md` §16; ruling F-83 item
+    /// 6), taken on the engine's thread as the answer is built: the window's answers by either channel (a view's own
+    /// request, the commit trip) are ordered by it when their `documentRev` is the same.
+    ///
+    /// # Errors
+    /// As [`Self::canvas_scene`].
+    pub fn canvas_scene_numbered(&self, view_id: &str) -> Result<(canvas::Scene, u64), CommandError> {
+        let view = view_id.to_owned();
+        self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let answer = core.canvas_scene(&view);
+                let _ = r.send(answer.map(|scene| (scene, canvas::next_build_seq())));
+            }))
+        })?
+    }
+
+    /// [`Self::canvas_scene`] with its trip's times on the engine's side (M6 C6.1c step (b), the window's
+    /// `--canvas-metrics` receipt; design note 4 §8.4), in epoch microseconds ([`epoch_us`]): when the call was queued,
+    /// when the document thread took it, and when the answer was built; and its build sequence number (as
+    /// [`Self::canvas_scene_numbered`]).
+    ///
+    /// # Errors
+    /// As [`Self::canvas_scene`].
+    pub fn canvas_scene_timed(&self, view_id: &str) -> Result<(canvas::Scene, [u64; 3], u64), CommandError> {
+        let view = view_id.to_owned();
+        let queued = epoch_us();
+        self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let started = epoch_us();
+                let answer = core.canvas_scene(&view);
+                let built = epoch_us();
+                let _ = r.send(answer.map(|scene| (scene, [queued, started, built], canvas::next_build_seq())));
+            }))
+        })?
+    }
+
     /// The interactive canvas's payload of one drawing (M4 C4.2b; design note 1): `drawing_id`, or the current drawing
     /// when `None`, at `generation` and zoom `bucket`, in the variant `opts` names (outlines only, 02 §10.2;
     /// approximate pencil strokes, `display.fastPencilRendering`). The document thread only takes the snapshot; the walk, the
@@ -995,6 +1050,103 @@ impl ExecutorHandle {
             }))
         })??;
         canvas::payload(&src, generation, bucket, opts)
+    }
+
+    /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the TTRD outline payload at
+    /// `bucket` in the skeleton's drawing units, when the element's outline key is still `pose`, or `pose` is one a bone
+    /// drag's preview kept for it at its current stamp (design note 13 §12; ruling F-145 item 1).
+    ///
+    /// # Errors
+    /// `canvas.stale` (`details.pose`: the current key) when the pose moved on; `ref.notFound` for an element the view
+    /// does not draw deformed; the walk's refusals.
+    pub fn canvas_skin_outline(
+        &self,
+        view_id: &str,
+        element_id: &str,
+        pose: &str,
+        bucket: i16,
+        generation: u64,
+    ) -> Result<Vec<u8>, CommandError> {
+        let (view, element) = (view_id.to_owned(), element_id.to_owned());
+        let wanted = pose.to_owned();
+        let (mut src, previewed) = self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let previewed = core
+                    .session()
+                    .and_then(|s| s.outline_previews.get(&element))
+                    .and_then(|ps| ps.iter().find(|p| p.pose == wanted))
+                    .cloned();
+                let _ = r.send(core.skin_source(&view, &element).map(|src| (src, previewed)));
+            }))
+        })??;
+        let current = canvas::stamp_hex(&src.placement.pose_key(&src.stamp));
+        if current != pose
+            && let Some(p) = previewed.filter(|p| p.stamp == src.stamp)
+        {
+            src.placement = p.placement;
+            return canvas::skin_outline_payload(&src, generation, bucket.clamp(-8, 8));
+        }
+        if current != pose {
+            return Err(CommandError::with_details(
+                "canvas.stale",
+                format!("the outline of `{element_id}` is now at pose {current}"),
+                serde_json::json!({ "elementId": element_id, "pose": current }),
+            ));
+        }
+        canvas::skin_outline_payload(&src, generation, bucket.clamp(-8, 8))
+    }
+
+    /// `canvas_skin` (`docs/canvas-format.md` §19.4): the TTSK payload of skin element `element_id` as the Camera view
+    /// `view_id` draws it now, when its stamp is `stamp` (16 hexadecimal digits). The snapshot is taken on the document
+    /// thread; the walk, the tessellation, the weights and the encoding run on the calling thread.
+    ///
+    /// # Errors
+    /// `canvas.stale` when the current stamp differs; `ref.notFound` for an element not drawn deformed; `canvas.pending`
+    /// while its job runs; `canvas.tooLarge` past §18.6's bound; `view.notFound`,
+    /// `no.project`, the walk's refusals, `command.timeout`, `internal`.
+    pub fn canvas_skin(
+        &self,
+        view_id: &str,
+        element_id: &str,
+        stamp: &str,
+        generation: u64,
+    ) -> Result<Vec<u8>, CommandError> {
+        let (view, element) = (view_id.to_owned(), element_id.to_owned());
+        let src = self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let _ = r.send(core.skin_source(&view, &element));
+            }))
+        })??;
+        let current = canvas::stamp_hex(&src.stamp);
+        if current != stamp {
+            return Err(CommandError::with_details(
+                "canvas.stale",
+                format!("the skin of `{element_id}` is now at stamp {current}"),
+                serde_json::json!({ "elementId": element_id, "stamp": current }),
+            ));
+        }
+        let pending = |job: Option<String>| {
+            CommandError::with_details(
+                "canvas.pending",
+                format!("the skin of `{element_id}` is being deformed; its payload follows when the job ends"),
+                serde_json::json!({ "elementId": element_id, "stamp": current, "jobId": job }),
+            )
+        };
+        match skin_jobs::ensure(&self.jobs, &self.skin_jobs, &src, generation, true)? {
+            skin_jobs::State::Ready(b) => Ok(b.as_ref().clone()),
+            skin_jobs::State::Inline(parts) => {
+                // Within a frame's work (vertices x bones), so never past §18.6's bound; refused if it were.
+                let mut weights = tt_render::skin::SkinWeights::new();
+                src.placement
+                    .weights_of(&parts.positions(), &mut weights)
+                    .map_err(|reached| skin_jobs::too_large(element_id, &src.stamp, reached))?;
+                canvas::skin_encode(&src, parts, weights, generation)
+            }
+            skin_jobs::State::Pending(job) => Err(pending(job)),
+            // An explicit ask restarts a cancelled key (`restart`), so this is not answered; refused as pending.
+            skin_jobs::State::Cancelled => Err(pending(None)),
+            skin_jobs::State::TooLarge(reached) => Err(skin_jobs::too_large(element_id, &src.stamp, reached)),
+        }
     }
 
     /// Subscribes to events (11 §9). Events are delivered after each call that produced them.
@@ -1330,6 +1482,42 @@ pub mod hooks {
         })?
     }
 
+    /// Every document the open project holds checked against the full derivation of its object index (M6 C6.1p,
+    /// ruling F-25 item 3): the live document, each revision record's earlier document and snapshot, each undo step's
+    /// snapshots and each checkpoint. Returns `(documents checked, differences)`, each difference naming its document.
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn index_check(h: &crate::ExecutorHandle) -> Result<(usize, Vec<String>), crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+            let mut docs: Vec<(String, &tt_model::document::Document)> = vec![("live".to_owned(), &p.doc)];
+            for r in &p.log {
+                if let Some(d) = &r.before {
+                    docs.push((format!("revision {} before", r.rev), d));
+                }
+                if let crate::session::Back::Snapshot(d) = &r.back {
+                    docs.push((format!("revision {} back snapshot", r.rev), d));
+                }
+            }
+            for st in p.history.steps() {
+                if let crate::history::StepEdit::Snapshot { before, after } = &st.edit {
+                    docs.push((format!("step {} before", st.id), before));
+                    docs.push((format!("step {} after", st.id), after));
+                }
+            }
+            for c in &p.checkpoints {
+                docs.push((format!("checkpoint {}", c.name), &c.doc));
+            }
+            let found: Vec<String> = docs
+                .iter()
+                .filter_map(|(what, d)| d.index_difference_from_full().map(|x| format!("{what}: {x}")))
+                .collect();
+            Ok::<_, crate::CommandError>((docs.len(), found))
+        })?
+    }
+
     /// Takes the open project's undo history out, leaving an empty one, and gives it to the caller (ruling E-73's
     /// check: a counting allocator measures what dropping it frees, the memory the steps really hold, against the
     /// history's count). The project's undo is gone afterwards; for that test only.
@@ -1370,6 +1558,47 @@ pub mod hooks {
             let (kept, bytes) = crate::session::kept_snapshots(&p.log);
             Ok::<_, crate::CommandError>((p.log.len(), kept, bytes))
         })?
+    }
+
+    /// The time the revision log's budget accounting takes on the open project's log, the mean of `runs` calls, with the
+    /// log's length (ruling F-30 item 5: the accounting sums every record at each commit).
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn log_budget_time(
+        h: &crate::ExecutorHandle,
+        runs: u32,
+    ) -> Result<(usize, std::time::Duration), crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, move |core| {
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_mut().ok_or_else(crate::cx::no_project)?;
+            let started = std::time::Instant::now();
+            for _ in 0..runs.max(1) {
+                p.fit_log_budget();
+            }
+            Ok::<_, crate::CommandError>((p.log.len(), started.elapsed() / runs.max(1)))
+        })?
+    }
+
+    /// Takes the open project's revision log out (an empty one left), so that dropping it shows what the log held
+    /// alone (ruling F-30 item 1: the estimate against the counting allocator).
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn log_take(h: &crate::ExecutorHandle) -> Result<Box<dyn std::any::Any + Send>, crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_mut().ok_or_else(crate::cx::no_project)?;
+            let taken: Box<dyn std::any::Any + Send> = Box::new(std::mem::take(&mut p.log));
+            Ok::<_, crate::CommandError>(taken)
+        })?
+    }
+
+    /// One entry of `doc` weighed both ways (ruling F-58): `(the typed estimate, the JSON estimate)`, the bytes the
+    /// memory bounds count for it held alone.
+    #[must_use]
+    pub fn entry_estimates(doc: &tt_model::document::Document, key: &tt_model::document::EntryKey) -> (usize, usize) {
+        (crate::heap::entry(doc, key), crate::heap::entry_json(doc, key))
     }
 
     /// Pause points (ruling E-74's forced interleavings): a point armed by [`arm`] stops the next thread that reaches

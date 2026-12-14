@@ -1,0 +1,2150 @@
+[
+  {
+    "name": "Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line",
+    "spec": "05 \u00a712.4 (line 903), \u00a719.1 item 1 (lines 1174-1177); ruling F-3; design note 9",
+    "action": [
+      "gesture",
+      "topView",
+      "select",
+      "<function build_and_run.<locals>.wedge_points at 0x000001C8BB33B1A0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.76
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.83
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.0
+      ],
+      [
+        "0.steps",
+        0.02
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real drag through 4 points",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01M9SHN21WEBMF375BP73BRHHV",
+              "fov": 40.63945555988778,
+              "frame": 1
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "user",
+          "tool": "select",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 165,
+              "y": 51,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 173,
+              "y": 51,
+              "modifiers": [],
+              "dt": 30,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 181,
+              "y": 53,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 189,
+              "y": 55,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 189,
+              "y": 55,
+              "modifiers": [],
+              "dt": 43,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.camera.set",
+              "params": {
+                "cameraId": "el_01M9SHN21WEBMF375BP73BRHHV",
+                "fov": 40.63945555988778,
+                "frame": 1
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "cameras": "[{\"elementId\": \"el_01M9SHN21WEBMF375BP73BRHHV\", \"handles\": [[165.00000000000023, 51], [3760.504000000001, 51]]}]",
+          "status": ""
+        },
+        "after": {
+          "cameras": "[{\"elementId\": \"el_01M9SHN21WEBMF375BP73BRHHV\", \"handles\": [[184.78816000000052, 43.62591999999995], [3740.7158400000003, 43.62591999999995]]}]",
+          "status": ""
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step)",
+    "spec": "05 \u00a75.1, \u00a73.1; ruling F-81 item 3 (round 1's step 3)",
+    "action": [
+      "gesture",
+      "topView",
+      "select",
+      "<function build_and_run.<locals>.box_drag at 0x000001C8BB2E3060>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        4.9
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.81
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real drag through 4 points",
+        "expected": {
+          "command": "anim.transform.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800BDZ4974XKT96EPJ2"
+              ],
+              "target": "static",
+              "position": {
+                "x": 0.125,
+                "z": 0.03333333333333333
+              },
+              "relative": true
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "user",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 255,
+              "y": 87,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 265,
+              "y": 87,
+              "modifiers": [],
+              "dt": 46,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 275,
+              "y": 91,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 285,
+              "y": 95,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 285,
+              "y": 95,
+              "modifiers": [],
+              "dt": 44,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.transform.set",
+              "params": {
+                "nodeIds": [
+                  "el_01K7JJN800BDZ4974XKT96EPJ2"
+                ],
+                "target": "static",
+                "position": {
+                  "x": 0.125,
+                  "z": 0.03333333333333333
+                },
+                "relative": true
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Move Element",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Element",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": "{\"x\": 0.0, \"y\": 0.0, \"z\": 0.0}",
+          "rev": 12,
+          "view": "{\"zoom\": 1.5, \"rotationDegrees\": 0.0, \"centre\": {\"x\": -0.375, \"y\": 0.15000000000000002}}"
+        },
+        "after": {
+          "position": "{\"x\": 0.125, \"y\": 0.0, \"z\": 0.03333333333333333}",
+          "rev": 13,
+          "view": "{\"zoom\": 1.5, \"rotationDegrees\": 0.0, \"centre\": {\"x\": -0.375, \"y\": 0.15000000000000002}}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why",
+    "spec": "05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)",
+    "action": [
+      "gesture",
+      "cameraView",
+      "select",
+      "<function build_and_run.<locals>.ann_points at 0x000001C8BB2E3BA0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.16
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.05
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real drag through 4 points",
+        "expected": null,
+        "sent": [],
+        "gesture": {
+          "origin": "user",
+          "tool": "zoom",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.6236786601589166,
+            0,
+            0,
+            -1.6236786601589148,
+            185.2959832519865,
+            51
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 185,
+              "y": 51,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 195,
+              "y": 51,
+              "modifiers": [],
+              "dt": 31,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 205,
+              "y": 54,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 215,
+              "y": 57,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 215,
+              "y": 57,
+              "modifiers": [],
+              "dt": 43,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 5,
+          "status": "error",
+          "code": "anim.pegOnlyNoPeg",
+          "commands": []
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "static": "{\"position\": {\"x\": 0.125, \"y\": 0.0, \"z\": 0.03333333333333333}, \"rotation\": 0.0, \"rotationPivot\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"scalePivot\": {\"x\": 0.0, \"y\": 0.0}, \"skew\": 0.0}",
+          "status": "",
+          "seen": {}
+        },
+        "after": {
+          "static": "{\"position\": {\"x\": 0.125, \"y\": 0.0, \"z\": 0.03333333333333333}, \"rotation\": 0.0, \"rotationPivot\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"scalePivot\": {\"x\": 0.0, \"y\": 0.0}, \"skew\": 0.0}",
+          "status": "Zoom tool: Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off",
+          "seen": {}
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step)",
+    "spec": "05 \u00a714.3; spec/05_scene_planning.md:1304; design note 10 \u00a76",
+    "action": [
+      "gesture",
+      "cameraView",
+      "record",
+      "<function build_and_run.<locals>.record_drag at 0x000001C8BB08F420>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.64
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.48
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real drag through 26 points",
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.record.run",
+            "params": {
+              "nodeId": "el_01K7JJN800BDZ4974XKT96EPJ2",
+              "kind": "translate",
+              "handle": "corner",
+              "startFrame": 1,
+              "samples": [
+                {
+                  "t": 0,
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "t": 0.044,
+                  "x": 0.0123177082330087,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.061,
+                  "x": 0.0246354164660174,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.095,
+                  "x": 0.0369531246990261,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.128,
+                  "x": 0.0492708329320348,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.161,
+                  "x": 0.061588541165043496,
+                  "y": 0
+                },
+                {
+                  "t": 0.195,
+                  "x": 0.0739062493980522,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.228,
+                  "x": 0.08622395763106089,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.245,
+                  "x": 0.0985416658640696,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.278,
+                  "x": 0.1108593740970783,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.311,
+                  "x": 0.12317708233008699,
+                  "y": 0
+                },
+                {
+                  "t": 0.344,
+                  "x": 0.13549479056309569,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.377,
+                  "x": 0.1478124987961044,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.394,
+                  "x": 0.1601302070291131,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.427,
+                  "x": 0.17244791526212178,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.46,
+                  "x": 0.18476562349513048,
+                  "y": 0
+                },
+                {
+                  "t": 0.493,
+                  "x": 0.1970833317281392,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.527,
+                  "x": 0.2094010399611479,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.56,
+                  "x": 0.2217187481941566,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.577,
+                  "x": 0.23403645642716528,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.61,
+                  "x": 0.24635416466017399,
+                  "y": 0
+                },
+                {
+                  "t": 0.643,
+                  "x": 0.25867187289318266,
+                  "y": -0.00615885411650435
+                },
+                {
+                  "t": 0.676,
+                  "x": 0.27098958112619137,
+                  "y": -0.0123177082330087
+                },
+                {
+                  "t": 0.71,
+                  "x": 0.2833072893592001,
+                  "y": -0.01847656234951305
+                },
+                {
+                  "t": 0.727,
+                  "x": 0.2956249975922088,
+                  "y": -0.0246354164660174
+                },
+                {
+                  "t": 0.76,
+                  "x": 0.3079427058252175,
+                  "y": 0
+                },
+                {
+                  "t": 0.805,
+                  "x": 0.3079427058252175,
+                  "y": 0
+                }
+              ]
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "user",
+          "tool": "record",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.6236786601589166,
+            0,
+            0,
+            -1.6236786601589148,
+            185.2959832519865,
+            33
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 185,
+              "y": 51,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 187,
+              "y": 52,
+              "modifiers": [],
+              "dt": 44,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 189,
+              "y": 53,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 191,
+              "y": 54,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 193,
+              "y": 55,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 195,
+              "y": 51,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 197,
+              "y": 52,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 199,
+              "y": 53,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 201,
+              "y": 54,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 203,
+              "y": 55,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 205,
+              "y": 51,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 207,
+              "y": 52,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 209,
+              "y": 53,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 211,
+              "y": 54,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 213,
+              "y": 55,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 215,
+              "y": 51,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 217,
+              "y": 52,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 219,
+              "y": 53,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 221,
+              "y": 54,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 223,
+              "y": 55,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 225,
+              "y": 51,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 227,
+              "y": 52,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 229,
+              "y": 53,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 231,
+              "y": 54,
+              "modifiers": [],
+              "dt": 34,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 233,
+              "y": 55,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 235,
+              "y": 51,
+              "modifiers": [],
+              "dt": 33,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 235,
+              "y": 51,
+              "modifiers": [],
+              "dt": 45,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 27,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.record.run",
+              "params": {
+                "nodeId": "el_01K7JJN800BDZ4974XKT96EPJ2",
+                "kind": "translate",
+                "handle": "corner",
+                "startFrame": 1,
+                "samples": [
+                  {
+                    "t": 0,
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "t": 0.044,
+                    "x": 0.0123177082330087,
+                    "y": -0.00615885411650435
+                  },
+                  {
+                    "t": 0.061,
+                    "x": 0.0246354164660174,
+                    "y": -0.0123177082330087
+                  },
+                  {
+                    "t": 0.095,
+                    "x": 0.0369531246990261,
+                    "y": -0.01847656234951305
+                  },
+                  {
+                    "t": 0.128,
+                    "x": 0.0492708329320348,
+                    "y": -0.0246354164660174
+                  },
+                  {
+                    "t": 0.161,
+                    "x": 0.061588541165043496,
+                    "y": 0
+                  },
+                  {
+                    "t": 0.195,
+                    "x": 0.0739062493980522,
+                    "y": -0.00615885411650435
+                  },
+                  {
+                    "t": 0.228,
+                    "x": 0.08622395763106089,
+                    "y": -0.0123177082330087
+                  },
+                  {
+                    "t": 0.245,
+                    "x": 0.0985416658640696,
+                    "y": -0.01847656234951305
+                  },
+                  {
+                    "t": 0.278,
+                    "x": 0.1108593740970783,
+                    "y": -0.0246354164660174
+                  },
+                  {
+                    "t": 0.311,
+                    "x": 0.12317708233008699,
+                    "y": 0
+                  },
+                  {
+                    "t": 0.344,
+                    "x": 0.13549479056309569,
+                    "y": -0.00615885411650435
+                  },
+                  {
+                    "t": 0.377,
+                    "x": 0.1478124987961044,
+                    "y": -0.0123177082330087
+                  },
+                  {
+                    "t": 0.394,
+                    "x": 0.1601302070291131,
+                    "y": -0.01847656234951305
+                  },
+                  {
+                    "t": 0.427,
+                    "x": 0.17244791526212178,
+                    "y": -0.0246354164660174
+                  },
+                  {
+                    "t": 0.46,
+                    "x": 0.18476562349513048,
+                    "y": 0
+                  },
+                  {
+                    "t": 0.493,
+                    "x": 0.1970833317281392,
+                    "y": -0.00615885411650435
+                  },
+                  {
+                    "t": 0.527,
+                    "x": 0.2094010399611479,
+                    "y": -0.0123177082330087
+                  },
+                  {
+                    "t": 0.56,
+                    "x": 0.2217187481941566,
+                    "y": -0.01847656234951305
+                  },
+                  {
+                    "t": 0.577,
+                    "x": 0.23403645642716528,
+                    "y": -0.0246354164660174
+                  },
+                  {
+                    "t": 0.61,
+                    "x": 0.24635416466017399,
+                    "y": 0
+                  },
+                  {
+                    "t": 0.643,
+                    "x": 0.25867187289318266,
+                    "y": -0.00615885411650435
+                  },
+                  {
+                    "t": 0.676,
+                    "x": 0.27098958112619137,
+                    "y": -0.0123177082330087
+                  },
+                  {
+                    "t": 0.71,
+                    "x": 0.2833072893592001,
+                    "y": -0.01847656234951305
+                  },
+                  {
+                    "t": 0.727,
+                    "x": 0.2956249975922088,
+                    "y": -0.0246354164660174
+                  },
+                  {
+                    "t": 0.76,
+                    "x": 0.3079427058252175,
+                    "y": 0
+                  },
+                  {
+                    "t": 0.805,
+                    "x": 0.3079427058252175,
+                    "y": 0
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "before": {
+          "keys": 0,
+          "rev": 17,
+          "tool": "record"
+        },
+        "after": {
+          "keys": 20,
+          "rev": 18,
+          "tool": "record"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only",
+    "spec": "05 \u00a714.3 lines 1045, 1047; docs/canvas-format.md \u00a717; ruling F-102 item 2",
+    "action": [
+      "gesture",
+      "cameraView",
+      "record",
+      "<function build_and_run.<locals>.rotate_drag at 0x000001C8BB08F880>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.63
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        21.54
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real drag through 26 points",
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [],
+        "effect": false,
+        "steps": [],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "before": {
+          "keys": []
+        },
+        "after": {
+          "keys": []
+        },
+        "match": true,
+        "ok": false
+      }
+    ],
+    "ok": false,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a keys pressed during a held recording do not run; the release records once",
+    "spec": "05 line 1056; ruling F-90",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.65
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        2.94
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real recording press held, . and Shift+R pressed mid-drag, the real release",
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 31
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "before": {
+          "keys": 0,
+          "rev": 23,
+          "tool": "record",
+          "frame": 1
+        },
+        "after": {
+          "keys": 31,
+          "rev": 24,
+          "tool": "record",
+          "frame": 31
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a arrow keys left with the Timeline during a held recording move nothing",
+    "spec": "05 line 1056; rulings F-90, F-105 item 3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.64
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        3.36
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the focus in the Timeline, a real recording press held, Right and Down, the real release",
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "before": {
+          "keys": 0,
+          "rev": 27,
+          "tool": "record",
+          "frame": 1
+        },
+        "after": {
+          "keys": 31,
+          "rev": 28,
+          "tool": "record",
+          "frame": 31
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once",
+    "spec": "05 line 1056; rulings F-90, F-105 item 3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.64
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        2.96
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real recording press held, Ctrl+Z and Ctrl+Shift+Z (the menu's accelerators) pressed mid-drag, the real release",
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "before": {
+          "keys": 0,
+          "rev": 31,
+          "tool": "record",
+          "frame": 1
+        },
+        "after": {
+          "keys": 31,
+          "rev": 32,
+          "tool": "record",
+          "frame": 31
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Escape during a held recording cancels it; nothing is committed",
+    "spec": "05 line 1056, line 399; ruling F-90",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.62
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        3.07
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real recording press held, . and Shift+R pressed mid-drag, then Escape, the real release",
+        "expected": null,
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "keys": 0,
+          "rev": 35,
+          "tool": "record",
+          "frame": 1
+        },
+        "after": {
+          "keys": 0,
+          "rev": 35,
+          "tool": "record",
+          "frame": 1
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a a Motion tool click on a motion point shows its Properties page",
+    "spec": "05 line 449; spec/05_scene_planning.md:1254; ruling F-101 item 2",
+    "action": [
+      "gesture",
+      "topView",
+      "motion",
+      "<function xsheet_rows.<locals>.motion_key_point at 0x000001C8BB0D9120>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.51
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.76
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real drag through 2 points",
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN80373MXAGDB51WCXKYY/mp_01K7JJN801YVKYXPNKT2K2DSRH"
+              ]
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "user",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 165,
+              "y": 49,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 165,
+              "y": 49,
+              "modifiers": [],
+              "dt": 35,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 165,
+              "y": 49,
+              "modifiers": [],
+              "dt": 46,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 3,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.path.point.select",
+              "params": {
+                "pointIds": [
+                  "ch_01K7JJN80373MXAGDB51WCXKYY/mp_01K7JJN801YVKYXPNKT2K2DSRH"
+                ]
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "selected": 0,
+          "page": "false",
+          "diag": null
+        },
+        "after": {
+          "selected": 1,
+          "page": "true",
+          "diag": {
+            "box": [
+              950,
+              420,
+              330,
+              66
+            ],
+            "at": [
+              165,
+              49
+            ],
+            "under": "CANVAS",
+            "inner": [
+              1280,
+              800
+            ]
+          }
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both",
+    "spec": "spec/05_scene_planning.md:1252; 05 line 702, line 397; SI-245; ruling F-107 item 1",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.59
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        5.9
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the keyframe at 6, a real Shift-click on the one at 12, a real click on the slider properties.motionPoint.tension at 0.80 of its width",
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803H6QN4MS058ADMEHK/mp_01K7JJN801C7JE0FTTF6ZVG559",
+                "ch_01K7JJN803H6QN4MS058ADMEHK/mp_01K7JJN802TK5QG04F4XV8MA03"
+              ],
+              "tension": 0.76
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "tension": {
+            "1.0": 0.0,
+            "6.0": 0.0,
+            "12.0": 0.0
+          },
+          "count": 3,
+          "selected": 0
+        },
+        "after": {
+          "tension": {
+            "1.0": 0.0,
+            "6.0": 0.76,
+            "12.0": 0.76
+          },
+          "count": 3,
+          "selected": 2
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a two motion points selected by clicks: Delete removes both",
+    "spec": "spec/01_application_shell.md:1098; 05 line 457; SI-245; ruling F-107 item 1",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.02
+      ],
+      [
+        "setup",
+        2.72
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        3.86
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the keyframe at 6, a real Shift-click on the one at 12, the real Delete key",
+        "expected": null,
+        "sent": [
+          {
+            "command": "edit.delete",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Delete",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Delete",
+            "user"
+          ]
+        ],
+        "before": {
+          "tension": {
+            "1.0": 0.0,
+            "6.0": 0.0,
+            "12.0": 0.0
+          },
+          "count": 3,
+          "selected": 0
+        },
+        "after": {
+          "tension": {
+            "1.0": 0.0
+          },
+          "count": 1,
+          "selected": 0
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1,
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "os",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-9ok0573i\\D39-recent.animpkg",
+    "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-9ok0573i\\D39-recent.animpkg",
+    "before": "Zoom tool: Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off",
+    "afterClose": "Zoom tool: Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off",
+    "sent": [],
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "os",
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "onStatusBar": [
+      "Status Bar",
+      "Status Bar"
+    ],
+    "onEffectsInViews": [
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "before": [
+      "",
+      ""
+    ],
+    "afterClose": [
+      "",
+      ""
+    ],
+    "sent": [],
+    "ok": true
+  }
+]

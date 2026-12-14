@@ -1,0 +1,9 @@
+Head 58d0b3bb, product head aac36e5f.
+Single binaries, sequential cargo.exe test -p tt-executor --test NAME -j 6, timeout 530.
+c63a_r1_kinematics: 4 passed, 0 failed.
+c63a_r1_commands: 8 passed, 0 failed.
+c63a_r1_skin: 5 passed, 0 failed.
+c63a_r1_robust: 4 passed, 1 failed.
+Failure case_23_bone_under_peg_breaks_group: attach returns Ok; skeleton.bones length 0, expected 2.
+All four binaries clippy clean.
+Free disk initially 474 GB.

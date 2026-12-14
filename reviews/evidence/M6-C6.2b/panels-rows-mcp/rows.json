@@ -1,0 +1,271 @@
+[
+  {
+    "name": "Function editor \u203a Channel",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Curve type",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Grid",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Fit",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Add key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Delete key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Sync current frame",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Reshape",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Frame (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Value (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Constant segment",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom X in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom X out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom Y in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom Y out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Camera page Offset X (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Offset Y (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Offset Z (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Roll (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page FOV (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page FOV mode",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Velocity\u2026",
+    "spec": "spec/05_scene_planning.md:1273; 05 \u00a710.3, \u00a712.3; design note 10 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Motion point page X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Z (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Frame (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Lock in time",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Constant segment",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Rotation (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Tension (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Continuity (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Bias (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a the layout settles",
+    "spec": "05 \u00a711.1; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the panel's size is the window's layout, read through the webview's debugging port in the OS form"
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-vch50sdr\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-vch50sdr\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

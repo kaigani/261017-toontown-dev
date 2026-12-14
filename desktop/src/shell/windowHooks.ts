@@ -3,6 +3,7 @@
 // rendered UI tree with the event number it reflects. Each window reports its own facts; the host combines them.
 import { useEffect } from 'react';
 
+import { recordingHeld } from '../canvas/recordingHold';
 import { GENERATION_EVENT, toHostError, type ShellReport } from '../ipc';
 import { isUnmodified, sequenceOf } from '../keys/sequence';
 import { focusedView } from '../keys/focusOrder';
@@ -316,6 +317,12 @@ export function useShortcuts(
       // the modal being open, not by the event's target); the page's own accelerators (reload, print) stay off.
       if (anyModalOpen()) {
         if (isBrowserAccelerator(seq)) e.preventDefault();
+        return;
+      }
+      // Ruling F-90 (05 line 1056): while a recording's press is held, no key binding runs (none changes the document,
+      // the selection, the tool or the current frame under the recording); Escape is the canvas's, which cancels it.
+      if (recordingHeld()) {
+        e.preventDefault();
         return;
       }
       if ((seq === 'Enter' || seq === 'Space') && isActivatable(e.target)) return;

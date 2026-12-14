@@ -1,0 +1,6 @@
+Command: cargo test -p tt-executor --test c62a_r1_transform --features commit-oracle
+running 3 tests
+test auto_extend_drawing_exposure ... ok
+test full_turn_and_half ... ok
+test scale_handles_and_overwrite ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s

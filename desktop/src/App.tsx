@@ -38,13 +38,16 @@ import type { UiNode } from './shell/uiTree';
 import { StartScreen } from './start/StartScreen';
 import { useShell, useSlice, useStoreValue, type ShellServices } from './state/context';
 import { useRenderProbe } from './state/renderProbe';
-import { fullScreenOn, sceneName, startScreenShown, windowTitle } from './state/selectors';
+import { focusedPanel, fullScreenOn, sceneName, startScreenShown, windowTitle } from './state/selectors';
 import { ShellProvider } from './state/react';
 import { createStore } from './state/store';
 import type { AppState, Binding, Layout, PrefEntry, Theme, Tip } from './state/types';
 import { applyTheme, useAppliedTheme } from './theme/theme';
 import { CadenceProbe } from './canvas/CadenceProbe';
 import { setCanvasLaunch } from './canvas/launch';
+import { recordingHeld } from './canvas/recordingHold';
+import { useActedSurface } from './shell/actedSurface';
+import { useHoverDescription } from './shell/hoverDescription';
 
 // M0 spike pages (C0.2 tablet, C0.3 canvas), loaded only when the host was started with --spike. They exist only in
 // the diagnostics build (src/m0Diagnostics.d.ts): the default bundle contains neither page nor its chunk (C0.4).
@@ -155,6 +158,7 @@ function FloatWindow({ panelId }: { panelId: string }) {
   useEngineStatusMirror(host);
   useShortcuts(services, actions, keymap, isMac());
   useTextFocusReport(services);
+  useActedSurface(useStoreValue(focusedPanel));
   usePageReady(services);
   useNoBrowserMenus();
   const node = useCallback(
@@ -192,6 +196,8 @@ function FloatWindow({ panelId }: { panelId: string }) {
 function Window() {
   const services = useShell();
   const host = useHost();
+  // The toolbar button or tool under the pointer: its description on the status bar (01 line 876; C61C-R1-02).
+  useHoverDescription(services.engine);
   // `--canvas-metrics`: the cadence control of ruling D-33 runs.
   const [measuring, setMeasuring] = useState(false);
   const actions = useActions();
@@ -361,12 +367,35 @@ function Window() {
     };
   }, [host]);
 
+  // A highlighted native menu item's description (01 §9.1; C6.1c item 3): the status bar's description segment shows it
+  // while it is set (StatusBar's `tt-menu-description`).
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    let disposed = false;
+    void host
+      .onMenuDescription?.((text) => {
+        window.dispatchEvent(new CustomEvent<string | null>('tt-menu-description', { detail: text }));
+      })
+      .then((u) => {
+        if (disposed) u();
+        else unlisten = u;
+      });
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [host]);
+
   // Menu items forwarded by the host: one action each.
   useEffect(() => {
     let unlisten: (() => void) | null = null;
     let disposed = false;
     void host
       .onMenuCommand((event) => {
+        // Ruling F-105 item 3 (05 line 1056): a native menu accelerator fired while a recording's press is held runs
+        // nothing, as the key bindings do not (the menu cannot be opened with the button held; only an accelerator
+        // can reach here then).
+        if (recordingHeld()) return;
         void actions.perform(event.command, event.params);
       })
       .then((u) => {
@@ -387,6 +416,7 @@ function Window() {
 
   useShortcuts(services, actions, keymap, mac);
   useTextFocusReport(services);
+  useActedSurface(useStoreValue(focusedPanel));
   usePageReady(services);
   useNoBrowserMenus();
   const mainNode = useCallback((): UiNode => {

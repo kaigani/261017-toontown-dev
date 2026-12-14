@@ -1,0 +1,7 @@
+
+running 1 test
+test function_key_set_sequence_on_a_thousand_keys ... MEASURE {"what":"functionKeySet1000","keys":1000,"calls":{"samples":1000,"p50Ms":15.443399999999999,"p95Ms":16.6443,"maxMs":19.1061},"totalMs":15583.43399999999}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 27.43s
+

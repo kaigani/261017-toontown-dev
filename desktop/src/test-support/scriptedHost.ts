@@ -341,6 +341,17 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
             json['phase'] === 'press' ? { grabId: 1, target: { kind: 'nothing' } } : { cancelled: true },
           );
         }
+        case 'scene_gesture': {
+          // A scene view's press or abort (M6 C6.1b): recorded in `sent` as `scene_gesture`, answered by a test's
+          // handler (else a press grabs nothing under grab 1).
+          const sent: Sent = { command: 'scene_gesture', params: json, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers['scene_gesture'];
+          if (h) return Promise.resolve(h(json, sent));
+          return Promise.resolve(
+            json['phase'] === 'press' ? { grabId: 1, tool: 'select', grab: 'Nothing' } : {},
+          );
+        }
         case 'xsheet_view_read': {
           // The Exposure Sheet's view state (M5 C5.2b): a test's handler, else the defaults.
           host.sent.push({ command: 'xsheet_view_read', params: {}, dryRun: false, token: null });
@@ -358,6 +369,17 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
                 columnWidths: {},
               };
           return Promise.resolve(answer);
+        }
+        case 'function_plot':
+        case 'scene_path_preview':
+        case 'record_dots':
+        case 'motion_points': {
+          // The animation window's host reads (design note 10 §2): recorded in `sent`, answered by a test's handler
+          // (else refused, as a read the test did not script).
+          const sent: Sent = { command, params: json, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers[command];
+          return h ? Promise.resolve(h(json, sent)) : Promise.reject(new Error(`no handler for ${command}`));
         }
         case 'restart_engine':
           host.restarts += 1;

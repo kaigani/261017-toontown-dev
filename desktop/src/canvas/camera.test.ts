@@ -155,7 +155,7 @@ describe('the Camera view canvas (camera-view note §6)', () => {
     const centre = apply(v, (f[0] + f[2]) / 2, (f[1] + f[3]) / 2);
     const corner = apply(v, f[0] - 40, f[1] - 40);
     const c = cameraOverlay(s, W, H, 'transform');
-    const data = c.tris.data;
+    const data = Array.from(c.tris.data);
     expect(inside(data, centre[0], centre[1], DIM)).toBe(false);
     expect(inside(data, corner[0], corner[1], DIM)).toBe(true);
     expect(c.shown.frame).toBe(true);

@@ -17,6 +17,8 @@
     "dialog:Change Duration",
     "dialog:Change Loops",
     "timelineContextMenu:row:drawing",
+    "timelineContextMenu:row:skeleton",
+    "timelineContextMenu:row:bone",
     "timelineContextMenu:cells",
     "dialog:Extend Children Exposure",
     "timelineContextMenu:ruler",
@@ -26,6 +28,8 @@
     "dialog:Paste Special",
     "dialog:Cut Special",
     "dialog:Drag and Drop Options",
+    "dialog:Paste Motion Point Properties",
+    "dialog:Cut Channel Keys",
     "confirmSheet",
     "loadReport",
     "dialog:About Toontown",
@@ -92,7 +96,15 @@
     "float:properties:drawing",
     "float:cells",
     "float:properties:element",
-    "float:properties:peg"
+    "float:properties:peg",
+    "float:functionEditor",
+    "float:functionEditor:path",
+    "float:functionEditor:pivot",
+    "float:properties:camera",
+    "float:properties:bone",
+    "float:properties:skeleton",
+    "float:properties:motionPoint",
+    "float:motionRecording"
   ],
   "dom": [
     {
@@ -218,6 +230,13 @@
       ]
     },
     {
+      "id": "channelCut.submit",
+      "surface": "dialog:Cut Channel Keys",
+      "commands": [
+        "anim.channel.cut"
+      ]
+    },
+    {
       "id": "timelineTransfer.submit",
       "surface": "dialog:Cut Special",
       "commands": [
@@ -298,6 +317,13 @@
       "surface": "dialog:Opening project",
       "commands": [
         "job.cancel"
+      ]
+    },
+    {
+      "id": "pointPaste.submit",
+      "surface": "dialog:Paste Motion Point Properties",
+      "commands": [
+        "edit.pasteSpecial"
       ]
     },
     {
@@ -780,6 +806,737 @@
       }
     },
     {
+      "id": "functionEditor.addKey",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.add"
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.channel.position",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position"
+      }
+    },
+    {
+      "id": "functionEditor.channel.rotation",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "rotation"
+      }
+    },
+    {
+      "id": "functionEditor.constant",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.curveType",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.curveType.set"
+      ]
+    },
+    {
+      "id": "functionEditor.curveType.interpolation",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.curveType.set"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "rotation",
+        "curveType": "interpolation"
+      }
+    },
+    {
+      "id": "functionEditor.curveType.spline",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.curveType.set"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "rotation",
+        "curveType": "spline"
+      }
+    },
+    {
+      "id": "functionEditor.curveType.velocityBased",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.curveType.set"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "rotation",
+        "curveType": "velocityBased"
+      }
+    },
+    {
+      "id": "functionEditor.deleteKey",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.remove",
+        "anim.path.point.remove"
+      ]
+    },
+    {
+      "id": "functionEditor.fit",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "fit": true
+      }
+    },
+    {
+      "id": "functionEditor.frame",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.grid",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.leftAngle",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.leftLength",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide.bottom",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "bottom"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.left",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "left"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.right",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "right"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.top",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "top"
+      }
+    },
+    {
+      "id": "functionEditor.reshape",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.preset.apply"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "rotation",
+        "preset": "constant",
+        "frame": 20
+      }
+    },
+    {
+      "id": "functionEditor.rightAngle",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.rightLength",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.showPanel",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showPanel": false
+      }
+    },
+    {
+      "id": "functionEditor.showToolbars",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showToolbars": false
+      }
+    },
+    {
+      "id": "functionEditor.syncFrame",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.syncFrame.set"
+      ]
+    },
+    {
+      "id": "functionEditor.value",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.in",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.out",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.in",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.out",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.addKey",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.function.key.add"
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.channel.position",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position"
+      }
+    },
+    {
+      "id": "functionEditor.deleteKey",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.function.key.remove",
+        "anim.path.point.remove"
+      ]
+    },
+    {
+      "id": "functionEditor.fit",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "fit": true
+      }
+    },
+    {
+      "id": "functionEditor.grid",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.lockInTime",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_c"
+        ],
+        "lockInTime": true
+      }
+    },
+    {
+      "id": "functionEditor.panelSide",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide.bottom",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "bottom"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.left",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "left"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.right",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "right"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.top",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "top"
+      }
+    },
+    {
+      "id": "functionEditor.pointValue",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.path.point.set"
+      ]
+    },
+    {
+      "id": "functionEditor.projection",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.projection.x",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position",
+        "projection": "x"
+      }
+    },
+    {
+      "id": "functionEditor.projection.y",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position",
+        "projection": "y"
+      }
+    },
+    {
+      "id": "functionEditor.projection.z",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position",
+        "projection": "z"
+      }
+    },
+    {
+      "id": "functionEditor.reshape",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.function.preset.apply"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position.x",
+        "preset": "constant"
+      }
+    },
+    {
+      "id": "functionEditor.showPanel",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showPanel": false
+      }
+    },
+    {
+      "id": "functionEditor.showToolbars",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showToolbars": false
+      }
+    },
+    {
+      "id": "functionEditor.syncFrame",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.syncFrame.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.in",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.out",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.in",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.out",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.addKey",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.key.add"
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.channel.pivot.x",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.x"
+      }
+    },
+    {
+      "id": "functionEditor.curveType",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.curveType.set"
+      ]
+    },
+    {
+      "id": "functionEditor.curveType.interpolation",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.curveType.set"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.x",
+        "curveType": "interpolation"
+      }
+    },
+    {
+      "id": "functionEditor.curveType.spline",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.curveType.set"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.x",
+        "curveType": "spline"
+      }
+    },
+    {
+      "id": "functionEditor.curveType.velocityBased",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.curveType.set"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.x",
+        "curveType": "velocityBased"
+      }
+    },
+    {
+      "id": "functionEditor.deleteKey",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.key.remove",
+        "anim.path.point.remove"
+      ]
+    },
+    {
+      "id": "functionEditor.fit",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "fit": true
+      }
+    },
+    {
+      "id": "functionEditor.grid",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide.bottom",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "bottom"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.left",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "left"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.right",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "right"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.top",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "top"
+      }
+    },
+    {
+      "id": "functionEditor.pivotProjection",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.pivotProjection.x",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.x"
+      }
+    },
+    {
+      "id": "functionEditor.pivotProjection.y",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.y"
+      }
+    },
+    {
+      "id": "functionEditor.reshape",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.function.preset.apply"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "pivot.x",
+        "preset": "constant"
+      }
+    },
+    {
+      "id": "functionEditor.showPanel",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showPanel": false
+      }
+    },
+    {
+      "id": "functionEditor.showToolbars",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showToolbars": false
+      }
+    },
+    {
+      "id": "functionEditor.syncFrame",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.syncFrame.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.in",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.out",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.in",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.out",
+      "surface": "float:functionEditor:pivot",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
       "id": "history.0",
       "surface": "float:history",
       "commands": [
@@ -797,6 +1554,36 @@
       ],
       "params": {
         "position": 1
+      }
+    },
+    {
+      "id": "motionRecording.autoExtend",
+      "surface": "float:motionRecording",
+      "commands": [
+        "anim.record.options.set"
+      ],
+      "params": {
+        "autoExtendExposure": false
+      }
+    },
+    {
+      "id": "motionRecording.captureSpeed",
+      "surface": "float:motionRecording",
+      "commands": [
+        "anim.record.options.set"
+      ],
+      "params": {
+        "captureSpeed": 1
+      }
+    },
+    {
+      "id": "motionRecording.smoothness",
+      "surface": "float:motionRecording",
+      "commands": [
+        "anim.record.options.set"
+      ],
+      "params": {
+        "smoothness": 50
       }
     },
     {
@@ -1181,6 +1968,143 @@
       }
     },
     {
+      "id": "properties.bone.functionEditor",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_arm",
+        "channel": "rotation"
+      }
+    },
+    {
+      "id": "properties.bone.influenceType",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ]
+    },
+    {
+      "id": "properties.bone.influenceType.elliptical",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "type": "elliptical"
+      }
+    },
+    {
+      "id": "properties.bone.influenceType.infinite",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "type": "infinite"
+      }
+    },
+    {
+      "id": "properties.bone.length",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "length": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "properties.bone.lengthRadius",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "lengthRadius": 0
+      }
+    },
+    {
+      "id": "properties.bone.regionClear",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "regionPath": []
+      }
+    },
+    {
+      "id": "properties.bone.rotation",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "rotation": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "properties.bone.widthRadius",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "widthRadius": 0
+      }
+    },
+    {
+      "id": "properties.bone.x",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "x": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "properties.bone.y",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:brush",
       "commands": [
@@ -1235,6 +2159,113 @@
       ],
       "params": {
         "enabled": true
+      }
+    },
+    {
+      "id": "properties.camera.fov",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "fov": 41.1121
+      }
+    },
+    {
+      "id": "properties.camera.fovMode",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ]
+    },
+    {
+      "id": "properties.camera.fovMode.dynamic",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "fovMode": "dynamic"
+      }
+    },
+    {
+      "id": "properties.camera.fovMode.static",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "fovMode": "static"
+      }
+    },
+    {
+      "id": "properties.camera.offsetX",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 16
+        }
+      }
+    },
+    {
+      "id": "properties.camera.offsetY",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 16
+        }
+      }
+    },
+    {
+      "id": "properties.camera.offsetZ",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 16
+        }
+      }
+    },
+    {
+      "id": "properties.camera.roll",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.camera.set"
+      ],
+      "params": {
+        "cameraId": "el_cam",
+        "roll": 0
+      }
+    },
+    {
+      "id": "properties.camera.velocity",
+      "surface": "float:properties:camera",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_cam",
+        "channel": "velocity"
       }
     },
     {
@@ -1322,6 +2353,204 @@
       }
     },
     {
+      "id": "properties.element.keepProportions",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "keepProportions": true
+      }
+    },
+    {
+      "id": "properties.element.offsetEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "position": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.element.offsetFB",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "position": {
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.offsetNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "position": {
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "properties.element.orientToPath",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "orientToPath": true
+      }
+    },
+    {
+      "id": "properties.element.rotation",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "rotation": 0
+      }
+    },
+    {
+      "id": "properties.element.rotationPivotEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "rotationPivot": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.rotationPivotNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "rotationPivot": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.scaleEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scale": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.element.scaleNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scale": {
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.element.scalePivotEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scalePivot": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.scalePivotNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scalePivot": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.skew",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "skew": 0
+      }
+    },
+    {
       "id": "properties.element.type",
       "surface": "float:properties:element",
       "commands": [
@@ -1373,6 +2602,30 @@
       }
     },
     {
+      "id": "properties.element.useRotationPivot",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "rotateAboutPivot": true
+      }
+    },
+    {
+      "id": "properties.element.velocity",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "velocity"
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:eraser",
       "commands": [
@@ -1417,6 +2670,256 @@
       ],
       "params": {
         "enabled": true
+      }
+    },
+    {
+      "id": "properties.motionPoint.addControl",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.add"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "kind": "control"
+      }
+    },
+    {
+      "id": "properties.motionPoint.addKey",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.add"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "kind": "key"
+      }
+    },
+    {
+      "id": "properties.motionPoint.bias",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "bias": 0
+      }
+    },
+    {
+      "id": "properties.motionPoint.constantSegment",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "constantSegment": true
+      }
+    },
+    {
+      "id": "properties.motionPoint.continuity",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "continuity": 0
+      }
+    },
+    {
+      "id": "properties.motionPoint.frame",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "frame": 6
+      }
+    },
+    {
+      "id": "properties.motionPoint.lockInTime",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "lockInTime": false
+      }
+    },
+    {
+      "id": "properties.motionPoint.next",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "relation": "next"
+      }
+    },
+    {
+      "id": "properties.motionPoint.pivotX",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "pivot": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.motionPoint.pivotY",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "pivot": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.motionPoint.previous",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "relation": "prev"
+      }
+    },
+    {
+      "id": "properties.motionPoint.remove",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.remove"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ]
+      }
+    },
+    {
+      "id": "properties.motionPoint.rotation",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "rotation": 0
+      }
+    },
+    {
+      "id": "properties.motionPoint.scaleX",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.motionPoint.scaleY",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.motionPoint.tension",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "tension": 0
+      }
+    },
+    {
+      "id": "properties.motionPoint.x",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "x": 1
+      }
+    },
+    {
+      "id": "properties.motionPoint.y",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "y": 0
+      }
+    },
+    {
+      "id": "properties.motionPoint.z",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ],
+        "z": 0
       }
     },
     {
@@ -1497,6 +3000,19 @@
       }
     },
     {
+      "id": "properties.peg.compositeForExportGroup",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "compositeForExportGroup": true
+      }
+    },
+    {
       "id": "properties.peg.constantZ",
       "surface": "float:properties:peg",
       "commands": [
@@ -1508,6 +3024,32 @@
       }
     },
     {
+      "id": "properties.peg.groupOnExport",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "groupOnExport": true
+      }
+    },
+    {
+      "id": "properties.peg.keepProportions",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "keepProportions": true
+      }
+    },
+    {
       "id": "properties.peg.loops",
       "surface": "float:properties:peg",
       "commands": [
@@ -1515,6 +3057,229 @@
       ],
       "params": {
         "nodeId": "el_peg"
+      }
+    },
+    {
+      "id": "properties.peg.offsetEW",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "position": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.peg.offsetFB",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "position": {
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": "properties.peg.offsetNS",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "position": {
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "properties.peg.orientToPath",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "orientToPath": true
+      }
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ]
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo.both",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "pivotAppliesTo": "both"
+      }
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo.rotation",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "pivotAppliesTo": "rotation"
+      }
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo.scaling",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "pivotAppliesTo": "scaling"
+      }
+    },
+    {
+      "id": "properties.peg.pivotEW",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "pivot": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "properties.peg.pivotNS",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "pivot": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.peg.rotation",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "rotation": 0
+      }
+    },
+    {
+      "id": "properties.peg.scaleEW",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "scale": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.peg.scaleNS",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "scale": {
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.peg.skew",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "skew": 0
+      }
+    },
+    {
+      "id": "properties.peg.useChildDrawingPivot",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "useChildDrawingPivot": true
+      }
+    },
+    {
+      "id": "properties.peg.velocity",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "channel": "velocity"
       }
     },
     {
@@ -1730,6 +3495,175 @@
       ],
       "params": {
         "enabled": true
+      }
+    },
+    {
+      "id": "properties.skeleton.boneColour",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ]
+    },
+    {
+      "id": "properties.skeleton.constantZ",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_rig",
+        "frame": 5,
+        "enabled": true
+      }
+    },
+    {
+      "id": "properties.skeleton.deformationEnabled",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "deformationEnabled": false
+      }
+    },
+    {
+      "id": "properties.skeleton.loops",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_rig"
+      }
+    },
+    {
+      "id": "properties.skeleton.restPoseAll",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "scope": "allKeyframes"
+      }
+    },
+    {
+      "id": "properties.skeleton.restPoseFrame",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "scope": "frame",
+        "frame": 5
+      }
+    },
+    {
+      "id": "properties.skeleton.showBones",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showBones": false
+      }
+    },
+    {
+      "id": "properties.skeleton.showInfluence",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showInfluence": true
+      }
+    },
+    {
+      "id": "properties.skeleton.showRoot",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showRoot": false
+      }
+    },
+    {
+      "id": "properties.skeleton.showTrack",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showTrack": true
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ]
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.high",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "high"
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.highest",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "highest"
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.low",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "low"
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.medium",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "medium"
+      }
+    },
+    {
+      "id": "properties.skeleton.velocity",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_rig",
+        "channel": "velocity"
       }
     },
     {
@@ -2712,6 +4646,16 @@
       ]
     },
     {
+      "id": "cameraView.slot",
+      "surface": "main",
+      "commands": [
+        "anim.view.slot.select"
+      ],
+      "params": {
+        "viewId": "cameraView"
+      }
+    },
+    {
       "id": "cameraView.symmetry",
       "surface": "main",
       "commands": [
@@ -3430,6 +5374,18 @@
       }
     },
     {
+      "id": "timeline.row.el_bob.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
       "id": "timeline.row.el_bob.visible",
       "surface": "main",
       "commands": [
@@ -3438,6 +5394,33 @@
       "params": {
         "elementIds": [
           "el_bob"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.row.el_bone.collapsed",
+      "surface": "main",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_bone.visible",
+      "surface": "main",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
         ],
         "scope": "scene",
         "visible": false
@@ -3484,6 +5467,18 @@
       }
     },
     {
+      "id": "timeline.row.el_grp.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_grp"
+        ]
+      }
+    },
+    {
       "id": "timeline.row.el_grp.visible",
       "surface": "main",
       "commands": [
@@ -3511,6 +5506,18 @@
       }
     },
     {
+      "id": "timeline.row.el_peg.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ]
+      }
+    },
+    {
       "id": "timeline.row.el_peg.visible",
       "surface": "main",
       "commands": [
@@ -3519,6 +5526,45 @@
       "params": {
         "elementIds": [
           "el_peg"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.row.el_rig.collapsed",
+      "surface": "main",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_rig.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.row.el_rig.visible",
+      "surface": "main",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
         ],
         "scope": "scene",
         "visible": false
@@ -4291,6 +6337,19 @@
       ]
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "frame": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.addExposure",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -4353,6 +6412,26 @@
       }
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.copyKeys",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.channel.copy"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "channels": [
+          "position",
+          "velocity",
+          "pivot",
+          "rotation",
+          "scale",
+          "skew"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.cut",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -4360,6 +6439,28 @@
       ],
       "params": {
         "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cutKeys",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.channel.cut"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "channels": [
+          "position",
+          "velocity",
+          "pivot",
+          "rotation",
+          "scale",
+          "skew"
+        ],
+        "from": 3,
+        "to": 3
       }
     },
     {
@@ -4549,6 +6650,19 @@
       ],
       "params": {
         "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.pasteKeys",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.channel.paste"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "frame": 3
       }
     },
     {
@@ -4787,6 +6901,19 @@
       "params": {
         "type": "sound",
         "above": "el_peg"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "frame": 1
       }
     },
     {
@@ -5174,6 +7301,18 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.pathDisplay",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ]
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.pegReset",
       "surface": "timelineContextMenu:row",
       "commands": [
@@ -5353,6 +7492,747 @@
     },
     {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.blur",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.camera",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.clipping",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.colourTransform",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.drawing",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.dropShadow",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.image",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.media",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.peg",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.shake",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.skeleton",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.sound",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bone"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addParentPeg",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.parentPeg.create"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.back",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.backward",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.forward",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.front",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.backgroundColour",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeDuration",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeLoops",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeStart",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.clone",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.collapse",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.constantZ",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_bone",
+        "frame": 1,
+        "enabled": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.copy",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.cut",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.defaultColour",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "marker": "",
+        "background": ""
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.delete",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.bone.delete"
+      ],
+      "params": {
+        "boneIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.detach",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.parent.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.duplicate",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.editSound",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAllParameters",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAnnotations",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideOthers",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importArtwork",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importImage",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importMovie",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importSound",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lock",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockOthers",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "locked": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.markerColour",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.note",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.paste",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pegReset",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeKeys",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.key.remove"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bone"
+        ],
+        "all": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.rename",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.children",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.firstChild",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.nextSibling",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.parent",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.previousSibling",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "previousSibling",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "skeletonRoot",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAllParameters",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAnnotations",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showHide",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showOthers",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.unlockAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
         "element.create"
@@ -5514,6 +8394,19 @@
       "params": {
         "type": "sound",
         "above": "el_bob"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "frame": 1
       }
     },
     {
@@ -5890,6 +8783,18 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.pathDisplay",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.pegReset",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
@@ -6059,6 +8964,770 @@
     {
       "id": "timeline.rowMenu.timeline.row.unlockAll",
       "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.annotation",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.blur",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.camera",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.clipping",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.colourTransform",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.drawing",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.dropShadow",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.image",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.media",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.peg",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.shake",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.skeleton",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.sound",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addParentPeg",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.parentPeg.create"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.back",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.backward",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.forward",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.front",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.attachNext",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.parent.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "parentId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.backgroundColour",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeDuration",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeLoops",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeStart",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.clone",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.collapse",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.constantZ",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_rig",
+        "frame": 1,
+        "enabled": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.copy",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.cut",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.defaultColour",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "marker": "",
+        "background": ""
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.delete",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.skeleton.delete"
+      ],
+      "params": {
+        "skeletonId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.detach",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.parent.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.duplicate",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.editSound",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAllParameters",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAnnotations",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideOthers",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "scope": "scene",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importArtwork",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importImage",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importMovie",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importSound",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lock",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockOthers",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "locked": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.markerColour",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.note",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.paste",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pathDisplay",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pegReset",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeKeys",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.key.remove"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ],
+        "all": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.rename",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.children",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.firstChild",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.nextSibling",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.parent",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.previousSibling",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "previousSibling",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "skeletonRoot",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAllParameters",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAnnotations",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showHide",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showOthers",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "scope": "scene",
+        "visible": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.unlockAll",
+      "surface": "timelineContextMenu:row:skeleton",
       "commands": [
         "element.lock.set"
       ],
@@ -6352,6 +10021,34 @@
       "params": {}
     },
     {
+      "id": "cameraView.sceneMenu.addCamera",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.camera.create"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.attach",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.attach"
+      ],
+      "params": {
+        "parentId": "next"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.collapse",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "collapsed": true
+      }
+    },
+    {
       "id": "cameraView.sceneMenu.copy",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -6382,6 +10079,170 @@
       }
     },
     {
+      "id": "cameraView.sceneMenu.detach",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.detach"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.allPegs",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.allPegs.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.antialiasToolOverlays",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.antialiasToolOverlays.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.arms",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.arms.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.effects",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "fx.allEffects.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.envelopes",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.envelopes.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.frameMarkers",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.frameMarkers.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.pegGhosts",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.pegGhosts.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.pivotPath",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.pivotPath.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.smoothPaths",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.smoothPaths.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.expand",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "collapsed": false
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.lock",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.motionPoint.next",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "relation": "next"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.motionPoint.previous",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "relation": "prev"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.back",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.backward",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.forward",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.front",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
       "id": "cameraView.sceneMenu.paste",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -6392,6 +10253,64 @@
       }
     },
     {
+      "id": "cameraView.sceneMenu.select.children",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.firstChild",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.nextSibling",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.parent",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.prevSibling",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "prevSibling"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.skeletonRoot",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.skeleton.root.select"
+      ],
+      "params": {}
+    },
+    {
       "id": "cameraView.sceneMenu.selectAll",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -6399,6 +10318,17 @@
       ],
       "params": {
         "context": "staging"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.unlockAll",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
       }
     },
     {
@@ -7999,6 +11929,21 @@
       "reason": "typing"
     },
     {
+      "id": "channelCut.cancel",
+      "surface": "dialog:Cut Channel Keys",
+      "reason": "dismiss"
+    },
+    {
+      "id": "channelCut.position",
+      "surface": "dialog:Cut Channel Keys",
+      "reason": "typing"
+    },
+    {
+      "id": "channelCut.rotation",
+      "surface": "dialog:Cut Channel Keys",
+      "reason": "typing"
+    },
+    {
       "id": "timelineTransfer.autoExtend",
       "surface": "dialog:Cut Special",
       "reason": "typing"
@@ -8237,6 +12182,66 @@
       "id": "openBackup.cancel",
       "surface": "dialog:Open Backup",
       "reason": "dismiss"
+    },
+    {
+      "id": "pointPaste.angle",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.bias",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.cancel",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "dismiss"
+    },
+    {
+      "id": "pointPaste.continuity",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.rotationPivot",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.scalePivot",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.scaleX",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.scaleY",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.tension",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.x",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.y",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.z",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
     },
     {
       "id": "timelineTransfer.autoExtend",
@@ -8504,6 +12509,86 @@
       "reason": "disclose"
     },
     {
+      "id": "functionEditor.reshapePreset",
+      "surface": "float:functionEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "functionEditor.tool.pan",
+      "surface": "float:functionEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.tool.select",
+      "surface": "float:functionEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.curveType",
+      "surface": "float:functionEditor:path",
+      "reason": "placeholder"
+    },
+    {
+      "id": "functionEditor.reshapePreset",
+      "surface": "float:functionEditor:path",
+      "reason": "typing"
+    },
+    {
+      "id": "functionEditor.tool.pan",
+      "surface": "float:functionEditor:path",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.tool.select",
+      "surface": "float:functionEditor:path",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.reshapePreset",
+      "surface": "float:functionEditor:pivot",
+      "reason": "typing"
+    },
+    {
+      "id": "functionEditor.tool.pan",
+      "surface": "float:functionEditor:pivot",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.tool.select",
+      "surface": "float:functionEditor:pivot",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.cells",
       "surface": "float:properties:brush",
       "reason": "navigate"
@@ -8515,6 +12600,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:brush",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:brush",
       "reason": "navigate"
     },
@@ -8530,6 +12620,36 @@
     },
     {
       "id": "properties.page.cells",
+      "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
       "surface": "float:properties:contourEditor",
       "reason": "navigate"
     },
@@ -8540,6 +12660,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:contourEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:contourEditor",
       "reason": "navigate"
     },
@@ -8574,6 +12699,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:drawing",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:drawing",
       "reason": "navigate"
@@ -8584,77 +12714,37 @@
       "reason": "navigate"
     },
     {
-      "id": "properties.element.keepProportions",
+      "id": "properties.element.offsetEW.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.offsetEW",
+      "id": "properties.element.offsetFB.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.offsetFB",
+      "id": "properties.element.offsetNS.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.offsetNS",
+      "id": "properties.element.rotation.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.orientToPath",
+      "id": "properties.element.scaleEW.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.rotation",
+      "id": "properties.element.scaleNS.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.rotationPivotEW",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.rotationPivotNS",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scaleEW",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scaleNS",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scalePivotEW",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scalePivotNS",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.skew",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.useRotationPivot",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.velocity",
+      "id": "properties.element.skew.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
@@ -8670,6 +12760,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:element",
       "reason": "navigate"
     },
@@ -8699,6 +12794,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:eraser",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:eraser",
       "reason": "navigate"
@@ -8710,6 +12810,36 @@
     },
     {
       "id": "properties.page.cells",
+      "surface": "float:properties:motionPoint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:motionPoint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:motionPoint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:motionPoint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:motionPoint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:motionPoint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
       "surface": "float:properties:paint",
       "reason": "navigate"
     },
@@ -8724,6 +12854,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:paint",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:paint",
       "reason": "navigate"
@@ -8732,11 +12867,6 @@
       "id": "properties.page.toolOptions",
       "surface": "float:properties:paint",
       "reason": "navigate"
-    },
-    {
-      "id": "properties.element.velocity",
-      "surface": "float:properties:peg",
-      "reason": "placeholder"
     },
     {
       "id": "properties.page.cells",
@@ -8754,6 +12884,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:peg",
       "reason": "navigate"
@@ -8764,37 +12899,47 @@
       "reason": "navigate"
     },
     {
-      "id": "properties.peg.keepProportions",
+      "id": "properties.peg.offsetEW.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.orientToPath",
+      "id": "properties.peg.offsetFB.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.pivotApplication",
+      "id": "properties.peg.offsetNS.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.rotation",
+      "id": "properties.peg.pivotEW.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.scaleEW",
+      "id": "properties.peg.pivotNS.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.scaleNS",
+      "id": "properties.peg.rotation.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.skew",
+      "id": "properties.peg.scaleEW.function",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.scaleNS.function",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.skew.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
@@ -8814,6 +12959,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:pencil",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:pencil",
       "reason": "navigate"
@@ -8839,6 +12989,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:polyline",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:polyline",
       "reason": "navigate"
@@ -8864,6 +13019,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:select",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:select",
       "reason": "navigate"
@@ -8871,6 +13031,36 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:select",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:skeleton",
       "reason": "navigate"
     },
     {
@@ -20929,21 +25119,11 @@
       "reason": "typing"
     },
     {
-      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.cellMenu.timeline.cell.fitSound",
       "surface": "timelineContextMenu:cells",
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
-      "surface": "timelineContextMenu:row",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row",
       "reason": "placeholder"
@@ -20954,8 +25134,13 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
-      "surface": "timelineContextMenu:row:drawing",
+      "id": "timeline.rowMenu.timeline.row.importVectorize",
+      "surface": "timelineContextMenu:row:bone",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:bone",
       "reason": "placeholder"
     },
     {
@@ -20966,6 +25151,16 @@
     {
       "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row:drawing",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importVectorize",
+      "surface": "timelineContextMenu:row:skeleton",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:skeleton",
       "reason": "placeholder"
     },
     {
@@ -21171,6 +25366,16 @@
       ]
     },
     {
+      "id": "menu:Edit/Paste Special Again",
+      "surface": "menu",
+      "commands": [
+        "edit.pasteSpecial"
+      ],
+      "params": {
+        "useLast": true
+      }
+    },
+    {
       "id": "menu:Edit/Paste as New Element",
       "surface": "menu",
       "commands": [
@@ -21319,6 +25524,16 @@
       }
     },
     {
+      "id": "menu:View/Centre on Pointer",
+      "surface": "menu",
+      "commands": [
+        "view.pan.set"
+      ],
+      "params": {
+        "atPointer": true
+      }
+    },
+    {
       "id": "menu:View/Previous Frame",
       "surface": "menu",
       "commands": [
@@ -21383,6 +25598,78 @@
       "commands": [
         "window.fullScreen.set"
       ]
+    },
+    {
+      "id": "menu:View/Staging Display/Show All Pegs",
+      "surface": "menu",
+      "commands": [
+        "anim.display.allPegs.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Pivot Path",
+      "surface": "menu",
+      "commands": [
+        "anim.display.pivotPath.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Peg Ghosts",
+      "surface": "menu",
+      "commands": [
+        "anim.display.pegGhosts.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Element Arms",
+      "surface": "menu",
+      "commands": [
+        "anim.display.arms.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Frame Markers",
+      "surface": "menu",
+      "commands": [
+        "anim.display.frameMarkers.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Effects in Views",
+      "surface": "menu",
+      "commands": [
+        "fx.allEffects.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Bone Envelopes",
+      "surface": "menu",
+      "commands": [
+        "anim.display.envelopes.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Smooth Paths",
+      "surface": "menu",
+      "commands": [
+        "anim.display.smoothPaths.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Smooth Tool Furniture",
+      "surface": "menu",
+      "commands": [
+        "anim.display.antialiasToolOverlays.set"
+      ],
+      "params": {}
     },
     {
       "id": "menu:Drawing/Flatten",
@@ -22023,6 +26310,211 @@
       "params": {
         "revealElementId": null
       }
+    },
+    {
+      "id": "menu:Animation/Add Peg",
+      "surface": "menu",
+      "commands": [
+        "anim.peg.create"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Add Parent Peg",
+      "surface": "menu",
+      "commands": [
+        "anim.peg.create"
+      ],
+      "params": {
+        "wrapIds": []
+      }
+    },
+    {
+      "id": "menu:Animation/Attach to Next Object",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.attach"
+      ],
+      "params": {
+        "parentId": "next"
+      }
+    },
+    {
+      "id": "menu:Animation/Detach from Parent",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.detach"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Select/Parent",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/Children",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/First Child",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/Previous Sibling",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "prevSibling"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/Next Sibling",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling"
+      }
+    },
+    {
+      "id": "menu:Animation/Select Skeleton Root",
+      "surface": "menu",
+      "commands": [
+        "anim.skeleton.root.select"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Copy Rest Pose to Current Frame",
+      "surface": "menu",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "scope": "frame"
+      }
+    },
+    {
+      "id": "menu:Animation/Copy Rest Pose to All Keyframes",
+      "surface": "menu",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "scope": "allKeyframes"
+      }
+    },
+    {
+      "id": "menu:Animation/Flip Horizontal",
+      "surface": "menu",
+      "commands": [
+        "anim.flip.apply"
+      ],
+      "params": {
+        "axis": "horizontal"
+      }
+    },
+    {
+      "id": "menu:Animation/Flip Vertical",
+      "surface": "menu",
+      "commands": [
+        "anim.flip.apply"
+      ],
+      "params": {
+        "axis": "vertical"
+      }
+    },
+    {
+      "id": "menu:Animation/Move Forward",
+      "surface": "menu",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "forward"
+      }
+    },
+    {
+      "id": "menu:Animation/Move Backward",
+      "surface": "menu",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "backward"
+      }
+    },
+    {
+      "id": "menu:Animation/Reset",
+      "surface": "menu",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Stretch…",
+      "surface": "menu",
+      "commands": [
+        "anim.stretch.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Cycle Rotate Tools",
+      "surface": "menu",
+      "commands": [
+        "anim.tool.set"
+      ],
+      "params": {
+        "tool": "rotate",
+        "cycleRotate": true
+      }
+    },
+    {
+      "id": "menu:Animation/Peg-Only Mode",
+      "surface": "menu",
+      "commands": [
+        "anim.pegOnlyMode.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Snap Last Keyframe",
+      "surface": "menu",
+      "commands": [
+        "anim.snapLastKey.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Select Current Camera",
+      "surface": "menu",
+      "commands": [
+        "anim.camera.select"
+      ],
+      "params": {}
     },
     {
       "id": "menu:Play/Play",
@@ -23167,6 +27659,37 @@
       }
     },
     {
+      "id": "key:Primary+Alt+Up@staging",
+      "surface": "keymap",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "forward"
+      }
+    },
+    {
+      "id": "key:Primary+Alt+Down@staging",
+      "surface": "keymap",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "backward"
+      }
+    },
+    {
+      "id": "key:Shift+R@staging",
+      "surface": "keymap",
+      "commands": [
+        "anim.tool.set"
+      ],
+      "params": {
+        "tool": "rotate",
+        "cycleRotate": true
+      }
+    },
+    {
       "id": "key:Primary+Shift+T@global",
       "surface": "keymap",
       "commands": [
@@ -23630,24 +28153,131 @@
       "view": "camera",
       "tool": "scene:select",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
       "view": "camera",
       "tool": "scene:transform",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
       "view": "camera",
       "tool": "scene:skew",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:rotate",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:scale",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.bone.pose.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:motion",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:record",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.record.run",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneCreate",
+      "commands": [
+        "anim.skeleton.create",
+        "anim.bone.create"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneSetup",
+      "commands": [
+        "anim.bone.rest.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneManipulate",
+      "commands": [
+        "anim.bone.pose.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneInverse",
+      "commands": [
+        "anim.bone.reach.apply"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneForward",
+      "commands": [
+        "anim.bone.reach.apply"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneInfluence",
+      "commands": [
+        "anim.bone.influence.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneParent",
+      "commands": [
+        "anim.bone.parent.set"
       ]
     },
     {
@@ -23695,7 +28325,10 @@
       "commands": [
         "element.order.set",
         "element.parent.set",
-        "element.parent.remove"
+        "element.parent.remove",
+        "anim.bone.parent.set",
+        "anim.skeleton.skin.add",
+        "anim.skeleton.skin.remove"
       ]
     },
     {
@@ -23725,6 +28358,157 @@
       "tool": "tracks:moveCells",
       "commands": [
         "cell.range.move"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "*",
+      "commands": [
+        "anim.tool.set",
+        "view.zoom.set",
+        "anim.camera.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:select",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:transform",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:skew",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:rotate",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:scale",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:motion",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "*",
+      "commands": [
+        "anim.tool.set",
+        "view.zoom.set",
+        "anim.camera.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:select",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:transform",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:skew",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:rotate",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:scale",
+      "commands": [
+        "element.select",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:motion",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
       ]
     }
   ],
@@ -23776,6 +28560,28 @@
       "surface": "xsheet",
       "commands": [
         "element.order.set"
+      ]
+    },
+    {
+      "id": "functionEditor:plotClick",
+      "surface": "functionEditor",
+      "commands": [
+        "anim.function.key.add",
+        "anim.function.key.remove"
+      ]
+    },
+    {
+      "id": "functionEditor:keyDrag",
+      "surface": "functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor:duplicateDrag",
+      "surface": "functionEditor",
+      "commands": [
+        "anim.function.key.duplicate"
       ]
     }
   ],
@@ -23841,28 +28647,164 @@
       "file": "desktop/src/prefs/AgentAccessPage.tsx"
     },
     {
+      "command": "anim.bone.influence.set",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
+    },
+    {
       "command": "anim.camera.current.get",
       "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "anim.camera.get",
+      "file": "desktop/src/panels/CameraFields.tsx"
     },
     {
       "command": "anim.camera.list",
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
+      "command": "anim.channel.cut",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "anim.evaluate",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.function.key.add",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.duplicate",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.remove",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.list",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.preset.apply",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.get",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.get",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
+    },
+    {
+      "command": "anim.functionEditor.syncFrame.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.view.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.view.set",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
       "command": "anim.key.list",
       "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.key.list",
+      "file": "desktop/src/shell/makeActions.tsx"
     },
     {
       "command": "anim.loop.set",
       "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
+      "command": "anim.node.get",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.node.get",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "anim.node.options.set",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.node.pathDisplay.set",
+      "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
       "command": "anim.path.lockDepth.set",
       "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
+      "command": "anim.path.point.remove",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.path.point.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.pegOnlyMode.set",
+      "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "anim.record.options.get",
+      "file": "desktop/src/panels/MotionRecordingPanel.tsx"
+    },
+    {
+      "command": "anim.skeleton.get",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
+    },
+    {
       "command": "anim.tool.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "anim.tool.get",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
+    },
+    {
+      "command": "anim.tool.get",
+      "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "anim.tool.set",
+      "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "anim.transform.set",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "anim.transform.set",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.view.get",
+      "file": "desktop/src/panels/ViewChrome.tsx"
+    },
+    {
+      "command": "anim.view.slot.select",
+      "file": "desktop/src/panels/ViewChrome.tsx"
     },
     {
       "command": "app.info.get",
@@ -23973,6 +28915,10 @@
       "file": "desktop/src/shell/toolbarGroups.tsx"
     },
     {
+      "command": "edit.clipboard.get",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
       "command": "edit.history.get",
       "file": "desktop/src/state/store.ts"
     },
@@ -23987,6 +28933,18 @@
     {
       "command": "edit.selection.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "edit.selection.get",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "edit.selection.get",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "edit.selection.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
     },
     {
       "command": "element.collapsed.set",
@@ -24011,6 +28969,10 @@
     {
       "command": "element.drawing.list",
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
+      "command": "element.get",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
     },
     {
       "command": "element.get",
@@ -24102,6 +29064,10 @@
     },
     {
       "command": "playback.state.get",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "playback.state.get",
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
@@ -24123,6 +29089,14 @@
     {
       "command": "prefs.get",
       "file": "desktop/src/panels/DrawingInspectorPage.tsx"
+    },
+    {
+      "command": "prefs.get",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "prefs.get",
+      "file": "desktop/src/panels/useDistanceUnits.ts"
     },
     {
       "command": "prefs.get",
@@ -24234,6 +29208,10 @@
     },
     {
       "command": "timeline.currentFrame.set",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "timeline.currentFrame.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
@@ -24267,6 +29245,10 @@
     {
       "command": "timeline.transferOptions.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "timeline.view.set",
+      "file": "desktop/src/shell/makeActions.tsx"
     },
     {
       "command": "timeline.view.set",
@@ -24405,6 +29387,10 @@
       "file": "desktop/src/panels/PanelBody.tsx"
     },
     {
+      "command": "view.pan.set",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
       "command": "view.transform.get",
       "file": "desktop/src/panels/ViewChrome.tsx"
     },
@@ -24446,7 +29432,15 @@
     },
     {
       "command": "window.panel.set",
+      "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "window.panel.set",
       "file": "desktop/src/panels/PanelBody.tsx"
+    },
+    {
+      "command": "window.panel.set",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
     },
     {
       "command": "window.panel.set",
@@ -24543,6 +29537,14 @@
       "query": "window.toolbar.list"
     },
     {
+      "surface": "dialog:Cut Channel Keys",
+      "query": "anim.key.list"
+    },
+    {
+      "surface": "dialog:Cut Channel Keys",
+      "query": "edit.selection.get"
+    },
+    {
       "surface": "dialog:Cut Special",
       "query": "timeline.transferOptions.get"
     },
@@ -24565,6 +29567,14 @@
     {
       "surface": "dialog:Opening project",
       "query": "job.wait"
+    },
+    {
+      "surface": "dialog:Paste Motion Point Properties",
+      "query": "edit.clipboard.get"
+    },
+    {
+      "surface": "dialog:Paste Special",
+      "query": "edit.clipboard.get"
     },
     {
       "surface": "dialog:Paste Special",
@@ -24723,6 +29733,246 @@
       "query": "xsheet.exposures.get"
     },
     {
+      "surface": "float:functionEditor",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "anim.function.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "anim.functionEditor.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "edit.selection.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "prefs.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:functionEditor",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "anim.function.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "anim.functionEditor.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "edit.selection.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "prefs.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "anim.function.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "anim.functionEditor.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "edit.selection.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "prefs.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:functionEditor:pivot",
+      "query": "workspace.list"
+    },
+    {
       "surface": "float:history",
       "query": "agent.server.status"
     },
@@ -24780,6 +30030,70 @@
     },
     {
       "surface": "float:history",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "anim.record.options.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:motionRecording",
       "query": "workspace.list"
     },
     {
@@ -24853,6 +30167,26 @@
     {
       "surface": "float:pen",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "anim.skeleton.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "anim.tool.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "prefs.get"
     },
     {
       "surface": "float:properties:brush",
@@ -24933,6 +30267,22 @@
     {
       "surface": "float:properties:brush",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:camera",
+      "query": "anim.camera.get"
+    },
+    {
+      "surface": "float:properties:camera",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:camera",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:camera",
+      "query": "prefs.get"
     },
     {
       "surface": "float:properties:contourEditor",
@@ -25036,6 +30386,14 @@
     },
     {
       "surface": "float:properties:element",
+      "query": "anim.evaluate"
+    },
+    {
+      "surface": "float:properties:element",
+      "query": "anim.node.get"
+    },
+    {
+      "surface": "float:properties:element",
       "query": "cell.selection.get"
     },
     {
@@ -25043,6 +30401,14 @@
       "query": "element.get"
     },
     {
+      "surface": "float:properties:element",
+      "query": "playback.state.get"
+    },
+    {
+      "surface": "float:properties:element",
+      "query": "prefs.get"
+    },
+    {
       "surface": "float:properties:eraser",
       "query": "agent.server.status"
     },
@@ -25121,6 +30487,10 @@
     {
       "surface": "float:properties:eraser",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:motionPoint",
+      "query": "prefs.get"
     },
     {
       "surface": "float:properties:paint",
@@ -25204,7 +30574,15 @@
     },
     {
       "surface": "float:properties:peg",
+      "query": "anim.evaluate"
+    },
+    {
+      "surface": "float:properties:peg",
       "query": "anim.key.list"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "anim.node.get"
     },
     {
       "surface": "float:properties:peg",
@@ -25215,6 +30593,14 @@
       "query": "element.get"
     },
     {
+      "surface": "float:properties:peg",
+      "query": "playback.state.get"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "prefs.get"
+    },
+    {
       "surface": "float:properties:pencil",
       "query": "agent.server.status"
     },
@@ -25453,6 +30839,38 @@
     {
       "surface": "float:properties:select",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.evaluate"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.key.list"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.node.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.skeleton.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "playback.state.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "prefs.get"
     },
     {
       "surface": "float:text",
@@ -25620,6 +31038,10 @@
     },
     {
       "surface": "loadReport",
+      "query": "anim.view.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "app.state.get"
     },
     {
@@ -25721,6 +31143,10 @@
     {
       "surface": "main",
       "query": "anim.tool.get"
+    },
+    {
+      "surface": "main",
+      "query": "anim.view.get"
     },
     {
       "surface": "main",
@@ -25881,6 +31307,10 @@
     {
       "surface": "startScreen",
       "query": "anim.tool.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "anim.view.get"
     },
     {
       "surface": "startScreen",
@@ -26311,6 +31741,48 @@
       ]
     },
     {
+      "command": "anim.bone.delete",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.bone.influence.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.bone.pose.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.bone.rest.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.boneChained",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "anim.busyDeforming",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "anim.camera.create",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "anim.camera.current.get",
       "files": [
         "desktop/src/shell/Toolbars.tsx"
@@ -26329,16 +31801,213 @@
       ]
     },
     {
+      "command": "anim.camera.get",
+      "files": [
+        "desktop/src/panels/CameraFields.tsx"
+      ]
+    },
+    {
       "command": "anim.camera.list",
       "files": [
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
+      "command": "anim.camera.select",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "anim.camera.set",
+      "files": [
+        "desktop/src/panels/CameraFields.tsx"
+      ]
+    },
+    {
       "command": "anim.changed",
       "files": [
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.channel.copy",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.channel.cut",
+      "files": [
+        "desktop/src/functionEditor/ChannelCutDialog.tsx",
+        "desktop/src/shell/makeActions.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.channel.paste",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.allPegs.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.antialiasToolOverlays.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.arms.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.changed",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx",
+        "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "anim.display.envelopes.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.frameMarkers.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.pegGhosts.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.pivotPath.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.smoothPaths.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.evaluate",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.curveType.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.add",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.duplicate",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.remove",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.list",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.preset.apply",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.get",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.syncFrame.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.view.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "anim.hierarchy.attach",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.hierarchy.detach",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.hierarchy.select",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.hierarchyCycle",
+      "files": [
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
@@ -26350,7 +32019,8 @@
     {
       "command": "anim.key.list",
       "files": [
-        "desktop/src/panels/ElementPage.tsx"
+        "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/shell/makeActions.tsx"
       ]
     },
     {
@@ -26366,10 +32036,83 @@
       ]
     },
     {
+      "command": "anim.node.get",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "anim.node.options.set",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.node.pathDisplay.set",
+      "files": [
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "anim.path.lockDepth.set",
       "files": [
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.path.point.add",
+      "files": [
+        "desktop/src/panels/MotionPointPage.tsx"
+      ]
+    },
+    {
+      "command": "anim.path.point.remove",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/MotionPointPage.tsx"
+      ]
+    },
+    {
+      "command": "anim.path.point.select",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts",
+        "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/propertiesPage.ts",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "anim.path.point.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/MotionPointPage.tsx"
+      ]
+    },
+    {
+      "command": "anim.pegOnlyMode.set",
+      "files": [
+        "desktop/src/shell/Toolbars.tsx"
+      ]
+    },
+    {
+      "command": "anim.pegOnlyNoPeg",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "anim.record.options.get",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.record.options.set",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
       ]
     },
     {
@@ -26391,17 +32134,95 @@
       ]
     },
     {
+      "command": "anim.skeleton.delete",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.skeleton.get",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.skeleton.restPose.apply",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.skeleton.root.select",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.skeleton.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.stretch.apply",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "anim.tool.changed",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
-        "desktop/src/canvas/toolFamily.ts"
+        "desktop/src/canvas/toolFamily.ts",
+        "desktop/src/panels/SkeletonFields.tsx",
+        "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
       "command": "anim.tool.get",
       "files": [
         "desktop/src-tauri/src/host.rs",
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
+        "desktop/src/shell/Toolbars.tsx"
+      ]
+    },
+    {
+      "command": "anim.tool.set",
+      "files": [
+        "desktop/src/shell/Toolbars.tsx"
+      ]
+    },
+    {
+      "command": "anim.transform.set",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.valueOutOfRange",
+      "files": [
+        "desktop/src/shell/NumericField.tsx",
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "anim.view.get",
+      "files": [
+        "desktop/src/panels/ViewChrome.tsx"
+      ]
+    },
+    {
+      "command": "anim.view.slot.select",
+      "files": [
+        "desktop/src/panels/ViewChrome.tsx"
+      ]
+    },
+    {
+      "command": "animationTools.pegOnlyMode",
+      "files": [
+        "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
@@ -26413,6 +32234,7 @@
     {
       "command": "app.context.changed",
       "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx"
       ]
     },
@@ -26451,6 +32273,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
@@ -26483,6 +32306,7 @@
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/shell/NumericField.tsx",
         "desktop/src/shell/refusals.ts"
       ]
     },
@@ -26508,6 +32332,12 @@
       "command": "arrange.front",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "bone.length",
+      "files": [
+        "desktop/src/functionEditor/editor.ts"
       ]
     },
     {
@@ -26724,6 +32554,12 @@
       ]
     },
     {
+      "command": "channelCut.none",
+      "files": [
+        "desktop/src/functionEditor/ChannelCutDialog.tsx"
+      ]
+    },
+    {
       "command": "checkProject.issues",
       "files": [
         "desktop/src/shell/infoDialogs.tsx"
@@ -26756,12 +32592,14 @@
     {
       "command": "command.disabled",
       "files": [
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/shell/refusals.ts"
       ]
     },
     {
       "command": "command.notImplemented",
       "files": [
+        "desktop/src/shell/refusals.ts",
         "desktop/src/state/store.ts"
       ]
     },
@@ -26902,9 +32740,15 @@
       "command": "doc.changed",
       "files": [
         "desktop/src-tauri/src/menu.rs",
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -27226,6 +33070,12 @@
       ]
     },
     {
+      "command": "edit.clipboard.get",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "edit.copy",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
@@ -27281,6 +33131,12 @@
       ]
     },
     {
+      "command": "edit.nothingToUndo",
+      "files": [
+        "desktop/src-tauri/src/ipc.rs"
+      ]
+    },
+    {
       "command": "edit.paste",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
@@ -27291,13 +33147,16 @@
     {
       "command": "edit.pasteSpecial",
       "files": [
+        "desktop/src/functionEditor/PointPasteDialog.tsx",
         "desktop/src/shell/makeActions.tsx"
       ]
     },
     {
       "command": "edit.redo",
       "files": [
-        "desktop/src-tauri/src/menu.rs"
+        "desktop/src-tauri/src/ipc.rs",
+        "desktop/src-tauri/src/menu.rs",
+        "desktop/src/ipc/engine.ts"
       ]
     },
     {
@@ -27311,6 +33170,8 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -27318,7 +33179,22 @@
     {
       "command": "edit.selection.get",
       "files": [
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "edit.selection.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "edit.undo",
+      "files": [
+        "desktop/src-tauri/src/ipc.rs",
+        "desktop/src/ipc/engine.ts"
       ]
     },
     {
@@ -27344,6 +33220,7 @@
     {
       "command": "element.collapsed.set",
       "files": [
+        "desktop/src/canvas/viewMenus.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/menus.ts"
       ]
@@ -27374,6 +33251,12 @@
       "command": "element.created",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "element.current.set",
+      "files": [
+        "desktop/src/panels/propertiesPage.ts"
       ]
     },
     {
@@ -27433,6 +33316,7 @@
     {
       "command": "element.get",
       "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/makeActions.tsx",
@@ -27455,6 +33339,7 @@
     {
       "command": "element.lock.set",
       "files": [
+        "desktop/src/canvas/viewMenus.ts",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -27505,6 +33390,7 @@
     {
       "command": "element.order.move",
       "files": [
+        "desktop/src/canvas/viewMenus.ts",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]
@@ -27567,8 +33453,11 @@
     {
       "command": "element.state.changed",
       "files": [
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -27651,10 +33540,167 @@
       ]
     },
     {
+      "command": "functionEditor.addKey",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.channel",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.constant",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.curveType",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.deleteKey",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.fit",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.frame",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.grid",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.header",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.lockInTime",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.panelSide",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.pivotProjection",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.plot",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.pointFrame",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.pointValue",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.projection",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.readout",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.reshape",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.reshapePreset",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.showPanel",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.showToolbars",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.syncFrame",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.value",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.values",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.allEffects.set",
+      "files": [
+        "desktop/src-tauri/src/menu_model.rs",
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "general.startup.behaviour",
       "files": [
         "desktop/src/App.tsx",
         "desktop/src/start/StartScreen.tsx"
+      ]
+    },
+    {
+      "command": "gesture.targetChanged",
+      "files": [
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
@@ -28031,6 +34077,42 @@
       ]
     },
     {
+      "command": "motionPoint.next",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "motionPoint.previous",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "motionRecording.autoExtend",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "motionRecording.captureSpeed",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "motionRecording.hint",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "motionRecording.smoothness",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
       "command": "o.json",
       "files": [
         "desktop/src-tauri/src/diagnostics.rs"
@@ -28177,12 +34259,14 @@
     {
       "command": "playback.started",
       "files": [
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
       "command": "playback.state.get",
       "files": [
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
@@ -28195,6 +34279,7 @@
     {
       "command": "playback.stopped",
       "files": [
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
@@ -28224,6 +34309,8 @@
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -28238,6 +34325,8 @@
         "desktop/src/App.tsx",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -28381,13 +34470,18 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/MotionRecordingPanel.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/panels/PenPanel.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/panels/ViewChrome.tsx",
         "desktop/src/shell/ConfirmationSheet.tsx",
         "desktop/src/shell/LoadReportWindow.tsx",
@@ -28487,8 +34581,16 @@
       ]
     },
     {
+      "command": "properties.bone",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
       "command": "properties.camera",
       "files": [
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx"
       ]
     },
@@ -28541,27 +34643,15 @@
       ]
     },
     {
-      "command": "properties.element.velocity",
+      "command": "properties.motionPoint",
       "files": [
-        "desktop/src/panels/ElementPage.tsx"
+        "desktop/src/panels/MotionPointPage.tsx"
       ]
     },
     {
-      "command": "properties.peg",
+      "command": "properties.skeleton",
       "files": [
-        "desktop/src/panels/ElementPage.tsx"
-      ]
-    },
-    {
-      "command": "properties.peg.constantZ",
-      "files": [
-        "desktop/src/panels/ElementPage.tsx"
-      ]
-    },
-    {
-      "command": "properties.peg.loops",
-      "files": [
-        "desktop/src/panels/ElementPage.tsx"
+        "desktop/src/panels/SkeletonFields.tsx"
       ]
     },
     {
@@ -28598,6 +34688,12 @@
       "command": "render.inlineTooLarge",
       "files": [
         "desktop/src-tauri/src/attached.rs"
+      ]
+    },
+    {
+      "command": "select.skeletonRoot",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {
@@ -28644,6 +34740,12 @@
         "desktop/src/App.tsx",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "shell.functionEditor",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
       ]
     },
     {
@@ -28810,6 +34912,20 @@
       "command": "spike.unsupported",
       "files": [
         "desktop/src-tauri/src/spikes/tablet/mod.rs"
+      ]
+    },
+    {
+      "command": "staging.units.coordinate",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts"
+      ]
+    },
+    {
+      "command": "staging.units.showSuffix",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts"
       ]
     },
     {
@@ -29035,7 +35151,19 @@
       ]
     },
     {
+      "command": "timeline.cell.copyKeys",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.cell.cut",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.cell.cutKeys",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]
@@ -29119,6 +35247,12 @@
       ]
     },
     {
+      "command": "timeline.cell.pasteKeys",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.cell.pasteNewDrawings",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -29165,6 +35299,7 @@
       "files": [
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -29178,6 +35313,7 @@
     {
       "command": "timeline.currentFrame.set",
       "files": [
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx"
@@ -29444,6 +35580,12 @@
       ]
     },
     {
+      "command": "timeline.row.pathDisplay",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.row.pegReset",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -29649,6 +35791,7 @@
     {
       "command": "timeline.view.set",
       "files": [
+        "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
     },
@@ -30023,6 +36166,12 @@
       ]
     },
     {
+      "command": "ui.statusBar.set",
+      "files": [
+        "desktop/src-tauri/src/menu_model.rs"
+      ]
+    },
+    {
       "command": "ui.theme.list",
       "files": [
         "desktop/src/state/store.ts"
@@ -30073,9 +36222,28 @@
       ]
     },
     {
+      "command": "view.pan.set",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "view.rotation.set",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "view.transform.get",
       "files": [
         "desktop/src/panels/ViewChrome.tsx"
+      ]
+    },
+    {
+      "command": "view.transform.reset",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
       ]
     },
     {
@@ -30087,7 +36255,8 @@
     {
       "command": "view.zoom.set",
       "files": [
-        "desktop/src-tauri/src/menu.rs"
+        "desktop/src-tauri/src/menu.rs",
+        "desktop/src/shell/makeActions.tsx"
       ]
     },
     {
@@ -30133,7 +36302,9 @@
         "desktop/src-tauri/src/floats.rs",
         "desktop/src/App.tsx",
         "desktop/src/dock/DockArea.tsx",
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/shell/StatusBar.tsx"
       ]
     },

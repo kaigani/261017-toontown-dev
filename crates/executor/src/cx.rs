@@ -555,6 +555,12 @@ impl Cx {
         }
     }
 
+    /// Whether [`Cx::document`] is the committed document (no transaction open, nothing staged): what a cache keyed by
+    /// the document revision may serve, since the revision changes on every commit (undo and redo included).
+    pub(crate) fn reads_committed(&self) -> bool {
+        self.txns.is_empty() && self.staged.is_none()
+    }
+
     pub(crate) fn app(&self) -> &AppContext {
         &self.session.app
     }
@@ -708,6 +714,14 @@ impl Cx {
         touched: impl IntoIterator<Item = String>,
         structural: bool,
     ) -> Result<(), CommandError> {
+        // F-93 (05 §13.3; design note 12 §5): a skin's drawing cannot change while its deformation is being computed.
+        for (key, _) in changes {
+            if let EntryKey::Drawing(d) = key
+                && let Some(job) = self.session().skin_jobs.busy_drawing(d.as_str())
+            {
+                return Err(crate::skin_jobs::busy(&job, "this skin drawing"));
+            }
+        }
         let doc = self.staging_doc()?;
         // The redo of a new step is the verified patch its first undo returns (`replay`).
         let (next, commits) = doc.with_patched_entries_undo_only(changes).map_err(model_error)?;
@@ -908,6 +922,9 @@ impl Cx {
         if !changes.is_empty() {
             self.stage(&changes, Vec::new(), true)?;
         }
+        // Ruling F-123: a bone a generic move gave a new parent keeps its rest place and direction (the conversion
+        // `anim.bone.parent.set` makes), whichever command moved it.
+        crate::commands::anim_bone::settle_moved_bones(self, &before)?;
         if let Some(st) = self.staged.as_mut() {
             st.settled = true;
         }

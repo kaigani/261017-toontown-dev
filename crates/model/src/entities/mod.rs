@@ -321,10 +321,32 @@ impl<T> Default for ChildList<T> {
     }
 }
 
+/// A child's stub as it serialises (the same object as [`Stub::to_json`] without a name: the ID field, then `type`),
+/// written from the child's ID without building it (ruling F-58: serialising a list of children allocates nothing,
+/// and the typed estimate walks it as the list of IDs it holds).
+struct StubOut<'a> {
+    id: &'a Id,
+    ty: ObjectType,
+}
+
+impl Serialize for StubOut<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let mut st = s.serialize_struct("Stub", 2)?;
+        st.serialize_field(self.ty.id_field(), self.id)?;
+        st.serialize_field("type", &self.ty)?;
+        st.end()
+    }
+}
+
 impl<T: ModelObject> Serialize for ChildList<T> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        let stubs: Vec<Value> = self.ids.iter().map(|id| Stub::new(id.clone(), T::TYPE, None).to_json()).collect();
-        stubs.serialize(s)
+        use serde::ser::SerializeSeq;
+        let mut seq = s.serialize_seq(Some(self.ids.len()))?;
+        for id in &self.ids {
+            seq.serialize_element(&StubOut { id, ty: T::TYPE })?;
+        }
+        seq.end()
     }
 }
 
@@ -378,7 +400,7 @@ impl<T: ModelObject> ChildRef<T> {
 
 impl<T: ModelObject> Serialize for ChildRef<T> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        Stub::new(self.id.clone(), T::TYPE, None).to_json().serialize(s)
+        StubOut { id: &self.id, ty: T::TYPE }.serialize(s)
     }
 }
 

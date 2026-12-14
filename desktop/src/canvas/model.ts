@@ -9,19 +9,50 @@
 
 import { bucketOf } from './bucket';
 import { decodeDrawing, type DecodedDrawing, FormatError } from './format';
+import { decodeSkin, deformSkin, prepareSkin, skinDrawing, type PreparedSkin } from './skin';
 import { compose, scaleOf } from './geometry';
 import { stringifyWireJson } from '../ipc/wireJson';
-import { parseSceneAnswer, residentKey, type Scene, type SceneAnswer, type SceneEntry } from './scene';
+import {
+  assembleSceneAnswer,
+  heldOf,
+  knownOf,
+  parseSceneAnswer,
+  residentKey,
+  skinOutlineKey,
+  skinKey,
+  type HeldParts,
+  type Matrix,
+  type SceneSkeleton,
+  type Scene,
+  type SceneAnswer,
+  type SceneEntry,
+} from './scene';
 
 export interface CanvasHost {
-  canvasScene(viewId: string): Promise<unknown>;
-  canvasLoad(drawingId: string, bucket: number, outline: boolean, fastPencil: boolean): Promise<ArrayBuffer>;
+  canvasScene(viewId: string, known?: Record<string, unknown>): Promise<unknown>;
+  /** The last scene answer's arrival (epoch ms), decode time and size, when the host measures it (C6.1c step (b)). */
+  sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
+  /** `skin`: an outline entry's deformed outline (§19.7), refused with `canvas.stale` when the pose moved on. */
+  canvasLoad(
+    drawingId: string,
+    bucket: number,
+    outline: boolean,
+    fastPencil: boolean,
+    part?: 'all',
+    skin?: { elementId: string; pose: string },
+  ): Promise<ArrayBuffer>;
+  /** A skin entry's TTSK payload (form 1.9, §19.4): refused with `canvas.stale` when the stamp moved on, `canvas.pending`
+   *  while its job runs. Absent: ready skin entries are not drawn. */
+  canvasSkin?(elementId: string, stamp: string): Promise<ArrayBuffer>;
 }
 
 /** Where decoded drawings go (a back end, or a recording double in tests), by resident key (`residentKey`). */
 export interface ResidentSink {
   upload(key: string, drawing: DecodedDrawing): void;
   drop(key: string): void;
+  /** A skin's deformed vertices (design note 13 §4): `3 × vertexCount` floats, 12-byte vertices (x, y, unused) in the
+   *  skeleton's drawing units, in its payload's vertex order, for the resident `key` uploaded with `skin`. */
+  deform?(key: string, positions: Float32Array): void;
 }
 
 export interface Clock {
@@ -37,6 +68,8 @@ export interface Resident {
   /** Has gradient or texture slots, so it reloads on a palette change. */
   paletteBound: boolean;
   bytes: number;
+  /** A skin's payload key (form 1.9): the resident is current while the entry's `skin.stamp` equals it. */
+  skinStamp?: string;
 }
 
 export interface FrameStats {
@@ -50,12 +83,65 @@ export interface FrameStats {
   requested: number;
 }
 
+/** One scene answer's trip (M6 C6.1c step (b), `--canvas-metrics` only): the page's times and the host's, all in
+ *  epoch milliseconds of this machine (the page's `performance.timeOrigin` plus its clock, the host's system clock). */
+export interface SceneTrip {
+  /** The page asked (`canvas_scene` sent). */
+  askedAt: number;
+  /** The decoded answer reached the model. */
+  arrivedAt: number;
+  /** `parseSceneAnswer` finished. */
+  parsedAt: number;
+  /** The model took the answer in a frame (the swap began) and finished it. */
+  swapStartAt: number;
+  swapEndAt: number;
+  /** The host's own times (`trip` of the answer, microseconds converted to milliseconds), when it sent them. */
+  host: Record<string, number> | null;
+  /** The page's arrival before the decode (epoch ms), the decode's time and the answer's bytes. */
+  decode: { receivedAt: number; decodeMs: number; bytes: number } | null;
+}
+
 type InboxItem =
-  | { kind: 'scene'; answer: SceneAnswer }
+  | {
+      kind: 'scene';
+      answer: SceneAnswer;
+      trip?: Omit<SceneTrip, 'swapStartAt' | 'swapEndAt'>;
+      /** F-75: brought by the window's commit trip, not by this model's own request (which may still be in flight). */
+      pushed?: true;
+    }
   | { kind: 'load'; key: string; drawingId: string; outline: boolean; bucket: number; bytes: ArrayBuffer }
-  | { kind: 'failed'; what: string; error: unknown };
+  | { kind: 'skin'; key: string; elementId: string; stamp: string; bytes: ArrayBuffer }
+  | {
+      kind: 'failed';
+      what: string;
+      error: unknown;
+      skin?: { key: string; stamp: string };
+      /** A deformed outline's resident key (§19.7). */
+      skinOutline?: string;
+    };
+
+/** A refusal's text, for its code (`canvas.stale`, `canvas.pending`). */
+function refusalText(e: unknown): string {
+  if (typeof e === 'string') return e;
+  if (e instanceof Error) return e.message;
+  try {
+    return JSON.stringify(e);
+  } catch {
+    return String(e);
+  }
+}
 
 const DRAWING_PREFIX = 'dr_';
+
+/** The host's trip times of an answer (`trip`: epoch microseconds, `--canvas-metrics` only) in epoch milliseconds. */
+function hostTrip(v: unknown): Record<string, number> | null {
+  const t = typeof v === 'object' && v !== null ? (v as Record<string, unknown>)['trip'] : undefined;
+  if (typeof t !== 'object' || t === null) return null;
+  const out: Record<string, number> = {};
+  for (const [k, x] of Object.entries(t as Record<string, unknown>))
+    if (typeof x === 'number') out[k] = x / 1000;
+  return out;
+}
 
 export class CanvasModel {
   readonly viewId: string;
@@ -101,11 +187,44 @@ export class CanvasModel {
   /** Called after each upload: the resident key, its bytes, and request-to-upload milliseconds (measurements). */
   onLoaded: ((key: string, bytes: number, ms: number) => void) | null = null;
   /** Called when each scene answer arrives: request-to-arrival milliseconds (measurements, E-C1: delivery). */
-  onScene: ((ms: number) => void) | null = null;
+  /** A scene answer arrived: its request-to-arrival time, and the parse of the decoded answer on the page's thread
+   *  (M6 C6.1b: the Top view's navigation budget names where the time between frames goes). */
+  onScene: ((ms: number, parseMs: number) => void) | null = null;
+  /** Each scene answer's trip in its parts, once the model has taken it (C6.1c step (b); measurements only). */
+  onTrip: ((trip: SceneTrip) => void) | null = null;
   private sceneAskedAt = 0;
+  /** The parts of the last answer the canvas holds (form 1.4, docs/canvas-format.md §13), asked by stamp. */
+  private held: HeldParts = { paths: new Map(), segments: null };
   private readonly requestedAt = new Map<string, number>();
+  /** Each resident skin's prepared payload, its stamp, its deformed-vertex buffer and the skeleton plane it was last
+   *  deformed for (design note 13 §4; `null` before its first deformation). */
+  private readonly skins = new Map<
+    string,
+    { prep: PreparedSkin; skeletonId: string; stamp: string; out: Float32Array; plane: Matrix | null }
+  >();
+  /** Skin stamps refused since the last scene answer (`canvas.pending`, `canvas.stale`): not asked again until a new
+   *  answer names them. */
+  private readonly skinRefused = new Map<string, string>();
+  /** Skin stamps whose load failed (any other refusal, a payload the decoder refuses, a transport failure; §19.2, F-127
+   *  item 6): drawn undeformed through their entry's `matrix` and never asked again; a new stamp is asked as usual. */
+  private readonly skinFailed = new Map<string, string>();
+  /** Deformed outlines (§19.7; F-126) by resident key, which names the pose: refused as stale since the last scene
+   *  answer (asked again only if a new answer names the pose), failed (never asked again: drawn undeformed), and the
+   *  last pose loaded per drawing and element (drawn while a new pose loads). */
+  private readonly outlineRefused = new Set<string>();
+  private readonly outlineFailed = new Set<string>();
+  private readonly outlineHeld = new Map<string, string>();
+  /** A bone drag's preview while it lasts (design note 13 §11, §12): applied again to a scene answer that arrives
+   *  meanwhile. `null` when no preview is drawn. */
+  private preview: SkinPreview | null = null;
+  /** The outline entries a preview gave its pose (design note 13 §12), with the answer's pose to restore at its end. */
+  private readonly outlineFrom = new Map<SceneEntry, string>();
   /** The last applied scene, as text: an identical answer changes nothing (no redraw, no reload). */
-  private sceneText = '';
+  /** The last composition's text (null: not written yet, `sceneComposition` holds it), its small members' text, and the
+   *  composition itself. */
+  private sceneText: string | null = '';
+  private sceneHead = '';
+  private sceneComposition: unknown = null;
 
   constructor(viewId: string, host: CanvasHost, sink: ResidentSink, clock: Clock, budgetMs = 4) {
     this.viewId = viewId;
@@ -113,6 +232,68 @@ export class CanvasModel {
     this.sink = sink;
     this.clock = clock;
     this.budgetMs = budgetMs;
+  }
+
+  /** The highest `documentRev` of a scene answer this model applied or queued (F-75): a change notice at or below it is
+   *  already applied, and an answer below it is older than what the view shows. `null` before any, and after a
+   *  generation change. */
+  private coveredRev: bigint | null = null;
+  /** The `buildSeq` of that answer (form 1.7; ruling F-83 item 6): of two answers of the same revision, the one built
+   *  later describes the later state. `null` when that answer carried none (an older form). */
+  private coveredSeq: bigint | null = null;
+
+  /** The `known` member of this view's next ask (§13.1): the stamps of the parts it holds, or `undefined` (whole). */
+  knownStamps(): Record<string, unknown> | undefined {
+    return this.held.paths.size > 0 || this.held.segments ? knownOf(this.held) : undefined;
+  }
+
+  /** F-75 (design note 4 §8.5): whether a change notice at `rev` is already applied (an answer at or above it). */
+  covers(rev: bigint): boolean {
+    return this.coveredRev !== null && rev <= this.coveredRev;
+  }
+
+  /** Whether an answer at `rev` (built `seq`) is older than one this model applied or queued (it is discarded): a lower
+   *  revision, or the same revision built earlier (F-83 item 6: the commit trip and a view's own request are not
+   *  ordered against each other; the kernel's build sequence orders them). */
+  private older(rev: bigint | null, seq: bigint | null = null): boolean {
+    if (rev === null || this.coveredRev === null) return false;
+    if (rev !== this.coveredRev) return rev < this.coveredRev;
+    return seq !== null && this.coveredSeq !== null && seq < this.coveredSeq;
+  }
+
+  /** Records the newest answer applied or queued: its revision and build sequence. */
+  private cover(rev: bigint | null, seq: bigint | null): void {
+    if (rev === null) return;
+    this.coveredRev = rev;
+    this.coveredSeq = seq;
+  }
+
+  /**
+   * F-75 (design note 4 §8.5): a scene answer the window's commit, undo or redo brought back in its own trip, taken as
+   * a trip's answer: assembled from the parts held (R16: a kept part not held asks again whole), parsed, queued for a
+   * frame (F2), the drawings it needs asked at once. An older generation's answer, or one below the revision held, is
+   * dropped.
+   */
+  pushAnswer(v: unknown): void {
+    let assembled: unknown;
+    try {
+      assembled = assembleSceneAnswer(v, this.held);
+    } catch {
+      this.held = { paths: new Map(), segments: null };
+      this.markDirty();
+      return;
+    }
+    try {
+      const answer = parseSceneAnswer(assembled);
+      if (this.generation !== null && answer.generation < this.generation) return;
+      if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) return;
+      this.held = heldOf(assembled);
+      this.cover(answer.scene.documentRev, answer.scene.buildSeq);
+      this.inbox.push({ kind: 'scene', answer, pushed: true });
+      if (answer.generation === this.generation) this.requestLoadsFor(answer.scene);
+    } catch (e) {
+      this.inbox.push({ kind: 'failed', what: 'pushed scene', error: e });
+    }
   }
 
   /** An engine event arrived: the composition may have changed. */
@@ -128,6 +309,10 @@ export class CanvasModel {
     if (this.generation === generation) return;
     this.generation = generation;
     this.dropAll();
+    // §13.1: a new generation's first ask names no stamps (C61C-R1S-02); the held parts were the old engine's.
+    this.held = { paths: new Map(), segments: null };
+    this.coveredRev = null;
+    this.coveredSeq = null;
     this.dirty = true;
   }
 
@@ -168,11 +353,18 @@ export class CanvasModel {
     const camera = s.viewType === 'camera' ? s.camera : null;
     for (const e of s.entries) {
       const key = residentKey(e);
-      if (!entries.has(key)) entries.set(key, e);
-      if (camera && e.matrix) {
-        const b = bucketOf(scaleOf(compose(camera.cameraToView, e.matrix)));
-        const best = buckets.get(key);
-        buckets.set(key, best === undefined ? b : Math.max(best, b));
+      const pose = skinOutlineKey(e);
+      const keys: [string, Matrix | undefined][] = [
+        [key, e.skinOutline && e.drawn ? e.drawn.matrix : e.matrix],
+      ];
+      if (pose !== null && pose !== key) keys.push([pose, e.skinOutline?.plane]);
+      for (const [k, m] of keys) {
+        if (!entries.has(k)) entries.set(k, e);
+        if (camera && m) {
+          const b = bucketOf(scaleOf(compose(camera.cameraToView, m)));
+          const best = buckets.get(k);
+          buckets.set(k, best === undefined ? b : Math.max(best, b));
+        }
       }
     }
     this.index = { scene: s, bucket: this.bucket, entries, buckets };
@@ -187,6 +379,11 @@ export class CanvasModel {
   private dropAll(): void {
     for (const id of this.resident.keys()) this.sink.drop(id);
     this.resident.clear();
+    this.skins.clear();
+    this.skinFailed.clear();
+    this.outlineRefused.clear();
+    this.outlineFailed.clear();
+    this.outlineHeld.clear();
     this.residentVersion++;
     this.scene = null;
     this.version++;
@@ -199,16 +396,55 @@ export class CanvasModel {
     if (this.failures.length > 20) this.failures.shift();
   }
 
+  /** This machine's epoch milliseconds on the page's clock (the trip's parts are compared with the host's). */
+  private epoch(): number {
+    return performance.timeOrigin + this.clock.now();
+  }
+
   private requestScene(): void {
     this.sceneInFlight = true;
     this.sceneAskedAt = this.clock.now();
+    const askedAt = this.epoch();
     this.dirty = false;
-    this.host.canvasScene(this.viewId).then(
+    const known = this.knownStamps();
+    this.host.canvasScene(this.viewId, known).then(
       (v) => {
-        this.onScene?.(this.clock.now() - this.sceneAskedAt);
+        const arrived = this.clock.now();
+        const arrivedAt = this.epoch();
+        let assembled: unknown;
         try {
-          const answer = parseSceneAnswer(v);
-          this.inbox.push({ kind: 'scene', answer });
+          assembled = assembleSceneAnswer(v, this.held);
+        } catch {
+          // R16: a kept part the canvas does not hold: everything is asked for again, whole.
+          this.held = { paths: new Map(), segments: null };
+          this.sceneInFlight = false;
+          this.dirty = true;
+          return;
+        }
+        try {
+          const answer = parseSceneAnswer(assembled);
+          // An answer older than one the commit's trip brought (F-75) is dropped: the view keeps the newer scene.
+          if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) {
+            this.sceneInFlight = false;
+            return;
+          }
+          // An older generation's late answer restores nothing (C61C-R1S-02): it is discarded when applied, and its
+          // parts are not this engine's.
+          if (this.generation === null || answer.generation >= this.generation) {
+            this.held = heldOf(assembled);
+            this.cover(answer.scene.documentRev, answer.scene.buildSeq);
+          }
+          this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
+          const trip = this.onTrip
+            ? {
+                askedAt,
+                arrivedAt,
+                parsedAt: this.epoch(),
+                host: hostTrip(v),
+                decode: this.host.sceneDecode?.() ?? null,
+              }
+            : undefined;
+          this.inbox.push({ kind: 'scene', answer, ...(trip ? { trip } : {}) });
           // The drawings this scene needs are asked for at once too; they arrive after the scene in the inbox.
           if (answer.generation === this.generation) this.requestLoadsFor(answer.scene);
         } catch (e) {
@@ -219,22 +455,276 @@ export class CanvasModel {
     );
   }
 
-  private requestLoad(key: string, drawingId: string, outline: boolean, bucket: number): void {
+  private requestLoad(
+    key: string,
+    drawingId: string,
+    outline: boolean,
+    bucket: number,
+    skin?: { elementId: string; pose: string },
+  ): void {
     this.loading.set(key, bucket);
     this.requestedAt.set(key, this.clock.now());
-    this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil).then(
+    const load = skin
+      ? this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil, 'all', skin)
+      : this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil);
+    load.then(
       (bytes) => this.inbox.push({ kind: 'load', key, drawingId, outline, bucket, bytes }),
-      (e: unknown) => this.inbox.push({ kind: 'failed', what: `load ${key}`, error: e }),
+      (e: unknown) =>
+        this.inbox.push({
+          kind: 'failed',
+          what: `load ${key}`,
+          error: e,
+          ...(skin ? { skinOutline: key } : {}),
+        }),
     );
   }
 
   private requestLoadsFor(scene: Scene): void {
-    for (const e of scene.entries) {
-      const key = residentKey(e);
-      if (!this.loading.has(key) && this.wantedIn(scene, key))
-        this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key));
-    }
+    this.assignDrawn(scene);
+    for (const e of scene.entries) this.requestFor(scene, e);
     this.peakInFlight = Math.max(this.peakInFlight, this.inFlight);
+  }
+
+  /** Asks for what entry `e` needs and does not have (one request each): the TTRD it is drawn from, and a ready skin's
+   *  TTSK payload by its stamp. The number of requests made. */
+  private requestFor(scene: Scene, e: SceneEntry): number {
+    let n = 0;
+    const key = residentKey(e);
+    const pose = skinOutlineKey(e);
+    if (!this.isSkinKey(e, key) && key !== pose && !this.loading.has(key) && this.wantedIn(scene, key)) {
+      this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key));
+      n++;
+    }
+    // An outline entry of a ready skin: its deformed outline at its pose (§19.7), the undeformed one meanwhile. One
+    // outline load in flight per element: during a bone drag the newest pose is asked when the last load returns
+    // (design note 13 §12).
+    if (
+      pose !== null &&
+      e.skinOutline &&
+      !this.loading.has(pose) &&
+      !this.outlineLoading(e) &&
+      this.wantedIn(scene, pose)
+    ) {
+      this.requestLoad(pose, e.drawingId, true, this.bucketIn(scene, pose), {
+        elementId: e.elementId ?? '',
+        pose: e.skinOutline.pose,
+      });
+      n++;
+    }
+    const sk = skinKey(e);
+    if (this.skinWanted(e) && !this.loading.has(sk) && e.skin) {
+      this.requestSkin(sk, e.elementId ?? '', e.skin.stamp);
+      n++;
+    }
+    return n;
+  }
+
+  /** Whether a deformed outline of entry `e`'s drawing and element is loading, at any pose. */
+  private outlineLoading(e: SceneEntry): boolean {
+    const base = `${outlineBase(e)}@`;
+    for (const k of this.loading.keys()) if (k.startsWith(base)) return true;
+    return false;
+  }
+
+  /** Whether `key` is entry `e`'s TTSK resident key (a ready skin entry drawn deformed). */
+  private isSkinKey(e: SceneEntry, key: string): boolean {
+    return e.skin?.state === 'ready' && !e.outline && key === skinKey(e);
+  }
+
+  /** Whether a ready skin entry's payload is still to be asked for: not held at its stamp, not refused since the last
+   *  answer, not failed (§19.2). */
+  private skinWanted(e: SceneEntry): boolean {
+    if (e.skin?.state !== 'ready' || e.outline || !this.host.canvasSkin) return false;
+    const key = skinKey(e);
+    const stamp = e.skin.stamp;
+    return (
+      this.skinRefused.get(key) !== stamp &&
+      this.skinFailed.get(key) !== stamp &&
+      this.skins.get(key)?.stamp !== stamp
+    );
+  }
+
+  /** Whether entry `e`'s payload failed to load at its stamp (the notice line's third case, §19.2). */
+  skinLoadFailed(e: SceneEntry): boolean {
+    return e.skin?.state === 'ready' && this.skinFailed.get(skinKey(e)) === e.skin.stamp;
+  }
+
+  /**
+   * Chooses what each ready skin entry of `s` is drawn from (§19.2; `SceneEntry.drawn`): its payload at its stamp
+   * through the skeleton's plane when the answer gives a matrix for every bone; else a payload of an earlier stamp still
+   * held, as it was last drawn (F-130 item 1: never deformed by another stamp's matrices, and a missing matrix never
+   * becomes the identity); else the drawing's TTRD through the entry's `matrix`, undeformed. A stamp whose load failed
+   * takes the TTRD whatever is held (§19.2; ruling F-137 item 1, C63B-R2S-01): the notice says undeformed, and an
+   * earlier stamp's deformation is not drawn under it.
+   */
+  private assignDrawn(s: Scene): void {
+    for (const e of s.entries) {
+      if (e.outline) {
+        this.assignOutline(e);
+        continue;
+      }
+      if (e.skin?.state !== 'ready') continue;
+      const key = skinKey(e);
+      const k = this.skins.get(key);
+      const sk = s.skeletons?.find((x) => x.id === e.skin?.skeletonId);
+      const rigid = e.matrix ? { key: e.drawingId, matrix: e.matrix } : undefined;
+      const held = k?.plane;
+      const failed = this.skinFailed.get(key) === e.skin.stamp;
+      if (k?.stamp === e.skin.stamp && sk && sk.d.length >= k.prep.boneCount)
+        e.drawn = { key, matrix: sk.plane };
+      else if (held && k.stamp !== e.skin.stamp && !failed) e.drawn = { key, matrix: held };
+      else if (rigid) e.drawn = rigid;
+    }
+    if (this.index?.scene === s) this.index = null;
+  }
+
+  /**
+   * An outline entry's choice (§19.7; F-126): its deformed outline at its pose through the skeleton's plane; while that
+   * loads, the last pose loaded for it (as a skin keeps its last vertices, F-130 item 1); with none, or when the pose
+   * failed, the drawing's outline payload through `matrix`, undeformed.
+   */
+  private assignOutline(e: SceneEntry): void {
+    delete e.drawn;
+    const pose = skinOutlineKey(e);
+    if (pose === null || !e.skinOutline || this.outlineFailed.has(pose)) return;
+    const base = outlineBase(e);
+    if (this.resident.has(pose)) {
+      e.drawn = { key: pose, matrix: e.skinOutline.plane };
+      this.outlineHeld.set(base, pose);
+      return;
+    }
+    const held = this.outlineHeld.get(base);
+    if (held !== undefined && this.resident.has(held)) e.drawn = { key: held, matrix: e.skinOutline.plane };
+  }
+
+  /** Drops deformed outlines no entry draws or loads now (a pose replaced by the one just loaded). */
+  private dropOutlinesNotShown(s: Scene): void {
+    const kept = new Set<string>();
+    for (const e of s.entries) {
+      kept.add(residentKey(e));
+      const pose = skinOutlineKey(e);
+      if (pose !== null) kept.add(pose);
+      // What is drawn (a held pose while a newer one loads), and the answer's pose a preview will restore.
+      if (e.drawn) kept.add(e.drawn.key);
+      const from = this.outlineFrom.get(e);
+      if (from !== undefined) kept.add(`${outlineBase(e)}@${from}`);
+    }
+    for (const id of [...this.resident.keys()]) {
+      if (id.includes('#outline:') && !kept.has(id)) {
+        this.resident.delete(id);
+        this.residentVersion++;
+        this.sink.drop(id);
+      }
+    }
+  }
+
+  private requestSkin(key: string, elementId: string, stamp: string): void {
+    const ask = this.host.canvasSkin?.bind(this.host);
+    if (!ask) return;
+    this.loading.set(key, 0);
+    this.requestedAt.set(key, this.clock.now());
+    ask(elementId, stamp).then(
+      (bytes) => this.inbox.push({ kind: 'skin', key, elementId, stamp, bytes }),
+      (e: unknown) =>
+        this.inbox.push({ kind: 'failed', what: `load ${key}`, error: e, skin: { key, stamp } }),
+    );
+  }
+
+  /**
+   * A bone drag's preview (design note 13 §11; ruling F-131 item 1): each resident skin drawn from its payload at its
+   * entry's stamp is deformed by the preview's D_i while the preview's stamp for its element is that stamp (a pose
+   * drag); otherwise it keeps its vertices (a rest or zone drag: never another stamp's matrices, F-130 item 1). `null`
+   * deforms them by the scene answer's again (Escape, or the drag ended). Whether any skin changed.
+   */
+  previewSkins(p: SkinPreview | null): boolean {
+    this.preview = p;
+    const s = this.scene;
+    if (!s) return false;
+    if (!p) {
+      const restored = this.restoreOutlines(s);
+      if (this.skins.size > 0) this.deformSkins();
+      return restored || this.skins.size > 0;
+    }
+    let changed = this.previewOutlines(s, p);
+    for (const [key, k] of this.skins) {
+      const e = s.entries.find((x) => x.drawn?.key === key && x.skin?.stamp === k.stamp);
+      const sk = p.skeletons.find((x) => x.id === k.skeletonId);
+      if (!e?.elementId || p.stamps.get(e.elementId) !== k.stamp || !sk || sk.d.length < k.prep.boneCount)
+        continue;
+      deformSkin(k.prep, sk.d, k.out);
+      this.sink.deform?.(key, k.out);
+      changed = true;
+    }
+    return changed;
+  }
+
+  /**
+   * A preview's outline poses (design note 13 §12; ruling F-145 item 1): each outline entry of a ready skin the preview
+   * names, at an unchanged stamp (a pose drag), takes the preview's pose, the answer's kept for the restore; the usual
+   * loading then asks the outline at it. A rest drag's new stamp leaves the outline as the answer drew it, as the fill.
+   * Whether any entry changed.
+   */
+  private previewOutlines(s: Scene, p: SkinPreview): boolean {
+    let changed = false;
+    for (const e of s.entries) {
+      if (!e.outline || !e.skinOutline || !e.elementId) continue;
+      const pose = p.outlines?.get(e.elementId);
+      const id = e.elementId;
+      const stamp = s.entries.find((x) => !x.outline && x.elementId === id && x.skin)?.skin?.stamp;
+      if (
+        pose === undefined ||
+        pose === e.skinOutline.pose ||
+        stamp === undefined ||
+        p.stamps.get(id) !== stamp
+      )
+        continue;
+      if (!this.outlineFrom.has(e)) this.outlineFrom.set(e, e.skinOutline.pose);
+      e.skinOutline = { ...e.skinOutline, pose };
+      changed = true;
+    }
+    if (changed) {
+      this.index = null;
+      this.assignDrawn(s);
+      this.version++;
+    }
+    return changed;
+  }
+
+  /** The preview's end: each outline entry it changed takes the answer's pose again (still resident: never dropped
+   *  while kept here). Whether any entry changed. */
+  private restoreOutlines(s: Scene): boolean {
+    let changed = false;
+    for (const [e, pose] of this.outlineFrom) {
+      if (e.skinOutline && s.entries.includes(e)) {
+        e.skinOutline = { ...e.skinOutline, pose };
+        changed = true;
+      }
+    }
+    this.outlineFrom.clear();
+    if (changed) {
+      this.index = null;
+      this.assignDrawn(s);
+      this.version++;
+    }
+    return changed;
+  }
+
+  /** Deforms each resident skin whose entry names its stamp by the scene's D_i (05 §13.3 step 4) and hands the
+   *  vertices to the back end. A skin held at an earlier stamp, or one the answer gives too few matrices for, keeps its
+   *  last vertices (F-130 item 1). */
+  private deformSkins(): void {
+    const s = this.scene;
+    if (!s || this.skins.size === 0) return;
+    for (const [key, k] of this.skins) {
+      const e = s.entries.find(
+        (x) => x.skin?.state === 'ready' && !x.outline && skinKey(x) === key && x.skin.stamp === k.stamp,
+      );
+      const sk = e ? s.skeletons?.find((x) => x.id === k.skeletonId) : undefined;
+      if (!sk || sk.d.length < k.prep.boneCount) continue;
+      deformSkin(k.prep, sk.d, k.out);
+      k.plane = sk.plane;
+      this.sink.deform?.(key, k.out);
+    }
   }
 
   private wanted(key: string): boolean {
@@ -245,6 +735,13 @@ export class CanvasModel {
     const e = s ? this.indexOf(s).entries.get(key) : undefined;
     if (!s || !e) return false;
     const r = this.resident.get(key);
+    // A ready skin drawn from its payload: what it still needs is the payload at its stamp (`skinWanted`).
+    if (this.isSkinKey(e, key)) return this.skinWanted(e);
+    // A deformed outline (§19.7): a held pose is never asked again; the current one unless refused or failed.
+    if (key.includes('#outline:')) {
+      if (key !== skinOutlineKey(e) || this.outlineFailed.has(key) || this.outlineRefused.has(key))
+        return false;
+    }
     if (!r) return true;
     return (
       r.rev !== e.rev || r.bucket !== this.bucketIn(s, key) || (r.paletteBound && r.stamp !== s.paletteStamp)
@@ -254,7 +751,7 @@ export class CanvasModel {
   private apply(item: InboxItem): void {
     switch (item.kind) {
       case 'scene': {
-        this.sceneInFlight = false;
+        if (!item.pushed) this.sceneInFlight = false;
         const { generation, scene } = item.answer;
         if (this.generation !== null && generation < this.generation) {
           this.discarded++;
@@ -265,27 +762,69 @@ export class CanvasModel {
           this.generation = generation;
           this.dropAll();
           this.sceneText = '';
+          this.sceneHead = '';
         }
         // The selection and the drawing pivot are overlay (layer 9): compared apart from the static composition, so a
         // selection change rebuilds the overlay and never redraws layers 1-8 (frame-loop note §7.1).
+        // The plane-unit parts (form 1.5) repeat the view-pixel ones and the mapping: not compared (their text would be
+        // the paths' whole points again).
+        // A skin stamp refused before this answer may be asked again (§19.2: an answer names a stamp ready only when
+        // its payload exists).
+        this.skinRefused.clear();
+        this.outlineRefused.clear();
         const { selection, drawingPivot, ...composition } = scene;
         const selectionText = stringifyWireJson({ selection, drawingPivot });
         if (selectionText !== this.selectionText) {
           this.selectionText = selectionText;
           this.selectionVersion++;
         }
-        const text = stringifyWireJson(composition);
-        if (text === this.sceneText && this.scene) {
-          // The same composition: the scene object (its colours above all) stays; only the overlay's part changes.
-          this.scene = { ...this.scene, selection, drawingPivot };
-          return;
+        // Form 1.4: a stamped part is compared by its stamp, not its text (the paths are most of a Top view answer).
+        const staging = composition.staging;
+        const compared = {
+          ...composition,
+          plane: null,
+          // The build sequence differs in every answer (form 1.7): it orders answers and is not part of what is drawn.
+          buildSeq: null,
+          staging: staging ? { ...staging, paths: staging.paths.map((p) => p.stamp ?? p) } : staging,
+          segments: composition.segmentsStamp ?? composition.segments,
+        };
+        // The small members first (the mapping, the frame, the grid...): when they differ the composition does, and its
+        // whole text is not written (measured: a Top view's navigation step changes its mapping every time, and writing
+        // the markers and the rest at every answer was a third of the frame's work).
+        const head = stringifyWireJson({
+          ...compared,
+          staging: null,
+          segments: null,
+          cameras: null,
+          entries: null,
+          colours: null,
+        });
+        if (head === this.sceneHead && this.scene) {
+          const text = stringifyWireJson(compared);
+          const before = this.sceneText ?? stringifyWireJson(this.sceneComposition);
+          this.sceneText = text;
+          this.sceneComposition = compared;
+          if (text === before) {
+            // The same composition: the scene object (its colours above all) stays; only the overlay's part changes.
+            this.scene = { ...this.scene, selection, drawingPivot };
+            return;
+          }
+        } else {
+          this.sceneHead = head;
+          this.sceneText = null;
+          this.sceneComposition = compared;
         }
-        this.sceneText = text;
         this.scene = scene;
+        this.deformSkins();
+        this.assignDrawn(scene);
+        // A bone drag's preview drawn meanwhile is drawn over the new answer too (design note 13 §12).
+        this.outlineFrom.clear();
+        if (this.preview) this.previewSkins(this.preview);
         const shown = new Set(scene.entries.map(residentKey));
         for (const id of [...this.resident.keys()]) {
           if (!shown.has(id)) {
             this.resident.delete(id);
+            this.skins.delete(id);
             this.residentVersion++;
             this.sink.drop(id);
           }
@@ -300,15 +839,24 @@ export class CanvasModel {
           d = decodeDrawing(item.bytes);
         } catch (e) {
           this.fail(`load ${item.key}`, e instanceof FormatError ? e : new Error(String(e)));
+          if (item.key.includes('#outline:')) this.outlineFailedAt(item.key);
           return;
         }
-        const entry = this.scene?.entries.find((x) => residentKey(x) === item.key);
+        // A deformed outline at a pose its entry has moved past (a bone drag's preview, design note 13 §12) is kept
+        // for its entry: drawn as the held pose until the newer one arrives.
+        const isOutline = item.key.includes('#outline:');
+        const entry =
+          this.scene?.entries.find((x) => residentKey(x) === item.key || skinOutlineKey(x) === item.key) ??
+          (isOutline
+            ? this.scene?.entries.find((x) => x.skinOutline && item.key.startsWith(`${outlineBase(x)}@`))
+            : undefined);
+        const bucketKey = isOutline && entry ? (skinOutlineKey(entry) ?? item.key) : item.key;
         const stale =
           !entry ||
           ((d.flags & 1) === 1) !== item.outline ||
           d.generation !== this.generation ||
           d.rev !== entry.rev ||
-          item.bucket !== this.bucketIn(this.scene, item.key) ||
+          item.bucket !== this.bucketIn(this.scene, bucketKey) ||
           `${DRAWING_PREFIX}${d.drawingUlid}` !== item.drawingId;
         if (stale) {
           // Never shown at another revision (T1) or generation (T6); asked for again when still wanted.
@@ -327,15 +875,106 @@ export class CanvasModel {
           paletteBound,
           bytes: d.byteLength,
         });
+        if (this.scene && isOutline) {
+          if (item.key !== skinOutlineKey(entry)) this.outlineHeld.set(outlineBase(entry), item.key);
+          this.assignDrawn(this.scene);
+          this.dropOutlinesNotShown(this.scene);
+        }
+        this.version++;
+        return;
+      }
+      case 'skin': {
+        this.loading.delete(item.key);
+        let d: ReturnType<typeof decodeSkin>;
+        try {
+          d = decodeSkin(item.bytes);
+        } catch (e) {
+          // A payload the decoder refuses (S1-S12): the stamp failed, drawn undeformed (§19.2; F-127 item 6).
+          this.skinFailed.set(item.key, item.stamp);
+          this.fail(`load ${item.key}`, e instanceof Error ? e : new Error(String(e)));
+          if (this.scene) this.assignDrawn(this.scene);
+          this.version++;
+          return;
+        }
+        const entry = this.scene?.entries.find(
+          (x) => x.skin?.state === 'ready' && !x.outline && skinKey(x) === item.key,
+        );
+        if (!entry) {
+          this.discarded++;
+          return;
+        }
+        const skin = entry.skin;
+        if (
+          skin?.stamp !== d.stamp ||
+          d.stamp !== item.stamp ||
+          d.generation !== this.generation ||
+          `el_${d.elementUlid}` !== item.elementId ||
+          `el_${d.skeletonUlid}` !== skin.skeletonId
+        ) {
+          this.discarded++;
+          return;
+        }
+        this.sink.upload(item.key, skinDrawing(d));
+        this.skins.set(item.key, {
+          prep: prepareSkin(d),
+          skeletonId: skin.skeletonId,
+          stamp: d.stamp,
+          out: new Float32Array(d.vertexCount * 3),
+          plane: null,
+        });
+        const asked = this.requestedAt.get(item.key);
+        if (asked !== undefined) this.onLoaded?.(item.key, d.byteLength, this.clock.now() - asked);
+        this.residentVersion++;
+        this.resident.set(item.key, {
+          rev: entry.rev,
+          bucket: 0,
+          stamp: this.scene?.paletteStamp ?? 0,
+          paletteBound: false,
+          bytes: d.byteLength,
+          skinStamp: d.stamp,
+        });
+        this.deformSkins();
+        if (this.scene) this.assignDrawn(this.scene);
         this.version++;
         return;
       }
       case 'failed':
+        if (item.skin) {
+          const text = refusalText(item.error);
+          // A skin answer for a stamp no longer current: the scene is asked again (§19.2). One whose job still runs
+          // waits for the next answer. Any other refusal or a transport failure: the stamp failed, drawn undeformed
+          // through the entry's matrix and not asked again (F-127 item 6); the view carries on.
+          if (/\bcanvas\.stale\b/.test(text)) {
+            this.skinRefused.set(item.skin.key, item.skin.stamp);
+            this.markDirty();
+          } else if (/\bcanvas\.pending\b/.test(text)) this.skinRefused.set(item.skin.key, item.skin.stamp);
+          else this.skinFailed.set(item.skin.key, item.skin.stamp);
+          if (this.scene) this.assignDrawn(this.scene);
+          this.version++;
+        }
+        if (item.skinOutline !== undefined) {
+          // A pose no longer the element's: the scene is asked again (§19.7). Any other refusal or a transport failure:
+          // the pose failed, drawn undeformed and not asked again.
+          // A pose a bone drag's preview asked (one the kernel no longer keeps) asks no new answer: the preview's newer
+          // pose is asked next (design note 13 §12).
+          if (/\bcanvas\.stale\b/.test(refusalText(item.error))) {
+            this.outlineRefused.add(item.skinOutline);
+            if (!this.preview) this.markDirty();
+          } else this.outlineFailedAt(item.skinOutline);
+        }
         if (item.what === 'scene') this.sceneInFlight = false;
-        else this.loading.delete(item.what.slice('load '.length));
+        // A pushed answer refused (F-75): the notice for its revision is not covered, so the trip asks as before.
+        else if (item.what.startsWith('load ')) this.loading.delete(item.what.slice('load '.length));
         this.fail(item.what, item.error);
         return;
     }
+  }
+
+  /** A deformed outline whose load failed: drawn undeformed from now on (§19.7). */
+  private outlineFailedAt(key: string): void {
+    this.outlineFailed.add(key);
+    if (this.scene) this.assignDrawn(this.scene);
+    this.version++;
   }
 
   /** One frame's transport work: apply inbox items within the budget, then issue the requests now needed. */
@@ -345,7 +984,11 @@ export class CanvasModel {
     while (this.inbox.length > 0) {
       if (applied > 0 && this.clock.now() - start >= this.budgetMs) break;
       const item = this.inbox.shift();
-      if (item) this.apply(item);
+      if (item?.kind === 'scene' && item.trip && this.onTrip) {
+        const swapStartAt = this.epoch();
+        this.apply(item);
+        this.onTrip({ ...item.trip, swapStartAt, swapEndAt: this.epoch() });
+      } else if (item) this.apply(item);
       applied++;
     }
     const spentMs = this.clock.now() - start;
@@ -355,16 +998,15 @@ export class CanvasModel {
       requested++;
     }
     if (this.scene) {
-      for (const e of this.scene.entries) {
-        const key = residentKey(e);
-        if (!this.loading.has(key) && this.wanted(key)) {
-          this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(this.scene, key));
-          requested++;
-        }
-      }
+      for (const e of this.scene.entries) requested += this.requestFor(this.scene, e);
     }
     this.peakInFlight = Math.max(this.peakInFlight, this.inFlight);
-    if (this.scene?.entries.every((e) => !this.wanted(residentKey(e)))) {
+    if (
+      this.scene?.entries.every((e) => {
+        const pose = skinOutlineKey(e);
+        return !this.wanted(residentKey(e)) && !this.skinWanted(e) && (pose === null || !this.wanted(pose));
+      })
+    ) {
       this.settledVersion = this.version;
       this.settledDocumentRev = this.scene.documentRev;
     }
@@ -377,4 +1019,17 @@ export class CanvasModel {
     for (const r of this.resident.values()) n += r.bytes;
     return n;
   }
+}
+
+/** A bone drag's preview as the canvas model draws it (design note 13 §11, §12): each skin element's stamp, each skinned
+ *  skeleton's plane and D_i, and each selected skin's outline pose. */
+export interface SkinPreview {
+  stamps: Map<string, string>;
+  skeletons: readonly SceneSkeleton[];
+  outlines?: Map<string, string>;
+}
+
+/** An outline entry's deformed-outline keys' common part: its drawing and element (`skinOutlineKey` adds `@pose`). */
+function outlineBase(e: Pick<SceneEntry, 'drawingId' | 'elementId'>): string {
+  return `${e.drawingId}#outline:${e.elementId ?? ''}`;
 }

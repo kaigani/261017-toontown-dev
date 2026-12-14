@@ -1,0 +1,7 @@
+
+running 1 test
+test key_move_on_two_hundred_pegs ... MEASURE {"what":"keyMove200","keyedPegs":200,"withTheirKeys":{"samples":200,"p50Ms":22.7633,"p95Ms":25.4706,"maxMs":29.5974},"withTheirKeysTotalMs":4627.3309,"newPegsWithoutKeys":{"samples":200,"p50Ms":10.9999,"p95Ms":11.7118,"maxMs":76.9058},"newPegsTotalMs":2270.4411}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 16.81s
+

@@ -9,7 +9,7 @@ import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { TOOL_PALETTES } from '../panels/catalogue';
 import { useShell, useSlice, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
-import { projectOpen } from '../state/selectors';
+import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import type { Arrangement, Layout, WorkspaceEntry } from '../state/types';
 import { useActions } from './actionsApi';
 import { refKey, type Availability } from './availability';
@@ -18,6 +18,8 @@ import { AidGroupItem } from './toolbarGroups';
 import { AID_GROUPS, ITEM_LABELS, ITEM_OWNERS, itemRef } from './toolbarItems';
 import { enabledIn, useAvailability } from './useAvailability';
 import { useReadGate } from '../state/readGate';
+import { ANIMATION_TOOLS } from './animationTools';
+import { toolWords } from './hoverDescription';
 
 const INDEX = COMMAND_INDEX as unknown as Readonly<
   Record<string, { readonly label?: string; readonly milestone?: string } | undefined>
@@ -227,6 +229,9 @@ function CameraList() {
     let stopped = false;
     void engine
       .onEvent((e) => {
+        // A played frame changes no camera (ruling E-84: playback reads only what shows the frame; C6.1c fix round,
+        // the playStop row: the list was read twice a played frame).
+        if (frameOnlyNotice(e.name, e.payload)) return;
         if (
           e.name === 'anim.camera.currentChanged' ||
           e.name === 'doc.changed' ||
@@ -328,7 +333,7 @@ function DrawingToolButtons() {
           className="tool-button"
           disabled={!enabledIn(availability({ commandId: 'tool.active.set', params: { toolId: t.toolId } }))}
           aria-pressed={active === t.toolId}
-          title={t.toolId}
+          title={toolWords(t.toolId)}
           data-tt-role="button"
           data-tt-id={`drawingTools.${t.toolId}`}
           data-tt-command="tool.active.set"
@@ -340,6 +345,105 @@ function DrawingToolButtons() {
           {t.toolId}
         </button>
       ))}
+    </>
+  );
+}
+
+/** The Animation tools palette (05 §5.0; M6 C6.1, design note 4 §3.3): the scene tools in 05's order, Motion and Motion
+ *  recording disabled with their owner (ruling F-2), then peg-only mode. The pressed tool is the kernel's
+ *  (`anim.tool.get`, `anim.tool.changed`); availability is the kernel's (O-10). */
+export function AnimationToolButtons() {
+  // The playback render rule (E-84 item 3; ruling F-45 item 7): `stagingPlayback.test.tsx`.
+  useRenderProbe('AnimationToolButtons');
+  const { engine } = useShell();
+  const actions = useActions();
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    let off: (() => void) | null = null;
+    const read = () => {
+      void engine
+        .run('anim.tool.get', {})
+        .done.then((env) => {
+          const r = (env.status === 'ok' ? (env.result ?? {}) : {}) as { tool?: string };
+          if (!stopped) setActive(r.tool ?? null);
+        })
+        .catch(() => undefined);
+    };
+    read();
+    void engine
+      .onEvent((e) => {
+        if (e.name === 'anim.tool.changed' || e.name === 'project.opened' || e.name === 'project.closed')
+          read();
+      })
+      .then((u) => {
+        if (stopped) {
+          u();
+          return;
+        }
+        off = u;
+        // Read again once subscribed (D-85, D-86 item 2; ruling F-45 item 5): a change between the first read and the
+        // subscription is not lost.
+        read();
+      });
+    return () => {
+      stopped = true;
+      off?.();
+    };
+  }, [engine]);
+  const refs = useMemo(
+    () => [
+      ...ANIMATION_TOOLS.filter((t) => !t.owner).map((t) => ({
+        commandId: 'anim.tool.set',
+        params: { tool: t.tool },
+      })),
+      { commandId: 'anim.pegOnlyMode.set', params: {} },
+    ],
+    [],
+  );
+  const availability = useAvailability(refs);
+  const pegOnly = availability({ commandId: 'anim.pegOnlyMode.set', params: {} });
+  return (
+    <>
+      {ANIMATION_TOOLS.map((t) => {
+        const ref = { commandId: 'anim.tool.set', params: { tool: t.tool } };
+        const disabled = t.owner !== undefined || !enabledIn(availability(ref));
+        return (
+          <button
+            key={t.tool}
+            type="button"
+            className="tool-button"
+            disabled={disabled}
+            aria-pressed={active === t.tool}
+            title={t.owner ? `${t.label} arrives with ${t.owner}` : t.label}
+            data-tt-role="button"
+            data-tt-id={`animationTools.${t.tool}`}
+            data-tt-command="anim.tool.set"
+            data-tt-params={JSON.stringify({ tool: t.tool })}
+            {...(t.owner ? { 'data-tt-owner': t.owner } : {})}
+            onClick={() => {
+              if (!t.owner) void actions.run('anim.tool.set', { tool: t.tool });
+            }}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className="tool-button"
+        disabled={!enabledIn(pegOnly)}
+        aria-pressed={pegOnly?.checked === true}
+        title="Peg-only mode: picking an element selects its parent peg (05 §6.1)"
+        data-tt-role="button"
+        data-tt-id="animationTools.pegOnlyMode"
+        data-tt-command="anim.pegOnlyMode.set"
+        onClick={() => {
+          void actions.run('anim.pegOnlyMode.set', {});
+        }}
+      >
+        Peg-only
+      </button>
     </>
   );
 }
@@ -375,6 +479,7 @@ export function ToolPaletteRail({ layout, fullScreen }: { layout: Layout | undef
               {(info?.title ?? p.id).slice(0, 1)}
             </span>
             {p.id === 'drawingTools' && <DrawingToolButtons />}
+            {p.id === 'animationTools' && <AnimationToolButtons />}
           </div>
         );
       })}

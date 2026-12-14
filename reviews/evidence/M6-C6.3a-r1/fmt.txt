@@ -1,0 +1,4 @@
+cargo fmt -p tt-executor -- --check: exit 1.
+Pre-existing files in tt-executor fail formatting; no reviewer c63a_r1 file named in diff.
+Reviewer files formatted with rustfmt --edition 2024.
+

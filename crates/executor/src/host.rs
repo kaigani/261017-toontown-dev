@@ -295,6 +295,20 @@ pub struct ShellReport {
     /// refresh, the nodes the window tree's menu bar carries (`desktop/src-tauri/src/menu_model.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub menu_bar: Option<Value>,
+    /// The pointer over a view's canvas, in view pixels, or that it left (`at: null`): what View › Centre on Pointer
+    /// centres on (`view.pan.set {atPointer}`, 01 line 595; C61C-R1-01). A gesture sets it too, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view_pointer: Option<ViewPointerReport>,
+}
+
+/// One view's pointer, for [`ShellReport::view_pointer`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ViewPointerReport {
+    /// The view.
+    pub view_id: String,
+    /// The point in the view's pixels, or `null` when the pointer left the canvas.
+    pub at: Option<[f64; 2]>,
 }
 
 /// What a key sequence runs (01 §8.4).
@@ -405,6 +419,38 @@ fn toggle_fill(
             ("visible", !t.parameter_rows.get(id).copied().unwrap_or(!t.parameter_rows_hidden))
         }
         "timeline.soundWaveforms.set" => ("enabled", s.timeline.waveforms_off),
+        // The scene views' display options, peg-only mode and snap last keyframe (05 §4, §6.1, §6.5; M6 C6.1).
+        "anim.display.allPegs.set" => ("enabled", !ui.drawing().staging.all_pegs),
+        "anim.display.pivotPath.set" => ("enabled", !ui.drawing().staging.pivot_path),
+        "anim.display.pegGhosts.set" => ("enabled", !ui.drawing().staging.peg_ghosts),
+        "anim.display.arms.set" => ("enabled", !ui.drawing().staging.arms),
+        "anim.display.frameMarkers.set" => ("enabled", !ui.drawing().staging.frame_markers),
+        "anim.display.envelopes.set" => ("enabled", !ui.drawing().staging.envelopes),
+        "anim.display.smoothPaths.set" => {
+            let key = crate::commands::anim_display::SMOOTH_PATHS_KEY;
+            ("enabled", !s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(true))
+        }
+        "anim.display.antialiasToolOverlays.set" => {
+            let key = crate::commands::anim_display::SMOOTH_TOOLS_KEY;
+            ("enabled", !s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(true))
+        }
+        "anim.pegOnlyMode.set" => (
+            "enabled",
+            !s.env.pref(crate::commands::anim_display::PEG_ONLY_KEY).and_then(|v| v.as_bool()).unwrap_or(false),
+        ),
+        "anim.snapLastKey.set" => (
+            "enabled",
+            !s.env.pref(crate::commands::anim_display::SNAP_LAST_KEY).and_then(|v| v.as_bool()).unwrap_or(false),
+        ),
+        // The Timeline's per-row motion-path switch and Show / Hide Motion Path (05 §4 line 371; SI-229; M6 C6.1b): one
+        // node's own switch, shown when hidden and hidden when shown.
+        "anim.node.pathDisplay.set" => {
+            let [one] = params.get("nodeIds").and_then(Value::as_array)?.as_slice() else { return None };
+            let id = tt_model::Id::parse(one.as_str()?).ok()?;
+            let scene = s.project.as_ref()?.doc.scene_of(&id)?;
+            let shown = s.timeline.path_display.get(scene.as_str()).is_some_and(|set| set.contains(id.as_str()));
+            ("visible", !shown)
+        }
         "anim.path.lockDepth.set" => {
             let doc = &s.project.as_ref()?.doc;
             let id = tt_model::Id::parse(params.get("nodeId").and_then(Value::as_str)?).ok()?;
@@ -603,6 +649,11 @@ fn checked_of(s: &crate::session::Session, command_id: &str, params: &Map<String
         let name = serde_json::to_value(mode).ok()?;
         return Some(name.as_str() == Some(want));
     }
+    // Effects in Views (05 line 376): `fx.allEffects.set` is M7's; until then the views show effects (`anim.display.get`'s
+    // `effects`, SI-226), and the disabled item shows that state (ruling F-47 item 1; one state, F-44).
+    if command_id == "fx.allEffects.set" {
+        return Some(true);
+    }
     toggle_fill(s, command_id, params).map(|(_, next)| !next)
 }
 
@@ -627,11 +678,17 @@ pub(crate) fn availability_in(
 ) -> Availability {
     let s = cx.session();
     let checked = registry.get(command_id).and_then(|_| checked_of(s, command_id, &params));
+    // A nudge peg-only mode refuses says why (F-45 item 2): the press's refusal, not a missing parameter.
+    let nudge_refused = match nudge_targets(s, command_id, &params) {
+        Some(Err(e)) => Some(e.message),
+        _ => None,
+    };
     let (params, _, dialog) = complete(registry, s, command_id, params);
     // The static checks first; a complete reference that passes them is then asked of its handler (C41-R3-03). A
     // reference with required parameters missing is completed by a dialog (01 §0): its refusals depend on what the
     // user enters, so only the static checks apply to it.
-    let reason = unavailable(registry, cx, command_id, if dialog { None } else { Some(&params) });
+    let reason =
+        nudge_refused.or_else(|| unavailable(registry, cx, command_id, if dialog { None } else { Some(&params) }));
     let label = match command_id {
         "edit.undo" => history_label(s, true),
         "edit.redo" => history_label(s, false),
@@ -646,6 +703,50 @@ pub(crate) fn availability_in(
         label,
         dialog,
     }
+}
+
+/// The targets of a nudge (05 line 350; design note 4 §4): the window's arrow nudge (`anim.transform.set {relative:
+/// true}`) and the depth nudge (`anim.depth.move`, Move Forward / Backward: its keys, menu items and the scene views'
+/// context) with no nodes act on the staging selection, resolved in peg-only mode by the resolution a press uses
+/// (ruling F-45 item 2, C61B-R1S-02; the depth nudge found by its F-41 D-39 row); `None` for any other reference, an
+/// error when peg-only mode refuses a node.
+fn nudge_targets(
+    s: &crate::session::Session,
+    command_id: &str,
+    params: &Map<String, Value>,
+) -> Option<Result<Vec<String>, CommandError>> {
+    let arrow = command_id == "anim.transform.set" && params.get("relative") == Some(&json!(true));
+    if !(arrow || command_id == "anim.depth.move") || params.contains_key("nodeIds") {
+        return None;
+    }
+    let doc = &s.project.as_ref()?.doc;
+    let key = crate::commands::anim_display::PEG_ONLY_KEY;
+    let peg_only = s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(false);
+    // Every availability pass completes these references, with every element selected on a large project too (the
+    // `c41` availability budget): the targets are kept once each through a set, never by a search of the list.
+    let mut out: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut resolver = crate::scene_gesture::PegOnly::new(doc);
+    for k in s.app.selection_list("staging") {
+        let Ok(id) = tt_model::Id::parse(k) else { continue };
+        let target = if peg_only {
+            match resolver.resolve(&id) {
+                Ok(t) => t,
+                Err(e) => return Some(Err(e)),
+            }
+        } else {
+            id
+        };
+        // A locked node is not nudged: the nudges are view interaction (04 line 72; ruling F-120 item 3).
+        if doc.element(&target).is_some_and(|e| *e.locked()) {
+            continue;
+        }
+        let t = target.as_str().to_owned();
+        if seen.insert(t.clone()) {
+            out.push(t);
+        }
+    }
+    Some(Ok(out))
 }
 
 /// Completes a command reference as the GUI invokes it: a toggle the reference leaves open gets its next state;
@@ -670,6 +771,42 @@ fn complete(
     let focused_view = &s.ui.shell().sensors.focused_view;
     if command_id == "element.current.move" && !params.contains_key("order") && !focused_view.is_empty() {
         params.insert("order".to_owned(), json!(focused_view));
+    }
+    // A flip from the GUI keys the animated scale while a keyframing scene tool is current, else it sets the static
+    // scale (05 §6.3 line 486; M6 C6.1, design note 4 §3.4). The command itself never reads the tool (05 line 1184).
+    if command_id == "anim.flip.apply" && !params.contains_key("target") {
+        let keyed = matches!(s.ui.shell().scene_tool.as_str(), "transform" | "rotate" | "skew" | "scale");
+        params.insert("target".to_owned(), json!(if keyed { "key" } else { "static" }));
+        if keyed && !params.contains_key("frame") {
+            params.insert("frame".to_owned(), json!(s.app.frame.max(1)));
+        }
+    }
+    // An empty staging selection leaves the depth nudge's own default (the selected rows, else the current element,
+    // 05 §19.1.3); the arrow nudge has no other target.
+    // A staging selection of locked nodes only leaves no target either (F-120 item 3): the depth nudge does not fall
+    // back to its default then.
+    if let Some(Ok(ids)) = nudge_targets(s, command_id, &params)
+        && (!ids.is_empty() || command_id == "anim.transform.set" || !s.app.selection_list("staging").is_empty())
+    {
+        params.insert("nodeIds".to_owned(), json!(ids));
+    }
+    // The Animation menu's hierarchy items act on the staging selection (05 §7.2; design note 4 §3.4). Read only for
+    // those three: every reference of an availability pass is completed here (O-24).
+    let fills = matches!(command_id, "anim.hierarchy.attach" | "anim.hierarchy.detach" | "anim.peg.create");
+    let staging: Vec<String> = if fills { s.app.selection_list("staging").to_vec() } else { Vec::new() };
+    if !staging.is_empty() {
+        match command_id {
+            "anim.hierarchy.attach" if !params.contains_key("childIds") => {
+                params.insert("childIds".to_owned(), json!(staging));
+            }
+            "anim.hierarchy.detach" if !params.contains_key("nodeIds") => {
+                params.insert("nodeIds".to_owned(), json!(staging));
+            }
+            "anim.peg.create" if params.get("wrapIds") == Some(&json!([])) => {
+                params.insert("wrapIds".to_owned(), json!(staging));
+            }
+            _ => {}
+        }
     }
     let schema = entry.map(tt_registry::Entry::params_schema).unwrap_or(Value::Null);
     let dialog = schema
@@ -722,6 +859,53 @@ pub fn vouched(seq: Option<u64>, tree: &Value, kernel_floats: &[String]) -> Opti
 /// Whether a reported tree replaces the stored one (C41-R1-14): a sequence from the future (beyond the last broadcast
 /// event) is refused; an older one than the stored tree's does not replace it; a tree without a sequence is kept but
 /// never fresh.
+/// A bone preview's `samples` (design note 13 §11; ruling F-137 item 4): the stroke's view points since the press,
+/// `[[x, y], ...]`, each finite and within [`crate::gesture::MAX_COORD`], at most [`crate::gesture::MAX_EVENTS`] (a
+/// release's own bound). Absent or null: none.
+///
+/// # Errors
+/// `arg.invalid` naming the member.
+fn preview_samples(v: Option<&Value>) -> Result<Vec<crate::shell::Point>, CommandError> {
+    let bad = |pointer: String, m: String| {
+        CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": pointer }))
+    };
+    let list = match v {
+        None | Some(Value::Null) => return Ok(Vec::new()),
+        Some(Value::Array(a)) => a,
+        Some(_) => return Err(bad("/samples".into(), "`samples` must be an array of [x, y] points".into())),
+    };
+    if list.len() > crate::gesture::MAX_EVENTS {
+        return Err(CommandError::with_details(
+            tt_registry::codes::ARG_INVALID,
+            format!("`samples` has at most {} points", crate::gesture::MAX_EVENTS),
+            json!({ "pointer": "/samples", "limit": "pointerEvents", "max": crate::gesture::MAX_EVENTS, "actual": list.len() }),
+        ));
+    }
+    list.iter()
+        .enumerate()
+        .map(|(i, q)| {
+            let xy = q.as_array().and_then(|a| match a.as_slice() {
+                [x, y] => Some((x.as_f64()?, y.as_f64()?)),
+                _ => None,
+            });
+            match xy {
+                Some((x, y))
+                    if x.is_finite()
+                        && y.is_finite()
+                        && x.abs() <= crate::gesture::MAX_COORD
+                        && y.abs() <= crate::gesture::MAX_COORD =>
+                {
+                    Ok(crate::shell::Point { x, y })
+                }
+                _ => Err(bad(
+                    format!("/samples/{i}"),
+                    "a sample is [x, y], finite and within ±10,000,000 view pixels".into(),
+                )),
+            }
+        })
+        .collect()
+}
+
 fn accept_tree(stored: Option<&Rendered>, seq: Option<u64>, broadcast: u64) -> bool {
     match seq {
         Some(n) if n > broadcast => false,
@@ -729,6 +913,9 @@ fn accept_tree(stored: Option<&Rendered>, seq: Option<u64>, broadcast: u64) -> b
         None => true,
     }
 }
+
+/// The most samples a Record tool dots read takes: `anim.record.run`'s own ceiling (its schema; ruling F-99 item 8).
+const RECORD_SAMPLES_MAX: usize = 100_000;
 
 impl ExecutorHandle {
     /// Applies a sensor report from the desktop host (ADR-0021). Never blocks: the modal flag is shared at once, the
@@ -799,6 +986,12 @@ impl ExecutorHandle {
                 s.timeline.playback.presented = Some(f);
             }
             let sh = s.ui.shell_mut();
+            if let Some(vp) = report.view_pointer
+                && let Ok(v) = sh.view_mut(&vp.view_id)
+            {
+                v.pointer =
+                    vp.at.filter(|a| a.iter().all(|c| c.is_finite())).map(|a| crate::shell::Point { x: a[0], y: a[1] });
+            }
             if let Some(sizes) = report.view_sizes {
                 for (id, size) in sizes {
                     if let Ok(v) = sh.view_mut(&id)
@@ -1067,6 +1260,416 @@ impl ExecutorHandle {
     }
 
     fn pointer_routed(&self, origin: crate::types::Origin, request: Value, route: bool) -> crate::types::Envelope {
+        self.pointer_routed_grab(origin, request, route, None)
+    }
+
+    /// [`ExecutorHandle::pointer_in_window`] for a scene-view gesture whose press the window recorded with
+    /// [`ExecutorHandle::scene_press`] (design note 2 §7): the gesture acts on what the press found.
+    #[must_use]
+    pub fn pointer_in_window_grab(
+        &self,
+        origin: crate::types::Origin,
+        request: Value,
+        grab: Option<u64>,
+    ) -> crate::types::Envelope {
+        self.pointer_routed_grab(origin, request, false, grab)
+    }
+
+    /// A press in a scene view (design note 2 §7; M6 C6.1): `{view, x, y, modifiers}` in view pixels. The kernel records
+    /// what the press grabs and the targets' state, and answers `{grabId, grab}`; the window sends the gesture at its
+    /// release with the grab id (`pointer_in_window_grab`). `scene_abort` drops it (Escape, lost capture). Never
+    /// blocks past the budget.
+    ///
+    /// # Errors
+    /// `arg.invalid` for a malformed request; `project.none`; the mapping's refusals; `command.timeout`.
+    pub fn scene_press(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the press must be within ±10,000,000 view pixels".into()));
+        }
+        let mods: Vec<crate::gesture::Modifier> =
+            request.get("modifiers").and_then(|m| serde_json::from_value(m.clone()).ok()).unwrap_or_default();
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let mods = crate::gesture::Mods::of(&mods);
+            let stored = core.session().map(|s| s.ui.shell().scene_tool.clone()).unwrap_or_default();
+            let tool = crate::scene_gesture::acting_tool(&stored, mods).to_owned();
+            let rec = core
+                .with_lent_session(|cx| crate::scene_gesture::press(cx, &view, crate::shell::Point { x, y }, &tool))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let grab = rec.grab.to_json();
+            let id = crate::gesture::store_press(core, rec).ok_or_else(crate::cx::no_project)?;
+            Ok(json!({ "grabId": id, "tool": tool, "grab": grab }))
+        })?
+    }
+
+    /// The Motion tool's drag preview (ruling F-62; design note 6 §2): `{view, grabId, x, y}` answers `{path}`, the
+    /// dragged motion point's node's path as the scene answer would draw it after a release at `{x, y}`. The release's
+    /// own command runs as a dry run and the path is drawn from its staged document, so the committed path equals the
+    /// last preview; nothing is committed. A press that is no Motion tool point drag refuses `arg.invalid`; an unknown
+    /// grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    ///
+    /// `{view, set}` instead (the motion point page's sliders, design note 10 §4): `set` is `anim.path.point.set`'s
+    /// parameters, run as a dry run; the answer is the path of the first point's node as it would be drawn after it.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `gesture.targetChanged`, the command's own refusals, `command.timeout`.
+    pub fn scene_path_preview(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        if let Some(set) = request.get("set") {
+            let set = set.as_object().cloned().ok_or_else(|| bad("`set` is an object".into()))?;
+            return self.point_set_preview(view, set);
+        }
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the point must be within ±10,000,000 view pixels".into()));
+        }
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
+                CommandError::with_details(
+                    "gesture.targetChanged",
+                    "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                    json!({ "reason": "unknownGrab", "grabId": grab }),
+                )
+            })?;
+            let built = core
+                .with_lent_session(|cx| crate::scene_gesture::motion_point_drag(cx, &press, crate::shell::Point { x, y }))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let Some((node, (command, params))) = built else {
+                return Err(bad("the path preview reads a Motion tool drag of a motion point".into()));
+            };
+            let entry = core
+                .registry()
+                .get(&command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let mapping = press.mapping.clone();
+            let env = core.run_staged(&crate::types::Origin::User, &command, entry.id(), "preview", true, |cx| {
+                crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                let size = cx.ui().shell().view(&view)?.size;
+                let path = crate::scene_overlay::path_of_node(cx, &mapping, [size.width, size.height], &node)?;
+                Ok(json!({ "path": path }))
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
+    /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?,
+    /// samples?}` answers `{documentRev, bones, furniture, skins, skeletons, selectionBoxes, selectionUnion, outlines}`
+    /// ([`crate::canvas::bone_preview_kept`]; the last three design note 13 §12) as the
+    /// Camera view would show them after a release at `{x, y}`. The release's own commands run as one dry run and the
+    /// answer is read from its staged document, so the committed result equals the last preview; nothing is committed
+    /// and no skin job starts. `samples` (`[[x, y], ...]`, at most [`crate::gesture::MAX_EVENTS`]) are the stroke's view
+    /// points since the press: the release's click rule reads them with the press and the point (ruling F-137 item 4),
+    /// and a click, like any drag that would send nothing, answers the view as it is. A press that is no bone drag
+    /// refuses `arg.invalid`; an unknown grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `gesture.targetChanged`, the commands' own refusals, `command.timeout`.
+    pub fn scene_bone_preview(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the point must be within ±10,000,000 view pixels".into()));
+        }
+        let mods: Vec<crate::gesture::Modifier> = match request.get("modifiers") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(m) => serde_json::from_value(m.clone()).map_err(|e| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    format!("`modifiers`: {e}"),
+                    json!({ "pointer": "/modifiers" }),
+                )
+            })?,
+        };
+        let samples = preview_samples(request.get("samples"))?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let mods = crate::gesture::Mods::of(&mods);
+            let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
+                CommandError::with_details(
+                    "gesture.targetChanged",
+                    "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                    json!({ "reason": "unknownGrab", "grabId": grab }),
+                )
+            })?;
+            let to = crate::shell::Point { x, y };
+            // The release's click rule over the press, the stroke so far and the point (ruling F-137 item 4).
+            let is_click = crate::gesture::is_click_path(
+                std::iter::once(press.at).chain(samples.iter().copied()).chain(std::iter::once(to)),
+            );
+            let built = core
+                .with_lent_session(|cx| crate::scene_gesture::bone_drag(cx, &press, to, mods, is_click))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let Some(commands) = built else {
+                return Err(bad("the bone preview reads a bone tool's drag in the Camera view".into()));
+            };
+            if commands.is_empty() {
+                return core
+                    .with_lent_session(|cx| crate::canvas::bone_preview(cx, &view))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()));
+            }
+            let mut steps = Vec::with_capacity(commands.len());
+            for (command, params) in commands {
+                let entry = core
+                    .registry()
+                    .get(&command)
+                    .copied()
+                    .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+                steps.push((entry, params));
+            }
+            let (first, id) = match steps.first() {
+                Some((e, _)) => (e.id().to_owned(), e.id()),
+                None => return Err(CommandError::internal("no step to preview")),
+            };
+            let mut kept = Vec::new();
+            let env = core.run_staged(&crate::types::Origin::User, &first, id, "preview", true, |cx| {
+                for (entry, params) in steps {
+                    crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                }
+                let (answer, outlines) = crate::canvas::bone_preview_kept(cx, &view)?;
+                kept = outlines;
+                Ok(answer)
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => {
+                    // The previewed outline poses, for the window's loads at them (design note 13 §12).
+                    if let Some(s) = core.session_mut() {
+                        for k in kept {
+                            let poses = s.outline_previews.entry(k.element.clone()).or_default();
+                            poses.retain(|p| p.pose != k.pose);
+                            poses.push_back(k);
+                            while poses.len() > crate::canvas::OUTLINE_PREVIEWS {
+                                poses.pop_front();
+                            }
+                        }
+                    }
+                    Ok(env.result.unwrap_or(Value::Null))
+                }
+            }
+        })?
+    }
+
+    /// The motion point page's read (design note 10 §2, §4): `{pointIds?}` answers `{points}`, the selected motion
+    /// points (the `functionEditor` context's, or `pointIds`) with their node, values and, for a keyframe, the node's
+    /// rotation, scale and pivot at its frame. Nothing is changed.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `anim.notFound` for a named id that is no motion point; `command.timeout`.
+    pub fn motion_points(&self, request: Value) -> Result<Value, CommandError> {
+        let ids: Option<Vec<String>> = match request.get("pointIds") {
+            None | Some(Value::Null) => None,
+            Some(v) => Some(serde_json::from_value(v.clone()).map_err(|e| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    format!("`pointIds`: {e}"),
+                    json!({ "pointer": "/pointIds" }),
+                )
+            })?),
+        };
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            core.with_lent_session(|cx| crate::commands::anim_path::motion_points_page(cx, ids))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))
+        })?
+    }
+
+    /// `scene_path_preview`'s set form: `anim.path.point.set {..set}` as a dry run, the first point's node's path in view
+    /// `view` from the staged document.
+    fn point_set_preview(&self, view: String, set: serde_json::Map<String, Value>) -> Result<Value, CommandError> {
+        let first = set
+            .get("pointIds")
+            .and_then(Value::as_array)
+            .and_then(|a| a.first())
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    "`set.pointIds` names no motion point",
+                    json!({ "pointer": "/set/pointIds" }),
+                )
+            })?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let (node, mapping) = core
+                .with_lent_session(|cx| {
+                    let doc = cx.document()?.clone();
+                    let (node, _) = crate::commands::anim_path::point_ref(cx, &doc, &first)?;
+                    let w = cx.ui().shell().view(&view)?.clone();
+                    Ok((node, crate::scene_mapping::of(cx, &w)?))
+                })
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let command = "anim.path.point.set";
+            let entry = core
+                .registry()
+                .get(command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let env = core.run_staged(&crate::types::Origin::User, command, entry.id(), "preview", true, |cx| {
+                crate::run::run_step(cx, &entry, Value::Object(set), &crate::types::InvokeOptions::default())?;
+                let size = cx.ui().shell().view(&view)?.size;
+                let path = crate::scene_overlay::path_of_node(cx, &mapping, [size.width, size.height], &node)?;
+                Ok(json!({ "path": path }))
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
+    /// The function editor's plot (ruling F-33; design note 6 §5): `{width, height}` for the editor's node, channel and
+    /// projection, or with `nodeId`, `channel` (and `projection`, `frames: [from, to]`) for another reading; it answers
+    /// the curve sampled once a pixel column, the key points with their handles, the control points of a path projection,
+    /// the current frame and the rulers, in plot pixels. With `preview` (`anim.function.key.set`'s parameters but the
+    /// node and channel: `frame`, `newFrame`, `value`, `left`, `right`) it answers the plot as if that edit were made: the
+    /// command runs as a dry run and the plot is read from its staged document, so a drag previews through this read and
+    /// the committed curve equals the last preview. Nothing is committed.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `anim.notFound` when the editor shows nothing; the reads' and the previewed command's refusals;
+    /// `command.timeout`.
+    pub fn function_plot(&self, request: Value) -> Result<Value, CommandError> {
+        let req: crate::commands::function_editor::PlotRequest = serde_json::from_value(request).map_err(|e| {
+            CommandError::with_details(tt_registry::codes::ARG_INVALID, e.to_string(), json!({ "pointer": "" }))
+        })?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let preview = core
+                .with_lent_session(|cx| crate::commands::function_editor::preview_command(cx, &req))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            // Ruling F-85 (c): a plain read (no preview) is read from the session as it is, outside a staged run; the
+            // staging is for the preview's dry run only.
+            let Some((command, params)) = preview else {
+                return core
+                    .with_lent_session(|cx| crate::commands::function_editor::plot(cx, &req))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()));
+            };
+            let entry = core
+                .registry()
+                .get(command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let env = core.run_staged(&crate::types::Origin::User, command, entry.id(), "plot", true, |cx| {
+                crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                crate::commands::function_editor::plot(cx, &req)
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
+    /// The Record tool's dots (ruling F-34; design note 7 §4; at most [`RECORD_SAMPLES_MAX`] samples, F-99 item 8): `{view, grabId, samples: [{t, x, y}]}` (seconds from the
+    /// press, view pixels) answers `{dots: [{frame, at}]}`, one dot per frame the release would key: 05 §14.4 step 1's
+    /// resampling at the scene's frame rate × the stored capture speed, from the press's frame, at the pointer's view
+    /// position at each recorded time. A press that is not a Record tool recording refuses `arg.invalid`; an unknown
+    /// grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `anim.samplesInvalid`, `gesture.targetChanged`, `command.timeout`.
+    pub fn record_dots(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let list =
+            request.get("samples").and_then(Value::as_array).ok_or_else(|| bad("`samples` is required".into()))?;
+        // Ruling F-99 item 8: the ceiling `anim.record.run` gives its own samples (its schema's 100,000), so the dots
+        // read never takes more than the release could commit.
+        if list.len() > RECORD_SAMPLES_MAX {
+            return Err(bad(format!("at most {RECORD_SAMPLES_MAX} samples (anim.record.run's ceiling)")));
+        }
+        let samples: Vec<(f64, f64, f64)> = list
+            .iter()
+            .map(|s| -> Option<(f64, f64, f64)> {
+                Some((s.get("t")?.as_f64()?, s.get("x")?.as_f64()?, s.get("y")?.as_f64()?))
+            })
+            .collect::<Option<_>>()
+            .ok_or_else(|| bad("each sample is {t, x, y}".into()))?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
+                CommandError::with_details(
+                    "gesture.targetChanged",
+                    "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                    json!({ "reason": "unknownGrab", "grabId": grab }),
+                )
+            })?;
+            if press.tool != crate::scene_gesture::SCENE_RECORD || crate::scene_gesture::record_kind(&press).is_none() {
+                return Err(bad("the dots read a Record tool recording".into()));
+            }
+            let rate = core
+                .with_lent_session(|cx| -> Result<f64, CommandError> {
+                    Ok(*cx.document()?.project().frame_rate() * cx.ui().drawing().recording.capture_speed)
+                })
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let first = press.mapping.frame();
+            let points = crate::commands::anim_record::resampled(&samples, rate)?;
+            let dots: Vec<Value> = points
+                .iter()
+                .enumerate()
+                .map(|(k, p)| json!({ "frame": u64::from(first) + k as u64, "at": [p[0], p[1]] }))
+                .collect();
+            Ok(json!({ "dots": dots }))
+        })?
+    }
+
+    /// Drops a scene press (Escape, a lost capture, an engine restart: nothing runs; design note 2 §7).
+    ///
+    /// # Errors
+    /// `command.timeout`.
+    pub fn scene_abort(&self, grab: u64) -> Result<(), CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                s.timeline.scene_grabs.remove(&grab);
+            }
+        })
+    }
+
+    /// Drops a scene press after the pointer's capture was lost, telling whether its targets changed meanwhile (ruling
+    /// F-45 item 1): the comparison a release would make; nothing runs either way (design note 2 §7).
+    ///
+    /// # Errors
+    /// `gesture.targetChanged` when a target changed since the press; `command.timeout`.
+    pub fn scene_abort_checked(&self, grab: u64) -> Result<(), CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let Some(press) = core.session_mut().and_then(|s| s.timeline.scene_grabs.remove(&grab)) else {
+                return Ok(());
+            };
+            core.with_lent_session(|cx| crate::scene_gesture::still_current(cx, &press)).unwrap_or(Ok(()))
+        })?
+    }
+
+    fn pointer_routed_grab(
+        &self,
+        origin: crate::types::Origin,
+        request: Value,
+        route: bool,
+        grab: Option<u64>,
+    ) -> crate::types::Envelope {
         let raw = request.clone();
         let req: crate::gesture::PointerRequest = match serde_json::from_value(request) {
             Ok(r) => r,
@@ -1115,7 +1718,7 @@ impl ExecutorHandle {
         // commands; an agent's call, routed or not, still gets the objects under the pointer).
         let hover_objects = route || !matches!(origin, crate::types::Origin::User);
         let run = crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
-            let out = crate::gesture::run(core, &origin, &req, hover_objects);
+            let out = crate::gesture::run(core, &origin, &req, hover_objects, grab);
             let rev = core.session().and_then(|s| s.project.as_ref()).map(|p| p.doc.document_rev());
             match out {
                 Ok(o) => o.envelope(rev),

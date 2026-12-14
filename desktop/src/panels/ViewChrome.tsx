@@ -1,5 +1,6 @@
 // A Drawing or Camera view window's chrome (M4 C4.3b; ruling D-30, group 1; 01 §5.3, 02 §10): the zoom and rotation
-// readout (`view.transform.get`), the window's current type (`view.list`), the drawing aids (`drawAid.*`, their state
+// readout (`view.transform.get`), the window's current type (`view.list`), the slot switch (`anim.view.slot.select`, the
+// active slot from `anim.view.get`; 05 §3.1, M6 C6.1b), the drawing aids (`drawAid.*`, their state
 // from `drawAid.state.get`) and symmetry (`tool.symmetry.set`, its state from `tool.settings.get`). Every control runs
 // its command through the one entry point (`actions.run`); a toggle sends the negation of the state it shows, so its
 // parameters are not fixed and the parity manifest binds the command alone. Each control is enabled only when the
@@ -142,6 +143,8 @@ export function ViewChrome({ viewId }: { viewId: string }) {
   const [aids, setAids] = useState<Json>({});
   const [zoom, setZoom] = useState<{ zoom: number; rotation: number } | null>(null);
   const [symmetry, setSymmetry] = useState<string>('none');
+  // The window's active slot, `A` or `B` (`anim.view.get`); null before the answer and without a project.
+  const [slot, setSlot] = useState<string | null>(null);
   const gate = useReadGate();
   const refresh = useCallback(() => {
     const live = gate();
@@ -169,6 +172,14 @@ export function ViewChrome({ viewId }: { viewId: string }) {
           setZoom({ zoom: r['zoom'], rotation: typeof r['rotation'] === 'number' ? r['rotation'] : 0 });
       })
       .catch(() => undefined);
+    void engine
+      .run('anim.view.get', { viewId })
+      .done.then((env) => {
+        if (!live()) return;
+        const s = env.status === 'ok' ? obj(env.result)['slot'] : null;
+        setSlot(typeof s === 'string' ? s : null);
+      })
+      .catch(() => undefined);
   }, [engine, viewId, gate]);
   useEffect(() => {
     refresh();
@@ -178,7 +189,7 @@ export function ViewChrome({ viewId }: { viewId: string }) {
       .onEvent((e) => {
         if (
           e.name === 'drawAid.changed' ||
-          e.name === 'shell.view' ||
+          (e.name === 'shell.view' && obj(e.payload)['viewId'] === viewId) ||
           e.name === 'project.opened' ||
           e.name === 'project.closed'
         )
@@ -202,7 +213,7 @@ export function ViewChrome({ viewId }: { viewId: string }) {
       stopped = true;
       off?.();
     };
-  }, [engine, refresh]);
+  }, [engine, refresh, viewId]);
   const symmetryRef = useMemo(
     (): CommandRef => ({
       commandId: 'tool.symmetry.set',
@@ -210,9 +221,17 @@ export function ViewChrome({ viewId }: { viewId: string }) {
     }),
     [symmetry],
   );
+  const slotRef = useMemo(
+    (): CommandRef => ({ commandId: 'anim.view.slot.select', params: { viewId } }),
+    [viewId],
+  );
   const refs = useMemo(
-    () => [...AIDS.map((a): CommandRef => ({ commandId: a.command, params: a.params(aids) })), symmetryRef],
-    [aids, symmetryRef],
+    () => [
+      ...AIDS.map((a): CommandRef => ({ commandId: a.command, params: a.params(aids) })),
+      symmetryRef,
+      slotRef,
+    ],
+    [aids, symmetryRef, slotRef],
   );
   const availability = useAvailability(refs);
   return (
@@ -222,6 +241,22 @@ export function ViewChrome({ viewId }: { viewId: string }) {
           ? `${String(Math.round(zoom.zoom * 100))}%${zoom.rotation ? ` ${String(Math.round(zoom.rotation))}°` : ''}`
           : ''}
       </span>
+      <button
+        type="button"
+        disabled={!enabledIn(availability(slotRef))}
+        title="Switch to this window's other view slot (anim.view.slot.select)"
+        data-tt-role="button"
+        data-tt-id={`${viewId}.slot`}
+        data-tt-value={slot ?? ''}
+        data-tt-command="anim.view.slot.select"
+        data-tt-params={JSON.stringify(slotRef.params)}
+        onClick={() => {
+          // The shown slot follows the kernel's `shell.view` event, not this click's answer.
+          void actions.run('anim.view.slot.select', slotRef.params);
+        }}
+      >
+        {slot ? `Slot ${slot}` : 'Slot'}
+      </button>
       {AIDS.map((a) => {
         const on = a.on?.(aids);
         const params = a.params(aids);

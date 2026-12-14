@@ -14,7 +14,13 @@ script's own formulas (exact `fractions` where the angles allow, an independent 
 undo and redo → save → the saved project opened twice in new processes, the same requests answering the same bytes.
 `evaluate.json` (IDs replaced by names, so it does not depend on the project's random ID) is byte-compared between
 Windows and macOS by the `e4 cross-OS` CI job. `report.json` keeps the inputs, the outputs, the versions and the head SHA.
-Exit status 0 when every check passes. Requires `pip install mcp`. Bones are M6 C6.3 (SI-097).
+Exit status 0 when every check passes. Requires `pip install mcp`.
+
+E4's bone part (M6 C6.3a; SI-097; ruling F-95): a skeleton "Rig" under the master peg, with two chains (Upper → Lower,
+and a freestanding Tail), posed with `anim.bone.pose.set` at the three keyframes; `anim.evaluate` at the keyframes is
+compared within 1e-6 with 05 §13.2's formulas computed here (a root bone B = T(x, y, 0) · R(θ); a chained bone
+B = B_parent · T(L_parent, 0, 0) · R(θ); world = W(skeleton) · B), exact where the angles are multiples of 90°, and the
+requested angles read back. `evaluate-bones.json` keeps that evaluation (names for IDs).
 """
 import asyncio
 import hashlib
@@ -58,6 +64,32 @@ POSES = {
     "ArmPeg": {"rotation": {1: 0, 12: 180, 24: 270}},
     "Forearm": {"rotation": {1: 90, 12: 90, 24: 0}},
 }
+
+
+# E4's bone part: the skeleton's bones, their rest values (skeleton space) and their three poses. Upper's length changes,
+# so Lower (chained) starts at a moving tip.
+BONES = ["Upper", "Lower", "Tail"]
+BONE_PARENTS = {"Upper": None, "Lower": "Upper", "Tail": None}
+BONE_REST = {"Upper": ((0, 0), (1, 0)), "Lower": (None, (2, 0)), "Tail": ((0, -1), (Q(-1, 2), -1))}
+BONE_POSES = {
+    "Upper": {"rotation": {1: 0, 12: 90, 24: 180}, "length": {1: 1, 12: 2, 24: Q(3, 2)}},
+    "Lower": {"rotation": {1: 90, 12: -90, 24: 0}},
+    "Tail": {"rotation": {1: 180, 12: 270, 24: 180}, "x": {1: 0, 12: 1, 24: 0}, "y": {1: -1, 12: -1, 24: -2}},
+}
+
+
+def bone_matrix(name, f):
+    """B of a bone at keyframe f in skeleton space, exactly (05 §13.2)."""
+    pose = BONE_POSES[name]
+    sin, cos = exact_trig(pose["rotation"][f])
+    rot = (cos, sin, -sin, cos, Q(0), Q(0), Q(0))
+    parent = BONE_PARENTS[name]
+    if parent is None:
+        x = Q(pose["x"][f]) if "x" in pose else Q(BONE_REST[name][0][0])
+        y = Q(pose["y"][f]) if "y" in pose else Q(BONE_REST[name][0][1])
+        return mat_mul((Q(1), Q(0), Q(0), Q(1), x, y, Q(0)), rot)
+    lp = Q(BONE_POSES[parent]["length"][f]) if "length" in BONE_POSES[parent] else Q(1)
+    return mat_mul(mat_mul(bone_matrix(parent, f), (Q(1), Q(0), Q(0), Q(1), lp, Q(0), Q(0))), rot)
 
 
 def check(name, ok, detail=""):
@@ -305,6 +337,26 @@ async def build(binary, work):
                 await cmd("doc.object.patch", {"targets": [ids[name]], "props": {"transform": options}})
             if VARIANT:
                 await cmd("anim.camera.create", {"name": "Second", "fov": 90, "position": {"x": 2, "y": -3, "z": 20}, "makeCurrent": True})
+            # E4's bone part: the skeleton under the master peg, its two chains, their three poses.
+            rig = await cmd("anim.skeleton.create", {"name": "Rig", "parentId": ids["Master"]})
+            ids["Rig"] = rig["skeletonId"]
+            for name in BONES:
+                root, tip = BONE_REST[name]
+                params = {"skeletonId": ids["Rig"], "name": name, "tip": dict(zip("xy", (float(v) for v in tip)))}
+                if BONE_PARENTS[name]:
+                    params["parentBoneId"] = ids[BONE_PARENTS[name]]
+                else:
+                    params["root"] = dict(zip("xy", (float(v) for v in root)))
+                ids[name] = (await cmd("anim.bone.create", params))["boneId"]
+            await cmd("element.timing.set", {"elementIds": [ids[n] for n in ["Rig"] + BONES], "duration": 24})
+            for frame in KEY_FRAMES:
+                poses = []
+                for name in BONES:
+                    one = {"boneId": ids[name]}
+                    for k, table in BONE_POSES[name].items():
+                        one[k] = float(table[frame])
+                    poses.append(one)
+                await cmd("anim.bone.pose.set", {"frame": frame, "bones": poses})
             # The three poses.
             for frame in KEY_FRAMES:
                 for name, pose in POSES.items():
@@ -318,6 +370,10 @@ async def build(binary, work):
                     if "skew" in pose:
                         params["skew"] = float(pose["skew"][frame])
                     await cmd("anim.transform.set", params)
+            # After the pegs' poses: the skeleton is under the master, whose keys move it; the pegs' last key stays the last
+            # command, which the undo check below undoes.
+            bone_request = {"nodeIds": [ids[n] for n in ["Rig"] + BONES], "frames": KEY_FRAMES}
+            bones_evaluated = await cmd("anim.evaluate", bone_request)
             request = {"nodeIds": [ids[n] for n in NAMES], "frames": KEY_FRAMES + BETWEEN}
             first = await cmd("anim.evaluate", request)
             # Undo the last key, read the difference, redo: the same result.
@@ -327,7 +383,7 @@ async def build(binary, work):
             again = await cmd("anim.evaluate", request)
             check("undo changes the pose, redo restores the same bytes", undone != first and again == first)
             await done(await cmd("project.save", {}))
-            return pkg, ids, request, first, inputs
+            return pkg, ids, request, first, inputs, bones_evaluated
 
 
 async def reopen(binary, work, pkg, request):
@@ -370,7 +426,32 @@ def compare(evaluated):
 
 
 async def run(binary, out, work):
-    pkg, ids, request, first, inputs = await build(binary, work)
+    pkg, ids, request, first, inputs, bones_evaluated = await build(binary, work)
+    # E4's bone part: every bone at every keyframe against 05 §13.2's formulas, exactly; the skeleton is the master's
+    # world (its own transform the identity).
+    worst_bone, compared_bones, wrong_angles = 0.0, 0, []
+    for frame_result in bones_evaluated["frames"]:
+        f = int(frame_result["frame"])
+        nodes = dict(zip(["Rig"] + BONES, frame_result["nodes"]))
+        rig_world = node_world("Master", f, exact_possible("Master", f))
+        for a, b in zip(nodes["Rig"]["world"]["matrix"], rows(rig_world)):
+            worst_bone = max(worst_bone, abs(a - b))
+            compared_bones += 1
+        for name in BONES:
+            want = rows(mat_mul(rig_world, bone_matrix(name, f)))
+            for a, b in zip(nodes[name]["world"]["matrix"], want):
+                worst_bone = max(worst_bone, abs(a - b))
+                compared_bones += 1
+            got = nodes[name]["animated"]["rotation"]
+            asked = BONE_POSES[name]["rotation"][f]
+            if abs((got - asked + 180) % 360 - 180) > TOLERANCE:
+                wrong_angles.append((name, f, got, asked))
+    check(f"bone world matrices within {TOLERANCE} of 05 §13.2's formulas", worst_bone <= TOLERANCE,
+          f"worst {worst_bone}, {compared_bones} numbers")
+    check("the comparison covered the skeleton and every bone at every keyframe",
+          compared_bones == (1 + len(BONES)) * len(KEY_FRAMES) * 16, compared_bones)
+    check("the requested bone angles read back", not wrong_angles, wrong_angles)
+    (out / "evaluate-bones.json").write_text(normalised(bones_evaluated, ids), encoding="utf-8", newline="\n")
     worst, compared, exact = compare(first)
     check(f"world matrices within {TOLERANCE} of the independent values", worst <= TOLERANCE, f"worst {worst}, {compared} numbers, {exact} node-frames exact")
     check("the comparison covered every node at every frame", compared == len(NAMES) * len(request["frames"]) * 16, compared)

@@ -23,3 +23,46 @@ export function useReadGate(): ReadGate {
   const [gate] = useState(readGate);
   return gate;
 }
+
+// Ruling F-82 item 3 (design note 10 §9a): a read a per-frame trigger asks for is never asked again while the same read
+// from the same component is in flight. On a slow machine the answers take longer than a played frame; without the
+// bound every frame queued its own read and the window fell further behind for as long as playback ran (the D-39
+// playStop row, up to 503 s on the GPU-less runner).
+
+/** One component's queue for one read kind: `queue(read)` runs `read` (which returns the read's promise) at once when
+ *  nothing is in flight; otherwise it keeps the newest `read` and runs it once the one in flight settles (latest wins:
+ *  at most one more read). */
+export type ReadQueue = (read: () => Promise<unknown>) => void;
+
+export function readQueue(): ReadQueue {
+  let inFlight = false;
+  let next: (() => Promise<unknown>) | null = null;
+  const run: ReadQueue = (read) => {
+    if (inFlight) {
+      next = read;
+      return;
+    }
+    inFlight = true;
+    let p: Promise<unknown>;
+    try {
+      p = read();
+    } catch {
+      p = Promise.resolve();
+    }
+    void p
+      .catch(() => undefined)
+      .then(() => {
+        inFlight = false;
+        const again = next;
+        next = null;
+        if (again) run(again);
+      });
+  };
+  return run;
+}
+
+/** The component's queue for one read kind, the same for its whole life. */
+export function useReadQueue(): ReadQueue {
+  const [queue] = useState(readQueue);
+  return queue;
+}

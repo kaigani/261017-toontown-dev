@@ -62,6 +62,71 @@ struct RunRequest {
     /// Set when the GUI offers Cancel for this request.
     #[serde(default)]
     request_token: Option<String>,
+    /// Ruling F-75 (design note 4 §8.5): for `edit.undo` and `edit.redo`, the open views whose scene answers come back
+    /// in the same trip when the call made a step.
+    #[serde(default)]
+    scenes: Option<Vec<SceneAsk>>,
+}
+
+/// One open canvas view in a window commit's trip (ruling F-75): its id and the stamps of the parts it holds (§13.1).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SceneAsk {
+    view_id: String,
+    #[serde(default)]
+    known: Option<Value>,
+}
+
+/// The most views one commit's trip answers for (a window has a handful).
+const MAX_SCENE_ASKS: usize = 16;
+
+/// The commands whose window answer may carry the scenes (F-75: the window's undo and redo; its commit is
+/// `gesture_commit`).
+const SCENE_COMMANDS: [&str; 2] = ["edit.undo", "edit.redo"];
+
+/// A view's scene answer for the window, `{generation, scene}` (form 1.5, docs/canvas-format.md §13 and §14): the
+/// kernel's scene in plane units, cut by the stamps the window holds, with its build sequence number (form 1.7, §16).
+/// `canvas_scene` and the commit's trip (F-75) answer through this one function.
+fn window_scene(host: &Host, view_id: &str, known: Option<&Value>) -> Result<Value, tt_executor::CommandError> {
+    let generation = host.generation();
+    host.exec().canvas_scene_numbered(view_id).map(|(scene, seq)| window_value(generation, scene, seq, known))
+}
+
+/// The window's form of a built scene: the plane conversion, the cut by `known` and the build sequence (§13, §14, §16).
+fn window_value(generation: u64, scene: tt_executor::canvas::Scene, seq: u64, known: Option<&Value>) -> Value {
+    let mut v = json!({ "generation": generation, "scene": scene });
+    tt_executor::canvas::plane_answer(&mut v["scene"]);
+    tt_executor::canvas::cut_answer(&mut v["scene"], known);
+    v["scene"]["buildSeq"] = json!(seq);
+    v
+}
+
+/// Whether a window call made a step (it succeeded and changed the document).
+fn made_step(env: &tt_executor::Envelope) -> bool {
+    env.error.is_none() && (!env.changes.is_empty() || env.changes_truncated)
+}
+
+/// Ruling F-75 (design note 4 §8.5): the window's answer with the asked views' scenes, `{envelope, scenes: [{viewId,
+/// answer} | {viewId, error}]}`, built after the call in the same blocking task (the same engine queue: at the call's
+/// revision or later). Without an ask, or without a step, the envelope alone as before. With D-50's dev-only scene delay
+/// set, no scenes: the delayed path (the notice and the scene trip) stays the one exercised.
+fn with_scenes(host: &Host, env: tt_executor::Envelope, asks: Option<Vec<SceneAsk>>) -> Result<Value, String> {
+    let asks = match asks {
+        Some(a) if made_step(&env) && crate::delay_hooks::scene_delay().is_none() => a,
+        _ => return serde_json::to_value(&env).map_err(|e| internal(e.to_string())),
+    };
+    let scenes: Vec<Value> = asks
+        .iter()
+        .take(MAX_SCENE_ASKS)
+        .map(|a| match window_scene(host, &a.view_id, a.known.as_ref()) {
+            Ok(answer) => json!({ "viewId": a.view_id, "answer": answer }),
+            Err(e) => {
+                json!({ "viewId": a.view_id, "error": { "code": e.code, "message": e.message, "details": *e.details } })
+            }
+        })
+        .collect();
+    let envelope = serde_json::to_value(&env).map_err(|e| internal(e.to_string()))?;
+    Ok(json!({ "envelope": envelope, "scenes": scenes }))
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -82,20 +147,26 @@ pub async fn run_command(app: AppHandle, window: tauri::Window, json: String) ->
     let req: RunRequest = parse(&json)?;
     let app2 = app.clone();
     let label = window.label().to_owned();
-    let env = tauri::async_runtime::spawn_blocking(move || {
+    let asks = req.scenes.filter(|_| SCENE_COMMANDS.contains(&req.command.as_str()));
+    let (ok, answer) = tauri::async_runtime::spawn_blocking(move || {
         let host = app2.state::<Host>();
-        host.run_from(
+        let env = host.run_from(
             &label,
             &req.command,
             Value::Object(req.params),
             req.options.unwrap_or_default().dry_run,
             req.request_token.as_deref(),
-        )
+        );
+        let ok = env.is_ok();
+        // F-75: the window's undo or redo brings its views' scenes back in the same trip. Every other command's
+        // envelope is written to the response directly, as before F-75 (no JSON value between: the window's reads run
+        // at every playback frame).
+        (ok, if asks.is_some() { with_scenes(&host, env, asks).and_then(|v| respond(&v)) } else { respond(&env) })
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    let quit = env.is_ok() && json.contains("\"app.quit\"") && is_quit(&json);
-    let response = respond(&env)?;
+    let quit = ok && json.contains("\"app.quit\"") && is_quit(&json);
+    let response = answer?;
     if quit {
         crate::shell::quit_soon(&app);
     }
@@ -296,6 +367,9 @@ pub async fn restart_engine(app: AppHandle) -> Result<Response, String> {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct CanvasSceneRequest {
     view_id: String,
+    /// The parts the window holds, by stamp (form 1.4, docs/canvas-format.md §13.1).
+    #[serde(default)]
+    known: Option<Value>,
 }
 
 /// The composition of a Drawing view for the interactive canvas (M4 C4.2b; design note 1 §9): `{generation, scene}`,
@@ -306,12 +380,26 @@ struct CanvasSceneRequest {
 /// The JSON text of `arg.invalid` for a malformed request, or of the kernel's refusal (`view.notFound`, `no.project`).
 #[tauri::command]
 pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, String> {
+    let received = tt_executor::epoch_us();
     let req: CanvasSceneRequest = parse(&json)?;
     let answer = tauri::async_runtime::spawn_blocking(move || {
+        let pool = tt_executor::epoch_us();
         let host = app.state::<Host>();
         let generation = host.generation();
-        let answer =
-            host.exec().canvas_scene(&req.view_id).map(|scene| json!({ "generation": generation, "scene": scene }));
+        // `--canvas-metrics` (M6 C6.1c step (b), design note 4 §8.4): the answer carries its trip's times on this side,
+        // epoch microseconds: the command received, the blocking pool's start, the engine's queue, take and build, the
+        // conversion to a JSON value, and (below) the send.
+        let answer = if host.options.canvas_metrics {
+            host.exec().canvas_scene_timed(&req.view_id).map(|(scene, [queued, started, built], seq)| {
+                let mut v = window_value(generation, scene, seq, req.known.as_ref());
+                v["trip"] = json!({ "received": received, "pool": pool, "queued": queued, "started": started,
+                                    "built": built, "valued": tt_executor::epoch_us() });
+                v
+            })
+        } else {
+            // Form 1.4 (docs/canvas-format.md §13): only the parts that changed since the ones the window holds.
+            window_scene(&host, &req.view_id, req.known.as_ref())
+        };
         // Ruling D-50: a dev-only delay of the answer's delivery (the scene is built now, at the current revision).
         if let Some(d) = crate::delay_hooks::scene_delay() {
             std::thread::sleep(d);
@@ -320,8 +408,24 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    respond(&answer.map_err(|e| error_json(&engine_error(&e)))?)
+    let mut answer = answer.map_err(|e| error_json(&engine_error(&e)))?;
+    let timed = answer.get("trip").is_some();
+    if let Some(trip) = answer.get_mut("trip") {
+        // The text encoding happens after the send's stamp: the previous answer's encoding time travels with this one.
+        trip["wire"] = json!(LAST_WIRE_US.load(std::sync::atomic::Ordering::Relaxed));
+        trip["sent"] = json!(tt_executor::epoch_us());
+    }
+    let start = std::time::Instant::now();
+    let out = respond(&answer);
+    if timed {
+        let us = u64::try_from(start.elapsed().as_micros()).unwrap_or(u64::MAX);
+        LAST_WIRE_US.store(us, std::sync::atomic::Ordering::Relaxed);
+    }
+    out
 }
+
+/// The last timed scene answer's text encoding, microseconds (M6 C6.1c step (b), `--canvas-metrics`).
+static LAST_WIRE_US: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// `canvas_load` request (design note 1 §9).
 #[derive(Debug, Deserialize)]
@@ -338,6 +442,16 @@ struct CanvasLoadRequest {
     /// Which objects (M4 C4.3b, preview note §3): `all` (absent), `selection` or `rest`.
     #[serde(default)]
     part: Option<String>,
+    /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the element, with `pose` and
+    /// `outline: true`.
+    #[serde(default)]
+    element_id: Option<String>,
+    /// The deformed outline's key (§19.7), with `elementId`.
+    #[serde(default)]
+    pose: Option<String>,
+    /// The Camera view the skin is drawn in, with `elementId`; absent: the main one.
+    #[serde(default)]
+    view_id: Option<String>,
 }
 
 /// One drawing's TTRD payload for the interactive canvas (M4 C4.2b; design note 1 §2, §8, §9), binary, at the
@@ -362,15 +476,68 @@ pub async fn canvas_load(app: AppHandle, json: String) -> Result<Response, Strin
             }));
         }
     };
+    // A skin's deformed outline (§19.7): the element with its pose, in the outline form only.
+    let skin = match (req.element_id.clone(), req.pose.clone()) {
+        (None, None) => None,
+        (Some(element), Some(pose)) if req.outline => Some((element, pose)),
+        _ => {
+            return Err(error_json(&tt_engine::ErrorInfo {
+                code: "arg.invalid".into(),
+                message: "a skin's outline takes `elementId` and `pose` together, with `outline: true`".into(),
+                details: json!({ "pointer": if req.element_id.is_some() { "/pose" } else { "/elementId" } }),
+            }));
+        }
+    };
     let answer = tauri::async_runtime::spawn_blocking(move || {
         let host = app.state::<Host>();
         let generation = host.generation();
+        let bucket = req.bucket.clamp(-8, 8);
+        if let Some((element, pose)) = skin {
+            let view = req.view_id.as_deref().unwrap_or("cameraView");
+            return host.exec().canvas_skin_outline(view, &element, &pose, bucket, generation);
+        }
         let opts = tt_executor::canvas::PayloadOptions { outline: req.outline, fast_pencil: req.fast_pencil, part };
-        host.exec().canvas_drawing(Some(&req.drawing_id), generation, req.bucket.clamp(-8, 8), opts)
+        host.exec().canvas_drawing(Some(&req.drawing_id), generation, bucket, opts).map(|p| p.bytes)
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    answer.map(|p| Response::new(p.bytes)).map_err(|e| error_json(&engine_error(&e)))
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
+/// `canvas_skin` request (`docs/canvas-format.md` §19.4; design note 13 §1.2).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CanvasSkinRequest {
+    element_id: String,
+    stamp: String,
+    /// The Camera view the skin is drawn in; absent: the main one.
+    #[serde(default)]
+    view_id: Option<String>,
+}
+
+/// One skin element's TTSK payload (§18) for the Camera view, binary, when its key's stamp is still `stamp` (§19.4).
+/// The engine generation in the header (offset 16) is this host's: a payload built by a job the scene answer started
+/// carries 0, so it is written here, as the window compares it with the scene answer's.
+///
+/// # Errors
+/// The JSON text of the kernel's refusal: `canvas.stale`, `canvas.pending` (with the job's id), `ref.notFound`.
+#[tauri::command]
+pub async fn canvas_skin(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: CanvasSkinRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        let generation = host.generation();
+        let view = req.view_id.as_deref().unwrap_or("cameraView");
+        host.exec().canvas_skin(view, &req.element_id, &req.stamp, generation).map(|mut bytes| {
+            if let Some(field) = bytes.get_mut(16..24) {
+                field.copy_from_slice(&generation.to_le_bytes());
+            }
+            bytes
+        })
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
 /// A gesture the user made in a Drawing view window (M4 C4.2b; design note 2 §6): the `pointer` request's events,
@@ -389,26 +556,39 @@ pub async fn gesture_commit(app: AppHandle, json: String) -> Result<Response, St
     // and answers the waiting agent call too.
     let agent = agent_request_of(&mut request)?;
     let generation = generation_of(&mut request)?;
+    // A scene view's gesture whose press the window recorded (`scene_gesture`, design note 2 §7; M6 C6.1b): its grab.
+    let grab = grab_of(&mut request)?;
+    // Ruling F-75 (design note 4 §8.5): the open views whose scenes come back with the commit (not part of the
+    // `pointer` request: taken off before it runs).
+    let asks = scene_asks_of(&mut request)?;
     let events = request.get("events").and_then(Value::as_array).map_or(0, Vec::len);
-    let env = tauri::async_runtime::spawn_blocking(move || {
+    let answer = tauri::async_runtime::spawn_blocking(move || {
         let host = app.state::<Host>();
         match (agent, host.attached()) {
-            (Some(id), Some(io)) => io.finish(id, generation, request),
-            _ if generation != host.generation() => stale_gesture(generation, host.generation()),
+            // An agent's gesture goes by the notice and the scene trip (F-75 item 2).
+            (Some(id), Some(io)) => serde_json::to_value(for_window(io.finish(id, generation, request), events))
+                .map_err(|e| internal(e.to_string())),
+            _ if generation != host.generation() => {
+                serde_json::to_value(for_window(stale_gesture(generation, host.generation()), events))
+                    .map_err(|e| internal(e.to_string()))
+            }
             // The user's own gesture, played by this window: never routed, and its answer needs no hover hit test.
             _ => {
-                let env = host.exec().pointer_in_window(tt_executor::Origin::User, request);
+                let env = match grab {
+                    Some(g) => host.exec().pointer_in_window_grab(tt_executor::Origin::User, request, Some(g)),
+                    None => host.exec().pointer_in_window(tt_executor::Origin::User, request),
+                };
                 // Ruling D-50: a dev-only delay of the answer's delivery (the commit is made now).
                 if let Some(d) = crate::delay_hooks::commit_delay() {
                     std::thread::sleep(d);
                 }
-                env
+                with_scenes(&host, for_window(env, events), asks)
             }
         }
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    respond(&for_window(env, events))
+    respond(&answer?)
 }
 
 /// `text_input` (M4 C4.4b, design note 5 §4): one input of the Text tool's editor into the kernel's input path, with the
@@ -532,6 +712,18 @@ const RECORD_EVENTS: usize = 4096;
 /// [`RECORD_EVENTS`] answers its commands without their parameters, which repeat every sample and which the window
 /// does not keep (C42B-R1-04: parsing them cost the window about 20 ms per 10,000 samples). An agent's routed call is
 /// answered with the whole envelope by [`crate::attached::WindowIo::finish`].
+/// Takes F-75's `scenes` ask off a gesture request (`[{viewId, known?}]`), when present.
+fn scene_asks_of(request: &mut Value) -> Result<Option<Vec<SceneAsk>>, String> {
+    let Some(v) = request.as_object_mut().and_then(|o| o.remove("scenes")) else { return Ok(None) };
+    serde_json::from_value(v).map(Some).map_err(|e| {
+        error_json(&tt_engine::ErrorInfo {
+            code: "arg.invalid".into(),
+            message: format!("`scenes`: {e}"),
+            details: json!({ "pointer": "/scenes" }),
+        })
+    })
+}
+
 fn for_window(mut env: tt_executor::Envelope, events: usize) -> tt_executor::Envelope {
     if events > RECORD_EVENTS
         && let Some(commands) = env.result.as_mut().and_then(|r| r.get_mut("commands")).and_then(Value::as_array_mut)
@@ -552,6 +744,141 @@ fn engine_error(e: &tt_executor::CommandError) -> tt_engine::ErrorInfo {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct GestureAbortRequest {
     agent_request: u64,
+}
+
+/// A press or an abort in a scene view (design note 2 §7; M6 C6.1b), with the user's origin, on the generation the
+/// window follows: `{generation, phase: "press", view, x, y, modifiers}` records what the press grabs and answers
+/// `{grabId, tool, grab}` (`ExecutorHandle::scene_press`); `{generation, phase: "abort", grabId}` drops it (Escape, a
+/// lost capture). The release is `gesture_commit` with the grab id. A request of a replaced engine is refused and
+/// nothing runs (D-7b).
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a request that is not JSON, lacks its generation or names no phase, of the press's
+/// refusals, or of a stale generation.
+#[tauri::command]
+pub async fn scene_gesture(app: AppHandle, json: String) -> Result<Response, String> {
+    let mut request: Value = parse(&json)?;
+    let generation = generation_of(&mut request)?;
+    let phase = request.get("phase").and_then(Value::as_str).map(str::to_owned);
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(tt_executor::CommandError::with_details(
+                "command.timeout",
+                "the engine was restarted while this gesture was made; nothing of it was committed",
+                json!({ "reason": "engineRestarted", "generation": generation, "currentGeneration": host.generation() }),
+            ));
+        }
+        match phase.as_deref() {
+            Some("press") => host.exec().scene_press(request),
+            Some("abort") => {
+                let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| {
+                    tt_executor::CommandError::with_details(
+                        "arg.invalid",
+                        "`grabId` is required",
+                        json!({ "pointer": "/grabId" }),
+                    )
+                })?;
+                // A lost capture asks the release's comparison (ruling F-45 item 1); Escape only drops the grab.
+                if request.get("check").and_then(Value::as_bool) == Some(true) {
+                    host.exec().scene_abort_checked(grab).map(|()| json!({}))
+                } else {
+                    host.exec().scene_abort(grab).map(|()| json!({}))
+                }
+            }
+            _ => Err(tt_executor::CommandError::with_details(
+                "arg.invalid",
+                "`phase` is press or abort",
+                json!({ "pointer": "/phase" }),
+            )),
+        }
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
+/// One of the animation window's kernel reads (M6 C6.2b, design note 10 §2), run off the main thread on the generation the
+/// window follows: a read of a replaced engine is refused, nothing read (D-7b).
+async fn window_read(
+    app: AppHandle,
+    json: String,
+    read: fn(&tt_executor::ExecutorHandle, Value) -> Result<Value, tt_executor::CommandError>,
+) -> Result<Response, String> {
+    let mut request: Value = parse(&json)?;
+    let generation = generation_of(&mut request)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(tt_executor::CommandError::with_details(
+                "command.timeout",
+                "the engine was restarted; ask again",
+                json!({ "reason": "engineRestarted", "generation": generation, "currentGeneration": host.generation() }),
+            ));
+        }
+        read(&host.exec(), request)
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
+/// The function editor's plot (05 §11.2; ruling F-33; design note 6 §5): `function_plot`'s request with the window's
+/// generation, answered as the kernel's plot (a dry-run preview with `preview`).
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a request that is not JSON or lacks its generation, of the read's refusals, or of
+/// a stale generation.
+#[tauri::command]
+pub async fn function_plot(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.function_plot(r)).await
+}
+
+/// The Motion tool's drag preview (ruling F-62; design note 6 §2): `{generation, view, grabId, x, y}` answers the path
+/// through the dragged point as a release there would draw it. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the previewed command's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn scene_path_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.scene_path_preview(r)).await
+}
+
+/// A bone tool's drag preview (ruling F-131 item 1; design note 13 §11): `{generation, view, grabId, x, y, modifiers}`
+/// answers the bone overlay, the bone furniture, the skins' stamps and the skeletons' matrices as a release there would
+/// show them. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the previewed commands' refusals, or of a stale generation.
+#[tauri::command]
+pub async fn scene_bone_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.scene_bone_preview(r)).await
+}
+
+/// The motion recording's dots while dragging (ruling F-34; design note 7 §4): the samples so far with the window's
+/// generation, answered as the kernel's resampling (one dot per frame that will be keyed).
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the read's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn record_dots(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.record_dots(r)).await
+}
+
+/// The motion point page's read (design note 10 §2, §4): the selected motion points with their node and values, with
+/// the window's generation.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the read's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.motion_points(r)).await
 }
 
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
@@ -759,6 +1086,16 @@ fn generation_of(request: &mut Value) -> Result<u64, String> {
     m.remove("generation").and_then(|v| v.as_u64()).ok_or_else(|| arg_invalid("/generation", what))
 }
 
+/// The `grabId` member of a `gesture_commit` request, removed from it (a host-only member, never in the `pointer`
+/// schema; design note 2 §7): absent, a gesture without a recorded press; a grab id; anything else is refused.
+fn grab_of(request: &mut Value) -> Result<Option<u64>, String> {
+    let Some(m) = request.as_object_mut() else { return Ok(None) };
+    match m.remove("grabId") {
+        None => Ok(None),
+        Some(v) => v.as_u64().map(Some).ok_or_else(|| arg_invalid("/grabId", "a grab id (a non-negative integer)")),
+    }
+}
+
 /// The `agentRequest` member of a `gesture_commit` request, removed from it (D-7e): absent, a user gesture; a request
 /// id, an agent gesture the window played; anything else (`null` included) is refused.
 fn agent_request_of(request: &mut Value) -> Result<Option<u64>, String> {
@@ -928,5 +1265,42 @@ mod tests {
         ] {
             assert_eq!(code(&presence(bad.clone())).as_deref(), Some("arg.invalid"), "{bad}");
         }
+    }
+
+    /// F-75 (design note 4 §8.5): a call made a step when it succeeded and changed the document; the `scenes` ask is
+    /// taken off a gesture request (never passed to the `pointer` driver) and read as `[{viewId, known?}]`.
+    #[test]
+    fn the_commit_trip_asks_only_for_a_step_and_takes_its_ask_off_the_gesture() {
+        let ok = tt_executor::Envelope::ok(json!({}), Some(4));
+        assert!(!made_step(&ok), "no change: no step");
+        let mut changed = ok.clone();
+        changed.changes.push(tt_executor::ChangeRecord {
+            id: "el_1".into(),
+            ty: "element".into(),
+            op: "modified".into(),
+            rev: 4,
+            parent_id: None,
+            index: None,
+            patch: None,
+        });
+        assert!(made_step(&changed), "a change: a step");
+        let mut truncated = ok;
+        truncated.changes_truncated = true;
+        assert!(made_step(&truncated), "changes capped: a step");
+        let refused = tt_executor::Envelope::error(
+            tt_executor::CommandError::with_details("edit.nothingToUndo", "nothing to undo", json!({})),
+            Some(4),
+        );
+        assert!(!made_step(&refused), "a refusal: no step");
+
+        let mut request = json!({ "view": "topView", "events": [], "scenes": [
+            { "viewId": "topView", "known": { "paths": {} } }, { "viewId": "cameraView" } ] });
+        let asks = scene_asks_of(&mut request).unwrap().unwrap();
+        assert_eq!(asks.iter().map(|a| a.view_id.as_str()).collect::<Vec<_>>(), ["topView", "cameraView"]);
+        assert!(asks[0].known.is_some() && asks[1].known.is_none());
+        assert!(request.get("scenes").is_none(), "taken off the pointer request");
+        assert!(scene_asks_of(&mut json!({ "view": "v" })).unwrap().is_none(), "no ask");
+        let bad = scene_asks_of(&mut json!({ "scenes": [{ "view": "v" }] }));
+        assert_eq!(code(&bad).as_deref(), Some("arg.invalid"));
     }
 }

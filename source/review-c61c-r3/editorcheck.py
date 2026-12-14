@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('source/review-c61c-r3/live.py');s=p.read_text().replace("'ui':t.cdp.js", """'editorPresent':t.cdp.js("!!document.querySelector('[data-tt-id=\\"canvas.textEditor\\"]')"),'ui':t.cdp.js""");p.write_text(s,encoding='utf-8',newline='\n')

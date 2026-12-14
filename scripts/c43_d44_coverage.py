@@ -77,6 +77,7 @@ COVERAGE: dict[str, dict] = {
     "dialog:Background Colour": {"rows": ["Background Colour (Timeline row) › OK", "Background Colour (Timeline row) › Cancel"]},
     "dialog:Change Start Frame": {"rows": ["Change Start Frame › OK", "Change Start Frame › Cancel"]},
     "dialog:Change Duration": {"rows": ["Change Duration › OK", "Change Duration › Cancel"]},
+    "dialog:Stretch": {"rows": ["Stretch › OK", "Stretch › Cancel"]},
     "dialog:Change Loops": {"rows": ["Change Loops › OK", "Change Loops › Cancel"]},
     "dialog:Extend Children Exposure": {"rows": ["Extend Children Exposure › OK", "Extend Children Exposure › Cancel"]},
     # M5 C5.2b: the cell dialogs of both views (scripts/c43-d44-flows.py `xsheet_rows`).
@@ -93,6 +94,9 @@ COVERAGE: dict[str, dict] = {
     "dialog:Set Playback End Frame": {"rows": ["Set Playback End Frame (Timeline ruler) › OK", "Set Playback End Frame (Timeline ruler) › Cancel"]},
     "dialog:Paste Special": {"rows": ["Paste Special › OK", "Paste Special › Cancel"]},
     "dialog:Cut Special": {"rows": ["Cut Special › OK", "Cut Special › Cancel"]},
+    "dialog:Paste Motion Point Properties": {"rows": ["Paste Motion Point Properties › OK",
+                                                     "Paste Motion Point Properties › Cancel"]},
+    "dialog:Cut Channel Keys": {"rows": ["Cut Channel Keys › OK", "Cut Channel Keys › Cancel"]},
     "dialog:Drag and Drop Options": {"rows": ["Drag and Drop Options › OK", "Drag and Drop Options › Cancel"]},
     "dialog:Preferences": {"rows": ["Preferences › OK", "Preferences › Cancel"]},
     "kind:message box": {"rows": ["modal (message box) › Tab past the last control, Escape"]},

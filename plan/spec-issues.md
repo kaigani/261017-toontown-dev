@@ -193,14 +193,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 
 <!-- SI-023..: generated from crates/registry/src/declared.json placeholders (target of scripts/gen-command-declarations.py) -->
 
-## SI-023 — `anim.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
+## SI-023 — `anim.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
-- **Section:** 05 and spec A (`anim.*` command rows).
-- **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `anim.node.get` `/result/static`: a member whose type is not stated (`static`)
-  - `anim.prefs.set` `/result/prefs`: a member whose type is not stated (`prefs`)
-- **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
-- **Question:** define these shapes in the owning section (field names and types).
+- **Resolved:** no placeholder remains in `anim.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
 ## SI-024 — `capture.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
 
@@ -2849,6 +2844,363 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question (a spec A addition, D-57):** should the status line be a segment of 01 §9.1 and a member of
   `ui.statusBar.get` (for example `message: {text, kind, code}`), so an agent can read what the person was told?
 
+## SI-225 — The Element panel's transform values: keyed (04) or static (05) (M6 C6.1 plan; interim)
+
+- **Sections:** 04 §6.1 lines 336-337 ("Values apply to the current frame; changing a transform value creates or updates a
+  keyframe on the element (semantics and the transform commands in 05)"); 05 §8.1 lines 567-585 ("Rotation … Static
+  rotation", "Offset X / Y / Z … Static position", "Scale X / Y … Static scale"), §8.2 lines 587-606, and line 605
+  ("Per-keyframe values … are edited in the motion point properties (§9.4) and the function editor (§11)").
+- **Problem:** the two sections give the same fields opposite meanings; 04 defers the semantics to 05.
+- **Interim decision:** 05's: the Properties panel's transform fields edit static values
+  (`anim.transform.set {target: "static"}`) and never key; keys come from the keyframing tools, the keyframe commands,
+  the motion point properties and the function editor.
+- **Question:** confirm 05, or should the panel key at the current frame (and then which channels: the field's only)?
+- **The hint's wording (ruling F-5; 05 gives none; M6 C6.1b):** where a field's channel is animated at the current frame
+  (its animated value from `anim.evaluate {include: ["animated"]}` is not the channel's identity, F-19 item 1), the
+  field carries one line: "Static value; the animation adds *d* at this frame." (offsets, rotation, skew, a peg's
+  pivot; *d* in the field's display unit and suffix) or "Static value; the animation multiplies it by *f* at this
+  frame." (scale). An element's rotation and scale pivots are static only and carry none.
+
+## SI-226 — Where the scene views' display options persist (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §4 line 366 ("persisted with the user settings (not the project)"), lines 369-379, line 1428
+  (`fx.allEffects.set` shows effects); 01 §7.3 (`display.smoothMotionPaths`, `display.smoothToolOverlays`; no key for
+  the other six).
+- **Problem:** two of the nine options have 01 §7.3 keys; six have none; one (`effects`) belongs to 06's command.
+- **Interim decision:** `anim.display.smoothPaths.set` and `.antialiasToolOverlays.set` read and write the two 01 keys
+  (one state with `prefs.set`); the six others are kept per user in the settings store, as SI-209 keeps the playback
+  rate; `anim.display.get`'s `effects` reports `fx.allEffects.set`'s value (true by default; the command is M7's).
+- **Question:** add the six keys to 01 §7.3, or confirm the settings store.
+
+## SI-227 — The Top and Side views' scale, scene points and depth (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §3.3-§3.4 lines 330-343, §3.5 line 347, line 1234 (`anim.view.coords.get {depth?: number = 0}`);
+  11 §7.6 line 354 (`pointer` spaces `view|drawing|scene|camera`); 05 §3.2 line 322 (drawing tools work in the Camera
+  view).
+- **Problem:** the orthographic views' scale at zoom 100 % is not given; a `pointer` event has two coordinates, so a
+  `scene` event in an orthographic view needs a reading; `depth` is defined for the Camera view only; whether drawing
+  tools work in the Top and Side views is not stated.
+- **Interim decision:** at zoom 1 a Top or Side view shows the pixels per field the Camera view shows the table plane
+  through the default camera at zoom 1 (output width ÷ 12, 05 §1.2), centred on the scene origin; pan, zoom and rotation
+  are the generic `view.*` state. A `scene` event's `x` and `y` are the scene values of the view's horizontal and
+  vertical axes (Top: X and Z; Side: Z and Y). `depth` is the coordinate along the viewing axis (Camera: Z; Top: Y;
+  Side: X). Drawing tools and `draw.viewMapping.get` refuse in the Top and Side views; `pointer` refuses `drawing` and
+  `camera` spaces there.
+- **Question:** confirm, or state the scale and the readings.
+
+## SI-228 — Switch active view: two descriptions, two commands, one state (M6 C6.1 plan; interim)
+
+- **Sections:** 01 §4 lines 310-312 (the previous type; the left type's zoom, pan and rotation stored and restored);
+  05 §3.1 lines 306-308 (slots A and B, each storing view type, zoom, pan and view rotation; first use copies the
+  current state to both); 01 §12.2 `view.type.set {type: "previous"}`; 05 line 1232 `anim.view.slot.select`. SI-143.
+- **Problem:** the two sections describe one toggle in different terms; two commands reach it.
+- **Interim decision:** one slot state per view window (05's A and B); `view.type.set {type: "previous"}` is
+  `anim.view.slot.select {slot: "other"}`; a plain `view.type.set {type}` changes the active slot's type.
+- **Question:** confirm, or name one command.
+
+## SI-229 — The per-node motion-path display: storage and read-back (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §4 line 371 ("each peg's own path-display toggle in the Timeline"), line 1230
+  (`anim.node.pathDisplay.set`, kind `ui`, no undo); 05 line 1235 (`anim.node.get` members); 04 (no Timeline control
+  named).
+- **Problem:** a `ui` command with no undo changes a per-node setting; no query returns it; 04 names no control.
+- **Interim decision:** kernel session state per scene, saved in `session.json` (as SI-204's playback range); the
+  views draw the paths the scene answer gives; the Timeline shows a switch on transformable rows.
+- **Question (a spec A addition, D-57; not built):** add `pathDisplay: bool` to `anim.node.get`'s result (and to
+  `timeline.rows.list`'s rows), or state where it is read.
+
+## SI-230 — The two hierarchy families' rules (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §7.2 lines 526-534 (Add parent peg at the level of the top-most selected node; Attach to next object
+  = the closest peg or effect above at the same level, else `anim.noAttachTarget`; Detach places the node "directly
+  above its former parent"; `keepWorld` for commands only), line 1430 (`anim.peg.create` equivalent to
+  `element.create`); 04 §9.2 (`element.parent.set {nearest}`, `element.parent.remove`), §2.7
+  (`element.parentPeg.create`).
+- **Problem:** the families overlap with partly different words for the target and the placement.
+- **Interim decision:** one operation that both families call; 05's target and placement rules wherever 04 is silent;
+  `keepWorld` only on the 05 commands; a test reads each state through both families.
+- **Question:** confirm that the families are equivalents, or retire one from spec A.
+
+## SI-231 — Snap last keyframe: 01's key description against 05 §6.5 (M6 C6.1 plan; interim)
+
+- **Sections:** 01 §7.3 (`staging.keyframes.snapLastFrame`: "Snap the last keyframe to the last frame (05)"); 05 §6.5
+  lines 496-500 (the newly created last motion keyframe takes the X and Y of the keyframe before it).
+- **Problem:** the two describe different behaviours for one toggle.
+- **Interim decision:** the 01 key stores the toggle (`anim.snapLastKey.set` writes it); the behaviour is 05 §6.5's.
+- **Question:** confirm 05's behaviour and correct 01's description.
+
+## SI-232 — The selection display: three commands and two stores for one state (M6 C6.1 design note 3; interim)
+
+- **Sections:** 02 §10.7 lines 959-961 (`drawAid.selectionDisplay.set`: outline on selection, box highlighting, keep
+  selection visible); 01 §7.3 (`staging.selection.boxHighlight`, `.alwaysVisible`, `.outline`); 05 §16 and line 1311
+  (`anim.prefs.set {boxHighlighting, keepSelectionVisible}`), line 1429 (`anim.prefs.*` write the 01 keys).
+- **Problem:** since M4 the Camera view reads the drawing aids' session copy set by `drawAid.selectionDisplay.set`; the
+  01 keys exist and nothing reads them; `anim.prefs.set` writes two of them.
+- **Interim decision (pending the orchestrator's ruling):** `anim.prefs.*` read and write the 01 keys (05 line 1429), one
+  state with `prefs.set`. The aid and the keys stay two stores as M4 left them: the views follow the aid. Unifying them
+  (the keys as the one home) would change the views' default for *selection always visible* from off (the aid, built
+  with 02 §10.7's default) to on (01 §7.3 and 05 §16; SI-117 says 01 governs), so it is put to the orchestrator first.
+- **Question:** confirm that 02's aid and 05's preferences are the same setting.
+- **Ruling F-15 (orchestrator, M6 C6.1a):** one state. The 01 §7.3 keys are the home; `drawAid.selectionDisplay.set`,
+  `anim.prefs.set` and `prefs.set` write them, `drawAid.state.get` and the views read them, and `prefs.changed` and
+  `drawAid.changed {aid: "selectionDisplay"}` follow every change, whichever command made it. **The default of
+  "selection always visible" stays M4's (off)**: the search rule found a reviewer test that pins it.
+  `crates/executor/tests/c43a_r1_review.rs`, `composition::independent_projection_and_final_pixels`, case 6, creates a
+  square (selected as it is created), hides it, and asserts it is absent from the Camera view, without setting the
+  selection display; with 01's default (on) the hidden, selected square is shown. The tests that name the setting
+  (`c42a_r1_review.rs`, `c44b_interactive_target.rs`, `c43b-r1-live.py`, `c44b-r1-live.py` to `c44b-r4-live.py`) set
+  every value they read. As F-15 orders, the default is unchanged (the key's catalogue default is off, where 01 §7.3
+  says on) and the test is sent to the orchestrator. Stays open for the user.
+- **Ruling F-18 (orchestrator):** the key's catalogue default follows 02 §10.7 (off) until the user decides between 02
+  §10.7 and 01 §7.3; `c43a_r1_review.rs` case 6 is not edited.
+
+## SI-233 — `keepWorld`: static values and keys both corrected? (M6 C6.1 design note 3; interim)
+
+- **Sections:** 05 §7.2 line 531 ("recomputes the child's static values (and offsets every key of its position,
+  rotation, scale and skew channels by the same correction) so that its world transform at the current frame is
+  unchanged"), §1.5 (static and animated combine additively, scale multiplicatively).
+- **Problem:** offsetting every key of a channel by a correction is the same change as offsetting the static value once
+  (the layers add); doing both applies it twice and moves the node.
+- **Interim decision:** the correction goes to the static values only; the world transform at the current frame is
+  exact; `approximated` reports a shear the single skew channel cannot hold.
+- **Question:** confirm, or say what "offsets every key" adds to the static correction.
+- **Ruling F-16 (orchestrator, M6 C6.1a):** the interim is accepted; stays open for the user.
+
+## SI-234 — withdrawn (M6 C6.1a): a Top or Side view of a scene without a camera
+
+- **Withdrawn on checking (ruling F-17's investigation).** The premise was wrong: the plan's §6.2 scene, built from
+  `project.create`, has its camera "Camera" under "Camera Peg" as the current camera (its package's `scene.json`
+  names it). The Top view drew no segment because the scene's 800 drawings were empty exposures, which have no bounds
+  (canvas format §12.1: a segment needs a drawing with bounds). `project.create` is the only path that creates a scene,
+  and it gives the camera and its peg (05 lines 257-259); the last camera's deletion refuses `anim.lastCamera` on every
+  route (05 lines 866-870). A document that still has no camera keeps SI-147's interim. Tests:
+  `c61_commands::a_new_scene_has_its_camera_under_the_camera_peg`, `c32_semantics` (the last camera on every route).
+
+## SI-235 — `doc.diff` in a session (net changes) and across sessions (objects whose `rev` moved) (M6 C6.1p round 1; interim)
+
+- **Sections:** 10 line 1134 (`doc.diff`: "Net changes since a revision or checkpoint"); 10 line 1252, D11 (diffs across
+  sessions "from persisted `rev` values (objects changed since a revision)"); REV-03 to REV-05 (10 lines 209-215: a
+  restored or rewritten object is stamped with the new revision; a stale `expectRev` answers `rev.conflict` with
+  `details.currentRev` and the object).
+- **Problem:** for the same history the two forms answer differently. In a session `doc.diff` reports net changes, so an
+  object deleted and restored, a value rewritten with itself or an edit reverted carries no record (M1 C12-R4-01:
+  "content decides, never stamps"), although its `rev` moved; D11's cross-session form, from persisted `rev` values,
+  reports every object whose `rev` moved, so it reports those objects too. An agent that catches up in a session keeps
+  the old `rev` of such an object and meets `rev.conflict` on its next `expectRev` (the designed path, REV-05).
+- **Interim decision:** as M1 built it: the in-session `doc.diff` reports net changes only (ruling F-36; the M6 C6.1p
+  round 1 finding C61P-R1-01 withdrawn).
+- **Question:** should `doc.diff` also carry revision-only changes (an object whose `rev` moved with no net change, so an
+  agent can refresh its revisions without a conflict), and should the in-session and cross-session forms agree?
+
+## SI-236 — A click on a keyframe in the scene views: does the current frame move? (M6 C6.2a design note 6; interim)
+
+- **Sections:** 05 §5.6 (the Motion tool: "Click a motion point → select it (its properties are shown, §9.4)"); 05 §9.6
+  line 717 (Previous / Next: "when the newly selected point is a keyframe, the current frame moves to its frame"); 05
+  line 1254 (`anim.path.point.select`: `moveCurrentFrame: bool = true`).
+- **Problem:** §5.6 says what a click does without saying whether the current frame moves; §9.6 says it for Previous and
+  Next; the command both use defaults to moving it.
+- **Interim decision (ruling F-60):** one behaviour for selecting a keyframe point, by a click or by Previous and Next:
+  the current frame moves to its frame (the command's declared default); a control point has no frame of its own and
+  moves nothing; an agent may pass `moveCurrentFrame: false`.
+- **Question:** should a click on a keyframe in the scene views leave the current frame where it is?
+
+## SI-237 — The *add-key modifier* has no key (M6 C6.2a design note 6; interim)
+
+- **Sections:** 05 §5.6 line 453 (the Motion tool: "click with the *add-key modifier* anywhere → add a keyframe at the
+  current frame"); 05 §11.3 line 847 (the function editor: "Click on the curve with the *add-key modifier*"); 01 §8 and
+  02 §5.2 name the physical keys of the constrain, alternate and temporary-select modifiers, not this one.
+- **Problem:** no section says which key is the add-key modifier.
+- **Interim decision:** the alternate modifier (Alt / Option): with the Motion tool active it has no other meaning (the
+  temporary Skew is the Transform tool's alone, 05 §5.0 line 395); Shift stays the extend and constrain modifier and
+  Ctrl / Meta the temporary Select (05 line 394).
+- **Question:** which key should the add-key modifier be (and the function editor's remove, duplicate and timing
+  modifiers, 05 §11.3, which have none either)?
+
+## SI-238 — The recording options have no 01 §7.3 keys (M6 C6.2a design note 7; interim)
+
+- **Sections:** 05 §14.2 (the Record tool's options: capture speed, smoothness, auto-extend exposure, with defaults and
+  ranges); 01 §7.3 (the preference keys' catalogue, which lists none of them).
+- **Problem:** 05 gives the options and their defaults without saying where they persist; 01's catalogue has no key for
+  them.
+- **Interim decision (ruling F-64):** as SI-209 and SI-226: per user in the settings store with the user's view settings,
+  read and written by `anim.record.options.get` and `.set`, with 05's defaults and ranges; no key added to the
+  catalogue. The options panel and an agent read the same values.
+- **Question:** should 01 §7.3 gain three keys (for example `staging.recording.captureSpeed`, `.smoothness`,
+  `.autoExtendExposure`)?
+
+## SI-239 — `anim.point.paste`'s result: the element types of `applied[]` and `skipped[]` (M6 C6.2a design note 8; interim)
+
+- **Sections:** 05 line 1306 (spec A line 588: `anim.point.paste` answers `{applied[], skipped[]}`); 05 line 1104
+  ("unavailable properties are disabled in the interface and, for commands, skipped and reported in the result").
+- **Problem:** the row gives the two arrays without element types.
+- **Interim decision (ruling F-66):** `applied` lists the property names written to at least one target (the
+  command's own `properties` enum, in 05 §15's table order); `skipped` lists `{property, reason, pointIds}`, one entry
+  per property and reason with the targets it was skipped on. The reasons are a closed set: `copiedControlPoint`,
+  `notCopied`, `targetControlPoint`, `targetChannel`, `pivotNotForRotation`, `pivotNotForScaling`.
+- **Question:** confirm the shape (or give the row its element types).
+
+## SI-240 — A recording onto a `velocityBased` channel: linear segments or the channel's curve type (M6 C6.2a round 1; interim)
+
+- **Sections:** 05 lines 1073-1075 (§14.4 step 4: the recorded keys with linear segments); 05 line 766 (§10.3: the
+  curve type belongs to the channel; under `velocityBased` the value between keys follows the node's velocity).
+- **Problem:** recorded onto a `velocityBased` channel, the keys cannot be linear between frames without changing the
+  whole channel's curve type, which reshapes the keys animated before the recording.
+- **Interim decision (ruling F-68):** with no key before the start frame the channel becomes `interpolation`; with keys
+  before it the channel keeps `velocityBased` (exact at every recorded frame, the velocity's progress between frames;
+  nothing earlier changes), and a warning says so.
+- **Question:** refuse such a recording, convert the channel, or keep it as now?
+- **A message 05 §18 does not have yet (ruling F-69):** `anim.recordVelocityBased` (warning): "the recorded channel
+  keeps its velocity-based curve: exact at each recorded frame, following the node's velocity between frames"; the node
+  and the channel in its object ids. For the user to confirm or rename.
+
+## SI-241 — The function editor's remove, duplicate and timing modifiers have no keys (M6 C6.2b design note 10; interim)
+
+- **Sections:** 05 §11.3 lines 847-850 (the plot: "Click on the curve with the *add-key modifier*", "Click on a key with
+  the *remove modifier*", "Horizontal drag of a key with the *duplicate modifier*", "… with the *timing modifier*");
+  SI-237 (the add-key modifier, interim: the alternate modifier) asked for these too.
+- **Problem:** no section names the keys of the remove, duplicate and timing modifiers.
+- **Interim decision (the plot only):** the alternate modifier (Alt / Option) with a click: on the curve adds a key
+  (SI-237), on a key removes it (the two gestures have different targets); the primary modifier (Ctrl / Command) with a
+  horizontal drag duplicates the key (the Timeline's copy modifier on Windows); Shift with a horizontal drag moves it in
+  time, stopping one frame short of its neighbours. A plain drag of a key changes its value only.
+- **Question:** which keys should they be?
+
+## SI-242 — View › Centre on Pointer from the native menu: which point it takes (M6 C6.1c round 2, ruling F-83 item 5; interim)
+
+- **Sections:** 01 line 595 ("Pans so that the point under the pointer becomes the view centre").
+- **Problem:** the sentence fits a key binding, where the pointer is over the view. The menu is chosen with the pointer
+  on the menu bar, so no point of the view is under it.
+- **Interim decision (as built in C6.1c's fix round):** the menu item takes the pointer's last position over the
+  view's canvas. On the way to the menu bar, that is where the pointer left the canvas. A key bound to the command
+  takes the point under the pointer.
+- **Question:** what point should the menu form take: the last position over the canvas, the point last clicked, the
+  selection's centre, or none (the item available only from a key)?
+
+## SI-243 — Add Default Keyframe: what "default" means (M6 C6.2b design note 10 §5; interim)
+
+- **Sections:** 04 lines 704-705 (the row and cell contexts: "add default keyframe (05)"); 05 §10.1 line 736 ("Add
+  keyframe: adds a key at the given frame to every channel of the selected node(s), storing the current evaluated
+  values").
+- **Problem:** 05 has no "default keyframe". It could mean the Add keyframe command (a full pose of the current
+  values), or a key holding the channels' default values (as 05 §13.2's rest pose is for bones).
+- **Interim decision (built on the proposal, ruling F-69):** Add Default Keyframe is 05's Add keyframe on the row's
+  node, `anim.key.add {nodeIds: [node], frame}`: the current frame in the row context, the clicked cell's frame in the
+  cell context. Every channel is keyed with its current evaluated value; existing keys there keep theirs.
+- **Question:** is that the item, or should it key the channels' default values?
+
+## SI-244 — Cut Special in the scene: `edit.cutSpecial` or `anim.channel.cut` (M6 C6.2b step 6; interim)
+
+- **Sections:** 05 §15 ("Cut special: chooses which channels to cut from the selected pegs or elements (the keys of
+  those channels are copied, then removed)"); A line 535 (`anim.channel.cut`: "Cut special: copy then remove chosen
+  channels' keys", `nodeIds?, channels, from?, to?`); A's `edit.cutSpecial` (parameters `context`, `objectIds`,
+  `options: TimelineEditOptions`, the cell transfer options of 04 §11.14).
+- **Problem:** two commands answer "Cut special" in the scene. `edit.cutSpecial` has no way to name channels: its
+  options are the Timeline's transfer options. In the staging context it cuts the selected nodes, as `edit.cut` does.
+- **Interim decision (built on the proposal, ruling F-69):** the window's Edit › Cut Special in the staging context
+  opens the channel dialog and sends `anim.channel.cut` (design note 10 §7). An agent's `edit.cutSpecial` in the
+  staging context is unchanged: it cuts the nodes.
+- **Question:** should `edit.cutSpecial` in the staging context take channels (and do the channel cut itself), or
+  refuse there and point to `anim.channel.cut`?
+- **Interim ruling (F-88, F-100; until the user rules):** an agent's `edit.cutSpecial` in the staging context refuses,
+  with a message naming `anim.channel.cut`; it never cuts the nodes. **The behaviour differs by origin:** for the user's
+  origin the command's precheck and handler stay as they were, because the Edit menu's Cut Special takes its enabled
+  state from that precheck; the window never sends `edit.cutSpecial` there (it opens "Cut Channel Keys" and sends
+  `anim.channel.cut`). No parameter or result of the command changes (D-57). The by-origin branch is removed when this
+  issue is answered.
+
+## SI-245 — Several selected motion points: 05 asks for them and names no way to select them (M6 C6.2b round 2; interim)
+
+- **Sections:** 05 line 702 (motion point properties: "With several points selected the change applies to all of
+  them"); line 457 ("Delete removes the selected motion point(s)"); §5.6's gestures (a click selects one point); line
+  397 (the Select tool: "Clicking with the extend modifier adds/removes nodes"); A's `anim.path.point.select`
+  (`pointIds`: one node's points).
+- **Problem:** several selected points are asked for, but no gesture selects more than one. A person could not reach
+  the "several points" case at all (C6.2b round 2 live D, step 12).
+- **Interim (ruling F-107 item 1, by analogy with line 397):**
+  - With the Motion tool, a click on a motion point with the extend modifier (Shift) adds it to the selected points of
+    its path, or removes it if it is selected. Removing the last one leaves none selected.
+  - A point of another path starts a new selection there: one path's points at a time, as `anim.path.point.select`
+    takes one node's points. No parameter or result of a command changes (D-57).
+  - An extend click moves no frame.
+- **Question:** is the extend click the gesture for several motion points, and may the points be on several paths?
+
+## SI-246 — The Bone creator's *new-chain modifier* has no key (M6 C6.3a design note 11 §6; interim)
+
+- **Sections:** 05 §13.4 line 971 (the Bone creator: "With the *new-chain modifier* held, the bone is freestanding (root
+  at the press point)"); 01 §8 and 02 §5.2 name the physical keys of the constrain, alternate and temporary-select
+  modifiers, not this one.
+- **Problem:** no section says which key is the new-chain modifier.
+- **Interim decision (built on the proposal, ruling F-69):** the alternate modifier (Alt / Option), as SI-237 chose for
+  the add-key modifier: with the Bone creator active it has no other meaning. Shift stays the constrain modifier and
+  Ctrl / Meta the temporary Select. Built in `bone_gesture.rs`; test `c63a_bone_tools`
+  ("the_bone_creator_chains_to_the_selected_bone_or_starts_a_new_chain"). No command's parameters change (D-57).
+- **On Windows (ruling F-113):** the alternate modifier is Alt, which also wakes the native menu bar when it is
+  pressed and released alone. An Alt drag with the Bone creator must leave the menu bar asleep, so the next key goes to
+  the canvas, not the menu. C6.3b's handoff says what a person sees after such a drag.
+- **Question:** which key should the new-chain modifier be?
+
+## SI-247 — The Bone creator: when is a skeleton "active"? (M6 C6.3a design note 11 §6; interim)
+
+- **Sections:** 05 §13.4 line 971 ("If no skeleton is active and a drawing or image element is selected, a skeleton is
+  created automatically"); §13.1 line 925 (*Select skeleton root* "selects the skeleton … of the current bone or skin
+  element").
+- **Problem:** 05 does not say what makes a skeleton active. A skeleton has no "active" state in 05 §13.6 or in the
+  data model (10).
+- **Interim decision (built on the proposal, ruling F-69), by analogy with line 925:** the active skeleton is that of
+  the first selected (else the current) skeleton, bone or skin element: the skeleton itself, or the skeleton above it. Then the new bone goes in that
+  skeleton, chained to the selected bone unless the new-chain modifier (SI-246) is held. With none and a drawing or image
+  element selected, a skeleton is made for it and the bone created with it, in one undo step. Built in `bone_gesture.rs`;
+  tests `c63a_bone_tools` ("the_bone_creator_makes_a_skeleton_for_a_selected_drawing_in_one_step",
+  "a_cancelled_bone_creator_drag_leaves_no_skeleton").
+- **Question:** is "the skeleton of the selected or current skeleton, bone or skin element" what 05 means?
+
+## SI-248 — A root bone's position keys when the bone is chained (M6 C6.3a fix round, ruling F-116 item 2; interim)
+
+- **Sections:** 05 line 933 (a chained bone's "position channels are not used (`anim.boneChained` if set)"); line 977
+  (Bone parent: "the first bone's chain becomes a child of the target (its root snaps to the target's tip; its rest
+  rotation is converted to relative so its direction is kept)").
+- **Problem:** a root bone may have keys on `bone.x` and `bone.y`. 05 does not say what becomes of them when
+  `anim.bone.parent.set` (or the Bone parent tool) makes the bone chained: kept, removed with the step, or a refusal.
+- **Interim decision (built on the proposal, ruling F-69):** they are kept and ignored. The evaluator does not use a
+  chained bone's position channels, the function editor does not list them, and every key writer refuses to change
+  them (`anim.boneChained`; a removal is allowed). They act again if the bone is unparented, so an unparent restores
+  the bone's animated position. Test `c63a_fixes` ("no_writer_keys_a_chained_bones_position").
+- **Question:** should chaining a bone remove its position keys in the same undo step instead, or refuse while it has
+  them?
+
+## SI-249 — A skin's vector paths sampled at the fill grid's crossings as well as by the quality (M6 C6.3b round 2, ruling F-140; interim)
+
+- **Sections:** 05 line 956 (step 5: "Vector drawings are discretised before deformation; samples per Bézier segment
+  by the skeleton's *vector quality*: low 4, medium 8 (default), high 16, highest 32. Bitmap images are triangulated on
+  a regular grid whose cell size is 1/8, 1/16, 1/32 or 1/64 of the image's larger side").
+- **Problem:** step 5 fixes a vector path's samples per segment by the quality. A fill built from those samples alone
+  cannot be both free of holes at a fold and inside its deformed ring: triangulated whole, its long rest triangles
+  become chords across a bend (C63B-R2L-03); cut finely enough to follow the bend, it gains vertices that are not
+  samples, and its edge leaves the polygon through the samples.
+- **Interim decision (ruling F-140):** a skin with a vector fill takes the bitmap grid's lines as sample points too.
+  One grid per skin: its side is the larger side of its fills' rest bounds over 8, 16, 32 or 64 by the quality, the
+  bitmap grid's divisions. A fill is cut by the grid before it is triangulated; every path of the skin (a fill's ring,
+  a stroke's centre line, the outline's ring) is sampled at the quality's samples plus the points where its rest image
+  crosses a grid line, so the fill's edge, the line and the outline pass through the same deformed points. A skin with
+  no vector fill has no grid and is sampled by the quality alone. The result can differ from the samples-only polygon
+  where the deformation bends the edge between two samples: on the review's rig (a 600 x 60 bar on a chain bent 60
+  degrees, with a free bone below its middle), by up to 10.75 units at medium. Design note 12 §13; tests
+  `c63b_fill_grid`, `c63a_fixes`, and the two reviewer expectations ruling F-141 extended (`c63a_r2_skin` case 12,
+  `c63b_r2_surfaces` case 09b).
+- **Question:** should 05 §13.3 step 5 say that a vector skin's paths are also sampled at its grid's crossings (and
+  name the grid), or should a vector fill stay on the quality's samples alone, accepting either chords across a bend or
+  a fill that leaves its deformed ring?
+- **Measured consequence (ruling F-146):** the fill's deformed edge is the polygon through the deformed samples and
+  grid crossings (the headless session's case 1: 0 wrong pixels beyond 2 pixels at medium and highest), not the densely
+  deformed curve. On the review's rig, the polygon against the dense curve at 80 pixels a field: medium 5.51 pixels
+  (0.0689 field), highest 1.09 pixels (0.0136 field) (low 22.86, high 3.22; `c63b_fill_grid`). The live session's paper
+  gaps inside the dense curve (C63B-R3L-01) are this sampling; nothing is built.
+- **Second question (ruling F-146):** a curved skin at rest is drawn as its samples' polygon ("Vector drawings are
+  discretised before deformation"), so it differs from the same drawing outside a skin: a cubic ellipse 1,284 pixels
+  over 1 level at medium (largest 218), 1,168 at highest (largest 59); straight-sided drawings agree within 1 level.
+  Should a skin whose bones are all at rest be drawn undeformed exactly, at the cost of a visible change when a bone
+  first moves? **Interim:** as built (dates from C6.3a). Design note 12 §13, known limits.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
@@ -2875,3 +3227,11 @@ Ruling D-57 as above: none is built.
 | `doc.state.get` result member `caughtPanics: int` | how many handler panics the engine contained since it started (ruling E-29): an agent or a test can tell that a call failed unexpectedly without reading stderr | stderr (`toontown: contained handler panic #n ...`), the host-only `shell.handlerPanicked` notice (window only), and `ExecutorHandle::caught_panics` for embedding code and tests |
 | `timeline.rows.list` row member `shownInTimeline: bool`, or a read of the effect-parameter setting | the window cannot read the effect-parameter setting (04 §2.9; `timeline.effectParameterRows.set` answers only what it was given). Ruling E-40: the rows the setting hides are left out of `timeline.rows.list` (and of the rows the interpreter hit-tests), so the window draws what it is given by the depth-and-collapsed rule and needs neither; `shownInTimeline` was removed (E-37, E-39) | without a read of the setting the window cannot show the menu's check marks from the kernel alone; it follows `shell.timelineView` (host-only), and an agent sees the setting only by the rows it hides |
 | `engine.degraded` \| event \| The engine stopped serving after an unexpected failure \| — \| `{message}` \| n/a | an MCP client learns of a degraded engine from an event rather than from its next call's `internal` (ruling E-29) | the host-only `shell.engineDegraded` notice (window only); an agent sees `internal` with reason `engineStopped` and the hint on its next call |
+
+## Spec A additions proposed by M6, for the user
+
+Ruling D-57 as above: none is built.
+
+| Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
+|---|---|---|
+| `anim.node.get` result member `pathDisplay: bool` (and `timeline.rows.list` row member `pathDisplay`) | read back the per-node motion-path switch `anim.node.pathDisplay.set` sets (SI-229) | the scene answer draws the paths; an agent sees the switch only by the paths a render of the view shows |

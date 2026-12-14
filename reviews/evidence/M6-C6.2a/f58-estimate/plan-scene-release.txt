@@ -1,0 +1,3 @@
+F58 {"fixture":"plan scene keyed pegs","kind":"element","entries":200,"heldParsed":32322572,"heldCloned":32322572,"typed":32770172,"json":362254372,"heldParsedOverTyped":0.986,"heldClonedOverTyped":0.986,"typedOverJson":0.09,"heldParsedOverJson":0.089}
+F58 {"fixture":"plan scene: the revision log after 8 key adds on the 200 keyed pegs","pegs":200,"records":8,"kept":3,"counted":254655460,"held":340435452,"heldOverCounted":1.337}
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 29.10s

@@ -33,3 +33,11 @@ describe('commandLabel', () => {
     expect(commandLabel('no.such.command')).toBe('no.such.command');
   });
 });
+
+describe("a tool's gesture (`tool:<id>`, M6 C6.1b round 1)", () => {
+  it('is named by the tool, as the status line says it', () => {
+    expect(commandLabel('tool:select')).toBe('Select tool');
+    expect(commandLabel('tool:rotate')).toBe('Rotate tool');
+    expect(commandLabel('tool:')).toBe('tool:');
+  });
+});

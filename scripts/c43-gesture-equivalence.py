@@ -119,16 +119,19 @@ def normalised(cmds: list) -> list:
 
 
 #: C43B-R1S-07: what the spec expects of each row, derived from the spec before the run (ruling D-23). `command`: the
-#: one document command the gesture sends (a ui command for a no-step row); `params`: values the parameters must have
+#: one document command the gesture sends (a ui command for a no-step row); `sequence`: when the gesture sends several,
+#: their ids in order, `command` among them (its parameters are the ones checked); `params`: values the parameters must have
 #: (`BOB` stands for Bob's node id); `defaults`: values a parameter may also omit (the spec's default); `keys`: parameters
 #: that must be present; `keyed`: the result's `keyedChannels` ([] = a static edit, None = not a scene key); `label`: the
 #: one undo step's label, or None for a row that makes no undo step.
 SCENE_LABELS = "reviews/M4-design-gestures.md lines 113-118 (SI-144: 05 §17 line 1135)"
 EXPECTED = {
     "scene select: click": {
-        "spec": "05 §5.0 line 396 (selection sync); M4-design-gestures.md line 101: a click sends `edit.selection.set`; "
-                "selection is UI state, no undo step (05 §17)",
-        "command": "edit.selection.set", "params": {"ids": ["BOB"]}, "keys": [], "keyed": None, "label": None},
+        "spec": "05 §5.0 line 396 (selection sync: the Timeline's rows and the current node, F-138 item 2, design note 2 "
+                "§6); M4-design-gestures.md line 101: a click sends `edit.selection.set`; selection is UI state, no undo "
+                "step (05 §17)",
+        "command": "edit.selection.set", "sequence": ["element.select", "element.current.set", "edit.selection.set"],
+        "params": {"ids": ["BOB"]}, "keys": [], "keyed": None, "label": None},
     "scene select: move": {
         "spec": "05 §5.1 lines 405-406 (static values, drag inside moves, no keys; 05 line 397: Select never keys); "
                 "M4-design-gestures.md line 103; " + SCENE_LABELS,
@@ -187,10 +190,15 @@ def spec_problems(expect: dict, path: str, cmds: list, keyed, labels: list, bob:
     """What one path did against the spec's statement for its row: an empty list when it agrees."""
     out = []
     sub = lambda v: [bob if x == "BOB" else x for x in v] if isinstance(v, list) else v  # noqa: E731
-    if len(cmds) != 1:
+    sequence = expect.get("sequence")
+    if sequence is not None:
+        ids = [c.get("commandId") for c in cmds]
+        if ids != sequence:
+            out.append(f"{path}: commands {ids}, the spec states {sequence}")
+    elif len(cmds) != 1:
         out.append(f"{path}: {len(cmds)} commands, the spec states one ({expect['command']})")
     if cmds:
-        c = cmds[0]
+        c = next((c for c in cmds if c.get("commandId") == expect["command"]), cmds[0]) if sequence else cmds[0]
         params = c.get("params") or {}
         if c.get("commandId") != expect["command"]:
             out.append(f"{path}: command {c.get('commandId')}, the spec states {expect['command']}")

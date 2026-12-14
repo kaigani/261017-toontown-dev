@@ -22,6 +22,7 @@ import {
   scaleOf,
   ViewTris,
   type Affine,
+  type AnchorTris,
 } from './geometry';
 import {
   ACCENT,
@@ -39,6 +40,33 @@ import { createWebGL2 } from './webgl2';
 import { createWebGPU } from './webgpu';
 import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
+import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
+import { overlayToView, stagingTris } from './sceneOverlay';
+import { isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
+import {
+  BoneFeed,
+  bonePreviewOf,
+  isBoneGrab,
+  withBonePreview,
+  type BoneAskAt,
+  type BonePreview,
+} from './bonePreview';
+import {
+  isRecordPress,
+  recordDotsOf,
+  recordDotsTris,
+  recordFrameBackTo,
+  recordFrameFollow,
+  recordSamples,
+  type RecordFrame,
+  type RecordSample,
+} from './recordDots';
+import { setRecordingHeld } from './recordingHold';
+import { madeNodeCurrent, selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
+import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
+import { sceneFrameParts } from './sceneParts';
+import { boneToolUnavailable, pressIgnored, sceneCursor } from './sceneCursor';
+import { rotateHandleOf } from './sceneStaging';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
 import {
@@ -52,15 +80,19 @@ import {
   type GestureView,
 } from './gestureLifecycle';
 import { gestureOrder } from './gestureOrder';
-import { drawingPreview, grabberPreview, scenePreview, type Box } from './preview';
+import { drawingPreview, grabberPreview } from './preview';
+import { sceneDragPreview } from './sceneDragPreview';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
+import { skinNotice } from './scene';
 import { ContextMenu } from '../shell/ContextMenu';
 import { MessagesContext } from '../shell/messagesApi';
+import { useActions } from '../shell/actionsApi';
+import { isTextEntry } from '../shell/windowHooks';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { isMac } from '../keys/sequence';
 import { sceneFamilyChosen } from './toolFamily';
-import { DRAWING_MENU, SCENE_MENU } from './viewMenus';
+import { DRAWING_MENU, sceneMenu } from './viewMenus';
 import { selectionCursor, selectionOverlay, type SelectionOverlay } from './selection';
 import {
   CLICK_SLOP_PX,
@@ -103,8 +135,8 @@ function combine(a: ViewTris | null, b: ViewTris | null): ViewTris | null {
   if (!a) return b;
   if (!b) return a;
   const t = new ViewTris();
-  t.data.push(...a.data);
-  for (const x of b.data) t.data.push(x);
+  t.append(a);
+  t.append(b);
   return t;
 }
 
@@ -126,6 +158,17 @@ const LIVE_CANVASES = new Map<string, Set<() => void>>();
 /** A secondary press dragged farther than this (CSS pixels) opens no menu at its release (design note 1 §9). */
 const MENU_DRAG_PX = 4;
 
+/** The arrow keys' directions in view pixels (right, up): the answer's nudge vectors scale them (design note 4 §4). */
+const NUDGE_KEYS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowRight: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+};
+
+/** The bone tools' handle kinds (form 1.9, R12), published in the summary. */
+const BONE_HANDLES = new Set(['boneRoot', 'boneTip', 'zoneLength', 'zoneWidth', 'regionVertex']);
+
 export function CanvasView({
   engine,
   viewId,
@@ -142,10 +185,18 @@ export function CanvasView({
   const host = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // The view's context menu (design note 1 §9): the family the view runs when it opened.
-  const [menu, setMenu] = useState<{ at: MenuAt; family: 'drawing' | 'scene' } | null>(null);
+  const [menu, setMenu] = useState<{
+    at: MenuAt;
+    family: 'drawing' | 'scene';
+    /** The scene view's selection when the menu opened: the scene items' targets (M6 C6.1b). */
+    ids: readonly string[];
+  } | null>(null);
   const openMenu = useRef(setMenu);
   // The Text tool's editor (design note 5 §4): the session's caret place in this view, set from the frame loop.
   const [editor, setEditor] = useState<{ session: EditorSession; focused: boolean } | null>(null);
+  // Form 1.9 (§19.2; F-93): the notice line of the view's skin entries, pending or cancelled.
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeRef = useRef<string | null>(null);
   const setEditorRef = useRef(setEditor);
   const editorKey = useRef('');
   // The frame loop's metrics and model version, for the editor's keystroke-to-glyph measure (design note 5 §8).
@@ -161,6 +212,12 @@ export function CanvasView({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+  // The arrow keys' nudge runs its command through the one entry point (M6 C6.1b, design note 4 §4).
+  const actions = useActions();
+  const actionsRef = useRef(actions);
+  useEffect(() => {
+    actionsRef.current = actions;
+  }, [actions]);
 
   useEffect(() => {
     const el = host.current;
@@ -172,6 +229,31 @@ export function CanvasView({
     let size = { width: 0, height: 0 };
     let dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
     let overlay: ViewTris | null = null;
+    // The Motion tool's drag preview (design note 10 §4): the dragged point's path, drawn over the view until the drag
+    // ends (the commit's trip brings the committed scene first, F-75); one read in flight, the newest position wins.
+    let motionOverlay: ViewTris | null = null;
+    let motionAsk: LatestAsk<[number, number], unknown> | null = null;
+    // The motion point page's TCB drag (design note 10 §4): the same path preview, asked with the slider's value.
+    let pageAsk: LatestAsk<Record<string, unknown>, unknown> | null = null;
+    // The Record tool's dots (design note 10 §6): one per frame the release would key, read with the samples so far.
+    let recordOverlay: ViewTris | null = null;
+    let recordAsk: LatestAsk<RecordSample[], unknown> | null = null;
+    // A bone tool's drag (design note 13 §11; ruling F-131 item 1): the bone overlay, its furniture and the held skins
+    // follow the pointer through `scene_bone_preview`, one read in flight, the newest point wins; dropped with the
+    // preview (Escape restores the answer's state; a release keeps it until the committed answer is drawn).
+    let bonePreview: BonePreview | null = null;
+    let boneAsk: LatestAsk<BoneAskAt, unknown> | null = null;
+    // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
+    // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
+    // press keeps its own start frame for the dots and the release). `start` is the press's frame (the first dot's);
+    // a cancelled or refused recording puts it back. Null: no recording moved the frame.
+    let recordFrame: RecordFrame | null = null;
+    const recordFrameBack = () => {
+      const back = recordFrameBackTo(recordFrame);
+      recordFrame = null;
+      if (back !== null)
+        void engine.run('timeline.currentFrame.set', { frame: back }).done.catch(() => undefined);
+    };
     // D-53 (C43B-R4-01; preview note PV5): the view the current gesture was made in. Its preview and overlay are drawn
     // only there, with that view's mapping: not under the Camera type after a Drawing-type press, again on return.
     let owner: GestureView | null = null;
@@ -198,8 +280,17 @@ export function CanvasView({
     // affine, and the selection's two overlay parts (only the selection moves with it). The staging selection's ids
     // name the Camera-view occurrences that move.
     let selectedIds: ReadonlySet<string> = new Set();
-    let press: { p: [number, number]; constrain: boolean; alternate: boolean; tempSelect: boolean } | null =
-      null;
+    let press: {
+      p: [number, number];
+      constrain: boolean;
+      alternate: boolean;
+      tempSelect: boolean;
+      /** The temporary pan (Space held at the press, 01 line 831, 02 line 660): the drag pans, whatever the tool. */
+      pan: boolean;
+    } | null = null;
+    // The temporary-pan key (Space) held (01 line 831: holding Space gives the temporary pan tool, in every view, 05 line
+    // 304); not while typing in a field.
+    let spaceHeld = false;
     let previewKind: 'scene' | 'drawing' | 'grab' | 'contour' | 'envelope' | 'reposition' | null = null;
     // Perspective and Reposition All (design note 4 §2, §6): the press on the scene answer's `toolBox`, the press
     // mapping, and the drag's map in drawing units.
@@ -217,6 +308,15 @@ export function CanvasView({
       frame: null,
       selection: null,
     };
+    // The Top and Side views' overlay, built incrementally (ruling F-40 step 2; design note 4 §8.2): an item an answer
+    // left as it was keeps its triangles.
+    const orthoBuilder = new OrthoOverlayBuilder();
+    let orthoAsked = '';
+    // Its still part, anchored in plane units and drawn through the answer's mapping by the GPU (form 1.5, canvas
+    // format §14.3): a pan or a zoom within the bucket keeps the same triangles. Null outside Top and Side.
+    let anchoredStill: { tris: AnchorTris; planeToView: Affine } | null = null;
+    // F-75: this view's registration in the window's commit trip (removed when the view closes).
+    let unregisterTrip: (() => void) | undefined;
     // The Drawing view's Select preview draws the current drawing as its rest and its selected objects, two payloads
     // loaded at the press (preview note §3); `ready` counts the parts resident.
     let parts: { drawingId: string; rest: string; selection: string; ready: number } | null = null;
@@ -356,6 +456,7 @@ export function CanvasView({
       parts = null;
     };
     const endPreview = () => {
+      setRecordingHeld(false);
       if (preview || contourDrawn) viewVersion++;
       preview = null;
       previewKind = null;
@@ -366,6 +467,21 @@ export function CanvasView({
       toolPress = null;
       toolMap = null;
       dropParts();
+      motionAsk?.stop();
+      motionAsk = null;
+      if (motionOverlay) viewVersion++;
+      motionOverlay = null;
+      recordAsk?.stop();
+      recordAsk = null;
+      if (recordOverlay) viewVersion++;
+      recordOverlay = null;
+      boneAsk?.stop();
+      boneAsk = null;
+      if (bonePreview) {
+        bonePreview = null;
+        model?.previewSkins(null);
+        viewVersion++;
+      }
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -409,13 +525,51 @@ export function CanvasView({
           .catch(() => undefined);
       }
     };
-    const cancelGesture = () => {
+    /** A scene view's press, recorded by the kernel (`scene_gesture`, design note 2 §7; M6 C6.1b): its grab id, or
+     *  null when the press was refused. The release's commit carries it; Escape and a lost capture drop it. */
+    let scenePress: Promise<number | null> | null = null;
+    /** What the press grabbed, as the kernel answered it (`{kind, pegId?, childId?, ...}`): an arm's or a ghost's drag
+     *  previews the elements it moves, not the selection (design note 4 §3.2; M6 C6.1b). */
+    let pressGrab: Record<string, unknown> | null = null;
+    /** The tool the press acts with, as the kernel answered it (`scene:record` for a recording). */
+    let pressTool: unknown = null;
+    /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
+    let previewElements: ReadonlySet<string> | null = null;
+    /** Drops the press's grab; resolves once the abort has answered (at once with no grab). */
+    const dropScenePress = (lost = false): Promise<void> => {
+      const pending = scenePress;
+      scenePress = null;
+      const tool = actingTool();
+      return (pending ?? Promise.resolve(null)).then(async (grabId) => {
+        if (grabId === null) return;
+        // A lost capture asks what the release would have (ruling F-45 item 1, C61B-R1S-01): a target changed meanwhile
+        // shows the `gesture.targetChanged` line; nothing is sent either way. Escape is the person's own cancel.
+        const a = await engine.sceneGesture({ phase: 'abort', grabId, ...(lost ? { check: true } : {}) });
+        if (lost && !a.ok) messagesRef.current?.refused(a.error, `tool:${tool}`);
+      });
+    };
+    /** Ends the gesture in progress: Escape and a restart cancel it (`cancelGesture`), a lost capture asks first what
+     *  the release would have (`loseGesture`, ruling F-45 item 1). */
+    const endGesture = (lost: boolean) => {
+      const dropped = dropScenePress(lost);
+      setRecordingHeld(false);
       if (collector.cancel()) {
         overlay = null;
-        // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent.
+        // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent; a
+        // recording's advanced frame goes back (F-102 item 3).
         endPreview();
-        reportGesture(false);
+        recordFrameBack();
+        // A lost capture ends the modal state only once its checked abort has answered (ruling F-51, as a commit's
+        // end follows its answer, SI-157): an agent change waiting on the gesture runs after the comparison.
+        if (lost) order.endAfter(dropped.catch(() => undefined));
+        else reportGesture(false);
       }
+    };
+    const loseGesture = () => {
+      endGesture(true);
+    };
+    const cancelGesture = () => {
+      endGesture(false);
     };
     const refreshSelectedIds = () => {
       void engine
@@ -540,14 +694,33 @@ export function CanvasView({
         fallback = started.fallback;
         model = new CanvasModel(viewId, engine, started.renderer, { now: () => performance.now() });
         model.setGeneration(engine.generation());
+        {
+          // F-75 (design note 4 §8.5): the window's commit, undo and redo bring this view's scene back in their trip.
+          const own = model;
+          unregisterTrip = engine.registerSceneView?.(viewId, {
+            known: () => own.knownStamps(),
+            // The window's undo or redo to its frame (F-75's measurement; a commit's is the release to its frame), from
+            // the model as it was when the command was sent.
+            sent: (command, sentAt) => {
+              if (command !== 'gesture_commit') metricsRef.current?.commandSent(sentAt, own.version);
+            },
+            deliver: (e) => {
+              if ('answer' in e) own.pushAnswer(e.answer);
+              else own.markDirty();
+            },
+          });
+        }
         if (metrics) {
           model.onLoaded = (key, bytes, ms) => {
             metrics.load(key, bytes, ms);
             metrics.keyStage('loaded', performance.now());
           };
-          model.onScene = (ms) => {
-            metrics.scene(ms);
+          model.onScene = (ms, parseMs) => {
+            metrics.scene(ms, parseMs);
             metrics.keyStage('scene', performance.now());
+          };
+          model.onTrip = (trip) => {
+            metrics.trip(trip);
           };
         }
         model.setBucket(bucketOf(scaleOf(d2v)));
@@ -670,6 +843,16 @@ export function CanvasView({
           return;
         }
         metricsRef.current?.keyStage('event', performance.now());
+        // A document change (an undo, an agent's change, a commit) to the frame that draws it (F-40's 150 ms).
+        if (event.name === 'doc.changed') {
+          // F-75: a change whose scene the window's own commit trip already brought is applied: no second trip, and no
+          // change-to-frame sample (its frame came before its notice).
+          const r = (event.payload as Record<string, unknown> | null)?.['documentRev'];
+          const rev =
+            typeof r === 'bigint' ? r : typeof r === 'number' && Number.isSafeInteger(r) ? BigInt(r) : null;
+          if (rev !== null && model?.covers(rev)) return;
+          metricsRef.current?.changed(performance.now(), model?.version ?? 0);
+        }
         model?.markDirty();
       })
       .then((u) => {
@@ -696,6 +879,12 @@ export function CanvasView({
       model.frame();
       modelVersion.current = model.version;
       const scene = model.scene;
+      const m = model;
+      const nextNotice = skinNotice(scene, (e) => m.skinLoadFailed(e));
+      if (nextNotice !== noticeRef.current) {
+        noticeRef.current = nextNotice;
+        setNotice(nextNotice);
+      }
       playAgent();
       // The committed state is drawn (or the commit was refused): the overlay and preview give way to it (preview
       // note §4).
@@ -711,7 +900,7 @@ export function CanvasView({
       // D-53: the gesture's preview and overlay, as drawn in this view now (none under another view type or mapping).
       const here = drawnInView(owner, viewNow());
       const pv = here ? preview : null;
-      const ov = here ? overlay : null;
+      const ov = here ? combine(combine(overlay, motionOverlay), recordOverlay) : null;
       // The Camera view's drawing mapping depends on the composition (the current element, the frame, the camera):
       // asked again once per scene revision (C43A-R1-01).
       if (camera && model.version !== mappedVersion) {
@@ -721,15 +910,49 @@ export function CanvasView({
       const key = `${String(model.selectionVersion)}/${String(viewVersion)}/${String(model.version)}/${actingTool()}`;
       if (key !== selectionKey) {
         selectionKey = key;
+        // Only a Top or Side build asked below may still apply its result (F-40 step 2).
+        orthoAsked = '';
+        const ortho = scene?.viewType === 'top' || scene?.viewType === 'side' ? scene : null;
         if (camera) {
-          const c = cameraOverlay(camera, size.width, size.height, sceneFamily ? sceneTool : null);
+          // A bone drag's preview: its bones, furniture and selection boxes in place of the answer's (design note 13
+          // §11, §12); the answer itself otherwise.
+          const previewed = withBonePreview(camera, bonePreview);
+          const c = cameraOverlay(previewed, size.width, size.height, sceneFamily ? sceneTool : null);
+          // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
+          // the answer (Select and Transform keep M4's, the same handles).
+          // A drag's preview moves the selection's overlay and the furniture; the paths and markers stay (M6 C6.1b).
+          const st = stagingTris(
+            previewed,
+            sceneFamily && !['select', 'transform'].includes(sceneTool),
+            true,
+          );
+          const moving = combine(c.selection, st.moving);
+          const still = combine(c.frame, st.tris);
           selection = {
-            tris: c.tris,
-            shown: { objects: 0, handles: c.handles.length, points: 0, pivot: false },
+            tris: combine(still, moving),
+            shown: { objects: 0, handles: c.handles.length + st.shown.handles, points: 0, pivot: false },
             handles: c.handles,
           };
-          overlayParts = { frame: c.frame, selection: c.selection };
+          overlayParts = { frame: still, selection: moving };
+          anchoredStill = null;
           cameraShown = c.shown;
+        } else if (ortho) {
+          // The Top and Side views (design note 1 §7): the elements edge-on, the cameras and the overlays.
+          // A move's preview drags the selected elements edge-on and the box alone (design note 4 §3.2; M6 C6.1b).
+          cameraShown = null;
+          const asked = key;
+          orthoAsked = asked;
+          orthoBuilder.build(ortho, true, (b: OrthoBuilt) => {
+            // A later answer, or another view type, has replaced this one: its build is not drawn.
+            if (orthoAsked !== asked) return;
+            selection = {
+              tris: b.moving,
+              shown: { objects: 0, handles: b.shown.handles, points: 0, pivot: false },
+              handles: [],
+            };
+            overlayParts = { frame: null, selection: b.moving };
+            anchoredStill = { tris: b.still, planeToView: b.planeToView };
+          });
         } else {
           selection = selectionOverlay(
             scene?.selection ?? null,
@@ -738,6 +961,7 @@ export function CanvasView({
             d2v,
           );
           overlayParts = { frame: null, selection: selection.tris };
+          anchoredStill = null;
           cameraShown = null;
         }
         toolShown = null;
@@ -787,6 +1011,7 @@ export function CanvasView({
           else {
             selection = { tris: c.tris, shown: { ...selection.shown, objects: 0 }, handles: [] };
             overlayParts = { frame: null, selection: selection.tris };
+            anchoredStill = null;
           }
         }
       }
@@ -812,14 +1037,33 @@ export function CanvasView({
       const grab = previewKind === 'grab' && pv ? pv : null;
       const c2v = camera?.camera?.cameraToView ?? null;
       let overlayNow = selection.tris;
-      if (pv && (previewKind === 'scene' || previewKind === 'drawing') && overlayParts.selection) {
+      // A scene view (the Camera view with a scene tool, Top, Side) draws its overlay as two parts (ruling F-40 step
+      // 3; design note 4 §8.3): the still part, and the moving part through the drag's preview, by the GPU (a drag's
+      // frame joins and uploads nothing), each smoothed by the answer's own display option (F-45 item 4).
+      const vt = scene?.viewType;
+      const sceneParts = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+      const followsPreview =
+        pv !== null && !previewElements && (previewKind === 'scene' || previewKind === 'drawing');
+      const frameParts = sceneParts
+        ? sceneFrameParts(
+            overlayParts.frame,
+            overlayParts.selection,
+            scene?.staging?.display ?? null,
+            // A pan's preview moves the moving part with the rest (C61C-R1-01).
+            followsPreview ? pv : grab,
+          )
+        : null;
+      if (frameParts) {
+        overlayNow = frameParts.overlay;
+      } else if (followsPreview && overlayParts.selection) {
         overlayNow = combine(overlayParts.frame, mapTris(overlayParts.selection, pv));
       }
       renderer.frame({
         scene,
         drawingToView: grab ? compose(grab, d2v) : d2v,
         cameraToView: grab && c2v ? compose(grab, c2v) : c2v,
-        preview: previewKind === 'scene' && pv ? { transform: pv, elements: selectedIds } : null,
+        preview:
+          previewKind === 'scene' && pv ? { transform: pv, elements: previewElements ?? selectedIds } : null,
         split:
           previewKind === 'drawing' && pv && parts?.ready === 2
             ? { drawingId: parts.drawingId, rest: parts.rest, selection: parts.selection, transform: pv }
@@ -844,8 +1088,23 @@ export function CanvasView({
         dpr,
         staticDirty,
         grid,
-        // The selection under the gesture in progress (the drag's own feedback on top).
-        overlay: combine(overlayNow, ov),
+        // The selection under the gesture in progress (the drag's own feedback on top). A scene view keeps the
+        // feedback apart: joined with the overlay it would rebuild and re-upload the whole overlay at every drag frame.
+        overlay: frameParts ? overlayNow : combine(overlayNow, ov),
+        ...(frameParts
+          ? {
+              gesture: ov,
+              moving: frameParts.moving,
+              // A pan's preview moves the anchored part through its mapping (C61C-R1-01).
+              anchored:
+                (vt === 'top' || vt === 'side') && anchoredStill
+                  ? grab
+                    ? { tris: anchoredStill.tris, planeToView: compose(grab, anchoredStill.planeToView) }
+                    : anchoredStill
+                  : null,
+              ...(frameParts.overlaySmooth === undefined ? {} : { overlaySmooth: frameParts.overlaySmooth }),
+            }
+          : {}),
       });
       if (metrics) {
         const now = performance.now();
@@ -869,6 +1128,13 @@ export function CanvasView({
         lastGesture,
         selection.shown,
         scene?.viewType ?? null,
+        scene?.staging?.furniture?.tool ?? null,
+        scene?.staging?.furniture?.box ?? null,
+        scene?.staging?.furniture?.handles.find((h) => h.kind === 'rotate')?.at ?? null,
+        scene?.staging?.furniture?.handles ?? null,
+        scene?.staging?.bones ?? null,
+        scene?.camera ?? null,
+        scene?.cameras ?? null,
         previewKind,
         pv,
         ov !== null,
@@ -901,6 +1167,69 @@ export function CanvasView({
         // D-50, D-53: not under another view type or mapping).
         overlay: ov !== null,
         ...(cameraShown ? { camera: cameraShown } : {}),
+        // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
+        // the measurements (the window's own picture of the answer; the kernel classifies the press).
+        // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
+        ...(scene?.staging?.furniture
+          ? {
+              furniture: {
+                tool: scene.staging.furniture.tool,
+                box: scene.staging.furniture.box,
+                ...rotateHandleOf(scene.staging.furniture),
+              },
+            }
+          : {}),
+        // The drawn motion points in view pixels (M6 C6.2b): where the measurements press a point (design note 10 §8).
+        ...(scene?.staging?.paths.length
+          ? {
+              motionPoints: scene.staging.paths.flatMap((path) =>
+                path.motionPoints.map((q) => ({
+                  nodeId: path.nodeId,
+                  id: q.id,
+                  kind: q.kind,
+                  frame: q.frame,
+                  at: apply(overlayToView(scene), q.at[0], q.at[1]),
+                })),
+              ),
+            }
+          : {}),
+        // The Camera view's camera output frame in view pixels (its corners (0, 0) and (w, h) mapped): where the
+        // three-way raster row compares the view's pixels with the kernel's render (F-92; M6 C6.3b, design note 13 §8).
+        ...(scene?.camera
+          ? {
+              cameraFrame: [
+                apply(scene.camera.cameraToView, 0, 0),
+                apply(scene.camera.cameraToView, scene.camera.size[0], scene.camera.size[1]),
+              ],
+            }
+          : {}),
+        // The bone overlay's bones in view pixels, and the bone tools' handles (form 1.9; M6 C6.3b, design note 13 §8):
+        // where the rows press a bone, its tip or a zone handle.
+        ...(scene?.staging?.bones?.length
+          ? {
+              bones: scene.staging.bones.flatMap((k) =>
+                k.bones.map((b) => ({
+                  skeletonId: k.skeletonId,
+                  boneId: b.boneId,
+                  root: apply(overlayToView(scene), b.root[0], b.root[1]),
+                  tip: apply(overlayToView(scene), b.tip[0], b.tip[1]),
+                  selected: b.selected,
+                })),
+              ),
+            }
+          : {}),
+        ...(scene?.staging?.furniture?.handles.some((h) => BONE_HANDLES.has(h.kind))
+          ? {
+              boneHandles: scene.staging.furniture.handles
+                .filter((h) => BONE_HANDLES.has(h.kind))
+                .map((h) => ({ kind: h.kind, index: h.index, at: h.at })),
+            }
+          : {}),
+        // A Top or Side view's cameras and their field-of-view handles in view pixels (M6 C6.1b round 1): where the
+        // OS-form row presses a wedge handle (ruling F-46 item 2).
+        ...(scene?.cameras?.length
+          ? { cameras: scene.cameras.map((c) => ({ elementId: c.elementId, handles: c.handles })) }
+          : {}),
         // The Contour Editor's overlay and, during a drag, its preview's changed anchors in view pixels (PV2).
         ...(contourShown ? { contours: contourShown } : {}),
         // Perspective and Reposition All: the box's handles, and during a drag the preview's map (drawing units).
@@ -958,11 +1287,62 @@ export function CanvasView({
     };
     const commit = (req: ReturnType<GestureCollector['up']>) => {
       if (!req) return;
+      // The temporary pan (Space held at the press): the view pans by the drag, `view.pan.set` (view state, no step);
+      // the active tool did not act.
+      if (press?.pan) {
+        const first = req.events[0];
+        const last = req.events[req.events.length - 1];
+        const token = gestureToken;
+        if (first && last && (first.x !== last.x || first.y !== last.y)) {
+          const panned = engine
+            .run('view.pan.set', { viewId, by: { x: last.x - first.x, y: last.y - first.y } })
+            .done.then((env) => {
+              lastGesture =
+                env.status === 'error'
+                  ? { status: 'error', code: env.error?.code ?? 'error' }
+                  : { status: env.status };
+              lastRecord = stringifyWireJson({
+                origin: 'user',
+                tool: 'temporaryPan',
+                status: env.status,
+                commands: [
+                  {
+                    commandId: 'view.pan.set',
+                    params: { viewId, by: { x: last.x - first.x, y: last.y - first.y } },
+                  },
+                ],
+              });
+              if (env.status === 'error') messagesRef.current?.refused(env.error, 'view.pan.set');
+              if (token !== null) life.answered(token, clearAt(env));
+            });
+          // The modal state ends once the pan has answered (as a commit's, SI-157).
+          order.endAfter(panned);
+        } else order.endAfter(Promise.resolve());
+        return;
+      }
       // The record names the tool that acted (a scene tool in the scene family), as the modal state does.
       const tool = actingTool();
       const mapping = d2v;
       const token = gestureToken;
-      void order.commitThenEnd(req).then((env) => {
+      // A scene view's release names the grab its press recorded (design note 2 §7).
+      const grab = scenePress;
+      scenePress = null;
+      const recorded = recordFrame;
+      recordFrame = null;
+      // No dots answer after the release moves the frame (the drawn dots stay until the commit is drawn).
+      recordAsk?.stop();
+      recordAsk = null;
+      // Nor a bone preview answer: the drawn preview stays until the committed answer is drawn.
+      boneAsk?.stop();
+      boneAsk = null;
+      const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
+      void order.commitThenEnd(request).then((env) => {
+        // A recording's release: committed, the kernel made the current frame F0 + N (design note 7 §2 step 6); refused,
+        // the frame the press had comes back (F-102 item 3).
+        if (env.status === 'error' && recorded) {
+          recordFrame = recorded;
+          recordFrameBack();
+        }
         lastRecord = stringifyWireJson(gestureRecord('user', tool, mapping, req, env));
         metrics?.answered(performance.now());
         lastGesture =
@@ -971,6 +1351,11 @@ export function CanvasView({
             : { status: env.status };
         // A refused gesture: the status line, as every input's refusal (rulings D-81, D-87; `refusals.ts`).
         if (env.status === 'error') messagesRef.current?.refused(env.error, `tool:${tool}`);
+        // The person's click selected a motion point: its page comes forward (F-101 item 2).
+        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint');
+        // The person's click selected a node in the view: it is current in the Timeline, its page comes forward (05
+        // line 396, F-138 item 2).
+        else if (madeNodeCurrent(env.result)) showPropertiesPage('element');
         // The overlay stays until the committed drawing is drawn (C43B-R2S-02: no deadline after a step), briefly when
         // nothing changed, and not at all after a refusal; an answer for a gesture that is no longer current (a later
         // press, another generation, a closed window) clears nothing.
@@ -1036,6 +1421,9 @@ export function CanvasView({
         secondary = { x: e.clientX, y: e.clientY };
         return;
       }
+      // A bone tool's press in the Top or Side view does nothing (design note 13 §2; ruling F-130 item 6, C63B-R1S-06):
+      // no collector, no scene press, no preview (the cursor shows the tool unavailable). The temporary pan still pans.
+      if (pressIgnored(model?.scene?.viewType ?? windowType.current ?? '', sceneTool, spaceHeld)) return;
       if (playing) {
         // P2: the user's press wins; the agent's gesture is discarded before any command.
         void engine.gestureAbort(playing.input.requestId).catch(() => undefined);
@@ -1049,7 +1437,11 @@ export function CanvasView({
       gestureToken = life.begin();
       owner = viewNow();
       reportGesture(true);
-      overlay = gestureOverlay(collector.points, style);
+      // The navigation tools act on the view in every view, the scene views included (02 line 660, 05 §3.1;
+      // C61C-R1-01): the Grabber chosen last, or the temporary pan; the Zoom tool chosen last. They draw no stroke.
+      const navPan = spaceHeld || (!sceneFamily && style.tool === 'grabber');
+      const navZoom = !spaceHeld && !sceneFamily && style.tool === 'zoom';
+      overlay = navPan || navZoom ? null : gestureOverlay(collector.points, style);
       // Which preview this drag takes (preview note §3).
       const s = sample(e);
       endPreview();
@@ -1059,11 +1451,50 @@ export function CanvasView({
         alternate: e.altKey,
         // SI-172: on macOS Control-click is the context menu, so Command alone is the temporary-select modifier.
         tempSelect: mac ? e.metaKey : e.ctrlKey || e.metaKey,
+        pan: spaceHeld,
       };
       const inCamera = model?.scene?.viewType === 'camera';
-      if (inCamera && sceneFamily && (sceneTool === 'select' || sceneTool === 'transform'))
-        previewKind = 'scene';
-      else if (style.tool === 'grabber') previewKind = 'grab';
+      // A press of the scene family (a scene tool in the Camera view; the Top and Side views always): the kernel records
+      // what it grabs now, so the release acts on it even if the scene changed meanwhile (design note 2 §7).
+      const vt = model?.scene?.viewType ?? windowType.current;
+      void dropScenePress();
+      previewElements = null;
+      if (((inCamera && sceneFamily) || vt === 'top' || vt === 'side') && !navPan && !navZoom) {
+        const modifiers = [
+          ...(e.shiftKey ? ['shift'] : []),
+          ...(e.altKey ? ['alt'] : []),
+          ...(e.ctrlKey ? ['ctrl'] : []),
+          ...(e.metaKey ? ['meta'] : []),
+        ];
+        pressGrab = null;
+        pressTool = null;
+        boneFeed.press();
+        const pressed: Promise<number | null> = engine
+          .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
+          .then((a) => {
+            // A refused press says why on the status line (rulings F-46 items 1 and 2, D-87): peg-only mode's ignored
+            // pick (`anim.pegOnlyNoPeg`), the camera wedge's handle and its owner (F-3).
+            if (!a.ok) {
+              messagesRef.current?.refused(a.error, `tool:${actingTool()}`);
+              return null;
+            }
+            const g = a.value['grab'];
+            pressGrab = typeof g === 'object' && g !== null ? (g as Record<string, unknown>) : null;
+            pressTool = a.value['tool'];
+            // F-90: a recording's press held holds back the key bindings until the release or a cancel.
+            if (isRecordPress(pressTool, pressGrab) && collector.pressed) setRecordingHeld(true);
+            // F-137 item 3 (C63B-R2S-03): a move made before this answer is previewed now, without another move.
+            if (scenePress === pressed) boneFeed.answered();
+            return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
+          })
+          .catch(() => null);
+        scenePress = pressed;
+      }
+      // Every scene tool previews its drag, in all three scene views (design note 4 §3.2; M6 C6.1b); a pan previews as the
+      // Grabber in every view; the Zoom tool previews nothing (its click steps the zoom at the release).
+      if (navPan) previewKind = 'grab';
+      else if (navZoom) previewKind = null;
+      else if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') previewKind = 'scene';
       else if (boxTool()) {
         // Perspective and Reposition All (design note 4 §5): the press is classified on the kernel's box; the release's
         // command is the kernel's. A refused command (grey handles) draws no preview.
@@ -1102,27 +1533,151 @@ export function CanvasView({
         const b = scene.selection?.bounds ?? null;
         return drawingPreview(b, scene.drawingPivot, d2v, press.p, now, press.constrain);
       }
-      if (previewKind !== 'scene' || !scene.camera || !scene.overlays?.selectionUnion) return null;
-      const v = scene.camera.cameraToView;
-      const u = scene.overlays.selectionUnion;
-      const c = [apply(v, u[0], u[1]), apply(v, u[2], u[1]), apply(v, u[2], u[3]), apply(v, u[0], u[3])];
-      const xs = c.map((q) => q[0]);
-      const ys = c.map((q) => q[1]);
-      const box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      // 05 §5.0 lines 393-394: the temporary-select modifier gives Select; the alternate modifier with Transform the
-      // Skew tool (SI-151).
-      const tool = press.tempSelect ? 'select' : sceneTool;
-      const skew = tool === 'transform' && press.alternate;
-      const p0 = scene.overlays.pivots[0];
-      const pivot = tool === 'transform' && p0 ? apply(v, p0[0], p0[1]) : null;
-      // One selected node: the preview turns, scales and skews about its pivot, as the commit does (SI-150).
-      const anchor = scene.overlays.pivots.length === 1 && p0 ? apply(v, p0[0], p0[1]) : null;
-      return scenePreview(box, pivot, press.p, now, press.constrain, skew, anchor);
+      if (previewKind !== 'scene') return null;
+      // The scene tools' preview (`sceneDragPreview`): a Motion tool's or a bone's drag takes none (their previews are
+      // the dry runs', `motionAsk` and `boneAsk`); an arm's or a ghost's drag moves its elements.
+      const r = sceneDragPreview(scene, pressGrab, pressTool, sceneTool, press, now);
+      previewElements = r.elements;
+      return r.affine;
+    };
+    /** The Motion tool's path preview for the press `pressed` (its grab id): each answer replaces the drawn path; a
+     *  refused or malformed answer draws none (the release still commits or refuses on its own). */
+    const showMotion = (a: unknown) => {
+      const sc = model?.scene;
+      let next: ViewTris | null;
+      try {
+        next = a !== null && sc ? motionPreviewTris(a, overlayToView(sc)) : null;
+      } catch {
+        next = null;
+      }
+      motionOverlay = next;
+      // The path is the drag's feedback: no marquee beside it.
+      if (next) overlay = null;
+      viewVersion++;
+    };
+    const clearMotion = () => {
+      if (motionOverlay) viewVersion++;
+      motionOverlay = null;
+    };
+    const motionAsker = (pressed: Promise<number | null>) =>
+      new LatestAsk<[number, number], unknown>(
+        async ([x, y]) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.scenePathPreview) return null;
+          return engine.scenePathPreview({ view: viewId, grabId, x, y });
+        },
+        showMotion,
+        clearMotion,
+      );
+    /** A bone tool's drag preview for the press `pressed` (design note 13 §11): each answer replaces the drawn bones,
+     *  furniture and skin; a refused or malformed answer keeps the last good one (the release reports a refusal). */
+    const boneAsker = (pressed: Promise<number | null>) =>
+      new LatestAsk<BoneAskAt, unknown>(
+        async ({ x, y, modifiers, samples }) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.sceneBonePreview) return null;
+          return engine.sceneBonePreview({ view: viewId, grabId, x, y, modifiers, samples });
+        },
+        (a) => {
+          if (a === null) return;
+          let next: BonePreview;
+          try {
+            next = bonePreviewOf(a);
+          } catch {
+            return;
+          }
+          bonePreview = next;
+          model?.previewSkins(next);
+          viewVersion++;
+        },
+      );
+    // The bone preview's feed (design note 13 §11; F-137 items 3 and 4): the newest move, asked with the stroke's points
+    // while the press is a bone grab in the Camera view with the button down: at each move, and when the press answers.
+    const boneFeed = new BoneFeed(
+      () =>
+        collector.pressed &&
+        previewKind === 'scene' &&
+        model?.scene?.viewType === 'camera' &&
+        isBoneGrab(pressGrab) &&
+        engine.sceneBonePreview !== undefined &&
+        scenePress !== null,
+      () => collector.points,
+      (at) => {
+        if (!scenePress) return;
+        boneAsk ??= boneAsker(scenePress);
+        boneAsk.ask(at);
+      },
+    );
+    /** The Record tool's dots for the press `pressed`: each answer replaces the drawn dots; a refused or malformed answer
+     *  draws none (the release still records or refuses on its own). */
+    const recorder = (pressed: Promise<number | null>) =>
+      new LatestAsk<RecordSample[], unknown>(
+        async (samples) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.recordDots) return null;
+          return engine.recordDots({ view: viewId, grabId, samples });
+        },
+        (a) => {
+          let next: ViewTris | null;
+          let dots: ReturnType<typeof recordDotsOf> = [];
+          try {
+            dots = a === null ? [] : recordDotsOf(a);
+            next = a === null ? null : recordDotsTris(dots);
+          } catch {
+            next = null;
+          }
+          if (next || recordOverlay) viewVersion++;
+          recordOverlay = next;
+          // The current frame advances with the frames captured (F-102 item 3).
+          const moved = recordFrameFollow(recordFrame, dots);
+          if (moved) {
+            recordFrame = moved;
+            void engine.run('timeline.currentFrame.set', { frame: moved.at }).done.catch(() => undefined);
+          }
+        },
+        () => {
+          if (recordOverlay) viewVersion++;
+          recordOverlay = null;
+        },
+      );
+    /** The motion point page's TCB drag (`tt-path-preview`): a scene view previews the path with the slider's value;
+     *  `null` (the release, the page closed) drops it. */
+    const onPathPreview = (e: Event) => {
+      const set = e instanceof CustomEvent ? (e.detail as Record<string, unknown> | null) : null;
+      const vt = model?.scene?.viewType;
+      if (!set || !engine.scenePathPreview || !(vt === 'top' || vt === 'side' || vt === 'camera')) {
+        pageAsk?.stop();
+        pageAsk = null;
+        if (!motionAsk) clearMotion();
+        return;
+      }
+      pageAsk ??= new LatestAsk<Record<string, unknown>, unknown>(
+        (members) => engine.scenePathPreview?.({ view: viewId, set: members }) ?? Promise.resolve(null),
+        showMotion,
+        clearMotion,
+      );
+      pageAsk.ask(set);
     };
     const onMove = (e: PointerEvent) => {
+      reportPointer(e, false);
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
+        // The scene family (a scene tool in the Camera view; the Top and Side views always): the scene tools' cursor
+        // over the answer's furniture and frame markers (05 line 359; design note 4 §3.2; M6 C6.1b).
+        const sc = model?.scene ?? null;
+        const vt = sc?.viewType ?? windowType.current;
+        if ((vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side') {
+          const st = sc?.staging ?? null;
+          const toView = vt === 'camera' ? (sc?.camera?.cameraToView ?? null) : null;
+          const markers = (st?.markers ?? []).map((m) =>
+            toView ? apply(toView, m.at[0], m.at[1]) : ([m.at[0], m.at[1]] as [number, number]),
+          );
+          canvas.style.cursor = boneToolUnavailable(vt, sceneTool)
+            ? 'not-allowed'
+            : sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]);
+          return;
+        }
         if (style.tool === 'text' && !(model?.scene?.viewType === 'camera' && sceneFamily)) {
           // The Text tool's cursor (design note 5 §4): resize over a width handle, move over a frame, the I-beam inside.
           canvas.style.cursor = textCursor(
@@ -1161,7 +1716,7 @@ export function CanvasView({
       metrics?.sample(performance.now());
       const list = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
       collector.move((list.length > 0 ? list : [e]).map(sample));
-      overlay = gestureOverlay(collector.points, style);
+      if (overlay) overlay = gestureOverlay(collector.points, style);
       if (previewKind === 'envelope' || previewKind === 'reposition') {
         // The preview's map (design note 4 §6): the kernel's rule in drawing units through the press mapping; the
         // marquee of a Perspective drag off its handles stays.
@@ -1196,6 +1751,41 @@ export function CanvasView({
         }
       } else if (previewKind) {
         const s = sample(e);
+        if (
+          previewKind === 'scene' &&
+          isMotionPointGrab(pressGrab) &&
+          engine.scenePathPreview &&
+          scenePress
+        ) {
+          motionAsk ??= motionAsker(scenePress);
+          motionAsk.ask([s.x, s.y]);
+        }
+        // A bone drag previews in the Camera view (the bone tools act there only, 05 line 967). The newest move is kept
+        // for a press not yet answered (F-137 item 3); the stroke's points go with each ask, so the kernel tells a click
+        // from a drag by the release's own rule (F-137 item 4; design note 13 §11).
+        if (previewKind === 'scene') {
+          boneFeed.move({
+            x: s.x,
+            y: s.y,
+            modifiers: [
+              ...(e.shiftKey ? ['shift'] : []),
+              ...(e.altKey ? ['alt'] : []),
+              ...(e.ctrlKey ? ['ctrl'] : []),
+              ...(e.metaKey ? ['meta'] : []),
+            ],
+          });
+        }
+        // A recording acts in the Camera view only (the Top and Side views refuse it, 05 §14.4): no dots elsewhere.
+        if (
+          previewKind === 'scene' &&
+          model?.scene?.viewType === 'camera' &&
+          isRecordPress(pressTool, pressGrab) &&
+          engine.recordDots &&
+          scenePress
+        ) {
+          recordAsk ??= recorder(scenePress);
+          recordAsk.ask(recordSamples(collector.sofar));
+        }
         const next = previewAt([s.x, s.y]);
         if (next || preview) viewVersion++;
         preview = next;
@@ -1205,19 +1795,39 @@ export function CanvasView({
     };
     // The `contextmenu` event: a secondary click (at release on Windows, at the press on macOS), the context-menu key or
     // Shift+F10 with the view focused. It opens the family the view runs now: the Camera view's scene family while a
-    // scene tool runs, else the Drawing family (02 §4.4 line 293).
+    // scene tool runs, the Top and Side views' always, else the Drawing family (02 §4.4 line 293).
     const onMenu = (e: MouseEvent) => {
       e.preventDefault();
       const press = secondary;
       secondary = null;
       if (collector.active) return;
       if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MENU_DRAG_PX) return;
-      const camera = (model?.scene?.viewType ?? windowType.current) === 'camera';
-      const family = camera && sceneFamily ? 'scene' : 'drawing';
-      openMenu.current({ at: menuAt({ clientX: e.clientX, clientY: e.clientY, currentTarget: el }), family });
+      const type = model?.scene?.viewType ?? windowType.current;
+      // The Top and Side views show no drawing plane: their menu is always the scene family's (M6 C6.1).
+      const family =
+        type === 'top' || type === 'side' || (type === 'camera' && sceneFamily) ? 'scene' : 'drawing';
+      openMenu.current({
+        at: menuAt({ clientX: e.clientX, clientY: e.clientY, currentTarget: el }),
+        family,
+        ids: [...selectedIds],
+      });
+    };
+    // The pointer's last position over this canvas, for View › Centre on Pointer (01 line 595; C61C-R1-01): at most every
+    // 80 ms while it moves, and its last position when it leaves (kept: the native menu is chosen off the canvas).
+    let pointerReportedAt = 0;
+    const reportPointer = (e: PointerEvent, last: boolean) => {
+      const now = performance.now();
+      if (!last && now - pointerReportedAt < 80) return;
+      pointerReportedAt = now;
+      const p = sample(e);
+      void engine.report({ viewPointer: { viewId, at: [p.x, p.y] } }).catch(() => undefined);
+    };
+    const onPointerLeave = (e: PointerEvent) => {
+      reportPointer(e, true);
     };
     const onUp = (e: PointerEvent) => {
       if (!collector.pressed) return;
+      setRecordingHeld(false);
       const req = collector.up(sample(e));
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       // A Polyline between its clicks stays one gesture in progress (the modal state stays reported).
@@ -1227,15 +1837,20 @@ export function CanvasView({
     };
     const onDouble = (e: MouseEvent) => {
       const s = sample(e as PointerEvent);
-      // The Text tool's double click selects the word (02 §7.6): a request of its own, after the second click's.
-      const req = collector.doubleClick(s) ?? (style.tool === 'text' ? collector.lone(s) : null);
+      // The Text tool's double click selects the word (02 §7.6) and the Zoom tool's resets the zoom (02 line 659;
+      // C61C-R2-02): a request of its own, after the second click's; the kernel decides whether the Zoom tool acts here.
+      const req =
+        collector.doubleClick(s) ??
+        (style.tool === 'text' || style.tool === 'zoom' ? collector.lone(s) : null);
       if (!req) return;
       commit(req);
     };
     const onCancel = () => {
       // Only a pressed gesture loses anything to a lost capture: a Polyline between clicks holds no capture.
-      if (collector.pressed) cancelGesture();
+      if (collector.pressed) loseGesture();
     };
+    // Alt's key events are never prevented here (ruling F-138 item 3, design note 13 §2): Windows keeps the native menu
+    // bar asleep after Alt held through a pointer gesture, and a prevented release left the window's Alt state stale.
     // The alternate key's release restores the cursor over a side (design note 4 §2).
     const onAltUp = (e: KeyboardEvent) => {
       const bt = boxTool();
@@ -1267,6 +1882,57 @@ export function CanvasView({
         e.preventDefault();
         cancelGesture();
       }
+      // The arrow keys in a focused scene view (05 line 350; design note 4 §4; M6 C6.1b): the staging selection moves
+      // by one view pixel's parent-space delta of the answer's `nudge` (ten with Shift, the coarse modifier), one step
+      // per press, keyed while a keyframing scene tool is current, else static (as the GUI's flip). The view is the
+      // active one and has the keyboard (the focus in it, or nowhere); a text field keeps its arrows (D-69).
+      const dir = NUDGE_KEYS[e.key];
+      if (dir && e.type === 'keydown' && !e.defaultPrevented && !collector.active) {
+        const vt = model?.scene?.viewType ?? windowType.current;
+        const sceneView = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+        const target = e.target;
+        const here = target === document.body || (target instanceof Node && el.contains(target));
+        const nudge = model?.scene?.staging?.nudge ?? null;
+        if (
+          sceneView &&
+          here &&
+          activeView === viewId &&
+          !isTextEntry(target) &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          nudge &&
+          selectedIds.size > 0
+        ) {
+          e.preventDefault();
+          const k = e.shiftKey ? 10 : 1;
+          const along = (axis: 'x' | 'y' | 'z') => (dir[0] * nudge.right[axis] + dir[1] * nudge.up[axis]) * k;
+          const keyed = ['transform', 'rotate', 'skew', 'scale'].includes(sceneTool);
+          // The reference names no nodes: the kernel completes them from the staging selection, resolved in peg-only
+          // mode by the resolution a press uses, and refuses a child without a peg with the press's reason (ruling
+          // F-45 item 2, C61B-R1S-02; F-46 item 1: the same words on the status line).
+          const ref = {
+            target: keyed ? 'key' : 'static',
+            relative: true,
+            position: { x: along('x'), y: along('y'), z: along('z') },
+          };
+          void engine
+            .availability([{ commandId: 'anim.transform.set', params: ref }])
+            .then(([a]) => {
+              if (!a) return;
+              if (!a.enabled) {
+                const reason = a.reason ?? '';
+                actionsRef.current.refused(
+                  { code: 'command.disabled', message: reason, details: { reason } },
+                  'anim.transform.set',
+                );
+                return;
+              }
+              void actionsRef.current.run('anim.transform.set', a.params as Record<string, unknown>);
+            })
+            .catch(() => undefined);
+        }
+      }
       // Enter ends an open Polyline (02 §7.2.5).
       if (e.key === 'Enter' && collector.active && !collector.pressed) {
         const req = collector.end();
@@ -1287,6 +1953,20 @@ export function CanvasView({
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    const onSpace = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      const t = e.target as HTMLElement | null;
+      const typing = t !== null && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (e.type === 'keydown' && !typing) spaceHeld = true;
+      else if (e.type === 'keyup') spaceHeld = false;
+    };
+    const onSpaceBlur = () => {
+      spaceHeld = false;
+    };
+    window.addEventListener('keydown', onSpace, true);
+    window.addEventListener('keyup', onSpace, true);
+    window.addEventListener('blur', onSpaceBlur);
     canvas.addEventListener('pointercancel', onCancel);
     canvas.addEventListener('lostpointercapture', onCancel);
     canvas.addEventListener('wheel', onWheel, { passive: false });
@@ -1300,6 +1980,7 @@ export function CanvasView({
       if (typeof g === 'number') adoptGeneration(g);
     };
     window.addEventListener(GENERATION_EVENT, onGeneration);
+    window.addEventListener(PATH_PREVIEW_EVENT, onPathPreview);
     refreshTool();
     refreshSceneTool();
     refreshActiveView();
@@ -1326,6 +2007,7 @@ export function CanvasView({
 
     return () => {
       stopped = true;
+      unregisterTrip?.();
       // A window closing mid-gesture commits nothing (D-7a); an agent gesture it was playing is aborted.
       cancelGesture();
       if (measureTimer) clearInterval(measureTimer);
@@ -1337,6 +2019,12 @@ export function CanvasView({
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('keydown', onSpace, true);
+      window.removeEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+      pageAsk?.stop();
+      window.removeEventListener('keyup', onSpace, true);
+      window.removeEventListener('blur', onSpaceBlur);
       canvas.removeEventListener('pointercancel', onCancel);
       canvas.removeEventListener('lostpointercapture', onCancel);
       canvas.removeEventListener('wheel', onWheel);
@@ -1366,6 +2054,11 @@ export function CanvasView({
       data-tt-id={`${viewId}.canvas`}
     >
       <canvas ref={canvasRef} className="view-canvas-surface" />
+      {notice && (
+        <div className="view-canvas-notice" role="status" data-tt-id={`${viewId}.skinNotice`}>
+          {notice}
+        </div>
+      )}
       <TextEditor
         session={editor?.session ?? null}
         focused={editor?.focused ?? false}
@@ -1393,7 +2086,7 @@ export function CanvasView({
           id={`${viewId}.${menu.family}Menu`}
           label={menu.family === 'scene' ? 'Scene' : 'Drawing'}
           at={menu.at}
-          groups={menu.family === 'scene' ? SCENE_MENU : DRAWING_MENU}
+          groups={menu.family === 'scene' ? sceneMenu(menu.ids) : DRAWING_MENU}
           onClose={() => {
             setMenu(null);
           }}

@@ -1,7 +1,17 @@
 // The status bar (01 §9.1; M4 C4.1): description, context, pointer and selection, playback, and the agent indicator
 // (01 §12.1 rule 9, 11 §6.4) with Pause, Stop and Activity. The segment texts come from `ui.statusBar.get`, so the
 // GUI and an agent read the same thing; the left end shows the last status line.
-import { memo, useEffect, useRef, useState } from 'react';
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { commandLabel } from './commandLabel';
@@ -14,10 +24,36 @@ import type { StatusLine } from './messagesApi';
 export function StatusBar() {
   useRenderProbe('StatusBar');
   const texts = useSlice('statusBar') as StatusBarTexts | undefined;
+  const { store } = useShell();
   const [line, setLine] = useState<StatusLine | null>(null);
   // A highlighted native menu item's hint (Open Recent's full path, 01 §3.3 line 190): shown instead of the status
   // line while it is set; the status line is back when it clears.
   const [hint, setHint] = useState<string | null>(null);
+  // A highlighted native menu item's or hovered control's description (01 §9.1, line 876; C6.1c item 3), shown in the
+  // description segment while set. When it clears, the segment is empty at once and then shows the kernel's text read
+  // again (`ui.statusBar.get`): the drawn segment and the agent's read are one state (C61C-R2-03: the slice still held
+  // the text read while the control was hovered). `''` is that empty-until-read state.
+  const [menuDescription, setMenuDescription] = useState<string | null>(null);
+  useEffect(() => {
+    const onDescription = (e: Event) => {
+      const t = (e as CustomEvent<string | null>).detail;
+      if (typeof t === 'string' && t !== '') {
+        setMenuDescription(t);
+        return;
+      }
+      setMenuDescription('');
+      void store
+        .refresh(['statusBar'])
+        .catch(() => undefined)
+        .then(() => {
+          setMenuDescription((now) => (now === '' ? null : now));
+        });
+    };
+    window.addEventListener('tt-menu-description', onDescription);
+    return () => {
+      window.removeEventListener('tt-menu-description', onDescription);
+    };
+  }, [store]);
   useEffect(() => {
     const on = (e: Event) => {
       setLine((e as CustomEvent<StatusLine | null>).detail);
@@ -44,7 +80,7 @@ export function StatusBar() {
         {hint ?? line?.text ?? ''}
       </span>
       <span className="status-description" data-tt-role="text" data-tt-id="status.description">
-        {texts?.description ?? ''}
+        {menuDescription ?? texts?.description ?? ''}
       </span>
       <span className="status-context" data-tt-role="text" data-tt-id="status.context">
         {texts?.context ?? ''}
@@ -55,8 +91,10 @@ export function StatusBar() {
       <span className="status-playback" data-tt-role="text" data-tt-id="status.playback">
         {texts?.playback ?? ''}
       </span>
-      <JobsIndicator />
       <AgentIndicator />
+      {/* The jobs segment is the bar's last, its width reserved while no job runs (ruling F-132 item 2): nothing to its
+          right grows (the agent indicator's text does), so a job's start never moves it under a person's pointer. */}
+      <JobsIndicator />
     </footer>
   );
 }
@@ -74,15 +112,48 @@ interface JobRow {
 
 const isRunning = (j: JobRow) => j.state === 'running' || j.state === 'queued';
 
-/** The progress area (01 §9.1; ruling D-30, group 1): the running jobs of every session (`job.list {all: true}`, the
- *  GUI's own listing, 11 §15.2), read again when a job reports progress or finishes. C4.3b round 1 (D-39): the answer
- *  is the array of jobs, and without `all` only the window's own session's jobs are listed, so an agent's job showed
- *  nothing. C43B-R2-06 (01 §9.5 lines 925-927): the segment opens the progress window, which lists every running job
- *  with its title, step and fraction, and a Cancel (`job.cancel {jobId}`) where the job is still cancellable, an agent
- *  session's jobs included (the user's priority, 11 §6.4; SI-160). The window opens by itself when a job of another
- *  session starts (the window's own jobs have their progress dialog) and closes when no job runs. */
-// Memoised (ruling E-84 item 3): the status bar renders at every playback frame (it shows the frame); the indicators
-// render for their own state only.
+/** Places a status-bar popup: its right edge at its segment's, its bottom just above the bar (client pixels). */
+function placePopup(popup: HTMLElement | null, anchor: HTMLElement | null) {
+  if (!popup || !anchor) return;
+  const r = anchor.getBoundingClientRect();
+  const top = anchor.closest('.status-bar')?.getBoundingClientRect().top ?? r.top;
+  popup.style.right = `${String(Math.max(0, Math.round(window.innerWidth - r.right)))}px`;
+  popup.style.bottom = `${String(Math.max(0, Math.round(window.innerHeight - top + 2)))}px`;
+}
+
+/** A status-bar popup, the progress window or the agent sessions (ruling F-132 item 1, C63B-R1B-02; 01 lines 925-927):
+ *  rendered at the top of the page (a portal into the document's body) and fixed above its segment, so the bar, which
+ *  clips its own overflow, never clips it, and a click on its Cancel reaches the Cancel rather than the view beneath.
+ *  Placed in the layout pass before the first paint, after each render, and when the window is resized. */
+function StatusPopup(
+  props: {
+    anchor: RefObject<HTMLElement | null>;
+    className: string;
+    children: ReactNode;
+  } & Omit<HTMLAttributes<HTMLSpanElement>, 'className' | 'children' | 'style'>,
+) {
+  const { anchor, className, children, ...rest } = props;
+  const popup = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    placePopup(popup.current, anchor.current);
+  });
+  useEffect(() => {
+    const place = () => {
+      placePopup(popup.current, anchor.current);
+    };
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('resize', place);
+    };
+  }, [anchor]);
+  return createPortal(
+    <span {...rest} ref={popup} className={className}>
+      {children}
+    </span>,
+    document.body,
+  );
+}
+
 const JobsIndicator = memo(function JobsIndicator() {
   useRenderProbe('JobsIndicator');
   const { engine } = useShell();
@@ -90,8 +161,21 @@ const JobsIndicator = memo(function JobsIndicator() {
   const agents = useSlice('agents') as AgentServerStatus | undefined;
   const [jobs, setJobs] = useState<readonly JobRow[]>([]);
   const [open, setOpen] = useState(false);
+  // The jobs whose Cancel the person pressed (ruling F-134 item 1): the row says so at once and its Cancel is disabled
+  // until the job ends or the cancel is refused. A job may see the request late (a skin's preparation is not divided,
+  // design note 12 §12), and a click must never meet seconds of nothing.
+  const [cancelling, setCancelling] = useState<ReadonlySet<string>>(() => new Set());
   const seen = useRef(new Set<string>());
+  const area = useRef<HTMLSpanElement>(null);
+  const reread = useRef<() => void>(() => undefined);
   const running = jobs.filter(isRunning);
+  const forget = (id: string) => {
+    setCancelling((c) => {
+      const next = new Set(c);
+      next.delete(id);
+      return next;
+    });
+  };
   useEffect(() => {
     let stopped = false;
     let off: (() => void) | null = null;
@@ -103,6 +187,10 @@ const JobsIndicator = memo(function JobsIndicator() {
           const list = (Array.isArray(answer) ? answer : []) as JobRow[];
           if (stopped) return;
           setJobs(list);
+          setCancelling((c) => {
+            const live = [...c].filter((id) => list.some((j) => j.jobId === id && isRunning(j)));
+            return live.length === c.size ? c : new Set(live);
+          });
           // A running job of another session not seen before opens the window (01 §9.5: long operations show it).
           const fresh = list.filter((j) => isRunning(j) && !seen.current.has(j.jobId));
           for (const j of fresh) seen.current.add(j.jobId);
@@ -111,6 +199,7 @@ const JobsIndicator = memo(function JobsIndicator() {
         })
         .catch(() => undefined);
     };
+    reread.current = read;
     read();
     void engine
       .onEvent((e) => {
@@ -133,7 +222,7 @@ const JobsIndicator = memo(function JobsIndicator() {
     return `Agent: ${s?.client ?? id}`;
   };
   return (
-    <span className="status-jobs-area">
+    <span className="status-jobs-area" ref={area}>
       <button
         type="button"
         className="status-jobs"
@@ -150,7 +239,8 @@ const JobsIndicator = memo(function JobsIndicator() {
         {count > 0 ? `${String(count)} job${count === 1 ? '' : 's'} running` : ''}
       </button>
       {open && count > 0 && (
-        <span
+        <StatusPopup
+          anchor={area}
           className="jobs-window"
           role="dialog"
           aria-modal="false"
@@ -167,6 +257,7 @@ const JobsIndicator = memo(function JobsIndicator() {
             const title = (COMMAND_INDEX as Record<string, { label?: string } | undefined>)[j.commandId]
               ?.label;
             const percent = Math.round(Math.min(Math.max(j.progress, 0), 1) * 100);
+            const stopping = cancelling.has(j.jobId);
             return (
               <span
                 key={j.jobId}
@@ -178,7 +269,7 @@ const JobsIndicator = memo(function JobsIndicator() {
                   {title ?? j.commandId} ({who(j.session)})
                 </span>
                 <span className="jobs-step" data-tt-role="text" data-tt-id={`jobsWindow.step.${j.jobId}`}>
-                  {j.message || (j.state === 'queued' ? 'Waiting' : '')}
+                  {stopping ? 'Cancelling…' : j.message || (j.state === 'queued' ? 'Waiting' : '')}
                 </span>
                 <progress
                   max={100}
@@ -188,15 +279,26 @@ const JobsIndicator = memo(function JobsIndicator() {
                   data-tt-id={`jobsWindow.progress.${j.jobId}`}
                   data-tt-value={String(percent)}
                 />
-                {j.cancellable !== false && (
+                {(j.cancellable !== false || stopping) && (
                   <button
                     type="button"
+                    disabled={stopping}
                     data-tt-role="button"
                     data-tt-id={`jobsWindow.cancel.${j.jobId}`}
                     data-tt-command="job.cancel"
                     data-tt-params={JSON.stringify({ jobId: j.jobId })}
                     onClick={() => {
-                      void actions.run('job.cancel', { jobId: j.jobId });
+                      const id = j.jobId;
+                      setCancelling((c) => new Set(c).add(id));
+                      void actions.run('job.cancel', { jobId: id }).then(
+                        (env) => {
+                          if (env.status !== 'ok') forget(id);
+                          reread.current();
+                        },
+                        () => {
+                          forget(id);
+                        },
+                      );
                     }}
                   >
                     Cancel
@@ -216,7 +318,7 @@ const JobsIndicator = memo(function JobsIndicator() {
           >
             Close
           </button>
-        </span>
+        </StatusPopup>
       )}
     </span>
   );
@@ -230,6 +332,7 @@ export const AgentIndicator = memo(function AgentIndicator() {
   const actions = useActions();
   const { engine } = useShell();
   const [open, setOpen] = useState(false);
+  const indicator = useRef<HTMLSpanElement>(null);
   const [activity, setActivity] = useState<readonly Record<string, unknown>[]>([]);
   const sessions = status?.sessions ?? [];
   if (sessions.length === 0) {
@@ -248,6 +351,7 @@ export const AgentIndicator = memo(function AgentIndicator() {
   const names = sessions.map((s) => s.client).join(', ');
   return (
     <span
+      ref={indicator}
       className={busy ? 'agent-indicator acting' : 'agent-indicator connected'}
       data-tt-role="agentIndicator"
       data-tt-id="agent"
@@ -274,7 +378,8 @@ export const AgentIndicator = memo(function AgentIndicator() {
           : `Agent: ${names}`}
       </button>
       {open && (
-        <span
+        <StatusPopup
+          anchor={indicator}
           className="agent-popover"
           role="dialog"
           aria-label="Agent sessions"
@@ -346,7 +451,7 @@ export const AgentIndicator = memo(function AgentIndicator() {
               </span>
             ))}
           </span>
-        </span>
+        </StatusPopup>
       )}
     </span>
   );

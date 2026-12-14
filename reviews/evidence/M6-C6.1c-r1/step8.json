@@ -1,0 +1,299 @@
+{
+  "step": 8,
+  "stops": [
+    {
+      "at": "escape enabled Status Bar",
+      "kernel": {
+        "visible": true,
+        "description": "Status Bar",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Status Bar"
+    },
+    {
+      "at": "escape separator",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "escape submenu header",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "escape disabled Effects in Views",
+      "kernel": {
+        "visible": true,
+        "description": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    },
+    {
+      "at": "escape closed",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "outside enabled Status Bar",
+      "kernel": {
+        "visible": true,
+        "description": "Status Bar",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Status Bar"
+    },
+    {
+      "at": "outside separator",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "outside submenu header",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "outside disabled Effects in Views",
+      "kernel": {
+        "visible": true,
+        "description": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    },
+    {
+      "at": "outside closed",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "choose enabled Status Bar",
+      "kernel": {
+        "visible": true,
+        "description": "Status Bar",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Status Bar"
+    },
+    {
+      "at": "choose separator",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "choose submenu header",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "choose disabled Effects in Views",
+      "kernel": {
+        "visible": true,
+        "description": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    },
+    {
+      "at": "choose closed",
+      "kernel": {
+        "visible": false,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "toolbar Grid",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "nothing",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    }
+  ],
+  "menus": [
+    "File",
+    "Edit",
+    "View",
+    "Drawing",
+    "Colour",
+    "Element",
+    "Animation",
+    "Play",
+    "Window",
+    "Help"
+  ],
+  "viewItems": [
+    "Drawing Mode",
+    "Staging Mode",
+    "Switch Active View",
+    "",
+    "Zoom In",
+    "Zoom Out",
+    "Reset Zoom",
+    "Rotate View Clockwise",
+    "Rotate View Counter-clockwise",
+    "Reset Rotation",
+    "Recentre",
+    "Reset View",
+    "",
+    "Previous Frame",
+    "Next Frame",
+    "Previous Drawing",
+    "Next Drawing",
+    "",
+    "Status Bar",
+    "Main Toolbar",
+    "Full Screen",
+    "",
+    "Staging Display"
+  ],
+  "submenu": [
+    "Show All Pegs",
+    "Pivot Path",
+    "Peg Ghosts",
+    "Element Arms",
+    "Frame Markers",
+    "Effects in Views",
+    "Bone Envelopes",
+    "Smooth Paths",
+    "Smooth Tool Furniture"
+  ],
+  "toolbarIds": [
+    {
+      "id": "mainToolbar.drawAid.grid.set",
+      "title": "Grid"
+    },
+    {
+      "id": "mainToolbar.gridOverlay",
+      "title": "Grid over the drawings"
+    },
+    {
+      "id": "mainToolbar.drawAid.onionSkin.set",
+      "title": "Onion skin"
+    },
+    {
+      "id": "mainToolbar.drawAid.autoLightTable.set",
+      "title": "Auto light table"
+    },
+    {
+      "id": "mainToolbar.firstFrame",
+      "title": "First frame"
+    },
+    {
+      "id": "mainToolbar.playStop",
+      "title": "Play (playback.start)"
+    },
+    {
+      "id": "mainToolbar.lastFrame",
+      "title": "Last frame"
+    },
+    {
+      "id": "mainToolbar.playback.loop.set",
+      "title": "Loop"
+    },
+    {
+      "id": "mainToolbar.lipsync.panel.open",
+      "title": "Open/raise the lip-sync panel \u2014 arrives with M8 C8.2"
+    },
+    {
+      "id": "mainToolbar.sceneList",
+      "title": "Scene \u2014 arrives with M9"
+    }
+  ]
+}

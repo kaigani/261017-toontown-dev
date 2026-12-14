@@ -1,0 +1,1012 @@
+{
+ "kind": "toontown.c63b.skin-job-window",
+ "line": 4800,
+ "bones": 600,
+ "vectorQuality": "highest",
+ "checks": [
+  {
+   "name": "the progress window lists the skin's job with its title, step, progress and Cancel",
+   "ok": true,
+   "detail": [
+    {
+     "jobId": "job-1",
+     "title": "canvas_skin (You)",
+     "step": "Preparing the skin",
+     "progress": "0",
+     "cancel": true
+    }
+   ]
+  },
+  {
+   "name": "while the weights are pending the view says so and draws the skin (never blank)",
+   "ok": true,
+   "detail": {
+    "notice": "Deforming the skin\u2026",
+    "drawn": 1
+   }
+  },
+  {
+   "name": "after the cancel the view says so and still draws the skin rigidly",
+   "ok": true,
+   "detail": {
+    "notice": "Skin deformation cancelled",
+    "drawn": 1
+   }
+  },
+  {
+   "name": "the cancelled job leaves the progress window",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "F-134 item 1: within half a second of the press the step reads 'Cancelling\u2026' and Cancel is disabled",
+   "ok": true,
+   "detail": {
+    "afterS": 0.37,
+    "row": {
+     "step": "Cancelling\u2026",
+     "disabled": true
+    }
+   }
+  },
+  {
+   "name": "F-134 item 2: during the preparation and after the Cancel the application answers (each under 2 s); only an edit of the skin's drawing is refused (anim.busyDeforming)",
+   "ok": true,
+   "detail": {
+    "preparing": {
+     "agentRead": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.012
+     },
+     "edit": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.015
+     },
+     "undo": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.05
+     },
+     "frameChange": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.056
+     },
+     "frameBack": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.094
+     },
+     "playbackStart": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.014
+     },
+     "playbackStop": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.032
+     },
+     "timelineRows": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.026
+     },
+     "skinContent": {
+      "status": "error",
+      "code": "anim.busyDeforming",
+      "seconds": 0.005
+     },
+     "pageRead": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "ok": true
+    },
+    "afterCancel": {
+     "agentRead": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.01
+     },
+     "edit": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.013
+     },
+     "undo": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.049
+     },
+     "frameChange": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.061
+     },
+     "frameBack": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.091
+     },
+     "playbackStart": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.009
+     },
+     "playbackStop": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.072
+     },
+     "timelineRows": {
+      "status": "ok",
+      "code": null,
+      "seconds": 0.035
+     },
+     "skinContent": {
+      "status": "error",
+      "code": "anim.busyDeforming",
+      "seconds": 0.005
+     },
+     "pageRead": {
+      "status": "ok",
+      "seconds": 0.001
+     },
+     "ok": true
+    }
+   }
+  },
+  {
+   "name": "a pose change keeps the cancelled key: the view still says the deformation was cancelled",
+   "ok": true,
+   "detail": {
+    "notice": "Skin deformation cancelled"
+   }
+  },
+  {
+   "name": "five of five: a real click on the jobs segment within a second of the job's start opens the window",
+   "ok": true,
+   "detail": [
+    {
+     "run": 1,
+     "jobSeenAfterS": 0.11,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.64,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "usableWhilePreparing": {
+      "agentRead": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.012
+      },
+      "edit": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.015
+      },
+      "undo": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.05
+      },
+      "frameChange": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.056
+      },
+      "frameBack": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.094
+      },
+      "playbackStart": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.014
+      },
+      "playbackStop": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.032
+      },
+      "timelineRows": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.026
+      },
+      "skinContent": {
+       "status": "error",
+       "code": "anim.busyDeforming",
+       "seconds": 0.005
+      },
+      "pageRead": {
+       "status": "ok",
+       "seconds": 0.0
+      },
+      "ok": true
+     },
+     "stepBeforeCancel": "Preparing the skin",
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-1",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-1",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.37,
+      "row": {
+       "step": "Cancelling\u2026",
+       "disabled": true
+      }
+     },
+     "usableAfterCancel": {
+      "agentRead": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.01
+      },
+      "edit": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.013
+      },
+      "undo": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.049
+      },
+      "frameChange": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.061
+      },
+      "frameBack": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.091
+      },
+      "playbackStart": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.009
+      },
+      "playbackStop": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.072
+      },
+      "timelineRows": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.035
+      },
+      "skinContent": {
+       "status": "error",
+       "code": "anim.busyDeforming",
+       "seconds": 0.005
+      },
+      "pageRead": {
+       "status": "ok",
+       "seconds": 0.001
+      },
+      "ok": true
+     },
+     "cancelledAfterS": 39.57,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 2,
+     "jobSeenAfterS": 0.12,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.37,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-2",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-2",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 3,
+     "jobSeenAfterS": 0.12,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-3",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-3",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 4,
+     "jobSeenAfterS": 0.11,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-4",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-4",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 5,
+     "jobSeenAfterS": 0.13,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-5",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-5",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "five of five: Cancel's centre hit-tests to Cancel and a real pointer click cancels the job",
+   "ok": true,
+   "detail": [
+    {
+     "run": 1,
+     "jobSeenAfterS": 0.11,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.64,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "usableWhilePreparing": {
+      "agentRead": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.012
+      },
+      "edit": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.015
+      },
+      "undo": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.05
+      },
+      "frameChange": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.056
+      },
+      "frameBack": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.094
+      },
+      "playbackStart": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.014
+      },
+      "playbackStop": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.032
+      },
+      "timelineRows": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.026
+      },
+      "skinContent": {
+       "status": "error",
+       "code": "anim.busyDeforming",
+       "seconds": 0.005
+      },
+      "pageRead": {
+       "status": "ok",
+       "seconds": 0.0
+      },
+      "ok": true
+     },
+     "stepBeforeCancel": "Preparing the skin",
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-1",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-1",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.37,
+      "row": {
+       "step": "Cancelling\u2026",
+       "disabled": true
+      }
+     },
+     "usableAfterCancel": {
+      "agentRead": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.01
+      },
+      "edit": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.013
+      },
+      "undo": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.049
+      },
+      "frameChange": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.061
+      },
+      "frameBack": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.091
+      },
+      "playbackStart": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.009
+      },
+      "playbackStop": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.072
+      },
+      "timelineRows": {
+       "status": "ok",
+       "code": null,
+       "seconds": 0.035
+      },
+      "skinContent": {
+       "status": "error",
+       "code": "anim.busyDeforming",
+       "seconds": 0.005
+      },
+      "pageRead": {
+       "status": "ok",
+       "seconds": 0.001
+      },
+      "ok": true
+     },
+     "cancelledAfterS": 39.57,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 2,
+     "jobSeenAfterS": 0.12,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.37,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-2",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-2",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 3,
+     "jobSeenAfterS": 0.12,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-3",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-3",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 4,
+     "jobSeenAfterS": 0.11,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-4",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-4",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    },
+    {
+     "run": 5,
+     "jobSeenAfterS": 0.13,
+     "segment": {
+      "ident": "status.jobs",
+      "present": true,
+      "reachable": true,
+      "top": "status.jobs",
+      "clicked": true
+     },
+     "segmentClickAfterS": 0.42,
+     "windowRowAfterPressS": 0.35,
+     "pendingNotice": "Deforming the skin\u2026",
+     "pendingDrawn": 1,
+     "cancel": {
+      "ident": "jobsWindow.cancel.job-5",
+      "present": true,
+      "reachable": true,
+      "top": "jobsWindow.cancel.job-5",
+      "clicked": true
+     },
+     "acknowledged": {
+      "afterS": 0.35,
+      "row": null
+     },
+     "cancelledAfterS": 0.35,
+     "cancelledNotice": "Skin deformation cancelled",
+     "leftWindow": true,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "a rest change starts the job again and it ends with no notice and the skin drawn",
+   "ok": true,
+   "detail": {
+    "drawn": 1
+   }
+  }
+ ],
+ "pendingCapture": {
+  "file": "pending.png",
+  "size": [
+   861,
+   460
+  ]
+ },
+ "afterClick": [
+  [
+   1.1,
+   1
+  ],
+  [
+   0.91,
+   1
+  ],
+  [
+   0.9,
+   1
+  ],
+  [
+   0.89,
+   1
+  ],
+  [
+   0.9,
+   1
+  ]
+ ],
+ "cancelledAfterS": 39.57,
+ "cancelledCapture": {
+  "file": "cancelled.png",
+  "size": [
+   861,
+   460
+  ]
+ },
+ "runs": [
+  {
+   "run": 1,
+   "jobSeenAfterS": 0.11,
+   "segment": {
+    "ident": "status.jobs",
+    "present": true,
+    "reachable": true,
+    "top": "status.jobs",
+    "clicked": true
+   },
+   "segmentClickAfterS": 0.64,
+   "windowRowAfterPressS": 0.35,
+   "pendingNotice": "Deforming the skin\u2026",
+   "pendingDrawn": 1,
+   "usableWhilePreparing": {
+    "agentRead": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.012
+    },
+    "edit": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.015
+    },
+    "undo": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.05
+    },
+    "frameChange": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.056
+    },
+    "frameBack": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.094
+    },
+    "playbackStart": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.014
+    },
+    "playbackStop": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.032
+    },
+    "timelineRows": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.026
+    },
+    "skinContent": {
+     "status": "error",
+     "code": "anim.busyDeforming",
+     "seconds": 0.005
+    },
+    "pageRead": {
+     "status": "ok",
+     "seconds": 0.0
+    },
+    "ok": true
+   },
+   "stepBeforeCancel": "Preparing the skin",
+   "cancel": {
+    "ident": "jobsWindow.cancel.job-1",
+    "present": true,
+    "reachable": true,
+    "top": "jobsWindow.cancel.job-1",
+    "clicked": true
+   },
+   "acknowledged": {
+    "afterS": 0.37,
+    "row": {
+     "step": "Cancelling\u2026",
+     "disabled": true
+    }
+   },
+   "usableAfterCancel": {
+    "agentRead": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.01
+    },
+    "edit": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.013
+    },
+    "undo": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.049
+    },
+    "frameChange": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.061
+    },
+    "frameBack": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.091
+    },
+    "playbackStart": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.009
+    },
+    "playbackStop": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.072
+    },
+    "timelineRows": {
+     "status": "ok",
+     "code": null,
+     "seconds": 0.035
+    },
+    "skinContent": {
+     "status": "error",
+     "code": "anim.busyDeforming",
+     "seconds": 0.005
+    },
+    "pageRead": {
+     "status": "ok",
+     "seconds": 0.001
+    },
+    "ok": true
+   },
+   "cancelledAfterS": 39.57,
+   "cancelledNotice": "Skin deformation cancelled",
+   "leftWindow": true,
+   "ok": true
+  },
+  {
+   "run": 2,
+   "jobSeenAfterS": 0.12,
+   "segment": {
+    "ident": "status.jobs",
+    "present": true,
+    "reachable": true,
+    "top": "status.jobs",
+    "clicked": true
+   },
+   "segmentClickAfterS": 0.42,
+   "windowRowAfterPressS": 0.37,
+   "pendingNotice": "Deforming the skin\u2026",
+   "pendingDrawn": 1,
+   "cancel": {
+    "ident": "jobsWindow.cancel.job-2",
+    "present": true,
+    "reachable": true,
+    "top": "jobsWindow.cancel.job-2",
+    "clicked": true
+   },
+   "acknowledged": {
+    "afterS": 0.35,
+    "row": null
+   },
+   "cancelledAfterS": 0.35,
+   "cancelledNotice": "Skin deformation cancelled",
+   "leftWindow": true,
+   "ok": true
+  },
+  {
+   "run": 3,
+   "jobSeenAfterS": 0.12,
+   "segment": {
+    "ident": "status.jobs",
+    "present": true,
+    "reachable": true,
+    "top": "status.jobs",
+    "clicked": true
+   },
+   "segmentClickAfterS": 0.42,
+   "windowRowAfterPressS": 0.35,
+   "pendingNotice": "Deforming the skin\u2026",
+   "pendingDrawn": 1,
+   "cancel": {
+    "ident": "jobsWindow.cancel.job-3",
+    "present": true,
+    "reachable": true,
+    "top": "jobsWindow.cancel.job-3",
+    "clicked": true
+   },
+   "acknowledged": {
+    "afterS": 0.35,
+    "row": null
+   },
+   "cancelledAfterS": 0.35,
+   "cancelledNotice": "Skin deformation cancelled",
+   "leftWindow": true,
+   "ok": true
+  },
+  {
+   "run": 4,
+   "jobSeenAfterS": 0.11,
+   "segment": {
+    "ident": "status.jobs",
+    "present": true,
+    "reachable": true,
+    "top": "status.jobs",
+    "clicked": true
+   },
+   "segmentClickAfterS": 0.42,
+   "windowRowAfterPressS": 0.35,
+   "pendingNotice": "Deforming the skin\u2026",
+   "pendingDrawn": 1,
+   "cancel": {
+    "ident": "jobsWindow.cancel.job-4",
+    "present": true,
+    "reachable": true,
+    "top": "jobsWindow.cancel.job-4",
+    "clicked": true
+   },
+   "acknowledged": {
+    "afterS": 0.35,
+    "row": null
+   },
+   "cancelledAfterS": 0.35,
+   "cancelledNotice": "Skin deformation cancelled",
+   "leftWindow": true,
+   "ok": true
+  },
+  {
+   "run": 5,
+   "jobSeenAfterS": 0.13,
+   "segment": {
+    "ident": "status.jobs",
+    "present": true,
+    "reachable": true,
+    "top": "status.jobs",
+    "clicked": true
+   },
+   "segmentClickAfterS": 0.42,
+   "windowRowAfterPressS": 0.35,
+   "pendingNotice": "Deforming the skin\u2026",
+   "pendingDrawn": 1,
+   "cancel": {
+    "ident": "jobsWindow.cancel.job-5",
+    "present": true,
+    "reachable": true,
+    "top": "jobsWindow.cancel.job-5",
+    "clicked": true
+   },
+   "acknowledged": {
+    "afterS": 0.35,
+    "row": null
+   },
+   "cancelledAfterS": 0.35,
+   "cancelledNotice": "Skin deformation cancelled",
+   "leftWindow": true,
+   "ok": true
+  }
+ ],
+ "readyAfterS": 1.55,
+ "drawnAfterReadyS": 0.0,
+ "readyCapture": {
+  "file": "ready.png",
+  "size": [
+   861,
+   460
+  ]
+ },
+ "pass": true
+}

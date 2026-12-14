@@ -1,0 +1,12 @@
+{
+ "kind": "toontown.c51b.timing-three-way",
+ "external": false,
+ "exitCode": 0,
+ "seconds": 9.5,
+ "rows": 7,
+ "failed": [],
+ "error": null,
+ "platform": "windows",
+ "input": [],
+ "ok": true
+}

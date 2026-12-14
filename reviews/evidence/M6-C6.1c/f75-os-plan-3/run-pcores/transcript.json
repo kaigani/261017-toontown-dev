@@ -1,0 +1,65 @@
+[
+  {
+    "check": "D-33 control: 300 frames of the webview's cadence on the start screen",
+    "ok": true,
+    "detail": {
+      "n": 300,
+      "p50": 16.7,
+      "p95": 16.8,
+      "max": 17
+    }
+  },
+  {
+    "check": "idle: at least 100 frames measured",
+    "ok": true,
+    "detail": 300
+  },
+  {
+    "check": "idle: work per frame p95 <= 8.0 ms (plan \u00a711)",
+    "ok": true,
+    "detail": 0.2
+  },
+  {
+    "check": "idle: at most 1% of intervals over twice the control's median",
+    "ok": true,
+    "detail": 0.0
+  },
+  {
+    "check": "navigate: at least 100 frames measured",
+    "ok": true,
+    "detail": 300
+  },
+  {
+    "check": "navigate: work per frame p95 <= 8.0 ms (plan \u00a711)",
+    "ok": true,
+    "detail": 6.7
+  },
+  {
+    "check": "navigate: at most 1% of intervals over twice the control's median",
+    "ok": true,
+    "detail": 0.0
+  },
+  {
+    "check": "drags: at least 100 frames measured",
+    "ok": true,
+    "detail": 300
+  },
+  {
+    "check": "drags: work per frame p95 <= 8.0 ms (plan \u00a711)",
+    "ok": true,
+    "detail": 0.1
+  },
+  {
+    "check": "drags: at most 1% of intervals over twice the control's median",
+    "ok": true,
+    "detail": 0.0
+  },
+  {
+    "check": "every drag committed one step",
+    "ok": true,
+    "detail": {
+      "asked": 20,
+      "committed": 20
+    }
+  }
+]

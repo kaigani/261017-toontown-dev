@@ -1,0 +1,19 @@
+test hash_order_child ... ok
+test sharing_does_not_leak_between_the_documents_the_session_keeps ... FAILED
+test the_verified_diffs_fallback_is_rare ... FAILED
+test observable_outputs_are_the_same_in_two_processes ... ok
+test the_cross_entry_check_keeps_a_linear_shape ... ok
+test random_sequences_keep_every_index_equal_to_the_full_derivation ... FAILED
+failures:
+assertion `left == right` failed: anim.key.add {"nodeIds":["scene:\"Intro\"/element:\"Bob-P\""],"frame":3}: envelope Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: object counts 76+32 against 70+25", details: Object {"first": String("object counts 76+32 against 70+25")}, hint: None }), dry_run: false, steps: None, committed: false }
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 76+32 against 70+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 78+32 against 71+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 74+27 against 72+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 77+32 against 70+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 73+27 against 71+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 73+25 against 71+23
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 81+32 against 75+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 82+32 against 75+25
+assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 77+27 against 75+25
+Test failed: assertion `left != right` failed: anim.key.add: the incremental derivation differs from the full one: object counts 82+32 against 75+25
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s

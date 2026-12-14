@@ -218,7 +218,8 @@ pub struct SelectionDisplay {
     pub outline_on_selection: bool,
     /// Box highlighting.
     pub box_highlighting: bool,
-    /// Selection always visible (SI-117: 02 §10.7's default off is kept).
+    /// Selection always visible (01 §7.3 `staging.selection.alwaysVisible`). Default off, M4's, which a reviewer test
+    /// pins (`c43a_r1_review` case 6; ruling F-15: kept and sent to the orchestrator), where 01 says on.
     pub keep_selection_visible: bool,
 }
 
@@ -265,7 +266,6 @@ pub struct Aids {
     /// Show current drawing on top (Camera View).
     pub current_on_top: bool,
     /// Selection display.
-    pub selection_display: SelectionDisplay,
     /// Background.
     pub background: Background,
 }
@@ -328,6 +328,69 @@ pub struct DrawingSettings {
     pub aids: Aids,
     /// The Exposure Sheet's panels and display options (M5 C5.2a).
     pub xsheet: XsheetView,
+    /// The scene views' display options without a 01 §7.3 key (05 §4; SI-226; M6 C6.1).
+    pub staging: StagingDisplay,
+    /// The motion recording options (05 §14.2; M6 ruling F-64, SI-238: no 01 §7.3 key).
+    pub recording: RecordOptions,
+}
+
+/// The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64;
+/// SI-238), read and written by `anim.record.options.get` and `.set`.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", default)]
+pub struct RecordOptions {
+    /// Frames recorded per second of real time = the scene's frame rate × this (0.1-10; default 1).
+    pub capture_speed: f64,
+    /// Smoothing of the recorded values (0-100; default 50).
+    pub smoothness: u32,
+    /// Extend the animated drawings' exposures to cover the recorded frames (default on).
+    pub auto_extend_exposure: bool,
+}
+
+impl Default for RecordOptions {
+    fn default() -> Self {
+        Self { capture_speed: 1.0, smoothness: 50, auto_extend_exposure: true }
+    }
+}
+
+impl RecordOptions {
+    /// The capture speed's range (05 §14.2).
+    pub const CAPTURE_SPEED: (f64, f64) = (0.1, 10.0);
+    /// The smoothness's range (05 §14.2).
+    pub const SMOOTHNESS: (u32, u32) = (0, 100);
+}
+
+/// The six display options of 05 §4 that 01 §7.3 gives no key (SI-226): persisted with the user's view settings in this
+/// file, as the Exposure Sheet's display options are. Smooth paths and smooth tool furniture are the 01 keys
+/// `display.smoothMotionPaths` and `display.smoothToolOverlays`; *effects in views* is `fx.allEffects.set`'s (06).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", default)]
+pub struct StagingDisplay {
+    /// Show all pegs' paths (default off).
+    pub all_pegs: bool,
+    /// Pivot paths (default off).
+    pub pivot_path: bool,
+    /// Peg ghosts (default off).
+    pub peg_ghosts: bool,
+    /// Element arms while rotating pegs (default off).
+    pub arms: bool,
+    /// Frame markers on paths (default on).
+    pub frame_markers: bool,
+    /// Bone influence envelopes (default off).
+    pub envelopes: bool,
+}
+
+impl Default for StagingDisplay {
+    fn default() -> Self {
+        Self {
+            all_pegs: false,
+            pivot_path: false,
+            peg_ghosts: false,
+            arms: false,
+            frame_markers: true,
+            envelopes: false,
+        }
+    }
 }
 
 impl Default for DrawingSettings {
@@ -343,6 +406,8 @@ impl Default for DrawingSettings {
             tablet: TabletSetting::default(),
             aids: Aids::default(),
             xsheet: XsheetView::default(),
+            staging: StagingDisplay::default(),
+            recording: RecordOptions::default(),
         }
     }
 }
@@ -436,6 +501,14 @@ impl DrawingSettings {
         }
         if !colour(&a.background.colour) {
             a.background.colour = d.aids.background.colour.clone();
+        }
+        let r = &mut self.recording;
+        let (lo, hi) = RecordOptions::CAPTURE_SPEED;
+        if !(r.capture_speed.is_finite() && (lo..=hi).contains(&r.capture_speed)) {
+            r.capture_speed = d.recording.capture_speed;
+        }
+        if r.smoothness > RecordOptions::SMOOTHNESS.1 {
+            r.smoothness = d.recording.smoothness;
         }
     }
 

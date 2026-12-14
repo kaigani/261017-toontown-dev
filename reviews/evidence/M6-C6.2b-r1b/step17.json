@@ -1,0 +1,1524 @@
+{
+  "step": 17,
+  "checks": [],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800XHVHR4N6HRM18PC1"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800NDHGGM74EY8C8H7X",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "beforePlay": {
+    "plot": {
+      "channel": "rotation",
+      "keys": [
+        {
+          "frame": 1,
+          "at": [
+            224.091,
+            145.091
+          ]
+        },
+        {
+          "frame": 10,
+          "at": [
+            286.531,
+            6.909
+          ]
+        },
+        {
+          "frame": 20,
+          "at": [
+            355.909,
+            99.03
+          ]
+        }
+      ],
+      "mids": [
+        {
+          "x": 255,
+          "y": 76.688
+        },
+        {
+          "x": 321,
+          "y": 52.677
+        }
+      ]
+    },
+    "indicator": {
+      "frame": 1,
+      "x": 224.091
+    },
+    "properties": [
+      {
+        "id": "properties.page.toolOptions",
+        "value": "",
+        "text": "Tool options"
+      },
+      {
+        "id": "properties.page.pen",
+        "value": "",
+        "text": "Pen"
+      },
+      {
+        "id": "properties.page.drawing",
+        "value": "",
+        "text": "Drawing"
+      },
+      {
+        "id": "properties.page.element",
+        "value": "",
+        "text": "Element"
+      },
+      {
+        "id": "properties.page.cells",
+        "value": "",
+        "text": "Cells"
+      },
+      {
+        "id": "properties.page.motionPoint",
+        "value": "",
+        "text": "Motion point"
+      },
+      {
+        "id": "properties.peg",
+        "text": "Name Live pegStart 1Duration 48Velocity\u2026Loops (1: not looped)  Constant ZTransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBothAdvanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.element.name",
+        "text": "Live peg"
+      },
+      {
+        "id": "properties.element.start",
+        "text": "1"
+      },
+      {
+        "id": "properties.element.duration",
+        "text": "48"
+      },
+      {
+        "id": "properties.peg.velocity",
+        "value": "",
+        "text": "Velocity\u2026"
+      },
+      {
+        "id": "properties.peg.loops",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.constantZ",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.transformation",
+        "text": "TransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)"
+      },
+      {
+        "id": "properties.peg.offsetEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetFB",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetFB.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.rotation",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.rotation.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.skew",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.skew.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleEW",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleNS",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.controls",
+        "text": "Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.keepProportions",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.useChildDrawingPivot",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.orientToPath",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo",
+        "value": "rotation",
+        "text": "RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.rotation",
+        "value": "rotation",
+        "text": "Rotation"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.scaling",
+        "value": "scaling",
+        "text": "Scaling"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.both",
+        "value": "both",
+        "text": "Both"
+      },
+      {
+        "id": "properties.peg.advanced",
+        "text": "Advanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.peg.groupOnExport",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.compositeForExportGroup",
+        "value": "on",
+        "text": ""
+      }
+    ],
+    "record": [
+      {
+        "id": "motionRecording",
+        "text": "Capture speed (\u00d7 the frame rate) Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 558,
+          "width": 580,
+          "height": 175,
+          "top": 558,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.captureSpeed",
+        "text": "",
+        "value": "1",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 592,
+          "width": 165,
+          "height": 23,
+          "top": 592,
+          "right": 865,
+          "bottom": 615,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.smoothness",
+        "text": "",
+        "value": "50",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 638,
+          "width": 165,
+          "height": 23,
+          "top": 638,
+          "right": 865,
+          "bottom": 661,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.autoExtend",
+        "text": "",
+        "value": "on",
+        "checked": true,
+        "disabled": false,
+        "rect": {
+          "x": 704,
+          "y": 670,
+          "width": 113,
+          "height": 13,
+          "top": 670,
+          "right": 817,
+          "bottom": 683,
+          "left": 704
+        }
+      },
+      {
+        "id": "motionRecording.hint",
+        "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 699,
+          "width": 580,
+          "height": 34,
+          "top": 699,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      }
+    ]
+  },
+  "playing1": {
+    "plot": {
+      "channel": "rotation",
+      "keys": [
+        {
+          "frame": 1,
+          "at": [
+            224.091,
+            145.091
+          ]
+        },
+        {
+          "frame": 10,
+          "at": [
+            286.531,
+            6.909
+          ]
+        },
+        {
+          "frame": 20,
+          "at": [
+            355.909,
+            99.03
+          ]
+        }
+      ],
+      "mids": [
+        {
+          "x": 255,
+          "y": 76.688
+        },
+        {
+          "x": 321,
+          "y": 52.677
+        }
+      ]
+    },
+    "indicator": {
+      "frame": 30,
+      "x": 425.287
+    },
+    "properties": [
+      {
+        "id": "properties.page.toolOptions",
+        "value": "",
+        "text": "Tool options"
+      },
+      {
+        "id": "properties.page.pen",
+        "value": "",
+        "text": "Pen"
+      },
+      {
+        "id": "properties.page.drawing",
+        "value": "",
+        "text": "Drawing"
+      },
+      {
+        "id": "properties.page.element",
+        "value": "",
+        "text": "Element"
+      },
+      {
+        "id": "properties.page.cells",
+        "value": "",
+        "text": "Cells"
+      },
+      {
+        "id": "properties.page.motionPoint",
+        "value": "",
+        "text": "Motion point"
+      },
+      {
+        "id": "properties.peg",
+        "text": "Name Live pegStart 1Duration 48Velocity\u2026Loops (1: not looped)  Constant ZTransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBothAdvanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.element.name",
+        "text": "Live peg"
+      },
+      {
+        "id": "properties.element.start",
+        "text": "1"
+      },
+      {
+        "id": "properties.element.duration",
+        "text": "48"
+      },
+      {
+        "id": "properties.peg.velocity",
+        "value": "",
+        "text": "Velocity\u2026"
+      },
+      {
+        "id": "properties.peg.loops",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.constantZ",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.transformation",
+        "text": "TransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)"
+      },
+      {
+        "id": "properties.peg.offsetEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetFB",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetFB.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.rotation",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.rotation.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.skew",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.skew.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleEW",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleNS",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.controls",
+        "text": "Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.keepProportions",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.useChildDrawingPivot",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.orientToPath",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo",
+        "value": "rotation",
+        "text": "RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.rotation",
+        "value": "rotation",
+        "text": "Rotation"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.scaling",
+        "value": "scaling",
+        "text": "Scaling"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.both",
+        "value": "both",
+        "text": "Both"
+      },
+      {
+        "id": "properties.peg.advanced",
+        "text": "Advanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.peg.groupOnExport",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.compositeForExportGroup",
+        "value": "on",
+        "text": ""
+      }
+    ],
+    "record": [
+      {
+        "id": "motionRecording",
+        "text": "Capture speed (\u00d7 the frame rate) Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 558,
+          "width": 580,
+          "height": 175,
+          "top": 558,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.captureSpeed",
+        "text": "",
+        "value": "1",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 592,
+          "width": 165,
+          "height": 23,
+          "top": 592,
+          "right": 865,
+          "bottom": 615,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.smoothness",
+        "text": "",
+        "value": "50",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 638,
+          "width": 165,
+          "height": 23,
+          "top": 638,
+          "right": 865,
+          "bottom": 661,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.autoExtend",
+        "text": "",
+        "value": "on",
+        "checked": true,
+        "disabled": false,
+        "rect": {
+          "x": 704,
+          "y": 670,
+          "width": 113,
+          "height": 13,
+          "top": 670,
+          "right": 817,
+          "bottom": 683,
+          "left": 704
+        }
+      },
+      {
+        "id": "motionRecording.hint",
+        "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 699,
+          "width": 580,
+          "height": 34,
+          "top": 699,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      }
+    ]
+  },
+  "playing2": {
+    "plot": {
+      "channel": "rotation",
+      "keys": [
+        {
+          "frame": 1,
+          "at": [
+            224.091,
+            145.091
+          ]
+        },
+        {
+          "frame": 10,
+          "at": [
+            286.531,
+            6.909
+          ]
+        },
+        {
+          "frame": 20,
+          "at": [
+            355.909,
+            99.03
+          ]
+        }
+      ],
+      "mids": [
+        {
+          "x": 255,
+          "y": 76.688
+        },
+        {
+          "x": 321,
+          "y": 52.677
+        }
+      ]
+    },
+    "indicator": {
+      "frame": 8,
+      "x": 272.656
+    },
+    "properties": [
+      {
+        "id": "properties.page.toolOptions",
+        "value": "",
+        "text": "Tool options"
+      },
+      {
+        "id": "properties.page.pen",
+        "value": "",
+        "text": "Pen"
+      },
+      {
+        "id": "properties.page.drawing",
+        "value": "",
+        "text": "Drawing"
+      },
+      {
+        "id": "properties.page.element",
+        "value": "",
+        "text": "Element"
+      },
+      {
+        "id": "properties.page.cells",
+        "value": "",
+        "text": "Cells"
+      },
+      {
+        "id": "properties.page.motionPoint",
+        "value": "",
+        "text": "Motion point"
+      },
+      {
+        "id": "properties.peg",
+        "text": "Name Live pegStart 1Duration 48Velocity\u2026Loops (1: not looped)  Constant ZTransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBothAdvanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.element.name",
+        "text": "Live peg"
+      },
+      {
+        "id": "properties.element.start",
+        "text": "1"
+      },
+      {
+        "id": "properties.element.duration",
+        "text": "48"
+      },
+      {
+        "id": "properties.peg.velocity",
+        "value": "",
+        "text": "Velocity\u2026"
+      },
+      {
+        "id": "properties.peg.loops",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.constantZ",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.transformation",
+        "text": "TransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)"
+      },
+      {
+        "id": "properties.peg.offsetEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetFB",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetFB.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.rotation",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.rotation.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.skew",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.skew.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleEW",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleNS",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.controls",
+        "text": "Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.keepProportions",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.useChildDrawingPivot",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.orientToPath",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo",
+        "value": "rotation",
+        "text": "RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.rotation",
+        "value": "rotation",
+        "text": "Rotation"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.scaling",
+        "value": "scaling",
+        "text": "Scaling"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.both",
+        "value": "both",
+        "text": "Both"
+      },
+      {
+        "id": "properties.peg.advanced",
+        "text": "Advanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.peg.groupOnExport",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.compositeForExportGroup",
+        "value": "on",
+        "text": ""
+      }
+    ],
+    "record": [
+      {
+        "id": "motionRecording",
+        "text": "Capture speed (\u00d7 the frame rate) Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 558,
+          "width": 580,
+          "height": 175,
+          "top": 558,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.captureSpeed",
+        "text": "",
+        "value": "1",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 592,
+          "width": 165,
+          "height": 23,
+          "top": 592,
+          "right": 865,
+          "bottom": 615,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.smoothness",
+        "text": "",
+        "value": "50",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 638,
+          "width": 165,
+          "height": 23,
+          "top": 638,
+          "right": 865,
+          "bottom": 661,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.autoExtend",
+        "text": "",
+        "value": "on",
+        "checked": true,
+        "disabled": false,
+        "rect": {
+          "x": 704,
+          "y": 670,
+          "width": 113,
+          "height": 13,
+          "top": 670,
+          "right": 817,
+          "bottom": 683,
+          "left": 704
+        }
+      },
+      {
+        "id": "motionRecording.hint",
+        "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 699,
+          "width": 580,
+          "height": 34,
+          "top": 699,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      }
+    ]
+  },
+  "stopped": {
+    "plot": {
+      "channel": "rotation",
+      "keys": [
+        {
+          "frame": 1,
+          "at": [
+            224.091,
+            145.091
+          ]
+        },
+        {
+          "frame": 10,
+          "at": [
+            286.531,
+            6.909
+          ]
+        },
+        {
+          "frame": 20,
+          "at": [
+            355.909,
+            99.03
+          ]
+        }
+      ],
+      "mids": [
+        {
+          "x": 255,
+          "y": 76.688
+        },
+        {
+          "x": 321,
+          "y": 52.677
+        }
+      ]
+    },
+    "indicator": {
+      "frame": 33,
+      "x": 446.1
+    },
+    "properties": [
+      {
+        "id": "properties.page.toolOptions",
+        "value": "",
+        "text": "Tool options"
+      },
+      {
+        "id": "properties.page.pen",
+        "value": "",
+        "text": "Pen"
+      },
+      {
+        "id": "properties.page.drawing",
+        "value": "",
+        "text": "Drawing"
+      },
+      {
+        "id": "properties.page.element",
+        "value": "",
+        "text": "Element"
+      },
+      {
+        "id": "properties.page.cells",
+        "value": "",
+        "text": "Cells"
+      },
+      {
+        "id": "properties.page.motionPoint",
+        "value": "",
+        "text": "Motion point"
+      },
+      {
+        "id": "properties.peg",
+        "text": "Name Live pegStart 1Duration 48Velocity\u2026Loops (1: not looped)  Constant ZTransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Static value; the animation adds 10 at this frame.Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBothAdvanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.element.name",
+        "text": "Live peg"
+      },
+      {
+        "id": "properties.element.start",
+        "text": "1"
+      },
+      {
+        "id": "properties.element.duration",
+        "text": "48"
+      },
+      {
+        "id": "properties.peg.velocity",
+        "value": "",
+        "text": "Velocity\u2026"
+      },
+      {
+        "id": "properties.peg.loops",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.constantZ",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.transformation",
+        "text": "TransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Static value; the animation adds 10 at this frame.Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)"
+      },
+      {
+        "id": "properties.peg.offsetEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.offsetFB",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.offsetFB.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.rotation",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.rotation.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.rotation.hint",
+        "text": "Static value; the animation adds 10 at this frame."
+      },
+      {
+        "id": "properties.peg.skew",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.skew.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleEW",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.scaleNS",
+        "value": "1",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.scaleNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.controls",
+        "text": "Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.keepProportions",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.useChildDrawingPivot",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.orientToPath",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotEW.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotNS",
+        "value": "0",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.pivotNS.function",
+        "value": "",
+        "text": "f(x)"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo",
+        "value": "rotation",
+        "text": "RotationScalingBoth"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.rotation",
+        "value": "rotation",
+        "text": "Rotation"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.scaling",
+        "value": "scaling",
+        "text": "Scaling"
+      },
+      {
+        "id": "properties.peg.pivotAppliesTo.both",
+        "value": "both",
+        "text": "Both"
+      },
+      {
+        "id": "properties.peg.advanced",
+        "text": "Advanced Group on vector export Add composite for export group"
+      },
+      {
+        "id": "properties.peg.groupOnExport",
+        "value": "on",
+        "text": ""
+      },
+      {
+        "id": "properties.peg.compositeForExportGroup",
+        "value": "on",
+        "text": ""
+      }
+    ],
+    "record": [
+      {
+        "id": "motionRecording",
+        "text": "Capture speed (\u00d7 the frame rate) Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 558,
+          "width": 580,
+          "height": 175,
+          "top": 558,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.captureSpeed",
+        "text": "",
+        "value": "1",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 592,
+          "width": 165,
+          "height": 23,
+          "top": 592,
+          "right": 865,
+          "bottom": 615,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.smoothness",
+        "text": "",
+        "value": "50",
+        "checked": false,
+        "disabled": false,
+        "rect": {
+          "x": 700,
+          "y": 638,
+          "width": 165,
+          "height": 23,
+          "top": 638,
+          "right": 865,
+          "bottom": 661,
+          "left": 700
+        }
+      },
+      {
+        "id": "motionRecording.autoExtend",
+        "text": "",
+        "value": "on",
+        "checked": true,
+        "disabled": false,
+        "rect": {
+          "x": 704,
+          "y": 670,
+          "width": 113,
+          "height": 13,
+          "top": 670,
+          "right": 817,
+          "bottom": 683,
+          "left": 704
+        }
+      },
+      {
+        "id": "motionRecording.hint",
+        "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+        "rect": {
+          "x": 700,
+          "y": 699,
+          "width": 580,
+          "height": 34,
+          "top": 699,
+          "right": 1280,
+          "bottom": 733,
+          "left": 700
+        }
+      }
+    ]
+  },
+  "stoppedApp": {
+    "project": {
+      "id": "pr_01M954N177BXA12KFA6V5E1D1J",
+      "name": "Live B",
+      "path": null,
+      "dirty": true,
+      "globalLibraryDirty": false,
+      "readOnly": false
+    },
+    "scene": {
+      "id": "sc_01M954N177BXA12KFA6V5E1D5P",
+      "name": "Scene-1",
+      "frameCount": 48
+    },
+    "frame": 33,
+    "element": {
+      "id": "el_01K7JJN8002ZJNDBF264P7G509",
+      "name": "Live peg",
+      "type": "peg"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+      "viewId": "cameraView",
+      "panelId": "cameraView",
+      "type": "camera"
+    },
+    "focusedPanel": "motionRecording",
+    "activeTool": null,
+    "selection": {
+      "context": "staging",
+      "ids": [
+        "el_01K7JJN8002ZJNDBF264P7G509"
+      ],
+      "kinds": [
+        "element"
+      ]
+    },
+    "workspace": {
+      "name": "Default",
+      "modified": true
+    },
+    "playback": {
+      "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "fullScreen": false
+  },
+  "stoppedEditor": {
+    "nodeId": "el_01K7JJN8002ZJNDBF264P7G509",
+    "channel": "rotation",
+    "projection": "",
+    "selectedFrames": [],
+    "syncFrame": false,
+    "view": {
+      "grid": true,
+      "zoomX": 0.25,
+      "zoomY": 1.0,
+      "showPanel": true,
+      "showToolbars": true,
+      "panelSide": "left"
+    }
+  },
+  "stoppedEvaluate": {
+    "frames": [
+      {
+        "frame": 33.0,
+        "nodes": [
+          {
+            "id": "el_01K7JJN8002ZJNDBF264P7G509",
+            "kind": "peg",
+            "localFrame": 33.0,
+            "animated": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "rotation": 10.0,
+              "scale": {
+                "x": 1.0,
+                "y": 1.0
+              },
+              "skew": 0.0,
+              "pivot": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "velocity": 0.0,
+              "orientAngle": 0.0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "agentCaptureMetadata": {
+    "width": 580,
+    "height": 467,
+    "sha256": "87a5a80afba9239fdbe17e9afdd1f66c1f8423a2d9559685d30c5890b613e2de",
+    "target": "cameraView",
+    "viewId": "cameraView",
+    "source": "gui",
+    "drawingId": null,
+    "note": "what the user sees: the window's own pixels, captured by the host (D-6)"
+  },
+  "captureComparison": {
+    "agentSize": [
+      580,
+      467
+    ],
+    "windowSize": [
+      580,
+      467
+    ],
+    "equal": true
+  },
+  "visualObservation": {
+    "runtimeCapturesInspected": [
+      "plot1469325.031.png",
+      "plot1469326.14.png",
+      "plot1469330.218.png"
+    ],
+    "redLineWindowX": 924,
+    "redLineFrame": 1,
+    "statusFrames": [
+      29,
+      7,
+      33
+    ],
+    "stoppedExpectedLineWindowX": 1146.1,
+    "propertiesStaticRotation": 0,
+    "recordingDefaults": [
+      1,
+      50,
+      true
+    ]
+  }
+}

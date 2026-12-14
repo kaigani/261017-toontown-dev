@@ -721,8 +721,10 @@ fn object_of(ty: ObjectType, v: Option<&Value>, at: String) -> Result<(), Comman
 /// * `elements`: `element` objects, or `{elementId}` references to elements of the project;
 /// * `elementProperties`: maps of element property names to values;
 /// * `cells`: `{elementId, frameOffset, drawingRef, drawingContent?}`;
-/// * `keyframes`, `functionPoints`: `{channel, elementId?, key}` with `key` a `key` object;
-/// * `motionPoint`: one `{channel, elementId?, point}` with `point` a `motionPoint` object;
+/// * `keyframes`, `functionPoints`: `{channel, elementId?, key}` with `key` a `key` object (`keyframes` of the
+///   `position` channel: `{channel, elementId?, point}` with `point` a `motionPoint` object);
+/// * `motionPoint`: one `{channel, elementId?, point, values?}` with `point` a `motionPoint` object and `values` a
+///   keyframe's `rotation`, `scaleX`, `scaleY`, `pivotX`, `pivotY` at its frame;
 /// * `templates`: `libraryFolder` and `libraryItem` objects;
 /// * `image`: `{mediaType, width, height, base64}`.
 pub(crate) fn validate_clipboard(c: &Clipboard) -> Result<(), CommandError> {
@@ -755,7 +757,26 @@ pub(crate) fn validate_clipboard(c: &Clipboard) -> Result<(), CommandError> {
                         return Err(clipboard_invalid(format!("{at}/elementId"), "elementId is an ID"));
                     }
                 } else {
-                    object_of(ObjectType::Element, Some(&Value::Object(item.clone())), at)?;
+                    // A bone's clipboard information (ruling F-121 item 1): its source skeleton and its rest frame in
+                    // skeleton space, carried beside the element, never stored; checked here, the element without them.
+                    let mut element = item.clone();
+                    if let Some(sk) = element.shift_remove("sourceSkeletonId")
+                        && !is_id(Some(&sk))
+                    {
+                        return Err(clipboard_invalid(format!("{at}/sourceSkeletonId"), "sourceSkeletonId is an ID"));
+                    }
+                    if let Some(f) = element.shift_remove("restFrame") {
+                        let ok = ["x", "y", "rotation", "length"]
+                            .iter()
+                            .all(|k| f.get(k).and_then(Value::as_f64).is_some_and(f64::is_finite));
+                        if !ok {
+                            return Err(clipboard_invalid(
+                                format!("{at}/restFrame"),
+                                "restFrame has finite x, y, rotation and length",
+                            ));
+                        }
+                    }
+                    object_of(ObjectType::Element, Some(&Value::Object(element)), at)?;
                 }
             }
             ClipboardKind::ElementProperties => {
@@ -807,18 +828,52 @@ pub(crate) fn validate_clipboard(c: &Clipboard) -> Result<(), CommandError> {
                 }
             }
             ClipboardKind::Keyframes | ClipboardKind::FunctionPoints => {
-                fields_in(item, &["channel", "elementId", "key"], &at)?;
                 if !is_id(item.get("channel")) {
                     return Err(clipboard_invalid(format!("{at}/channel"), "channel is a channel name"));
                 }
-                object_of(ObjectType::Key, item.get("key"), format!("{at}/key"))?;
+                // The motion path's keys are motion points (`anim.channel.copy`, design note 8 §3).
+                if item.get("channel").and_then(Value::as_str) == Some(tt_model::entities::channel::POSITION)
+                    && c.kind == ClipboardKind::Keyframes
+                {
+                    fields_in(item, &["channel", "elementId", "point"], &at)?;
+                    object_of(ObjectType::MotionPoint, item.get("point"), format!("{at}/point"))?;
+                } else {
+                    fields_in(item, &["channel", "elementId", "key"], &at)?;
+                    object_of(ObjectType::Key, item.get("key"), format!("{at}/key"))?;
+                }
             }
             ClipboardKind::MotionPoint => {
-                fields_in(item, &["channel", "elementId", "point"], &at)?;
+                fields_in(item, &["channel", "elementId", "point", "values"], &at)?;
                 if !is_id(item.get("channel")) {
                     return Err(clipboard_invalid(format!("{at}/channel"), "channel is a channel name"));
                 }
                 object_of(ObjectType::MotionPoint, item.get("point"), format!("{at}/point"))?;
+                // A keyframe's rotation, scale and pivot values at its frame (design note 8 §2).
+                if let Some(v) = item.get("values") {
+                    let Some(values) = v.as_object() else {
+                        return Err(clipboard_invalid(format!("{at}/values"), "values is an object"));
+                    };
+                    for (k, n) in values {
+                        let Some(v) = n.as_f64().filter(|v| v.is_finite()) else {
+                            return Err(clipboard_invalid(format!("{at}/values/{k}"), format!("`{k}` is a number")));
+                        };
+                        match super::anim_clipboard::copied_value_outside(k, v) {
+                            None => {
+                                return Err(clipboard_invalid(
+                                    format!("{at}/values/{k}"),
+                                    format!(
+                                        "unknown value `{k}` (allowed: {})",
+                                        super::anim_clipboard::VALUE_NAMES.join(", ")
+                                    ),
+                                ));
+                            }
+                            Some(Some(domain)) => {
+                                return Err(clipboard_invalid(format!("{at}/values/{k}"), format!("outside {domain}")));
+                            }
+                            Some(None) => {}
+                        }
+                    }
+                }
             }
             ClipboardKind::Templates => match ty_of() {
                 Some(t @ (ObjectType::LibraryFolder | ObjectType::LibraryItem)) => {
@@ -859,7 +914,7 @@ pub(crate) struct ClipboardGetParams {
     scopes = [read],
     needs_project,
     example(title = "Kind and item count", params = r#"{"includeData": false}"#),
-    agent_only = "the GUI reads the clipboard implicitly when pasting",
+    gui = "read by Edit › Paste Special to choose its dialog: a copied motion point's properties (05 §15; window M6 C6.2b)",
 )]
 pub(crate) fn edit_clipboard_get(cx: &mut Cx, p: ClipboardGetParams) -> Result<Option<Clipboard>, CommandError> {
     let clip: Option<Clipboard> = match &cx.session().clipboard {

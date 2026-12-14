@@ -11,7 +11,7 @@
 import type { MenuGroup } from '../shell/contextMenuModel';
 import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
 import { pasteAsNewDrawings } from '../xsheet/menus';
-import { CELL_BASED, loopable, PARENTABLE, type TimelineRow } from './model';
+import { CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
 export type TimelineDialog =
@@ -75,6 +75,25 @@ const EFFECT_TYPES = new Set([
 ]);
 
 /** The row context (04 line 704): the clicked row `row`, the rows the Timeline shows `rows`, the selected rows. */
+/**
+ * Delete on rows (design note 13 §7; 05 §13.1): bones alone delete with `anim.bone.delete` (their child chains
+ * re-parented), a skeleton alone with `anim.skeleton.delete` (its skin moved out to its level); anything else with
+ * `element.delete`.
+ */
+function deleteRows(
+  row: TimelineRow,
+  rows: readonly TimelineRow[],
+  targets: readonly string[],
+): { command: string; params: Record<string, unknown> } {
+  const typeOf = (id: string) =>
+    id === row.elementId ? row.type : rows.find((r) => r.elementId === id)?.type;
+  if (targets.every((t) => typeOf(t) === 'bone'))
+    return { command: 'anim.bone.delete', params: { boneIds: [...targets] } };
+  if (targets.length === 1 && row.type === 'skeleton')
+    return { command: 'anim.skeleton.delete', params: { skeletonId: row.elementId } };
+  return { command: 'element.delete', params: { elementIds: [...targets] } };
+}
+
 export function rowMenu(
   row: TimelineRow,
   rows: readonly TimelineRow[],
@@ -141,7 +160,7 @@ export function rowMenu(
         { id: 'timeline.row.cut', label: 'Cut', command: 'edit.cut', params: { context: 'timeline' } },
         { id: 'timeline.row.copy', label: 'Copy', command: 'edit.copy', params: { context: 'timeline' } },
         { id: 'timeline.row.paste', label: 'Paste', command: 'edit.paste', params: { context: 'timeline' } },
-        { id: 'timeline.row.delete', label: 'Delete', command: 'element.delete', params: ids },
+        { id: 'timeline.row.delete', label: 'Delete', ...deleteRows(row, rows, targets) },
       ],
     },
     {
@@ -378,7 +397,26 @@ export function rowMenu(
               : { nodeId: id, frame: segmentStart },
           check: true,
         },
-        { id: 'timeline.row.addDefaultKey', label: 'Add Default Keyframe', command: '', owner: 'M6 C6.2' },
+        {
+          // 05 §10.1 "Add keyframe" at the current frame on the row's node: every channel, its current values (SI-243:
+          // the spec names Add Default Keyframe without defining it; M6 C6.2b, design note 10 §5).
+          id: 'timeline.row.addDefaultKey',
+          label: 'Add Default Keyframe',
+          command: 'anim.key.add',
+          params: { nodeIds: [id], frame: currentFrame },
+        },
+        // The row's motion-path switch (05 §4 line 371; SI-229; M6 C6.1b): the kernel completes `visible` and marks it.
+        ...(TRANSFORMABLE.has(row.type)
+          ? [
+              {
+                id: 'timeline.row.pathDisplay',
+                label: 'Show Motion Path',
+                command: 'anim.node.pathDisplay.set',
+                params: { nodeIds: [id] },
+                check: true,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -447,9 +485,48 @@ export function rowMenu(
 }
 
 /** The cell context (04 line 705): the clicked row and frame. */
-export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
+/** The channels a peg's or a camera's Cut Keys and Copy Keys name: every channel of the row's kind (05 §19 item 21;
+ *  design note 10 §7). `scale` and `pivot` stand for both axes. Other rows have no key items. */
+export const KEY_CHANNELS: Readonly<Record<string, readonly string[]>> = {
+  peg: ['position', 'velocity', 'pivot', 'rotation', 'scale', 'skew'],
+  camera: ['position', 'velocity', 'rotation', 'fov'],
+};
+
+/** The cell menu at `frame` on `row`. `range` is the Timeline's cell selection when it holds the row and the frame: the
+ *  span the key items copy or cut (else the clicked frame alone). */
+export function cellMenu(
+  row: TimelineRow,
+  frame: number,
+  range?: { readonly from: number; readonly to: number },
+): TimelineMenu {
   const id = row.elementId;
   const cells = { elementIds: [id], from: frame, to: frame };
+  const span = range ?? { from: frame, to: frame };
+  const keyChannels = KEY_CHANNELS[row.type];
+  // The Timeline's copy and paste of a peg's or a camera's keys (plan §2; design note 10 §7): the rows the generic
+  // clipboard items refuse (no exposure cells).
+  const keyItems = keyChannels
+    ? [
+        {
+          id: 'timeline.cell.cutKeys',
+          label: 'Cut Keys',
+          command: 'anim.channel.cut',
+          params: { nodeIds: [id], channels: keyChannels, from: span.from, to: span.to },
+        },
+        {
+          id: 'timeline.cell.copyKeys',
+          label: 'Copy Keys',
+          command: 'anim.channel.copy',
+          params: { nodeId: id, channels: keyChannels, from: span.from, to: span.to },
+        },
+        {
+          id: 'timeline.cell.pasteKeys',
+          label: 'Paste Keys',
+          command: 'anim.channel.paste',
+          params: { nodeIds: [id], frame },
+        },
+      ]
+    : [];
   // The segment the clicked cell lies in (05 §10): `anim.segment.set` and `anim.segment.uniform.apply` name a key, so
   // the items name the key that starts the segment (at or before the frame) and, for Uniform Left, the key that ends it
   // (at or after the frame). Without such a key the clicked frame is sent and the kernel changes nothing or refuses.
@@ -573,7 +650,14 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
           command: 'anim.segment.uniform.apply',
           params: { nodeId: id, frame: startKey, side: 'right' },
         },
-        { id: 'timeline.cell.addDefaultKey', label: 'Add Default Keyframe', command: '', owner: 'M6 C6.2' },
+        {
+          // As the row's, at the clicked cell's frame (SI-243).
+          id: 'timeline.cell.addDefaultKey',
+          label: 'Add Default Keyframe',
+          command: 'anim.key.add',
+          params: { nodeIds: [id], frame },
+        },
+        ...keyItems,
       ],
     },
     {

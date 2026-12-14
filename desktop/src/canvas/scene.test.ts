@@ -7,7 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
-import { parseSceneAnswer } from './scene';
+import {
+  assembleSceneAnswer,
+  entryMatrix,
+  heldOf,
+  knownOf,
+  parseSceneAnswer,
+  residentKey,
+  skinOutlineKey,
+} from './scene';
 
 const here = fileURLToPath(new URL('./', import.meta.url));
 const dir = (sub: string) => `${here}testdata/scene/${sub}/`;
@@ -87,10 +95,60 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R7-camera-drawing-pivot.json': 'drawingPivot: a Camera view answer has none',
     'R7-camera-selection.json': 'selection: a Camera view answer has none',
     'R7-camera-frame.json': 'overlays.cameraFrame',
+    // Form 1.4 (§13.3; M6 C6.1c), each read against the parts the valid Top answer `top-1.5.json` leaves held.
+    'R16-kept-not-held.json': 'staging/paths/0/kept: a part the window does not hold',
+    'R17-top-form.json': 'sceneForm: a Top or Side view answer is form 1.5',
+    'R18-path-stamp.json': 'staging/paths/0/stamp: not a stamp',
+    'R19-thinned-at.json': 'ortho/thinnedAt: missing',
+    // C61C-R1S-01 (§14.1): a Top furniture in plane units gives its four corners, not a box.
+    'R20-top-furniture-box.json': 'staging/furniture/corners: missing',
+    // Form 1.6 (§15.2; M6 C6.2b): a selected id names a drawn motion point.
+    'R21-point-selection.json': 'staging/pointSelection/1: no drawn motion point',
+    // Form 1.7 (§16.2; ruling F-83 item 6): the build sequence is an unsigned 64-bit integer.
+    'R22-build-seq.json': 'buildSeq',
+    // Form 1.8 (§17.2; ruling F-102 item 2): the Record tool's rotation handle is index 0.
+    'R23-rotate-index.json': 'a rotation handle is index 0',
+    // Form 1.9 (§19.3; M6 C6.3b): the skeletons and the skin entries.
+    'R24-skeleton-twice.json': 'skeletons/1/id: given twice',
+    'R24-skeleton-plane.json': 'skeletons/0/plane: a singular matrix',
+    'R24-skeleton-d.json': 'skeletons/0/d: not a non-empty array',
+    'R25-skin-stamp.json': 'entries/0/skin/stamp: not 16 lower-case hexadecimal digits',
+    'R25-skin-state.json': 'entries/0/skin/state: unknown done',
+    // F-127 item 6: a skin entry keeps its matrix in every state, so a payload that cannot be loaded is drawn undeformed.
+    'R25-skin-ready-no-matrix.json': 'entries/0/matrix',
+    'R25-skin-ready-skeleton.json': "a ready skin's skeleton is not in skeletons",
+    'R25-skin-pending-matrix.json': 'entries/0/matrix',
+    'R26-skin-form.json': 'entries/0/skin: only in a Camera view answer of form 1.9 or later',
+    'R26-skeletons-form.json': 'skeletons: only in a Camera view answer of form 1.9 or later',
+    // Form 1.9 (§19.6): the bone overlay.
+    'R27-bone-colour.json': 'staging/bones/0/colour: not an RGBA8',
+    'R27-zone-points.json': 'staging/bones/0/zones/0/points: fewer than three',
+    'R27-skeleton-id.json': 'staging/bones/0/skeletonId: empty',
+    'R27-bone-selected.json': 'staging/bones/0/bones/0/selected: not a boolean',
+    // Form 1.9 (§19.7; ruling F-126): an outline entry's deformed outline.
+    'R28-outline-pose.json': 'entries/3/skinOutline/pose: not 16 lower-case hexadecimal digits',
+    'R28-outline-skeleton.json': 'entries/3/skinOutline/skeletonId: not in skeletons',
+    'R28-outline-not-outline.json': 'entries/3/skinOutline: only on an outline entry',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
-    for (const r of ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'])
+    for (const r of [
+      'R1',
+      'R2',
+      'R3',
+      'R4',
+      'R5',
+      'R6',
+      'R7',
+      'R16',
+      'R17',
+      'R18',
+      'R19',
+      'R24',
+      'R25',
+      'R26',
+      'R28',
+    ])
       expect(corrupt.some((n) => n.startsWith(r))).toBe(true);
     expect([...corrupt].sort()).toEqual(Object.keys(refusedFor).sort());
   });
@@ -98,7 +156,7 @@ describe('the scene answer, form 1.1 (§11)', () => {
     it(`refuses ${name} for ${refusedFor[name] ?? '?'}`, () => {
       let error: unknown = null;
       try {
-        parseSceneAnswer(load('corrupt', name));
+        parseSceneAnswer(assembleSceneAnswer(load('corrupt', name), heldOf(load('valid', 'top-1.5.json'))));
       } catch (e) {
         error = e;
       }
@@ -106,4 +164,183 @@ describe('the scene answer, form 1.1 (§11)', () => {
       expect((error as TypeError).message).toContain(refusedFor[name] ?? '?');
     });
   }
+});
+
+describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), in plane units (§14)', () => {
+  it('decodes a Top answer with its stamps, and holds its parts by them', () => {
+    const raw = load('valid', 'top-1.5.json');
+    const a = parseSceneAnswer(raw).scene;
+    expect(a.sceneForm).toBe('1.5');
+    expect(a.segmentsStamp).toMatch(/^[0-9a-f]{16}$/);
+    expect(a.staging?.paths.every((p) => /^[0-9a-f]{16}$/.test(p.stamp ?? ''))).toBe(true);
+    const held = heldOf(raw);
+    expect(held.paths.size).toBe(a.staging?.paths.length);
+    expect(knownOf(held)).toEqual({
+      paths: Object.fromEntries((a.staging?.paths ?? []).map((p) => [p.nodeId, p.stamp])),
+      segments: a.segmentsStamp,
+    });
+  });
+
+  it("form 1.8 lists the Record tool's rotation handle (§17); an older form refuses it; at most one", () => {
+    const raw = load('valid', 'camera-1.8-record.json');
+    const f = parseSceneAnswer(raw).scene.staging?.furniture;
+    const rotate = f?.handles.filter((h) => h.kind === 'rotate') ?? [];
+    expect(rotate).toHaveLength(1);
+    expect(rotate[0]?.index).toBe(0);
+    expect(rotate[0]?.at[1]).toBeLessThan(f?.box[1] ?? 0);
+    const older = JSON.parse(JSON.stringify(raw)) as { scene: Record<string, unknown> };
+    older.scene['sceneForm'] = '1.7';
+    expect(() => parseSceneAnswer(older)).toThrow('kind: unknown rotate');
+    const two = JSON.parse(JSON.stringify(raw)) as {
+      scene: { staging: { furniture: { handles: unknown[] } } };
+    };
+    const hs = two.scene.staging.furniture.handles;
+    hs.push(hs[hs.length - 1]);
+    expect(() => parseSceneAnswer(two)).toThrow('more than one rotation handle');
+  });
+
+  it('form 1.9 names a skin entry and its skeleton (§19.1): every skin entry keeps its matrix (F-127 item 6)', () => {
+    const s = parseSceneAnswer(load('valid', 'camera-1.9-skin.json')).scene;
+    expect(s.entries[0]?.skin).toEqual({
+      skeletonId: 'el_01K7SKE1ET0N00000000000000',
+      stamp: '0f1e2d3c4b5a6978',
+      state: 'ready',
+      // The parser copies the skeleton's plane onto the ready entry: its deformed vertices are drawn through it.
+      plane: s.skeletons?.[0]?.plane,
+    });
+    // The undeformed placement, drawn while the payload loads or after it failed (§19.2).
+    expect(s.entries[0]?.matrix).toEqual([1.2, 0, 0, -1.2, 400, 500]);
+    expect(entryMatrix(s.entries[0] ?? {})).toEqual(s.skeletons?.[0]?.plane);
+    expect(residentKey(s.entries[0] ?? { drawingId: '', outline: false })).toMatch(/#skin:el_/);
+    // The canvas model's choice wins: the drawing's own TTRD through the matrix.
+    const e = s.entries[0];
+    if (!e?.matrix) throw new Error('no entry');
+    const rigid = { ...e, drawn: { key: e.drawingId, matrix: e.matrix } };
+    expect(residentKey(rigid)).toBe(e.drawingId);
+    expect(entryMatrix(rigid)).toEqual(e.matrix);
+    expect(s.skeletons?.[0]?.d).toHaveLength(2);
+    const p = parseSceneAnswer(load('valid', 'camera-1.9-skin-pending.json')).scene;
+    expect(p.entries[0]?.skin?.state).toBe('pending');
+    expect(p.entries[0]?.matrix).toBeDefined();
+    expect(residentKey(p.entries[0] ?? { drawingId: '', outline: false })).toBe(p.entries[0]?.drawingId);
+    expect(p.skeletons ?? null).toBeNull();
+    const big = parseSceneAnswer(load('valid', 'camera-1.9-skin-too-large.json')).scene;
+    expect(big.entries[0]?.skin?.state).toBe('tooLarge');
+    expect(entryMatrix(big.entries[0] ?? {})).toEqual(p.entries[0]?.matrix);
+    expect(residentKey(big.entries[0] ?? { drawingId: '', outline: false })).toBe(big.entries[0]?.drawingId);
+  });
+
+  it("form 1.9 reads an outline entry's deformed outline (§19.7): its pose, the skeleton's plane", () => {
+    const s = parseSceneAnswer(load('valid', 'camera-1.9-skin-outline.json')).scene;
+    const o = s.entries[3];
+    expect(o?.outline).toBe(true);
+    expect(o?.skinOutline).toEqual({
+      skeletonId: s.skeletons?.[0]?.id,
+      pose: '7a6b5c4d3e2f1a0b',
+      plane: s.skeletons?.[0]?.plane,
+    });
+    expect(skinOutlineKey(o ?? { drawingId: '' })).toBe(
+      `${o?.drawingId ?? ''}#outline:${o?.elementId ?? ''}@7a6b5c4d3e2f1a0b`,
+    );
+    // Undeformed until the canvas model chooses the deformed outline (`drawn`).
+    expect(residentKey(o ?? { drawingId: '', outline: false })).toBe(`${o?.drawingId ?? ''}#outline`);
+    expect(entryMatrix(o ?? {})).toEqual(o?.matrix);
+    expect(s.entries[0]?.skinOutline).toBeUndefined();
+  });
+
+  it('form 1.9 reads the bone overlay (§19.6): each skeleton with its colour, bones, root marker and zones', () => {
+    const st = parseSceneAnswer(load('valid', 'camera-1.9-bones.json')).scene.staging;
+    const sk = st?.bones?.[0];
+    expect(sk?.colour).toEqual([127, 163, 200, 255]);
+    expect(sk?.bones.map((b) => b.parentBoneId)).toEqual([null, 'el_01K7B0NE000000000000000001']);
+    expect(sk?.rootMarker).toEqual([640, 360]);
+    expect(sk?.zones[0]?.points).toHaveLength(4);
+    expect(st?.furniture?.handles.map((h) => h.kind)).toEqual(['boneRoot', 'boneTip']);
+  });
+
+  it("form 1.9 reads the bone tools' handle kinds (§19.6); a region vertex's index is its place; 1.8 refuses them", () => {
+    const raw = load('valid', 'camera-1.9-skin.json') as {
+      scene: { staging: { furniture: { handles: unknown[] } } };
+    };
+    const bone = JSON.parse(JSON.stringify(raw)) as typeof raw;
+    bone.scene.staging.furniture.handles = [
+      { kind: 'boneRoot', index: 0, at: [10, 10] },
+      { kind: 'boneTip', index: 0, at: [40, 10] },
+      { kind: 'regionVertex', index: 5, at: [20, 30] },
+    ];
+    const kinds = parseSceneAnswer(bone).scene.staging?.furniture?.handles.map((h) => h.kind);
+    expect(kinds).toEqual(['boneRoot', 'boneTip', 'regionVertex']);
+    const older = JSON.parse(JSON.stringify(bone)) as { scene: Record<string, unknown> };
+    older.scene['sceneForm'] = '1.8';
+    delete older.scene['skeletons'];
+    (older.scene['entries'] as Record<string, unknown>[]).forEach((e) => {
+      delete e['skin'];
+      e['matrix'] = [1, 0, 0, 1, 0, 0];
+    });
+    expect(() => parseSceneAnswer(older)).toThrow('kind: unknown boneRoot');
+  });
+
+  it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {
+    const raw = load('valid', 'top-1.7.json');
+    expect(parseSceneAnswer(raw).scene.buildSeq).toBe(42n);
+    expect(parseSceneAnswer(load('valid', 'top-1.5.json')).scene.buildSeq).toBeNull();
+    const missing = JSON.parse(JSON.stringify(raw)) as { scene: Record<string, unknown> };
+    delete missing.scene['buildSeq'];
+    expect(() => parseSceneAnswer(missing)).toThrow('buildSeq');
+  });
+
+  it('form 1.6 names the selected motion points it draws (§15); an older form has none; 1.6 requires the member', () => {
+    const raw = load('valid', 'top-1.6-point-selection.json');
+    const a = parseSceneAnswer(raw).scene;
+    expect(a.sceneForm).toBe('1.6');
+    const drawn = (a.staging?.paths ?? []).flatMap((p) => p.motionPoints.map((m) => m.id));
+    expect(a.staging?.pointSelection).toEqual(drawn.slice(0, 2));
+    expect(parseSceneAnswer(load('valid', 'top-1.5.json')).scene.staging?.pointSelection).toEqual([]);
+    const missing = JSON.parse(JSON.stringify(raw)) as { scene: { staging: Record<string, unknown> } };
+    delete missing.scene.staging['pointSelection'];
+    expect(() => parseSceneAnswer(missing)).toThrow('staging/pointSelection: missing');
+  });
+
+  it("draws the kernel's furniture box through a rotated mapping (C61C-R1S-01, §14.1)", () => {
+    // The kernel's box in view pixels is [400, 200, 560, 300]; the answer gives its four corners in plane units
+    // through a mapping rotated by 37.3 degrees (`top-1.5-rotated.json`).
+    const a = parseSceneAnswer(load('valid', 'top-1.5-rotated.json')).scene;
+    const f = a.staging?.furniture;
+    const want = [400, 200, 560, 300];
+    f?.box.forEach((v, i) => {
+      expect(v).toBeCloseTo(want[i] ?? NaN, 2);
+    });
+    expect(f?.corners ?? null).toBeNull();
+    for (const h of f?.handles ?? []) {
+      expect(h.at[0]).toBeGreaterThanOrEqual(400 - 1e-2);
+      expect(h.at[0]).toBeLessThanOrEqual(560 + 1e-2);
+      expect(h.at[1]).toBeGreaterThanOrEqual(200 - 1e-2);
+      expect(h.at[1]).toBeLessThanOrEqual(300 + 1e-2);
+    }
+    // The plane parts keep the corners, in the view box's order (the anchored drawing's).
+    expect(a.plane?.staging?.furniture?.corners?.length).toBe(4);
+  });
+
+  it('maps a form 1.5 answer from plane units to view pixels by its planeToView (§14)', () => {
+    const a = parseSceneAnswer(load('valid', 'top-1.5.json')).scene;
+    expect(a.ortho?.thinnedAt).toBe(160);
+    const path = a.staging?.paths[0];
+    const last = path?.motionPoints.find((q) => q.frame === 24);
+    // Bob's last keyframe at plane (4, 0); planeToView [160, 0, 0, -160, 480, 270].
+    expect(last?.at[0]).toBeCloseTo(1120, 6);
+    expect(last?.at[1]).toBeCloseTo(270, 6);
+  });
+
+  it('assembles an answer whose parts are kept into the answer it stands for', () => {
+    const whole = load('valid', 'top-1.5.json');
+    const kept = load('valid', 'top-1.5-kept.json');
+    const assembled = assembleSceneAnswer(kept, heldOf(whole));
+    expect(parseSceneAnswer(assembled)).toEqual(parseSceneAnswer(whole));
+  });
+
+  it('refuses a kept answer read with nothing held (R16): the window asks again without known', () => {
+    expect(() =>
+      assembleSceneAnswer(load('valid', 'top-1.5-kept.json'), { paths: new Map(), segments: null }),
+    ).toThrow('a part the window does not hold');
+  });
 });

@@ -1,0 +1,14 @@
+Final unmutated c61p_commit_path: 6 pass / 0 fail, test-hooks.
+Random: seed 0xc61f, 320 steps, 1 pass / 0 fail, test-hooks.
+Revisions: fixture 1, 1 pass / 1 fail, test-hooks; C61P-R1-01.
+Two cargo processes: 1 pass / 0 fail each, test-hooks.
+Command receipts, find and three-candidate ambiguous error identical.
+Raw package entry hashes differ; timestamp-normalized JSON identical except manifest.
+Release profile: compiled 2m38s, exited 2 for missing TT_BUDGETS_SCENE.
+Memory: 1 pass / 0 fail, test-hooks (memory.txt).
+Unchanged suites, test-hooks, pass/fail:
+c52a_r1_history 2/0
+c52a_r2_fixes 5/0
+c12_r2_scale 1/0
+c21_r1_retention 1/0
+c13_r3_history_r1 1/0

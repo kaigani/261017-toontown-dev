@@ -64,6 +64,7 @@ command_registry![
     ipc::restart_engine,
     ipc::canvas_scene,
     ipc::canvas_load,
+    ipc::canvas_skin,
     ipc::gesture_commit,
     ipc::gesture_abort,
     ipc::context_menu_answer,
@@ -77,7 +78,13 @@ command_registry![
     ipc::token_rect,
     ipc::text_input,
     ipc::timing_gesture,
+    ipc::scene_gesture,
     ipc::agent_acting,
+    ipc::function_plot,
+    ipc::scene_path_preview,
+    ipc::scene_bone_preview,
+    ipc::record_dots,
+    ipc::motion_points,
 ];
 
 #[cfg(feature = "m0-diagnostics")]
@@ -94,6 +101,7 @@ command_registry![
     ipc::restart_engine,
     ipc::canvas_scene,
     ipc::canvas_load,
+    ipc::canvas_skin,
     ipc::gesture_commit,
     ipc::gesture_abort,
     ipc::context_menu_answer,
@@ -107,7 +115,13 @@ command_registry![
     ipc::token_rect,
     ipc::text_input,
     ipc::timing_gesture,
+    ipc::scene_gesture,
     ipc::agent_acting,
+    ipc::function_plot,
+    ipc::scene_path_preview,
+    ipc::scene_bone_preview,
+    ipc::record_dots,
+    ipc::motion_points,
     diagnostics::bench_plan,
     diagnostics::bench_report,
     timing_check::timing_check_plan,
@@ -319,6 +333,7 @@ mod tests {
                 "restart_engine",
                 "canvas_scene",
                 "canvas_load",
+                "canvas_skin",
                 "gesture_commit",
                 "gesture_abort",
                 // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -339,8 +354,17 @@ mod tests {
                 "text_input",
                 // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
                 "timing_gesture",
+                // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
+                "scene_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
-                "agent_acting"
+                "agent_acting",
+                // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
+                "function_plot",
+                "scene_path_preview",
+                // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
+                "scene_bone_preview",
+                "record_dots",
+                "motion_points"
             ]
         );
         for path in COMMANDS {
@@ -353,45 +377,55 @@ mod tests {
     #[test]
     fn diagnostics_build_registers_the_m0_commands() {
         let names = names();
-        assert_eq!(
-            &names[..26],
-            [
-                "ping",
-                "app_info",
-                "run_command",
-                "cancel_request",
-                "report_shell",
-                "dispatch_key",
-                "availability",
-                "pick_path",
-                "startup",
-                "restart_engine",
-                "canvas_scene",
-                "canvas_load",
-                "gesture_commit",
-                "gesture_abort",
-                // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
-                "context_menu_answer",
-                // M5 ruling E-56: the window's thumbnails, read off the document thread.
-                "thumbnails_read",
-                // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
-                "xsheet_view_read",
-                "canvas_presence",
-                // D-62 item 2: Preferences › Agent access shows the agent token (never a registry command).
-                "agent_token",
-                "token_hidden",
-                // D-69 item 1: a page's paint after a navigation; the token field's presence and place.
-                "page_ready",
-                "token_field",
-                "token_rect",
-                // M4 C4.4b (design note 5 §4): the Text tool's editor feeds the kernel's input path.
-                "text_input",
-                // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
-                "timing_gesture",
-                // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
-                "agent_acting"
-            ]
-        );
+        // The product commands first, in their order; the slice is the list's own length (it said 31, then 32, and
+        // each new command turned it red: runs 49081536248, 49137303427).
+        let product = [
+            "ping",
+            "app_info",
+            "run_command",
+            "cancel_request",
+            "report_shell",
+            "dispatch_key",
+            "availability",
+            "pick_path",
+            "startup",
+            "restart_engine",
+            "canvas_scene",
+            "canvas_load",
+            "canvas_skin",
+            "gesture_commit",
+            "gesture_abort",
+            // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
+            "context_menu_answer",
+            // M5 ruling E-56: the window's thumbnails, read off the document thread.
+            "thumbnails_read",
+            // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+            "xsheet_view_read",
+            "canvas_presence",
+            // D-62 item 2: Preferences › Agent access shows the agent token (never a registry command).
+            "agent_token",
+            "token_hidden",
+            // D-69 item 1: a page's paint after a navigation; the token field's presence and place.
+            "page_ready",
+            "token_field",
+            "token_rect",
+            // M4 C4.4b (design note 5 §4): the Text tool's editor feeds the kernel's input path.
+            "text_input",
+            // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
+            "timing_gesture",
+            // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
+            "scene_gesture",
+            // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
+            "agent_acting",
+            // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
+            "function_plot",
+            "scene_path_preview",
+            // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
+            "scene_bone_preview",
+            "record_dots",
+            "motion_points",
+        ];
+        assert_eq!(&names[..product.len()], product);
         assert!(names.contains(&"bench_plan") && names.contains(&"bench_report"));
         assert_eq!(names.iter().filter(|n| n.starts_with("spike_")).count(), 10);
     }

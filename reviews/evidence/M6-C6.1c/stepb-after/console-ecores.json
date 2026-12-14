@@ -1,0 +1,25 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+FAIL navigate: work per frame p95 <= 8.0 ms (plan §11)
+FAIL navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 220.3,
+ "failures": [
+  "navigate: work per frame p95 <= 8.0 ms (plan \u00a711): 14.1",
+  "navigate: at most 1% of intervals over twice the control's median: 0.03666666666666667"
+ ]
+}
+idle frames 300 work p95 0.4 long 0.0 scene {'n': 4, 'p50': 37.8, 'p95': 745.1, 'max': 745.1} parse {'n': 4, 'p50': 1.7, 'p95': 2.6, 'max': 2.6}
+  trip (4 answers) p50/p95 ms: ask 4.235/6.823, build 3.075/3.745, decode 0.5/19.8, frameWait 45.1/82.2, hostTail 0.47/0.485, ipc 179.705/520.826, kB 22.082/1831.639, parse 2.3/2.6, pool 0.128/0.13, queue 14.203/182.02, swap 4.4/7.5, toValue 17.057/18.202, total 256.6/837.1, transfer 180.105/540.626, wire 14.175/52.402
+navigate frames 300 work p95 14.1 long 0.03666666666666667 scene {'n': 59, 'p50': 132.4, 'p95': 157.4, 'max': 745.1} parse {'n': 59, 'p50': 2.1, 'p95': 4.2, 'max': 4.9}
+  trip (55 answers) p50/p95 ms: ask 3.559/5.942, build 4.009/5.662, decode 20.3/22.6, frameWait 1.6/5.2, hostTail 0.38/0.631, ipc 86.023/92.386, kB 1901.055/2019.395, parse 2.1/4.1, pool 0.125/0.168, queue 0.059/9.743, swap 0.1/0.2, toValue 14.833/16.983, total 136.9/154.4, transfer 106.498/113.799, wire 9.375/63.719
+drags frames 300 work p95 0.7 long 0.0 scene {'n': 300, 'p50': 47, 'p95': 140.3, 'max': 174.8} parse {'n': 300, 'p50': 1.7, 'p95': 3.5, 'max': 4.5}
+  trip (253 answers) p50/p95 ms: ask 3.79/9.02, build 3.379/5.094, decode 0.4/3.6, frameWait 9.4/28.7, hostTail 0.33/0.509, ipc 5.943/54.803, kB 22.274/213.612, parse 1.7/2.9, pool 0.124/0.223, queue 8.914/76.861, swap 0.2/0.3, toValue 16.574/19.018, total 57.9/165.3, transfer 6.355/58.74, wire 9.497/11.338

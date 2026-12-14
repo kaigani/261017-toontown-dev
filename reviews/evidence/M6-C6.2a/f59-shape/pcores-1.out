@@ -1,0 +1,7 @@
+
+running 1 test
+test keyed_pegs_against_new_pegs_and_the_undo_against_the_add ... SHAPE {"pegs":20,"keyedAddMs":106.04220000000001,"keyedUndoMs":101.1823,"newAddMs":4.965599999999999,"newUndoMs":4.2392,"keyedOverNew":21.35536491058483,"undoOverAdd":0.954170132268097,"bounds":{"keyedOverNew":36.0,"undoOverAdd":1.35,"ceilingMs":2000.0}}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+

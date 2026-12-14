@@ -12,7 +12,8 @@
         ],
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
-        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/shell/Toolbars.tsx"],
+        "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
         "cell.selection.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
@@ -90,7 +91,8 @@
         ],
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
-        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/shell/Toolbars.tsx"],
+        "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
@@ -570,6 +572,7 @@
         ],
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
+        "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
         "cell.selection.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
@@ -717,9 +720,23 @@
       "reads": {}
     },
     "dialog:Paste Special": {
-      "description": "the Paste Special options dialog (04 §11.14; M5 C5.1b)",
+      "description": "the Paste Special options dialog (04 §11.14; M5 C5.1b); Paste Special first reads the clipboard (a motion point opens its own dialog, M6 C6.2b)",
       "reads": {
+        "edit.clipboard.get": ["desktop/src/shell/makeActions.tsx"],
         "timeline.transferOptions.get": ["desktop/src/shell/makeActions.tsx"]
+      }
+    },
+    "dialog:Paste Motion Point Properties": {
+      "description": "Paste Special with a motion point copied: the properties to paste (05 §15; M6 C6.2b)",
+      "reads": {
+        "edit.clipboard.get": ["desktop/src/shell/makeActions.tsx"]
+      }
+    },
+    "dialog:Cut Channel Keys": {
+      "description": "Cut Special on pegs or elements: the channels keyed on the selected nodes (05 §15; M6 C6.2b)",
+      "reads": {
+        "anim.key.list": ["desktop/src/shell/makeActions.tsx"],
+        "edit.selection.get": ["desktop/src/shell/makeActions.tsx"]
       }
     },
     "dialog:Cut Special": {
@@ -817,16 +834,24 @@
     "float:properties:element": {
       "description": "the Properties panel's Element page on a drawing element (04 §6.1; M5 C5.2b): the current element and its facts",
       "reads": {
+        "anim.evaluate": ["desktop/src/panels/TransformFields.tsx"],
+        "anim.node.get": ["desktop/src/panels/TransformFields.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
-        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+        "element.get": ["desktop/src/panels/ElementPage.tsx"],
+        "playback.state.get": ["desktop/src/panels/TransformFields.tsx"],
+        "prefs.get": ["desktop/src/panels/TransformFields.tsx"]
       }
     },
     "float:properties:peg": {
       "description": "the Properties panel's Element page on a peg (04 §6.3; M5 C5.2b): the current element, its facts and its motion keys (Constant Z's segment)",
       "reads": {
+        "anim.evaluate": ["desktop/src/panels/TransformFields.tsx"],
         "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
+        "anim.node.get": ["desktop/src/panels/TransformFields.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
-        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+        "element.get": ["desktop/src/panels/ElementPage.tsx"],
+        "playback.state.get": ["desktop/src/panels/TransformFields.tsx"],
+        "prefs.get": ["desktop/src/panels/TransformFields.tsx"]
       }
     },
     "float:xsheet:lightTable": {
@@ -863,12 +888,202 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": ["desktop/src/panels/CellsPage.tsx"]
       }
+    },
+    "float:functionEditor": {
+      "description": "the function editor panel (05 §11; M6 C6.2b, design note 10 §3): the editor's state, the node's channels, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.function.list": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "anim.functionEditor.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "edit.selection.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "element.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:properties:bone": {
+      "description": "the Properties panel's bone page (05 §13.5; M6 C6.3b, design note 13 §5): the current element, its skeleton at the current frame, and the scene tool (Bone setup shows the rest values)",
+      "reads": {
+        "anim.skeleton.get": ["desktop/src/panels/SkeletonFields.tsx"],
+        "anim.tool.get": ["desktop/src/panels/SkeletonFields.tsx"],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"]
+      }
+    },
+    "float:properties:skeleton": {
+      "description": "the Properties panel's skeleton page (05 §13.6; M6 C6.3b, design note 13 §5): the peg page's reads (the skeleton is a peg), then its skeleton's fields at the current frame",
+      "reads": {
+        "anim.evaluate": ["desktop/src/panels/TransformFields.tsx"],
+        "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
+        "anim.skeleton.get": ["desktop/src/panels/SkeletonFields.tsx"],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "playback.state.get": ["desktop/src/panels/TransformFields.tsx"],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"]
+      }
+    },
+    "float:properties:camera": {
+      "description": "the Properties panel's camera page (05 §12.3; M6 C6.2b, design note 10 §5): the current element and the camera at the current frame",
+      "reads": {
+        "anim.camera.get": ["desktop/src/panels/CameraFields.tsx"],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"]
+      }
+    },
+    "float:motionRecording": {
+      "description": "the Motion recording panel (05 §14.2; M6 C6.2b, design note 10 §6): the Record tool's options, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.record.options.get": ["desktop/src/panels/MotionRecordingPanel.tsx"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:functionEditor:path": {
+      "description": "the function editor on a path projection with a control point selected (05 §11.4; M6 C6.2b fix round)",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.function.list": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "anim.functionEditor.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "edit.selection.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "element.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:functionEditor:pivot": {
+      "description": "the function editor showing the pivot path (05 lines 829, 831; ruling F-104 item 1): the Pivot X / Pivot Y selector",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.function.list": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "anim.functionEditor.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "edit.selection.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "element.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
     }
   },
   "plumbing": {
+    "anim.functionEditor.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "View › Zoom In and Zoom Out with the function editor focused read the editor's zoom to step it along 01's zoom table (05 line 851; ruling F-104 item 2); a menu action, not a collected surface"
+    },
+    "anim.node.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "Animation › Stretch… reads the node's loop when it opens, for the dialog's default (a looped node's cycle length, 05 §8.4; M6 C6.1b); the dialog is not a collected surface"
+    },
     "app.state.get": {
       "files": ["desktop/src-tauri/src/watchdog.rs"],
       "reason": "the host's engine watchdog probes the document thread"
+    },
+    "element.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"
+    },
+    "job.wait": {
+      "files": ["desktop/src/shell/projectForms.tsx"],
+      "reason": "the New Project form waits for its own creation job; the progress it shows is job.list's"
     },
     "prefs.get": {
       "files": ["desktop/src-tauri/src/host.rs", "desktop/src-tauri/src/shell.rs", "desktop/src/App.tsx"],
@@ -885,14 +1100,6 @@
     "window.panel.list": {
       "files": ["desktop/src-tauri/src/floats.rs"],
       "reason": "the host opens and closes the native float windows the kernel's panel list names"
-    },
-    "job.wait": {
-      "files": ["desktop/src/shell/projectForms.tsx"],
-      "reason": "the New Project form waits for its own creation job; the progress it shows is job.list's"
-    },
-    "element.get": {
-      "files": ["desktop/src/shell/makeActions.tsx"],
-      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"
     }
   }
 }

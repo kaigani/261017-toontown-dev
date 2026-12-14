@@ -67,7 +67,7 @@ fn slot_of(paint: &Paint) -> (SlotKind, [u8; 4]) {
 fn paint_of(item: &Item) -> Option<&Paint> {
     match item {
         Item::Fill { paint, .. } | Item::Stroke { paint, .. } => Some(paint),
-        Item::Layer { .. } => None,
+        Item::Layer { .. } | Item::Mosaic { .. } => None,
     }
 }
 
@@ -164,6 +164,14 @@ fn outline_of(item: Item, bucket: i16) -> Option<Item> {
         Item::Layer { transform, items } => {
             Some(Item::Layer { transform, items: items.into_iter().filter_map(|i| outline_of(i, bucket)).collect() })
         }
+        // A mosaic (a skin's warped fill, made at render time) is outlined by its union's outline.
+        Item::Mosaic { clip, tiles } => tiles
+            .into_iter()
+            .find_map(|t| match t {
+                Item::Fill { paint, .. } => Some(paint),
+                _ => None,
+            })
+            .map(|paint| Item::Stroke { path: clip, width, paint }),
     }
 }
 
@@ -180,6 +188,367 @@ pub(crate) fn payload(
     let (drawing, warnings) = build(src, generation, bucket, opts)?;
     let bytes = canvas::encode(&drawing).map_err(|e| CommandError::internal(e.to_string()))?;
     Ok(CanvasPayload { drawing_id: src.drawing.as_str().to_owned(), rev: drawing.identity.rev, bytes, warnings })
+}
+
+/// What a skin payload (TTSK 1.0, `docs/canvas-format.md` §18) is built from: the skin drawing's snapshot, the element
+/// and its placement in the skeleton at the Camera view's frame, and the payload's stamp.
+#[derive(Clone)]
+pub(crate) struct SkinSource {
+    pub canvas: CanvasSource,
+    pub element: Id,
+    pub placement: crate::commands::render_skin::SkinPlacement,
+    pub stamp: [u8; 8],
+}
+
+/// The skin element `element` as the Camera view `view_id` draws it now: its drawing and placement, from the view's own
+/// render list (the entry the scene answer names). `None` for an element the view does not draw deformed.
+///
+/// # Errors
+/// `view.notFound`, the render list's refusals.
+pub(crate) fn skin_entry(
+    cx: &crate::cx::Cx,
+    view_id: &str,
+    element: &Id,
+) -> Result<Option<(Id, crate::commands::render_skin::SkinPlacement)>, CommandError> {
+    use crate::commands::render_list::{self, Overrides, Request};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let doc = cx.document()?;
+    let chain = crate::camera_view::chain(cx, &w)?;
+    let overrides = Overrides::default();
+    let req = Request {
+        scene: &chain.scene,
+        frame: chain.frame,
+        camera: None,
+        width: chain.width,
+        height: chain.height,
+        only: None,
+        overrides: &overrides,
+        never_wait: true,
+    };
+    let mut ev = crate::commands::anim_common::evaluator(doc, "reading a skin");
+    let list = render_list::shared(cx, &req, &mut ev)?;
+    Ok(list.entries.iter().find(|en| &en.id == element).and_then(|en| Some((en.drawing.clone()?, en.skin.clone()?))))
+}
+
+/// The walk's items with their colour slots, and the colour table (as [`build`] assigns them).
+fn slotted(items: Vec<Item>, tags: Vec<Tag>) -> (Vec<(Item, u16)>, Vec<Slot>) {
+    let mut slots: Vec<Slot> = Vec::new();
+    let mut out = Vec::with_capacity(items.len());
+    for (item, tag) in items.into_iter().zip(tags) {
+        let id = match tag {
+            Tag::Colour(c) => c,
+            Tag::Bitmap(e) => e,
+        };
+        let slot = match slots.iter().position(|s| s.id == id) {
+            Some(i) => i,
+            None => {
+                let (kind, rgba) = paint_of(&item).map_or((SlotKind::Solid, [0, 0, 0, 0]), slot_of);
+                slots.push(Slot { id, kind, rgba });
+                slots.len() - 1
+            }
+        };
+        if let Ok(slot) = u16::try_from(slot) {
+            out.push((item, slot));
+        }
+    }
+    (out, slots)
+}
+
+/// A skin payload before its weights: the records, the colour table and the drawing's revision.
+#[derive(Debug, Clone)]
+pub(crate) struct SkinParts {
+    records: Vec<tt_render::canvas::Record>,
+    slots: Vec<Slot>,
+    rev: u64,
+    bones: usize,
+}
+
+impl SkinParts {
+    /// The vertices in weight order.
+    pub(crate) fn positions(&self) -> Vec<[f32; 2]> {
+        tt_render::skin::positions(&self.records)
+    }
+
+    /// The same parts for a skeleton of `bones` bones (kept parts serve any bones: their records do not depend on them).
+    pub(crate) fn with_bones(&self, bones: usize) -> SkinParts {
+        SkinParts { bones, ..self.clone() }
+    }
+
+    /// The weights' work: vertices × bones (design note 12 §5's estimate).
+    pub(crate) fn work(&self) -> usize {
+        self.positions().len().saturating_mul(self.bones.max(1))
+    }
+}
+
+/// A skin source's walk, before its tessellation: the drawing's items with their colour slots. The walk is cheap; the
+/// tessellation is not always (design note 12 §12), so the two are apart.
+#[derive(Debug)]
+pub(crate) struct SkinWalk {
+    items: Vec<(Item, u16)>,
+    slots: Vec<Slot>,
+    rev: u64,
+}
+
+impl SkinWalk {
+    /// About how many points the tessellation samples (design note 12 §12).
+    pub(crate) fn estimate(&self, src: &SkinSource) -> usize {
+        src.placement.sample_estimate(&self.items)
+    }
+
+    /// The fill grid's estimated cells (design note 12 §13).
+    pub(crate) fn cells(&self, src: &SkinSource) -> usize {
+        src.placement.cell_estimate(&self.items)
+    }
+
+    /// The records: the walk in the skeleton's rest space, tessellated (the costly part).
+    pub(crate) fn tessellate(self, src: &SkinSource) -> SkinParts {
+        SkinParts {
+            records: src.placement.records(self.items),
+            slots: self.slots,
+            rev: self.rev,
+            bones: src.placement.bone_count(),
+        }
+    }
+}
+
+/// A skin's deformed outline (`docs/canvas-format.md` §19.7; design note 12 §11): a TTRD payload of the outline-only
+/// form (header flag 1) in the skeleton's drawing units, drawn through the skeleton's plane.
+///
+/// # Errors
+/// The walk's; `internal` when the payload does not fit the format.
+pub(crate) fn skin_outline_payload(src: &SkinSource, generation: u64, bucket: i16) -> Result<Vec<u8>, CommandError> {
+    let SkinWalk { items, slots, rev } = skin_walk(src)?;
+    let width = canvas::tolerance(bucket) * 4.0;
+    let out: Vec<CanvasItem> = src
+        .placement
+        .deformed_outline(items, width)
+        .into_iter()
+        .map(|(item, slot)| CanvasItem { item, slot, bitmap: None })
+        .collect();
+    let records = canvas::tessellate_with(&out, bucket, true);
+    let bounds = canvas::bounds(&records);
+    let drawing_id = src.canvas.drawing.as_str().strip_prefix("dr_").unwrap_or(src.canvas.drawing.as_str()).to_owned();
+    let drawing = CanvasDrawing {
+        identity: Identity { generation, rev, drawing_id, bucket },
+        flags: FLAG_OUTLINE,
+        slots,
+        records,
+        bounds,
+    };
+    canvas::encode(&drawing).map_err(|e| CommandError::internal(e.to_string()))
+}
+
+/// The walk of a skin source's drawing.
+///
+/// # Errors
+/// `ref.notFound` for a drawing not in the snapshot; the walk's refusals.
+pub(crate) fn skin_walk(src: &SkinSource) -> Result<SkinWalk, CommandError> {
+    let c = &src.canvas;
+    let d = c.doc.drawing(&c.drawing).ok_or_else(|| not_found(c.drawing.as_str()))?;
+    let never = || false;
+    let sources = Sources { cache: &c.cache, blobs: c.blobs.as_ref(), selection: None, stop: &never };
+    let (items, tags, _) = canvas_items(&sources, &c.doc, d, None, None)?;
+    let (items, slots) = slotted(items, tags);
+    Ok(SkinWalk { items, slots, rev: *d.rev() })
+}
+
+/// The payload of a skin source's parts with their weights, encoded.
+///
+/// # Errors
+/// `internal` when the payload does not encode.
+pub(crate) fn skin_encode(
+    src: &SkinSource,
+    parts: SkinParts,
+    weights: tt_render::skin::SkinWeights,
+    generation: u64,
+) -> Result<Vec<u8>, CommandError> {
+    let c = &src.canvas;
+    let SkinParts { records, slots, rev, .. } = parts;
+    // TTSK 1.1's rigid-fill bit (§18.2): a gradient record whose swatch is not deformable (03 §7.5).
+    let record_flags = records
+        .iter()
+        .map(|r| match r {
+            tt_render::canvas::Record::Gradient { vertices, .. } => {
+                let colour = vertices.first().and_then(|v| slots.get(usize::from(v.slot))).map(|s| s.id.as_str());
+                u16::from(colour.is_some_and(|id| !crate::commands::render_skin::swatch_deformable(&c.doc, id)))
+            }
+            _ => 0,
+        })
+        .collect();
+    let ulid = |id: &Id| id.as_str().split_once('_').map_or(id.as_str(), |(_, u)| u).to_owned();
+    let payload = tt_render::skin::SkinPayload {
+        generation,
+        rev,
+        drawing_id: ulid(&c.drawing),
+        element_id: ulid(&src.element),
+        skeleton_id: ulid(&src.placement.skeleton),
+        quality: src.placement.quality_code(),
+        stamp: src.stamp,
+        bone_count: u32::try_from(src.placement.bone_count()).unwrap_or(u32::MAX),
+        bounds: canvas::bounds(&records),
+        slots,
+        records,
+        record_flags,
+        weights,
+    };
+    tt_render::skin::encode_skin(&payload).map_err(|e| CommandError::internal(e.to_string()))
+}
+
+/// A skin entry's payload state as the scene answer names it (§19.1): `ready`, `pending`, `cancelled` or `tooLarge`, from the
+/// same [`crate::skin_jobs::ensure`] `canvas_skin` answers by, so the two agree; a payload past a frame's work starts
+/// its job here (design note 12 §5). The engine generation is the host's: the payload is built with 0, and the host's
+/// `canvas_skin` writes its own into the header (§18.1).
+fn skin_state(
+    cx: &crate::cx::Cx,
+    en: &crate::commands::render_list::Entry,
+    d: &tt_model::entities::drawing::Drawing,
+    s: &crate::commands::render_skin::SkinPlacement,
+) -> Result<&'static str, CommandError> {
+    let session = cx.session();
+    let Some(project) = session.project.as_ref() else { return Ok("pending") };
+    let src = SkinSource {
+        canvas: CanvasSource {
+            doc: project.doc.clone(),
+            drawing: d.id().clone(),
+            selection: Vec::new(),
+            cache: session.planar.clone(),
+            blobs: Some(project.store.blobs.clone()),
+        },
+        element: en.id.clone(),
+        placement: s.clone(),
+        stamp: s.stamp(&en.id, d.id(), *d.rev()),
+    };
+    Ok(match crate::skin_jobs::ensure(&session.jobs, &session.skin_jobs, &src, 0, false)? {
+        crate::skin_jobs::State::Ready(_) | crate::skin_jobs::State::Inline(_) => "ready",
+        crate::skin_jobs::State::Pending(_) => "pending",
+        crate::skin_jobs::State::Cancelled => "cancelled",
+        crate::skin_jobs::State::TooLarge(_) => "tooLarge",
+    })
+}
+
+/// The bone drag preview's reading (design note 13 §11; ruling F-131 item 1), from the document as it stands (the
+/// staged one in the preview's dry run): the Camera view `view_id`'s bone overlay (`staging.bones`'s form, §19.6) and
+/// bone furniture (`staging.furniture`'s form), each skin entry's `{elementId, skeletonId, stamp}`, and each skinned
+/// skeleton's `{id, plane, d}` (§19.2). No skin state is asked, so no skin job starts: the window redraws a skin with
+/// these matrices only while its stamp is the payload's it holds.
+///
+/// # Errors
+/// `no.project`; `render.noCamera`; the evaluator's refusals.
+pub(crate) fn bone_preview(cx: &crate::cx::Cx, view_id: &str) -> Result<Value, CommandError> {
+    bone_preview_kept(cx, view_id).map(|(v, _)| v)
+}
+
+/// A skin's outline placement kept for a previewed pose (design note 13 §12; ruling F-145 item 1): the staged document's
+/// placement of `element` at outline key `pose`, valid while the element's stamp is still `stamp`.
+#[derive(Debug, Clone)]
+pub(crate) struct OutlinePreview {
+    /// The skin element.
+    pub element: String,
+    /// The outline key (§19.7), 16 lower-case hexadecimal digits.
+    pub pose: String,
+    /// The skin's stamp when it was previewed.
+    pub stamp: [u8; 8],
+    /// The staged placement: the skeleton's plane and the previewed pose's D_i.
+    pub placement: crate::commands::render_skin::SkinPlacement,
+}
+
+/// The poses a session keeps per element for the window's outline loads during a bone drag (design note 13 §12).
+pub(crate) const OUTLINE_PREVIEWS: usize = 8;
+
+/// The selected elements' boxes in output pixels and their union, in selection order (the scene answer's
+/// `overlays.selectionBoxes` and `selectionUnion`; a bone drag's preview answers them by this same reading, design note
+/// 13 §12).
+pub(crate) fn selection_boxes(
+    list: &crate::commands::render_list::RenderList,
+    selected: &[Id],
+) -> (Vec<[f64; 4]>, Option<[f64; 4]>) {
+    let boxes: Vec<[f64; 4]> = selected
+        .iter()
+        .filter_map(|id| list.entries.iter().find(|en| &en.id == id))
+        .filter_map(|en| en.pixel_box.map(|b| [b.min_x, b.min_y, b.max_x, b.max_y]))
+        .collect();
+    let union = boxes.iter().copied().reduce(|u, b| [u[0].min(b[0]), u[1].min(b[1]), u[2].max(b[2]), u[3].max(b[3])]);
+    (boxes, union)
+}
+
+/// [`bone_preview`]'s answer, with `selectionBoxes`, `selectionUnion` and `outlines` (design note 13 §12), and the
+/// selected skins' outline placements for the session to keep: each selected skin entry's outline key at the document's
+/// pose, given while box highlighting and Show outline on selection are both on.
+///
+/// # Errors
+/// As [`bone_preview`].
+pub(crate) fn bone_preview_kept(
+    cx: &crate::cx::Cx,
+    view_id: &str,
+) -> Result<(Value, Vec<OutlinePreview>), CommandError> {
+    use crate::commands::render_list::{self, Overrides, Request};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let chain = crate::camera_view::chain(cx, &w)?;
+    let doc = cx.document()?;
+    let overrides = Overrides::default();
+    let req = Request {
+        scene: &chain.scene,
+        frame: chain.frame,
+        camera: None,
+        width: chain.width,
+        height: chain.height,
+        only: None,
+        overrides: &overrides,
+        never_wait: true,
+    };
+    let mut ev = crate::commands::anim_common::evaluator(doc, "previewing a bone drag");
+    let list = render_list::shared(cx, &req, &mut ev)?;
+    let mut skins = Vec::new();
+    let mut skeletons: Vec<SceneSkeleton> = Vec::new();
+    for en in &list.entries {
+        let (Some(s), Some(d)) = (&en.skin, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
+        skins.push(json!({
+            "elementId": en.id.as_str(),
+            "skeletonId": s.skeleton.as_str(),
+            "stamp": stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
+        }));
+        if !skeletons.iter().any(|k| k.id == s.skeleton.as_str()) {
+            skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
+        }
+    }
+    let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
+    let (boxes, union) = selection_boxes(&list, &selected);
+    let shown = crate::commands::anim_display::selection_display(cx);
+    let mut kept = Vec::new();
+    if shown.box_highlighting && shown.outline_on_selection {
+        for en in list.entries.iter().filter(|en| selected.contains(&en.id)) {
+            let (Some(s), Some(d)) = (&en.skin, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
+            let stamp = s.stamp(&en.id, d.id(), *d.rev());
+            kept.push(OutlinePreview {
+                element: en.id.as_str().to_owned(),
+                pose: stamp_hex(&s.pose_key(&stamp)),
+                stamp,
+                placement: s.clone(),
+            });
+        }
+    }
+    let outlines: Vec<Value> = kept.iter().map(|k| json!({ "elementId": k.element, "pose": k.pose })).collect();
+    let display = crate::commands::anim_display::display(cx);
+    let bones = crate::bone_gesture::overlay(cx, &chain, display.envelopes)?;
+    let furniture = crate::bone_gesture::furniture(cx, &chain)?;
+    Ok((
+        json!({
+            "documentRev": doc.document_rev(),
+            "bones": bones,
+            "furniture": furniture,
+            "skins": skins,
+            "skeletons": skeletons,
+            "selectionBoxes": boxes,
+            "selectionUnion": union,
+            "outlines": outlines,
+        }),
+        kept,
+    ))
+}
+
+/// A stamp as the scene answer writes it: 16 lower-case hexadecimal digits, the first byte first (§18.1).
+pub(crate) fn stamp_hex(stamp: &[u8; 8]) -> String {
+    stamp.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// One drawing shown in the Drawing view (02 §4.2 layers 3 to 7), back to front.
@@ -204,8 +573,49 @@ pub struct SceneEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub element_id: Option<String>,
     /// Camera view: drawing units → camera output pixels, the final renderer's plane matrix (camera-view note §2).
+    /// Absent for a skin entry in state `ready` (form 1.9, §19.1): its payload is drawn through its skeleton.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub matrix: Option<[f64; 6]>,
+    /// Form 1.9 (§19.1): the entry is drawn deformed, from its TTSK payload (§18).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skin: Option<SceneSkin>,
+    /// Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn deformed from its outline payload.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skin_outline: Option<SceneSkinOutline>,
+}
+
+/// A ready skin's outline entry (form 1.9, `docs/canvas-format.md` §19.7): its skeleton and its deformed outline's key.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSkinOutline {
+    /// The skeleton deforming it (an item of `skeletons`).
+    pub skeleton_id: String,
+    /// The deformed outline's key: 16 lower-case hexadecimal digits (the payload's stamp and the frame's D_i).
+    pub pose: String,
+}
+
+/// A skin entry's payload key and state (form 1.9, `docs/canvas-format.md` §19.1).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSkin {
+    /// The skeleton deforming it.
+    pub skeleton_id: String,
+    /// The payload's key: 16 lower-case hexadecimal digits (§18.1).
+    pub stamp: String,
+    /// `ready` (the payload exists or is built at the ask), `pending` (its job runs) or `cancelled`.
+    pub state: String,
+}
+
+/// A skeleton with a ready skin entry (form 1.9, §19.1): its plane and the frame's deformation matrices.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSkeleton {
+    /// The skeleton element.
+    pub id: String,
+    /// The skeleton's drawing units → camera output pixels.
+    pub plane: [f64; 6],
+    /// D_i per bone (05 §13.3 step 1) in the skeleton's drawing units, in its payloads' bone order.
+    pub d: Vec<[f64; 6]>,
 }
 
 /// The Camera view's camera (scene answer form 1.1, §11.2).
@@ -218,6 +628,53 @@ pub struct SceneCamera {
     pub size: [u32; 2],
     /// Camera output pixels → view pixels (the view transform).
     pub camera_to_view: [f64; 6],
+}
+
+/// A Top or Side view's mapping (form 1.3; design note 1 §2): plane coordinates (fields, y up; Top (X, −Z), Side (−Z,
+/// Y)) → view pixels, and the view pixels per field at zoom 1.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneOrtho {
+    /// Plane → view pixels.
+    pub plane_to_view: [f64; 6],
+    /// View pixels per field at zoom 1 (SI-227).
+    pub pixels_per_field: f64,
+    /// The view pixels per field the overlay's thinning used (form 1.5, docs/canvas-format.md §14.2).
+    pub thinned_at: f64,
+}
+
+/// An element seen edge-on in a Top or Side view (form 1.3; 05 line 334).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSegment {
+    /// The element.
+    pub element_id: String,
+    /// The four corners of its drawing's bounds in view pixels (on one line for a cel facing the camera).
+    pub outline: [[f64; 2]; 4],
+    /// In the staging selection.
+    pub selected: bool,
+    /// Locked (not pickable, 05 §6.6).
+    pub locked: bool,
+    /// The current element.
+    pub current: bool,
+}
+
+/// A camera in a Top or Side view (form 1.3; 05 lines 335, 343; §12.4).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneOrthoCamera {
+    /// The camera element.
+    pub element_id: String,
+    /// The scene's current camera.
+    pub current: bool,
+    /// In the staging selection.
+    pub selected: bool,
+    /// Its position in view pixels.
+    pub position: [f64; 2],
+    /// The ends of the field-of-view wedge's two edges (horizontal FOV in Top, vertical in Side), view pixels.
+    pub wedge: [[f64; 2]; 2],
+    /// The wedge handles, at the edges' ends: a drag sets the field of view (M6 C6.2a, design note 9; ruling F-3).
+    pub handles: [[f64; 2]; 2],
 }
 
 /// The selection display options (02 lines 959-961), as `drawAid.selectionDisplay.set` sets them.
@@ -323,6 +780,22 @@ pub struct Scene {
     /// without a project or a palette.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_colour: Option<String>,
+    /// Form 1.3 (M6 C6.1, design note 1 §3): a Top or Side view's mapping; absent in the other views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ortho: Option<SceneOrtho>,
+    /// Form 1.3: a Top or Side view's elements seen edge-on, back to front; absent in the other views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segments: Option<Vec<SceneSegment>>,
+    /// Form 1.3: a Top or Side view's cameras with their field-of-view wedges; absent in the other views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cameras: Option<Vec<SceneOrthoCamera>>,
+    /// Form 1.3, the three scene views: paths, motion points, frame markers, pivot paths, ghosts, arms and the arrow
+    /// keys' nudge (design note 2 §5), in the view's overlay space; absent in the Drawing view.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub staging: Option<crate::scene_overlay::StagingOverlay>,
+    /// Form 1.9 (§19.1): the Camera view's skeletons with a ready skin entry; absent when there is none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skeletons: Option<Vec<SceneSkeleton>>,
     /// Whether the view shows the current element (rulings D-79, D-80): always in the Drawing view; in the Camera view
     /// when the composition would draw it, ink or not (an empty drawing, or one of invisible strokes only, is still
     /// shown). The window's alone: not part of the scene answer.
@@ -387,8 +860,174 @@ pub struct SceneToolBox {
     pub mapping: Option<String>,
 }
 
-/// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.2";
+/// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17).
+pub const SCENE_FORM: &str = "1.9";
+
+/// The engine-wide counter of scene answers built (form 1.7, §16).
+static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// The next build sequence number: taken on the engine's thread as each answer is built, so the numbers follow the
+/// states the answers describe.
+pub(crate) fn next_build_seq() -> u64 {
+    BUILD_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// A stamp of a part of the scene answer (docs/canvas-format.md §13.2): FNV-1a 64 over the part's JSON text, 16 lower-case
+/// hexadecimal digits. Equal content gives an equal stamp; the window compares stamps for equality only.
+fn stamp(part: &Value) -> String {
+    // The part's JSON text hashed as the serialiser writes it (the same bytes as `to_string`, no text built: measured,
+    // the stamps were most of an answer's conversion time).
+    let mut h = Fnv(0xcbf2_9ce4_8422_2325);
+    // Writing into the hash cannot fail (`Fnv::write` always succeeds), and a `Value` always serialises.
+    let _ = serde_json::to_writer(&mut h, part);
+    format!("{:016x}", h.0)
+}
+
+/// FNV-1a 64 over the bytes written into it.
+struct Fnv(u64);
+
+impl std::io::Write for Fnv {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        for b in buf {
+            self.0 ^= u64::from(*b);
+            self.0 = self.0.wrapping_mul(0x0100_0000_01b3);
+        }
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// Form 1.5 (docs/canvas-format.md §14; M6 C6.1c step (a)): a serialised Top or Side answer's geometry from view pixels
+/// to plane units (fields, y up) by the inverse of its `ortho.planeToView`, each coordinate rounded to 1e-6 field so a
+/// part whose content a pan did not change keeps its stamp (§13). The kernel works in view pixels throughout (its picks,
+/// renders and screenshots); only the window's answer is converted. The furniture's sizes stay in view pixels.
+pub fn plane_answer(scene: &mut Value) {
+    if !matches!(scene.get("viewType").and_then(Value::as_str), Some("top" | "side")) {
+        return;
+    }
+    let Some(m) = scene.pointer("/ortho/planeToView").and_then(Value::as_array).and_then(|a| {
+        let v: Vec<f64> = a.iter().filter_map(Value::as_f64).collect();
+        <[f64; 6]>::try_from(v).ok()
+    }) else {
+        return;
+    };
+    let det = m[0] * m[3] - m[1] * m[2];
+    if det == 0.0 || !det.is_finite() {
+        return;
+    }
+    // The inverse of [a, b, c, d, e, f] (x' = a x + c y + e, y' = b x + d y + f).
+    let (a, b, c, d) = (m[3] / det, -m[1] / det, -m[2] / det, m[0] / det);
+    let (e, f) = (-(a * m[4] + c * m[5]), -(b * m[4] + d * m[5]));
+    let round = |v: f64| (v * 1e6).round() / 1e6;
+    let to_plane = |p: &mut Value| {
+        if let (Some(x), Some(y)) = (p.get(0).and_then(Value::as_f64), p.get(1).and_then(Value::as_f64)) {
+            *p = json!([round(a * x + c * y + e), round(b * x + d * y + f)]);
+        }
+    };
+    let each = |v: Option<&mut Value>, f: &dyn Fn(&mut Value)| {
+        if let Some(Value::Array(list)) = v {
+            list.iter_mut().for_each(f);
+        }
+    };
+    each(scene.get_mut("segments"), &|s| each(s.get_mut("outline"), &to_plane));
+    each(scene.get_mut("cameras"), &|cam| {
+        if let Some(p) = cam.get_mut("position") {
+            to_plane(p);
+        }
+        each(cam.get_mut("wedge"), &to_plane);
+        each(cam.get_mut("handles"), &to_plane);
+    });
+    if let Some(st) = scene.get_mut("staging") {
+        each(st.get_mut("paths"), &|p| {
+            each(p.get_mut("points"), &to_plane);
+            each(p.get_mut("motionPoints"), &|q| {
+                if let Some(at) = q.get_mut("at") {
+                    to_plane(at);
+                }
+            });
+            if let Some(cur) = p.get_mut("current").filter(|v| v.is_array()) {
+                to_plane(cur);
+            }
+        });
+        each(st.get_mut("markers"), &|q| {
+            if let Some(at) = q.get_mut("at") {
+                to_plane(at);
+            }
+        });
+        each(st.get_mut("pivotPaths"), &|p| each(p.get_mut("points"), &to_plane));
+        each(st.get_mut("ghosts"), &|g| each(g.get_mut("points"), &to_plane));
+        each(st.get_mut("arms"), &|arm| {
+            if let Some(from) = arm.get_mut("from") {
+                to_plane(from);
+            }
+            each(arm.get_mut("to"), &to_plane);
+        });
+        if let Some(fu) = st.get_mut("furniture").filter(|v| v.is_object()) {
+            // The box the kernel hits is axis-aligned in view pixels; through a rotated view it is no axis-aligned box
+            // in the plane, so its four corners are sent, in the view box's order (§14.1; C61C-R1S-01): mapped back,
+            // they give the kernel's box exactly (two sorted diagonal corners lost the pairing under a rotation).
+            if let Some(bx) = fu.get("box").and_then(Value::as_array).cloned() {
+                let v: Vec<f64> = bx.iter().filter_map(Value::as_f64).collect();
+                if let [x0, y0, x1, y1] = v[..] {
+                    let mut corners = vec![json!([x0, y0]), json!([x1, y0]), json!([x1, y1]), json!([x0, y1])];
+                    corners.iter_mut().for_each(&to_plane);
+                    if let Some(o) = fu.as_object_mut() {
+                        o.remove("box");
+                        o.insert("corners".to_owned(), Value::Array(corners));
+                    }
+                }
+            }
+            each(fu.get_mut("handles"), &|h| {
+                if let Some(at) = h.get_mut("at") {
+                    to_plane(at);
+                }
+            });
+            if let Some(p) = fu.get_mut("pivot").filter(|v| v.is_array()) {
+                to_plane(p);
+            }
+            if let Some(cen) = fu.pointer_mut("/circle/centre") {
+                to_plane(cen);
+            }
+        }
+    }
+}
+
+/// Form 1.4 (docs/canvas-format.md §13; M6 C6.1c step (b)): stamps the serialised answer's staging paths and segments,
+/// and replaces each part the window holds with the same stamp (`known`: `{paths: {<nodeId>: <stamp>}, segments:
+/// <stamp>}`) by a kept item, so an answer carries only what changed. Without `known` every part is sent whole, with its
+/// stamp.
+pub fn cut_answer(scene: &mut Value, known: Option<&Value>) {
+    let held = |part: &str, key: Option<&str>| -> Option<String> {
+        let k = known?.get(part)?;
+        let v = match key {
+            Some(key) => k.get(key)?,
+            None => k,
+        };
+        v.as_str().map(str::to_owned)
+    };
+    if let Some(paths) = scene.pointer_mut("/staging/paths").and_then(Value::as_array_mut) {
+        for p in paths.iter_mut() {
+            let s = stamp(p);
+            let node = p.get("nodeId").and_then(Value::as_str).map(str::to_owned);
+            if node.as_deref().and_then(|n| held("paths", Some(n))).as_deref() == Some(s.as_str()) {
+                *p = json!({ "nodeId": node, "kept": s });
+            } else if let Some(o) = p.as_object_mut() {
+                o.insert("stamp".to_owned(), json!(s));
+            }
+        }
+    }
+    if let Some(segments) = scene.get("segments").filter(|v| v.is_array()) {
+        let s = stamp(segments);
+        if held("segments", None).as_deref() == Some(s.as_str()) {
+            scene["segments"] = json!({ "kept": s });
+        } else {
+            scene["segmentsStamp"] = json!(s);
+        }
+    }
+}
 
 /// The Contour Editor's overlay (§11.8), in drawing units.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
@@ -475,6 +1114,8 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             outline,
             element_id: None,
             matrix: None,
+            skin: None,
+            skin_outline: None,
         })
     };
     let current = s.app.current_drawing(doc);
@@ -590,6 +1231,11 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         selection: None,
         current_shown: true,
         current_colour: crate::commands::draw_stroke::current_colour(&s.app, doc),
+        ortho: None,
+        segments: None,
+        cameras: None,
+        staging: None,
+        skeletons: None,
         contours: None,
         tool_box: None,
         text_edit: None,
@@ -598,6 +1244,11 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         camera: None,
         overlays: None,
     })
+}
+
+/// The palette stamp alone (as the scene answer's `paletteStamp`): changes when any palette, style or swatch changes.
+pub(crate) fn palette_stamp(doc: &Document) -> u64 {
+    colours_of(doc, None).1
 }
 
 /// Every solid colour id's value and the palette stamp. `styles` maps a palette to the style the scene uses (the final
@@ -667,10 +1318,11 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         sc.map(|s| s.palette_styles().iter().map(|(p, st)| (p.clone(), st.clone())).collect());
     let (colours, palette_stamp) = colours_of(doc, styles.as_ref());
     let aids = &cx.ui().drawing().aids;
+    let shown = crate::commands::anim_display::selection_display(cx);
     let display = SceneSelectionDisplay {
-        outline_on_selection: aids.selection_display.outline_on_selection,
-        box_highlighting: aids.selection_display.box_highlighting,
-        keep_selection_visible: aids.selection_display.keep_selection_visible,
+        outline_on_selection: shown.outline_on_selection,
+        box_highlighting: shown.box_highlighting,
+        keep_selection_visible: shown.keep_selection_visible,
     };
     let mut out = Scene {
         scene_form: SCENE_FORM.to_owned(),
@@ -693,6 +1345,11 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         overlays: None,
         current_shown: false,
         current_colour: crate::commands::draw_stroke::current_colour(cx.app(), doc),
+        ortho: None,
+        segments: None,
+        cameras: None,
+        staging: None,
+        skeletons: None,
     };
     let chain = match crate::camera_view::chain(cx, &w) {
         Ok(c) => c,
@@ -723,7 +1380,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         never_wait: true,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Camera view");
-    let list = render_list::build(doc, &req, &mut ev)?;
+    let list = render_list::shared(cx, &req, &mut ev)?;
     let current = cx.app().element.clone();
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     // "Selection always visible" (02 §10.7 line 961; ruling D-85 item 1, finding C44B-R2-01): the elements selected in
@@ -743,6 +1400,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let fade = !display.box_highlighting;
     let outlines = display.box_highlighting && display.outline_on_selection;
     let mut outlined = Vec::new();
+    let mut skeletons: Vec<SceneSkeleton> = Vec::new();
     // The current element is shown when the composition places it and would draw its ink (rulings D-79, D-80): the
     // verdicts drawn and out of frame, a hidden element kept visible by its selection, and also an exposed drawing with
     // nothing visible yet or no drawing at the frame (round 1 live probe l3b 7: a new text box in an empty drawing).
@@ -773,9 +1431,40 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             outline: false,
             element_id: Some(en.id.as_str().to_owned()),
             matrix: Some(m.0),
+            skin: None,
+            skin_outline: None,
         });
+        // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
+        // through its skeleton, a pending, cancelled or too large one undeformed through its own `matrix`. Every skin
+        // entry keeps its `matrix` (F-127 item 6), so a payload the window cannot load is drawn undeformed.
+        if let Some(s) = &en.skin {
+            let state = skin_state(cx, en, d, s)?;
+            if state == "ready" && !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
+                skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
+            }
+            if let Some(last) = out.entries.last_mut() {
+                last.skin = Some(SceneSkin {
+                    skeleton_id: s.skeleton.as_str().to_owned(),
+                    stamp: stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
+                    state: state.to_owned(),
+                });
+            }
+        }
     }
     for (d, en, m) in outlined {
+        // §19.7 (F-126): a ready skin's outline is drawn deformed, through its skeleton (listed for it).
+        let mut skin_outline = None;
+        if let Some(s) = &en.skin
+            && skin_state(cx, en, d, s)? == "ready"
+        {
+            if !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
+                skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
+            }
+            skin_outline = Some(SceneSkinOutline {
+                skeleton_id: s.skeleton.as_str().to_owned(),
+                pose: stamp_hex(&s.pose_key(&s.stamp(&en.id, d.id(), *d.rev()))),
+            });
+        }
         out.entries.push(SceneEntry {
             drawing_id: d.id().as_str().to_owned(),
             rev: *d.rev(),
@@ -786,17 +1475,19 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             outline: true,
             element_id: Some(en.id.as_str().to_owned()),
             matrix: Some(m.0),
+            skin: None,
+            skin_outline,
         });
     }
+    if !skeletons.is_empty() {
+        out.skeletons = Some(std::mem::take(&mut skeletons));
+    }
     // The overlays: the selected elements' boxes and pivots, and the selected non-current cameras' frames.
-    let mut boxes = Vec::new();
+    let (boxes, union) = selection_boxes(&list, &selected);
     let mut pivots = Vec::new();
     let mut cameras = Vec::new();
     for id in &selected {
         if let Some(en) = list.entries.iter().find(|en| &en.id == id) {
-            if let Some(b) = en.pixel_box {
-                boxes.push([b.min_x, b.min_y, b.max_x, b.max_y]);
-            }
             let pivot = doc
                 .element(id)
                 .and_then(|e| e.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref()).map(|p| (p.x, p.y)))
@@ -817,7 +1508,6 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             }
         }
     }
-    let union = boxes.iter().copied().reduce(|u, b| [u[0].min(b[0]), u[1].min(b[1]), u[2].max(b[2]), u[3].max(b[3])]);
     out.overlays = Some(SceneOverlays {
         camera_frame: [0.0, 0.0, f64::from(chain.width), f64::from(chain.height)],
         pivots,
@@ -833,7 +1523,192 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         size: [chain.width, chain.height],
         camera_to_view: chain.output_to_view,
     }));
+    // Form 1.3: the display options' overlays (design note 2 §5), in camera output pixels, and the scene tool's
+    // furniture in view pixels (design note 2 §4), from the boxes the view shows.
+    let shown = crate::scene_gesture::camera_boxes(&chain, &list);
+    let mapping = crate::scene_mapping::SceneMapping::Camera(Box::new(chain));
+    let mut staging = crate::scene_overlay::build(cx, &mapping, [w.size.width, w.size.height])?;
+    staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &shown)?;
+    // Form 1.9 (§19.6): with a bone tool, the selected bone's handles are the furniture.
+    if let crate::scene_mapping::SceneMapping::Camera(chain) = &mapping
+        && let Some(f) = crate::bone_gesture::furniture(cx, chain)?
+    {
+        staging.furniture = Some(f);
+    }
+    out.staging = Some(staging);
     Ok(out)
+}
+
+/// A Top or Side view's composition (form 1.3; 05 §3.3-§3.4; design note 1 §3): every element of the scene with a
+/// drawing seen edge-on (its drawing bounds' four corners through its world matrix, projected to the view's plane),
+/// back to front as the final renderer orders them; the cameras with their field-of-view wedges; the display options'
+/// overlays. No drawing geometry is loaded (`entries` is empty).
+///
+/// # Errors
+/// `no.project`; `render.noScene`; the evaluator's refusals.
+pub(crate) fn ortho_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, CommandError> {
+    let (mut out, o) = ortho_composition(cx, view_id)?;
+    let boxes = ortho_boxes(&out);
+    let size = cx.ui().shell().view(view_id)?.size;
+    let mapping = crate::scene_mapping::SceneMapping::Ortho(o);
+    let mut staging = crate::scene_overlay::build(cx, &mapping, [size.width, size.height])?;
+    staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &boxes)?;
+    out.staging = Some(staging);
+    Ok(out)
+}
+
+/// A Top or Side answer's composition (background, segments, cameras) without the staging overlays, and its mapping:
+/// what a press picks in (the furniture's boxes, the wedge handles).
+///
+/// # Errors
+/// As [`ortho_scene`].
+pub(crate) fn ortho_composition(
+    cx: &crate::cx::Cx,
+    view_id: &str,
+) -> Result<(Scene, crate::ortho_view::Ortho), CommandError> {
+    use crate::commands::render_list::{self, DU_PER_FIELD, Overrides, Request, Verdict};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let o = crate::ortho_view::ortho(cx, &w)?;
+    let doc = cx.document()?;
+    let sc = doc.scene(&o.scene);
+    let background =
+        sc.map_or([240, 240, 240, 255], |sc| rgba(&sc.background_colour().to_string(), [240, 240, 240, 255]));
+    let aids = &cx.ui().drawing().aids;
+    let mut out = Scene {
+        scene_form: SCENE_FORM.to_owned(),
+        document_rev: doc.document_rev(),
+        view_id: view_id.to_owned(),
+        view_type: w.ty.as_str().to_owned(),
+        background,
+        grid: SceneGrid { visible: false, ty: aids.grid.ty.clone(), overlay: false },
+        entries: Vec::new(),
+        colours: std::collections::BTreeMap::new(),
+        palette_stamp: 0,
+        drawing_pivot: None,
+        selection: None,
+        frame: Some(o.frame),
+        camera: None,
+        overlays: None,
+        contours: None,
+        tool_box: None,
+        text_edit: None,
+        text_boxes: None,
+        current_shown: false,
+        current_colour: None,
+        ortho: Some(SceneOrtho { plane_to_view: o.plane_to_view, pixels_per_field: o.ppf, thinned_at: o.thinned_at() }),
+        segments: Some(Vec::new()),
+        cameras: Some(Vec::new()),
+        staging: None,
+        skeletons: None,
+    };
+    let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
+    let kept: Vec<Id> = ["timeline", "xsheet", "staging"]
+        .iter()
+        .flat_map(|c| cx.app().selection_list(c).iter())
+        .filter_map(|k| Id::parse(k).ok())
+        .collect();
+    let keep_visible = crate::commands::anim_display::selection_display(cx).keep_selection_visible;
+    let current = cx.app().element.clone();
+    let camera = sc.and_then(|s| s.current_camera_id().clone());
+    let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Top or Side view");
+    if camera.is_some() {
+        let (width, height) = crate::commands::render::output_size(doc, None, None, 1.0)?;
+        let overrides = Overrides::default();
+        let req = Request {
+            scene: &o.scene,
+            frame: o.frame,
+            camera: None,
+            width,
+            height,
+            only: None,
+            overrides: &overrides,
+            never_wait: true,
+        };
+        let list = render_list::shared(cx, &req, &mut ev)?;
+        let segments = out.segments.get_or_insert_with(Vec::new);
+        for en in &list.entries {
+            let shown = matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::BehindCamera)
+                || (en.verdict == Verdict::Hidden && keep_visible && kept.contains(&en.id));
+            let Some(b) = en.bounds.filter(|_| shown) else { continue };
+            let corner = |x: f64, y: f64| {
+                let p = o.scene_to_view(en.world.apply([x / DU_PER_FIELD, y / DU_PER_FIELD, 0.0]));
+                [p.x, p.y]
+            };
+            segments.push(SceneSegment {
+                element_id: en.id.as_str().to_owned(),
+                outline: [
+                    corner(b.min_x, b.min_y),
+                    corner(b.max_x, b.min_y),
+                    corner(b.max_x, b.max_y),
+                    corner(b.min_x, b.max_y),
+                ],
+                selected: selected.contains(&en.id),
+                locked: doc.element(&en.id).is_some_and(|e| *e.locked()),
+                current: current.as_ref() == Some(&en.id),
+            });
+        }
+    }
+    // The cameras and their wedges (05 lines 335, 343): the edges at twice the camera's distance to the table plane.
+    if let Some(s) = sc {
+        let cams: Vec<Id> = doc
+            .tree_order(s)
+            .into_iter()
+            .filter(|e| {
+                doc.element(e).is_some_and(|x| *x.element_type() == tt_model::entities::element::ElementType::Camera)
+            })
+            .collect();
+        let (width, height) = crate::commands::render::output_size(doc, None, None, 1.0)?;
+        let cameras = out.cameras.get_or_insert_with(Vec::new);
+        for id in cams {
+            let v = ev.camera(&id, f64::from(o.frame)).map_err(crate::commands::anim_common::eval_error)?;
+            let half_h = (v.fov / 2.0).to_radians();
+            let half = if w.ty == crate::shell::ViewType::Side {
+                (half_h.tan() * f64::from(height) / f64::from(width.max(1))).atan()
+            } else {
+                half_h
+            };
+            let reach = (2.0 * v.position[2].abs()).max(1.0);
+            let (sin, cos) = half.sin_cos();
+            let p = v.position;
+            let (a, b) = if w.ty == crate::shell::ViewType::Side {
+                ([p[0], p[1] + reach * sin, p[2] - reach * cos], [p[0], p[1] - reach * sin, p[2] - reach * cos])
+            } else {
+                ([p[0] - reach * sin, p[1], p[2] - reach * cos], [p[0] + reach * sin, p[1], p[2] - reach * cos])
+            };
+            let at = |q: [f64; 3]| {
+                let v = o.scene_to_view(q);
+                [v.x, v.y]
+            };
+            cameras.push(SceneOrthoCamera {
+                element_id: id.as_str().to_owned(),
+                current: camera.as_ref() == Some(&id),
+                selected: selected.contains(&id),
+                position: at(p),
+                wedge: [at(a), at(b)],
+                handles: [at(a), at(b)],
+            });
+        }
+    }
+    Ok((out, o))
+}
+
+/// The view-pixel boxes of a Top or Side composition's segments and cameras (what the furniture surrounds).
+pub(crate) fn ortho_boxes(scene: &Scene) -> Vec<(Id, [f64; 4])> {
+    let mut boxes: Vec<(Id, [f64; 4])> = Vec::new();
+    for s in scene.segments.iter().flatten() {
+        let Ok(id) = Id::parse(&s.element_id) else { continue };
+        let xs = s.outline.map(|q| q[0]);
+        let ys = s.outline.map(|q| q[1]);
+        let lo = |v: [f64; 4]| v.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = |v: [f64; 4]| v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        boxes.push((id, [lo(xs), lo(ys), hi(xs), hi(ys)]));
+    }
+    for c in scene.cameras.iter().flatten() {
+        let Ok(id) = Id::parse(&c.element_id) else { continue };
+        let r = crate::scene_pick::CAMERA_PX;
+        boxes.push((id, [c.position[0] - r, c.position[1] - r, c.position[0] + r, c.position[1] + r]));
+    }
+    boxes
 }
 
 /// The current drawing's selection for the scene (frame-loop note §7.1): `draw.selection.get`'s geometry.
@@ -856,4 +1731,48 @@ pub(crate) fn selection(cx: &crate::cx::Cx) -> Result<Option<SceneSelection>, Co
         bounds: g.bounds,
         points: g.points,
     }))
+}
+
+/// The headless picture of a Top or Side view (M6 C6.1, design note 1 §3): what the composition shows, drawn by the
+/// final software rasteriser at `scale` times the view's pixels, offset by `origin` (a capture's region): each element
+/// seen edge-on as a line, each camera as its symbol and field-of-view wedge. No selection highlight and no overlay: a
+/// render shows the composition only (CV4; overlays are the interactive renderer's, 05 lines 283-284).
+#[must_use]
+pub(crate) fn ortho_items(scene: &Scene, scale: f64, origin: (f64, f64)) -> Vec<tt_render::Item> {
+    use tt_render::{El, Item, Paint};
+    let at = |q: [f64; 2]| ((q[0] - origin.0) * scale, (q[1] - origin.1) * scale);
+    let mut items = Vec::new();
+    for s in scene.segments.iter().flatten() {
+        let mut path = Vec::with_capacity(5);
+        for (i, q) in s.outline.iter().enumerate() {
+            let (x, y) = at(*q);
+            path.push(if i == 0 { El::MoveTo(x, y) } else { El::LineTo(x, y) });
+        }
+        path.push(El::Close);
+        items.push(Item::Stroke { path, width: 1.5 * scale, paint: Paint::Solid([64, 64, 64, 255]) });
+    }
+    for c in scene.cameras.iter().flatten() {
+        let (px, py) = at(c.position);
+        for e in &c.wedge {
+            let (x, y) = at(*e);
+            items.push(Item::Stroke {
+                path: vec![El::MoveTo(px, py), El::LineTo(x, y)],
+                width: scale,
+                paint: Paint::Solid([128, 128, 128, 255]),
+            });
+        }
+        let r = 5.0 * scale;
+        items.push(Item::Fill {
+            path: vec![
+                El::MoveTo(px - r, py - r),
+                El::LineTo(px + r, py - r),
+                El::LineTo(px + r, py + r),
+                El::LineTo(px - r, py + r),
+                El::Close,
+            ],
+            rule: tt_render::Rule::NonZero,
+            paint: Paint::Solid([64, 64, 64, 255]),
+        });
+    }
+    items
 }

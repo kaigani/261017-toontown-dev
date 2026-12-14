@@ -1,0 +1,966 @@
+{
+  "step": 15,
+  "checks": [
+    {
+      "label": "before",
+      "function": {
+        "nodeId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-4e540d",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:35:42.791Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "clipboard": {}
+    },
+    {
+      "label": "copied",
+      "function": {
+        "nodeId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-4e540d",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:35:42.791Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954FCT2RQF6GX8A1Q0CCS8E",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN800P48XTWF0FC39MSEC",
+              "type": "key",
+              "rev": 10,
+              "frame": 1,
+              "value": 0.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN8004KBXYGW563FF6B4N",
+              "type": "key",
+              "rev": 11,
+              "frame": 10,
+              "value": 30.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    },
+    {
+      "label": "pasted",
+      "function": {
+        "nodeId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 25.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 34.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-4e540d",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:35:42.791Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954FCT2RQF6GX8A1Q0CCS8E",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN800P48XTWF0FC39MSEC",
+              "type": "key",
+              "rev": 10,
+              "frame": 1,
+              "value": 0.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN8004KBXYGW563FF6B4N",
+              "type": "key",
+              "rev": 11,
+              "frame": 10,
+              "value": 30.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    },
+    {
+      "label": "undo",
+      "function": {
+        "nodeId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-4e540d",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:35:42.791Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954FCT2RQF6GX8A1Q0CCS8E",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN800P48XTWF0FC39MSEC",
+              "type": "key",
+              "rev": 10,
+              "frame": 1,
+              "value": 0.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN8004KBXYGW563FF6B4N",
+              "type": "key",
+              "rev": 11,
+              "frame": 10,
+              "value": 30.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    },
+    {
+      "label": "cut",
+      "function": {
+        "nodeId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-4e540d",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:35:42.791Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "clipboard": {
+        "kind": "keyframes",
+        "sourceContext": "timeline",
+        "sourceProjectId": "pr_01M954FCT2RQF6GX8A1Q0CCS8E",
+        "itemCount": 2,
+        "items": [
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN800P48XTWF0FC39MSEC",
+              "type": "key",
+              "rev": 10,
+              "frame": 1,
+              "value": 0.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          },
+          {
+            "channel": "rotation",
+            "elementId": "el_01K7JJN800ENMAN89RAMX8XWZ9",
+            "key": {
+              "id": "ky_01K7JJN8004KBXYGW563FF6B4N",
+              "type": "key",
+              "rev": 11,
+              "frame": 10,
+              "value": 30.0,
+              "constantSegment": false,
+              "handles": {
+                "left": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "right": {
+                  "dt": 0.0,
+                  "dv": 0.0
+                },
+                "mode": "smooth"
+              },
+              "easing": "linear"
+            }
+          }
+        ],
+        "options": null
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN8009S8A5290MY2767AD"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800689F918FA8BX6MZD",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "rangeSelection": {
+    "elementIds": [
+      "el_01K7JJN800ENMAN89RAMX8XWZ9"
+    ],
+    "from": 1,
+    "to": 10,
+    "rowsSelected": 0,
+    "currentElementId": "el_01K7JJN8009S8A5290MY2767AD",
+    "currentFrame": 1
+  },
+  "menu": [
+    {
+      "id": "timeline.cellMenu",
+      "text": "\u25b2ExposureAdd ExposureRemove ExposureSet Exposure to 1`cell.exposure.set` is not available for peg element `Live peg` (04 \u00a713.20)Set Exposure to 2`cell.exposure.set` is not available for peg element `Live peg` (04 \u00a713.20)Set Exposure to 3`cell.exposure.set` is not available for peg element `Live peg` (04 \u00a713.20)Set Exposure to N\u2026Extend Exposure\u2026CellsInsert Cells\u2026`cell.range.add` is not available for peg element `Live peg` (04 \u00a713.20)Insert Blank Cell`cell.blank.add` is not available for peg element `Live peg` (04 \u00a713.20)Delete Blank Cell`cell.blank.remove` is not available for peg element `Live peg` (04 \u00a713.20)Create Cycle\u2026Columnate\u2026Duplicate Drawing`cell.drawing.duplicate` is not available for peg element `Live peg` (04 \u00a713.20)Cutelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cellsCopyelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cellsPastethe clipboard is emptyPaste as New Drawingsthe clipboard holds nothing to pasteDeleteelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cellsKeyframesAdd KeyframeRemove KeyframeSet Constant SegmentSet Non-Constant SegmentUniform LeftUniform RightAdd Default KeyframeCut KeysCopy KeysPaste Keysthe clipboard is emptySoundEdit Soundarrives with M8 C8.1Split Soundarrives with M8 C8.1Fit Soundarrives with M8Extend Children Exposure\u2026\u25bc"
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addExposure",
+      "text": "Add Exposure",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeExposure",
+      "text": "Remove Exposure",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure1",
+      "text": "Set Exposure to 1`cell.exposure.set` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure2",
+      "text": "Set Exposure to 2`cell.exposure.set` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure3",
+      "text": "Set Exposure to 3`cell.exposure.set` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposureN",
+      "text": "Set Exposure to N\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.fill",
+      "text": "Extend Exposure\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertCells",
+      "text": "Insert Cells\u2026`cell.range.add` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertBlank",
+      "text": "Insert Blank Cell`cell.blank.add` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.deleteBlank",
+      "text": "Delete Blank Cell`cell.blank.remove` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cycle",
+      "text": "Create Cycle\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.columnate",
+      "text": "Columnate\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.duplicateDrawing",
+      "text": "Duplicate Drawing`cell.drawing.duplicate` is not available for peg element `Live peg` (04 \u00a713.20)",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cut",
+      "text": "Cutelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cells",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.copy",
+      "text": "Copyelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cells",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.paste",
+      "text": "Pastethe clipboard is empty",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.pasteNewDrawings",
+      "text": "Paste as New Drawingsthe clipboard holds nothing to paste",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.delete",
+      "text": "Deleteelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cells",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addKey",
+      "text": "Add Keyframe",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeKey",
+      "text": "Remove Keyframe",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.constant",
+      "text": "Set Constant Segment",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.nonConstant",
+      "text": "Set Non-Constant Segment",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.uniformLeft",
+      "text": "Uniform Left",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.uniformRight",
+      "text": "Uniform Right",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
+      "text": "Add Default Keyframe",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cutKeys",
+      "text": "Cut Keys",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.copyKeys",
+      "text": "Copy Keys",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.pasteKeys",
+      "text": "Paste Keysthe clipboard is empty",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.editSound",
+      "text": "Edit Soundarrives with M8 C8.1",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.splitSound",
+      "text": "Split Soundarrives with M8 C8.1",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.fitSound",
+      "text": "Fit Soundarrives with M8",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.extendChildren",
+      "text": "Extend Children Exposure\u2026",
+      "disabled": false
+    }
+  ],
+  "drawingMenu": [
+    {
+      "id": "timeline.cellMenu",
+      "text": "ExposureAdd ExposureRemove ExposureSet Exposure to 1Set Exposure to 2Set Exposure to 3Set Exposure to N\u2026Extend Exposure\u2026CellsInsert Cells\u2026Insert Blank CellDelete Blank Cella cell of frames 2-2 of element `el_01K7JJN800C96SABFJA4EGZTJX` is not blankCreate Cycle\u2026Columnate\u2026Duplicate DrawingCutelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cellsCopyelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cellsPastecannot paste keyframes in the timeline context: keys paste into a functionPaste as New Drawingsthe clipboard holds keyframes, not cells or elementsDeleteelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cellsKeyframesAdd KeyframeRemove KeyframeSet Constant SegmentSet Non-Constant SegmentUniform LeftUniform RightAdd Default KeyframeSoundEdit Soundarrives with M8 C8.1Split Soundarrives with M8 C8.1Fit Soundarrives with M8"
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addExposure",
+      "text": "Add Exposure",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeExposure",
+      "text": "Remove Exposure",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure1",
+      "text": "Set Exposure to 1",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure2",
+      "text": "Set Exposure to 2",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure3",
+      "text": "Set Exposure to 3",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposureN",
+      "text": "Set Exposure to N\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.fill",
+      "text": "Extend Exposure\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertCells",
+      "text": "Insert Cells\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertBlank",
+      "text": "Insert Blank Cell",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.deleteBlank",
+      "text": "Delete Blank Cella cell of frames 2-2 of element `el_01K7JJN800C96SABFJA4EGZTJX` is not blank",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cycle",
+      "text": "Create Cycle\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.columnate",
+      "text": "Columnate\u2026",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.duplicateDrawing",
+      "text": "Duplicate Drawing",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cut",
+      "text": "Cutelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cells",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.copy",
+      "text": "Copyelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cells",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.paste",
+      "text": "Pastecannot paste keyframes in the timeline context: keys paste into a function",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.pasteNewDrawings",
+      "text": "Paste as New Drawingsthe clipboard holds keyframes, not cells or elements",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.delete",
+      "text": "Deleteelement `el_01K7JJN800ENMAN89RAMX8XWZ9` has no exposure cells",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addKey",
+      "text": "Add Keyframe",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeKey",
+      "text": "Remove Keyframe",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.constant",
+      "text": "Set Constant Segment",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.nonConstant",
+      "text": "Set Non-Constant Segment",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.uniformLeft",
+      "text": "Uniform Left",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.uniformRight",
+      "text": "Uniform Right",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
+      "text": "Add Default Keyframe",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.editSound",
+      "text": "Edit Soundarrives with M8 C8.1",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.splitSound",
+      "text": "Split Soundarrives with M8 C8.1",
+      "disabled": false
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.fitSound",
+      "text": "Fit Soundarrives with M8",
+      "disabled": false
+    }
+  ]
+}

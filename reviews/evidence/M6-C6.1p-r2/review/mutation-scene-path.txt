@@ -1,0 +1,130 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 34s
+     Running tests\c61p_commit_path.rs (target\debug\deps\c61p_commit_path-ba13c3132bd71c10.exe)
+
+running 7 tests
+test hash_order_child ... ok
+toontown: system fonts read in 7 ms (169 faces)
+test the_cross_entry_check_keeps_a_linear_shape ... FAILED
+test the_verified_diffs_fallback_is_rare ... FAILED
+test observable_outputs_are_the_same_in_two_processes ... FAILED
+toontown: contained handler panic #1 in `colour.palette.create`: c61p: a staged handler panics; the call failed and nothing was changed
+test the_added_operations_commit_on_the_fixture ... FAILED
+test sharing_does_not_leak_between_the_documents_the_session_keeps ... ok
+test random_sequences_keep_every_index_equal_to_the_full_derivation ... FAILED
+
+failures:
+
+---- the_cross_entry_check_keeps_a_linear_shape stdout ----
+
+thread 'the_cross_entry_check_keeps_a_linear_shape' (60620) panicked at crates\executor\tests\common\mod.rs:60:5:
+assertion `left == right` failed: element.create {"type":"peg","count":99,"name":"Size0"}: envelope Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: the element \xe2\u2020\u2019 scene map", details: Object {"first": String("the element \xe2\u2020\u2019 scene map")}, hint: None }), dry_run: false, steps: None, committed: false }
+  left: Error
+ right: Ok
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_verified_diffs_fallback_is_rare stdout ----
+
+thread 'the_verified_diffs_fallback_is_rare' (70160) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+---- observable_outputs_are_the_same_in_two_processes stdout ----
+
+thread 'observable_outputs_are_the_same_in_two_processes' (84580) panicked at crates\executor\tests\c61p_commit_path.rs:201:9:
+toontown: system fonts read in 6 ms (169 faces)
+
+thread 'hash_order_child' (83464) panicked at crates\executor\tests\c61p_commit_path.rs:173:9:
+element.create: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: the element \xe2\u2020\u2019 scene map", details: Object {"first": String("the element \xe2\u2020\u2019 scene map")}, hint: None })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+---- the_added_operations_commit_on_the_fixture stdout ----
+
+thread 'the_added_operations_commit_on_the_fixture' (82072) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+---- random_sequences_keep_every_index_equal_to_the_full_derivation stdout ----
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.delete: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86612) panicked at crates\executor\tests\c61p_commit_path.rs:492:1:
+Test failed: element.create: {"error":{"code":"internal","details":{"first":"the element \xe2\u2020\u2019 scene map"}},"result":null}.
+minimal failing input: ops = [
+    CreatePegs(
+        1,
+    ),
+]
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    observable_outputs_are_the_same_in_two_processes
+    random_sequences_keep_every_index_equal_to_the_full_derivation
+    the_added_operations_commit_on_the_fixture
+    the_cross_entry_check_keeps_a_linear_shape
+    the_verified_diffs_fallback_is_rare
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+error: test failed, to rerun pass `-p tt-executor --test c61p_commit_path`

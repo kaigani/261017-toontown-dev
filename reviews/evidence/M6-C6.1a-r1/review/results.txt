@@ -1,0 +1,14 @@
+Product: 6175d102
+Test source: b01f81e55b4b5b76a804b46a9697813d8170b874
+Each binary run separately with cargo.exe test -p tt-executor --test NAME.
+world: 2 pass
+pegs: 2 pass
+mapping: 2 pass
+drags: 1 pass (3 tools, committed and aborted)
+target: 1 pass (detach, delete, lock)
+cache: 1 pass (168 saved-document steps, 3 views)
+arguments: 1 pass (250 calls)
+operations: 2 pass
+Total: 12 pass, 0 fail. No confirmed findings.
+Initial test setup errors corrected before reporting; no product fixes.
+Final free disk: 432 GB.

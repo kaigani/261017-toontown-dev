@@ -1,0 +1,7 @@
+
+running 1 test
+test key_add_on_two_hundred_pegs ... MEASURE {"what":"keyAdd200","keyedPegs":200,"withTheirKeys":{"samples":5,"p50Ms":991.5365,"p95Ms":1076.6567,"maxMs":1076.6567},"newPegsWithoutKeys":{"samples":5,"p50Ms":85.06139999999999,"p95Ms":98.9715,"maxMs":98.9715}}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 28.15s
+

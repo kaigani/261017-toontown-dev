@@ -1,0 +1,106 @@
+{
+  "tool": "c63b_filled_budgets",
+  "cores": "pcores",
+  "profile": "release",
+  "skin": {
+    "bones": 30,
+    "bandPoints": 480,
+    "bandWidth": 80,
+    "length": 600,
+    "swing": 80
+  },
+  "medium": {
+    "quality": "medium",
+    "vertices": {
+      "fill": 3973,
+      "line": 9713,
+      "total": 13686,
+      "weightPairs": 410580,
+      "weightPairsBound": 8388608,
+      "shareOfBound": 0.048944950103759766
+    },
+    "preparation": {
+      "samples": 30,
+      "p50Ms": 12.7466,
+      "p95Ms": 13.533,
+      "maxMs": 14.3898
+    },
+    "deformationPerFrame": {
+      "samples": 30,
+      "p50Ms": 2.94,
+      "p95Ms": 3.1406000000000005,
+      "maxMs": 3.1832999999999996
+    },
+    "smallFrameSkinned": {
+      "samples": 30,
+      "p50Ms": 3.7063,
+      "p95Ms": 4.0047,
+      "maxMs": 4.095599999999999
+    },
+    "smallFrameUndeformed": {
+      "samples": 30,
+      "p50Ms": 0.7567,
+      "p95Ms": 0.8214,
+      "maxMs": 1.227
+    },
+    "skinnedRender1080": {
+      "samples": 30,
+      "p50Ms": 35.6589,
+      "p95Ms": 37.1462,
+      "maxMs": 40.275400000000005
+    },
+    "undeformedRender1080": {
+      "samples": 30,
+      "p50Ms": 30.116500000000002,
+      "p95Ms": 30.8264,
+      "maxMs": 31.191799999999997
+    }
+  },
+  "highest": {
+    "quality": "highest",
+    "vertices": {
+      "fill": 16255,
+      "line": 53884,
+      "total": 70139,
+      "weightPairs": 2104170,
+      "weightPairsBound": 8388608,
+      "shareOfBound": 0.2508366107940674
+    },
+    "preparation": {
+      "samples": 30,
+      "p50Ms": 89.7992,
+      "p95Ms": 92.07,
+      "maxMs": 92.21730000000001
+    },
+    "deformationPerFrame": {
+      "samples": 30,
+      "p50Ms": 16.6509,
+      "p95Ms": 17.879199999999997,
+      "maxMs": 18.5823
+    },
+    "smallFrameSkinned": {
+      "samples": 30,
+      "p50Ms": 17.4021,
+      "p95Ms": 18.7185,
+      "maxMs": 19.4484
+    },
+    "smallFrameUndeformed": {
+      "samples": 30,
+      "p50Ms": 0.7512000000000001,
+      "p95Ms": 0.8392999999999999,
+      "maxMs": 0.8661
+    },
+    "skinnedRender1080": {
+      "samples": 30,
+      "p50Ms": 50.9159,
+      "p95Ms": 52.5312,
+      "maxMs": 52.7612
+    },
+    "undeformedRender1080": {
+      "samples": 30,
+      "p50Ms": 30.4971,
+      "p95Ms": 30.976,
+      "maxMs": 31.667099999999998
+    }
+  }
+}

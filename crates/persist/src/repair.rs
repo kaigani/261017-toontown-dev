@@ -1503,6 +1503,11 @@ impl Work {
     /// place), repeated elements kept at their first occurrence, children of elements that cannot have children moved
     /// up after their parent, parameter elements outside their effect removed (kept in the scene's ext), missing
     /// elements appended at the top level. The column order is rebuilt from the cell-based members.
+    ///
+    /// 05 §13.1's structure (ruling F-118 item 1): a bone outside a bone group or a bone (and so any bone left without
+    /// a place) is removed, kept in the scene's ext, as a parameter element outside its effect is; any other node in a
+    /// bone group, under a bone, in a skin group other than a drawing or image, or directly under a skeleton besides
+    /// its two groups, moves to the top level; a skeleton's second bone group or skin group is removed (kept in ext).
     #[allow(clippy::too_many_lines)]
     fn repair_tree(&mut self, si: usize, members: &[String]) {
         let types: HashMap<String, (Option<ElementType>, Option<String>)> = self
@@ -1565,8 +1570,57 @@ impl Work {
                         continue;
                     }
                 }
+                // 05 §13.1: the place a node of a skeleton may take (ruling F-118 item 1).
+                let parent_slot =
+                    parent.and_then(|(_, pid)| types.get(pid)).and_then(|(_, s)| s.as_deref()).map(str::to_owned);
+                let bone_place = matches!(
+                    (parent.map(|p| p.0), parent_slot.as_deref()),
+                    (Some(ElementType::Bone), _) | (Some(ElementType::EffectParameter), Some("bones"))
+                );
+                if *ty == Some(ElementType::Bone) && !bone_place {
+                    params.push(id.clone());
+                    problems.push(json!({ "removed": id, "why": "a bone outside a bone group (05 §13.1)" }));
+                    continue;
+                }
+                let skin_place = matches!(
+                    (parent.map(|p| p.0), parent_slot.as_deref()),
+                    (Some(ElementType::EffectParameter), Some("skin"))
+                );
+                let under_skeleton = parent.map(|p| p.0) == Some(ElementType::Skeleton);
+                let misplaced = (bone_place && *ty != Some(ElementType::Bone))
+                    || (skin_place && !matches!(ty, Some(ElementType::Drawing | ElementType::Image)))
+                    || (under_skeleton && *ty != Some(ElementType::EffectParameter));
+                if misplaced {
+                    let me = ty.map(|t| (t, id.as_str()));
+                    let (kids, up) = rebuild(children, me, types, seen, problems, params, depth + 1);
+                    problems
+                        .push(json!({ "moved": [id.clone()], "why": "not a node of this skeleton group (05 §13.1)" }));
+                    hoist.push(json!({ "id": id, "children": kids }));
+                    hoist.extend(up);
+                    continue;
+                }
                 let me = ty.map(|t| (t, id.as_str()));
                 let (kids, up) = rebuild(children, me.or(parent), types, seen, problems, params, depth + 1);
+                // A skeleton keeps one bone group and one skin group: a second of either is removed (kept in ext).
+                let kids = if *ty == Some(ElementType::Skeleton) {
+                    let mut taken: Vec<String> = Vec::new();
+                    kids.into_iter()
+                        .filter(|k| {
+                            let kid = str_of(k, "id").unwrap_or_default().to_owned();
+                            let s = types.get(&kid).and_then(|(_, s)| s.clone()).unwrap_or_default();
+                            if taken.contains(&s) {
+                                params.push(kid.clone());
+                                problems.push(json!({ "removed": kid, "why": "a skeleton's second group (05 §13.1)" }));
+                                false
+                            } else {
+                                taken.push(s);
+                                true
+                            }
+                        })
+                        .collect()
+                } else {
+                    kids
+                };
                 let (kids, moved) = if ty.is_some_and(ElementType::can_have_children) {
                     (kids, Vec::new())
                 } else {
@@ -1589,6 +1643,12 @@ impl Work {
                 if types.get(m).is_some_and(|(t, _)| *t == Some(ElementType::EffectParameter)) {
                     misplaced_params.push(m.clone());
                     problems.push(json!({ "removed": m, "why": "parameter element outside its effect" }));
+                    continue;
+                }
+                // A bone has no place at the top level (05 §13.1): removed, kept in ext.
+                if types.get(m).is_some_and(|(t, _)| *t == Some(ElementType::Bone)) {
+                    misplaced_params.push(m.clone());
+                    problems.push(json!({ "removed": m, "why": "a bone outside a bone group (05 §13.1)" }));
                     continue;
                 }
                 nodes.push(json!({ "id": m, "children": [] }));
