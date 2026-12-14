@@ -46,6 +46,10 @@ macro_rules! command_registry {
         pub const COMMANDS: &[&str] = &[$(stringify!($($segment)::+)),+];
 
         fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
+            // The release gating scan (scripts/check-diagnostics-gating.py) reads the registered names from the
+            // executable. The handler's own name match is not enough: an optimised build may compare a name as
+            // integers, so no copy of it is left (`colour_editor_target`, M7 C7.1b). The list itself is kept.
+            std::hint::black_box(COMMANDS);
             tauri::generate_handler![$($($segment)::+),+]
         }
     };

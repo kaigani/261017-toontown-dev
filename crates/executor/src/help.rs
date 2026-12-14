@@ -238,6 +238,12 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ),
     ("colour.nothingToExport", "Choose at least one palette to export."),
     ("colour.needsConfirmation", "Deleting a palette removes all its styles; confirm to go on."),
+    // The window's own messages of the colour work (C7.1b).
+    (
+        "colour.deletePalette",
+        "Deleting a palette removes it, its styles and its colours' uses; Cancel keeps everything.",
+    ),
+    ("colour.editorFailed", "The colour editor's window could not be opened; the edit is closed and nothing changed."),
 ];
 
 fn not_found(code: &str, what: &str, id: &str, pointer: &str) -> CommandError {
