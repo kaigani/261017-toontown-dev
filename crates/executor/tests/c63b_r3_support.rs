@@ -48,6 +48,32 @@ pub fn shape(h: &ExecutorHandle, kind: &str) -> Value {
         cmd,
         json!({"elementId":e,"frame":1,"from":{"x":-300,"y":-y},"to":{"x":300,"y":y},"thickness":0.1,"layer":"new"}),
     );
+    if kind == "ellipse" {
+        // Turn the stored closed cubic into a directly filled brush outline.
+        // This avoids using the planar paint map's separately flattened zone rings as the oracle.
+        let doc = h.snapshot().unwrap().unwrap();
+        let id = tt_model::Id::parse(&drawing(h, &e)).unwrap();
+        let ops = [("kind", json!("brush")), ("lineStyle", json!(null)), ("colourId", json!(colour(h)))]
+            .into_iter()
+            .map(|(field, value)| tt_model::change::PatchOp {
+                op: "replace",
+                from: None,
+                path: format!("/nodes/0/strokes/0/{field}"),
+                range: None,
+                value: Some(value),
+                old_value: None,
+                elided: false,
+            })
+            .collect();
+        let (doc, _) = doc.with_patched_entries(&[(tt_model::document::EntryKey::Drawing(id), ops)]).unwrap();
+        let opened = h.open_document_with(
+            doc,
+            tt_executor::OpenOptions { path: None, read_only: false, on_unsaved: tt_executor::UnsavedPolicy::Discard },
+            tt_executor::Origin::User,
+        );
+        assert!(opened.is_ok(), "{opened:?}");
+        return e;
+    }
     if kind == "ring" {
         let d = ok(h, "draw.drawing.get", json!({"drawingId":drawing(h,&e)}));
         ok(
