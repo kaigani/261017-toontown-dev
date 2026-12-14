@@ -171,6 +171,11 @@ XS_DIALOGS = {"exposureN": "Set Exposure", "extend": "Extend Exposure", "insertC
               "note": "Set Cell Note"}
 TL_CELL_DIALOGS = {"exposureN": "Set Exposure", "fill": "Extend Exposure", "insertCells": "Insert Cells",
                    "cycle": "Create Cycle", "columnate": "Columnate"}
+#: M7 C7.1b, in progress (the window part of C7.1 is built on the branch before its rows): the colour controls'
+#: reason until their rows land. `c71b_pending()` lists the patterns; none may remain at the C7.1b handoff.
+C71B = ("a C7.1b control, its window part still in progress: its D-39 row comes with C7.1b's colour rows in their own "
+        "CI share (ruling G-4) before the C7.1b handoff, where no control may keep this reason; Vitest and the parity "
+        "gate cover it meanwhile")
 LATER = "arrives with a later checkpoint (registered, not implemented): the item is disabled with that reason"
 XS_LATER = {"importArtwork": "import.file.run", "importImages": "import.file.run", "importMovie": "import.movie.run",
             "importSound": "sound.import", "play": "sound.play", "stop": "sound.stop",
@@ -512,6 +517,29 @@ COVERAGE: dict[str, dict] = {
        for i, label in {**TRANSFORM, **ELEMENT_ONLY}.items()},
     **{f"properties.peg.{i}": {"rows": [f"Properties › Peg page {label}"]} for i, label in {**TRANSFORM, **PEG_ONLY}.items()},
     **{c: {"d44": d44_both(n)} for c, n in XS_SUBMITS.items()},
+    # M7 C7.1b: the colour dialogs' submit buttons are their D-44 rows (scripts/c43_d44_coverage.py).
+    "colour.export.submit": {"d44": ["Export Palette › Export…"]},
+    "colour.replace.submit": {"d44": ["Replace Uses of a Colour › Replace"]},
+    "colour.missing.submit": {"d44": ["Missing Colours › Recover Colours"]},
+    "colour.tintOffset.submit": {"d44": ["Tint Offset › OK"]},
+    "colour.tintBlend.submit": {"d44": ["Tint Blend › OK"]},
+    # M7 C7.1b, in progress (C71B): the panel, its menu and prompts, the editor, texture properties and the bone
+    # colour's chooser (its operating-system reason went with the chooser, design note 3 §4.4).
+    "colour.addColour": {"reason": C71B},
+    "colour.addTexture": {"reason": C71B},
+    "colour.editColour": {"reason": C71B},
+    "colour.deleteColour": {"reason": C71B},
+    "colour.showNames": {"reason": C71B},
+    "colour.palette*": {"reason": C71B},
+    "colour.style*": {"reason": C71B},
+    "colour.swatch.*": {"reason": C71B},
+    "colour.contextMenu.*": {"reason": C71B},
+    "colour.newPalette.submit": {"reason": C71B},
+    "colour.renamePalette.submit": {"reason": C71B},
+    "colour.renameStyle.submit": {"reason": C71B},
+    "colourEditor.*": {"reason": C71B},
+    "textureProperties.*": {"reason": C71B},
+    "properties.skeleton.boneColour": {"reason": C71B},
 }
 
 
@@ -568,6 +596,11 @@ def problems(items: list[str] | None = None) -> list[str]:
 def named_rows() -> set[str]:
     """The concrete D-39 row names this coverage names (template names, which stand for a loop's rows, excluded)."""
     return {r for v in COVERAGE.values() for r in v.get("rows", []) if "{" not in r}
+
+
+def c71b_pending() -> list[str]:
+    """The patterns still waiting for C7.1b's rows (C71B): empty at the C7.1b handoff."""
+    return sorted(p for p, v in COVERAGE.items() if v.get("reason") == C71B)
 
 
 def before_d39() -> list[str]:
