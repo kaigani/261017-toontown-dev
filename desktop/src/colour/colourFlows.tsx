@@ -2,7 +2,7 @@
 // Palette's confirmation, the import and export dialogs, Add Texture's file and Replace Uses' colour. The panel's buttons,
 // its context menu and the menu bar reach them through the actions' `perform`; a reference that already holds the value
 // (an agent's, a test's) runs as it is.
-import type { Envelope } from '../ipc';
+import type { EngineApi, Envelope } from '../ipc';
 import type { DialogsApi } from '../shell/dialogsApi';
 import type { MessagesApi } from '../shell/messagesApi';
 import type { ShellServices } from '../state/context';
@@ -36,6 +36,27 @@ const TEXTURE_FOLDER_KEY = 'tt.colour.textureFolder';
 function folderOf(path: string): string {
   const cut = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
   return cut > 0 ? path.slice(0, cut) : path;
+}
+
+/** A texture's image file (Add Texture, Replace image): the choice opens in the last folder a texture came from, which
+ *  it then remembers; null when the choice is cancelled. */
+export async function chooseImage(engine: EngineApi, title: string): Promise<string | null> {
+  let folder: string | undefined;
+  try {
+    folder = localStorage.getItem(TEXTURE_FOLDER_KEY) ?? undefined;
+  } catch {
+    folder = undefined;
+  }
+  const path = await engine
+    .pickPath({ kind: 'open', title, filters: IMAGE_FILTERS, ...(folder ? { defaultPath: folder } : {}) })
+    .catch(() => null);
+  if (!path) return null;
+  try {
+    localStorage.setItem(TEXTURE_FOLDER_KEY, folderOf(path));
+  } catch {
+    // A window without storage opens the system's default folder next time.
+  }
+  return path;
 }
 
 /** A query's answer, or undefined when it is refused or fails (the caller shows what it has). Each caller names its
@@ -211,26 +232,8 @@ export function colourFlow(
     case 'colour.swatch.create': {
       if (p['kind'] !== 'texture' || p['value'] !== undefined) return null;
       return (async () => {
-        let folder: string | undefined;
-        try {
-          folder = localStorage.getItem(TEXTURE_FOLDER_KEY) ?? undefined;
-        } catch {
-          folder = undefined;
-        }
-        const path = await cx.services.engine
-          .pickPath({
-            kind: 'open',
-            title: 'Add Texture',
-            filters: IMAGE_FILTERS,
-            ...(folder ? { defaultPath: folder } : {}),
-          })
-          .catch(() => null);
+        const path = await chooseImage(cx.services.engine, 'Add Texture');
         if (!path) return null;
-        try {
-          localStorage.setItem(TEXTURE_FOLDER_KEY, folderOf(path));
-        } catch {
-          // A window without storage opens the system's default folder next time.
-        }
         return cx.run(command, { ...p, value: { image: path } });
       })();
     }

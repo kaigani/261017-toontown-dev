@@ -114,7 +114,8 @@
     "dialog:Replace Uses of a Colour",
     "dialog:Missing Colours",
     "colourEditor",
-    "colourEditor:gradient"
+    "colourEditor:gradient",
+    "colourEditor:texture"
   ],
   "dom": [
     {
@@ -457,6 +458,20 @@
       "surface": "colourEditor:gradient",
       "commands": [
         "colour.editor.close"
+      ]
+    },
+    {
+      "id": "textureProperties.cancel",
+      "surface": "colourEditor:texture",
+      "commands": [
+        "colour.editor.close"
+      ]
+    },
+    {
+      "id": "textureProperties.ok",
+      "surface": "colourEditor:texture",
+      "commands": [
+        "colour.swatch.set"
       ]
     },
     {
@@ -12545,6 +12560,26 @@
       "id": "colourEditor.stop.1",
       "surface": "colourEditor:gradient",
       "reason": "geometry"
+    },
+    {
+      "id": "textureProperties.deformable",
+      "surface": "colourEditor:texture",
+      "reason": "typing"
+    },
+    {
+      "id": "textureProperties.name",
+      "surface": "colourEditor:texture",
+      "reason": "typing"
+    },
+    {
+      "id": "textureProperties.replace",
+      "surface": "colourEditor:texture",
+      "reason": "typing"
+    },
+    {
+      "id": "textureProperties.tile",
+      "surface": "colourEditor:texture",
+      "reason": "typing"
     },
     {
       "id": "about.cancel",
@@ -29773,6 +29808,10 @@
       "file": "desktop/src/colour/ColourEditor.tsx"
     },
     {
+      "command": "colour.editor.close",
+      "file": "desktop/src/colour/TextureProperties.tsx"
+    },
+    {
       "command": "colour.editor.open",
       "file": "desktop/src/colour/ColourPanel.tsx"
     },
@@ -29822,6 +29861,10 @@
     },
     {
       "command": "colour.swatch.get",
+      "file": "desktop/src/colour/TextureProperties.tsx"
+    },
+    {
+      "command": "colour.swatch.get",
       "file": "desktop/src/colour/useColourEditor.ts"
     },
     {
@@ -29831,6 +29874,10 @@
     {
       "command": "colour.swatch.set",
       "file": "desktop/src/colour/ColourEditor.tsx"
+    },
+    {
+      "command": "colour.swatch.set",
+      "file": "desktop/src/colour/TextureProperties.tsx"
     },
     {
       "command": "colour.swatch.set",
@@ -30620,6 +30667,70 @@
     },
     {
       "surface": "colourEditor:gradient",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "colour.swatch.get"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "colourEditor:texture",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "colourEditor:texture",
       "query": "workspace.list"
     },
     {
@@ -33895,7 +34006,8 @@
       "command": "colour.editor.close",
       "files": [
         "desktop/src-tauri/src/colour_editor.rs",
-        "desktop/src/colour/ColourEditor.tsx"
+        "desktop/src/colour/ColourEditor.tsx",
+        "desktop/src/colour/TextureProperties.tsx"
       ]
     },
     {
@@ -34194,6 +34306,7 @@
     {
       "command": "colour.swatch.get",
       "files": [
+        "desktop/src/colour/TextureProperties.tsx",
         "desktop/src/colour/useColourEditor.ts"
       ]
     },
@@ -34207,6 +34320,7 @@
       "command": "colour.swatch.set",
       "files": [
         "desktop/src/colour/ColourEditor.tsx",
+        "desktop/src/colour/TextureProperties.tsx",
         "desktop/src/colour/useColourEditor.ts"
       ]
     },
@@ -36847,6 +36961,60 @@
       "command": "textEdit.viewId",
       "files": [
         "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "textureProperties.cancel",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.deformable",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.name",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.newImage",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.ok",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.preview",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.replace",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.size",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.tile",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
       ]
     },
     {

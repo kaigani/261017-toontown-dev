@@ -11,6 +11,7 @@ import { optionRef } from '../shell/listControl';
 import { css, editedColour, withColour, type EditValue, type Rgba } from './editorModel';
 import { ColourPickers } from './ColourPickers';
 import { GradientBar } from './GradientBar';
+import { TextureProperties } from './TextureProperties';
 import { chipStyle } from './swatchLayout';
 import { useColourEditor } from './useColourEditor';
 
@@ -63,6 +64,15 @@ export function ColourEditor() {
       </div>
     );
   }
+  // A texture's edit is its properties (03 §5.3, §6.6), in the same window.
+  if (ed.swatch?.kind === 'texture')
+    return (
+      <TextureProperties
+        key={`${ed.target.colourId} ${ed.target.styleId}`}
+        target={ed.target}
+        version={ed.swatch}
+      />
+    );
   return (
     <div className="colour-editor" data-tt-role="group" data-tt-id="colourEditor">
       <label className="colour-editor-name">
@@ -89,42 +99,36 @@ export function ColourEditor() {
         />
       </label>
       <FieldRefusal id="colourEditor.name" text={nameRefusal} />
-      {ed.swatch?.kind === 'texture' ? (
-        <p data-tt-role="text" data-tt-id="colourEditor.kind">
-          Kind: Texture (a texture never converts, 03 §6.4)
-        </p>
-      ) : (
-        <label>
-          Kind{' '}
-          <select
-            data-tt-role="comboBox"
-            data-tt-id="colourEditor.kind"
-            data-tt-command="colour.swatch.set"
-            value={ed.swatch?.kind ?? 'solid'}
-            disabled={!ed.swatch}
-            onChange={(e) => {
-              const kind = e.target.value;
-              const t = ed.target;
-              if (!t) return;
-              // A kind switch changes every style at once: the pending edit is committed first (design note 3 §4.3).
-              ed.afterCommit(() => actions.run('colour.swatch.set', { colourId: t.colourId, kind }));
-            }}
-          >
-            {KINDS.map(([kind, label]) => (
-              <option
-                key={kind}
-                value={kind}
-                {...optionRef('colourEditor.kind', kind, label, 'colour.swatch.set', {
-                  colourId: ed.target?.colourId ?? '',
-                  kind,
-                })}
-              >
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <label>
+        Kind{' '}
+        <select
+          data-tt-role="comboBox"
+          data-tt-id="colourEditor.kind"
+          data-tt-command="colour.swatch.set"
+          value={ed.swatch?.kind ?? 'solid'}
+          disabled={!ed.swatch}
+          onChange={(e) => {
+            const kind = e.target.value;
+            const t = ed.target;
+            if (!t) return;
+            // A kind switch changes every style at once: the pending edit is committed first (design note 3 §4.3).
+            ed.afterCommit(() => actions.run('colour.swatch.set', { colourId: t.colourId, kind }));
+          }}
+        >
+          {KINDS.map(([kind, label]) => (
+            <option
+              key={kind}
+              value={kind}
+              {...optionRef('colourEditor.kind', kind, label, 'colour.swatch.set', {
+                colourId: ed.target?.colourId ?? '',
+                kind,
+              })}
+            >
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       {shown?.kind === 'gradient' && (
         <GradientBar
           value={shown}

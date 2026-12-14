@@ -209,6 +209,15 @@ As built (C7.1b step 3d):
 preview thumbnail; Replace image (a file choice); OK and Cancel. OK sends one `colour.swatch.set` ("Edit Texture") with
 every changed field. It has no live preview. 03 asks for none, and Tile applies only to zones painted afterwards.
 
+As built (C7.1b step 3e; built on the proposal, not a stop):
+- The properties are what the editor's window shows when its swatch is a texture. Edit Colour and a double-click open
+  the editor for any swatch (`colour.editor.open`), so a person and an agent take one path, and 03 §5.3's "texture
+  properties for a texture swatch" holds.
+- OK sends the changed fields only, then closes the editor with `commit: false`. With nothing changed, OK only closes.
+- A refusal, such as `colour.imageLoadFailed`, stays on the form with its message.
+- Replace image uses Add Texture's file choice and its remembered folder (`chooseImage`). The new image is named on the
+  form and applied at OK.
+
 ## 5. The tint dialogs (`TintDialog.tsx`, 03 §4.5, §4.6)
 
 - Opened by `colour.tintDialog.open {mode}` (UI state and the `shell.tintDialog` notice).

@@ -1646,10 +1646,7 @@ async function surfaces(): Promise<Surface[]> {
   mark(colourEditor);
   mount(colourEditor, undefined, 'colourEditor');
   await waitFor(() => {
-    if (
-      (document.querySelector('[data-tt-id="colourEditor.name"]') as HTMLInputElement | null)?.value !==
-      'Skin'
-    )
+    if (document.querySelector<HTMLInputElement>('[data-tt-id="colourEditor.name"]')?.value !== 'Skin')
       throw new Error('the editor has not read its swatch');
   });
   out.push(await settled('colourEditor', document.body));
@@ -1685,6 +1682,33 @@ async function surfaces(): Promise<Surface[]> {
       throw new Error('the bar has not drawn');
   });
   out.push(await settled('colourEditor:gradient', document.body));
+  cleanup();
+
+  // The same window on a texture: its properties (design note 3 §4.5).
+  const textureEditor = host(true);
+  textureEditor.handlers['colour.swatch.get'] = () =>
+    ok({
+      paletteId: 'pal_1',
+      index: 2,
+      swatch: {
+        colourId: 'col_wood',
+        name: 'Wood',
+        kind: 'texture',
+        deformable: false,
+        values: { sty_day: { image: 'textures/wood.png', tile: true, width: 64, height: 32 } },
+      },
+      resolved: { image: 'textures/wood.png', tile: true, width: 64, height: 32 },
+      width: 64,
+      height: 32,
+    });
+  textureEditor.editorTarget = { paletteId: 'pal_1', colourId: 'col_wood', styleId: 'sty_day' };
+  mark(textureEditor);
+  mount(textureEditor, undefined, 'colourEditor');
+  await waitFor(() => {
+    if (document.querySelector<HTMLInputElement>('[data-tt-id="textureProperties.name"]')?.value !== 'Wood')
+      throw new Error('the texture properties have not read their swatch');
+  });
+  out.push(await settled('colourEditor:texture', document.body));
   cleanup();
   return out;
 }
