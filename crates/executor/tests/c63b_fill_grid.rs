@@ -588,3 +588,162 @@ fn the_fill_s_edge_is_the_sampled_polygon_and_its_gap_to_the_dense_curve() {
     }
     println!("{}", serde_json::to_string_pretty(&figures).unwrap());
 }
+
+/// The review's rig (`bar`'s bones, Hand turned `angle` degrees at frame 12) skinning a filled ring: the outer
+/// rectangle 600 x 200 drawing units, the inner 440 x 100, both centred at the origin, the band between filled.
+fn ring(h: &ExecutorHandle, quality: &str, angle: f64) -> (String, String) {
+    ok(h, "project.create", json!({"name": "Ring", "onUnsaved": "discard"}));
+    let id = ok(h, "element.create", json!({ "type": "drawing", "name": "Ring" }))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(
+        h,
+        "draw.rectangle.add",
+        json!({ "elementId": id, "frame": 1, "from": {"x": -300, "y": -100}, "to": {"x": 300, "y": 100}, "layer": "new", "thickness": 0.1 }),
+    );
+    let d = drawing_at(h, &id, 1);
+    let layer = get(h, &d)["nodes"][0]["id"].clone();
+    ok(
+        h,
+        "draw.rectangle.add",
+        json!({ "drawingId": d, "from": {"x": -220, "y": -50}, "to": {"x": 220, "y": 50}, "layer": layer, "thickness": 0.1 }),
+    );
+    ok(
+        h,
+        "colour.paint.apply",
+        json!({ "drawingId": d, "points": [{"x": -270, "y": 0}], "colourId": "palette:\"Default\"/swatch:\"Colour 14\"" }),
+    );
+    let name = get(h, &d)["name"].as_str().unwrap().to_owned();
+    ok(
+        h,
+        "xsheet.exposures.set",
+        json!({ "columns": [{ "elementId": id, "from": 1, "to": 48, "exposures": [{ "drawing": name, "from": 1, "to": 48 }] }] }),
+    );
+    let sk = ok(h, "anim.skeleton.create", json!({"name": "Rig", "skinIds": [id]}))["skeletonId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(h, "anim.skeleton.set", json!({"skeletonId": sk, "vectorQuality": quality}));
+    let mut parent: Option<String> = None;
+    let mut hand = String::new();
+    for (name, root, tip) in [
+        ("Arm", Some([-3.0, 0.0]), [-1.0, 0.0]),
+        ("Hand", None, [1.0, 0.0]),
+        ("Finger", None, [3.0, 0.0]),
+        ("Leg", Some([0.0, -1.3]), [0.0, -0.5]),
+    ] {
+        let mut p = json!({"skeletonId": sk, "name": name, "tip": {"x": tip[0], "y": tip[1]}});
+        match root {
+            Some(r) => p["root"] = json!({"x": r[0], "y": r[1]}),
+            None => p["parentBoneId"] = json!(parent),
+        }
+        let b = ok(h, "anim.bone.create", p)["boneId"].as_str().unwrap().to_owned();
+        if name == "Hand" {
+            hand.clone_from(&b);
+        }
+        parent = Some(b);
+    }
+    ok(h, "anim.bone.pose.set", json!({"frame": 12, "bones": [{"boneId": hand, "rotation": angle}]}));
+    (id, sk)
+}
+
+/// F-146 item 2 (design note 12 §13, a known limit): the grid's cells are triangulated with zero-area triangles where
+/// a straight side has several points in one cell (A, B, C collinear, B between). Each such triangle's middle point
+/// lies inside an edge of a triangle with area (the chord), possibly with others of its chain. The deformed fill is the
+/// union of the deformed triangles, each turned counter-clockwise, so where a hidden point moves to the inner side of
+/// its deformed chord the fill's edge is the chord, outside the outline's polygon (through the point) by the point's
+/// distance from the chord: the sagitta. The chord lies in one cell, so it is bounded by the curve's deviation across
+/// one cell. Measured on the bar (its zero-area triangles are on its rigid ends: 0) and on a ring whose inner side's
+/// straight top bends with Hand, at 80 pixels a field.
+#[test]
+fn a_zero_area_rest_triangle_lies_on_a_chord_and_its_sagitta_is_bounded() {
+    let cross = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    let between = |q: [f64; 2], a: [f64; 2], b: [f64; 2]| {
+        cross(a, b, q) == 0.0
+            && (q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1]) > 0.0
+            && (q[0] - b[0]) * (a[0] - b[0]) + (q[1] - b[1]) * (a[1] - b[1]) > 0.0
+    };
+    let mut figures = Vec::new();
+    let mut worst = 0.0f64;
+    for (shape, quality, angle) in [
+        ("bar", "medium", 60.0),
+        ("bar", "highest", 60.0),
+        ("ring", "medium", 60.0),
+        ("ring", "medium", 130.0),
+        ("ring", "medium", -60.0),
+        ("ring", "highest", 130.0),
+    ] {
+        let h = fixture();
+        let (el, sk) = if shape == "bar" { bar(&h, quality) } else { ring(&h, quality, angle) };
+        let err = h.canvas_skin("cameraView", &el, "0000000000000000", 0).unwrap_err();
+        let stamp = err.details["stamp"].as_str().unwrap().to_owned();
+        let p = tt_render::skin::decode_skin(&h.canvas_skin("cameraView", &el, &stamp, 0).unwrap()).unwrap();
+        let (mut zero, mut chords, mut sagitta) = (0usize, 0usize, 0.0f64);
+        for r in &p.records {
+            let tt_render::canvas::Record::Solid { vertices, indices } = r else { continue };
+            if vertices.iter().any(|v| v.flags & tt_render::canvas::VERTEX_STROKE != 0) {
+                continue;
+            }
+            let at = |i: u32| [f64::from(vertices[i as usize].x), f64::from(vertices[i as usize].y)];
+            let tris: Vec<[u32; 3]> = indices.as_chunks::<3>().0.to_vec();
+            let area = |t: &[u32; 3]| cross(at(t[0]), at(t[1]), at(t[2]));
+            let used: std::collections::BTreeSet<u32> = tris.iter().flatten().copied().collect();
+            // The middles of the zero-area triangles, and the points hidden inside an edge of a triangle with area.
+            let mut middles = std::collections::BTreeSet::new();
+            for t in tris.iter().filter(|t| area(t) == 0.0) {
+                zero += 1;
+                for k in 0..3 {
+                    if between(at(t[(k + 1) % 3]), at(t[k]), at(t[(k + 2) % 3])) {
+                        middles.insert(t[(k + 1) % 3]);
+                    }
+                }
+            }
+            let mut hidden_all = std::collections::BTreeSet::new();
+            for t in tris.iter().filter(|t| area(t) != 0.0) {
+                for k in 0..3 {
+                    let (a, b, o) = (t[k], t[(k + 1) % 3], t[(k + 2) % 3]);
+                    let hidden: Vec<u32> =
+                        used.iter().copied().filter(|q| *q != a && *q != b && between(at(*q), at(a), at(b))).collect();
+                    if hidden.is_empty() {
+                        continue;
+                    }
+                    chords += 1;
+                    hidden_all.extend(hidden.iter().copied());
+                    let mut pts = vec![at(a), at(b), at(o)];
+                    pts.extend(hidden.iter().map(|q| at(*q)));
+                    let points: Vec<Value> =
+                        pts.iter().map(|q| json!({"x": q[0] / 100.0, "y": q[1] / 100.0})).collect();
+                    let d: Vec<[f64; 2]> = ok(
+                        &h,
+                        "anim.skeleton.deform.get",
+                        json!({"skeletonId": sk, "frame": 12, "points": points}),
+                    )["points"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|q| [80.0 * q["x"].as_f64().unwrap(), -80.0 * q["y"].as_f64().unwrap()])
+                        .collect();
+                    let len = (d[1][0] - d[0][0]).hypot(d[1][1] - d[0][1]);
+                    let side = cross(d[0], d[1], d[2]);
+                    for q in &d[3..] {
+                        let s = cross(d[0], d[1], *q) / len;
+                        if s * side > 0.0 {
+                            sagitta = sagitta.max(s.abs());
+                        }
+                    }
+                }
+            }
+            let lost: Vec<_> = middles.difference(&hidden_all).collect();
+            assert!(lost.is_empty(), "{shape} {quality}: zero-area middles on no chord: {lost:?}");
+        }
+        assert!(zero > 0, "{shape} {quality}: the fixture has zero-area triangles");
+        worst = worst.max(sagitta);
+        figures.push(json!({
+            "shape": shape, "quality": quality, "handDegrees": angle, "zeroAreaTriangles": zero, "chords": chords,
+            "worstSagittaPixelsAt80": sagitta,
+        }));
+    }
+    println!("{}", serde_json::to_string_pretty(&figures).unwrap());
+    assert!(worst < 2.0, "a sagitta of {worst} px at 80 px a field");
+}

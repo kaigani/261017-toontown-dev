@@ -225,7 +225,7 @@ SI-234 was withdrawn (C6.1a: the scene had its camera). No spec issue was raised
 | SI-246 | the Bone creator's new-chain modifier is the alternate modifier (Alt / Option), as SI-237's add-key modifier; on Windows the menu bar stays asleep after Alt held through a drag, as Windows itself keeps it (rulings F-69, F-113, F-138 item 3; interim) | which key is the new-chain modifier? |
 | SI-247 | the Bone creator's active skeleton is that of the first selected (else the current) skeleton, bone or skin element (ruling F-113; interim) | is that what 05 line 971 means by "no skeleton is active"? |
 | SI-248 | a root bone's position keys are kept and ignored when it is chained, acting again if it is unparented; every writer refuses to change them (ruling F-116 item 2; interim) | should chaining remove them in the same step, or refuse while it has them? |
-| SI-249 | a skin with a vector fill takes the bitmap grid's lines as sample points too: its fills are cut by one grid per skin (the larger side of the fills' rest bounds over 8, 16, 32 or 64), and its fills' rings, strokes' centre lines and the outline pass through the quality's samples plus the grid crossings; up to 10.75 units from the samples-only polygon at medium on the review's rig (ruling F-140; interim) | should 05 §13.3 step 5 name the grid's crossings as samples of a vector skin, or keep a fill on the quality's samples alone? |
+| SI-249 | a skin with a vector fill takes the bitmap grid's lines as sample points too: its fills are cut by one grid per skin (the larger side of the fills' rest bounds over 8, 16, 32 or 64), and its fills' rings, strokes' centre lines and the outline pass through the quality's samples plus the grid crossings; up to 10.75 units from the samples-only polygon at medium on the review's rig (ruling F-140; interim). Measured consequence (F-146): the edge is that polygon, 5.51 pixels (0.0689 field) from the dense curve at medium and 1.09 (0.0136 field) at highest at 80 pixels a field. A curved skin at rest is its samples' polygon: a cubic ellipse 1,284 pixels over 1 level at medium (largest 218) against the same drawing outside a skin (interim: as built) | should 05 §13.3 step 5 name the grid's crossings as samples of a vector skin, or keep a fill on the quality's samples alone? Second (F-146): should a skin whose bones are all at rest be drawn undeformed exactly, at the cost of a visible change when a bone first moves? |
 
 ## 5. Other questions for the user (not spec issues)
 
@@ -406,6 +406,11 @@ M5's §8 limits stand (the commit cost on heavy scenes, keying cost as keys accu
   highest quality; the preparation 13.5 / 23.5 against 12.5 / 19.9 ms at medium and 92.1 / 147.6 against 81.1 / 142.4 ms
   at the highest; the deformation per frame 3.1 / 5.1 against 2.9 / 4.5 ms at medium and 17.9 / 25.5 against 15.5 /
   25.2 ms at the highest (`reviews/M6-C6.3b-handoff-r3.md` §4).
+  The edge is the polygon through the deformed samples and crossings: on the review's rig 5.51 pixels (0.0689 field)
+  from the densely deformed curve at medium and 1.09 (0.0136 field) at highest, at 80 pixels a field (F-146). Where a
+  straight side has several points in one cell, a zero-area rest triangle can let the fill pass the outline by the
+  sagitta across one cell: at most 1.69 pixels at medium on the fixtures measured (design note 12 §13). A curved skin at
+  rest is drawn as its samples' polygon, not as the drawing outside a skin (SI-249's second question; interim as built).
 - **A densely filled skin plays past the 8 ms target at the highest quality** (ruling F-144, a target): 10.3 / 18.4 ms
   p95 of the view's work per frame on F-140's filled band; at medium 2.7 / 4.8 ms (§3 item 14).
 

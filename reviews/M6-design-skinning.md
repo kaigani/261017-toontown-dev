@@ -521,3 +521,38 @@ grab takes the dry run alone, `sceneDragPreview`).
   rest, bent and stretched (`seams`).
 - The window's deformation check fixtures (`deform-check`) are regenerated from the new payload; the window still
   deforms it as the kernel does.
+
+**Known limits (ruling F-146; none is built).**
+- **The edge is the sampled polygon.** A fill's deformed edge is the polygon through the deformed samples and grid
+  crossings, not the densely deformed curve (05 line 956). On the review's rig (Hand 60 degrees, the free Leg), the
+  largest distance from the dense curve (every 2 units) to that polygon, at 80 pixels a field: low 22.86 pixels
+  (0.2857 field), medium 5.51 (0.0689), high 3.22 (0.0402), highest 1.09 (0.0136), the worst on the bottom side right
+  of the joint (`c63b_fill_grid`, `the_fill_s_edge_is_the_sampled_polygon_and_its_gap_to_the_dense_curve`; the
+  headless session's case 1 found the same medium and highest figures independently). This is the quality's sampling
+  (SI-249's measured consequence): the live session's paper gaps (C63B-R3L-01) are it.
+- **Zero-area rest triangles, and the fill past the outline by a sagitta.** Where a straight side has three or more
+  points in one cell (samples and crossings), the cell's triangulation can give zero-area triangles: A, B, C collinear,
+  B between (the headless session's case 10: bar 4 at medium and 18 at highest, the ring 8 and 38, the cubic ellipse
+  none). From the code: `rest_triangles` keeps every triangle `tessellate_with` gives a cell, each piece's vertices on the
+  ring; the deformed fill is the non-zero union of its deformed triangles, each turned counter-clockwise again (§10),
+  in the export and in the window alike. Measured on the payload, every zero-area triangle's middle point lies strictly
+  inside an edge of a triangle with area (the chord), alone (the ring: 8 chords for 8) or with others of its chain
+  under one chord (the bar: 2 chords for 4, 6 for 18). So the reading holds with that correction: after the
+  deformation the union's edge there is the outer hull of the chord A'C' and the polyline through the hidden points;
+  where a hidden point B' lies on the inner side of the chord (the chord's triangle's side), the fill passes outside
+  the outline's polygon (which goes through B') by that point's distance from the chord, the sagitta. All the points are in
+  one cell (case 10's cell fit), so the sagitta is bounded by the deformed side's deviation from a straight line across
+  one cell. The worst, at 80 pixels a field: the bar 0 (its zero-area triangles are on its ends, which move rigidly);
+  on the review's rig skinning the ring (outer 600 x 200 units, inner 440 x 100), Hand turned 130 degrees, 1.52 pixels
+  at medium and 0.10 at highest, the inner rectangle's top side (`c63b_fill_grid`,
+  `a_zero_area_rest_triangle_lies_on_a_chord_and_its_sagitta_is_bounded`, which also asserts below 2 pixels); on the
+  headless session's rig (the free bone's zone tiny) 1.69 pixels at medium (the second joint at 130 degrees) and 0.12
+  at highest, every bend of its cases 2 to 4 (30, 60, 90, 130 and -60 degrees, either joint, the stretch). The
+  triangulation is not changed now.
+- **A curved skin at rest is its samples' polygon.** A skin is discretised before the deformation (05 line 956) at
+  rest too, so a curved drawing whose bones are all at rest differs from the same drawing outside a skin (drawn with
+  the renderer's own curve flattening): the headless session's cubic ellipse, 1,284 pixels over 1 level at medium
+  (largest 218) and 1,168 at highest (largest 59); judged against its own sampled polygon within 2 pixels, 0 wrong.
+  Straight-sided drawings agree within 1 level. This dates from C6.3a. SI-249 asks the user whether a skin whose bones
+  are all at rest should be drawn undeformed exactly, at the cost of a visible change when a bone first moves; interim:
+  as built.

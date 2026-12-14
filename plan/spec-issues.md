@@ -3190,6 +3190,16 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** should 05 §13.3 step 5 say that a vector skin's paths are also sampled at its grid's crossings (and
   name the grid), or should a vector fill stay on the quality's samples alone, accepting either chords across a bend or
   a fill that leaves its deformed ring?
+- **Measured consequence (ruling F-146):** the fill's deformed edge is the polygon through the deformed samples and
+  grid crossings (the headless session's case 1: 0 wrong pixels beyond 2 pixels at medium and highest), not the densely
+  deformed curve. On the review's rig, the polygon against the dense curve at 80 pixels a field: medium 5.51 pixels
+  (0.0689 field), highest 1.09 pixels (0.0136 field) (low 22.86, high 3.22; `c63b_fill_grid`). The live session's paper
+  gaps inside the dense curve (C63B-R3L-01) are this sampling; nothing is built.
+- **Second question (ruling F-146):** a curved skin at rest is drawn as its samples' polygon ("Vector drawings are
+  discretised before deformation"), so it differs from the same drawing outside a skin: a cubic ellipse 1,284 pixels
+  over 1 level at medium (largest 218), 1,168 at highest (largest 59); straight-sided drawings agree within 1 level.
+  Should a skin whose bones are all at rest be drawn undeformed exactly, at the cost of a visible change when a bone
+  first moves? **Interim:** as built (dates from C6.3a). Design note 12 §13, known limits.
 
 ## Spec A additions proposed by M4, for the user
 
