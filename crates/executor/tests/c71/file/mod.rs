@@ -3,6 +3,7 @@
 
 use crate::file_support as support;
 
+mod concurrency;
 mod hostile;
 mod measure;
 mod policy;

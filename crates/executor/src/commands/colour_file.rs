@@ -377,6 +377,85 @@ fn read_manifest(v: &Value) -> Result<Vec<PaletteIn>, CommandError> {
     Ok(out)
 }
 
+/// A palette file's work that needs no document (ruling G-11): read, parsed and checked, and every texture the archive
+/// holds decoded and encoded for the package (each texture's own outcome kept: a texture is refused only when the import
+/// uses it).
+#[derive(Debug)]
+pub(crate) struct Prepared {
+    palettes: Vec<PaletteIn>,
+    textures: BTreeMap<String, Result<super::colour_texture::Encoded, CommandError>>,
+}
+
+/// Prepares the palette file at `path` (already resolved and allowed).
+///
+/// # Errors
+/// The file's refusals: `colour.invalidPath`, `colour.invalidFile`, `colour.unsupportedVersion`,
+/// `colour.invalidValue`.
+pub(crate) fn prepare(path: &Path) -> Result<Prepared, CommandError> {
+    #[cfg(feature = "test-hooks")]
+    crate::hooks::import_gate(path);
+    let src = read_source(path)?;
+    let palettes = read_manifest(&src.manifest)?;
+    let mut textures = BTreeMap::new();
+    if let Some(z) = &src.archive {
+        for pal in &palettes {
+            for s in &pal.swatches {
+                for v in s.values.values() {
+                    let SwatchValue::Texture(t) = v else { continue };
+                    if textures.contains_key(&t.image) || z.entry(&t.image).is_none() {
+                        continue;
+                    }
+                    let encoded = z
+                        .read(&t.image, super::colour_texture::MAX_FILE_BYTES)
+                        .map_err(|e| container_error(path, &e))
+                        .and_then(|bytes| super::colour_texture::encode_bytes(&bytes, &t.image, "/path"));
+                    textures.insert(t.image.clone(), encoded);
+                }
+            }
+        }
+    }
+    Ok(Prepared { palettes, textures })
+}
+
+/// One prepared file: its number, its path and the preparation's outcome.
+type PreparedEntry = (u64, PathBuf, Result<Prepared, CommandError>);
+
+/// Palette files prepared on the caller's thread before the import reaches the document thread (ruling G-11), each
+/// taken by the import's handler; a handler that finds none prepares the file itself (a batch, a dry run).
+#[derive(Debug, Default)]
+pub struct PreparedImports {
+    entries: std::sync::Mutex<Vec<PreparedEntry>>,
+    next: std::sync::atomic::AtomicU64,
+}
+
+/// Most prepared files kept at once: one per caller importing now.
+const PREPARED_KEPT: usize = 8;
+
+impl PreparedImports {
+    /// Keeps a prepared file; answers its number, which [`PreparedImports::discard`] takes when the call returns.
+    pub(crate) fn put(&self, path: PathBuf, prepared: Result<Prepared, CommandError>) -> u64 {
+        let id = self.next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let mut all = self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if all.len() >= PREPARED_KEPT {
+            drop(all.remove(0));
+        }
+        all.push((id, path, prepared));
+        id
+    }
+
+    /// The oldest prepared file of `path`, taken.
+    fn take(&self, path: &Path) -> Option<Result<Prepared, CommandError>> {
+        let mut all = self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let at = all.iter().position(|(_, p, _)| p == path)?;
+        Some(all.remove(at).2)
+    }
+
+    /// Drops a prepared file its import did not take (the call was refused before its handler ran).
+    pub(crate) fn discard(&self, id: u64) {
+        self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|(i, _, _)| *i != id);
+    }
+}
+
 /// An id from the file kept when it is valid and unused, else a new one.
 fn keep_or_new(cx: &mut Cx, given: Option<&str>, used: &BTreeSet<String>, ty: ObjectType) -> Result<Id, CommandError> {
     if let Some(g) = given
@@ -401,8 +480,14 @@ fn keep_or_new(cx: &mut Cx, given: Option<&str>, used: &BTreeSet<String>, ty: Ob
 )]
 pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<ImportResult, CommandError> {
     let path = crate::persistence::path_param(cx, &p.path, "/path")?;
-    let src = read_source(&path)?;
-    let mut palettes = read_manifest(&src.manifest)?;
+    // Read, parsed, checked and its textures decoded before the call reached the document thread when it could be
+    // (ruling G-11: a query is answered meanwhile), else here.
+    let prepared = match cx.session().imports.take(&path) {
+        Some(done) => done,
+        None => prepare(&path),
+    }?;
+    let mut textures = prepared.textures;
+    let mut palettes = prepared.palettes;
     if let Some(names) = &p.palette_names {
         palettes.retain(|x| x.name.as_ref().is_some_and(|n| names.contains(n)));
     }
@@ -430,13 +515,9 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
                 if stored.contains_key(&t.image) || missing.contains(&t.image) {
                     continue;
                 }
-                let present = src.archive.as_ref().and_then(|z| z.entry(&t.image).map(|_| z));
-                match present {
-                    Some(z) => {
-                        let bytes = z
-                            .read(&t.image, super::colour_texture::MAX_FILE_BYTES)
-                            .map_err(|e| container_error(&path, &e))?;
-                        let r = super::colour_texture::intake_bytes(cx, &bytes, &t.image, "/path")?;
+                match textures.remove(&t.image) {
+                    Some(encoded) => {
+                        let r = super::colour_texture::keep(cx, encoded?);
                         stored.insert(t.image.clone(), r);
                     }
                     None => missing.push(t.image.clone()),

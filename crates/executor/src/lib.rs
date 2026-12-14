@@ -294,6 +294,8 @@ pub struct ExecutorHandle {
     thumbs: Arc<thumbnails::Service>,
     /// Long skin weight computations (F-93), shared with the session's staging.
     skin_jobs: Arc<skin_jobs::SkinJobs>,
+    /// Palette files prepared on the caller's thread (ruling G-11), shared with the import's handler.
+    imports: Arc<commands::colour_file::PreparedImports>,
     _guard: Arc<ShutdownGuard>,
 }
 
@@ -384,6 +386,7 @@ impl ExecutorHandle {
         env.poster = Some(Poster(tx.clone()));
         let mut session = session::Session { jobs: jobs.clone(), env, ..session::Session::default() };
         let skin_jobs = session.skin_jobs.clone();
+        let imports = session.imports.clone();
         // The playback clock (09 §2.3; M5 C5.1a): its control channel lives in the session, its thread starts below.
         let (clock_tx, clock_rx) = mpsc::channel::<commands::playback::ClockControl>();
         session.timeline.playback.clock = Some(clock_tx);
@@ -457,7 +460,20 @@ impl ExecutorHandle {
             })
             .map_err(|e| CommandError::internal(format!("cannot start the playback clock: {e}")))?;
         let guard = Arc::new(ShutdownGuard(tx.clone(), Mutex::new(Some(done_rx))));
-        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, skin_jobs, _guard: guard })
+        Ok(Self {
+            tx,
+            registry,
+            jobs,
+            subscribers,
+            shell,
+            config,
+            cancel,
+            recovery,
+            thumbs,
+            skin_jobs,
+            imports,
+            _guard: guard,
+        })
     }
 
     /// Handler panics contained so far (ruling E-29; reported on stderr and by the host-only `shell.handlerPanicked`
@@ -717,13 +733,39 @@ impl ExecutorHandle {
         if let Some(io) = _slot.as_ref().and_then(|_| self.shell.attached_io()) {
             return (attached_screenshot(io.as_ref(), &params, self.config.budget), false);
         }
+        // Ruling G-11: a palette import's file is read, parsed, checked and its textures decoded here, on the caller's
+        // thread, so the document thread answers other calls meanwhile; its handler takes the result.
+        let prepared = self.prepare_import(&inv);
         let called = match probe {
             None => self.call(&what, |r| Request::Invoke(inv, r)),
             Some(_) if query => self.call_with(&what, |r| Request::Invoke(inv, r), cancelled, Link::Notify),
             Some(c) => self.call_until(&what, |r| Request::Invoke(inv, r), c),
         };
+        if let Some(id) = prepared {
+            self.imports.discard(id);
+        }
         let (env, cached) = called.unwrap_or_else(|e| (Envelope::error(e, None), false));
         (self.waited(&params, env, cancelled, what == "inspect.screenshot"), cached)
+    }
+
+    /// Prepares the file of a `colour.palette.import` on this thread (ruling G-11) when its path is one the caller may
+    /// read (an agent's roots are checked on the document thread first, as the handler checks them). Answers the
+    /// prepared file's number, or `None` when the handler is to prepare it (not an import, a dry run, a path refused).
+    fn prepare_import(&self, inv: &Invocation) -> Option<u64> {
+        if inv.command != "colour.palette.import" || inv.options.dry_run {
+            return None;
+        }
+        let given = inv.params.get("path")?.as_str()?.to_owned();
+        let origin = inv.origin.clone();
+        let path = Poster(self.tx.clone())
+            .run(self.config.budget, move |core| {
+                let p = tt_persist::fsx::absolute(&given, "/path").ok()?;
+                persistence::check_roots(core.session()?, &origin, &p, "/path").ok()?;
+                Some(p)
+            })
+            .ok()??;
+        let prepared = commands::colour_file::prepare(&path);
+        Some(self.imports.put(path, prepared))
     }
 
     /// Runs a batch (11 §7.3).
@@ -1459,6 +1501,54 @@ pub mod hooks {
     /// pending while ordinary commands answer at their normal speed).
     pub fn set_thumbnail_delay_ms(ms: u64) {
         THUMBNAIL_DELAY_MS.store(ms, Ordering::Release);
+    }
+
+    /// Palette files whose preparation waits (by file name): entered, released.
+    static IMPORT_GATES: std::sync::Mutex<Vec<(String, bool, bool)>> = std::sync::Mutex::new(Vec::new());
+    static IMPORT_GATE_MOVED: std::sync::Condvar = std::sync::Condvar::new();
+
+    fn gates() -> std::sync::MutexGuard<'static, Vec<(String, bool, bool)>> {
+        IMPORT_GATES.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The next preparation of a palette file named `name` waits until [`release_import`] (ruling G-11's test: a query
+    /// is answered while an import reads its file). Gated by name, so other tests' imports never wait.
+    pub fn gate_import(name: &str) {
+        gates().push((name.to_owned(), false, false));
+    }
+
+    /// Waits until a preparation of `name` has entered its gate; false after `timeout`.
+    #[must_use]
+    pub fn wait_import_entered(name: &str, timeout: std::time::Duration) -> bool {
+        let guard = gates();
+        let (held, waited) = IMPORT_GATE_MOVED
+            .wait_timeout_while(guard, timeout, |g| !g.iter().any(|(n, entered, _)| n == name && *entered))
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        drop(held);
+        !waited.timed_out()
+    }
+
+    /// Lets the gated preparation of `name` go on.
+    pub fn release_import(name: &str) {
+        for g in gates().iter_mut().filter(|(n, _, _)| n == name) {
+            g.2 = true;
+        }
+        IMPORT_GATE_MOVED.notify_all();
+    }
+
+    /// Called by the preparation: waits at a gate of the file's name (at most a minute), then removes it.
+    pub(crate) fn import_gate(path: &std::path::Path) {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let mut guard = gates();
+        let Some(g) = guard.iter_mut().find(|(n, entered, _)| *n == name && !*entered) else { return };
+        g.1 = true;
+        IMPORT_GATE_MOVED.notify_all();
+        let (mut guard, _) = IMPORT_GATE_MOVED
+            .wait_timeout_while(guard, std::time::Duration::from_secs(60), |g| {
+                g.iter().any(|(n, _, released)| *n == name && !*released)
+            })
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.retain(|(n, _, _)| *n != name);
     }
 
     static HELD_TEXTURES: AtomicU64 = AtomicU64::new(0);

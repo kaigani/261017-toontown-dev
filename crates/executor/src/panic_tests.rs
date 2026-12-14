@@ -164,6 +164,10 @@ fn every_session_field_is_classified_against_the_rollback() {
         // Shared with the executor handle, which alone starts skin payload jobs (`canvas_skin`, never inside a call):
         // a call only reads it (its staging's `anim.busyDeforming` check), so a failed call leaves it as it was.
         skin_jobs: _,
+        // Shared with the executor handle, which puts a palette file it prepared before the call (ruling G-11): a call
+        // only takes the entry of its own file, and a failed call's taken entry is not put back, so the next import of
+        // the file prepares it again (the file as it is then).
+        imports: _,
         // Settings and the persistence environment: a call changes them only through deferred effects, which a failed
         // call never applies.
         env: _,

@@ -27,7 +27,12 @@ Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11 and Q5 by G-12 (`review
     stroke-append and key fast paths (C42B-R1-04, F-52): the typed palette is built once and checked as a whole, and in
     test builds the general path runs beside it as the commit oracle. The commit's 120 ms would need the same look. It
     is model work under the commit oracle's rules.
-- **Interim, built on (not a stop):** (A) goes into C7.1a's fix list now. (B) goes on the M11 list with its fixture
-  unless you rule it in.
+- **Interim, built on (not a stop):** (A) is built. The handle checks the path's roots on the document thread, prepares
+  the file on the caller's thread, and the handler takes the prepared file by path (`PreparedImports` in the session).
+  Tests: `c71a_file::concurrency::queries_are_answered_while_an_import_reads_its_file` holds the import inside its
+  preparation with a test hook; a window query and an agent query are both answered, then the import commits as one
+  step. It fails with the preparation turned off (tried: the queries wait 60 s for the hook). The second test,
+  `a_prepared_import_and_an_import_in_a_batch_give_the_same_palettes`, also checks that a dry run imports nothing.
+  (B) goes on the M11 list with its fixture unless you rule it in.
 - **Please rule:** (A) now and (B) at M11; or both now; or (A) alone with the document part's wait accepted.
 

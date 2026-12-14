@@ -308,6 +308,8 @@ pub(crate) struct Session {
     pub jobs: Arc<JobTable>,
     /// Long skin weight computations (F-93): shared with the handle, which starts them.
     pub skin_jobs: Arc<crate::skin_jobs::SkinJobs>,
+    /// Palette files the handle prepared off the document thread (ruling G-11), taken by the import's handler.
+    pub imports: Arc<crate::commands::colour_file::PreparedImports>,
     pub events: Vec<Event>,
     /// The kernel clipboard (01 §12.4 `Clipboard`), `null` when empty. Shared and replaced whole, never edited in
     /// place, so prechecks can read facts about it once per clipboard (`memo`, ruling O-24).

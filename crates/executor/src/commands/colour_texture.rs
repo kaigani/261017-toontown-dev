@@ -63,6 +63,43 @@ pub(crate) fn check_side(img: &tt_io::image::Rgba, pointer: &str) -> Result<(), 
 /// # Errors
 /// `colour.invalidValue` past the side bound; `colour.imageLoadFailed` when the PNG cannot be written.
 pub(crate) fn store(cx: &mut Cx, img: &tt_io::image::Rgba, pointer: &str) -> Result<(String, u32, u32), CommandError> {
+    let e = encoded(img, pointer)?;
+    Ok(keep(cx, e))
+}
+
+/// A texture's package entry, its premultiplied PNG and its size: [`store`]'s work that needs no document, so the
+/// palette import can do it before it reaches the document thread (ruling G-11).
+#[derive(Debug)]
+pub(crate) struct Encoded {
+    pub entry: String,
+    pub png: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// Keeps an encoded texture in the project package (not in a dry run) and answers its entry and size.
+pub(crate) fn keep(cx: &mut Cx, e: Encoded) -> (String, u32, u32) {
+    if !cx.dry_run()
+        && let Ok(p) = cx.project_mut()
+    {
+        // Content-addressed: storing it again is harmless; an entry no swatch references is dropped at the next save.
+        p.store.blobs.insert(e.entry.clone(), tt_persist::container::BlobData::Bytes(Arc::new(e.png)));
+    }
+    (e.entry, e.width, e.height)
+}
+
+/// Decodes texture bytes (named `name`, its extension choosing the decoder) and encodes them for the package.
+///
+/// # Errors
+/// `colour.imageLoadFailed`; `colour.invalidValue` past the side bound.
+pub(crate) fn encode_bytes(bytes: &[u8], name: &str, pointer: &str) -> Result<Encoded, CommandError> {
+    let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_owned);
+    let img = tt_io::image::decode(bytes, ext.as_deref(), &tt_io::image::LIMITS)
+        .map_err(|e| load_failed(name, pointer, &e.message()))?;
+    encoded(&img, pointer)
+}
+
+fn encoded(img: &tt_io::image::Rgba, pointer: &str) -> Result<Encoded, CommandError> {
     check_side(img, pointer)?;
     let mut premul = img.pixels.clone();
     for px in premul.as_chunks_mut::<4>().0 {
@@ -75,13 +112,7 @@ pub(crate) fn store(cx: &mut Cx, img: &tt_io::image::Rgba, pointer: &str) -> Res
         tt_render::encode_png(&premul, img.width, img.height).map_err(|e| load_failed("", pointer, &e.to_string()))?;
     let hash = tt_persist::fsx::sha256(&png);
     let entry = format!("textures/{}.png", &hash[..16]);
-    if !cx.dry_run()
-        && let Ok(p) = cx.project_mut()
-    {
-        // Content-addressed: storing it again is harmless; an entry no swatch references is dropped at the next save.
-        p.store.blobs.insert(entry.clone(), tt_persist::container::BlobData::Bytes(Arc::new(png)));
-    }
-    Ok((entry, img.width, img.height))
+    Ok(Encoded { entry, png, width: img.width, height: img.height })
 }
 
 /// Reads, decodes and stores a texture image from a file path (Add Texture, 03 §5.2).
@@ -103,22 +134,6 @@ pub(crate) fn intake(cx: &mut Cx, path: &str, pointer: &str) -> Result<(String, 
     let ext = p.extension().and_then(|e| e.to_str()).map(str::to_owned);
     let img = tt_io::image::decode(&bytes, ext.as_deref(), &tt_io::image::LIMITS)
         .map_err(|e| load_failed(path, pointer, &e.message()))?;
-    store(cx, &img, pointer)
-}
-
-/// Decodes bytes already in memory (a palette file's entry) and stores them.
-///
-/// # Errors
-/// As [`store`]; `colour.imageLoadFailed` when the bytes are not an image.
-pub(crate) fn intake_bytes(
-    cx: &mut Cx,
-    bytes: &[u8],
-    name: &str,
-    pointer: &str,
-) -> Result<(String, u32, u32), CommandError> {
-    let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_owned);
-    let img = tt_io::image::decode(bytes, ext.as_deref(), &tt_io::image::LIMITS)
-        .map_err(|e| load_failed(name, pointer, &e.message()))?;
     store(cx, &img, pointer)
 }
 
