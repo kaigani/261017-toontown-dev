@@ -2,11 +2,11 @@
 
 Branch `m6-staging-animation` off `main` at `d602880b` (the M5 merge `3a1f4355`, tag `m5`). Builder: Claude Opus 5.5.
 Plans, each with its ruling ledger: `reviews/M6-C6.1-plan.md` (from F-1), `reviews/M6-C6.2-plan.md` (C6.2a and C6.2b,
-to F-109), `reviews/M6-C6.3-plan.md` (C6.3a and C6.3b, from F-110; the last F-136). Design notes:
+to F-109), `reviews/M6-C6.3-plan.md` (C6.3a and C6.3b, from F-110; the last F-144). Design notes:
 `reviews/M6-design-*.md` (fourteen).
 
-**Final form (ruling F-136).** Every section is complete. Three entries change at the merge: C6.3b's closure and the M6
-line (§1), and the last run of §7. Nothing else waits.
+**Final form (rulings F-136, F-144).** Every section is complete for the whole of M6, through C6.3b's handoff r3. Three
+entries change at the merge: C6.3b's closure and the M6 line (§1), and the last run of §7. Nothing else waits.
 
 ## 1. Checkpoints and closures
 
@@ -19,14 +19,15 @@ line (§1), and the last run of §7. Nothing else waits.
 | C6.2a | kernel: F-29 (the typed channel edit, the key fast path, the undo of key edits), the Motion and Record tools, the function editor's state and plot, motion recording, the motion-point and channel clipboard, the wedge drag, Select Current Camera | **passed (ruling F-72; head `c6af0ff0`, run 47471687036 42 of 42; round 1 six P2, round 2 clean; F-32's key-edit bound recorded as not met, F-59)** |
 | C6.2b | window: the function editor panel, the motion path UI, the camera page, recording's options and dots, paste and cut special dialogs | **passed (ruling F-109;** head `864d4217`, run 47691805504 42 of 42): four handoffs. Findings: round 1 static six P2 and the unbuilt parts of 05 §11, live A two P2, live B seven P2; round 2 static two P2, live C four P2, live D none and one gap (several motion points); round 3 two P2; round 4 none. No P1 in any round. Delivered beyond the first handoff's scope: §2. Budgets: the plot read of a 1,000-key channel 26 to 30 ms on the efficiency cores against the 33 ms window bound (F-85), met; the 1,000-key drag preview reported only (F-86). Open for the user: SI-241, SI-243, SI-244, SI-245; the manual scripts under `reviews/manual/M6/C6.2b-*` |
 | C6.3a | kernel: bones and skeletons (the 16 commands), kinematics, skinning in renders and exports, the TTSK payload and its job, the bone tools in the gesture kernel, the bone overlay, E4's bone part | **passed (ruling F-122;** head `1b2d5448`, run 47799006281 42 of 42): three handoffs. Findings: round 1 static one four P2 and one P3, static two four P2, headless one P1 (bones moved out of their skeleton by a generic attach); round 2 one P2 (a cut chain could not be pasted). All closed: 05 §13.1 is a rule of the document, with a registry walk over every command and a repair on open. Reviewer binaries in the suite: `c63a_r1_kinematics`, `_commands`, `_skin`, `_robust`, `c63a_r2_fixes`, `_gestures`, `_skin` (one authorised one-line diff, F-119). Budgets met, one deformation receipt of five at 4.11 ms against 4 ms recorded (F-112). Left for C6.3b by ruling: the Scale tool on bones (F-114), form 1.9's skin members and `canvas_skin` (F-111), the furniture handle kinds, the lock rule's D-39 rows and live step (F-120), the generic moves' rest conversion (F-123). Open for the user: SI-246, SI-247, SI-248 |
-| C6.3b | window: the Bone tools palette, the bone overlay and the deformed skin drawn, the bone and skeleton pages, the Timeline's skeleton rows, the Animation menu's items; E4 interactive | **round 2 under way (ruling F-136).** Handoff r1 on product head `f3b9c9ea` (run 49107230475 42 of 42); round 1 (a static reading, live A 18 of 24 steps, live B 24 of 25), no P1: four of the handoff's own questions ruled fixes (F-125 the translucent fold, F-126 the deformed outline, F-127 a very large skin's payload: TTSK 2.0, F-128 the budget skin's line), the static reading's nine items (F-130), live A's seven (F-131), live B's three (F-132); F-133 to F-135 on the fix round's questions. Handoff r2 on `2139c6b0` (run 49155504967 42 of 42; `reviews/M6-C6.3b-handoff-r2.md` at `2c6ec71d`). Both round 1 review branches merged unchanged; no reviewer file edited. Budgets met (`reviews/M6-C6.3b-handoff-r2.md` §8). Open for the user: none new (SI-246 to SI-248 are C6.3a's). **At the merge:** the closing ruling, its head and run |
+| C6.3b | window: the Bone tools palette, the bone overlay and the deformed skin drawn, the bone and skeleton pages, the Timeline's skeleton rows, the Animation menu's items; E4 interactive | **round 3 under way (ruling F-144).** Handoff r1 on product head `f3b9c9ea` (run 49107230475 42 of 42); round 1 (a static reading, live A 18 of 24 steps, live B 24 of 25), no P1: four of the handoff's own questions ruled fixes (F-125 the translucent fold, F-126 the deformed outline, F-127 a very large skin's payload: TTSK 2.0, F-128 the budget skin's line), the static reading's nine items (F-130), live A's seven (F-131), live B's three (F-132); F-133 to F-135 on the fix round's questions. Handoff r2 on `2139c6b0` (run 49155504967 42 of 42; `reviews/M6-C6.3b-handoff-r2.md` at `2c6ec71d`); round 2 (a static reading, a live session, a headless session), no P1: the static reading's four fixes and one line (F-137), the live session's three (F-138: the deformed outline off the skin's edge, found to be the fill's triangulation and fixed by the fill grid; a bone click's Timeline selection and page; the first Alt alone after an Alt drag), the headless session none (F-139); F-140 to F-143 on the fix pass's questions. Handoff r3 on `153af04d` (run 49199056596 42 of 42; `reviews/M6-C6.3b-handoff-r3.md` at `382ae7a0`). Every review branch merged unchanged. Reviewer files edited under ruling: `c63a_r2_skin.rs` case 12 and `c63b_r2_surfaces.rs` case 09b, one expectation each (F-141); `c63b_r2_sparse.rs` case 04/05's memory read on Windows only (F-143). Reviewer binaries in the suite: `c63b_r2_sparse`, `_surfaces`, `_structure` (in `check properties`, F-142). Budgets met (handoff r3 §9); one target missed and recorded, a densely filled skin's playback at the highest quality (F-144; §3 item 14). Open for the user: SI-249. **At the merge:** the closing ruling, its head and run |
 
 **M6 passes when C6.3b passes:** C6.1a with F-26, C6.1p with F-39, C6.1b with F-55, C6.1c with F-84, C6.2a with F-72,
 C6.2b with F-109, C6.3a with F-122, C6.3b with (at the merge).
 
 CI grew from 40 jobs (M5) to 42: `scene gui` on both systems (C6.1b: the D-39 table's scene, animation and bone rows,
-split from `desktop gui` by the rows' family). `check properties` carries whole binaries moved from the Windows
-`check` job's workspace step (F-115; F-63's split).
+split from `desktop gui` by the rows' family). `check properties` carries whole binaries moved from the `check`
+jobs' workspace step (F-63's split): C6.3a's ten (F-115), and C6.3b's eleven with its three round 2 reviewer binaries
+(F-142).
 
 ## 2. What M6 delivered
 
@@ -59,6 +60,15 @@ split from `desktop gui` by the rows' family). `check properties` carries whole 
   §11); TTSK 2.0's sparse weights, with a skin past 2^23 non-zero weights drawn undeformed with its notice (F-127,
   F-133); the skin's preparation inside its job, with progress and a Cancel acknowledged at once (F-93, F-134); the bone
   and skeleton pages; the Timeline's skeleton rows and drops; the Animation menu's skeleton items; E4 by real input.
+  From round 2's fix pass:
+  - a skin's fills are cut by one grid per skin, so a bent fill stays inside its deformed edge, and its line and outline
+    pass through the same deformed points (F-140; SI-249);
+  - a warped translucent paint is composited once, so no cell boundary shows (F-140 item 2);
+  - a click with a bone tool or a scene tool selects the Timeline's rows, makes its node current and shows its page
+    (F-138 item 2);
+  - Alt's release is left to the system, so the first Alt alone after an Alt drag wakes the menu bar (F-138 item 3);
+  - a skin whose new payload fails is drawn undeformed, never in an older pose, and Scale's bone preview is
+    transformed once (F-137).
 - **Parity and coverage.** The 13 deferred entries M6 owned are all built (§3). The D-39 table covers every new
   control with rows or a reason (CI's `scene gui`); every new command has its recorded example result, and every new
   message code its help line.
@@ -149,6 +159,12 @@ The work deferred by ruling, by owner:
   - **The plan's receipt skin** (10,095 vertices, 30 bones) prepares and weighs in 13.6 to 21.2 ms.
   - **The fix:** divide the fill, or make the tessellator cheaper for a dense outline (C6.3b handoff r2 §10).
 
+- **Owned by M11 C11.1, a target (rulings F-144, F-96): a densely filled skin's playback at the highest quality.**
+  F-140's filled band (a closed pencil band of 2 × 240 points, 600 × 80 units, painted inside, 30 bones) takes 10.3 /
+  18.4 ms p95 of the view's work per frame in playback at the highest quality (performance / efficiency cores) against
+  the 8 ms target; at medium 2.7 / 4.8 ms. 77 % of its 70,139 vertices are its own closed line, sampled 32 a segment;
+  the fill grid adds 2.5 % of the weight pairs (`reviews/M6-C6.3b-handoff-r3.md` §4). No bound.
+
 - **Owned by M9 (ruling F-94): the skeleton motion templates.** 05 §13.7: "The application SHOULD ship ready-made
   skeleton motion templates (library, section 08) for human and animal rigs in front, side and three-quarter views,
   covering at least walking, running, jumping, dancing, waving, sitting, stretching and idle head movements. The content
@@ -176,6 +192,7 @@ The work deferred by ruling, by owner:
 | 11 | `anim.depth.move`'s precheck growing with the selection | F-124 | above |
 | 12 | A skin's preparation: interruptible, and cheaper for a dense outline | F-134 item 4 | above |
 | 13 | The macOS `lint` job's IPC boundary test near its 120 s bound | proposed (§6) | §6 |
+| 14 | A densely filled skin's playback at the highest quality (a target, no bound) | F-144 | above |
 
 ## 4. The open spec issues for the user (SI-092 first, then those M6 raised, SI-225 onward)
 
@@ -245,6 +262,8 @@ SI-234 was withdrawn (C6.1a: the scene had its camera). No spec issue was raised
 | the builder's `c41` `availability::passes_stay_constant_on_a_large_project` (`check (windows-latest)`: steady pass 123.5 ms against 100) | 49093170603 (on `795b91ec`, cancelled once superseded) | **a product defect of C6.3b:** the Animation menu's three skeleton prechecks built a map of the whole scene per step in every availability pass; a node's parent and ancestors now come from one walk of its scene's tree (`00fc72cd`; `reviews/M6-C6.3b-handoff.md` §3) |
 | the builder's eight bone-tool D-39 rows, MCP form (`scene gui`, both systems) | 49098814481 (on `00fc72cd`) | **the table's own faults** (undo labels; a bone placed below the view), fixed locally before the run in `6be494c3`; green on 49107230475 |
 | `desktop/src/ipc/boundary.lint.test.ts` "the committed source tree is clean and no deeper than the per-depth rules cover" (`lint (macos-latest)`): timed out at its 120 s bound (the file took 152 s) | 49129521391 (on `971572d8`, a design note commit) | **a margin, not a defect: not rerun, not changed.** `desktop/src` was unchanged since the green run 49107230475 (`f3b9c9ea`), where the same test took 92.4 s on the macOS runner; after it 102.6 s (49141459812) and 37.9 s (49155504967); on Windows in the red run itself 53.4 s. It lints the whole committed tree in one test; proposed for M11 C11.1 (§3 item 13): split it by directory or raise its bound with a measured margin. No product commit during C6.3b's round 2 (F-136) |
+| the reviewer's `c63a_r2_skin` case 12 (`check`, both systems: the exact `4 * n` fill vertex count); the builder's byte gate's scene click (`drawing byte gate`, both systems: one command expected); the D-39 Timeline row "sheet: a click on a cell selects it and makes it current" (`timing gui (macos-latest)`: no `xsheet.grid` after 5 s) | 49178353744 (on `3556bc77`, C6.3b round 2's fix pass) | **the fix pass's own changes met two pins, and one margin:** the fill grid adds fill vertices, so case 12's count was extended to "every ring sample is a fill vertex, every fill vertex in the square" (F-141, one expectation); F-138 item 2's click sends three commands, now the gate's expectation (`dea98a2d`). The sheet's wait is 20 s (`timingCheck.ts`); its cause is not established (Windows passed the case in the same run) |
+| the reviewer's `c63b_r2_sparse` case 04/05 (`check properties (macos-latest)`: `powershell.exe` not found) | 49186908799 (on `dea98a2d`, the first run after F-142's split) | **a Windows-only read in a reviewer case that had never run on macOS** (before the split, `check` stopped at an earlier failing binary): its peak memory read and bound run on Windows only (F-143, `153af04d`); every other assertion runs on both systems |
 
 ## 7. CI: the long jobs' durations (ruling F-63)
 
@@ -269,7 +288,9 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 | 47799006281 (`1b2d5448`, C6.3a's closing head) | warm | (not read) | (not read) | 53.6 min | green, 42 of 42; `check properties` 34.4 min |
 | 49107230475 (`f3b9c9ea`, C6.3b handoff r1) | warm | (not read) | (not read) | 49.3 min | green, 42 of 42; `check properties` 39.3 min |
 | 49141459812 (`04f87151`, C6.3b's fix round) | warm | (not read) | (not read) | 47.8 min | green, 42 of 42; `check properties` 26.0 min |
-| 49155504967 (`2139c6b0`, C6.3b handoff r2) | warm (restored in 25 s) | (in the test step) | 52.9 min | 56.2 min | green, 42 of 42; `check properties` 36.6 min. **Past F-63's 55 minutes:** the split of C6.3b's ten binaries into `check properties` proposed (`reviews/M6-open-questions.md`, 2026-12-13) |
+| 49155504967 (`2139c6b0`, C6.3b handoff r2) | warm (restored in 25 s) | (in the test step) | 52.9 min | 56.2 min | green, 42 of 42; `check properties` 36.6 min. **Past F-63's 55 minutes:** C6.3b's binaries moved to `check properties` (F-142) |
+| 49186908799 (`dea98a2d`, C6.3b round 2's fix pass, the first after F-142's split) | warm | (not read) | 50.8 min | 54.0 min | 41 of 42: `check properties (macos-latest)` red (F-143; §6); `check properties` Windows 38.2 min |
+| 49199056596 (`153af04d`, C6.3b handoff r3) | warm | (not read) | 37.2 min | 40.0 min | green, 42 of 42; `check properties` 45.0 min (Windows), 33.1 min (macOS); `check (macos-latest)` 42.5 min |
 | (at the merge) the run of the merge head | | | | | |
 
 ## 8. Known limits
@@ -377,6 +398,16 @@ M5's §8 limits stand (the commit cost on heavy scenes, keying cost as keys accu
   the moment between a pose change and the new outline's arrival the previous pose's outline shows, and the plain
   outline stands in for a skin whose outline has never loaded.
 - **The skeleton motion templates are not built** (05 §13.7, SHOULD; ruling F-94): M9 with the library (§3).
+- **A skin with a vector fill is drawn through its fill grid (SI-249, ruling F-140; interim).** Its fills are cut by one
+  grid per skin, and its fills' rings, lines and outline pass through the quality's samples plus the grid's crossings,
+  so a bent fill stays inside its deformed edge. The result can differ from the samples-only polygon by up to 10.75
+  units at medium on the review's rig. Its cost on F-140's filled band (30 bones), with the grid against without,
+  performance / efficiency cores p95: fill vertices 3,973 against 3,840 at medium and 16,255 against 15,360 at the
+  highest quality; the preparation 13.5 / 23.5 against 12.5 / 19.9 ms at medium and 92.1 / 147.6 against 81.1 / 142.4 ms
+  at the highest; the deformation per frame 3.1 / 5.1 against 2.9 / 4.5 ms at medium and 17.9 / 25.5 against 15.5 /
+  25.2 ms at the highest (`reviews/M6-C6.3b-handoff-r3.md` §4).
+- **A densely filled skin plays past the 8 ms target at the highest quality** (ruling F-144, a target): 10.3 / 18.4 ms
+  p95 of the view's work per frame on F-140's filled band; at medium 2.7 / 4.8 ms (§3 item 14).
 
 **`commit-oracle` in the release properties job (ruling F-67 item 6).** The step "Keyed key add shape (release)"
 (`c62a_key_shape`, `c62a_function_plot`) runs without the feature on purpose: it measures timing shapes (the keyed add
@@ -404,6 +435,15 @@ scaling, macOS).
 | `C6.2b-motion-path-camera-and-clipboard.md` | C6.2b | 10 | 10 min | the motion path, the camera page and the point clipboard |
 | `C6.2b-motion-recording.md` | C6.2b | 7 | 8 min | a motion recorded at 60 Hz and 240 Hz input |
 | `C6.2b-macos.md` | C6.2b | 6 | 6 min | the animation window's menu items, dialogs and drags on macOS |
-| `C6.3b-bones-and-skin.md` | C6.3b | 14 | 20 min | 05 §13.7's workflow by hand: bones, poses, the skin following live, the outline, the translucent fold, the long job's Cancel, a locked bone, a skin too large |
+| `C6.3b-bones-and-skin.md` | C6.3b | 14 | 25 min | 05 §13.7's workflow by hand: bones, poses, the skin following live, the outline, the translucent fold, no seam in a bent fill, a bone click selecting its row, the menu bar after an Alt drag, the long job's Cancel, a locked bone, a skin too large; on each system |
 
-About two hours in all.
+**The macOS checks owed.** CI's runners have no real input on either system: CI plays the D-39 rows in their MCP form
+(`scene gui`, `desktop gui`) and the Timeline's through the window's event path (`timing gui`). The rows' OS form (real
+input) and E4's ran on the Windows workstation only. So a person's run of these is M6's only real-input check on macOS:
+- `C6.1b-macos.md` (the staging window: Command, Option, the native menu);
+- `C6.1c-macos-menu-descriptions.md` (open, §5);
+- `C6.2b-macos.md` (the animation window's menu items, dialogs and drags);
+- `C6.3b-bones-and-skin.md` run on macOS as well (⌘ for Ctrl, ⌥ for Alt: the Bone creator's new chain with Option;
+  step 2's menu-bar check is Windows only).
+
+About two hours and a quarter in all, with the C6.3b script on both systems.
