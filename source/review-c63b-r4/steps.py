@@ -47,7 +47,9 @@ async def run(env):
    y=int(ys.min() if j%2==0 else ys.max());d,idx=tree.query([int(x),y])
    samples.append({'fillEdge':[int(x),y],'outlinePixel':[int(xx[idx]),int(yy[idx])],'distance':float(d)})
   rec(label+'Edge',{'samples':samples,'maximumDistance':max(x['distance'] for x in samples)})
-  await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':True,'showRoot':True})
+  # Restore visibility by undoing only the inspection toggle, so a subsequent
+  # single Undo still addresses the tested drag rather than this capture aid.
+  await c('edit.undo',{})
   await c('drawAid.selectionDisplay.set',{'boxHighlighting':True,'outlineOnSelection':True})
   await asyncio.sleep(.8)
  await c('drawAid.selectionDisplay.set',{'boxHighlighting':True,'outlineOnSelection':True})
