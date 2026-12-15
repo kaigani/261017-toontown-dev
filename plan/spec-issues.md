@@ -3392,8 +3392,10 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   - **An applied preset cropped by a shorter run** ends on the curve's own value at the last frame, not on the preset's
     last keyframe. `fx.preset.apply`'s `frame` is where a new effect starts.
   - **Renderer options:** `finalTextureCacheMB` is 64 to 65,536, by default an eighth of the machine's memory held to
-    256 to 2,048 (512 when the host does not know the memory: the desktop host tells it, the headless one does not);
-    `previewCacheMB` is 50 to 4,000. 01's ranges are used where 06 gives none. They are one state with the preferences. What each drives is owned by: `previewCacheMB` C7.3,
+    256 to 2,048 (512 when the memory is not known). The desktop host tells the kernel the memory; the headless host
+    does not, and `fx.renderer.capabilities.get` answers `systemMemoryMB: null` there: the library that reads it links
+    a window system library the headless build must not have; `previewCacheMB` is 50 to 4,000. 01's ranges are used
+    where 06 gives none. They are one state with the preferences. What each drives is owned by: `previewCacheMB` C7.3,
     `overlayBuffering` C7.2b, `finalTextureCacheMB` M10.
   - **An element render** (a list of elements): the effects above a listed element apply to it; a mask element that is
     not listed shapes nothing.
@@ -3405,6 +3407,22 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
     stand in the order found.
 - **Question:** does any of these need another rule?
 
+
+## SI-266 — A Timeline row for each effect parameter's value (M7 C7.2b; interim; question Q13)
+
+- **Spec:** 04 §2.9 and 06 §2.8: an effect's parameter rows are its parameter elements. 06 §2.10: one keyframe stores every
+  animatable parameter together. No row of the Timeline shows a parameter's value.
+- **Ambiguity:** whether a person should see and scrub a parameter's value on a row of its own in the Timeline. It would be a
+  new kind of row in `timeline.rows.list`, with a shown or hidden state.
+- **Interim:** no such row. The slider on the effect's Properties page scrubs, one undo step per drag.
+
+## SI-267 — Which handle of the shadow manipulator scales and which skews (M7 C7.2b; interim)
+
+- **Spec:** 06 §3.4: "drag handles to scale or skew it", with a constrain modifier that restricts movement to one axis.
+- **Ambiguity:** which handle does which, and what constrain means for a scale.
+- **Interim:** a corner scales about the opposite corner, the middle of a side along one axis, and a round handle beyond the top
+  and the right side skews along that side. Constrain keeps a move or a skew on one axis, and a corner's two factors equal
+  (`reviews/M7-design-effects-window.md` §6).
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
