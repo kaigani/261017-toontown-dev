@@ -7,6 +7,10 @@
     "2": {
       "status": "DONE",
       "note": "Held drag previews artwork at (167,59,59), while colour.swatch.get stays #FF0000FF and history stays 14. Known defect: pending panel chip stays red; captured and excluded."
+    },
+    "3": {
+      "status": "DONE",
+      "note": "OK closes and commits the displayed pending value in one Edit Colour step. Real list-focus Ctrl+Z restores #FF0000FF in document, artwork and chip; captures and histories recorded."
     }
   },
   "findings": [
