@@ -1,0 +1,59 @@
+{
+  "tool": "c71_budgets",
+  "profile": "release",
+  "cores": "pcores",
+  "reversal": {
+    "1000": {
+      "commit": {
+        "samples": 3,
+        "p50Ms": 40.9398,
+        "p95Ms": 42.2482,
+        "maxMs": 42.2482,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      },
+      "undo": {
+        "samples": 3,
+        "p50Ms": 30.1631,
+        "p95Ms": 31.724000000000004,
+        "maxMs": 31.724000000000004,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      },
+      "redo": {
+        "samples": 3,
+        "p50Ms": 30.2861,
+        "p95Ms": 32.9438,
+        "maxMs": 32.9438,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    },
+    "10000": {
+      "commit": {
+        "samples": 3,
+        "p50Ms": 549.5215,
+        "p95Ms": 552.9008,
+        "maxMs": 552.9008,
+        "boundP95Ms": 100.0,
+        "withinBound": false
+      },
+      "undo": {
+        "samples": 3,
+        "p50Ms": 331.1707,
+        "p95Ms": 344.68710000000004,
+        "maxMs": 344.68710000000004,
+        "boundP95Ms": 100.0,
+        "withinBound": false
+      },
+      "redo": {
+        "samples": 3,
+        "p50Ms": 333.099,
+        "p95Ms": 389.8949,
+        "maxMs": 389.8949,
+        "boundP95Ms": 100.0,
+        "withinBound": false
+      }
+    }
+  }
+}
