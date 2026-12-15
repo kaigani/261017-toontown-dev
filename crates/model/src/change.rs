@@ -716,18 +716,48 @@ pub fn one_move<T: PartialEq>(before: &[T], after: &[T]) -> Option<(usize, usize
     }
 }
 
-/// Minimal sequence edit between two child-stub lists: removes, then adds and moves (10 §2.6 uses `move` for
-/// re-ordering). A reorder that one move explains is that one `move` (ruling G-22); any other takes one `move` for each
-/// item the walk finds out of its place.
+/// The items of a list not yet placed, counted by their first position (a binary indexed tree): taking one, and
+/// counting those before it, both cost the logarithm of the list's length.
+struct Unplaced(Vec<usize>);
+
+impl Unplaced {
+    /// All of `n` items unplaced.
+    fn all(n: usize) -> Self {
+        // Node `i` (from 1) holds the count of as many items as its lowest set bit says, ending at item `i`.
+        Self((0..=n).map(|i| i.isolate_lowest_one()).collect())
+    }
+
+    /// Takes the item at first position `at` and answers how many unplaced items stood before it.
+    fn take(&mut self, at: usize) -> usize {
+        let (mut before, mut i) = (0, at);
+        while i > 0 {
+            before += self.0.get(i).copied().unwrap_or_default();
+            i &= i - 1;
+        }
+        let mut i = at + 1;
+        while let Some(node) = self.0.get_mut(i) {
+            *node = node.saturating_sub(1);
+            i += i.isolate_lowest_one();
+        }
+        before
+    }
+}
+
+/// Minimal sequence edit between two child-stub lists (each id once): removes, then adds and moves (10 §2.6 uses `move`
+/// for re-ordering). A reorder that one move explains is that one `move` (ruling G-22); any other takes one `move` for
+/// each item that is out of its place when the new order is built from its start. The cost grows with n log n
+/// (ruling G-23).
 fn diff_collection(a: &[Value], b: &[Value], path: &str, out: &mut Vec<PatchOp>) {
-    let in_b: std::collections::HashSet<String> = b.iter().map(stub_key).collect();
+    let a_keys: Vec<String> = a.iter().map(stub_key).collect();
+    let b_keys: Vec<String> = b.iter().map(stub_key).collect();
+    let in_b: std::collections::HashSet<&str> = b_keys.iter().map(String::as_str).collect();
     // Removals from the end first, so each index is the item's original index (linear, M2 C2.3: lists of 100 000
     // strokes).
-    let mut cur: Vec<Value> = Vec::with_capacity(a.len());
+    let mut cur_keys: Vec<&str> = Vec::with_capacity(a.len());
     let mut removed: Vec<(usize, &Value)> = Vec::new();
-    for (i, v) in a.iter().enumerate() {
-        if in_b.contains(&stub_key(v)) {
-            cur.push(v.clone());
+    for (i, (v, k)) in a.iter().zip(&a_keys).enumerate() {
+        if in_b.contains(k.as_str()) {
+            cur_keys.push(k);
         } else {
             removed.push((i, v));
         }
@@ -737,38 +767,31 @@ fn diff_collection(a: &[Value], b: &[Value], path: &str, out: &mut Vec<PatchOp>)
     }
     // Kept items in the same order (only additions): the additions at their final indices, in order — the same
     // operations the general walk below emits, in one pass.
-    let cur_keys: Vec<String> = cur.iter().map(stub_key).collect();
-    let in_cur: std::collections::HashSet<&str> = cur_keys.iter().map(String::as_str).collect();
-    let b_keys: Vec<String> = b.iter().map(stub_key).collect();
-    if b_keys.iter().filter(|k| in_cur.contains(k.as_str())).eq(cur_keys.iter()) {
+    let in_cur: std::collections::HashSet<&str> = cur_keys.iter().copied().collect();
+    let b_keys: Vec<&str> = b_keys.iter().map(String::as_str).collect();
+    if b_keys.iter().filter(|k| in_cur.contains(*k)).eq(cur_keys.iter()) {
         for (i, (want, k)) in b.iter().zip(&b_keys).enumerate() {
-            if !in_cur.contains(k.as_str()) {
+            if !in_cur.contains(k) {
                 out.push(PatchOp::add(format!("{path}/{i}"), want.clone()));
             }
         }
         return;
     }
     // The same items, one of them moved (ruling G-22): an item that moved later would be one `move` for every item it
-    // passed in the walk below, each with a search of the list.
+    // passed in the walk below.
     if let Some((from, to)) = one_move(&cur_keys, &b_keys) {
         out.push(PatchOp::mv(format!("{path}/{from}"), format!("{path}/{to}")));
         return;
     }
-    for (i, want) in b.iter().enumerate() {
-        let k = stub_key(want);
-        if cur.get(i).map(stub_key).as_deref() == Some(k.as_str()) {
-            continue;
-        }
-        match cur.iter().position(|v| stub_key(v) == k) {
-            Some(j) => {
-                let item = cur.remove(j);
-                cur.insert(i, item);
-                out.push(PatchOp::mv(format!("{path}/{j}"), format!("{path}/{i}")));
-            }
-            None => {
-                cur.insert(i, want.clone());
-                out.push(PatchOp::add(format!("{path}/{i}"), want.clone()));
-            }
+    // At step `i` the list is the new order's first `i` items, then the unplaced ones in their first order. So an
+    // item's place is `i` and the unplaced items before it; with none before it, it is in its place already.
+    let mut first: HashMap<&str, usize> = cur_keys.iter().enumerate().map(|(i, k)| (*k, i)).collect();
+    let mut unplaced = Unplaced::all(cur_keys.len());
+    for (i, (want, k)) in b.iter().zip(&b_keys).enumerate() {
+        match first.remove(k).map(|at| unplaced.take(at)) {
+            Some(0) => {}
+            Some(before) => out.push(PatchOp::mv(format!("{path}/{}", i + before), format!("{path}/{i}"))),
+            None => out.push(PatchOp::add(format!("{path}/{i}"), want.clone())),
         }
     }
 }
@@ -1677,21 +1700,20 @@ mod tests {
         out
     }
 
-    /// Whether moving one item of `x` gives `y`, by trying every move.
+    /// Whether moving one item of `x` gives `y`, by trying each item: its new place is where `y` holds it.
     fn some_move(x: &[String], y: &[String]) -> bool {
         (0..x.len()).any(|i| {
-            (0..x.len()).any(|j| {
-                let mut v = x.to_vec();
-                let item = v.remove(i);
-                v.insert(j, item);
-                i != j && v == y
-            })
+            let Some(j) = y.iter().position(|k| *k == x[i]) else { return false };
+            let rest = |v: &[String], skip: usize| -> Vec<usize> { (0..v.len()).filter(|n| *n != skip).collect() };
+            i != j && rest(x, i).iter().zip(&rest(y, j)).all(|(p, q)| x[*p] == y[*q])
         })
     }
 
-    /// Ruling G-22 item 2: the one-move path writes one `move` and nothing else changes. Random lists of 0 to 12 stubs
-    /// with removals, additions, one move, several moves, a swap or a reversal, the kept items in any of these orders.
-    /// Control (tried): the fast path taking an order two moves make fails the first application.
+    /// Rulings G-22 item 2 and G-23 item 1: the one-move path writes one `move`, and every other patch is the earlier
+    /// walk's, operation for operation. Random lists (6,000 of 0 to 12 stubs, then 400 of up to 300) with removals,
+    /// additions, one move, several moves, a swap or a reversal, the kept items in any of these orders.
+    /// Controls (tried), each failing: the fast path taking an order two moves make; the walk's count keeping the items
+    /// already placed.
     #[test]
     fn one_moved_item_is_one_move_and_every_other_list_diff_is_unchanged() {
         let mut seed: u64 = 0x1234_5678_9ABC_DEF1;
@@ -1700,14 +1722,16 @@ mod tests {
             usize::try_from(seed >> 33).unwrap() % n.max(1)
         };
         let stub = |i: usize| json!({ "id": format!("it_{i}"), "type": "element" });
-        let (mut fast, mut shorter, mut others, mut both_ways) = (0, 0, 0, [0, 0]);
-        for case in 0..6_000 {
-            let a: Vec<Value> = (0..next(13)).map(stub).collect();
+        let (mut fast, mut shorter, mut others, mut both_ways, mut longest) = (0, 0, 0, [0, 0], 0);
+        for case in 0..6_400 {
+            let long = case >= 6_000;
+            let n = if long { 13 + next(288) } else { next(13) };
+            let a: Vec<Value> = (0..n).map(stub).collect();
             let mut b = a.clone();
             let moves = match case % 6 {
                 0 => 0,
                 1 | 2 => 1,
-                3 => 2 + next(3),
+                3 => 2 + next(if long { 60 } else { 3 }),
                 _ => 0,
             };
             for _ in 0..moves {
@@ -1724,15 +1748,15 @@ mod tests {
                 b.reverse();
             }
             if case % 4 == 1 || case % 12 == 0 {
-                for _ in 0..next(4) {
+                for _ in 0..next(if long { 40 } else { 4 }) {
                     if !b.is_empty() {
                         b.remove(next(b.len()));
                     }
                 }
             }
             if case % 4 == 2 || case % 12 == 0 {
-                for n in 0..next(4) {
-                    b.insert(next(b.len() + 1), stub(100 + n));
+                for n in 0..next(if long { 40 } else { 4 }) {
+                    b.insert(next(b.len() + 1), stub(1_000 + n));
                 }
             }
             let mut new = Vec::new();
@@ -1744,6 +1768,7 @@ mod tests {
             }
             let keys = |v: &[Value]| v.iter().map(stub_key).collect::<Vec<_>>();
             let (ka, kb) = (keys(&a), keys(&b));
+            longest = longest.max(new.len());
             let kept: Vec<String> = ka.iter().filter(|k| kb.contains(k)).cloned().collect();
             if kept.len() == kb.len() && kept != kb && some_move(&kept, &kb) {
                 let (moved, removes) = new.split_last().unwrap();
@@ -1760,6 +1785,24 @@ mod tests {
             }
         }
         assert!(fast > 1_000 && shorter > 300 && others > 1_000, "{fast} {shorter} {others}");
+        assert!(longest > 200, "long patches are compared too: {longest}");
         assert!(both_ways.iter().all(|n| *n > 300), "earlier and later: {both_ways:?}");
+    }
+
+    /// Ruling G-23 item 1: 20,000 items in the reverse order within a stated time, and the patch gives that order. The
+    /// earlier walk took about four times its 10,000-swatch time of 7 s in a release build; this is a debug build.
+    #[test]
+    fn a_long_list_reversed_is_compared_in_seconds() {
+        const N: usize = 20_000;
+        let a: Vec<Value> = (0..N).map(|i| json!({ "id": format!("it_{i}"), "type": "element" })).collect();
+        let b: Vec<Value> = a.iter().rev().cloned().collect();
+        let start = std::time::Instant::now();
+        let mut ops = Vec::new();
+        diff_collection(&a, &b, "/l", &mut ops);
+        let took = start.elapsed();
+        // Each item but the last is taken from the list's end to its place.
+        assert_eq!(ops.len(), N - 1);
+        assert!(ops.iter().enumerate().all(|(i, o)| *o == PatchOp::mv(format!("/l/{}", N - 1), format!("/l/{i}"))));
+        assert!(took < std::time::Duration::from_secs(5), "{took:?}");
     }
 }

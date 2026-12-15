@@ -86,6 +86,49 @@ fn a_moved_swatch_is_one_move_on_commit_undo_and_redo() {
     }
 }
 
+/// The patch operations the answer records for one list, as `(from, to)` places; each is a `move`.
+fn moves_of(env: &Envelope, owner: &str, field: &str) -> Vec<(usize, usize)> {
+    let prefix = format!("/{field}/");
+    let record = env.changes.iter().find(|c| c.id == owner).unwrap();
+    let ops = record.patch.iter().flatten().filter(|o| o["path"].as_str().unwrap().starts_with(&prefix));
+    ops.map(|o| {
+        assert_eq!(o["op"], "move", "{o}");
+        let place = |key: &str| o[key].as_str().unwrap().strip_prefix(&prefix).unwrap().parse::<usize>().unwrap();
+        (place("from"), place("path"))
+    })
+    .collect()
+}
+
+#[test]
+fn a_batch_that_moves_two_swatches_comes_back_on_undo_and_again_on_redo() {
+    // Ruling G-23 item 6: an order that no single move explains, so the general walk writes the undo and the redo.
+    let h = fixture();
+    let pal = palette_id(&h, MAIN);
+    let before = list(&h, &pal, "swatches");
+    let n = before.len();
+    let env = batch(
+        &h,
+        json!({ "label": "Two moves", "atomic": true, "steps": [
+            { "id": "colour.swatch.move", "params": { "colourId": before[0], "index": n - 1 } },
+            { "id": "colour.swatch.move", "params": { "colourId": before[1], "index": 2 } },
+        ] }),
+    );
+    assert!(env.is_ok(), "{env:?}");
+    let after = list(&h, &pal, "swatches");
+    assert_eq!(after, moved(&moved(&before, 0, n - 1), 0, 2));
+    assert_eq!(history(&h).0.len(), 1, "one step");
+    let undo = run(&h, "edit.undo", json!({}));
+    assert_eq!(list(&h, &pal, "swatches"), before, "undone");
+    let redo = run(&h, "edit.redo", json!({}));
+    assert_eq!(list(&h, &pal, "swatches"), after, "redone");
+    for (env, was, is) in [(&undo, &after, &before), (&redo, &before, &after)] {
+        let steps = moves_of(env, &pal, "swatches");
+        assert!(steps.len() > 1, "more than one move: {steps:?}");
+        let got = steps.iter().fold(was.clone(), |v, (from, to)| moved(&v, *from, *to));
+        assert_eq!(got, *is, "the moves in order: {steps:?}");
+    }
+}
+
 #[test]
 fn a_moved_element_comes_back_on_undo_and_again_on_redo() {
     // An element's place is the scene's `tree` (a plain value, compared entry by entry); its `elements` list keeps its

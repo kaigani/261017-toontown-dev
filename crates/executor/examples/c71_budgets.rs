@@ -15,8 +15,7 @@
 //! - **a swatch's delete** with 0, 1,000 and 10,000 drawings, whose recovery walk reads every drawing (ruling G-20 item
 //!   3 (b); `removalWalk`);
 //! - **a palette's order reversed** (`colour.palette.set`, replace) with 1,000 and 10,000 swatches: a reorder that one
-//!   move does not explain, which keeps the model's quadratic walk (ruling G-22 item 7; a known limit, few samples;
-//!   `reversal`).
+//!   move does not explain, which the model's general list walk compares (ruling G-23; few samples; `reversal`).
 //!
 //! The palette file's import and export are measured by `c71_palette_file::c71a_file::measure` (SI-256).
 //!
@@ -180,7 +179,7 @@ fn replay() -> Value {
     Value::Object(out)
 }
 
-/// Ruling G-22 item 7: the commit, undo and redo of a palette whose swatches are put in the reverse order.
+/// Ruling G-23 item 5: the commit, undo and redo of a palette whose swatches are put in the reverse order.
 fn reversal() -> Value {
     let mut out = serde_json::Map::new();
     for n in [1_000, 10_000] {

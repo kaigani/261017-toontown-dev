@@ -6940,7 +6940,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "sentMatch": one("anim.skeleton.set", lambda q: on_sk(q)
                                   and str(q.get("boneColour") or "").upper() == "#FFA3C8"),
                  "undoOf": "anim.skeleton.set", "setup": bone_page(current="skeleton"), "state": bone_colour_state,
-                 "effect": lambda b, a, k: a["boneColour"] == "#FFA3C8" != b["boneColour"] and not a["chooser"],
+                 # The kernel answers every colour with its alpha (03 §1.1: #RRGGBBAA).
+                 "effect": lambda b, a, k: b["boneColour"] is None and a["boneColour"] == "#FFA3C8FF"
+                 and not a["chooser"],
                  "disabled": None, "osOnly": True,
                  "mcpReason": "the chooser's colour is the person's typing in its fields; an agent sets the colour with "
                               "the command its OK sends (anim.skeleton.set {boneColour})",
