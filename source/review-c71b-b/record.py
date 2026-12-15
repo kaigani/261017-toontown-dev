@@ -1,0 +1,14 @@
+import json,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
+p=HERE/'assessments.json';data=json.loads(p.read_text()) if p.exists() else {'steps':{},'findings':[]}
+if len(sys.argv)>2:data['steps'][sys.argv[1]]={'status':sys.argv[2],'note':sys.argv[3]}
+p.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8',newline='\n')
+out=['# M7 C7.1b review round 1: live B','','Product head `18f05442`; review base `e95e26ed`. Existing diagnostics release in target/release, no rebuild. Each step uses a fresh process and the specified six-swatch, five-rectangle fixture built through the attached agent interface. Display: 96 DPI, devicePixelRatio 1.','','Main and Colour Editor are separate OS windows. Before every physical input the harness verifies foreground ownership. Keys use scan codes; pointer moves have six increments and drags twelve waypoints. Diagnostics reads locate controls and capture pixels; document reads use the attached agent interface. No product or builder file changed. Runtime data and credentials are ignored.','','## Findings','',f"P1: {sum(' - P1:' in f for f in data['findings'])}. P2: {sum(' - P2:' in f for f in data['findings'])}. P3: {sum(' - P3:' in f for f in data['findings'])}.",'']
+for f in data['findings']:out += [f,'']
+out+=['## Steps','']
+for n in range(1,31):
+ s=data['steps'].get(str(n),{'status':'NOT DONE','note':'Awaiting execution; no result claimed.'})
+ out += [f"{n}. **{s['status']}**. {s['note']}",f"   Evidence: `reviews/evidence/M7-C7.1b-r1b/step{n:02}.json`.",'']
+out+=['## Not covered','','Known defects listed in the brief are recorded as known and are not reported again. Timing budgets, other operating systems, high DPI, deferred work and open spec issues are outside this session. Pending steps above are not yet covered.']
+(ROOT/'reviews/M7-C7.1b-review-r1-live-b.md').write_text('\n'.join(out)+'\n',encoding='utf-8',newline='\n')

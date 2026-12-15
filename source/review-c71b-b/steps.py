@@ -1,0 +1,97 @@
+import asyncio, ctypes, json, time
+from review_live import D, Test, key, text, front, button, OUT, FILES
+
+def main(t):
+    if not hasattr(t,'mainpage'):t.mainpage=t.page
+    t.page=t.mainpage;t.handle=None
+def editor(t):
+    if not hasattr(t,'edpage'):t.edpage=D.Cdp(D.CDP_PORT,surface='colourEditor')
+    t.page=t.edpage;t.handle=D.u32.FindWindowW(None,'Colour Editor')
+    if not t.handle:raise RuntimeError('editor window absent')
+async def opened(t,name='Red',double=False):
+    main(t);t.click(t.sw(name),double=double)
+    if not double:t.click('colour.editColour')
+    await asyncio.sleep(3);t.edpage=D.Cdp(D.CDP_PORT,surface='colourEditor');editor(t)
+def fields(t):return t.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("colourEditor.field.")).map(e=>({id:e.dataset.ttId,value:e.value}))')
+def value(t,axis):return float(t.js(t.q('colourEditor.field.'+axis)+'.value'))
+def typed(t,id,s):
+    t.typefield(id,str(s));key(9,h=t.handle);time.sleep(.3)
+def drag(t,a,b,held=False):
+    t.move(*a);button(True,h=t.handle)
+    for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
+    if not held:button(False,h=t.handle)
+    time.sleep(.5)
+def colourdrag(t,held=False):
+    r=t.rect('colourEditor.area');drag(t,[r['x']+r['width']*.8,r['y']+r['height']*.1],[r['x']+r['width']*.65,r['y']+r['height']*.35],held)
+async def get(t,name='Red'):return await t.c('colour.swatch.get',{'colourId':t.ids[name]})
+async def hist(t,label):return t.rec(label,await t.c('edit.history.get',{'limit':30}))
+async def capture(t,label):
+    t.rec(label+'Fields',fields(t));await t.shot(label,'colourEditor')
+async def artwork(t,label):
+    page,h=t.page,t.handle;main(t);await t.shot(label,None);t.page,t.handle=page,h
+async def close(t,ok=False):
+    t.click('colourEditor.ok' if ok else 'colourEditor.cancel');await asyncio.sleep(.8);main(t)
+
+async def run_step(t,n):
+    c=t.c;i=t.ids
+    await hist(t,'before')
+    if n==1:
+        await opened(t);t.rec('controls',t.tree('colourEditor'));await capture(t,'controls')
+        t.rec('shapeDiagnosis',{'selects':t.js('[...document.querySelectorAll("select")].map(e=>({id:e.dataset.ttId,disabled:e.disabled,options:[...e.options].map(o=>o.textContent)}))'),'barPresent':t.js('!!'+t.q('colourEditor.gradientBar'))})
+        await close(t)
+    elif n in (2,3):
+        await opened(t);colourdrag(t,True);t.rec('committedWhileHeld',await get(t));await capture(t,'held');await artwork(t,'held-artwork');button(False,h=t.handle)
+        if n==3:
+            await close(t,True);t.rec('committed',await get(t));await hist(t,'committedHistory');await artwork(t,'committed-artwork');t.click(t.sw('Red'));key(0x5a,0x11);await asyncio.sleep(.7);t.rec('undone',await get(t));await artwork(t,'undone-artwork')
+        else:await close(t)
+    elif n==4:
+        await opened(t);colourdrag(t);typed(t,'colourEditor.field.g',200);await capture(t,'pending');await close(t);t.rec('after',await get(t));await artwork(t,'cancelled')
+    elif n==5:
+        await opened(t)
+        for a,v,expected in [('r',300,255),('h',400,359),('s',150,100),('a',-5,0)]:
+            typed(t,'colourEditor.field.'+a,v);t.rec('clamp-'+a,fields(t));t.check(a+' clamp',value(t,a)==expected)
+        for a,v in [('r',10),('g',20),('b',30)]:typed(t,'colourEditor.field.'+a,v)
+        t.rec('conversion',fields(t));t.rec('expectedHSV',[210,100*20/30,100*30/255]);t.check('HSV conversion',all(abs(value(t,a)-e)<=1 for a,e in [('h',210),('s',100*20/30),('v',100*30/255)]));await close(t,True);t.rec('after',await get(t))
+    elif n==6:
+        await opened(t)
+        for a in ('g','b'):typed(t,'colourEditor.field.'+a,80 if a=='g' else 120)
+        for axis,group in [('h','hsv'),('r','rgb')]:
+            t.click('colourEditor.axis.'+axis);before={a:value(t,a) for a in group};r=t.rect('colourEditor.slider');drag(t,[r['x']+r['width']*.2,r['y']+r['height']/2],[r['x']+r['width']*.7,r['y']+r['height']/2]);after={a:value(t,a) for a in group};t.rec(axis+'Axis',{'before':before,'after':after});t.check(axis+' others unchanged',all(abs(before[a]-after[a])<=1 for a in group if a!=axis))
+        await close(t)
+    elif n==7:
+        await opened(t,'Green')
+        for a in (0,255,128):
+            typed(t,'colourEditor.field.a',a);await capture(t,'alpha'+str(a));await artwork(t,'art-alpha'+str(a))
+        await close(t,True);t.rec('after',await get(t,'Green'))
+    elif n==8:
+        await opened(t);colourdrag(t);await capture(t,'two-chips');t.rec('knownDefect','Previous chip is noninteractive; click omitted as instructed.');await close(t)
+    elif n==9:
+        await opened(t);colourdrag(t);await capture(t,'red-pending');main(t);t.click(t.sw('Green'));await asyncio.sleep(1);editor(t);t.rec('retargeted',t.tree('colourEditor'));t.rec('redCommitted',await get(t));await hist(t,'retargetHistory');colourdrag(t);await capture(t,'green-pending')
+        h=t.handle;r=D.wintypes.RECT();D.u32.GetWindowRect(h,ctypes.byref(r));from review_live import move_screen
+        move_screen(r.right-23,r.top+16,h);button(True,h=h);button(False,h=h);await asyncio.sleep(1);main(t);t.rec('greenCommitted',await get(t,'Green'));await hist(t,'closedHistory')
+    elif n==10:
+        await opened(t);typed(t,'colourEditor.name','Crimson');t.click('colourEditor.deformable');colourdrag(t);await capture(t,'all-pending');await close(t,True);t.rec('after',await get(t));await hist(t,'allHistory')
+        await opened(t);t.typefield('colourEditor.name','');t.click('colourEditor.ok');await asyncio.sleep(1)
+        t.rec('emptyNameState',await get(t));t.rec('emptyNameWindow',bool(D.u32.FindWindowW(None,'Colour Editor')))
+        if t.rec('stillOpen',bool(D.u32.FindWindowW(None,'Colour Editor'))):editor(t);t.rec('refusal',t.tree('colourEditor'));await capture(t,'empty-name');await close(t)
+    elif n==11:
+        await opened(t);colourdrag(t);await c('colour.swatch.set',{'colourId':i['Red'],'rgba':'#112233FF'});await asyncio.sleep(1);t.rec('externalSet',t.tree('colourEditor'));await capture(t,'dropped');await artwork(t,'dropped-artwork');await hist(t,'externalHistory');await close(t,True);await hist(t,'closeHistory')
+        await opened(t);colourdrag(t);await c('colour.swatch.delete',{'colourId':i['Red']});await asyncio.sleep(1);t.rec('windowAfterDelete',bool(D.u32.FindWindowW(None,'Colour Editor')));main(t);t.rec('responsive',await c('app.context.get',{}));await artwork(t,'deleted')
+    elif n==12:
+        for commit in (True,False):
+            await opened(t);colourdrag(t);await capture(t,'pending-'+str(commit));t.rec('before-'+str(commit),await get(t));await hist(t,'historyBefore-'+str(commit));await c('colour.editor.close',{'commit':commit});await asyncio.sleep(1);main(t);t.rec('after-'+str(commit),await get(t));await hist(t,'historyAfter-'+str(commit));await artwork(t,'closed-'+str(commit))
+    elif n==14:
+        await opened(t);t.select('colourEditor.kind','linearGradient');t.rec('gradient',await get(t));t.rec('gradientControls',t.tree('colourEditor'));await capture(t,'gradient');t.select('colourEditor.kind','solid');t.rec('solid',await get(t));await close(t)
+    elif n in (15,16,17):
+        if n==16:await c('colour.swatch.set',{'colourId':i['Fade'],'stops':[{'position':0,'rgba':'#FF0000FF'},{'position':.5,'rgba':'#800080FF'},{'position':1,'rgba':'#0000FFFF'}]})
+        await opened(t,'Fade')
+        if n==15:
+            t.click('colourEditor.stop.1');await capture(t,'blue');t.click('colourEditor.gradientBar.add');await capture(t,'added');await artwork(t,'added-artwork');await close(t,True);t.rec('after',await get(t,'Fade'))
+        elif n==16:
+            r=t.rect('colourEditor.gradientBar');drag(t,t.centre('colourEditor.stop.1'),[r['x']+r['width']+35,t.centre('colourEditor.stop.1')[1]]);await capture(t,'crossed');await close(t,True);t.rec('crossed',await get(t,'Fade'));await opened(t,'Fade')
+            # Use first stop away from overlapping end handles.
+            a=t.centre('colourEditor.stop.0');drag(t,a,[a[0],a[1]+70]);await capture(t,'removed');a=t.centre('colourEditor.stop.1');drag(t,a,[a[0],a[1]+70]);await capture(t,'minimum-two');await close(t,True);t.rec('after',await get(t,'Fade'))
+        else:
+            t.click('colourEditor.stop.0');colourdrag(t,True);await capture(t,'gradient-held');await artwork(t,'gradient-held-artwork');button(False,h=t.handle);await close(t);await artwork(t,'gradient-cancelled')
+    else:raise RuntimeError('step implementation pending')
+    main(t);await hist(t,'afterHistory')
