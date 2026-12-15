@@ -79,6 +79,10 @@
     "20": {
       "status": "DONE",
       "note": "Import appends Default 2, Rev Colours 2 and Rev Second 2; first imported palette is current, with one Import Palette step. Ctrl+Z removes all three together. Invalid text palette is refused as colour.invalidFile without change; refusal captured before reads and closed."
+    },
+    "21": {
+      "status": "DONE",
+      "note": "Right-click and menu button produce the same item list. All 16 required palette/style, tint, colour, texture, import/export and names-toggle entries are present; both complete lists are recorded and checked."
     }
   },
   "findings": [
