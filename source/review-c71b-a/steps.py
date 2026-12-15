@@ -107,9 +107,15 @@ async def run_step(t,n):
         t.click('colour.export.all');t.click('colour.export.submit');await t.file(FILES/'exported');t.check('extension appended',(FILES/'exported.animpal').exists());t.check('no undo',await history()==h)
     elif n==20:
         h=await history();t.menu('importPalette');await t.file(FILES/'exported.animpal');s=await state('imported');t.check('one Import Palette',await history()==h+1);await undo();await state('undone')
-        (FILES/'bad.animpal').write_text('invalid palette\n',encoding='utf-8');h=await history();t.menu('importPalette');await t.file(FILES/'bad.animpal');await state('refused');await t.shot('refused',None);t.check('invalid no undo',await history()==h);t.rec('refusal',t.tree('message'));t.click('message.ok')
+        (FILES/'bad.animpal').write_text('invalid palette\n',encoding='utf-8');h=await history();t.menu('importPalette');await t.file(FILES/'bad.animpal')
+        t.rec('refusalBeforeReads',t.js('document.body.innerText'));t.rec('refusal',t.tree('message'));await t.shot('refused-before-reads',None)
+        await state('refused');t.check('invalid no undo',await history()==h)
+        if t.js('!!'+t.q('message.ok')):t.click('message.ok')
+        else:t.rec('refusalDiagnosis',{'foreground':int(front()),'dialogs':t.js('[...document.querySelectorAll("[role=dialog],[role=alertdialog]")].map(e=>e.textContent)'),'status':t.tree('status.')})
     elif n==21:
         t.click(t.sw('Green'),right=True);a=t.tree('colour.contextMenu.');t.rec('rightMenu',a);key(0x1b);b=t.menu();t.rec('buttonMenu',b);t.check('same menu items',[r['id'] for r in a]==[r['id'] for r in b]);await t.shot('menu');key(0x1b)
+        required=('newPalette','duplicatePalette','renamePalette','deletePalette','duplicateStyle','renameStyle','deleteStyle','tintOffset','tintBlend','editColour','addColour','deleteColour','addTexture','importPalette','exportPalette','showNames')
+        t.rec('requiredItems',{s:any(r['id']=='colour.contextMenu.'+s for r in a) for s in required});t.check('all required items',all(t.out['requiredItems'].values()))
     elif n==22:
         changes=[('edit Green','colour.swatch.set',{'colourId':i['Green'],'value':{'rgba':'#40A060FF'}}),('rename Blue','colour.swatch.set',{'colourId':i['Blue'],'name':'Azure'}),('move Glass first','colour.swatch.move',{'colourId':i['Glass'],'index':0}),('add','colour.swatch.create',{'paletteId':i['pal'],'name':'Live added','kind':'solid'}),('delete','colour.swatch.delete',{'colourId':i['Red']}),('palette add','colour.palette.create',{'name':'Live palette','makeCurrent':False}),('palette rename','colour.palette.rename',{'paletteId':i['pal'],'name':'Live Colours'}),('set Fade','colour.current.set',{'colourId':i['Fade']})]
         for label,cmd,p in changes:await c(cmd,p);await state(label,True)

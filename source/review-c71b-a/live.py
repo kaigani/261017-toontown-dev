@@ -21,7 +21,7 @@ def key(v,*mods,h=None,pause=.13):
     time.sleep(pause)
 def text(s,h=None):
     for ch in s:
-        v=D.u32.VkKeyScanW(ord(ch));key(v&255,*([0x10] if v&256 else []),h=h,pause=.01)
+        v=D.u32.VkKeyScanW(ord(ch));key(v&255,*([0x10] if v&256 else []),h=h,pause=.04)
 def move_screen(x,y,h=None):
     p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p))
     for k in range(1,7):front(h);D.u32.SetCursorPos(round(p.x+(x-p.x)*k/6),round(p.y+(y-p.y)*k/6));time.sleep(.008)
@@ -155,8 +155,14 @@ class Test:
         return h
     async def file(self,path=None):
         await asyncio.sleep(1.5);h=self.native()
+        if h==D.window_handle():raise RuntimeError('system file dialog did not open; no input sent')
         if path is None:key(0x1b,h=h)
-        else:text(str(path),h=h);key(0x0d,h=h)
+        else:
+            key(0x4e,0x12,h=h)
+            info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;D.u32.GetGUIThreadInfo(0,ctypes.byref(info))
+            active=bool(ctypes.c_uint.from_buffer(info,4).value&4);self.out.setdefault('nativeMenuChecks',[]).append({'after':'Alt+N','active':active})
+            if active:key(0x1b,h=h);raise RuntimeError('native menu remained active after file-name accelerator')
+            key(0x41,0x11,h=h);text(str(path),h=h);time.sleep(.25);key(0x0d,h=h)
         await asyncio.sleep(1)
 
 async def main(n):
