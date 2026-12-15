@@ -78,10 +78,10 @@ async def run_step(t,n):
         for p in (await c('colour.palette.list',{}))['palettes']:
             if p['id']!=i['pal']:
                 t.select('colour.palette',p['id']);t.menu('deletePalette');t.click('message.delete')
-        items=t.menu();row=next(r for r in items if r['id']=='colour.contextMenu.deletePalette');t.rec('lastDelete',row);t.move(*t.centre(row['id']));await asyncio.sleep(1);await t.shot('last-disabled');t.check('disabled visible reason',row['disabled'] and bool(row['title']));key(0x1b)
+        items=t.menu();row=next(r for r in items if r['id']=='colour.contextMenu.deletePalette');t.rec('lastDelete',row);t.move(*t.centre(row['id']));await asyncio.sleep(1.2);await t.shot('last-disabled',native=True);t.check('disabled visible reason',row['disabled'] and bool(row['title']));key(0x1b)
     elif n==15:
         t.menu('duplicateStyle');await state('duplicated style');t.menu('renameStyle');t.typefield('colour.renameStyle.value','Day');t.click('colour.renameStyle.submit');t.rec('taken',t.tree('colour.renameStyle'));t.click('colour.renameStyle.cancel')
-        t.menu('deleteStyle');await state('deleted no question');t.select('colour.style',i['night']);t.menu('deleteStyle');await state('one style');items=t.menu();t.rec('disabledDelete',next(r for r in items if r['id']=='colour.contextMenu.deleteStyle'));await t.shot('last-style');key(0x1b)
+        t.menu('deleteStyle');await state('deleted no question');t.select('colour.style',i['night']);t.menu('deleteStyle');await state('one style');items=t.menu();row=next(r for r in items if r['id']=='colour.contextMenu.deleteStyle');t.rec('disabledDelete',row);t.move(*t.centre(row['id']));await asyncio.sleep(1.2);await t.shot('last-style',native=True);key(0x1b)
     elif n==16:
         for name in ('Green','Fade'):
             await current(name);t.click('colour.addColour');await state('add after '+name)
@@ -125,7 +125,7 @@ async def run_step(t,n):
             await undo();await state(label+' undo',True);await redo();await state(label+' redo',True)
     elif n==24:
         t.rec('tintBefore',await c('colour.swatch.list',{'paletteId':i['pal']}));await c('colour.tintOffset.apply',{'paletteId':i['pal'],'styleId':i['day'],'mode':'rgb','red':100,'green':0,'blue':0});await state('tint',True)
-        await c('colour.palette.import',{'path':str(FILES/'exported.animpal'),'onIdConflict':'copy'});await state('import',True)
+        await c('colour.palette.import',{'path':str(FILES/'exported.animpal'),'onIdConflict':'copy'});await state('import')
         await c('colour.paint.apply',{'objectIds':[i['RedZone']],'colourId':i['second']});await c('colour.palette.select',{'paletteId':i['pal']});await c('tool.active.set',{'toolId':'dropper'});await t.canvas_click(-110,0);s=await state('dropper',True);t.check('dropper switched palette',s['current']['paletteId']==i['pal2'] and s['current']['colourId']==i['second'])
     elif n==25:
         await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(1);t.rec('noProject',t.tree());t.click('colour.addColour');t.rec('afterClick',t.tree());t.rec('body',t.js('document.body.innerText'));t.menu();t.rec('menu',t.tree('colour.contextMenu.'));await t.shot('disabled');key(0x1b)

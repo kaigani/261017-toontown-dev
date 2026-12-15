@@ -47,6 +47,10 @@
     "12": {
       "status": "DONE",
       "note": "Rename prefill has a collapsed caret at the end; immediate X appends instead of replacing: C71B-R1A-04. Explicitly selecting and renaming works. Duplicate creates Rev Renamed 2 immediately after its source and makes it current."
+    },
+    "13": {
+      "status": "DONE",
+      "note": "Question names Rev Colours and its two styles; Cancel has default focus, so plain Enter takes Cancel. Escape keeps the palette. Confirm removes it in one Remove Palette step; sampled artwork stays red/green; Ctrl+Z restores its old list position."
     }
   },
   "findings": [
