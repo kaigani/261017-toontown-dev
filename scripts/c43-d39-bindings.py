@@ -9341,6 +9341,7 @@ async def colour_rows(t: Table, bob: str) -> list:
         await run("colour.editor.close", {"commit": False})
 
     base = {"setup": setup(), "state": state, "family": "colour"}
+    EDITOR_WAIT = 3.0  # seconds from the click to the state read of a row that opens the colour editor's window
     pal = lambda: {"paletteId": ctx["pal"]}  # noqa: E731
 
     # ----- the panel's buttons (03 §2.2; design note 3 §3.1) -----------------------------------------------------------
@@ -9355,7 +9356,9 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "action": ("dom", "colour.editColour"),
                  "expect": lambda b: ("colour.editor.open", {"colourId": ctx["red"]}),
                  "label": None, "effect": lambda b, a, k: a["editor"] and not b["editor"],
-                 "after": editor_closed, "disabled": ("dom", "colour.editColour")})
+                 # The first editor of a run opens its window cold: 0.8 s was short once on a macOS runner (run
+                 # 49436394001, the command sent, the window not yet in the tree).
+                 "wait": EDITOR_WAIT, "after": editor_closed, "disabled": ("dom", "colour.editColour")})
     rows.append({**base, "name": "Colour panel › Delete Colour",
                  "spec": f"{spec_line('colour.swatch.delete')}; 03 §2.2, §3.4",
                  "action": ("dom", "colour.deleteColour"),
@@ -9394,18 +9397,19 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "disabled": None})
 
     # ----- the context menu's items that send at once (03 §2.2; design note 3 §3.5) -----------------------------------
-    def menu_row(item, label, command, params, effect, *steps, undo=True, after=None, spec="03 §2.2"):
+    def menu_row(item, label, command, params, effect, *steps, undo=True, after=None, spec="03 §2.2", wait=None):
         rows.append({**base, "name": f"Colour panel context menu › {label}", "spec": f"{spec_line(command)}; {spec}",
                      "action": ("context", "colour", f"colour.contextMenu.{item}"),
                      "expect": lambda b: (command, params() if callable(params) else params),
                      **({"undoOf": command} if undo else {"label": None}),
                      "setup": setup(*steps), "effect": effect, "disabled": None,
-                     **({"after": after} if after else {})})
+                     **({"after": after} if after else {}), **({"wait": wait} if wait else {})})
 
     menu_row("addColour", "Add Colour", "colour.swatch.create", lambda: {**pal(), "kind": "solid"},
              new_swatch("solid"))
     menu_row("editColour", "Edit Colour…", "colour.editor.open", lambda: {"colourId": ctx["red"]},
-             lambda b, a, k: a["editor"] and not b["editor"], undo=False, after=editor_closed, spec="03 §2.2, §6.3")
+             lambda b, a, k: a["editor"] and not b["editor"], undo=False, after=editor_closed, spec="03 §2.2, §6.3",
+             wait=EDITOR_WAIT)
     menu_row("deleteColour", "Delete Colour", "colour.swatch.delete", lambda: {"colourId": ctx["spare"]},
              lambda b, a, k: ctx["spare"] not in [s[0] for s in a["swatches"]],
              lambda: cmd("colour.current.set", {"colourId": ctx["spare"]}))
