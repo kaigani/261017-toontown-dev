@@ -145,9 +145,15 @@ fn the_bare_json_form_reads_as_the_archive() {
     let f = d.join("fx.animpal");
     export(&a, &[EFFECTS], &f);
     let json_file = d.join("fx.json");
-    // Leading white space: the form is told by the first byte that is not a space.
+    // Leading white space: the form is told by the zip signature (finding SB-04, ruling G-16 item 4), so any JSON
+    // white space, past the 64 bytes the first reader looked at, and a UTF-8 byte-order mark are read as the bare form.
     std::fs::write(&json_file, format!("\n  {}", manifest_of(&f))).unwrap();
-    for path in [&f, &json_file] {
+    let spaces = d.join("spaces.json");
+    std::fs::write(&spaces, format!("{}{}", " ".repeat(64), manifest_of(&f))).unwrap();
+    let bom = d.join("bom.json");
+    std::fs::write(&bom, [b"\xEF\xBB\xBF".as_slice(), format!("\r\n\t{}", manifest_of(&f)).as_bytes()].concat())
+        .unwrap();
+    for path in [&f, &json_file, &spaces, &bom] {
         let b = fixture();
         ok(&b, "colour.palette.delete", json!({ "paletteId": EFFECTS, "confirm": true }));
         let r = ok(&b, "colour.palette.import", json!({ "path": s(path) }));

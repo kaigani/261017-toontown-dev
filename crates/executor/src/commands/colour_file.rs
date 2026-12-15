@@ -276,26 +276,49 @@ fn read_source(path: &Path) -> Result<Source, CommandError> {
             json!({ "pointer": "/path", "path": path.to_string_lossy() }),
         ));
     }
-    let head = {
-        use std::io::Read;
-        let mut buf = [0u8; 64];
-        let n = std::fs::File::open(path).and_then(|mut f| f.read(&mut buf)).unwrap_or(0);
-        buf[..n].iter().copied().find(|b| !b.is_ascii_whitespace())
-    };
     let parse = |bytes: &[u8]| -> Result<Value, CommandError> {
         serde_json::from_slice(bytes).map_err(|e| {
             invalid_file(format!("the manifest is not JSON: {e}"), json!({ "path": path.to_string_lossy() }))
         })
     };
-    if head == Some(b'{') {
-        if meta.len() > MAX_MANIFEST_BYTES {
-            return Err(invalid_file(
+    // The form is decided by the zip signature (finding SB-04, ruling G-16 item 4): a local header or an empty
+    // archive's end record is the archive; anything else is read as the bare manifest, through a bounded reader, with
+    // an optional UTF-8 byte-order mark and any JSON whitespace before its `{`.
+    let unreadable = |e: std::io::Error| invalid_file(e.to_string(), json!({ "path": path.to_string_lossy() }));
+    let mut file = std::fs::File::open(path).map_err(unreadable)?;
+    let mut sig = Vec::with_capacity(4);
+    {
+        use std::io::Read;
+        (&mut file).take(4).read_to_end(&mut sig).map_err(unreadable)?;
+    }
+    let is_zip = sig.as_slice() == b"PK\x03\x04" || sig.as_slice() == b"PK\x05\x06";
+    if !is_zip {
+        use std::io::{Read, Seek, SeekFrom};
+        let too_large = |actual: u64| {
+            invalid_file(
                 format!("the manifest is larger than {MAX_MANIFEST_BYTES} bytes"),
-                json!({ "limit": "manifestBytes", "maximum": MAX_MANIFEST_BYTES, "actual": meta.len() }),
+                json!({ "limit": "manifestBytes", "maximum": MAX_MANIFEST_BYTES, "actual": actual }),
+            )
+        };
+        if meta.len() > MAX_MANIFEST_BYTES {
+            return Err(too_large(meta.len()));
+        }
+        file.seek(SeekFrom::Start(0)).map_err(unreadable)?;
+        let mut bytes = Vec::new();
+        file.take(MAX_MANIFEST_BYTES + 1).read_to_end(&mut bytes).map_err(unreadable)?;
+        if bytes.len() as u64 > MAX_MANIFEST_BYTES {
+            // The file grew after its size was read: still bounded.
+            return Err(too_large(bytes.len() as u64));
+        }
+        let body = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes);
+        if body.iter().copied().find(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r')) != Some(b'{') {
+            return Err(err(
+                "colour.invalidFile",
+                format!("`{}` is neither a palette archive nor a palette manifest", path.display()),
+                json!({ "path": path.to_string_lossy(), "reason": "notZip" }),
             ));
         }
-        let bytes = std::fs::read(path).map_err(|e| invalid_file(e.to_string(), json!({})))?;
-        return Ok(Source { manifest: parse(&bytes)?, archive: None });
+        return Ok(Source { manifest: parse(body)?, archive: None });
     }
     let limits =
         pz::Limits { max_entries: MAX_ENTRIES, max_total: MAX_TOTAL_BYTES, max_directory: MAX_DIRECTORY_BYTES };

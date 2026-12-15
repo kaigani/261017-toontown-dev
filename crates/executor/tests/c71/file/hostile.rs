@@ -449,3 +449,27 @@ fn a_refused_or_rolled_back_import_keeps_no_texture() {
     assert_eq!(after.len(), blobs.len() + 1, "{after:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Ruling G-16 item 4: the bare manifest is read through a bounded reader; 64 MiB is read, one byte more is refused
+/// with the limit's name, maximum and actual size.
+#[test]
+fn the_bare_manifest_is_bounded_at_the_bound_and_one_past() {
+    let d = dir();
+    let h = fixture();
+    let mut m = main_manifest();
+    m["palettes"][0].as_object_mut().unwrap().remove("id");
+    m["palettes"][0]["name"] = json!("Big");
+    let body = m.to_string();
+    let max = 64usize << 20;
+    let mut at = body.clone().into_bytes();
+    at.resize(max, b' ');
+    let p = file(&d, "at.json", &at);
+    ok(&h, "colour.palette.import", json!({ "path": s(&p) }));
+    at.push(b' ');
+    let p = file(&d, "past.json", &at);
+    let e = refused(&h, "colour.invalidFile", || import(&h, &p, json!({})));
+    assert_eq!(e.details["limit"], "manifestBytes", "{e:?}");
+    assert_eq!(e.details["maximum"], json!(max), "{e:?}");
+    assert_eq!(e.details["actual"], json!(max + 1), "{e:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
