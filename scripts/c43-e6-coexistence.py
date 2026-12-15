@@ -63,6 +63,8 @@ LONG_HOLD_S = WAIT_FOR_USER_S + 3.0
 # Windows OS input (SendInput)
 
 def _main_window(pid: int):
+    """The application's main window: the one with the menu bar (M7: the colour editor's window has none), else the
+    frontmost of its windows."""
     import ctypes
     from ctypes import wintypes
     u = ctypes.windll.user32
@@ -76,7 +78,8 @@ def _main_window(pid: int):
         return True
 
     u.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(cb), 0)
-    return hwnds[0] if hwnds else None
+    u.GetMenu.restype = wintypes.HMENU
+    return next((h for h in hwnds if u.GetMenu(h)), hwnds[0] if hwnds else None)
 
 
 def _send_button(down: bool) -> bool:

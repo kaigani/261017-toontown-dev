@@ -86,7 +86,7 @@ function swatchList(count: number) {
 /** `colour.swatch.get`'s answer: the swatch asked for under this name, at this place and document revision. */
 let oneSwatch: { index: number; name: string; rev?: number } = { index: 0, name: '' };
 
-function mount(): ScriptedHost {
+function mount(available?: ScriptedHost['available']): ScriptedHost {
   const h = createScriptedHost({
     'app.state.get': () => ok(state),
     'colour.palette.list': () =>
@@ -137,6 +137,7 @@ function mount(): ScriptedHost {
       ok({ paletteId: 'pal_1', colourId: 'col_0', styleId: 'sty_day', swatch: null }),
     'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
   });
+  if (available) h.available = available;
   render(
     <HostProvider api={createHostApi(h)}>
       <App floatPanel="colour" />
@@ -452,6 +453,34 @@ describe('the Colour panel (03 §2)', () => {
     await waitFor(() => {
       expect(sent(h, 'colour.swatch.delete')).toEqual([{ colourId: 'col_0' }]);
     });
+  });
+
+  it('a refused list is disabled and says why, and Delete then sends nothing (G-27 item 4, G-25 item 5)', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const why: Record<string, string> = {
+      'colour.palette.select': 'The agent holds the document',
+      'colour.style.select': 'No scene is shown',
+      'colour.swatch.delete': 'The palette is locked',
+    };
+    const h = mount(({ commandId }) => {
+      const reason = why[commandId];
+      return reason === undefined ? { enabled: true } : { enabled: false, reason };
+    });
+    await waitFor(() => {
+      expect(selectEl('colour.palette').title).toBe(why['colour.palette.select']);
+      expect(selectEl('colour.style').title).toBe(why['colour.style.select']);
+    });
+    expect(selectEl('colour.palette').disabled).toBe(true);
+    expect(selectEl('colour.style').disabled).toBe(true);
+    await waitFor(() => swatchEl('col_0'));
+    const list = document.querySelector('[data-tt-id="colour.swatches"]');
+    if (!list) throw new Error('no list');
+    act(() => {
+      fireEvent.keyDown(list, { key: 'Delete' });
+    });
+    await act(() => Promise.resolve());
+    expect(sent(h, 'colour.swatch.delete')).toEqual([]);
   });
 
   it('draws the style the swatch list answers, not one the window joins itself (design note 3 §3.6)', async () => {

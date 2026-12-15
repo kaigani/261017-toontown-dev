@@ -188,7 +188,12 @@ fn open_window(app: &AppHandle) {
             }
         }
     };
-    match builder.build() {
+    // The main window's own: it stays above it while a person selects swatches there (03 §6.3), and goes with it.
+    let built = match app.get_webview_window("main") {
+        Some(main) => builder.parent(&main).and_then(WebviewWindowBuilder::build),
+        None => builder.build(),
+    };
+    match built {
         Ok(win) => {
             if !cfg!(target_os = "macos") {
                 let _ = win.remove_menu();
@@ -239,15 +244,24 @@ fn reachable(place: (i32, i32, u32, u32), screens: &[(f64, f64, f64, f64)]) -> b
             .any(|&(sx, sy, sw, sh)| (x + w).min(sx + sw) - x.max(sx) >= 80.0 && y >= sy - 1.0 && y + 24.0 <= sy + sh)
 }
 
-/// The first place of the editor: inside the main window's right edge, below its toolbars.
+/// The width a first place leaves free at the main window's right edge: the default layout's column with the Colour
+/// panel, whose swatches a person selects while the editor is open (03 §6.3).
+const PANEL_COLUMN: f64 = 340.0;
+
+/// The editor's first place in a main window at `(x, y)` that is `width` wide: beside the Colour panel's column, below
+/// the toolbars, its left edge never left of the window's.
+fn beside_the_panel((x, y): (f64, f64), width: f64) -> (f64, f64) {
+    ((x + width - PANEL_COLUMN - SIZE.0 - 24.0).max(x), y + 96.0)
+}
+
+/// The first place of the editor ([`beside_the_panel`]).
 fn first_place(app: &AppHandle) -> Option<(f64, f64)> {
     let main = app.get_webview_window("main")?;
     let scale = main.scale_factor().ok()?;
     let pos = main.outer_position().ok()?;
     let size = main.outer_size().ok()?;
-    let x = (f64::from(pos.x) + f64::from(size.width)) / scale - SIZE.0 - 24.0;
-    let y = f64::from(pos.y) / scale + 96.0;
-    Some((x.max(0.0), y.max(0.0)))
+    let place = beside_the_panel((f64::from(pos.x) / scale, f64::from(pos.y) / scale), f64::from(size.width) / scale);
+    Some((place.0.max(0.0), place.1.max(0.0)))
 }
 
 fn close_in_kernel(app: &AppHandle, commit: bool) {
@@ -318,6 +332,17 @@ mod tests {
 
     fn opened(c: &str) -> Value {
         json!({ "open": true, "paletteId": "pal_1", "colourId": c, "styleId": "sty_1" })
+    }
+
+    #[test]
+    fn the_first_place_leaves_the_colour_panels_column_free() {
+        for width in [1280.0, 1920.0, 2560.0] {
+            let (x, y) = beside_the_panel((100.0, 50.0), width);
+            assert!(x + SIZE.0 <= 100.0 + width - PANEL_COLUMN, "{width}: the column stays free");
+            assert!(x >= 100.0 && y > 50.0);
+        }
+        // A window narrower than both: the editor starts at its left edge.
+        assert_eq!(beside_the_panel((100.0, 50.0), 600.0), (100.0, 146.0));
     }
 
     #[test]

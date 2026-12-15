@@ -191,7 +191,9 @@ the floating-window mechanism of M4 (design note "floating panels as separate wi
 Its place and size are remembered across launches, as a float's are (ruling G-25 item 12). A float is a panel, so its
 geometry is the kernel's (`window.panel.set`). The editor is not a panel and spec A has no member for its place, so the
 host keeps it: with the remembered settings, at each close (`ExecutorHandle::remember_colour_editor_place`), read at the
-first open of a run. A place whose title bar is on no screen now is not used; the editor then opens at its first place.
+first open of a run. A place whose title bar is on no screen now is not used; the editor then opens at its first place:
+beside the Colour panel's column of the default layout, so that the swatches stay within reach (03 §6.3).
+It belongs to the main window: it stays above it when the person clicks a swatch there, and is minimised with it.
 
 ### 4.2 The pending value and the preview (ruling G-5, the reduced form)
 

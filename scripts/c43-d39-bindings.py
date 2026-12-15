@@ -274,8 +274,7 @@ class Cdp:
                 try:
                     call = json.loads(value)
                     if call.get("cmd") == "run_command" and call.get("json"):
-                        req = json.loads(call["json"])
-                        self.calls.append({"command": req.get("command"), "params": req.get("params") or {}})
+                        self.calls.append(self._sent(json.loads(call["json"])))
                 except ValueError:
                     pass
             with self.lock:
@@ -284,12 +283,18 @@ class Cdp:
             if ev:
                 ev.set()
 
+    @staticmethod
+    def _sent(req: dict) -> dict:
+        """One command request as the rows read it; a check (the call's dry-run option) is marked as one."""
+        call = {"command": req.get("command"), "params": req.get("params") or {}}
+        return {**call, "dryRun": True} if (req.get("options") or {}).get("dryRun") else call
+
     def _ipc(self, body: str) -> None:
         """One IPC request's body: `{json: "<the command request>"}`."""
         try:
             outer = json.loads(body)
             req = json.loads(outer["json"]) if isinstance(outer, dict) and isinstance(outer.get("json"), str) else outer
-            self.calls.append({"command": req.get("command"), "params": req.get("params") or {}})
+            self.calls.append(self._sent(req))
         except (ValueError, TypeError, KeyError, AttributeError):
             self.calls.append({"unparsed": body[:200]})
 
@@ -537,7 +542,8 @@ class Table:
     def editor_page(self) -> "Cdp":
         """The colour editor window's page, recording its calls; connected again when the window was opened anew."""
         alive = False
-        if self.editor is not None:
+        # A window that went took its page's connection with it: nothing is asked of that one.
+        if self.editor is not None and self.editor.reader.is_alive():
             with contextlib.suppress(Exception):
                 alive = bool(self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditorWindow\"]')"))
         if not alive:
@@ -9667,8 +9673,10 @@ async def colour_rows(t: Table, bob: str) -> list:
     # close, whose notice makes the editor send one `colour.swatch.set` with everything the person changed.
     def closed_with(key, changed):
         def match(sent, _before):
-            return sent == [{"command": "colour.editor.close", "params": {"commit": True}},
-                            {"command": "colour.swatch.set", "params": {"colourId": ctx[key], **changed}}]
+            # The editor asks whether a typed name is free (a dry run); what it sends is the rest.
+            return [c for c in sent if not c.get("dryRun")] == [{"command": "colour.editor.close", "params": {"commit": True}},
+                                                                {"command": "colour.swatch.set",
+                                                                 "params": {"colourId": ctx[key], **changed}}]
         return match
 
     async def flag_then_ok():
