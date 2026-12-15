@@ -249,7 +249,7 @@ pub(crate) struct ImportResult {
     palette_ids: Vec<String>,
     /// Palettes renamed to stay unique.
     renamed: Vec<Renamed>,
-    /// Colour ids of the file given new ids.
+    /// The file's ids given new ids (palette, style and colour ids, in file order; ruling G-16 item 3).
     re_identified: Vec<String>,
     /// Texture paths the file names but lacks (each drawn with the placeholder).
     missing_textures: Vec<String>,
@@ -481,16 +481,25 @@ impl PreparedImports {
     }
 }
 
-/// An id from the file kept when it is valid and unused, else a new one.
+/// An id from the file kept when it is valid for the model and unused, whatever its text (03 line 893: ids are opaque;
+/// finding SB-03, ruling G-16 item 3), else a new one of `ty`.
 fn keep_or_new(cx: &mut Cx, given: Option<&str>, used: &BTreeSet<String>, ty: ObjectType) -> Result<Id, CommandError> {
     if let Some(g) = given
         && !used.contains(g)
         && let Ok(id) = Id::parse(g)
-        && id.as_str().starts_with(&format!("{}_", ty.id_prefix()))
     {
         return Ok(id);
     }
     m::new_id(cx, ty)
+}
+
+/// Lists a file id that was not kept in the result's `reIdentified`.
+fn note_reidentified(result: &mut ImportResult, given: Option<&String>, id: &Id) {
+    if let Some(g) = given
+        && g != id.as_str()
+    {
+        result.re_identified.push(g.clone());
+    }
 }
 
 #[command(
@@ -599,6 +608,7 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
             None if copy => m::new_id(cx, ObjectType::Palette)?,
             None => keep_or_new(cx, pal.id.as_deref(), &free, ObjectType::Palette)?,
         };
+        note_reidentified(&mut result, pal.id.as_ref(), &pid);
         used.insert(pid.as_str().to_owned());
         // Name: unique among the other palettes.
         if let Some(r) = &replacing
@@ -621,6 +631,7 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
             } else {
                 keep_or_new(cx, s.id.as_deref(), &free, ObjectType::PaletteStyle)?
             };
+            note_reidentified(&mut result, s.id.as_ref(), &id);
             used.insert(id.as_str().to_owned());
             let n = m::name(&s.name, ObjectType::PaletteStyle, &format!("/palettes/{pi}/styles"))?;
             styles.push(json!({ "id": id.as_str(), "type": "paletteStyle", "rev": 0, "name": n }));
@@ -632,17 +643,13 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
         new_names.used.extend(pal.swatches.iter().filter_map(|s| s.name.clone()));
         let mut first_colour = None;
         for s in &pal.swatches {
-            // Every colour id of the file that is not kept is listed: all of a copy's, and each one in use elsewhere.
+            // Every id of the file that is not kept is listed: all of a copy's, and each one in use elsewhere.
             let id = if copy {
                 m::new_id(cx, ObjectType::Swatch)?
             } else {
                 keep_or_new(cx, s.colour_id.as_deref(), &free, ObjectType::Swatch)?
             };
-            if let Some(c) = &s.colour_id
-                && c != id.as_str()
-            {
-                result.re_identified.push(c.clone());
-            }
+            note_reidentified(&mut result, s.colour_id.as_ref(), &id);
             used.insert(id.as_str().to_owned());
             let mut values: IndexMap<Id, SwatchValue> = IndexMap::new();
             for (k, v) in &s.values {

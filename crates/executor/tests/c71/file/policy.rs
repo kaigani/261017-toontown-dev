@@ -75,8 +75,11 @@ fn copy_is_the_default_one_step_with_new_ids_a_unique_name_and_the_copy_current(
     assert_eq!(content(&copy), content(&main), "the same styles, swatches and values");
     assert_eq!(r["renamed"], json!([{ "from": "Main", "to": copy["name"] }]));
     assert_ne!(copy["name"], "Main");
-    let file_colours: Vec<Value> = main["swatches"].as_array().unwrap().iter().map(|s| s["colourId"].clone()).collect();
-    assert_eq!(r["reIdentified"], json!(file_colours), "every colour id of a copy is new, and listed");
+    // Every id of a copy is new, and listed in file order: the palette's, its styles', its colours' (G-16 item 3).
+    let mut file_ids = vec![main["id"].clone()];
+    file_ids.extend(main["styles"].as_array().unwrap().iter().map(|s| s["id"].clone()));
+    file_ids.extend(main["swatches"].as_array().unwrap().iter().map(|s| s["colourId"].clone()));
+    assert_eq!(r["reIdentified"], json!(file_ids), "every id of a copy is new, and listed");
     assert_eq!(history(&h), ([labels, vec!["Import Palette".to_owned()]].concat(), total + 1), "one step");
     let changed = named(&ev, "colour.palette.changed");
     assert_eq!(changed, vec![&json!({ "paletteId": new_id, "change": "imported" })]);
@@ -194,8 +197,10 @@ fn a_colour_id_in_use_in_another_palette_gets_a_new_one() {
     let r = ok(&h, "colour.palette.import", json!({ "path": s(&f) }));
     let other = palette(&h, r["paletteIds"][0].as_str().unwrap());
     assert!(ids_of(&other).is_disjoint(&ids_of(&main)), "no id is shared by two palettes");
-    let listed: Vec<Value> = main["swatches"].as_array().unwrap().iter().map(|s| s["colourId"].clone()).collect();
-    assert_eq!(r["reIdentified"], json!(listed));
+    // Main's style and colour ids are in use: each is given a new id and listed (the palette's own id was absent).
+    let styles: Vec<Value> = main["styles"].as_array().unwrap().iter().map(|s| s["id"].clone()).collect();
+    let colours: Vec<Value> = main["swatches"].as_array().unwrap().iter().map(|s| s["colourId"].clone()).collect();
+    assert_eq!(r["reIdentified"], json!([styles.clone(), colours.clone()].concat()));
     assert_eq!(r["renamed"], json!([]));
     assert_eq!(content(&other), content(&main));
     // An unused id from the file is kept.
@@ -209,7 +214,7 @@ fn a_colour_id_in_use_in_another_palette_gets_a_new_one() {
     assert_eq!(r["paletteIds"], json!(["pal_01K7ZZZZZZZZZZZZZZZZZZZZZ1"]));
     let third = palette(&h, "pal_01K7ZZZZZZZZZZZZZZZZZZZZZ1");
     assert_eq!(third["swatches"][0]["colourId"], "col_01K7ZZZZZZZZZZZZZZZZZZZZZ2");
-    assert_eq!(r["reIdentified"].as_array().unwrap().len(), main["swatches"].as_array().unwrap().len() - 1);
+    assert_eq!(r["reIdentified"], json!([styles, colours[1..].to_vec()].concat()));
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -245,5 +250,50 @@ fn several_palettes_are_one_step_and_each_scene_map_gets_each() {
     ok(&h, "edit.undo", json!({}));
     assert_eq!(palette_names(&h), ["Main", "Effects"]);
     check_scene_maps(&h);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Finding SB-03 (ruling G-16 item 3): an id valid for the model and unused is kept whatever its text (03: ids are
+/// opaque), so a second import with `skip` finds the palette; an id the model cannot hold gets a new one and is listed.
+#[test]
+fn opaque_ids_are_kept_whatever_their_text() {
+    let d = dir();
+    let h = fixture();
+    let mut m = main_manifest();
+    let pal = &mut m["palettes"][0];
+    pal["id"] = json!("P");
+    pal["name"] = json!("Opaque");
+    let old_styles: Vec<String> =
+        pal["styles"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap().to_owned()).collect();
+    // Style ids renamed to plain text, every value keyed by the new text.
+    for (i, st) in pal["styles"].as_array_mut().unwrap().iter_mut().enumerate() {
+        st["id"] = json!(format!("S-{i}"));
+    }
+    for (j, sw) in pal["swatches"].as_array_mut().unwrap().iter_mut().enumerate() {
+        sw["colourId"] = json!(if j == 0 { "C".to_owned() } else { format!("colour-{j}") });
+        let values = sw["values"].as_object().unwrap().clone();
+        let mut renamed = serde_json::Map::new();
+        for (k, v) in values {
+            let i = old_styles.iter().position(|o| *o == k).unwrap();
+            renamed.insert(format!("S-{i}"), v);
+        }
+        sw["values"] = Value::Object(renamed);
+    }
+    // One colour id the model cannot hold: a new id, listed.
+    pal["swatches"][1]["colourId"] = json!("not/valid");
+    let f = d.join("opaque.animpal");
+    archive(&f, &m, &[]);
+    let r = ok(&h, "colour.palette.import", json!({ "path": s(&f) }));
+    assert_eq!(r["paletteIds"], json!(["P"]), "{r}");
+    assert_eq!(r["reIdentified"], json!(["not/valid"]), "{r}");
+    let got = palette(&h, "P");
+    let style_ids: Vec<&str> = got["styles"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect();
+    assert_eq!(style_ids, ["S-0", "S-1"]);
+    assert_eq!(got["swatches"][0]["colourId"], "C");
+    assert_ne!(got["swatches"][1]["colourId"], "not/valid");
+    assert_eq!(got["swatches"][2]["colourId"], "colour-2");
+    // The palette's id is found again: a second import with `skip` imports nothing.
+    let again = ok(&h, "colour.palette.import", json!({ "path": s(&f), "onIdConflict": "skip" }));
+    assert_eq!(again["paletteIds"], json!([]), "{again}");
     let _ = std::fs::remove_dir_all(&d);
 }
