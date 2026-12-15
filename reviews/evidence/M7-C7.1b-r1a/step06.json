@@ -4,21 +4,21 @@
     {
       "label": "initial",
       "current": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatch": {
-          "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+          "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
           "type": "swatch",
           "rev": 3,
           "name": "Red",
           "kind": "solid",
           "deformable": false,
           "values": {
-            "sty_01K7JJN8018WAHAR8R0WW35AF7": {
+            "sty_01K7JJN801EH88BV1A8DDJM5BE": {
               "rgba": "#FF0000FF"
             },
-            "sty_01K7JJN8021SKGMH3B75AC5HEQ": {
+            "sty_01K7JJN802AZ9NR24252YGFXKT": {
               "rgba": "#800000FF"
             }
           }
@@ -27,54 +27,54 @@
       "palettes": {
         "palettes": [
           {
-            "id": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+            "id": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
             "name": "Default",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
+                "id": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
                 "name": "Default"
               }
             ],
             "swatchCount": 120
           },
           {
-            "id": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+            "id": "pal_01K7JJN800VXSDWJG08MHYY9R3",
             "name": "Rev Colours",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+                "id": "sty_01K7JJN801EH88BV1A8DDJM5BE",
                 "name": "Day"
               },
               {
-                "id": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+                "id": "sty_01K7JJN802AZ9NR24252YGFXKT",
                 "name": "Night"
               }
             ],
             "swatchCount": 5
           },
           {
-            "id": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+            "id": "pal_01K7JJN80038YDJ3Y175S0CXJE",
             "name": "Rev Second",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN801MGGY0ZTQMNYD2G2P",
+                "id": "sty_01K7JJN8011QYBAX1MV66DNACN",
                 "name": "Default"
               }
             ],
             "swatchCount": 1
           }
         ],
-        "currentPaletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q"
+        "currentPaletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3"
       },
       "swatches": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatches": [
           {
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "name": "Red",
             "kind": "solid",
             "index": 0,
@@ -84,7 +84,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "name": "Green",
             "kind": "solid",
             "index": 1,
@@ -94,7 +94,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+            "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
             "name": "Blue",
             "kind": "solid",
             "index": 2,
@@ -104,7 +104,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN806TGM6ZP60XGKTR3EB",
+            "colourId": "col_01K7JJN806NSX4TGRFDNVJT8R7",
             "name": "Glass",
             "kind": "solid",
             "index": 3,
@@ -114,7 +114,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN807SGVKM801Z4W0D77E",
+            "colourId": "col_01K7JJN807GBQTJZ41MSQA0173",
             "name": "Fade",
             "kind": "linearGradient",
             "index": 4,
@@ -135,11 +135,11 @@
         ]
       },
       "styles": {
-        "sceneId": "sc_01M9X3JYTS7NF7HX10FM4ZZS4M",
+        "sceneId": "sc_01M9X3PCNY9ASGCYAA84XCD1QR",
         "styles": {
-          "pal_01M9X3JYTS7NF7HX10FM4ZZS0H": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
-          "pal_01K7JJN800G2D9CASBD76NDJ4Q": "sty_01K7JJN8018WAHAR8R0WW35AF7",
-          "pal_01K7JJN800GEXCN4P6GJBBR5D9": "sty_01K7JJN801MGGY0ZTQMNYD2G2P"
+          "pal_01M9X3PCNX616TFKBWZXMZYSRH": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
+          "pal_01K7JJN800VXSDWJG08MHYY9R3": "sty_01K7JJN801EH88BV1A8DDJM5BE",
+          "pal_01K7JJN80038YDJ3Y175S0CXJE": "sty_01K7JJN8011QYBAX1MV66DNACN"
         }
       },
       "history": {
@@ -149,9 +149,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.427Z",
+            "time": "2026-12-15T15:03:49.919Z",
             "objectCount": 4
           },
           {
@@ -159,9 +159,9 @@
             "stepId": "u-2",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.434Z",
+            "time": "2026-12-15T15:03:49.975Z",
             "objectCount": 10
           },
           {
@@ -169,9 +169,9 @@
             "stepId": "u-3",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.504Z",
+            "time": "2026-12-15T15:03:50.032Z",
             "objectCount": 5
           },
           {
@@ -179,9 +179,9 @@
             "stepId": "u-4",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.551Z",
+            "time": "2026-12-15T15:03:50.072Z",
             "objectCount": 4
           },
           {
@@ -189,9 +189,9 @@
             "stepId": "u-5",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.602Z",
+            "time": "2026-12-15T15:03:50.133Z",
             "objectCount": 3
           },
           {
@@ -199,9 +199,9 @@
             "stepId": "u-6",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.685Z",
+            "time": "2026-12-15T15:03:50.218Z",
             "objectCount": 3
           },
           {
@@ -209,9 +209,9 @@
             "stepId": "u-7",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.720Z",
+            "time": "2026-12-15T15:03:50.258Z",
             "objectCount": 2
           },
           {
@@ -219,9 +219,9 @@
             "stepId": "u-8",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.756Z",
+            "time": "2026-12-15T15:03:50.298Z",
             "objectCount": 3
           },
           {
@@ -229,9 +229,9 @@
             "stepId": "u-9",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.790Z",
+            "time": "2026-12-15T15:03:50.342Z",
             "objectCount": 2
           }
         ],
@@ -261,7 +261,7 @@
         {
           "id": "colour.palette",
           "text": "DefaultRev ColoursRev Second",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -278,9 +278,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "id": "colour.palette.pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "text": "Default",
-          "value": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "value": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -297,9 +297,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "id": "colour.palette.pal_01K7JJN800VXSDWJG08MHYY9R3",
           "text": "Rev Colours",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -316,9 +316,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "id": "colour.palette.pal_01K7JJN80038YDJ3Y175S0CXJE",
           "text": "Rev Second",
-          "value": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "value": "pal_01K7JJN80038YDJ3Y175S0CXJE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -337,7 +337,7 @@
         {
           "id": "colour.style",
           "text": "DayNight",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -354,9 +354,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "id": "colour.style.sty_01K7JJN801EH88BV1A8DDJM5BE",
           "text": "Day",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "Used by 1 scene",
           "disabled": false,
           "selected": null,
@@ -373,9 +373,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "id": "colour.style.sty_01K7JJN802AZ9NR24252YGFXKT",
           "text": "Night",
-          "value": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "value": "sty_01K7JJN802AZ9NR24252YGFXKT",
           "title": "Not used by a scene",
           "disabled": false,
           "selected": null,
@@ -524,7 +524,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN803BQ0N9EBTS25E0GCP",
+          "id": "colour.swatch.col_01K7JJN803QF4QKQPRPQM79KA3",
           "text": "Red",
           "title": "",
           "selected": "true",
@@ -542,7 +542,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+          "id": "colour.swatch.col_01K7JJN8047S9YX0T3FX1HQ6XY",
           "text": "Green",
           "title": "",
           "selected": "false",
@@ -560,7 +560,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "id": "colour.swatch.col_01K7JJN805H0DW2H48WY7PNECT",
           "text": "Blue",
           "title": "",
           "selected": "false",
@@ -578,7 +578,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN806TGM6ZP60XGKTR3EB",
+          "id": "colour.swatch.col_01K7JJN806NSX4TGRFDNVJT8R7",
           "text": "Glass",
           "title": "",
           "selected": "false",
@@ -596,7 +596,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN807SGVKM801Z4W0D77E",
+          "id": "colour.swatch.col_01K7JJN807GBQTJZ41MSQA0173",
           "text": "Fade",
           "title": "",
           "selected": "false",
@@ -636,21 +636,21 @@
     {
       "label": "recoloured",
       "current": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatch": {
-          "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
           "type": "swatch",
           "rev": 3,
           "name": "Blue",
           "kind": "solid",
           "deformable": false,
           "values": {
-            "sty_01K7JJN8018WAHAR8R0WW35AF7": {
+            "sty_01K7JJN801EH88BV1A8DDJM5BE": {
               "rgba": "#0000FFFF"
             },
-            "sty_01K7JJN8021SKGMH3B75AC5HEQ": {
+            "sty_01K7JJN802AZ9NR24252YGFXKT": {
               "rgba": "#0000FFFF"
             }
           }
@@ -659,54 +659,54 @@
       "palettes": {
         "palettes": [
           {
-            "id": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+            "id": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
             "name": "Default",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
+                "id": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
                 "name": "Default"
               }
             ],
             "swatchCount": 120
           },
           {
-            "id": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+            "id": "pal_01K7JJN800VXSDWJG08MHYY9R3",
             "name": "Rev Colours",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+                "id": "sty_01K7JJN801EH88BV1A8DDJM5BE",
                 "name": "Day"
               },
               {
-                "id": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+                "id": "sty_01K7JJN802AZ9NR24252YGFXKT",
                 "name": "Night"
               }
             ],
             "swatchCount": 5
           },
           {
-            "id": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+            "id": "pal_01K7JJN80038YDJ3Y175S0CXJE",
             "name": "Rev Second",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN801MGGY0ZTQMNYD2G2P",
+                "id": "sty_01K7JJN8011QYBAX1MV66DNACN",
                 "name": "Default"
               }
             ],
             "swatchCount": 1
           }
         ],
-        "currentPaletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q"
+        "currentPaletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3"
       },
       "swatches": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatches": [
           {
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "name": "Red",
             "kind": "solid",
             "index": 0,
@@ -716,7 +716,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "name": "Green",
             "kind": "solid",
             "index": 1,
@@ -726,7 +726,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+            "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
             "name": "Blue",
             "kind": "solid",
             "index": 2,
@@ -736,7 +736,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN806TGM6ZP60XGKTR3EB",
+            "colourId": "col_01K7JJN806NSX4TGRFDNVJT8R7",
             "name": "Glass",
             "kind": "solid",
             "index": 3,
@@ -746,7 +746,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN807SGVKM801Z4W0D77E",
+            "colourId": "col_01K7JJN807GBQTJZ41MSQA0173",
             "name": "Fade",
             "kind": "linearGradient",
             "index": 4,
@@ -767,11 +767,11 @@
         ]
       },
       "styles": {
-        "sceneId": "sc_01M9X3JYTS7NF7HX10FM4ZZS4M",
+        "sceneId": "sc_01M9X3PCNY9ASGCYAA84XCD1QR",
         "styles": {
-          "pal_01M9X3JYTS7NF7HX10FM4ZZS0H": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
-          "pal_01K7JJN800G2D9CASBD76NDJ4Q": "sty_01K7JJN8018WAHAR8R0WW35AF7",
-          "pal_01K7JJN800GEXCN4P6GJBBR5D9": "sty_01K7JJN801MGGY0ZTQMNYD2G2P"
+          "pal_01M9X3PCNX616TFKBWZXMZYSRH": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
+          "pal_01K7JJN800VXSDWJG08MHYY9R3": "sty_01K7JJN801EH88BV1A8DDJM5BE",
+          "pal_01K7JJN80038YDJ3Y175S0CXJE": "sty_01K7JJN8011QYBAX1MV66DNACN"
         }
       },
       "history": {
@@ -781,9 +781,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.427Z",
+            "time": "2026-12-15T15:03:49.919Z",
             "objectCount": 4
           },
           {
@@ -791,9 +791,9 @@
             "stepId": "u-2",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.434Z",
+            "time": "2026-12-15T15:03:49.975Z",
             "objectCount": 10
           },
           {
@@ -801,9 +801,9 @@
             "stepId": "u-3",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.504Z",
+            "time": "2026-12-15T15:03:50.032Z",
             "objectCount": 5
           },
           {
@@ -811,9 +811,9 @@
             "stepId": "u-4",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.551Z",
+            "time": "2026-12-15T15:03:50.072Z",
             "objectCount": 4
           },
           {
@@ -821,9 +821,9 @@
             "stepId": "u-5",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.602Z",
+            "time": "2026-12-15T15:03:50.133Z",
             "objectCount": 3
           },
           {
@@ -831,9 +831,9 @@
             "stepId": "u-6",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.685Z",
+            "time": "2026-12-15T15:03:50.218Z",
             "objectCount": 3
           },
           {
@@ -841,9 +841,9 @@
             "stepId": "u-7",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.720Z",
+            "time": "2026-12-15T15:03:50.258Z",
             "objectCount": 2
           },
           {
@@ -851,9 +851,9 @@
             "stepId": "u-8",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.756Z",
+            "time": "2026-12-15T15:03:50.298Z",
             "objectCount": 3
           },
           {
@@ -861,9 +861,9 @@
             "stepId": "u-9",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.790Z",
+            "time": "2026-12-15T15:03:50.342Z",
             "objectCount": 2
           },
           {
@@ -871,7 +871,7 @@
             "stepId": "u-10",
             "label": "Set Colour",
             "source": "user",
-            "time": "2026-12-15T15:02:05.895Z",
+            "time": "2026-12-15T15:03:58.463Z",
             "objectCount": 2
           }
         ],
@@ -901,7 +901,7 @@
         {
           "id": "colour.palette",
           "text": "DefaultRev ColoursRev Second",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -918,9 +918,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "id": "colour.palette.pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "text": "Default",
-          "value": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "value": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -937,9 +937,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "id": "colour.palette.pal_01K7JJN800VXSDWJG08MHYY9R3",
           "text": "Rev Colours",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -956,9 +956,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "id": "colour.palette.pal_01K7JJN80038YDJ3Y175S0CXJE",
           "text": "Rev Second",
-          "value": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "value": "pal_01K7JJN80038YDJ3Y175S0CXJE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -977,7 +977,7 @@
         {
           "id": "colour.style",
           "text": "DayNight",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -994,9 +994,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "id": "colour.style.sty_01K7JJN801EH88BV1A8DDJM5BE",
           "text": "Day",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "Used by 1 scene",
           "disabled": false,
           "selected": null,
@@ -1013,9 +1013,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "id": "colour.style.sty_01K7JJN802AZ9NR24252YGFXKT",
           "text": "Night",
-          "value": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "value": "sty_01K7JJN802AZ9NR24252YGFXKT",
           "title": "Not used by a scene",
           "disabled": false,
           "selected": null,
@@ -1164,7 +1164,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN803BQ0N9EBTS25E0GCP",
+          "id": "colour.swatch.col_01K7JJN803QF4QKQPRPQM79KA3",
           "text": "Red",
           "title": "",
           "selected": "false",
@@ -1182,7 +1182,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+          "id": "colour.swatch.col_01K7JJN8047S9YX0T3FX1HQ6XY",
           "text": "Green",
           "title": "",
           "selected": "false",
@@ -1200,7 +1200,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "id": "colour.swatch.col_01K7JJN805H0DW2H48WY7PNECT",
           "text": "Blue",
           "title": "",
           "selected": "true",
@@ -1218,7 +1218,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN806TGM6ZP60XGKTR3EB",
+          "id": "colour.swatch.col_01K7JJN806NSX4TGRFDNVJT8R7",
           "text": "Glass",
           "title": "",
           "selected": "false",
@@ -1236,7 +1236,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN807SGVKM801Z4W0D77E",
+          "id": "colour.swatch.col_01K7JJN807GBQTJZ41MSQA0173",
           "text": "Fade",
           "title": "",
           "selected": "false",
@@ -1271,26 +1271,26 @@
           }
         }
       ],
-      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (List swatches)"
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
     },
     {
       "label": "undo",
       "current": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatch": {
-          "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
           "type": "swatch",
           "rev": 3,
           "name": "Blue",
           "kind": "solid",
           "deformable": false,
           "values": {
-            "sty_01K7JJN8018WAHAR8R0WW35AF7": {
+            "sty_01K7JJN801EH88BV1A8DDJM5BE": {
               "rgba": "#0000FFFF"
             },
-            "sty_01K7JJN8021SKGMH3B75AC5HEQ": {
+            "sty_01K7JJN802AZ9NR24252YGFXKT": {
               "rgba": "#0000FFFF"
             }
           }
@@ -1299,54 +1299,54 @@
       "palettes": {
         "palettes": [
           {
-            "id": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+            "id": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
             "name": "Default",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
+                "id": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
                 "name": "Default"
               }
             ],
             "swatchCount": 120
           },
           {
-            "id": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+            "id": "pal_01K7JJN800VXSDWJG08MHYY9R3",
             "name": "Rev Colours",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+                "id": "sty_01K7JJN801EH88BV1A8DDJM5BE",
                 "name": "Day"
               },
               {
-                "id": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+                "id": "sty_01K7JJN802AZ9NR24252YGFXKT",
                 "name": "Night"
               }
             ],
             "swatchCount": 5
           },
           {
-            "id": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+            "id": "pal_01K7JJN80038YDJ3Y175S0CXJE",
             "name": "Rev Second",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN801MGGY0ZTQMNYD2G2P",
+                "id": "sty_01K7JJN8011QYBAX1MV66DNACN",
                 "name": "Default"
               }
             ],
             "swatchCount": 1
           }
         ],
-        "currentPaletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q"
+        "currentPaletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3"
       },
       "swatches": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatches": [
           {
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "name": "Red",
             "kind": "solid",
             "index": 0,
@@ -1356,7 +1356,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "name": "Green",
             "kind": "solid",
             "index": 1,
@@ -1366,7 +1366,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+            "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
             "name": "Blue",
             "kind": "solid",
             "index": 2,
@@ -1376,7 +1376,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN806TGM6ZP60XGKTR3EB",
+            "colourId": "col_01K7JJN806NSX4TGRFDNVJT8R7",
             "name": "Glass",
             "kind": "solid",
             "index": 3,
@@ -1386,7 +1386,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN807SGVKM801Z4W0D77E",
+            "colourId": "col_01K7JJN807GBQTJZ41MSQA0173",
             "name": "Fade",
             "kind": "linearGradient",
             "index": 4,
@@ -1407,11 +1407,11 @@
         ]
       },
       "styles": {
-        "sceneId": "sc_01M9X3JYTS7NF7HX10FM4ZZS4M",
+        "sceneId": "sc_01M9X3PCNY9ASGCYAA84XCD1QR",
         "styles": {
-          "pal_01M9X3JYTS7NF7HX10FM4ZZS0H": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
-          "pal_01K7JJN800G2D9CASBD76NDJ4Q": "sty_01K7JJN8018WAHAR8R0WW35AF7",
-          "pal_01K7JJN800GEXCN4P6GJBBR5D9": "sty_01K7JJN801MGGY0ZTQMNYD2G2P"
+          "pal_01M9X3PCNX616TFKBWZXMZYSRH": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
+          "pal_01K7JJN800VXSDWJG08MHYY9R3": "sty_01K7JJN801EH88BV1A8DDJM5BE",
+          "pal_01K7JJN80038YDJ3Y175S0CXJE": "sty_01K7JJN8011QYBAX1MV66DNACN"
         }
       },
       "history": {
@@ -1421,9 +1421,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.427Z",
+            "time": "2026-12-15T15:03:49.919Z",
             "objectCount": 4
           },
           {
@@ -1431,9 +1431,9 @@
             "stepId": "u-2",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.434Z",
+            "time": "2026-12-15T15:03:49.975Z",
             "objectCount": 10
           },
           {
@@ -1441,9 +1441,9 @@
             "stepId": "u-3",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.504Z",
+            "time": "2026-12-15T15:03:50.032Z",
             "objectCount": 5
           },
           {
@@ -1451,9 +1451,9 @@
             "stepId": "u-4",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.551Z",
+            "time": "2026-12-15T15:03:50.072Z",
             "objectCount": 4
           },
           {
@@ -1461,9 +1461,9 @@
             "stepId": "u-5",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.602Z",
+            "time": "2026-12-15T15:03:50.133Z",
             "objectCount": 3
           },
           {
@@ -1471,9 +1471,9 @@
             "stepId": "u-6",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.685Z",
+            "time": "2026-12-15T15:03:50.218Z",
             "objectCount": 3
           },
           {
@@ -1481,9 +1481,9 @@
             "stepId": "u-7",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.720Z",
+            "time": "2026-12-15T15:03:50.258Z",
             "objectCount": 2
           },
           {
@@ -1491,9 +1491,9 @@
             "stepId": "u-8",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.756Z",
+            "time": "2026-12-15T15:03:50.298Z",
             "objectCount": 3
           },
           {
@@ -1501,9 +1501,9 @@
             "stepId": "u-9",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.790Z",
+            "time": "2026-12-15T15:03:50.342Z",
             "objectCount": 2
           },
           {
@@ -1511,7 +1511,7 @@
             "stepId": "u-10",
             "label": "Set Colour",
             "source": "user",
-            "time": "2026-12-15T15:02:05.895Z",
+            "time": "2026-12-15T15:03:58.463Z",
             "objectCount": 2
           }
         ],
@@ -1541,7 +1541,7 @@
         {
           "id": "colour.palette",
           "text": "DefaultRev ColoursRev Second",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -1558,9 +1558,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "id": "colour.palette.pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "text": "Default",
-          "value": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "value": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -1577,9 +1577,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "id": "colour.palette.pal_01K7JJN800VXSDWJG08MHYY9R3",
           "text": "Rev Colours",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -1596,9 +1596,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "id": "colour.palette.pal_01K7JJN80038YDJ3Y175S0CXJE",
           "text": "Rev Second",
-          "value": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "value": "pal_01K7JJN80038YDJ3Y175S0CXJE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -1617,7 +1617,7 @@
         {
           "id": "colour.style",
           "text": "DayNight",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -1634,9 +1634,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "id": "colour.style.sty_01K7JJN801EH88BV1A8DDJM5BE",
           "text": "Day",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "Used by 1 scene",
           "disabled": false,
           "selected": null,
@@ -1653,9 +1653,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "id": "colour.style.sty_01K7JJN802AZ9NR24252YGFXKT",
           "text": "Night",
-          "value": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "value": "sty_01K7JJN802AZ9NR24252YGFXKT",
           "title": "Not used by a scene",
           "disabled": false,
           "selected": null,
@@ -1804,7 +1804,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN803BQ0N9EBTS25E0GCP",
+          "id": "colour.swatch.col_01K7JJN803QF4QKQPRPQM79KA3",
           "text": "Red",
           "title": "",
           "selected": "false",
@@ -1822,7 +1822,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+          "id": "colour.swatch.col_01K7JJN8047S9YX0T3FX1HQ6XY",
           "text": "Green",
           "title": "",
           "selected": "false",
@@ -1840,7 +1840,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "id": "colour.swatch.col_01K7JJN805H0DW2H48WY7PNECT",
           "text": "Blue",
           "title": "",
           "selected": "true",
@@ -1858,7 +1858,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN806TGM6ZP60XGKTR3EB",
+          "id": "colour.swatch.col_01K7JJN806NSX4TGRFDNVJT8R7",
           "text": "Glass",
           "title": "",
           "selected": "false",
@@ -1876,7 +1876,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN807SGVKM801Z4W0D77E",
+          "id": "colour.swatch.col_01K7JJN807GBQTJZ41MSQA0173",
           "text": "Fade",
           "title": "",
           "selected": "false",
@@ -1916,21 +1916,21 @@
     {
       "label": "final",
       "current": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatch": {
-          "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
           "type": "swatch",
           "rev": 3,
           "name": "Blue",
           "kind": "solid",
           "deformable": false,
           "values": {
-            "sty_01K7JJN8018WAHAR8R0WW35AF7": {
+            "sty_01K7JJN801EH88BV1A8DDJM5BE": {
               "rgba": "#0000FFFF"
             },
-            "sty_01K7JJN8021SKGMH3B75AC5HEQ": {
+            "sty_01K7JJN802AZ9NR24252YGFXKT": {
               "rgba": "#0000FFFF"
             }
           }
@@ -1939,54 +1939,54 @@
       "palettes": {
         "palettes": [
           {
-            "id": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+            "id": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
             "name": "Default",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
+                "id": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
                 "name": "Default"
               }
             ],
             "swatchCount": 120
           },
           {
-            "id": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+            "id": "pal_01K7JJN800VXSDWJG08MHYY9R3",
             "name": "Rev Colours",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+                "id": "sty_01K7JJN801EH88BV1A8DDJM5BE",
                 "name": "Day"
               },
               {
-                "id": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+                "id": "sty_01K7JJN802AZ9NR24252YGFXKT",
                 "name": "Night"
               }
             ],
             "swatchCount": 5
           },
           {
-            "id": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+            "id": "pal_01K7JJN80038YDJ3Y175S0CXJE",
             "name": "Rev Second",
             "hidden": false,
             "styles": [
               {
-                "id": "sty_01K7JJN801MGGY0ZTQMNYD2G2P",
+                "id": "sty_01K7JJN8011QYBAX1MV66DNACN",
                 "name": "Default"
               }
             ],
             "swatchCount": 1
           }
         ],
-        "currentPaletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q"
+        "currentPaletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3"
       },
       "swatches": {
-        "paletteId": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-        "styleId": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+        "paletteId": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+        "styleId": "sty_01K7JJN801EH88BV1A8DDJM5BE",
         "swatches": [
           {
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "name": "Red",
             "kind": "solid",
             "index": 0,
@@ -1996,7 +1996,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "name": "Green",
             "kind": "solid",
             "index": 1,
@@ -2006,7 +2006,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+            "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
             "name": "Blue",
             "kind": "solid",
             "index": 2,
@@ -2016,7 +2016,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN806TGM6ZP60XGKTR3EB",
+            "colourId": "col_01K7JJN806NSX4TGRFDNVJT8R7",
             "name": "Glass",
             "kind": "solid",
             "index": 3,
@@ -2026,7 +2026,7 @@
             }
           },
           {
-            "colourId": "col_01K7JJN807SGVKM801Z4W0D77E",
+            "colourId": "col_01K7JJN807GBQTJZ41MSQA0173",
             "name": "Fade",
             "kind": "linearGradient",
             "index": 4,
@@ -2047,11 +2047,11 @@
         ]
       },
       "styles": {
-        "sceneId": "sc_01M9X3JYTS7NF7HX10FM4ZZS4M",
+        "sceneId": "sc_01M9X3PCNY9ASGCYAA84XCD1QR",
         "styles": {
-          "pal_01M9X3JYTS7NF7HX10FM4ZZS0H": "sty_01M9X3JYTS7NF7HX10FM4ZZS0J",
-          "pal_01K7JJN800G2D9CASBD76NDJ4Q": "sty_01K7JJN8018WAHAR8R0WW35AF7",
-          "pal_01K7JJN800GEXCN4P6GJBBR5D9": "sty_01K7JJN801MGGY0ZTQMNYD2G2P"
+          "pal_01M9X3PCNX616TFKBWZXMZYSRH": "sty_01M9X3PCNX616TFKBWZXMZYSRJ",
+          "pal_01K7JJN800VXSDWJG08MHYY9R3": "sty_01K7JJN801EH88BV1A8DDJM5BE",
+          "pal_01K7JJN80038YDJ3Y175S0CXJE": "sty_01K7JJN8011QYBAX1MV66DNACN"
         }
       },
       "history": {
@@ -2061,9 +2061,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.427Z",
+            "time": "2026-12-15T15:03:49.919Z",
             "objectCount": 4
           },
           {
@@ -2071,9 +2071,9 @@
             "stepId": "u-2",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.434Z",
+            "time": "2026-12-15T15:03:49.975Z",
             "objectCount": 10
           },
           {
@@ -2081,9 +2081,9 @@
             "stepId": "u-3",
             "label": "Add Palette",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.504Z",
+            "time": "2026-12-15T15:03:50.032Z",
             "objectCount": 5
           },
           {
@@ -2091,9 +2091,9 @@
             "stepId": "u-4",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.551Z",
+            "time": "2026-12-15T15:03:50.072Z",
             "objectCount": 4
           },
           {
@@ -2101,9 +2101,9 @@
             "stepId": "u-5",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.602Z",
+            "time": "2026-12-15T15:03:50.133Z",
             "objectCount": 3
           },
           {
@@ -2111,9 +2111,9 @@
             "stepId": "u-6",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.685Z",
+            "time": "2026-12-15T15:03:50.218Z",
             "objectCount": 3
           },
           {
@@ -2121,9 +2121,9 @@
             "stepId": "u-7",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.720Z",
+            "time": "2026-12-15T15:03:50.258Z",
             "objectCount": 2
           },
           {
@@ -2131,9 +2131,9 @@
             "stepId": "u-8",
             "label": "Rectangle Tool",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.756Z",
+            "time": "2026-12-15T15:03:50.298Z",
             "objectCount": 3
           },
           {
@@ -2141,9 +2141,9 @@
             "stepId": "u-9",
             "label": "Paint",
             "source": "agent",
-            "agentSessionId": "s1-fded54",
+            "agentSessionId": "s1-cfc197",
             "agentName": "mcp",
-            "time": "2026-12-15T15:01:57.790Z",
+            "time": "2026-12-15T15:03:50.342Z",
             "objectCount": 2
           },
           {
@@ -2151,7 +2151,7 @@
             "stepId": "u-10",
             "label": "Set Colour",
             "source": "user",
-            "time": "2026-12-15T15:02:05.895Z",
+            "time": "2026-12-15T15:03:58.463Z",
             "objectCount": 2
           }
         ],
@@ -2181,7 +2181,7 @@
         {
           "id": "colour.palette",
           "text": "DefaultRev ColoursRev Second",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -2198,9 +2198,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "id": "colour.palette.pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "text": "Default",
-          "value": "pal_01M9X3JYTS7NF7HX10FM4ZZS0H",
+          "value": "pal_01M9X3PCNX616TFKBWZXMZYSRH",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -2217,9 +2217,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "id": "colour.palette.pal_01K7JJN800VXSDWJG08MHYY9R3",
           "text": "Rev Colours",
-          "value": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
+          "value": "pal_01K7JJN800VXSDWJG08MHYY9R3",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -2236,9 +2236,9 @@
           }
         },
         {
-          "id": "colour.palette.pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "id": "colour.palette.pal_01K7JJN80038YDJ3Y175S0CXJE",
           "text": "Rev Second",
-          "value": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
+          "value": "pal_01K7JJN80038YDJ3Y175S0CXJE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -2257,7 +2257,7 @@
         {
           "id": "colour.style",
           "text": "DayNight",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "",
           "disabled": false,
           "selected": null,
@@ -2274,9 +2274,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "id": "colour.style.sty_01K7JJN801EH88BV1A8DDJM5BE",
           "text": "Day",
-          "value": "sty_01K7JJN8018WAHAR8R0WW35AF7",
+          "value": "sty_01K7JJN801EH88BV1A8DDJM5BE",
           "title": "Used by 1 scene",
           "disabled": false,
           "selected": null,
@@ -2293,9 +2293,9 @@
           }
         },
         {
-          "id": "colour.style.sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "id": "colour.style.sty_01K7JJN802AZ9NR24252YGFXKT",
           "text": "Night",
-          "value": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
+          "value": "sty_01K7JJN802AZ9NR24252YGFXKT",
           "title": "Not used by a scene",
           "disabled": false,
           "selected": null,
@@ -2444,7 +2444,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN803BQ0N9EBTS25E0GCP",
+          "id": "colour.swatch.col_01K7JJN803QF4QKQPRPQM79KA3",
           "text": "Red",
           "title": "",
           "selected": "false",
@@ -2462,7 +2462,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+          "id": "colour.swatch.col_01K7JJN8047S9YX0T3FX1HQ6XY",
           "text": "Green",
           "title": "",
           "selected": "false",
@@ -2480,7 +2480,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN805MH9AR8VZVEZ1KSM5",
+          "id": "colour.swatch.col_01K7JJN805H0DW2H48WY7PNECT",
           "text": "Blue",
           "title": "",
           "selected": "true",
@@ -2498,7 +2498,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN806TGM6ZP60XGKTR3EB",
+          "id": "colour.swatch.col_01K7JJN806NSX4TGRFDNVJT8R7",
           "text": "Glass",
           "title": "",
           "selected": "false",
@@ -2516,7 +2516,7 @@
           }
         },
         {
-          "id": "colour.swatch.col_01K7JJN807SGVKM801Z4W0D77E",
+          "id": "colour.swatch.col_01K7JJN807GBQTJZ41MSQA0173",
           "text": "Fade",
           "title": "",
           "selected": "false",
@@ -2551,7 +2551,7 @@
           }
         }
       ],
-      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (List swatches)"
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
     }
   ],
   "assertions": [
@@ -2567,24 +2567,164 @@
     }
   ],
   "ids": {
-    "pal": "pal_01K7JJN800G2D9CASBD76NDJ4Q",
-    "day": "sty_01K7JJN8018WAHAR8R0WW35AF7",
-    "night": "sty_01K7JJN8021SKGMH3B75AC5HEQ",
-    "Red": "col_01K7JJN803BQ0N9EBTS25E0GCP",
-    "Green": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
-    "Blue": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
-    "Glass": "col_01K7JJN806TGM6ZP60XGKTR3EB",
-    "Fade": "col_01K7JJN807SGVKM801Z4W0D77E",
-    "pal2": "pal_01K7JJN800GEXCN4P6GJBBR5D9",
-    "second": "col_01K7JJN8027DPFEMWH2X018ZN7",
-    "el": "el_01K7JJN800CB65QWJZAQVQA1SZ",
-    "drawing": "dr_01K7JJN800JKYM551Q1FHR70BY",
-    "RedZone": "zn_KFNVT85084NFBB02VFVFKFRKMT",
-    "GreenZone": "zn_GB8C21GDEH661SEFVFDGJ2XHT2"
+    "pal": "pal_01K7JJN800VXSDWJG08MHYY9R3",
+    "day": "sty_01K7JJN801EH88BV1A8DDJM5BE",
+    "night": "sty_01K7JJN802AZ9NR24252YGFXKT",
+    "Red": "col_01K7JJN803QF4QKQPRPQM79KA3",
+    "Green": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
+    "Blue": "col_01K7JJN805H0DW2H48WY7PNECT",
+    "Glass": "col_01K7JJN806NSX4TGRFDNVJT8R7",
+    "Fade": "col_01K7JJN807GBQTJZ41MSQA0173",
+    "pal2": "pal_01K7JJN80038YDJ3Y175S0CXJE",
+    "second": "col_01K7JJN802S1MA2SR2J5XYA7F4",
+    "el": "el_01K7JJN800C6KWJXVCRPBKRQ3J",
+    "drawing": "dr_01K7JJN800X93ZVC710FMHAYKB",
+    "RedZone": "zn_YXKHYKGFYNDZTKR47GX88128EA",
+    "GreenZone": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1"
   },
   "dpr": 1,
   "dpi": 96,
   "editor": "Name Kind \nSolid\nLinear gradient\nRadial gradient\n Deformable by bones\nOKCancel",
+  "editors": [
+    {
+      "name": "Green",
+      "fields": [
+        {
+          "id": "colourEditor.name",
+          "value": "Green"
+        },
+        {
+          "id": "colourEditor.slider",
+          "value": "120"
+        },
+        {
+          "id": "colourEditor.axis.h",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.h",
+          "value": "120"
+        },
+        {
+          "id": "colourEditor.axis.s",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.s",
+          "value": "100"
+        },
+        {
+          "id": "colourEditor.axis.v",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.v",
+          "value": "100"
+        },
+        {
+          "id": "colourEditor.axis.r",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.r",
+          "value": "0"
+        },
+        {
+          "id": "colourEditor.axis.g",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.g",
+          "value": "255"
+        },
+        {
+          "id": "colourEditor.axis.b",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.b",
+          "value": "0"
+        },
+        {
+          "id": "colourEditor.field.a",
+          "value": "255"
+        },
+        {
+          "id": "colourEditor.deformable",
+          "value": "on"
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "fields": [
+        {
+          "id": "colourEditor.name",
+          "value": "Blue"
+        },
+        {
+          "id": "colourEditor.slider",
+          "value": "240"
+        },
+        {
+          "id": "colourEditor.axis.h",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.h",
+          "value": "240"
+        },
+        {
+          "id": "colourEditor.axis.s",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.s",
+          "value": "100"
+        },
+        {
+          "id": "colourEditor.axis.v",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.v",
+          "value": "100"
+        },
+        {
+          "id": "colourEditor.axis.r",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.r",
+          "value": "0"
+        },
+        {
+          "id": "colourEditor.axis.g",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.g",
+          "value": "0"
+        },
+        {
+          "id": "colourEditor.axis.b",
+          "value": "on"
+        },
+        {
+          "id": "colourEditor.field.b",
+          "value": "255"
+        },
+        {
+          "id": "colourEditor.field.a",
+          "value": "255"
+        },
+        {
+          "id": "colourEditor.deformable",
+          "value": "on"
+        }
+      ]
+    }
+  ],
   "mapping": [
     1.0,
     0.0,
@@ -2593,9 +2733,23 @@
     336.0,
     343.5
   ],
+  "gestures": [
+    {
+      "from": [
+        342.078125,
+        427.5
+      ],
+      "to": [
+        342.078125,
+        427.5
+      ],
+      "waypoints": 12,
+      "foregroundChecked": true
+    }
+  ],
   "realSelection": {
     "selectedIds": [
-      "zn_KFNVT85084NFBB02VFVFKFRKMT"
+      "zn_YXKHYKGFYNDZTKR47GX88128EA"
     ],
     "bounds": {
       "x": -160.0,
@@ -2606,8 +2760,8 @@
     "selectedPoints": []
   },
   "drawingBefore": {
-    "drawingId": "dr_01K7JJN800JKYM551Q1FHR70BY",
-    "elementId": "el_01K7JJN800CB65QWJZAQVQA1SZ",
+    "drawingId": "dr_01K7JJN800X93ZVC710FMHAYKB",
+    "elementId": "el_01K7JJN800C6KWJXVCRPBKRQ3J",
     "name": "1",
     "rev": 10,
     "locked": false,
@@ -2630,12 +2784,12 @@
     "nodes": [
       {
         "type": "layer",
-        "id": "nd_01K7JJN801WAZQVKS3MY7WSDB9",
+        "id": "nd_01K7JJN801P2P7BTPNMYKAYBB8",
         "layerKind": "pencil",
         "strokes": [
           {
             "type": "stroke",
-            "id": "st_01K7JJN800ZK8P4XVS2A8E7JRB",
+            "id": "st_01K7JJN800BQNRXMJ4A7KVG7S0",
             "kind": "pencil",
             "closed": true,
             "bezier": [
@@ -2688,7 +2842,7 @@
                 "y": -40.0
               }
             ],
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "lineStyle": {
               "thickness": 8.0,
               "lineType": "solid"
@@ -2700,18 +2854,18 @@
               "width": 108.0,
               "height": 88.0
             },
-            "leftZoneId": "zn_KFNVT85084NFBB02VFVFKFRKMT",
+            "leftZoneId": "zn_YXKHYKGFYNDZTKR47GX88128EA",
             "rightZoneId": null
           }
         ],
         "zones": [
           {
             "type": "zone",
-            "id": "zn_KFNVT85084NFBB02VFVFKFRKMT",
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "id": "zn_YXKHYKGFYNDZTKR47GX88128EA",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "textureMatrix": null,
             "boundaryStrokeIds": [
-              "st_01K7JJN800ZK8P4XVS2A8E7JRB"
+              "st_01K7JJN800BQNRXMJ4A7KVG7S0"
             ],
             "holes": [],
             "parentZoneId": null,
@@ -2731,12 +2885,12 @@
       },
       {
         "type": "layer",
-        "id": "nd_01K7JJN801BA2BYKSH0A2EAZS2",
+        "id": "nd_01K7JJN801XYYRD7HNV0DXY8RG",
         "layerKind": "pencil",
         "strokes": [
           {
             "type": "stroke",
-            "id": "st_01K7JJN800XKRJV8H63PAY9C6K",
+            "id": "st_01K7JJN800EYSB9S2X3XAAFS24",
             "kind": "pencil",
             "closed": true,
             "bezier": [
@@ -2789,7 +2943,7 @@
                 "y": -40.0
               }
             ],
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "lineStyle": {
               "thickness": 8.0,
               "lineType": "solid"
@@ -2801,18 +2955,18 @@
               "width": 108.0,
               "height": 88.0
             },
-            "leftZoneId": "zn_GB8C21GDEH661SEFVFDGJ2XHT2",
+            "leftZoneId": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1",
             "rightZoneId": null
           }
         ],
         "zones": [
           {
             "type": "zone",
-            "id": "zn_GB8C21GDEH661SEFVFDGJ2XHT2",
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "id": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "textureMatrix": null,
             "boundaryStrokeIds": [
-              "st_01K7JJN800XKRJV8H63PAY9C6K"
+              "st_01K7JJN800EYSB9S2X3XAAFS24"
             ],
             "holes": [],
             "parentZoneId": null,
@@ -2833,8 +2987,8 @@
     ]
   },
   "drawingAfter": {
-    "drawingId": "dr_01K7JJN800JKYM551Q1FHR70BY",
-    "elementId": "el_01K7JJN800CB65QWJZAQVQA1SZ",
+    "drawingId": "dr_01K7JJN800X93ZVC710FMHAYKB",
+    "elementId": "el_01K7JJN800C6KWJXVCRPBKRQ3J",
     "name": "1",
     "rev": 11,
     "locked": false,
@@ -2857,12 +3011,12 @@
     "nodes": [
       {
         "type": "layer",
-        "id": "nd_01K7JJN801WAZQVKS3MY7WSDB9",
+        "id": "nd_01K7JJN801P2P7BTPNMYKAYBB8",
         "layerKind": "pencil",
         "strokes": [
           {
             "type": "stroke",
-            "id": "st_01K7JJN800ZK8P4XVS2A8E7JRB",
+            "id": "st_01K7JJN800BQNRXMJ4A7KVG7S0",
             "kind": "pencil",
             "closed": true,
             "bezier": [
@@ -2915,7 +3069,7 @@
                 "y": -40.0
               }
             ],
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "lineStyle": {
               "thickness": 8.0,
               "lineType": "solid"
@@ -2927,18 +3081,18 @@
               "width": 108.0,
               "height": 88.0
             },
-            "leftZoneId": "zn_KFNVT85084NFBB02VFVFKFRKMT",
+            "leftZoneId": "zn_YXKHYKGFYNDZTKR47GX88128EA",
             "rightZoneId": null
           }
         ],
         "zones": [
           {
             "type": "zone",
-            "id": "zn_KFNVT85084NFBB02VFVFKFRKMT",
-            "colourId": "col_01K7JJN805MH9AR8VZVEZ1KSM5",
+            "id": "zn_YXKHYKGFYNDZTKR47GX88128EA",
+            "colourId": "col_01K7JJN805H0DW2H48WY7PNECT",
             "textureMatrix": null,
             "boundaryStrokeIds": [
-              "st_01K7JJN800ZK8P4XVS2A8E7JRB"
+              "st_01K7JJN800BQNRXMJ4A7KVG7S0"
             ],
             "holes": [],
             "parentZoneId": null,
@@ -2958,12 +3112,12 @@
       },
       {
         "type": "layer",
-        "id": "nd_01K7JJN801BA2BYKSH0A2EAZS2",
+        "id": "nd_01K7JJN801XYYRD7HNV0DXY8RG",
         "layerKind": "pencil",
         "strokes": [
           {
             "type": "stroke",
-            "id": "st_01K7JJN800XKRJV8H63PAY9C6K",
+            "id": "st_01K7JJN800EYSB9S2X3XAAFS24",
             "kind": "pencil",
             "closed": true,
             "bezier": [
@@ -3016,7 +3170,7 @@
                 "y": -40.0
               }
             ],
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "lineStyle": {
               "thickness": 8.0,
               "lineType": "solid"
@@ -3028,18 +3182,18 @@
               "width": 108.0,
               "height": 88.0
             },
-            "leftZoneId": "zn_GB8C21GDEH661SEFVFDGJ2XHT2",
+            "leftZoneId": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1",
             "rightZoneId": null
           }
         ],
         "zones": [
           {
             "type": "zone",
-            "id": "zn_GB8C21GDEH661SEFVFDGJ2XHT2",
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "id": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "textureMatrix": null,
             "boundaryStrokeIds": [
-              "st_01K7JJN800XKRJV8H63PAY9C6K"
+              "st_01K7JJN800EYSB9S2X3XAAFS24"
             ],
             "holes": [],
             "parentZoneId": null,
@@ -3061,8 +3215,8 @@
   },
   "undoStepsMade": 1,
   "drawingUndo": {
-    "drawingId": "dr_01K7JJN800JKYM551Q1FHR70BY",
-    "elementId": "el_01K7JJN800CB65QWJZAQVQA1SZ",
+    "drawingId": "dr_01K7JJN800X93ZVC710FMHAYKB",
+    "elementId": "el_01K7JJN800C6KWJXVCRPBKRQ3J",
     "name": "1",
     "rev": 12,
     "locked": false,
@@ -3085,12 +3239,12 @@
     "nodes": [
       {
         "type": "layer",
-        "id": "nd_01K7JJN801WAZQVKS3MY7WSDB9",
+        "id": "nd_01K7JJN801P2P7BTPNMYKAYBB8",
         "layerKind": "pencil",
         "strokes": [
           {
             "type": "stroke",
-            "id": "st_01K7JJN800ZK8P4XVS2A8E7JRB",
+            "id": "st_01K7JJN800BQNRXMJ4A7KVG7S0",
             "kind": "pencil",
             "closed": true,
             "bezier": [
@@ -3143,7 +3297,7 @@
                 "y": -40.0
               }
             ],
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "lineStyle": {
               "thickness": 8.0,
               "lineType": "solid"
@@ -3155,18 +3309,18 @@
               "width": 108.0,
               "height": 88.0
             },
-            "leftZoneId": "zn_KFNVT85084NFBB02VFVFKFRKMT",
+            "leftZoneId": "zn_YXKHYKGFYNDZTKR47GX88128EA",
             "rightZoneId": null
           }
         ],
         "zones": [
           {
             "type": "zone",
-            "id": "zn_KFNVT85084NFBB02VFVFKFRKMT",
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "id": "zn_YXKHYKGFYNDZTKR47GX88128EA",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "textureMatrix": null,
             "boundaryStrokeIds": [
-              "st_01K7JJN800ZK8P4XVS2A8E7JRB"
+              "st_01K7JJN800BQNRXMJ4A7KVG7S0"
             ],
             "holes": [],
             "parentZoneId": null,
@@ -3186,12 +3340,12 @@
       },
       {
         "type": "layer",
-        "id": "nd_01K7JJN801BA2BYKSH0A2EAZS2",
+        "id": "nd_01K7JJN801XYYRD7HNV0DXY8RG",
         "layerKind": "pencil",
         "strokes": [
           {
             "type": "stroke",
-            "id": "st_01K7JJN800XKRJV8H63PAY9C6K",
+            "id": "st_01K7JJN800EYSB9S2X3XAAFS24",
             "kind": "pencil",
             "closed": true,
             "bezier": [
@@ -3244,7 +3398,7 @@
                 "y": -40.0
               }
             ],
-            "colourId": "col_01K7JJN803BQ0N9EBTS25E0GCP",
+            "colourId": "col_01K7JJN803QF4QKQPRPQM79KA3",
             "lineStyle": {
               "thickness": 8.0,
               "lineType": "solid"
@@ -3256,18 +3410,18 @@
               "width": 108.0,
               "height": 88.0
             },
-            "leftZoneId": "zn_GB8C21GDEH661SEFVFDGJ2XHT2",
+            "leftZoneId": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1",
             "rightZoneId": null
           }
         ],
         "zones": [
           {
             "type": "zone",
-            "id": "zn_GB8C21GDEH661SEFVFDGJ2XHT2",
-            "colourId": "col_01K7JJN804J8Q4Y7KMJJJKCNM0",
+            "id": "zn_HASJ4KJG1XA64AE7K1R5PAQGA1",
+            "colourId": "col_01K7JJN8047S9YX0T3FX1HQ6XY",
             "textureMatrix": null,
             "boundaryStrokeIds": [
-              "st_01K7JJN800XKRJV8H63PAY9C6K"
+              "st_01K7JJN800EYSB9S2X3XAAFS24"
             ],
             "holes": [],
             "parentZoneId": null,

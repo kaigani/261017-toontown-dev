@@ -186,7 +186,10 @@ async def main(n):
         else:raise
     finally:
         if test:
-            (OUT/f'step{n:02}.json').write_text(json.dumps(test.out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print('STEP',n,'ERROR',test.out.get('error'),'ASSERTIONS',test.out['assertions'],flush=True)
+            encoded=json.dumps(test.out,indent=2,ensure_ascii=True)+'\n'
+            if len(encoded)>=300000:encoded=json.dumps(test.out,ensure_ascii=True,separators=(',',':'))+'\n'
+            if len(encoded)>=300000:raise RuntimeError('evidence summary exceeds 300 kB')
+            (OUT/f'step{n:02}.json').write_text(encoded,encoding='utf-8',newline='\n');print('STEP',n,'ERROR',test.out.get('error'),'CHECKS',len(test.out['assertions']),'FAILED',[a['check'] for a in test.out['assertions'] if not a['pass']],flush=True)
         e.stop(proc)
 
 async def run(t,n):
