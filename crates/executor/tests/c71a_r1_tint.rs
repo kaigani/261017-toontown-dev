@@ -70,7 +70,8 @@ fn check(
         assert_eq!(actual.len(), expected.len());
         for (a, e) in actual.iter().zip(expected) {
             for i in 0..4 {
-                let neighbours = loose || ((e[i].fract() - 0.5).abs() < 0.01);
+                let tolerance = if cmd == "colour.tintBlend.apply" { 1e-9 } else { 0.01 };
+                let neighbours = loose || ((e[i].fract() - 0.5).abs() < tolerance);
                 assert!(
                     a[i] == e[i].round() || (neighbours && (a[i] == e[i].floor() || a[i] == e[i].ceil())),
                     "{cmd} {args} colour {} channel {i}: real {} actual {}",

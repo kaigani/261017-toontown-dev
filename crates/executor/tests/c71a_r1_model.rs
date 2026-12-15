@@ -57,9 +57,9 @@ fn refusal(h: &ExecutorHandle, c: &str, p: Value, code: &str) {
     let before = (state(h), hist(h));
     let rx = h.subscribe();
     let e = call(h, c, p);
-    assert_eq!(e.error.as_ref().map(|e| e.code.as_str()), Some(code), "{c}: {e:?}");
-    assert_eq!((state(h), hist(h)), before);
+    assert!((state(h), hist(h)) == before, "{c} unexpectedly mutated the document or history: {e:?}");
     assert!(!rx.try_iter().any(|e| e.name.starts_with("colour.")));
+    assert_eq!(e.error.as_ref().map(|e| e.code.as_str()), Some(code), "{c}: {e:?}");
 }
 fn action(h: &ExecutorHandle, c: &str, p: Value, label: &str, event: &str, change: &str) -> Value {
     let n = hist(h)["position"].as_u64().unwrap();
@@ -185,28 +185,40 @@ fn case02_duplicate_palette() {
 fn case03_delete_palette_undo() {
     let h = fixture();
     ok(&h, "colour.palette.create", json!({"name":"Third"}));
+    let p = pal(&h, &json!("palette:\"Effects\""));
+    let pid = &p["id"];
+    let extra = ok(&h, "colour.style.duplicate", json!({"paletteId":pid,"selectForScene":false}))["styleId"].clone();
+    let scenes = ok(&h, "doc.object.find", json!({"type":"scene","limit":100}));
+    for (i, scene) in scenes["items"].as_array().unwrap().iter().enumerate() {
+        ok(
+            &h,
+            "colour.style.select",
+            json!({"paletteId":pid,"sceneId":scene["id"],"styleId":if i%2==0{&p["styles"][0]["id"]}else{&extra}}),
+        );
+    }
     let before = state(&h);
     let rx = h.subscribe();
     let hs = hist(&h);
-    let e = call(&h, "colour.palette.delete", json!({"paletteId":MAIN}));
+    let e = call(&h, "colour.palette.delete", json!({"paletteId":pid}));
     assert_eq!(e.status, tt_executor::Status::NeedsConfirmation, "{e:?}");
+    assert_eq!(e.result.unwrap()["code"], "colour.needsConfirmation");
     assert_eq!(state(&h), before);
     assert_eq!(hist(&h), hs);
     assert!(!rx.try_iter().any(|e| e.name.starts_with("colour.")));
     action(
         &h,
         "colour.palette.delete",
-        json!({"paletteId":MAIN,"confirm":true}),
+        json!({"paletteId":pid,"confirm":true}),
         "Remove Palette",
         "colour.palette.changed",
         "deleted",
     );
     ok(&h, "edit.undo", json!({}));
     assert_eq!(state(&h), before);
-    for p in before["palettes"].as_array().unwrap().iter().skip(1) {
+    for p in before["palettes"].as_array().unwrap().iter().filter(|p| p["id"] != *pid) {
         ok(&h, "colour.palette.delete", json!({"paletteId":p["id"],"confirm":true}));
     }
-    refusal(&h, "colour.palette.delete", json!({"paletteId":MAIN,"confirm":true}), "colour.lastPalette");
+    refusal(&h, "colour.palette.delete", json!({"paletteId":pid,"confirm":true}), "colour.lastPalette");
 }
 #[test]
 fn case04_styles() {
@@ -367,6 +379,17 @@ fn case06_edit_and_convert() {
         "colour.kindChangeNotAllowed",
     );
 }
+#[test]
+fn case06_solid_cannot_become_texture() {
+    let h = fixture();
+    let p = pal(&h, &json!(MAIN));
+    refusal(
+        &h,
+        "colour.swatch.set",
+        json!({"colourId":p["swatches"][0]["colourId"],"kind":"texture"}),
+        "colour.kindChangeNotAllowed",
+    );
+}
 fn invalid_value_route(route: usize, kind: &str, value: Value) {
     let h = fixture();
     let p = pal(&h, &json!(MAIN));
@@ -511,6 +534,16 @@ fn case08_09_delete_current_and_empty() {
 #[test]
 fn case10_read_model_round_trip() {
     let h = fixture();
+    let full = pal(&h, &json!(MAIN));
+    let before = (state(&h), hist(&h));
+    let e = call(&h, "colour.palette.set", json!({"paletteId":full["id"],"mode":"replace","palette":full}));
+    // Package-relative texture paths are not guaranteed to be intake file paths.
+    if let Some(err) = e.error {
+        assert!(["colour.imageLoadFailed", "fs.invalidPath"].contains(&err.code.as_str()), "{err:?}");
+        assert_eq!((state(&h), hist(&h)), before);
+    } else {
+        assert!(e.is_ok());
+    }
     let mut p = pal(&h, &json!(MAIN));
     p["swatches"].as_array_mut().unwrap().retain(|s| s["kind"] != "texture");
     ok(&h, "colour.palette.set", json!({"paletteId":p["id"],"mode":"replace","palette":p}));
@@ -659,6 +692,139 @@ fn case12_batch_and_dry_run() {
     assert_eq!(hist(&h)["position"], hs["position"].as_u64().unwrap() + 1);
     ok(&h, "edit.undo", json!({}));
     assert_eq!(state(&h), before);
+}
+#[test]
+fn case12_every_action_exact_event_and_dry_run() {
+    for index in 0..14 {
+        let h = fixture();
+        let pid=ok(&h,"colour.palette.create",json!({"name":"Contract","styles":["First","Second"],"swatches":[{"value":{"rgba":"#12345678"}},{"value":{"rgba":"#87654321"}}]}))["paletteId"].clone();
+        let p = pal(&h, &pid);
+        let st = &p["styles"][0]["id"];
+        let second = &p["styles"][1]["id"];
+        let cid = &p["swatches"][0]["colourId"];
+        let mut edited = p.clone();
+        edited["swatches"][0]["values"][st.as_str().unwrap()]["rgba"] = json!("#ABCDEF01");
+        let (cmd, args, label, event, change) = match index {
+            0 => {
+                ("colour.palette.create", json!({"name":"Created"}), "Add Palette", "colour.palette.changed", "created")
+            }
+            1 => (
+                "colour.palette.duplicate",
+                json!({"paletteId":pid}),
+                "Duplicate Palette",
+                "colour.palette.changed",
+                "created",
+            ),
+            2 => (
+                "colour.palette.rename",
+                json!({"paletteId":pid,"name":"Renamed"}),
+                "Rename Palette",
+                "colour.palette.changed",
+                "renamed",
+            ),
+            3 => (
+                "colour.palette.delete",
+                json!({"paletteId":pid,"confirm":true}),
+                "Remove Palette",
+                "colour.palette.changed",
+                "deleted",
+            ),
+            4 => (
+                "colour.palette.set",
+                json!({"paletteId":pid,"palette":edited,"mode":"replace"}),
+                "Edit Palette",
+                "colour.palette.changed",
+                "edited",
+            ),
+            5 => (
+                "colour.style.duplicate",
+                json!({"paletteId":pid,"styleId":st}),
+                "Duplicate Style",
+                "colour.style.changed",
+                "created",
+            ),
+            6 => (
+                "colour.style.rename",
+                json!({"paletteId":pid,"styleId":st,"name":"Renamed"}),
+                "Rename Style",
+                "colour.style.changed",
+                "renamed",
+            ),
+            7 => (
+                "colour.style.delete",
+                json!({"paletteId":pid,"styleId":st}),
+                "Delete Style",
+                "colour.style.changed",
+                "deleted",
+            ),
+            8 => (
+                "colour.style.select",
+                json!({"paletteId":pid,"styleId":second}),
+                "Style Change",
+                "colour.sceneStyle.changed",
+                "",
+            ),
+            9 => (
+                "colour.swatch.create",
+                json!({"paletteId":pid,"value":{"rgba":"#ABCDEF01"}}),
+                "Add Colour",
+                "colour.swatch.changed",
+                "created",
+            ),
+            10 => (
+                "colour.swatch.set",
+                json!({"colourId":cid,"rgba":"#ABCDEF01"}),
+                "Edit Colour",
+                "colour.swatch.changed",
+                "edited",
+            ),
+            11 => {
+                ("colour.swatch.delete", json!({"colourId":cid}), "Remove Colour", "colour.swatch.changed", "deleted")
+            }
+            12 => (
+                "colour.swatch.move",
+                json!({"colourId":cid,"index":1}),
+                "Move Colour",
+                "colour.swatch.changed",
+                "moved",
+            ),
+            _ => (
+                "colour.swatch.set",
+                json!({"colourId":cid,"deformable":true}),
+                "Change Deformable Attribute",
+                "colour.swatch.changed",
+                "edited",
+            ),
+        };
+        let before = (state(&h), hist(&h), current(&h));
+        let rx = h.subscribe();
+        let e = h.invoke(Invocation {
+            command: cmd.into(),
+            params: args.clone(),
+            options: tt_executor::InvokeOptions { dry_run: true, ..Default::default() },
+            origin: tt_executor::Origin::User,
+        });
+        assert!(e.is_ok(), "{cmd}: {e:?}");
+        assert_eq!((state(&h), hist(&h), current(&h)), before, "{cmd} dry run");
+        assert!(!rx.try_iter().any(|e| e.name.starts_with("colour.")));
+        let rx = h.subscribe();
+        let r = action(&h, cmd, args, label, event, change);
+        let events: Vec<_> = rx.try_iter().filter(|e| e.name == event).map(|e| e.payload).collect();
+        let expected = if index < 5 {
+            json!({"paletteId":if index<2{&r["paletteId"]}else{&pid},"change":change})
+        } else if index < 8 {
+            json!({"paletteId":pid,"styleId":if index==5{&r["styleId"]}else{st},"change":change})
+        } else if index == 8 {
+            json!({"sceneId":before.0["maps"].as_array().unwrap().iter().find(|s|s["sceneId"]==ok(&h,"colour.sceneStyles.get",json!({}))["sceneId"]).unwrap()["sceneId"],"paletteId":pid,"styleId":second})
+        } else {
+            let mut payload = json!({"paletteId":pid,"colourId":if index==9{&r["colourId"]}else{cid},"change":change});
+            if index == 10 {
+                payload["styleId"] = st.clone();
+            }
+            payload
+        };
+        assert_eq!(events, vec![expected], "{cmd}");
+    }
 }
 #[test]
 fn case13_hidden_palette_mutations() {

@@ -197,6 +197,185 @@ fn export(h: &ExecutorHandle, ids: Value, p: &Path) {
     ok(h, "colour.palette.export", json!({"paletteIds":ids,"path":p,"overwrite":true}));
 }
 
+struct Bits<'a> {
+    bytes: &'a [u8],
+    bit: usize,
+}
+impl Bits<'_> {
+    fn read(&mut self, n: usize) -> usize {
+        let mut v = 0;
+        for i in 0..n {
+            v |= usize::from((self.bytes[self.bit / 8] >> (self.bit % 8)) & 1) << i;
+            self.bit += 1;
+        }
+        v
+    }
+}
+struct Huff(Vec<(usize, usize, usize)>);
+impl Huff {
+    fn new(lengths: &[usize]) -> Self {
+        let mut counts = [0usize; 16];
+        for &n in lengths {
+            if n > 0 {
+                counts[n] += 1;
+            }
+        }
+        let mut next = [0usize; 16];
+        let mut code = 0;
+        for n in 1..16 {
+            code = (code + counts[n - 1]) << 1;
+            next[n] = code;
+        }
+        let mut entries = vec![];
+        for (symbol, &n) in lengths.iter().enumerate() {
+            if n > 0 {
+                let code = next[n];
+                next[n] += 1;
+                let mut reversed = 0;
+                for i in 0..n {
+                    reversed = (reversed << 1) | ((code >> i) & 1);
+                }
+                entries.push((n, reversed, symbol));
+            }
+        }
+        Self(entries)
+    }
+    #[allow(clippy::panic, reason = "oracle rejects malformed Huffman code")]
+    fn symbol(&self, b: &mut Bits<'_>) -> usize {
+        let mut code = 0;
+        for n in 1..=15 {
+            code |= b.read(1) << (n - 1);
+            if let Some(e) = self.0.iter().find(|e| e.0 == n && e.1 == code) {
+                return e.2;
+            }
+        }
+        panic!("invalid Huffman code")
+    }
+}
+// RFC 1951, independent of the product's ZIP/inflate readers. Only used on our export.
+#[allow(clippy::panic, reason = "oracle rejects malformed deflate stream")]
+fn inflate(bytes: &[u8]) -> Vec<u8> {
+    let mut b = Bits { bytes, bit: 0 };
+    let mut out = vec![];
+    loop {
+        let last = b.read(1);
+        let kind = b.read(2);
+        if kind == 0 {
+            b.bit = b.bit.div_ceil(8) * 8;
+            let n = b.read(16);
+            assert_eq!(b.read(16), (!n) & 65535);
+            for _ in 0..n {
+                out.push(b.read(8) as u8);
+            }
+        } else {
+            let (lit, dist) = if kind == 1 {
+                let mut l = vec![8; 288];
+                l[144..256].fill(9);
+                l[256..280].fill(7);
+                (Huff::new(&l), Huff::new(&[5; 32]))
+            } else {
+                assert_eq!(kind, 2);
+                let nl = b.read(5) + 257;
+                let nd = b.read(5) + 1;
+                let nc = b.read(4) + 4;
+                let order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+                let mut cl = [0usize; 19];
+                for i in 0..nc {
+                    cl[order[i]] = b.read(3);
+                }
+                let tree = Huff::new(&cl);
+                let mut ls = vec![];
+                while ls.len() < nl + nd {
+                    let n = tree.symbol(&mut b);
+                    match n {
+                        0..=15 => ls.push(n),
+                        16 => {
+                            let v = *ls.last().unwrap();
+                            let repeat = b.read(2) + 3;
+                            ls.extend(std::iter::repeat_n(v, repeat));
+                        }
+                        17 => {
+                            let repeat = b.read(3) + 3;
+                            ls.extend(std::iter::repeat_n(0, repeat));
+                        }
+                        18 => {
+                            let repeat = b.read(7) + 11;
+                            ls.extend(std::iter::repeat_n(0, repeat));
+                        }
+                        _ => panic!("invalid code length"),
+                    }
+                }
+                assert_eq!(ls.len(), nl + nd);
+                (Huff::new(&ls[..nl]), Huff::new(&ls[nl..]))
+            };
+            loop {
+                let n = lit.symbol(&mut b);
+                match n {
+                    0..=255 => out.push(n as u8),
+                    256 => break,
+                    257..=285 => {
+                        const LB: [usize; 29] = [
+                            3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115,
+                            131, 163, 195, 227, 258,
+                        ];
+                        const LE: [usize; 29] =
+                            [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+                        const DB: [usize; 30] = [
+                            1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537,
+                            2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
+                        ];
+                        const DE: [usize; 30] = [
+                            0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12,
+                            13, 13,
+                        ];
+                        let length = LB[n - 257] + b.read(LE[n - 257]);
+                        let d = dist.symbol(&mut b);
+                        let distance = DB[d] + b.read(DE[d]);
+                        for _ in 0..length {
+                            out.push(out[out.len() - distance]);
+                        }
+                    }
+                    _ => panic!("invalid literal"),
+                };
+                assert!(out.len() < 1 << 20);
+            }
+        }
+        if last == 1 {
+            break;
+        }
+    }
+    out
+}
+fn read_export(path: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+    let bytes = std::fs::read(path).unwrap();
+    let mut pos = 0;
+    let mut out = std::collections::BTreeMap::new();
+    while bytes.get(pos..pos + 4) == Some(&0x04034b50u32.to_le_bytes()) {
+        let u16at = |i| u16::from_le_bytes(bytes[i..i + 2].try_into().unwrap()) as usize;
+        let u32at = |i| u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
+        let n = u16at(pos + 26);
+        let extra = u16at(pos + 28);
+        let size = u32at(pos + 18) as usize;
+        let name = std::str::from_utf8(&bytes[pos + 30..pos + 30 + n]).unwrap().to_owned();
+        let start = pos + 30 + n + extra;
+        let payload = &bytes[start..start + size];
+        let decoded = match u16at(pos + 8) {
+            0 => payload.to_vec(),
+            8 => inflate(payload),
+            n => {
+                assert_eq!(n, 0, "unsupported method");
+                vec![]
+            }
+        };
+        assert_eq!(decoded.len(), u32at(pos + 22) as usize);
+        assert_eq!(crc(&decoded), u32at(pos + 14));
+        assert!(out.insert(name, decoded).is_none());
+        pos = start + size;
+    }
+    assert!(!out.is_empty());
+    out
+}
+
 #[test]
 fn case19_round_trip_four_kinds_two_styles() {
     let d = Dir::new();
@@ -217,7 +396,8 @@ fn case19_round_trip_four_kinds_two_styles() {
     let ids: Vec<_> = originals.iter().map(|p| p["id"].clone()).collect();
     let file = d.0.join("round.animpal");
     export(&src, json!(ids), &file);
-    let dst = fixture();
+    let dst = ExecutorHandle::spawn(ExecutorConfig { budget: Duration::from_secs(60) }).unwrap();
+    ok(&dst, "project.create", json!({"name":"Round trip target"}));
     let r = ok(&dst, "colour.palette.import", json!({"path":file}));
     assert_eq!(r["paletteIds"], json!(ids));
     for p in &originals {
@@ -227,23 +407,10 @@ fn case19_round_trip_four_kinds_two_styles() {
         strip(&mut b);
         assert_eq!(a, b);
     }
-    // Container header and paths are parsed below independently of the palette reader.
-    let bytes = std::fs::read(&file).unwrap();
-    let mut pos = 0usize;
-    let mut names = vec![];
-    while bytes.get(pos..pos + 4) == Some(&0x04034b50u32.to_le_bytes()) {
-        let u16at = |i| u16::from_le_bytes(bytes[i..i + 2].try_into().unwrap()) as usize;
-        let size = u32::from_le_bytes(bytes[pos + 18..pos + 22].try_into().unwrap()) as usize;
-        let n = u16at(pos + 26);
-        let extra = u16at(pos + 28);
-        let name = std::str::from_utf8(&bytes[pos + 30..pos + 30 + n]).unwrap();
-        names.push(name.to_owned());
-        pos += 30 + n + extra + size;
-    }
-    assert!(names.contains(&"palettes.json".to_owned()));
-    assert!(names.iter().filter(|n| n.ends_with(".png")).all(|n| n.starts_with("textures/")));
-    let z = tt_persist::zip::ZipArchive::open(&file, None, tt_persist::zip::Limits::default()).unwrap();
-    let m: Value = serde_json::from_slice(&z.read("palettes.json", 1 << 20).unwrap()).unwrap();
+    let entries = read_export(&file);
+    assert!(entries.contains_key("palettes.json"));
+    assert!(entries.keys().filter(|n| n.ends_with(".png")).all(|n| n.starts_with("textures/")));
+    let m: Value = serde_json::from_slice(&entries["palettes.json"]).unwrap();
     for k in ["format", "formatVersion", "author", "copyright", "palettes"] {
         assert!(m.get(k).is_some());
     }
@@ -253,7 +420,7 @@ fn case19_round_trip_four_kinds_two_styles() {
             for (st, v) in sw["values"].as_object().unwrap() {
                 assert!(p["styles"].as_array().unwrap().iter().any(|s| s["id"] == *st));
                 if let Some(path) = v["image"].as_str() {
-                    let (w, h, px) = tt_render::decode_png(&z.read(path, 1 << 20).unwrap(), 4096).unwrap();
+                    let (w, h, px) = tt_render::decode_png(&entries[path], 4096).unwrap();
                     let night = p["styles"][1]["id"] == *st;
                     assert_eq!((w, h), if night { (2, 3) } else { (3, 2) });
                     let expected = if night { [210, 90, 150, 170] } else { [90, 150, 210, 85] };
@@ -477,7 +644,7 @@ fn case24_huge_png_header() {
     b[29..33].copy_from_slice(&c.to_be_bytes());
     hostile(
         archive(&texture_manifest(24, "textures/huge.png"), &[("textures/huge.png", b)]),
-        &["colour.invalidFile", "colour.invalidValue", "colour.imageLoadFailed"],
+        &["colour.invalidFile", "colour.invalidValue"],
     );
 }
 #[test]
@@ -487,7 +654,14 @@ fn case25_texture_defaults_alpha_and_style_replace() {
     let a = d.file("alpha.png", &png(2, 3, [90, 150, 210, 85]));
     let b = d.file("other.png", &png(3, 2, [210, 90, 150, 170]));
     let main = pal(&h, &json!("palette:\"Main\""));
+    let hs = ok(&h, "edit.history.get", json!({}));
+    let rx = h.subscribe();
     let r = ok(&h, "colour.swatch.create", json!({"paletteId":main["id"],"kind":"texture","value":{"image":a}}));
+    let history = ok(&h, "edit.history.get", json!({}));
+    assert_eq!(history["position"], hs["position"].as_u64().unwrap() + 1);
+    assert_eq!(history["entries"].as_array().unwrap().last().unwrap()["label"], "Add Texture");
+    let events: Vec<_> = rx.try_iter().filter(|e| e.name == "colour.swatch.changed").map(|e| e.payload).collect();
+    assert_eq!(events, vec![json!({"paletteId":main["id"],"colourId":r["colourId"],"change":"created"})]);
     let p = pal(&h, &main["id"]);
     let sw = p["swatches"].as_array().unwrap().iter().find(|s| s["colourId"] == r["colourId"]).unwrap();
     assert_eq!(sw["name"], "Texture");
@@ -497,7 +671,17 @@ fn case25_texture_defaults_alpha_and_style_replace() {
         assert_eq!((v["width"].clone(), v["height"].clone()), (json!(2), json!(3)));
     }
     let active = ok(&h, "colour.current.get", json!({}))["styleId"].clone();
+    let hs = ok(&h, "edit.history.get", json!({}));
+    let rx = h.subscribe();
     ok(&h, "colour.swatch.set", json!({"colourId":r["colourId"],"image":b}));
+    let history = ok(&h, "edit.history.get", json!({}));
+    assert_eq!(history["position"], hs["position"].as_u64().unwrap() + 1);
+    assert_eq!(history["entries"].as_array().unwrap().last().unwrap()["label"], "Edit Texture");
+    let events: Vec<_> = rx.try_iter().filter(|e| e.name == "colour.swatch.changed").map(|e| e.payload).collect();
+    assert_eq!(
+        events,
+        vec![json!({"paletteId":main["id"],"colourId":r["colourId"],"styleId":active,"change":"edited"})]
+    );
     let after = pal(&h, &main["id"]);
     let now = after["swatches"].as_array().unwrap().iter().find(|s| s["colourId"] == r["colourId"]).unwrap();
     for (s, v) in sw["values"].as_object().unwrap() {
@@ -577,6 +761,7 @@ fn case26_twelve_concurrent_distinct_imports_each_undoable() {
     }
     let history = ok(&h, "edit.history.get", json!({}));
     assert_eq!(history["position"], hs["position"].as_u64().unwrap() + 12);
+    assert!(history["entries"].as_array().unwrap().iter().rev().take(12).all(|e| e["label"] == "Import Palette"));
     for _ in 0..12 {
         let n = state(&h)["palettes"].as_array().unwrap().len();
         ok(&h, "edit.undo", json!({}));

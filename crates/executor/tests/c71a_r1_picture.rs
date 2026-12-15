@@ -105,6 +105,22 @@ fn case27_no_recovery_grey() {
     );
 }
 #[test]
+fn case27_existing_recovery_copy_preserves_pixels() {
+    let h = fixture();
+    let c = ok(&h, "colour.swatch.create", json!({"value":{"rgba":"#3070B0FF"}}))["colourId"].clone();
+    let d = new_drawing(&h);
+    rect(&h, &d, 300.0, Some(&c));
+    let p = ok(&h, "colour.palette.get", json!({"paletteId":"palette:\"Main\""}));
+    let sw = ok(&h, "colour.swatch.get", json!({"colourId":c}))["swatch"].clone();
+    let styles: Vec<_> =
+        p["styles"].as_array().unwrap().iter().map(|s| json!({"styleId":s["id"],"styleName":s["name"]})).collect();
+    let entry = json!({"colourId":c,"paletteId":p["id"],"paletteName":"Main","styles":styles,"swatch":sw});
+    ok(&h, "doc.object.patch", json!({"targets":[d],"props":{"colourRecovery":[entry]}}));
+    let before = render(&h, &d, None);
+    ok(&h, "colour.swatch.delete", json!({"colourId":c}));
+    assert!(render(&h, &d, None) == before, "a stored recovery copy must preserve pixels");
+}
+#[test]
 fn case28_scene_style_pixels() {
     let h = fixture();
     let pid = ok(
