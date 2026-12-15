@@ -55,6 +55,10 @@
     "14": {
       "status": "DONE",
       "note": "Deleted other palettes through their GUI questions. With one left, Delete Palette remains visible, is aria-disabled, and hovering shows the reason that the last visible palette cannot be deleted (desktop capture)."
+    },
+    "15": {
+      "status": "DONE",
+      "note": "Duplicate Style inserts Style 1 after Day and selects it for the scene. Renaming it Day is refused in place. Delete Style asks no question; with one left the visible item is aria-disabled with a reason and hover capture."
     }
   },
   "findings": [
