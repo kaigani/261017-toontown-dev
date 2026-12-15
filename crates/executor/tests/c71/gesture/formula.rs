@@ -133,3 +133,21 @@ fn axes_are_held_at_the_least_length() {
     // A handle of another kind gives nothing.
     assert_eq!(fill_drag(SwatchKind::Texture, t, FillHandle::Radius, p(0.0, 0.0), p(1.0, 1.0), NONE), None);
 }
+
+/// Finding SB-11 (ruling G-16 item 10): a constrained corner collapsed onto its opposite corner keeps one common factor
+/// at the lower bound, so the 2:1 proportion holds. Texture `[100, 0, 0, 50, 0, 0]`, corner (1, 1) at (100, 50) to
+/// (0, 0): both factors are 0; the least common factor is MIN_SCALE / 50 (the shorter axis), so X is 2 MIN_SCALE long
+/// and Y MIN_SCALE, about the fixed corner (0, 0).
+#[test]
+fn a_constrained_corner_keeps_one_factor_at_the_least_length() {
+    let k = SwatchKind::Texture;
+    let m = [100.0, 0.0, 0.0, 50.0, 0.0, 0.0];
+    let c = fill_drag(k, m, FillHandle::Corner(2), p(100.0, 50.0), p(0.0, 0.0), SHIFT).unwrap();
+    close(c, [2.0 * MIN_SCALE, 0.0, 0.0, MIN_SCALE, 0.0, 0.0], "constrained collapse");
+    // Without constrain each axis is held at the least length on its own (the proportion is not asked for).
+    let c = fill_drag(k, m, FillHandle::Corner(2), p(100.0, 50.0), p(0.0, 0.0), NONE).unwrap();
+    close(c, [MIN_SCALE, 0.0, 0.0, MIN_SCALE, 0.0, 0.0], "unconstrained collapse");
+    // Past the opposite corner, constrained: a negative common factor at the bound, flipped about the fixed corner.
+    let c = fill_drag(k, m, FillHandle::Corner(2), p(100.0, 50.0), p(-0.0005, -0.0005), SHIFT).unwrap();
+    close(c, [-2.0 * MIN_SCALE, 0.0, 0.0, -MIN_SCALE, 0.0, 0.0], "constrained, flipped");
+}

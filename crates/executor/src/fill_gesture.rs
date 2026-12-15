@@ -314,7 +314,12 @@ pub fn fill_drag(
             let w = sub(add(at(&m, cu, cv), d), anchor);
             let (mut fx, mut fy) = ((cross(w, y) / det) / su, (cross(x, w) / det) / sv);
             if mods.constrain {
+                // One factor for both axes, also at the least length (finding SB-11, ruling G-16 item 10): a factor
+                // that would make the shorter axis shorter than MIN_SCALE becomes the least one that does not, with
+                // its sign (a zero factor keeps the axes' directions), so the proportions hold.
                 let f = if fx.abs() >= fy.abs() { fx } else { fy };
+                let least = MIN_SCALE / len(x).min(len(y));
+                let f = if least.is_finite() && f.abs() < least { if f < 0.0 { -least } else { least } } else { f };
                 (fx, fy) = (f, f);
             }
             let (x2, y2) = (held(scale(x, fx), x), held(scale(y, fy), y));
