@@ -1,0 +1,57 @@
+[
+  {
+    "check": "radial radius grew",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "radial centre fixed",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "second-axis X unchanged",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "second-axis centre fixed",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "Shift preserves axis-length ratio",
+    "pass": true,
+    "detail": {
+      "before": 2.0,
+      "after": 2.0
+    }
+  },
+  {
+    "check": "Alt adds skew",
+    "pass": true,
+    "detail": {
+      "before": [
+        94.0,
+        0.0,
+        0.0,
+        -47.0,
+        180.0,
+        40.0
+      ],
+      "after": [
+        94.0,
+        -20.0,
+        0.0,
+        -47.0,
+        180.0,
+        40.0
+      ]
+    }
+  },
+  {
+    "check": "native menu inactive after Alt",
+    "pass": true,
+    "detail": null
+  }
+]

@@ -107,6 +107,10 @@
     "27": {
       "status": "DONE",
       "note": "Held end-handle drag previews the gradient while the document mapping stays unchanged; release commits one Edit Fill Mapping step. Released endpoint, fixed start and a later axis translation of 30 by 10 pixels are checked from matrices and view scale."
+    },
+    "28": {
+      "status": "DONE",
+      "note": "Radial radius drag grows/rotates around a fixed centre; second-axis drag preserves X and centre. Texture corner drag with physical Shift preserves the axis-length ratio, and Alt-side drag adds skew. Native menu state checked after Alt."
     }
   },
   "findings": [
