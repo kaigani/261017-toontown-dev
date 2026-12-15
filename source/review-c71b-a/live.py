@@ -105,6 +105,13 @@ class Test:
         if compare and pid:
             rows=[r for r in st['panel'] if r['id'].startswith('colour.swatch.')]
             expected=ss.get('swatches',[])
+            paletteControl=next(r for r in st['panel'] if r['id']=='colour.palette')
+            styleControl=next(r for r in st['panel'] if r['id']=='colour.style')
+            self.check(label+' palette selector',paletteControl.get('value')==pid)
+            self.check(label+' style selector',styleControl.get('value')==st['styles']['styles'][pid])
+            options=[(r['value'],r['text']) for r in st['panel'] if r['id'].startswith('colour.palette.')]
+            wanted=[(p['id'],p['name']) for p in ps['palettes'] if not p.get('hidden')]
+            self.check(label+' palette options',options==wanted,{'shown':options,'expected':wanted})
             self.check(label+' all row ids/names',[(r['id'].removeprefix('colour.swatch.'),r['text']) for r in rows]==[(s['colourId'],s['name']) for s in expected])
             self.check(label+' current mark',[r['id'].removeprefix('colour.swatch.') for r in rows if r['selected']=='true']==([cur['colourId']] if cur.get('colourId') else []))
             import re

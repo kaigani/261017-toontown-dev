@@ -83,6 +83,10 @@
     "21": {
       "status": "DONE",
       "note": "Right-click and menu button produce the same item list. All 16 required palette/style, tint, colour, texture, import/export and names-toggle entries are present; both complete lists are recorded and checked."
+    },
+    "22": {
+      "status": "DONE",
+      "note": "All eight agent changes redraw without user input. After each, every panel row id/name/value/order and current mark match colour.swatch.list/current.get; palette options and selected palette/style also match document reads. All 48 comparisons pass."
     }
   },
   "findings": [
