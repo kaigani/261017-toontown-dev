@@ -5,7 +5,9 @@ HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1];OUT=ROOT/'reviews/evid
 for p in OUT.glob('step*-error.png'):p.unlink()
 lock=HERE/'assets/style.animpkg.lock'
 if lock.exists():lock.unlink()
-p=HERE/'findings.json';d=json.loads(p.read_text());d['10']=d['10'].replace('; a single undo leaves the name and flag changed.', '.');p.write_text(json.dumps(d,indent=2)+'\n',encoding='utf-8',newline='\n')
+p=HERE/'findings.json';d=json.loads(p.read_text());d['10']=d['10'].replace('; a single undo leaves the name and flag changed.', '.')
+if '27' in d:d['27']=d['27'].replace('[140,30,24,-112,-72,56]','[140,30,-24,112,-48,-56]')
+p.write_text(json.dumps(d,indent=2)+'\n',encoding='utf-8',newline='\n')
 subprocess.run([sys.executable,str(HERE/'record.py')],check=True)
 report=ROOT/'reviews/M7-C7.1b-review-r1-live-b.md';text=report.read_text();assert len(text.splitlines())<=400
 a=json.loads((HERE/'assessments.json').read_text());assert set(a['steps'])==set(map(str,range(1,31))) and all(x['status']=='DONE' for x in a['steps'].values())
