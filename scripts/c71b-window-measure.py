@@ -143,7 +143,34 @@ window.__ttColour = window.__ttColour || (() => {
     obs.observe(el, { childList: true, subtree: true, attributes: true, characterData: true });
     const timer = setTimeout(() => { if (!done) { done = true; obs.disconnect(); resolve(null); } }, limit);
   });
-  return { call, inv, summary, drawnCount, drawn, appear, changed, frame, frames };
+  // The window's own commands between `trips(t0)` and the function it answers (G-21 item 4: where a mount's time goes):
+  // each with its start and end from `t0`, its answer's size, and the time one decode of that answer takes.
+  const trips = (t0) => {
+    const own = window.__TAURI_INTERNALS__;
+    const out = [];
+    const was = own.invoke;
+    own.invoke = (command, args, options) => {
+      const start = performance.now() - t0;
+      const name = command === 'run_command' ? JSON.parse(args.json).command : command;
+      const p = was.call(own, command, args, options);
+      p.then((r) => {
+        const end = performance.now() - t0;
+        const bytes = typeof r === 'string' ? r.length : (r?.byteLength ?? 0);
+        out.push({ name, start, end, bytes, raw: bytes > 100000 ? r : null });
+      }, () => undefined);
+      return p;
+    };
+    return () => {
+      own.invoke = was;
+      return out.map(({ raw: r, ...x }) => {
+        if (r === null) return x;
+        const d0 = performance.now();
+        dec(r);
+        return { ...x, decodeMs: performance.now() - d0 };
+      });
+    };
+  };
+  return { call, inv, summary, drawnCount, drawn, appear, changed, frame, frames, trips };
 })();
 true
 """
@@ -388,14 +415,19 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
         js("window.__ttColour.call('run_command', %s)" % json.dumps(
             {"command": "window.panel.set", "params": {"panelId": "colour", "visible": False}}))
         await until("!document.querySelector('[data-tt-id=\"colour\"]')", "the panel hidden")
-        r = js("(async () => { const m = window.__ttColour; const t0 = performance.now(); const p = m.appear("
-               "'[data-tt-id^=\"colour.swatch.\"]', t0); const r = await m.inv('run_command', {command: "
+        r = js("(async () => { const m = window.__ttColour; const t0 = performance.now(); const done = m.trips(t0);"
+               " const p = m.appear('[data-tt-id^=\"colour.swatch.\"]', t0); const r = await m.inv('run_command', {command: "
                "'window.panel.set', params: {panelId: 'colour', visible: true, floating: false}}); if (r.error) return"
-               " {error: r.error}; const ms = await p; return ms === null ? {error: 'no rows'} : {ms}; })()")
+               " {error: r.error}; const ms = await p; await new Promise((s) => setTimeout(s, 1500)); const trips = done();"
+               " return ms === null ? {error: 'no rows'} : {ms, trips}; })()")
         if "error" in r:
             raise RuntimeError(f"panel mount: {r['error'][:400]}")
         mounts.append(r["ms"])
-    out["panelMount"] = {**stats(mounts), "samples": mounts, "swatches": BIG}
+        trips = r["trips"]
+    # The last mount's commands, in order of their start: a read that begins after the rows are up is the re-read after
+    # the event subscription.
+    out["panelMount"] = {**stats(mounts), "samples": mounts, "swatches": BIG, "lastMountMs": mounts[-1],
+                         "lastMountTrips": sorted(trips, key=lambda x: x["start"])}
 
     scrolls = []
     for i in range(runs):
@@ -416,10 +448,14 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
        "el.scrollHeight / %d; return true; })()" % (BIG // 2, BIG))
     await until("!!document.querySelector('[data-tt-id=\"colour.swatch.%s\"]')" % target, "the target row")
     pc = await commits(target, f'[data-tt-id="colour.swatch.{target}"]')
+    one = js("(async () => { const m = window.__ttColour; const t0 = performance.now(); const done = m.trips(t0); const r ="
+             " await m.inv('run_command', {command: 'colour.swatch.set', params: {colourId: %s, rgba: '#123456FF'}});"
+             " await new Promise((s) => setTimeout(s, 2000)); return {answer: r.ms, trips: done()}; })()" % json.dumps(target))
     # The panel's figure is the row's; the canvas frame (no zone uses the swatch) is beside it.
     row = pc.pop("row")
     out["panelCommit"] = {**row, "canvasFrame": {k: pc[k] for k in ("n", "p50Ms", "p95Ms", "maxMs")},
-                          "answer": pc["answer"], "swatches": BIG}
+                          "answer": pc["answer"], "swatches": BIG, "oneCommitAnswerMs": one["answer"],
+                          "oneCommitTrips": sorted(one["trips"], key=lambda x: x["start"])}
     return out
 
 

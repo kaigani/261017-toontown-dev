@@ -30444,6 +30444,10 @@
       "file": "desktop/src/colour/useColourEditor.ts"
     },
     {
+      "command": "colour.swatch.get",
+      "file": "desktop/src/colour/useColourPanel.ts"
+    },
+    {
       "command": "colour.swatch.list",
       "file": "desktop/src/colour/useColourPanel.ts"
     },
@@ -34963,7 +34967,8 @@
       "command": "colour.swatch.get",
       "files": [
         "desktop/src/colour/TextureProperties.tsx",
-        "desktop/src/colour/useColourEditor.ts"
+        "desktop/src/colour/useColourEditor.ts",
+        "desktop/src/colour/useColourPanel.ts"
       ]
     },
     {
@@ -35321,6 +35326,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/colour/useColourPanel.ts",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",

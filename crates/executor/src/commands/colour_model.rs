@@ -5,6 +5,8 @@
 //! patching the scenes' style maps in the same transaction when styles or palettes come and go (design note 1 §4.3),
 //! so one undo restores everything.
 
+use std::collections::HashMap;
+
 use serde_json::{Value, json};
 use tt_model::document::{Document, EntryKey};
 use tt_model::entities::palette::{Palette, Swatch};
@@ -345,35 +347,26 @@ fn palette_events(b: &Palette, a: &Palette, out: &mut Vec<(&'static str, Value)>
         }
         ("colour.swatch.changed", v)
     };
+    // Each side's swatches by colour id, built once (ruling G-20 item 1: linear in the palette's swatches).
+    let by_id = |p: &Palette| -> HashMap<Id, usize> {
+        p.swatches().iter().enumerate().map(|(i, x)| (x.colour_id().clone(), i)).collect()
+    };
+    let (in_b, in_a) = (by_id(b), by_id(a));
     for wb in b.swatches() {
-        if !a.swatches().iter().any(|x| x.colour_id() == wb.colour_id()) {
+        if !in_a.contains_key(wb.colour_id()) {
             out.push(swatch(wb.colour_id(), None, "deleted"));
         }
     }
     for wa in a.swatches() {
-        if !b.swatches().iter().any(|x| x.colour_id() == wa.colour_id()) {
+        if !in_b.contains_key(wa.colour_id()) {
             out.push(swatch(wa.colour_id(), None, "created"));
         }
     }
     // Order among the swatches present on both sides.
-    let order_b: Vec<&Id> = b
-        .swatches()
-        .iter()
-        .map(|x| x.colour_id())
-        .filter(|id| a.swatches().iter().any(|y| y.colour_id() == *id))
-        .collect();
-    let order_a: Vec<&Id> = a
-        .swatches()
-        .iter()
-        .map(|x| x.colour_id())
-        .filter(|id| b.swatches().iter().any(|y| y.colour_id() == *id))
-        .collect();
+    let order_b: Vec<&Id> = b.swatches().iter().map(|x| x.colour_id()).filter(|id| in_a.contains_key(*id)).collect();
+    let order_a: Vec<&Id> = a.swatches().iter().map(|x| x.colour_id()).filter(|id| in_b.contains_key(*id)).collect();
     if order_a != order_b {
-        fn without<'a>(v: &[&'a Id], x: &Id) -> Vec<&'a Id> {
-            v.iter().copied().filter(|y| *y != x).collect()
-        }
-        let one = order_a.iter().copied().find(|x| without(&order_a, x) == without(&order_b, x));
-        match one {
+        match single_move(&order_a, &order_b) {
             Some(x) => out.push(swatch(x, None, "moved")),
             None => {
                 for (i, x) in order_a.iter().enumerate() {
@@ -388,7 +381,7 @@ fn palette_events(b: &Palette, a: &Palette, out: &mut Vec<(&'static str, Value)>
     // deleted style brings or takes a value of every swatch, which its own event names).
     let mut edits: Vec<(&Id, Vec<&Id>, bool)> = Vec::new();
     for wa in a.swatches() {
-        let Some(wb) = b.swatches().iter().find(|x| x.colour_id() == wa.colour_id()) else { continue };
+        let Some(wb) = in_b.get(wa.colour_id()).and_then(|i| b.swatches().get(*i)) else { continue };
         if std::ptr::eq(wa, wb) || wa == wb {
             continue;
         }
@@ -417,6 +410,29 @@ fn palette_events(b: &Palette, a: &Palette, out: &mut Vec<(&'static str, Value)>
     }
 }
 
+/// The one entry of `after` whose move alone turns `before` into `after` (two orders of the same ids), if one does:
+/// the first such entry in `after`'s order. Linear (ruling G-20 item 1): a single move changes only the stretch between
+/// the first and the last place where the orders differ, and the moved entry is that stretch's first entry in `after`
+/// (it moved earlier) or its last (it moved later); no other entry's removal makes the orders equal.
+fn single_move<'a>(after: &[&'a Id], before: &[&'a Id]) -> Option<&'a Id> {
+    if after.len() != before.len() {
+        return None;
+    }
+    let first = after.iter().zip(before).position(|(x, y)| x != y)?;
+    let last = after.len() - 1 - after.iter().rev().zip(before.iter().rev()).position(|(x, y)| x != y)?;
+    // Moved earlier: after = [.. x, w ..] where before = [.. w, x ..].
+    let earlier = after[first] == before[last] && after[first + 1..=last] == before[first..last];
+    // Moved later: after = [.. w, x ..] where before = [.. x, w ..].
+    let later = after[last] == before[first] && after[first..last] == before[first + 1..=last];
+    if earlier {
+        Some(after[first])
+    } else if later {
+        Some(after[last])
+    } else {
+        None
+    }
+}
+
 /// A fresh id of a type.
 ///
 /// # Errors
@@ -432,4 +448,46 @@ pub(crate) fn bad(pointer: &str, message: impl Into<String>, details: Value) -> 
         m.insert("pointer".into(), json!(pointer));
     }
     err(codes::ARG_INVALID, message, d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::single_move;
+    use tt_model::Id;
+
+    /// The rule as it was written before ruling G-20: the first entry of `after` whose removal from both orders leaves
+    /// them equal (quadratic).
+    fn brute<'a>(after: &[&'a Id], before: &[&'a Id]) -> Option<&'a Id> {
+        let without = |v: &[&'a Id], x: &Id| -> Vec<&'a Id> { v.iter().copied().filter(|y| *y != x).collect() };
+        after.iter().copied().find(|x| without(after, x) == without(before, x))
+    }
+
+    #[test]
+    fn the_linear_single_move_answers_as_the_quadratic_rule() {
+        let ids: Vec<Id> = (0..9).map(|i| Id::parse(&format!("col_{i:026}")).unwrap()).collect();
+        let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+        let mut next = |n: usize| {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            usize::try_from(seed >> 33).unwrap() % n
+        };
+        let mut moved = 0;
+        for case in 0..4_000 {
+            let n = 2 + case % 8;
+            let before: Vec<&Id> = ids[..n].iter().collect();
+            let mut after = before.clone();
+            // One move, two moves, or a swap: single moves and orders no single move explains.
+            for _ in 0..1 + case % 3 {
+                let x = after.remove(next(n));
+                after.insert(next(n), x);
+            }
+            if case % 5 == 0 {
+                after.swap(next(n), next(n));
+            }
+            let want = if after == before { None } else { brute(&after, &before) };
+            let got = if after == before { None } else { single_move(&after, &before) };
+            assert_eq!(got, want, "after {after:?}, before {before:?}");
+            moved += usize::from(want.is_some());
+        }
+        assert!(moved > 1_000 && moved < 4_000, "both kinds of order are exercised: {moved}");
+    }
 }

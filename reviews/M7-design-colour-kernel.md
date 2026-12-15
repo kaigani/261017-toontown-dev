@@ -340,9 +340,20 @@ styles present on both sides: a created or deleted style brings or removes a val
 names that. A scene style entry added or removed with its palette has no event of its own: the palette's event covers
 it.
 
+The step is named by its shape, not by the command that made it. Ruling G-20 item 3a accepts this:
+- The undo or redo of a tint on a palette with one colour swatch answers `colour.swatch.changed` `edited`, with its
+  `styleId`.
+- The undo or redo of two swatch edits in one style in one batch answers one `colour.style.changed` `tinted`.
+
+In both cases the events name the same changed values.
+
+The comparison is linear in the palette (ruling G-20 item 1). Each palette's swatches are indexed by colour id once.
+The single move is found by comparing the two orders from both ends: the first and the last place where they differ
+bound the one stretch a single move can explain. `the_linear_single_move_answers_as_the_quadratic_rule` checks this
+against the earlier per-candidate rule on 4,000 random orders. The pinned undo and redo times at 10,000 swatches are
+in handoff r2 of C7.1a.
+
 Known limits, built on the proposal, not a stop:
-- A tint that changed one swatch is announced on undo and redo as that swatch's `edited` with its `styleId`. Several
-  swatch edits in one style in one batch are announced as one `tinted`. Both name the same changed values.
 - The redo of an import announces each palette as `created`, not `imported`.
 
 Tests: `c71_colour::history_events`: undo and redo of a swatch edit, a tint, a style select, a palette rename, a palette

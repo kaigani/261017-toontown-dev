@@ -83,6 +83,9 @@ function swatchList(count: number) {
   };
 }
 
+/** `colour.swatch.get`'s answer: the swatch asked for under this name, at this place and document revision. */
+let oneSwatch: { index: number; name: string; rev?: number } = { index: 0, name: '' };
+
 function mount(): ScriptedHost {
   const h = createScriptedHost({
     'app.state.get': () => ok(state),
@@ -111,6 +114,17 @@ function mount(): ScriptedHost {
       }),
     'colour.palette.get': () => ok(palette(swatchCount)),
     'colour.swatch.list': () => ok(swatchList(swatchCount)),
+    'colour.swatch.get': (p) => {
+      const s = palette(swatchCount).swatches.find((x) => x.colourId === p['colourId']);
+      return {
+        ...(ok({
+          paletteId: 'pal_1',
+          index: oneSwatch.index,
+          swatch: { ...s, name: oneSwatch.name },
+        }) as Record<string, unknown>),
+        documentRev: oneSwatch.rev ?? 1,
+      };
+    },
     'colour.style.list': () =>
       ok({
         styles: [
@@ -215,7 +229,7 @@ describe('the Colour panel (03 §2)', () => {
     expect(sent(h, 'colour.current.set')).toEqual([]);
   });
 
-  it('an edit re-reads the shown palette only; a new swatch in another palette re-reads the list only', async () => {
+  it('an edit reads that swatch alone, not its palette; a new swatch elsewhere re-reads the list only', async () => {
     swatchCount = 3;
     state = STATE;
     const h = mount();
@@ -226,12 +240,15 @@ describe('the Colour panel (03 §2)', () => {
       reads(h, 'colour.swatch.list'),
       reads(h, 'colour.current.get'),
     ];
+    oneSwatch = { index: 1, name: 'Edited' };
     act(() => {
       h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: 'col_1', change: 'edited' });
     });
     await waitFor(() => {
-      expect(reads(h, 'colour.swatch.list')).toBe(pal + 1);
+      expect(swatchEl('col_1').textContent).toContain('Edited');
     });
+    expect(sent(h, 'colour.swatch.get')).toEqual([{ colourId: 'col_1' }]);
+    expect(reads(h, 'colour.swatch.list')).toBe(pal);
     expect(reads(h, 'colour.palette.list')).toBe(list);
     expect(reads(h, 'colour.current.get')).toBe(cur);
     act(() => {
@@ -240,9 +257,40 @@ describe('the Colour panel (03 §2)', () => {
     await waitFor(() => {
       expect(reads(h, 'colour.palette.list')).toBe(list + 1);
     });
-    expect(reads(h, 'colour.swatch.list')).toBe(pal + 1);
+    expect(reads(h, 'colour.swatch.list')).toBe(pal);
     // No texture in the palette: no thumbnails are asked for.
     expect(reads(h, 'colour.palette.get')).toBe(0);
+  });
+
+  it('a move reads that swatch and puts it in its place; an answer of a later revision reads the palette', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const h = mount();
+    await waitFor(() => swatchEl('col_2'));
+    await new Promise((r) => setTimeout(r, 20));
+    const pal = reads(h, 'colour.swatch.list');
+    const order = () =>
+      [...document.querySelectorAll('[data-tt-id^="colour.swatch.col_"]')].map((e) =>
+        e.getAttribute('data-tt-id'),
+      );
+    const moved = (rev: number) => {
+      act(() => {
+        h.event('doc.changed', { documentRev: rev });
+        h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: 'col_2', change: 'moved' });
+      });
+    };
+    oneSwatch = { index: 0, name: 'Moved', rev: 7 };
+    moved(7);
+    await waitFor(() => {
+      expect(order()).toEqual(['colour.swatch.col_2', 'colour.swatch.col_0', 'colour.swatch.col_1']);
+    });
+    expect(reads(h, 'colour.swatch.list')).toBe(pal);
+    // The answer is of revision 9: another change moved the places since, so the palette is read whole.
+    oneSwatch = { index: 1, name: 'Moved', rev: 9 };
+    moved(8);
+    await waitFor(() => {
+      expect(reads(h, 'colour.swatch.list')).toBe(pal + 1);
+    });
   });
 
   it('draws the style the swatch list answers, not one the window joins itself (design note 3 §3.6)', async () => {

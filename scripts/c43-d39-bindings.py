@@ -1265,9 +1265,11 @@ class McpTable(Table):
             # The harness's own calls (the current cell set and put back, the key) are not the row's: the record of
             # what the row sends starts after them.
             await self.mark()
-        elif kind == "context" and action[2].startswith("colour.contextMenu."):
+        elif kind == "context" and action[2].startswith(("colour.contextMenu.", "drawingView.drawingMenu.fillMapping.")):
             # M7 C7.1b: the Colour panel's menu through the keyboard path an agent has (E-48), the `key` tool's
             # Shift+F10 on the panel; the menu acts on the current colour, palette and style, so nothing is set first.
+            # The canvas's Fill Mapping items too: they name the object the Edit Texture tool selected, which only the
+            # open menu knows (the parity manifest's static reference has none: run 49475062052, both systems).
             # The item's live reference is read from the window's tree once its availability has answered.
             pressed = await e2e.call(self.s, "key", {"keys": "shift+F10", "view": action[1]})
             n = self.node(await self.tree(), action[2])

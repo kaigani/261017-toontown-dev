@@ -1,0 +1,43 @@
+{
+  "tool": "c71_budgets",
+  "profile": "release",
+  "cores": "ecores",
+  "removalWalk": {
+    "0": {
+      "drawings": 0,
+      "buildSeconds": 0.0825822,
+      "delete": {
+        "samples": 30,
+        "p50Ms": 0.6837,
+        "p95Ms": 0.9512,
+        "maxMs": 0.9652000000000001,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    },
+    "1000": {
+      "drawings": 1000,
+      "buildSeconds": 8.5905675,
+      "delete": {
+        "samples": 30,
+        "p50Ms": 9.728,
+        "p95Ms": 10.6168,
+        "maxMs": 32.8527,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    },
+    "10000": {
+      "drawings": 10000,
+      "buildSeconds": 675.5230623,
+      "delete": {
+        "samples": 30,
+        "p50Ms": 115.6572,
+        "p95Ms": 127.8462,
+        "maxMs": 371.7228,
+        "boundP95Ms": 100.0,
+        "withinBound": false
+      }
+    }
+  }
+}

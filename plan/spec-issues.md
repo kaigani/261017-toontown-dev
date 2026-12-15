@@ -3372,6 +3372,29 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** should A declare the colour members of `value`/`values` as `object` too (one code,
   `colour.invalidValue`), or should 03 §15.1 say that a declared parameter's type error is `arg.invalid`?
 
+## SI-264 — Codes the kernel answers that 03 §15.1 does not list (M7 C7.1a; interim)
+
+- **Sections:** 03 §15.1 (the colour codes); 03 §7 and §16.3 (paint, pick, protection); ruling G-17 item 5; ruling
+  G-20 item 5.
+- **Problem:** §15.1 is the list of colour codes, and the kernel answers codes it does not name.
+  - **Added by M7:**
+    - the warning `colour.recolourSkipped`. When `colour.swatch.delete` is called with `replaceWith`, the recolour
+      can skip drawings: locked ones, and uses of a protected colour. Those uses stay orphaned. Spec A's result
+      `{orphanedReferences, replaced}` has no member that can name them, so one warning names the locked drawings
+      and another names the protected colour (ruling G-17 item 5).
+    - the window's own message keys `colour.deletePalette` (the delete-palette question) and `colour.editorFailed`
+      (the editor's window could not open). Help explains both. No command answers either.
+  - **Added by M2 and M4 (kept unchanged), found in this comparison:**
+    - `colour.alreadyPainted`: Paint Unpainted on a region that is already painted;
+    - `colour.notPainted`: unpaint on an unpainted region;
+    - `colour.notPaintable`: a target that takes no fill;
+    - `colour.invisibleTarget`: an invisible stroke;
+    - `colour.protected`: a protected colour, SI-061;
+    - `colour.clipboardEmpty`: paste of a fill mapping when none was copied.
+- **Interim decision (not a stop):** the codes stand as built. `colour.recolourSkipped` is also listed beside the
+  proposed `skippedLocked`/`skippedProtected` members in the M7 table of spec A additions below. If the user adds those members, the warning becomes redundant.
+- **Question:** should 03 §15.1 list these codes, or name the existing ones each case should answer instead?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

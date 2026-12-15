@@ -889,7 +889,7 @@ pub(crate) fn colour_swatch_delete(cx: &mut Cx, p: SwatchDeleteParams) -> Result
         let params = super::colour_edit::RecolourParams::replace(colour.as_str(), to.as_str());
         // What the recolour skipped is reported in its own form (ruling G-17 item 5, finding SA-06): spec A's result
         // has no member for it, so as warnings `colour.recolourSkipped` naming the locked drawings and the protected
-        // colours (SI-261's list).
+        // colours (SI-264; the M7 list of spec A additions).
         let (locked, protected) = match super::colour_edit::colour_recolour_apply(cx, params) {
             // A protected colour keeps its uses (SI-061): they stay orphaned, and the swatch is still deleted.
             Err(e) if e.code == "colour.protected" => (Vec::new(), vec![colour.as_str().to_owned()]),

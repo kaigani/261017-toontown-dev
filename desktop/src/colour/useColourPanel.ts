@@ -3,22 +3,29 @@
 // scene's styles, each read when the panel mounts and again when an engine event says it changed, nothing
 // else (memory: one-command engine queues re-reads). Each read kind has its own gate (answers out of order apply only
 // when newest) and its own queue (at most one more read in flight). The panel subscribes before it reads (D-86 item 2).
+// One swatch's edit or move reads that swatch alone, `colour.swatch.get` (ruling G-21 item 4).
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useShell } from '../state/context';
 import { readGate, readQueue } from '../state/readGate';
 import {
+  MAX_SWATCH_READS,
   parseCurrent,
   parsePalette,
   parsePaletteList,
   parseSceneStyles,
   parseStyleList,
+  parseSwatchGet,
   parseSwatchList,
   readsFor,
+  staleSwatch,
+  withSwatches,
   type ColourRead,
   type CurrentColour,
   type PaletteList,
+  type ReadSwatch,
   type ShownPalette,
+  type StaleSwatch,
 } from './colourModel';
 
 export interface ColourPanelState {
@@ -32,6 +39,11 @@ export interface ColourPanelState {
 
 /** The thumbnail side the chips ask for (design note 3 §3.3): the chip's size at twice the pixel density. */
 export const THUMBNAIL_SIZE = 40;
+
+function changedRev(payload: unknown): number | null {
+  const rev = (payload as { documentRev?: unknown } | null)?.documentRev;
+  return typeof rev === 'number' ? rev : typeof rev === 'bigint' ? Number(rev) : null;
+}
 
 export function useColourPanel(): ColourPanelState {
   const { engine } = useShell();
@@ -63,6 +75,19 @@ export function useColourPanel(): ColourPanelState {
     listed.current = palettes;
   });
 
+  // What the next palette read owes: the whole palette, or only the swatches events named (the queue keeps one read
+  // waiting, so what each event asked is kept here, not in the read).
+  const owed = useRef<{ whole: boolean; swatches: Map<string, StaleSwatch> }>({
+    whole: false,
+    swatches: new Map(),
+  });
+  // The shown palette as last set, the base of a one-swatch read.
+  const held = useRef<ShownPalette | null>(null);
+  const show = useCallback((p: ShownPalette | null) => {
+    held.current = p;
+    setPalette(p);
+  }, []);
+
   // Named `run` so each read is a literal call site the parity gate reads (D-35).
   const run = useCallback(
     async (command: string, params: Record<string, unknown>): Promise<unknown> => {
@@ -72,8 +97,39 @@ export function useColourPanel(): ColourPanelState {
     [engine],
   );
 
+  /** The shown palette with the named swatches read again, or null when it must be read whole. */
+  const readSwatches = useCallback(
+    async (stale: ReadonlyMap<string, StaleSwatch>): Promise<ShownPalette | null> => {
+      const base = held.current;
+      if (base?.id !== shown.current || stale.size > MAX_SWATCH_READS) return null;
+      const reads: { stale: StaleSwatch; read: ReadSwatch }[] = [];
+      for (const [colourId, s] of stale) {
+        const texture = base.swatches.find((x) => x.colourId === colourId)?.kind === 'texture';
+        const env = await engine.run('colour.swatch.get', {
+          colourId,
+          ...(texture ? { thumbnail: true, thumbnailSize: THUMBNAIL_SIZE } : {}),
+        }).done;
+        const got = env.status === 'ok' ? parseSwatchGet(env.result, env.documentRev) : null;
+        if (!got) return null;
+        reads.push({ stale: s, read: got });
+      }
+      return withSwatches(base, reads);
+    },
+    [engine],
+  );
+
   const read = useCallback(
-    (kind: ColourRead): void => {
+    (kind: ColourRead, swatch?: { readonly colourId: string; readonly stale: StaleSwatch }): void => {
+      if (kind === 'palette') {
+        const o = owed.current;
+        if (swatch) {
+          const was = o.swatches.get(swatch.colourId);
+          o.swatches.set(swatch.colourId, {
+            moved: swatch.stale.moved || was?.moved === true,
+            rev: swatch.stale.moved ? swatch.stale.rev : (was?.rev ?? swatch.stale.rev),
+          });
+        } else o.whole = true;
+      }
       queues[kind](async () => {
         const live = gates[kind]();
         switch (kind) {
@@ -93,6 +149,15 @@ export function useColourPanel(): ColourPanelState {
             return;
           }
           case 'palette': {
+            const { whole, swatches: stale } = owed.current;
+            owed.current = { whole: false, swatches: new Map() };
+            if (!whole) {
+              const next = await readSwatches(stale);
+              if (next) {
+                if (live()) show(next);
+                return;
+              }
+            }
             // The current palette's id comes from its own read when none is known yet.
             let id = shown.current;
             if (id === null) {
@@ -100,14 +165,14 @@ export function useColourPanel(): ColourPanelState {
               id = list?.currentPaletteId ?? null;
             }
             if (id === null) {
-              if (live()) setPalette(null);
+              if (live()) show(null);
               return;
             }
             // The swatches in the style the kernel resolves for the current scene, and the styles with their scenes.
             const list = parseSwatchList(await run('colour.swatch.list', { paletteId: id }));
             const styles = parseStyleList(await run('colour.style.list', { paletteId: id }));
             if (!list || !styles) {
-              if (live()) setPalette(null);
+              if (live()) show(null);
               return;
             }
             let swatches = list.swatches;
@@ -129,7 +194,7 @@ export function useColourPanel(): ColourPanelState {
             }
             const ref = listed.current?.palettes.find((x) => x.id === list.paletteId);
             if (live())
-              setPalette({
+              show({
                 id: list.paletteId,
                 name: ref?.name ?? '',
                 hidden: ref?.hidden ?? false,
@@ -142,7 +207,7 @@ export function useColourPanel(): ColourPanelState {
         }
       });
     },
-    [gates, queues, run],
+    [gates, queues, readSwatches, run, show],
   );
 
   const reader = useRef(read);
@@ -153,12 +218,20 @@ export function useColourPanel(): ColourPanelState {
   useEffect(() => {
     let off: (() => void) | null = null;
     let stopped = false;
+    // The document's revision as the last `doc.changed` told it: it comes before the colour events of its step.
+    let rev: number | null = null;
     const all = () => {
       for (const k of ['palettes', 'current', 'sceneStyles', 'palette'] as const) reader.current(k);
     };
     all();
     void engine
       .onEvent((e) => {
+        if (e.name === 'doc.changed') rev = changedRev(e.payload);
+        const one = staleSwatch(e.name, e.payload, shown.current, rev);
+        if (one) {
+          reader.current('palette', one);
+          return;
+        }
         for (const k of readsFor(e.name, e.payload, shown.current)) reader.current(k);
       })
       .then((u) => {

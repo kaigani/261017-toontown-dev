@@ -3,33 +3,37 @@
 Each question is pushed when it arises (the brief's process rules). An entry marked "not a stop" goes on with its
 interim; an answered entry is removed when its ruling is recorded in the plan's ruling section.
 
-Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11, Q5 by G-12, Q6 by G-13 and Q7 by G-19 (`reviews/M7-C7.1-plan.md`
-§13). The next question is Q8.
+Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11, Q5 by G-12, Q6 by G-13, Q7 by G-19 and Q8 by G-21
+(`reviews/M7-C7.1-plan.md` §13). The next question is Q10.
 
-## Q8 (open; not a stop): two C7.1b window budgets, and one swatch's commit in a 10,000-swatch palette
+## Q9 (open; not a stop): undo and redo in a 10,000-swatch palette, and the undo of a move
 
-Receipts: `reviews/evidence/M7-C7.1b/window-1-pcores/` and `-ecores/` (`scripts/c71b-window-measure.py`, 60 runs, pinned
-both ways, F-39) and `swatch-set-pcores.json` / `-ecores.json` (`c71_budgets swatchSet`, 30 samples). Worse core first.
+Asked by rulings G-20 item 1 and G-21 item 5: `palette_events` is linear now; this is what is left, and why. Receipts:
+`reviews/evidence/M7-C7.1a-r2/replay-{pcores,ecores}.json` (`c71_budgets replay`, 30 samples, pinned both ways). P95 in
+ms on the efficiency cores, the worse of the two, at 10,000 swatches (bound 100):
 
-1. **Swatch commit to frame on the sample scene (plan §6: 50 ms p95): not met on the efficiency cores.** 58.4 ms p95
-   (performance cores 31.6). The kernel's part is 1.1 ms; the run_command answer is 30.4 ms p95, then the change event,
-   the scene pull and the draw take 2 to 4 frames. A drawing commit on the same scene (`draw.rectangle.add`, measured
-   beside it) is slower: 81.4 ms p95 (answer 29.6). The time is the host's general commit path, not colour work; it is
-   the class of the M6 merge note's C11.1 tickets (release to frame). **Proposal:** reported, not claimed; an M11 item
-   with this fixture (`commitSample`, `commitDrawing`). The alternative, now: the window's colour commits take the
-   commit's scene trip (F-75, today undo and redo only), which saves the event and the pull (about one frame) but not
-   the answer's 25 to 30 ms.
-2. **The colour editor's preview move (plan §6: 16.7 ms p95 to a drawn frame).** 18.9 ms p95 (efficiency 17.8); counted
-   in frames, 59 of 60 moves are drawn in the first display frame after the move, on both core types. The milliseconds
-   include the wait for that frame and the frame's work, so a draw in the next frame cannot be under one frame period
-   at p95. **Proposal:** the bound is read as "drawn in the next display frame" (at least 95 % in the first frame), and
-   it is met; the milliseconds are reported beside it.
-3. **`colour.swatch.set` grows with the palette (rule: work over 100 ms is a job).** One swatch's commit: 1.1 ms with
-   3 swatches, 27 ms with 1,000, 301 ms with 10,000 (p95, efficiency cores; performance 159). The handler sends one
-   replace of `/swatches/<i>`; the model's general patch path rewrites the whole palette entry (the cause G-13 named
-   for the import's document part). Ruling G-6's figures with 10,000 swatches: the panel's mount 767 ms p95, a scroll
-   32 ms, one commit to the panel's row 567 ms (canvas frame 419). **Proposal:** a known limit beside G-13 item 3 (one
-   edit as a job is the wrong shape for an edit dialog's OK), and an M11 item with the bulk palette-add fast path: a
-   one-swatch patch path in the model under the commit oracle's rules, same fixture.
+| Step | Commit | Undo | Redo |
+|---|---|---|---|
+| one swatch edit | 319 | 333 | 333 |
+| a tint offset | 591 | 590 | 629 |
+| a move (the middle swatch to the front) | 406 | **2,386** | 561 |
 
-**Interim (not a stop):** built on the three proposals; the C7.1b handoff reports these figures as stated here.
+1. **The edit and the tint: the undo and redo cost what the commit costs.** The time is the model's staged commit, which
+   writes the whole palette entry to JSON, patches it, reads it back and compares the two. The colour events take 5 to 7
+   ms of it (an unpinned profile). It is the limit of G-21 item 3; a one-swatch patch path (that ruling's M11 item)
+   shortens the edit. Nothing more is proposed.
+2. **The move's undo: the model's list comparison, M1 code** (`diff_collection`, `crates/model/src/change.rs`, commit
+   `f4f37088`), not this part's. In the same profile 1.8 s of the undo's 2.2 s were there. It walks the new order and
+   moves each item that is not in its place to it. A swatch that moved earlier is one move. A swatch that moved later
+   (the undo of a move to the front) displaces every swatch it passes, so the walk writes one move for each of them,
+   5,000 here, and searches the list for each. The result is right and the cost is quadratic. Every list of the model
+   shares it: the same undo in a long drawing or element list pays the same.
+
+**Proposal:** a reorder that one move explains is written as that one move, found from both ends of the two orders (the
+linear rule `colour_model::single_move` now uses, with its test against the quadratic one); any other reorder keeps
+today's walk. The move's undo should then cost about what its redo does (561 ms). It changes a public change record: one
+`move` where there were thousands, with the same result. So it is an M1 rule's change, under the search rule and the
+commit oracle. Built in C7.1b on your word, or an M11 item beside the one-swatch path. I recommend building it now: the
+change is small and 2.4 s is a visible stop.
+
+**Interim (not a stop):** not built; handoff r2 reports the figures as not met.

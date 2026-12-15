@@ -178,6 +178,80 @@ export function parseSwatchList(
   return { paletteId: v['paletteId'], styleId, swatches };
 }
 
+/** A swatch an event says changed in place: edited, or also moved, with the document revision the move was made at. */
+export interface StaleSwatch {
+  readonly moved: boolean;
+  readonly rev: number | null;
+}
+
+/** The most single swatches read one by one; past it the palette is read whole. */
+export const MAX_SWATCH_READS = 8;
+
+/** The one swatch a colour event changed in the shown palette without adding or removing any (ruling G-21 item 4: one
+ *  swatch's change reads that swatch, not its whole palette), or null when the event says more or another palette's. */
+export function staleSwatch(
+  name: string,
+  payload: unknown,
+  shown: string | null,
+  rev: number | null,
+): { readonly colourId: string; readonly stale: StaleSwatch } | null {
+  if (name !== 'colour.swatch.changed' || !isObj(payload) || shown === null) return null;
+  const change = payload['change'];
+  if (payload['paletteId'] !== shown || !str(payload['colourId'])) return null;
+  if (change !== 'edited' && change !== 'moved') return null;
+  return { colourId: payload['colourId'], stale: { moved: change === 'moved', rev } };
+}
+
+/** One `colour.swatch.get` answer: the swatch with every style's value, its place, and the revision answered at. */
+export interface ReadSwatch {
+  readonly paletteId: string;
+  readonly index: number;
+  readonly swatch: Swatch;
+  readonly rev: number | null;
+}
+
+export function parseSwatchGet(v: unknown, rev: unknown): ReadSwatch | null {
+  if (!isObj(v) || !str(v['paletteId']) || typeof v['index'] !== 'number' || !isObj(v['swatch'])) return null;
+  const parsed = swatch({ ...v['swatch'], ...(str(v['thumbnail']) ? { thumbnail: v['thumbnail'] } : {}) });
+  const at = typeof rev === 'bigint' ? Number(rev) : rev;
+  return (
+    parsed && {
+      paletteId: v['paletteId'],
+      index: v['index'],
+      swatch: parsed,
+      rev: typeof at === 'number' ? at : null,
+    }
+  );
+}
+
+/**
+ * The shown palette with the swatches read one by one put in, or null when the palette must be read whole: a swatch it
+ * does not hold, a texture without its picture, more than one swatch moved, or a moved one whose answer is of another
+ * revision than its move (its index then counts changes the list has not seen).
+ */
+export function withSwatches(
+  p: ShownPalette,
+  reads: readonly { readonly stale: StaleSwatch; readonly read: ReadSwatch }[],
+): ShownPalette | null {
+  if (reads.filter((r) => r.stale.moved).length > 1) return null;
+  const swatches = [...p.swatches];
+  for (const { stale, read } of reads) {
+    const at = swatches.findIndex((s) => s.colourId === read.swatch.colourId);
+    if (at < 0 || read.paletteId !== p.id) return null;
+    if (read.swatch.kind === 'texture' && read.swatch.thumbnail === undefined) return null;
+    const v = read.swatch.values[p.styleId];
+    const next: Swatch = { ...read.swatch, values: v ? { [p.styleId]: v } : {} };
+    if (!stale.moved) {
+      swatches[at] = next;
+      continue;
+    }
+    if (stale.rev === null || stale.rev !== read.rev || read.index >= swatches.length) return null;
+    swatches.splice(at, 1);
+    swatches.splice(read.index, 0, next);
+  }
+  return { ...p, swatches };
+}
+
 /** `colour.style.list`'s answer, or null when it is malformed. */
 export function parseStyleList(v: unknown): ListedStyle[] | null {
   if (!isObj(v) || !Array.isArray(v['styles'])) return null;
@@ -267,6 +341,7 @@ export function readsFor(name: string, payload: unknown, shown: string | null): 
     case 'colour.swatch.changed':
       // A created or deleted swatch changes the list's count too.
       if (!names(p['paletteId'])) return p['change'] === 'edited' ? [] : ['palettes'];
+      // In the hook an edit or a move reads that swatch alone (`staleSwatch`).
       return p['change'] === 'edited' || p['change'] === 'moved'
         ? ['palette']
         : ['palettes', 'palette', 'current'];

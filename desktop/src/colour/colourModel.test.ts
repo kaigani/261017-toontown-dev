@@ -12,6 +12,10 @@ import {
   parsePaletteList,
   parseSceneStyles,
   readsFor,
+  staleSwatch,
+  withSwatches,
+  type ReadSwatch,
+  type ShownPalette,
   type Swatch,
 } from './colourModel';
 
@@ -152,5 +156,68 @@ describe("the Colour panel's model", () => {
     expect(readsFor('app.state.changed', { changed: ['frame'] }, 'pal_1')).toEqual([]);
     expect(readsFor('app.state.changed', { changed: ['scene'] }, 'pal_1')).toContain('sceneStyles');
     expect(readsFor('doc.changed', {}, 'pal_1')).toEqual([]);
+  });
+});
+
+describe("one swatch's change (ruling G-21 item 4)", () => {
+  const one = (id: string, name = id, kind: Swatch['kind'] = 'solid'): Swatch => ({
+    colourId: id,
+    name,
+    kind,
+    deformable: false,
+    values: { sty_day: { rgba: '#010203FF' }, sty_night: { rgba: '#040506FF' } },
+  });
+  const shown: ShownPalette = {
+    id: 'pal_1',
+    name: 'Main',
+    hidden: false,
+    styleId: 'sty_night',
+    styles: [],
+    swatches: ['a', 'b', 'c', 'd'].map((id) => one(id)),
+  };
+  const read = (swatch: Swatch, index: number, rev = 5): ReadSwatch => ({
+    paletteId: 'pal_1',
+    index,
+    swatch,
+    rev,
+  });
+  const edited = { moved: false, rev: 5 };
+  const moved = { moved: true, rev: 5 };
+  const ids = (p: ShownPalette | null) => p?.swatches.map((s) => s.colourId).join('') ?? null;
+
+  it('names the swatch an edit or a move of the shown palette changed, and nothing else', () => {
+    const p = { paletteId: 'pal_1', colourId: 'a' };
+    expect(staleSwatch('colour.swatch.changed', { ...p, change: 'edited' }, 'pal_1', 5)).toEqual({
+      colourId: 'a',
+      stale: edited,
+    });
+    expect(staleSwatch('colour.swatch.changed', { ...p, change: 'moved' }, 'pal_1', 5)?.stale).toEqual(moved);
+    expect(staleSwatch('colour.swatch.changed', { ...p, change: 'deleted' }, 'pal_1', 5)).toBeNull();
+    expect(staleSwatch('colour.swatch.changed', { ...p, change: 'edited' }, 'pal_2', 5)).toBeNull();
+    expect(staleSwatch('colour.style.changed', { ...p, change: 'edited' }, 'pal_1', 5)).toBeNull();
+  });
+
+  it('an edit keeps its place and shows the shown style; a move takes the answered place', () => {
+    const e = withSwatches(shown, [{ stale: edited, read: read(one('b', 'New'), 3) }]);
+    expect(ids(e)).toBe('abcd');
+    expect(e?.swatches[1]).toMatchObject({ name: 'New', values: { sty_night: { rgba: '#040506FF' } } });
+    expect(Object.keys(e?.swatches[1]?.values ?? {})).toEqual(['sty_night']);
+    expect(ids(withSwatches(shown, [{ stale: moved, read: read(one('d'), 1) }]))).toBe('adbc');
+    expect(ids(withSwatches(shown, [{ stale: moved, read: read(one('a'), 3) }]))).toBe('bcda');
+  });
+
+  it('reads the palette whole when one swatch does not tell the list', () => {
+    const none = (stale: typeof moved, r: ReadSwatch) => withSwatches(shown, [{ stale, read: r }]);
+    expect(none(moved, read(one('d'), 1, 6))).toBeNull(); // a later revision's place
+    expect(none({ moved: true, rev: null } as never, read(one('d'), 1))).toBeNull();
+    expect(none(edited, read(one('x'), 1))).toBeNull(); // not held
+    expect(none(edited, { ...read(one('a'), 0), paletteId: 'pal_2' })).toBeNull();
+    expect(none(edited, read(one('a', 'a', 'texture'), 0))).toBeNull(); // no picture
+    expect(
+      withSwatches(shown, [
+        { stale: moved, read: read(one('a'), 1) },
+        { stale: moved, read: read(one('b'), 0) },
+      ]),
+    ).toBeNull();
   });
 });

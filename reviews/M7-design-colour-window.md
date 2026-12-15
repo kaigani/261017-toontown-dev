@@ -58,9 +58,13 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
   in flight). The panel subscribes, reads, and reads again once subscribed.
 - **Re-reads by event, only what changed** (memory rule: one-command engine queues re-reads; `colourModel.readsFor`):
   - `colour.palette.changed` re-reads the list and the current colour, and the shown palette when it is named;
-  - `colour.swatch.changed` re-reads the shown palette when it names it (an edit or a move: that palette only; a
-    creation or deletion: the list's count and the current colour too); another palette's creation or deletion
-    re-reads the list only;
+  - `colour.swatch.changed` `edited` or `moved` in the shown palette reads that swatch alone, `colour.swatch.get`, and
+    puts it in the list (ruling G-21 item 4; before it, one swatch's change re-read a 10,000-swatch palette). An edit
+    keeps its place. A move takes the answered index, only when the answer is of the revision the move was made at
+    (`doc.changed` comes before its step's colour events). The palette is read whole when that does not hold, when more
+    than one swatch moved, when more than 8 changed, or when a texture's answer has no picture;
+  - `colour.swatch.changed` `created` or `deleted` re-reads the shown palette, the list's count and the current colour;
+    in another palette, the list only;
   - `colour.style.changed` re-reads the list and the scene styles, and the shown palette and the current colour when it
     names the shown palette;
   - `colour.sceneStyle.changed` re-reads the scene styles, and the current colour and the shown palette when it names it;
