@@ -63,6 +63,10 @@
     "16": {
       "status": "DONE",
       "note": "Add Colour after Green creates/current-selects New 1 at index 2 with #00FF00FF. After Fade it creates/current-selects New 2 immediately after Fade with #FF0000FF, independently expected from its first stop."
+    },
+    "17": {
+      "status": "DONE",
+      "note": "Delete Colour removes Red without a question, adds one Remove Colour step, and selects Green. Red artwork remains sampled (255,0,0); real Ctrl+Z restores Red in its original first position."
     }
   },
   "findings": [
