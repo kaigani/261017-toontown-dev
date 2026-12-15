@@ -87,6 +87,10 @@
     "22": {
       "status": "DONE",
       "note": "All eight agent changes redraw without user input. After each, every panel row id/name/value/order and current mark match colour.swatch.list/current.get; palette options and selected palette/style also match document reads. All 48 comparisons pass."
+    },
+    "23": {
+      "status": "DONE",
+      "note": "Real add, drag, style and palette-name changes each undo and redo through real Ctrl+Z/Ctrl+Y, with history moving once each way. At every state all rows/values/current mark and selectors match document lists and scene styles; all 72 comparisons pass."
     }
   },
   "findings": [
