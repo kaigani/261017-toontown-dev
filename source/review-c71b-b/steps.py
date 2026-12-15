@@ -127,7 +127,7 @@ async def run_step(t,n):
         if n==16:await c('colour.swatch.set',{'colourId':i['Fade'],'stops':[{'position':0,'rgba':'#FF0000FF'},{'position':.5,'rgba':'#800080FF'},{'position':1,'rgba':'#0000FFFF'}]})
         await opened(t,'Fade')
         if n==15:
-            t.click('colourEditor.stop.1');await capture(t,'blue');t.click('colourEditor.gradientBar.add');await capture(t,'added');await artwork(t,'added-artwork');await close(t,True);t.rec('after',await get(t,'Fade'))
+            t.click('colourEditor.stop.1');await capture(t,'blue');t.check('last stop blue',value(t,'r')==0 and value(t,'g')==0 and value(t,'b')==255);t.click('colourEditor.gradientBar.add');await capture(t,'added');t.check('halfway independently expected RGB',abs(value(t,'r')-128)<=2 and value(t,'g')==0 and abs(value(t,'b')-128)<=2);await artwork(t,'added-artwork');await close(t,True);t.rec('after',await get(t,'Fade'))
         elif n==16:
             r=t.rect('colourEditor.gradientBar');drag(t,t.centre('colourEditor.stop.1'),[r['x']+r['width']+35,t.centre('colourEditor.stop.1')[1]]);await capture(t,'crossed');await close(t,True);t.rec('crossed',await get(t,'Fade'));await opened(t,'Fade')
             # Use first stop away from overlapping end handles.
