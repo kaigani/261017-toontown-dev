@@ -1,0 +1,46 @@
+[
+  {
+    "check": "Paste equals first",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "Undo restores second",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "locked drag unchanged",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "Paste makes one step",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "undo handles follow restored matrix",
+    "pass": true,
+    "detail": [
+      [
+        286.0,
+        218.5
+      ],
+      [
+        346.0,
+        218.5
+      ]
+    ]
+  },
+  {
+    "check": "locked drag makes no step",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "locked reason shown",
+    "pass": true,
+    "detail": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nColour opened\nEdit fill mapping: the drawing is locked: a gesture does not edit it (02 line 414); unlock it first\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Get fill mapping)"
+  }
+]

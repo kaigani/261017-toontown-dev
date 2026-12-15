@@ -111,6 +111,10 @@
     "28": {
       "status": "DONE",
       "note": "Radial radius drag grows/rotates around a fixed centre; second-axis drag preserves X and centre. Texture corner drag with physical Shift preserves the axis-length ratio, and Alt-side drag adds skew. Native menu state checked after Alt."
+    },
+    "29": {
+      "status": "DONE",
+      "note": "Real context-menu Copy/Paste transfers the first Fade mapping to a second rectangle in one step. Real Ctrl+Z restores its earlier mapping and handles. A locked drawing's handle drag changes nothing and shows a refusal line."
     }
   },
   "findings": [
