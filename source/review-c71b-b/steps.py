@@ -101,7 +101,7 @@ async def run_step(t,n):
         main(t);t.rec('afterEmptyNameUI',t.js('document.body.innerText.slice(-1400)'));await t.shot('empty-name-result',None)
     elif n==11:
         await opened(t);colourdrag(t);await c('colour.swatch.set',{'colourId':i['Red'],'rgba':'#112233FF'});await asyncio.sleep(1);t.rec('externalSet',t.tree('colourEditor'));await capture(t,'dropped');await artwork(t,'dropped-artwork');await hist(t,'externalHistory');await close(t,True);await hist(t,'closeHistory')
-        await opened(t);colourdrag(t);await c('colour.swatch.delete',{'colourId':i['Red']});await asyncio.sleep(1);t.rec('windowAfterDelete',bool(D.u32.FindWindowW(None,'Colour Editor')));main(t);t.rec('responsive',await c('app.context.get',{}));await artwork(t,'deleted')
+        await opened(t);colourdrag(t);await c('colour.swatch.delete',{'colourId':i['Red']});await asyncio.sleep(1);t.rec('windowAfterDelete',bool(D.u32.FindWindowW(None,'Colour Editor')));main(t);t.rec('responsive',await c('app.state.get',{}));await artwork(t,'deleted')
     elif n==12:
         for commit in (True,False):
             await opened(t);colourdrag(t);await capture(t,'pending-'+str(commit));t.rec('before-'+str(commit),await get(t));await hist(t,'historyBefore-'+str(commit));await c('colour.editor.close',{'commit':commit});await asyncio.sleep(1);main(t);t.rec('after-'+str(commit),await get(t));await hist(t,'historyAfter-'+str(commit));await artwork(t,'closed-'+str(commit))
