@@ -473,3 +473,28 @@ fn the_bare_manifest_is_bounded_at_the_bound_and_one_past() {
     assert_eq!(e.details["actual"], json!(max + 1), "{e:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Ruling G-16 item 14: two entries whose names differ only in case are two entries (archive names are exact), each
+/// read as the texture of the manifest path that names it; the textures stay distinct after the import.
+#[test]
+fn entries_differing_only_in_case_are_two_textures() {
+    let d = dir();
+    let h = fixture();
+    let mut m = texture_manifest("textures/a.png");
+    let styles: Vec<String> =
+        m["palettes"][0]["styles"].as_array().unwrap().iter().map(|st| st["id"].as_str().unwrap().to_owned()).collect();
+    let upper: serde_json::Map<String, Value> =
+        styles.iter().map(|st| (st.clone(), json!({ "image": "textures/A.png", "tile": true }))).collect();
+    m["palettes"][0]["swatches"].as_array_mut().unwrap().push(json!({ "colourId": "col_01K7YYYYYYYYYYYYYYYYYYYYY3",
+        "name": "Upper", "kind": "texture", "deformable": false, "values": upper }));
+    let f = d.join("case.animpal");
+    let (red, blue) = (png(2, 2, [255, 0, 0, 255]), png(2, 2, [0, 0, 255, 255]));
+    archive(&f, &m, &[("textures/a.png", &red), ("textures/A.png", &blue)]);
+    let r = ok(&h, "colour.palette.import", json!({ "path": s(&f) }));
+    assert_eq!(r["missingTextures"], json!([]), "{r}");
+    let pal = crate::support::palette(&h, r["paletteIds"][0].as_str().unwrap());
+    // The file's style ids are Main's (in use): the values are keyed by new ones; each swatch's first value is read.
+    let image = |i: usize| pal["swatches"][i]["values"].as_object().unwrap().values().next().unwrap()["image"].clone();
+    assert_ne!(image(0), image(1), "two textures: {pal}");
+    let _ = std::fs::remove_dir_all(&d);
+}
