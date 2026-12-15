@@ -99,6 +99,10 @@
     "25": {
       "status": "DONE",
       "note": "Saved before closing; dismissed the covering start screen by Name-field click and Escape. Controls remain visible, Add Colour and Import are disabled, and an Add Colour click changes nothing/no error. Palette/style selectors have no reason tooltip: C71B-R1A-05; names remains enabled as required."
+    },
+    "26": {
+      "status": "DONE",
+      "note": "Hovering Green shows Green: 1 use in 1 drawing; hovering Glass shows Glass: not used, with captures. Expected counts were independently counted from the fixture: one Green fill in its single drawing and no Glass objects."
     }
   },
   "findings": [
