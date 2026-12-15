@@ -46,5 +46,11 @@ num-traits.workspace = true
 # Counting allocator of the C2.1 measurement test binary only (MIT; never in a product graph).
 stats_alloc = "0.1.10"
 
+# The reviewer's C7.1a closure tests of the palette file read the store through a test hook; the file is merged as it was
+# written, without the `cfg` line the builder's hook tests carry (ruling G-26 item 2).
+[[test]]
+name = "c71a_r2_file"
+required-features = ["test-hooks"]
+
 [lints]
 workspace = true

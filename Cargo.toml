@@ -44,6 +44,8 @@ unicode-normalization = "0.1"
 # through tao).
 unicode-segmentation = "1.13"
 getrandom = "0.4"
+# The computer's memory, for the recommended texture cache (06 §6.9; M7 C7.2; MIT). Nothing else of it is compiled in.
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 ryu = "1.0"
 proptest = "1.12"
 # Constrained Delaunay triangulation for the medial-axis centre line (M2 C2.4, C23-T1; robust predicates, no fast-math).

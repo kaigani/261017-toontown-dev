@@ -110,6 +110,8 @@ pub(crate) enum SettingsChange {
     RemoveRecent(Option<String>),
     /// `keymap.*` (M4 C4.1): the complete new overrides (01 §8.1).
     Keymap(crate::keymap::Overrides),
+    /// `fx.preset.*` (M7 C7.2a): the complete new user presets (06 §3.7).
+    EffectPresets(std::sync::Arc<crate::commands::fx_preset::Library>),
     /// `ui.tips.*` (M4 C4.1): the complete new set of suppressed message ids (01 §9.4).
     Suppressed(std::collections::BTreeSet<String>),
     /// `window.geometry.set` and friends (M4 C4.1): the main window geometry to restore at launch (01 §11).
@@ -415,6 +417,18 @@ impl Cx {
                 _ => None,
             })
             .unwrap_or_else(|| self.session.env.settings.keymap.clone())
+    }
+
+    /// The user's effect presets as this call sees them (pending `fx.preset.*` changes first; M7 C7.2a).
+    pub(crate) fn user_presets(&self) -> std::sync::Arc<crate::commands::fx_preset::Library> {
+        self.effects
+            .iter()
+            .rev()
+            .find_map(|e| match e {
+                Effect::Settings(SettingsChange::EffectPresets(p)) => Some(p.clone()),
+                _ => None,
+            })
+            .unwrap_or_else(|| self.session.env.settings.effect_presets.clone())
     }
 
     /// The suppressed message ids as this call sees them (pending `ui.tips.*` changes first; M4 C4.1).

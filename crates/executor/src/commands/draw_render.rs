@@ -208,6 +208,8 @@ pub(crate) struct Builder<'a> {
     textures: BTreeMap<String, Option<Texture>>,
     /// Bytes of decoded textures held (bitmap nodes are not counted: they keep M3's own bound).
     held: usize,
+    /// The textures and bitmaps under colour transforms (06 §3.2; M7 C7.2a), counted with `held` against its bound.
+    texels: tt_render::paint::Texels,
     /// The drawing being walked: its recovery list resolves colours no palette defines.
     drawing: Option<Id>,
     work: u64,
@@ -280,6 +282,7 @@ impl<'a> Builder<'a> {
             warnings: Vec::new(),
             textures: BTreeMap::new(),
             held: 0,
+            texels: tt_render::paint::Texels::default(),
             drawing: None,
             work,
             tags: None,
@@ -318,6 +321,29 @@ impl<'a> Builder<'a> {
     /// `limit.exceeded` past the render work budget.
     pub(crate) fn charge(&mut self, n: usize) -> Result<(), CommandError> {
         self.spend(n)
+    }
+
+    /// Transforms the paints of `items` (a Colour Transform without a flatten, 06 §3.2).
+    ///
+    /// # Errors
+    /// `limit.exceeded` past the held-texture bound, the transformed images included, and past the render work budget.
+    pub(crate) fn transform(
+        &mut self,
+        items: &mut [Item],
+        t: &tt_render::scope::ColourTransform,
+    ) -> Result<(), CommandError> {
+        let (bound, before) = (held_texture_bound() as u64, self.texels.held());
+        let room = bound.saturating_sub(self.held as u64);
+        tt_render::paint::transform_items(items, t, &mut self.texels, room).map_err(|e| {
+            let held = e.held.saturating_add(self.held as u64);
+            err(
+                "limit.exceeded",
+                "the textures this picture uses do not fit in the memory one render may hold",
+                json!({ "limit": bound, "held": held, "next": e.next }),
+            )
+        })?;
+        // A texel's transform is far less work than a unit, an anchor's drawing: 4 KiB of them a unit.
+        self.spend(usize::try_from((self.texels.held() - before) / 4096).unwrap_or(usize::MAX))
     }
 
     /// Takes the items built so far.
@@ -895,6 +921,7 @@ pub(crate) fn rasterise_with(
         warnings: Vec::new(),
         textures: BTreeMap::new(),
         held: 0,
+        texels: tt_render::paint::Texels::default(),
         drawing: None,
         work: u64::from(width) * u64::from(height) / 1024,
         tags: None,

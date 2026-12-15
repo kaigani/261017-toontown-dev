@@ -42,8 +42,7 @@ pub(crate) fn near_polyline(pts: &[[f64; 2]], p: [f64; 2], tol: f64) -> bool {
 /// Whether `p` picks a camera of a Top or Side view: its symbol (a disc of [`CAMERA_PX`]) or a wedge edge within the
 /// pick tolerance.
 #[must_use]
-pub(crate) fn near_camera(c: &SceneOrthoCamera, p: [f64; 2]) -> bool {
-    let tol = crate::scene_gesture::PICK_PX;
+pub(crate) fn near_camera(c: &SceneOrthoCamera, p: [f64; 2], tol: f64) -> bool {
     (p[0] - c.position[0]).hypot(p[1] - c.position[1]) <= CAMERA_PX
         || c.wedge.iter().any(|e| dist_to_segment(p, c.position, *e) <= tol)
 }

@@ -201,7 +201,12 @@ pub(crate) fn point_item(doc: &Document, key: &str) -> Result<(Map<String, Value
         for (name, channel) in VALUES {
             if allowed.contains(&channel) {
                 // A value outside its channel's domain (a spline through scale 0 between keys) is not copied.
-                let v = tt_anim::num::tidy(super::anim_function::pose_value(&data, channel, f64::from(f)));
+                let v = tt_anim::num::tidy(super::anim_function::pose_value(
+                    node(doc, &eid)?,
+                    &data,
+                    channel,
+                    f64::from(f),
+                ));
                 if copied_value_outside(name, v) == Some(None) {
                     values.insert(name.into(), json!(v));
                 }

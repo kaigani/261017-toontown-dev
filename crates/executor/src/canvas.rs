@@ -224,6 +224,7 @@ pub(crate) fn skin_entry(
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "reading a skin");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -495,6 +496,7 @@ pub(crate) fn bone_preview_kept(
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "previewing a bone drag");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -1439,6 +1441,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Camera view");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -1686,6 +1689,7 @@ pub(crate) fn ortho_composition(
             only: None,
             overrides: &overrides,
             never_wait: true,
+            effects: crate::commands::anim_display::effects_shown(cx),
         };
         let list = render_list::shared(cx, &req, &mut ev)?;
         let segments = out.segments.get_or_insert_with(Vec::new);

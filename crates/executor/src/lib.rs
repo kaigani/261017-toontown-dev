@@ -1596,11 +1596,21 @@ pub mod hooks {
     }
 
     static HELD_TEXTURES: AtomicU64 = AtomicU64::new(0);
+    static OFFSCREEN: AtomicU64 = AtomicU64::new(0);
 
     /// The decoded-texture bytes one render may hold, from now on (0: the product's 1 GiB; M7 design note 1 §6.1):
     /// the test of the bound renders full-size textures against a small bound.
     pub fn set_held_texture_bound(bytes: u64) {
         HELD_TEXTURES.store(bytes, Ordering::Release);
+    }
+
+    /// Sets the most bytes of offscreen images a render may hold, until it is set to 0 (the product's bound; M7 C7.2a).
+    pub fn set_offscreen_bound(bytes: u64) {
+        OFFSCREEN.store(bytes, Ordering::Release);
+    }
+
+    pub(crate) fn offscreen_bound() -> Option<u64> {
+        Some(OFFSCREEN.load(Ordering::Acquire)).filter(|b| *b > 0)
     }
 
     pub(crate) fn held_texture_bound() -> Option<usize> {

@@ -729,6 +729,7 @@ fn commit(
             } else {
                 Vec::new()
             };
+            let effects = crate::commands::fx::changed_events(&t.changes, &t.before, &t.after);
             p.log_commit(t.rev, back_of(&t), t.before.clone(), &t.after, earlier_revs(&t));
             let mut replayed_anim = None;
             let step_id = match t.kind {
@@ -787,6 +788,7 @@ fn commit(
             events.extend(drawing.into_iter().map(|e| ("draw.drawing.changed", e)));
             // An undo or redo announces the colour model it changed, as the forward call did (ruling G-17 item 1).
             events.extend(colour_replay);
+            events.extend(effects.into_iter().map(|e| ("fx.changed", e)));
             if let Some(a) = replayed_anim {
                 events.push(("anim.changed", a));
             }

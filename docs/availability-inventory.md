@@ -1260,3 +1260,155 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `xsheet.lightTable.remove` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `xsheet.lightTable.set` | `arg.invalid` | parameter | no `itemIds` with `apply` given or others |  |
 | `xsheet.lightTable.set` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `fx.create` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
+| `fx.create` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
+| `fx.create` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.create` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
+| `fx.create` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `fx.create` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.create` | `element.countOutOfRange` | parameter | the count is out of range |  |
+| `fx.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
+| `fx.create` | `element.nameTooLong` | parameter | the name is too long |  |
+| `fx.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `fx.create` | `fx.invalidAttachment` | parameter | an element the caller names does not go there |  |
+| `fx.create` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.create` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.create` | `fx.presetTypeMismatch` | parameter | the preset the caller names is for another effect type |  |
+| `fx.create` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.create` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.dropShadow.transform.set` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.dropShadow.transform.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.dropShadow.transform.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.dropShadow.transform.set` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.dropShadow.transform.set` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.dropShadow.transform.set` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.get` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.get` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.get` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.keyframe.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.keyframe.add` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.keyframe.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.keyframe.add` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
+| `fx.keyframe.add` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.keyframe.add` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.keyframe.remove` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.keyframe.remove` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.keyframe.remove` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.keyframe.remove` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
+| `fx.keyframe.remove` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.keyframe.remove` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.paramElement.add` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
+| `fx.paramElement.add` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
+| `fx.paramElement.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.paramElement.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.paramElement.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.paramElement.add` | `fx.invalidAttachment` | parameter | an element the caller names does not go there |  |
+| `fx.paramElement.add` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.paramElement.add` | `fx.slotNotFound` | parameter | the effect the caller names has no such parameter element |  |
+| `fx.paramElement.remove` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
+| `fx.paramElement.remove` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
+| `fx.paramElement.remove` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.paramElement.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.paramElement.remove` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.paramElement.remove` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `fx.paramElement.remove` | `fx.invalidAttachment` | parameter | an element the caller names does not go there |  |
+| `fx.paramElement.remove` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.paramElement.remove` | `fx.slotNotFound` | parameter | the effect the caller names has no such parameter element |  |
+| `fx.params.get` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
+| `fx.params.get` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.params.get` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.params.get` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.params.get` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.params.get` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.params.set` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
+| `fx.params.set` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.params.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.params.set` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.params.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.params.set` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
+| `fx.params.set` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
+| `fx.params.set` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.params.set` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.apply` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
+| `fx.preset.apply` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.preset.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.preset.apply` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.preset.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.preset.apply` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.preset.apply` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.preset.apply` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.preset.apply` | `fx.presetTypeMismatch` | parameter | the preset the caller names is for another effect type |  |
+| `fx.preset.apply` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.preset.apply` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.create` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.preset.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.preset.create` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.preset.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.preset.create` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
+| `fx.preset.create` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
+| `fx.preset.create` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.preset.create` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
+| `fx.preset.create` | `fx.presetTypeMismatch` | parameter | the preset the caller names is for another effect type |  |
+| `fx.preset.create` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.preset.create` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.delete` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
+| `fx.preset.delete` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.preset.delete` | `fx.presetReadOnly` | parameter | the preset the caller names is built in |  |
+| `fx.preset.delete` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.preset.export` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
+| `fx.preset.export` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.preset.export` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.preset.get` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.import` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.preset.import` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
+| `fx.preset.import` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
+| `fx.preset.import` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.preset.import` | `fx.presetFileInvalid` | parameter | the file the caller names is not a preset file |  |
+| `fx.preset.import` | `fx.presetNameExists` | parameter | the name the caller gives is used by another preset |  |
+| `fx.preset.import` | `fx.presetTypeMismatch` | parameter | the preset the caller names is for another effect type |  |
+| `fx.preset.import` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.preset.import` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.list` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.rename` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.preset.rename` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.presetNameExists` | parameter | the name the caller gives is used by another preset |  |
+| `fx.preset.rename` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.preset.rename` | `fx.presetReadOnly` | parameter | the preset the caller names is built in |  |
+| `fx.preset.rename` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.renderer.options.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.create` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.create` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.dropShadow.transform.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.dropShadow.transform.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preset.create` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preset.create` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preset.import` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preset.import` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.renderer.options.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.renderer.options.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |

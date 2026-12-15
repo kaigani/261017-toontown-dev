@@ -57,6 +57,13 @@ pub(crate) mod element;
 pub(crate) mod element_bank;
 pub(crate) mod element_read;
 pub(crate) mod function_editor;
+pub(crate) mod fx;
+pub(crate) mod fx_create;
+pub(crate) mod fx_params;
+pub(crate) mod fx_preset;
+pub(crate) mod fx_slots;
+pub(crate) mod fx_values;
+pub mod fx_view;
 pub(crate) mod inspect;
 pub(crate) mod job;
 pub(crate) mod keymap;
@@ -66,6 +73,7 @@ pub(crate) mod project;
 pub(crate) mod render;
 pub(crate) mod render_list;
 pub(crate) mod render_skin;
+pub(crate) mod render_tree;
 pub(crate) mod timeline;
 pub(crate) mod timing;
 pub(crate) mod tool;
@@ -114,6 +122,45 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_hierarchy::ANIM_HIERARCHY_GET,
     &anim_hierarchy::ANIM_HIERARCHY_SELECT,
     &anim_hierarchy::ANIM_HIERARCHY_CHANGED,
+    // effects (M7 C7.2a)
+    &fx_params::FX_TYPES_LIST,
+    &fx_params::FX_TYPES_GET,
+    &fx::FX_LIST,
+    &fx::FX_GET,
+    &fx::FX_PARAMS_GET,
+    &fx::FX_PARAMS_SET,
+    &fx::FX_KEYFRAME_ADD,
+    &fx::FX_KEYFRAME_REMOVE,
+    &fx::FX_KEYFRAME_LIST,
+    &fx::FX_CURVE_GET,
+    &fx::FX_TIMING_SET,
+    &fx::FX_DROP_SHADOW_TRANSFORM_SET,
+    &fx::FX_SHAKE_DISPLACEMENT_GET,
+    &fx::FX_CHANGED,
+    &fx_create::FX_CREATE,
+    &fx_preset::FX_PRESET_LIST,
+    &fx_preset::FX_PRESET_GET,
+    &fx_preset::FX_PRESET_APPLY,
+    &fx_preset::FX_PRESET_CREATE,
+    &fx_preset::FX_PRESET_RENAME,
+    &fx_preset::FX_PRESET_DELETE,
+    &fx_preset::FX_PRESET_EXPORT,
+    &fx_preset::FX_PRESET_IMPORT,
+    &fx_preset::FX_PRESET_CHANGED,
+    &fx_slots::FX_PARAM_ELEMENT_LIST,
+    &fx_slots::FX_PARAM_ELEMENT_ADD,
+    &fx_slots::FX_PARAM_ELEMENT_REMOVE,
+    &fx_slots::FX_PARAM_ROWS_SET,
+    &fx_slots::FX_PARAM_ROWS_GET,
+    &fx_slots::FX_ALL_EFFECTS_SET,
+    &fx_slots::FX_ALL_EFFECTS_GET,
+    &fx_slots::FX_ALL_EFFECTS_CHANGED,
+    &fx_view::FX_RENDER_LIST_GET,
+    &fx_view::FX_HIT_TEST_RUN,
+    &fx_view::FX_RENDERER_OPTIONS_GET,
+    &fx_view::FX_RENDERER_OPTIONS_SET,
+    &fx_view::FX_RENDERER_OPTIONS_CHANGED,
+    &fx_view::FX_RENDERER_CAPABILITIES_GET,
     // the Timeline and interactive playback (M5 C5.1a)
     &timeline::TIMELINE_CURRENT_FRAME_SET,
     &timeline::TIMELINE_CURRENT_FRAME_MOVE,

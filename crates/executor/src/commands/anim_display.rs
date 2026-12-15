@@ -94,7 +94,7 @@ pub(crate) struct Display {
     pub arms: bool,
     /// Frame markers on paths.
     pub frame_markers: bool,
-    /// Effects in the views (`fx.allEffects.set`, 06; true until M7 builds it, SI-226).
+    /// Effects in the views (`fx.allEffects.set`, 06 §2.9).
     pub effects: bool,
     /// Bone influence envelopes.
     pub envelopes: bool,
@@ -102,6 +102,16 @@ pub(crate) struct Display {
     pub smooth_paths: bool,
     /// Anti-aliased tool furniture (`display.smoothToolOverlays`).
     pub antialias_tool_overlays: bool,
+}
+
+/// Whether the interactive views, and drafts, draw effects (06 §2.9).
+pub(crate) fn effects_shown(cx: &Cx) -> bool {
+    cx.ui().drawing().staging.effects
+}
+
+/// Sets whether they do; announces a change as the other display options are announced.
+pub(crate) fn show_effects(cx: &mut Cx, enabled: bool) {
+    set_staging(cx, "effects", enabled, |s| &mut s.effects);
 }
 
 /// The display options now.
@@ -113,7 +123,7 @@ pub(crate) fn display(cx: &Cx) -> Display {
         peg_ghosts: s.peg_ghosts,
         arms: s.arms,
         frame_markers: s.frame_markers,
-        effects: true,
+        effects: s.effects,
         envelopes: s.envelopes,
         smooth_paths: pref_bool(cx, SMOOTH_PATHS_KEY, true),
         antialias_tool_overlays: pref_bool(cx, SMOOTH_TOOLS_KEY, true),

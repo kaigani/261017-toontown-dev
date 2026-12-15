@@ -982,6 +982,8 @@ pub(crate) fn timeline_effect_parameter_rows_set(
                     | ElementType::Shake
                     | ElementType::ParticleNature
                     | ElementType::ParticleImpact
+                    // A Skeleton has parameter rows too: its bones and its skin (06 §2.8 line 199).
+                    | ElementType::Skeleton
             ) {
                 return Err(err(
                     codes::ARG_INVALID,

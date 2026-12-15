@@ -177,6 +177,8 @@ pub(crate) struct SkinPlacement {
     pub skeleton: Id,
     /// The skeleton's plane: its drawing units → output pixels.
     pub to_pixel: Affine,
+    /// The skeleton's world matrix, the Shakes above it included.
+    plane: Mat4,
     /// The element's fields → the skeleton's (W_skeleton^-1 · W_element).
     to_skeleton: Mat4,
     pose: Arc<SkinPose>,
@@ -217,12 +219,28 @@ pub(crate) struct Skins<'a> {
     scene: &'a tt_model::entities::scene::Scene,
     /// The colours' key ([`SkinPlacement`]), computed with the first placement.
     palette: Option<u64>,
+    /// How far the Shakes above a skeleton move it at the frame (scene fields; M7 C7.2a); none for the others.
+    shifts: BTreeMap<Id, [f64; 3]>,
 }
 
 impl<'a> Skins<'a> {
     /// For scene `scene`.
     pub(crate) fn new(doc: &'a Document, scene: &'a tt_model::entities::scene::Scene) -> Self {
-        Self { doc, parents: tt_anim::hierarchy::parents(scene.tree()), poses: BTreeMap::new(), scene, palette: None }
+        Self {
+            doc,
+            parents: tt_anim::hierarchy::parents(scene.tree()),
+            poses: BTreeMap::new(),
+            scene,
+            palette: None,
+            shifts: BTreeMap::new(),
+        }
+    }
+
+    /// Skeleton `id` is moved by `d` (scene fields) at the frame: told before its skin's elements are placed.
+    pub(crate) fn shift(&mut self, id: &Id, d: [f64; 3]) {
+        if d != [0.0; 3] {
+            self.shifts.insert(id.clone(), d);
+        }
     }
 
     /// The palette stamp and the scene's palette styles, hashed.
@@ -262,6 +280,7 @@ impl<'a> Skins<'a> {
             return Ok(None);
         }
         let ws = ev.world(&skeleton, frame).map_err(eval_error)?;
+        let ws = super::render_list::moved_by(&ws, self.shifts.get(&skeleton).copied().unwrap_or_default());
         let (Some(inv), Some(to_pixel)) = (ws.inverse(), plane_to_pixel(view, &ws)) else { return Ok(None) };
         let pose = match poses.get(&skeleton) {
             Some(p) => p.clone(),
@@ -286,11 +305,18 @@ impl<'a> Skins<'a> {
             }
         };
         let palette = self.palette();
-        Ok(Some(SkinPlacement { skeleton, to_pixel, to_skeleton: inv.mul(world), pose, palette }))
+        Ok(Some(SkinPlacement { skeleton, to_pixel, plane: ws, to_skeleton: inv.mul(world), pose, palette }))
     }
 }
 
 impl SkinPlacement {
+    /// The same deformed element with the scene mapped by `map` (a Drop Shadow's copy, 06 §3.4); `None` at or behind
+    /// the near plane.
+    pub(crate) fn moved(&self, view: &tt_anim::camera::CameraView, map: &Mat4) -> Option<Self> {
+        let plane = map.mul(&self.plane);
+        Some(Self { to_pixel: plane_to_pixel(view, &plane)?, plane, ..self.clone() })
+    }
+
     /// A point of the element's drawing (drawing units) deformed, in the skeleton's drawing units.
     fn point(&self, p: P) -> P {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);

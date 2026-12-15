@@ -213,7 +213,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                             let v = if *e.element_type() == ElementType::Bone {
                                 bone_value(&mut ev, id, channel, scene)?
                             } else {
-                                pose_value(&data, channel, f)
+                                pose_value(e, &data, channel, f)
                             };
                             // A key holds a value of the channel's domain (SI-101), as every other key writer checks: a
                             // frame where the curve passes outside it (a scale through 0) takes no key.

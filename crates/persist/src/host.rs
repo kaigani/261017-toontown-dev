@@ -30,6 +30,17 @@ fn bounded(cmd: &mut Command) -> Option<Output> {
     }
 }
 
+/// The computer's memory in whole megabytes, read once; `None` when the system does not say.
+#[must_use]
+pub fn memory_mb() -> Option<u64> {
+    static MEMORY: OnceLock<Option<u64>> = OnceLock::new();
+    *MEMORY.get_or_init(|| {
+        let what = sysinfo::RefreshKind::nothing().with_memory(sysinfo::MemoryRefreshKind::nothing().with_ram());
+        let system = sysinfo::System::new_with_specifics(what).ok()?;
+        Some(system.total_memory() >> 20).filter(|mb| *mb > 0)
+    })
+}
+
 /// The user name (`USERNAME` / `USER`), or `unknown`.
 #[must_use]
 pub fn user() -> String {

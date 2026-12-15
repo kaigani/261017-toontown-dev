@@ -544,13 +544,14 @@ pub(crate) struct FrameValue {
     value: f64,
 }
 
-/// The current value of a channel at a cycle frame (fields for `velocity`).
-fn current_value(data: &NodeData, channel: &str, f: f64) -> f64 {
+/// The current value of a channel at a cycle frame (fields for `velocity`); an effect parameter without a curve has its
+/// constant (06 §2.10).
+fn current_value(e: &Element, data: &NodeData, channel: &str, f: f64) -> f64 {
     match channel {
         "velocity" => data.velocity_at(f),
-        c => data.curve_at(c, f).unwrap_or(match c {
+        c => data.curve_at(c, f).unwrap_or_else(|| match c {
             "scale.x" | "scale.y" => 1.0,
-            _ => 0.0,
+            _ => super::fx_params::constant_of(e, c).unwrap_or(0.0),
         }),
     }
 }
@@ -578,7 +579,7 @@ pub(crate) fn anim_function_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<Fram
         return Err(key_exists(p.frame));
     }
     let f = f64::from(local);
-    let value = p.value.unwrap_or_else(|| current_value(&data, &p.channel, f));
+    let value = p.value.unwrap_or_else(|| current_value(e, &data, &p.channel, f));
     if p.channel == "velocity" {
         let path = velocity_path(e, &data)?;
         let pinned = pins(path);
@@ -1145,8 +1146,8 @@ pub(crate) fn anim_function_preset_apply(cx: &mut Cx, p: PresetParams) -> Result
 }
 
 /// The cycle frame of a local frame for key defaults (used by [`super::anim_key`]).
-pub(crate) fn pose_value(data: &NodeData, channel: &str, f: f64) -> f64 {
-    current_value(data, channel, f)
+pub(crate) fn pose_value(e: &Element, data: &NodeData, channel: &str, f: f64) -> f64 {
+    current_value(e, data, channel, f)
 }
 
 /// The motion keyframes' local frames.

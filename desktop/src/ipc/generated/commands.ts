@@ -6232,7 +6232,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
     event: true,
   },
   "fx.allEffects.get": {
@@ -6244,7 +6243,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
   },
   "fx.allEffects.set": {
     kind: "toggle",
@@ -6254,10 +6252,9 @@ export const COMMAND_INDEX = {
     result: "fx.allEffects.set.result",
     examples: [
       {
-        enabled: true,
+        enabled: false,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.block.add": {
     kind: "action",
@@ -6372,7 +6369,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
     event: true,
   },
   "fx.create": {
@@ -6383,49 +6379,82 @@ export const COMMAND_INDEX = {
     result: "fx.create.result",
     examples: [
       {
-        type: "example",
+        type: "colourTransform",
+        name: "Half",
+        childIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+        params: {
+          multAlpha: 0.5,
+        },
+      },
+      {
+        type: "shake",
+        startFrame: 5,
+        presetId: "builtin.shake.medium",
+      },
+      {
+        type: "blur",
+        params: {
+          radius: {
+            keyframes: [
+              {
+                frame: 1,
+                value: 20,
+              },
+              {
+                frame: 12,
+                value: 0,
+              },
+            ],
+          },
+        },
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.curve.get": {
     kind: "query",
-    label: "Function-curve ids of animatable parameters",
+    label: "Find an effect's curves",
     summary: "Function-curve ids of animatable parameters (for editing with section 05 commands)",
     params: "fx.curve.get.params",
     result: "fx.curve.get.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.dropShadow.transform.set": {
     kind: "action",
-    label: "Change Drop Shadow",
+    label: "Change drop shadow",
     summary: "Set or reset the shadow transform (\"Change Drop Shadow\")",
     params: "fx.dropShadow.transform.set.params",
     result: "fx.dropShadow.transform.set.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Shadow\"",
+        offset: {
+          x: 0.5,
+          y: -0.5,
+        },
+      },
+      {
+        effectId: "scene:\"Intro\"/element:\"Shadow\"",
+        reset: true,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.get": {
     kind: "query",
-    label: "Full effect record",
+    label: "Read an effect",
     summary: "Full effect record (static values, keyframes, blocks, slots, timing)",
     params: "fx.get.params",
     result: "fx.get.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.hitTest.run": {
     kind: "query",
@@ -6435,63 +6464,65 @@ export const COMMAND_INDEX = {
     result: "fx.hitTest.run.result",
     examples: [
       {
-        viewId: "scene:#1",
-        x: 1,
-        y: 1,
+        viewId: "cameraView",
+        x: 400,
+        y: 300,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.keyframe.add": {
     kind: "action",
-    label: "Add Effect Keyframe",
+    label: "Add effect keyframe",
     summary: "Add an effect (or block) keyframe, optionally with values (\"Add Effect Keyframe\")",
     params: "fx.keyframe.add.params",
     result: "fx.keyframe.add.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
+        frame: 6,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.keyframe.list": {
     kind: "query",
-    label: "List keyframes with their values",
+    label: "List effect keyframes",
     summary: "List keyframes with their values",
     params: "fx.keyframe.list.params",
     result: "fx.keyframe.list.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.keyframe.remove": {
     kind: "action",
-    label: "Remove Effect Keyframe",
+    label: "Remove effect keyframe",
     summary: "Remove a keyframe (\"Remove Effect Keyframe\")",
     params: "fx.keyframe.remove.params",
     result: "fx.keyframe.remove.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
         frame: 1,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.list": {
     kind: "query",
-    label: "List effects in a scene",
+    label: "List effects",
     summary: "List effects in a scene",
     params: "fx.list.params",
     result: "fx.list.result",
     examples: [
-      {},
+      {
+        sceneId: "scene:\"Intro\"",
+      },
+      {
+        sceneId: "scene:\"Intro\"",
+        type: "colourTransform",
+      },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.paramElement.add": {
     kind: "action",
@@ -6501,12 +6532,13 @@ export const COMMAND_INDEX = {
     result: "fx.paramElement.add.result",
     examples: [
       {
-        effectId: "scene:#1",
-        slot: "mask",
-        elementIds: [],
+        effectId: "scene:\"Intro\"/element:\"Rig\"",
+        slot: "skin",
+        elementIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.paramElement.list": {
     kind: "query",
@@ -6516,10 +6548,9 @@ export const COMMAND_INDEX = {
     result: "fx.paramElement.list.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Rig\"",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.paramElement.remove": {
     kind: "action",
@@ -6529,12 +6560,13 @@ export const COMMAND_INDEX = {
     result: "fx.paramElement.remove.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Window\"",
         slot: "mask",
-        elementIds: [],
+        elementIds: [
+          "scene:\"Intro\"/element:\"Shape\"",
+        ],
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.paramRows.get": {
     kind: "query",
@@ -6543,9 +6575,10 @@ export const COMMAND_INDEX = {
     params: "fx.paramRows.get.params",
     result: "fx.paramRows.get.result",
     examples: [
-      {},
+      {
+        sceneId: "scene:\"Intro\"",
+      },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.paramRows.set": {
     kind: "ui",
@@ -6555,37 +6588,62 @@ export const COMMAND_INDEX = {
     result: "fx.paramRows.set.result",
     examples: [
       {
+        effectIds: [
+          "scene:\"Intro\"/element:\"Rig\"",
+        ],
+        visible: false,
+      },
+      {
+        scope: "all",
         visible: true,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.params.get": {
     kind: "query",
-    label: "Resolved parameter values at a frame plus derived values",
+    label: "Read an effect's values at a frame",
     summary: "Resolved parameter values at a frame plus derived values",
     params: "fx.params.get.params",
     result: "fx.params.get.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
+        frame: 6,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.params.set": {
     kind: "action",
-    label: "Change Effect Parameters",
+    label: "Change effect parameters",
     summary: "Set any subset of an effect's (or block's) parameters (\"Change Effect Parameters\")",
     params: "fx.params.set.params",
     result: "fx.params.set.result",
     examples: [
       {
-        effectId: "scene:#1",
-        values: {},
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
+        values: {
+          multAlpha: 0.5,
+        },
+        frame: 3,
+      },
+      {
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
+        values: {
+          multAlpha: {
+            keyframes: [
+              {
+                frame: 1,
+                value: 1,
+              },
+              {
+                frame: 12,
+                value: 0,
+              },
+            ],
+          },
+        },
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.particles.get": {
     kind: "query",
@@ -6609,11 +6667,10 @@ export const COMMAND_INDEX = {
     result: "fx.preset.apply.result",
     examples: [
       {
-        presetId: "scene:#1",
-        effectId: "scene:#1",
+        presetId: "builtin.colour.fadeOut",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.changed": {
     kind: "event",
@@ -6624,7 +6681,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
     event: true,
   },
   "fx.preset.create": {
@@ -6635,10 +6691,29 @@ export const COMMAND_INDEX = {
     result: "fx.preset.create.result",
     examples: [
       {
-        name: "example",
+        name: "My Fade",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
+        onConflict: "replace",
+      },
+      {
+        name: "Night",
+        body: {
+          effectType: "colourTransform",
+          dynamic: {
+            multRed: {
+              value: 0.4,
+            },
+            multGreen: {
+              value: 0.5,
+            },
+          },
+        },
+        tags: [
+          "tint",
+        ],
+        onConflict: "rename",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.delete": {
     kind: "action",
@@ -6648,10 +6723,10 @@ export const COMMAND_INDEX = {
     result: "fx.preset.delete.result",
     examples: [
       {
-        presetId: "scene:#1",
+        presetId: "user.0",
+        confirm: true,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.export": {
     kind: "action",
@@ -6661,11 +6736,14 @@ export const COMMAND_INDEX = {
     result: "fx.preset.export.result",
     examples: [
       {
-        presetIds: [],
-        path: "review/example.out",
+        presetIds: [
+          "builtin.shake.small",
+          "builtin.shake.large",
+        ],
+        path: "/tmp/shakes.json",
+        overwrite: true,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.get": {
     kind: "query",
@@ -6675,10 +6753,9 @@ export const COMMAND_INDEX = {
     result: "fx.preset.get.result",
     examples: [
       {
-        presetId: "scene:#1",
+        presetId: "builtin.shake.medium",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.import": {
     kind: "action",
@@ -6688,10 +6765,9 @@ export const COMMAND_INDEX = {
     result: "fx.preset.import.result",
     examples: [
       {
-        path: "review/example.out",
+        path: "/tmp/shakes.json",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.list": {
     kind: "query",
@@ -6700,9 +6776,10 @@ export const COMMAND_INDEX = {
     params: "fx.preset.list.params",
     result: "fx.preset.list.result",
     examples: [
-      {},
+      {
+        effectType: "shake",
+      },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preset.rename": {
     kind: "action",
@@ -6712,11 +6789,10 @@ export const COMMAND_INDEX = {
     result: "fx.preset.rename.result",
     examples: [
       {
-        presetId: "scene:#1",
-        name: "example",
+        presetId: "user.0",
+        name: "Evening",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.preview.cache.delete": {
     kind: "ui",
@@ -6849,10 +6925,10 @@ export const COMMAND_INDEX = {
     result: "fx.renderList.get.result",
     examples: [
       {
+        sceneId: "scene:\"Intro\"",
         frame: 1,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.renderer.capabilities.get": {
     kind: "query",
@@ -6863,7 +6939,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
   },
   "fx.renderer.options.changed": {
     kind: "event",
@@ -6874,7 +6949,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
     event: true,
   },
   "fx.renderer.options.get": {
@@ -6886,7 +6960,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.2",
   },
   "fx.renderer.options.set": {
     kind: "ui",
@@ -6896,23 +6969,26 @@ export const COMMAND_INDEX = {
     result: "fx.renderer.options.set.result",
     examples: [
       {
-        values: {},
+        values: {
+          filterTextures: true,
+          finalHighQualityTextures: false,
+        },
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.shake.displacement.get": {
     kind: "query",
-    label: "Shake displacement samples",
+    label: "Read a shake's displacement",
     summary: "Shake displacement samples",
     params: "fx.shake.displacement.get.params",
     result: "fx.shake.displacement.get.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Quake\"",
+        startFrame: 1,
+        endFrame: 12,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.simulation.run": {
     kind: "job",
@@ -6954,40 +7030,41 @@ export const COMMAND_INDEX = {
   },
   "fx.timing.set": {
     kind: "action",
-    label: "Change Effect Timing",
+    label: "Change effect timing",
     summary: "Change start frame, duration and/or loop count (\"Change Effect Timing\")",
     params: "fx.timing.set.params",
     result: "fx.timing.set.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Fade\"",
+        duration: 24,
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.types.get": {
     kind: "query",
-    label: "Descriptor of one effect type, optionally narrowed to one particle type",
+    label: "Describe an effect type",
     summary: "Descriptor of one effect type, optionally narrowed to one particle type",
     params: "fx.types.get.params",
     result: "fx.types.get.result",
     examples: [
       {
-        effectType: "example",
+        effectType: "shake",
       },
     ],
-    milestone: "M7 C7.2",
   },
   "fx.types.list": {
     kind: "query",
-    label: "List all effect types with parameter JSON schemas, slots, flags, particle types,",
+    label: "List effect types",
     summary: "List all effect types with parameter JSON schemas, slots, flags, particle types, variants, defaults, caps and sprite sets",
     params: "fx.types.list.params",
     result: "fx.types.list.result",
     examples: [
       {},
+      {
+        effectType: "blur",
+      },
     ],
-    milestone: "M7 C7.2",
   },
   "import.completed": {
     kind: "event",
@@ -13986,7 +14063,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "boolean",
       },
       effects: {
-        description: "Effects in the views (`fx.allEffects.set`, 06; true until M7 builds it, SI-226).",
+        description: "Effects in the views (`fx.allEffects.set`, 06 §2.9).",
         type: "boolean",
       },
       envelopes: {
@@ -53306,76 +53383,76 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "fx.allEffects.changed.params": {
-    title: "fx.allEffects.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "fx.allEffects.changed.result": {
-    title: "fx.allEffects.changed result",
+    title: "AllEffects",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "Whether the interactive views draw effects. Previews, final renders and exports always do.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "fx.allEffects.get.params": {
-    title: "fx.allEffects.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "fx.allEffects.get.result": {
-    title: "fx.allEffects.get result",
+    title: "AllEffects",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "Whether the interactive views draw effects. Previews, final renders and exports always do.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "fx.allEffects.set.params": {
-    title: "fx.allEffects.set parameters",
+    title: "AllEffects",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "Whether the interactive views draw effects. Previews, final renders and exports always do.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "fx.allEffects.set.result": {
-    title: "fx.allEffects.set result",
+    title: "AllEffects",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "Whether the interactive views draw effects. Previews, final renders and exports always do.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "fx.block.add.params": {
     title: "fx.block.add parameters",
@@ -54689,388 +54766,254 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "fx.changed.params": {
-    title: "fx.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
+  },
+  "fx.changed.What": {
+    description: "What of an effect changed.",
+    oneOf: [
+      {
+        description: "A constant value.",
+        type: "string",
+        const: "params",
+      },
+      {
+        description: "Keyframes.",
+        type: "string",
+        const: "keyframes",
+      },
+      {
+        description: "Start, duration or loops.",
+        type: "string",
+        const: "timing",
+      },
+      {
+        description: "The elements attached to a parameter element.",
+        type: "string",
+        const: "slots",
+      },
+      {
+        description: "A particle effect's blocks.",
+        type: "string",
+        const: "blocks",
+      },
+    ],
   },
   "fx.changed.result": {
-    title: "fx.changed result",
+    title: "Changed",
+    description: "`fx.changed` payload.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The block, when one block changed.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       what: {
-        type: "string",
-        enum: [
-          "params",
-          "keyframes",
-          "timing",
-          "slots",
-          "blocks",
-        ],
+        description: "What changed.",
+        $ref: "#/$defs/fx.changed.What",
       },
     },
     required: [
       "effectId",
       "what",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{effectId, blockId?, what: enum \"params\"|\"keyframes\"|\"timing\"|\"slots\"|\"blocks\"}`",
-    additionalProperties: false,
   },
-  "fx.create.spec.BlockSpec": {
-    type: "object",
-    properties: {
-      type: {
+  "fx.create.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
         type: "string",
-        maxLength: 65536,
+        const: "skeleton",
       },
-      variant: {
-        anyOf: [
-          {
-            type: "string",
-            maxLength: 65536,
-          },
-          {
-            type: "null",
-          },
-        ],
-      },
-      presetId: {
+      {
+        description: "Colour Transform.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        const: "colourTransform",
       },
-      seed: {
-        type: "integer",
-      },
-      spriteSetId: {
+      {
+        description: "Clipping.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        const: "clipping",
       },
-      static: {
-        type: "object",
-        properties: {
-          background: {
-            type: "string",
-            maxLength: 65536,
-          },
-          simulationStart: {
-            type: "number",
-          },
-          firstFrame: {
-            type: "integer",
-          },
-          duration: {
-            type: "number",
-          },
-          maxParticles: {
-            type: "number",
-          },
-          lifetimeFrames: {
-            type: "integer",
-          },
-          fade: {
-            type: "boolean",
-          },
-          areaWidth: {
-            type: "integer",
-          },
-          areaHeight: {
-            type: "integer",
-          },
-          areaDepth: {
-            type: "number",
-          },
-          floorLevel: {
-            type: "number",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "background",
-          "simulationStart",
-          "firstFrame",
-          "duration",
-          "maxParticles",
-          "lifetimeFrames",
-          "fade",
-          "areaWidth",
-          "areaHeight",
-          "areaDepth",
-          "floorLevel",
-        ],
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
       },
-      dynamic: {
-        type: "object",
-        properties: {
-          intensity: {
-            type: "object",
-            properties: {
-              keyframes: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    frame: {
-                      type: "integer",
-                    },
-                    value: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "frame",
-                    "value",
-                  ],
-                },
-                maxItems: 100000,
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "keyframes",
-            ],
-          },
-          scale: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          bounciness: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMin: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMax: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionEW: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionNS: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionFB: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "intensity",
-          "scale",
-          "bounciness",
-          "speedMin",
-          "speedMax",
-          "directionEW",
-          "directionNS",
-          "directionFB",
-        ],
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
       },
-    },
-    additionalProperties: false,
-    "x-specSection": "06",
-    "x-derivedFrom": "Block",
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
   },
   "fx.create.params": {
-    title: "fx.create parameters",
+    title: "CreateParams",
+    description: "`fx.create` parameters.",
     type: "object",
     properties: {
       type: {
-        type: "string",
-        description: "one of the values the owning section lists (effect type)",
+        description: "The effect type.",
+        $ref: "#/$defs/fx.create.FxType",
       },
       name: {
-        type: "string",
-        maxLength: 65536,
-        description: "(1–20 chars)",
+        description: "Name, 1 to 20 characters, unique in the scene (default: the type's default name).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       count: {
+        description: "How many effects, 1 to 99 (`element.countOutOfRange` otherwise).",
         type: "integer",
-        minimum: 1,
-        maximum: 99,
+        maximum: 2147483647,
+        minimum: 0,
         default: 1,
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene (default: that of the parent or the children, else the current one).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       parentId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The element to create it under: a peg, effect, skeleton or camera.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       index: {
-        type: "integer",
+        description: "Position among the parent's children, 0 the top; without a parent, at the scene's top level.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+        default: null,
       },
       childIds: {
+        description: "Elements to attach under the effect, in this order (with one effect only). Without `parentId` and `index` the\neffect goes where the first of them was. A skeleton takes drawing and image elements into its skin.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: [],
       },
       startFrame: {
-        type: "integer",
+        description: "First frame (default: the children's first frame, else 1).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       duration: {
-        type: "integer",
+        description: "Frames of one run of its animation (default: to the children's last frame, else the scene's length).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       loops: {
-        type: "integer",
-        minimum: 1,
-        maximum: 999,
-        default: 1,
+        description: "Runs, 1 to 999.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       params: {
+        description: "Parameter values as in `fx.params.set`; a plain value stands over a preset's animation.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
+        default: {},
       },
       presetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A preset to start from.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       blocks: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.create.spec.BlockSpec",
-        },
-        maxItems: 100000,
+        description: "The blocks of a particle effect.",
+        type: [
+          "array",
+          "null",
+        ],
+        items: true,
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "type",
     ],
-    additionalProperties: false,
-    "x-spec": "`type: enum (effect type); name?: string (1–20 chars); count?: int = 1 (1–99); sceneId?: id; parentId?: id; index?: int; childIds?: [id]; startFrame?: int; duration?: int; loops?: int = 1 (1–999); params?: object; presetId?: id; blocks?: [BlockSpec]`",
   },
   "fx.create.result": {
-    title: "fx.create result",
+    title: "CreateResult",
+    description: "`{effectIds, paramElementIds, warnings}`.",
     type: "object",
     properties: {
       effectIds: {
+        description: "The effects, the first one current.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       paramElementIds: {
+        description: "The first effect's parameter elements by slot.",
         type: "object",
-        properties: {
-          slot: {
-            type: "string",
-            minLength: 1,
-            maxLength: 4096,
-            description: "object ID or path reference (10 §3)",
-          },
+        additionalProperties: {
+          type: "string",
         },
-        required: [
-          "slot",
-        ],
-        additionalProperties: false,
       },
       warnings: {
+        description: "The codes of the call's warnings (`fx.notVisibleInDrawingMode`).",
         type: "array",
         items: {
           type: "string",
-          maxLength: 256,
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -55078,4231 +55021,614 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "paramElementIds",
       "warnings",
     ],
-    "x-spec": "`{effectIds: [id], paramElementIds: {slot: id}, warnings: [code]}`",
-    additionalProperties: false,
   },
   "fx.curve.get.params": {
-    title: "fx.curve.get parameters",
+    title: "CurveGetParams",
+    description: "`fx.curve.get` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       param: {
-        type: "string",
-        maxLength: 65536,
+        description: "Only this parameter.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; blockId?: id; param?: string`",
+  },
+  "fx.curve.get.CurveOut": {
+    description: "The curve of one parameter.",
+    type: "object",
+    properties: {
+      param: {
+        description: "The parameter: also the `channel` the `anim.function.*` commands take, with the effect as `nodeId`.",
+        type: "string",
+      },
+      functionId: {
+        description: "The stored curve (`null` while the parameter is constant).",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+    },
+    required: [
+      "param",
+    ],
   },
   "fx.curve.get.result": {
-    title: "fx.curve.get result",
+    title: "CurvesResult",
+    description: "`{curves}`.",
     type: "object",
     properties: {
       curves: {
+        description: "The parameters that take keyframes.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            param: {
-              type: "string",
-              maxLength: 65536,
-            },
-            functionId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-          },
-          required: [
-            "param",
-            "functionId",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.curve.get.CurveOut",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "curves",
     ],
-    "x-spec": "`{curves: [{param, functionId}]}`",
-    additionalProperties: false,
   },
-  "fx.dropShadow.transform.set.params": {
-    title: "fx.dropShadow.transform.set parameters",
+  "fx.dropShadow.transform.set.AxesTransform": {
+    description: "A 2-D affine transform as axes and origin (06 §3.4 shadow transform).",
     type: "object",
-    properties: {
-      effectId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      matrix: {
-        type: "object",
-        properties: {
-          xAxis: {
-            type: "object",
-            properties: {
-              x: {
-                type: "number",
-              },
-              y: {
-                type: "number",
-              },
-            },
-            required: [
-              "x",
-              "y",
-            ],
-            additionalProperties: false,
-          },
-          yAxis: {
-            type: "object",
-            properties: {
-              x: {
-                type: "number",
-              },
-              y: {
-                type: "number",
-              },
-            },
-            required: [
-              "x",
-              "y",
-            ],
-            additionalProperties: false,
-          },
-          origin: {
-            type: "object",
-            properties: {
-              x: {
-                type: "number",
-              },
-              y: {
-                type: "number",
-              },
-            },
-            required: [
-              "x",
-              "y",
-            ],
-            additionalProperties: false,
-          },
-        },
-        required: [
-          "xAxis",
-          "yAxis",
-          "origin",
-        ],
-        additionalProperties: false,
-      },
-      offset: {
-        type: "object",
-        properties: {
-          x: {
-            type: "number",
-          },
-          y: {
-            type: "number",
-          },
-        },
-        required: [
-          "x",
-          "y",
-        ],
-        additionalProperties: false,
-      },
-      scale: {
-        type: "object",
-        properties: {
-          x: {
-            type: "number",
-          },
-          y: {
-            type: "number",
-          },
-        },
-        required: [
-          "x",
-          "y",
-        ],
-        additionalProperties: false,
-      },
-      skew: {
-        type: "number",
-        minimum: -89,
-        maximum: 89,
-      },
-      reset: {
-        type: "boolean",
-        default: false,
-      },
-    },
-    required: [
-      "effectId",
-    ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; matrix?: {xAxis: point, yAxis: point, origin: point}; offset?: point; scale?: point; skew?: number (−89–89); reset?: bool = false`",
-  },
-  "fx.dropShadow.transform.set.result": {
-    title: "fx.dropShadow.transform.set result",
-    type: "object",
-    properties: {
-      transform: {
-        type: [
-          "string",
-          "number",
-          "boolean",
-          "null",
-        ],
-        "x-placeholder": true,
-        description: "type not stated by the owning section (spec issue); a scalar",
-        "x-specIssue": "SI-030",
-      },
-    },
-    required: [
-      "transform",
-    ],
-    "x-spec": "`{transform}`",
-    additionalProperties: false,
-  },
-  "fx.get.params": {
-    title: "fx.get parameters",
-    type: "object",
-    properties: {
-      effectId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      includeCurves: {
-        type: "boolean",
-        default: false,
-      },
-    },
-    required: [
-      "effectId",
-    ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; includeCurves?: bool = false`",
-  },
-  "fx.get.ApplyPivotTo": {
-    oneOf: [
-      {
-        type: "string",
-        const: "rotation",
-        description: "Rotation only (default).",
-      },
-      {
-        type: "string",
-        const: "scaling",
-        description: "Scaling only.",
-      },
-      {
-        type: "string",
-        const: "both",
-        description: "Both.",
-      },
-    ],
-    description: "Pivot application of pegs and skeletons (05 §2.3).",
-  },
-  "fx.get.AxesTransform": {
-    type: "object",
-    additionalProperties: false,
     properties: {
       xAxis: {
-        $ref: "#/$defs/fx.get.Point2",
         description: "Image of the x axis.",
-        "x-since": "1.0",
+        $ref: "#/$defs/fx.dropShadow.transform.set.Point2",
       },
       yAxis: {
-        $ref: "#/$defs/fx.get.Point2",
         description: "Image of the y axis.",
-        "x-since": "1.0",
+        $ref: "#/$defs/fx.dropShadow.transform.set.Point2",
       },
       origin: {
-        $ref: "#/$defs/fx.get.Point2",
         description: "Origin (fields).",
+        $ref: "#/$defs/fx.dropShadow.transform.set.Point2",
         "x-unit": "field",
-        "x-since": "1.0",
       },
     },
+    additionalProperties: false,
     required: [
       "xAxis",
       "yAxis",
       "origin",
     ],
-    description: "A 2-D affine transform as axes and origin (06 §3.4 shadow transform).",
   },
-  "fx.get.BlockStatic": {
+  "fx.dropShadow.transform.set.Point2": {
+    description: "A 2-D point `{x, y}` (10 §1.1).",
     type: "object",
-    additionalProperties: false,
-    properties: {
-      background: {
-        $ref: "#/$defs/fx.get.ParticleBackground",
-        description: "Background drawn behind the particles.",
-        "x-since": "1.0",
-      },
-      simulationStart: {
-        type: "integer",
-        maximum: 2147483647,
-        description: "First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll).",
-        "x-unit": "frame",
-        minimum: -2147483648,
-        "x-since": "1.0",
-      },
-      firstFrame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "First displayed frame.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      duration: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Frames the block lasts, ≥ 1.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      maxParticles: {
-        type: "integer",
-        maximum: 3000,
-        minimum: 0,
-        description: "Particle cap (≤ 3000; 50 for fog and cloud).",
-        "x-since": "1.0",
-      },
-      lifetimeFrames: {
-        type: "integer",
-        "x-unit": "frame",
-        description: "Lifetime in frames: −1 (unlimited) or 0–512.",
-        minimum: -1,
-        maximum: 512,
-        "x-since": "1.0",
-      },
-      fade: {
-        type: "boolean",
-        description: "Fade particles out.",
-        "x-since": "1.0",
-      },
-      areaWidth: {
-        type: "number",
-        maximum: 1999,
-        description: "Region width 0–1999 particle units.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      areaHeight: {
-        type: "number",
-        maximum: 1999,
-        description: "Region height 0–1999.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      areaDepth: {
-        type: "number",
-        maximum: 1999,
-        description: "Region depth 0–1999.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      floorLevel: {
-        type: "number",
-        maximum: 1999,
-        description: "Floor height 0–1999.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "background",
-      "simulationStart",
-      "firstFrame",
-      "duration",
-      "maxParticles",
-      "lifetimeFrames",
-      "fade",
-      "areaWidth",
-      "areaHeight",
-      "areaDepth",
-      "floorLevel",
-    ],
-    description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
-  },
-  "fx.get.BlurParams": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      radial: {
-        type: "boolean",
-        description: "Uniform (true) or directional (false) blur (static).",
-        "x-since": "1.0",
-      },
-      radius: {
-        type: "number",
-        "x-unit": "pixel",
-        description: "Radius 0–100 output pixels (animatable).",
-        minimum: 0,
-        maximum: 100,
-        "x-since": "1.0",
-      },
-      angle: {
-        type: "number",
-        "x-unit": "degree",
-        description: "Motion-blur direction 0–360 degrees (animatable).",
-        minimum: 0,
-        maximum: 360,
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "radial",
-      "radius",
-      "angle",
-    ],
-    description: "Blur parameters (06 §3.5).",
-  },
-  "fx.get.BoneBlock": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      rest: {
-        $ref: "#/$defs/fx.get.BoneRest",
-        description: "Rest pose.",
-        "x-since": "1.0",
-      },
-      influence: {
-        $ref: "#/$defs/fx.get.BoneInfluence",
-        description: "Zone of influence.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "rest",
-      "influence",
-    ],
-    description: "Bone block (10 §4.6, 05 §13.1–§13.3).",
-  },
-  "fx.get.BoneInfluence": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      type: {
-        $ref: "#/$defs/fx.get.InfluenceType",
-        description: "Infinite or elliptical.",
-        "x-since": "1.0",
-      },
-      lengthRadius: {
-        type: "number",
-        "x-unit": "field",
-        description: "Length radius (fields).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      widthRadius: {
-        type: "number",
-        "x-unit": "field",
-        description: "Width radius (fields).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      region: {
-        type: [
-          "array",
-          "null",
-        ],
-        items: {
-          $ref: "#/$defs/fx.get.Point2",
-        },
-        description: "Explicit region polygon, or `null`.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "type",
-      "lengthRadius",
-      "widthRadius",
-      "region",
-    ],
-    description: "Zone of influence of a bone (05 §13.3).",
-  },
-  "fx.get.BoneRest": {
-    type: "object",
-    additionalProperties: false,
     properties: {
       x: {
+        description: "X coordinate.",
         type: "number",
-        "x-unit": "field",
-        description: "X (fields).",
-        "x-since": "1.0",
       },
       y: {
+        description: "Y coordinate.",
         type: "number",
-        "x-unit": "field",
-        description: "Y (fields).",
-        "x-since": "1.0",
-      },
-      rotation: {
-        type: "number",
-        "x-unit": "degree",
-        description: "Rotation (degrees).",
-        "x-since": "1.0",
-      },
-      length: {
-        type: "number",
-        "x-unit": "field",
-        description: "Length (fields), > 0.01.",
-        minimum: 0.01,
-        exclusiveMinimum: 0.01,
-        "x-since": "1.0",
       },
     },
+    additionalProperties: false,
     required: [
       "x",
       "y",
-      "rotation",
-      "length",
     ],
-    description: "Rest pose of a bone (05 §13.1).",
   },
-  "fx.get.CameraBlock": {
+  "fx.dropShadow.transform.set.params": {
+    title: "ShadowTransformParams",
+    description: "`fx.dropShadow.transform.set` parameters: `matrix`, or `reset`, or any of `offset`, `scale` and `skew`.",
     type: "object",
-    additionalProperties: false,
     properties: {
-      fovMode: {
-        $ref: "#/$defs/fx.get.FovMode",
-        description: "Static or dynamic FOV.",
-        "x-command": "anim.camera.set",
-        "x-since": "1.0",
-      },
-      fov: {
-        type: "number",
-        "x-command": "anim.camera.set",
-        description: "FOV 1–179 degrees (default 2·atan(0.375) ≈ 41.1121, 05 §2.7).",
-        minimum: 1,
-        maximum: 179,
-        "x-unit": "degree",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "fovMode",
-      "fov",
-    ],
-    description: "Camera block (10 §4.6, 05 §12.3).",
-  },
-  "fx.get.Channel": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "Immutable ID.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
+      effectId: {
+        description: "The Drop Shadow effect.",
         type: "string",
-        const: "channel",
-        readOnly: true,
-        description: "Always `channel`.",
-        "x-since": "1.0",
       },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      name: {
-        pattern: "^[a-z][A-Za-z]*(\\.[a-z][A-Za-z]*)?$",
-        description: "The channel id.",
-        readOnly: true,
-        minLength: 1,
-        maxLength: 64,
-        type: "string",
-        "x-since": "1.0",
-      },
-      curveType: {
-        "x-kindSpecific": true,
-        description: "1-D channels: curve type.",
-        $ref: "#/$defs/fx.get.CurveType",
-        "x-since": "1.0",
-      },
-      keys: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.Key",
-        },
-        description: "1-D channels: keys sorted by frame, at least one.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      points: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.MotionPoint",
-        },
-        description: "Motion path: points in path order; first and last are keyframes.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "An animation channel (10 §4.12). The `name` is the channel id (`rotation`, `scale.x`, …, or an effect\nparameter id) and equals its key in the element's `channels` map. A 1-D channel has `curveType` and `keys`;\nthe motion-path channel `position` has `points` instead.",
-    "x-objectType": "channel",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "name",
-      ],
-      allOf: [
-        {
-          if: {
-            properties: {
-              name: {
-                const: "position",
-              },
-            },
-            required: [
-              "name",
-            ],
+      matrix: {
+        description: "The whole transform: the images of the two axes, and the origin in fields.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.dropShadow.transform.set.AxesTransform",
           },
-          then: {
-            required: [
-              "points",
-            ],
-            properties: {
-              curveType: false,
-              keys: false,
-              points: {
-                minItems: 1,
-              },
-            },
+          {
+            type: "null",
           },
-          else: {
-            required: [
-              "curveType",
-              "keys",
-            ],
-            properties: {
-              points: false,
-              keys: {
-                minItems: 1,
-              },
-            },
-          },
-        },
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
         ],
+        default: null,
       },
-    },
-  },
-  "fx.get.ClippingParams": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      inverted: {
+      offset: {
+        description: "Fields right and up from the elements.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.dropShadow.transform.set.Point2",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
+      },
+      scale: {
+        description: "Scale along the two axes.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.dropShadow.transform.set.Point2",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
+      },
+      skew: {
+        description: "Slant in degrees, −89 to 89.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      reset: {
+        description: "Back to the default place.",
         type: "boolean",
-        description: "Draw children outside the mask instead of inside.",
-        "x-since": "1.0",
+        default: false,
       },
     },
+    additionalProperties: false,
     required: [
-      "inverted",
+      "effectId",
     ],
-    description: "Clipping parameters (06 §3.3).",
   },
-  "fx.get.Colour": {
-    type: "string",
-    pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-    description: "sRGB colour with straight alpha, #RRGGBBAA (written upper case; #RRGGBB accepted on input).",
-  },
-  "fx.get.ColourTransformParams": {
+  "fx.dropShadow.transform.set.result": {
+    title: "ShadowTransformResult",
+    description: "`{transform}`.",
     type: "object",
-    additionalProperties: false,
     properties: {
-      multRed: {
-        type: "number",
-        maximum: 1,
-        description: "Red multiplier 0–1 (animatable).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      multGreen: {
-        type: "number",
-        maximum: 1,
-        description: "Green multiplier 0–1 (animatable).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      multBlue: {
-        type: "number",
-        maximum: 1,
-        description: "Blue multiplier 0–1 (animatable).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      multAlpha: {
-        type: "number",
-        maximum: 1,
-        description: "Alpha multiplier 0–1 (animatable).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      addRed: {
-        type: "integer",
-        maximum: 255,
-        description: "Red offset −255…255 (animatable).",
-        minimum: -255,
-        "x-since": "1.0",
-      },
-      addGreen: {
-        type: "integer",
-        maximum: 255,
-        description: "Green offset −255…255 (animatable).",
-        minimum: -255,
-        "x-since": "1.0",
-      },
-      addBlue: {
-        type: "integer",
-        maximum: 255,
-        description: "Blue offset −255…255 (animatable).",
-        minimum: -255,
-        "x-since": "1.0",
-      },
-      addAlpha: {
-        type: "integer",
-        maximum: 255,
-        description: "Alpha offset −255…255 (animatable).",
-        minimum: -255,
-        "x-since": "1.0",
-      },
-      flatten: {
-        type: "boolean",
-        description: "Composite the sub-tree first (static).",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "multRed",
-      "multGreen",
-      "multBlue",
-      "multAlpha",
-      "addRed",
-      "addGreen",
-      "addBlue",
-      "addAlpha",
-      "flatten",
-    ],
-    description: "Colour Transform parameters (06 §3.2).",
-  },
-  "fx.get.CurveType": {
-    oneOf: [
-      {
-        type: "string",
-        const: "spline",
-        description: "Cubic Bézier with free handles.",
-      },
-      {
-        type: "string",
-        const: "interpolation",
-        description: "Bézier with an easing preset per segment.",
-      },
-      {
-        type: "string",
-        const: "velocityBased",
-        description: "Progress follows the velocity channel.",
-      },
-    ],
-    description: "Curve type of a 1-D channel (05 §10.3).",
-  },
-  "fx.get.DropShadowParams": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      parentColourTransformMode: {
-        $ref: "#/$defs/fx.get.ParentColourTransformMode",
-        description: "How a parent Colour Transform applies.",
-        "x-since": "1.0",
-      },
-      colour: {
-        $ref: "#/$defs/fx.get.Colour",
-        description: "Shadow colour (alpha ignored).",
-        "x-since": "1.0",
-      },
-      opacity: {
-        type: "integer",
-        "x-unit": "percent",
-        minimum: 0,
-        description: "Opacity percent 0–100.",
-        maximum: 100,
-        "x-since": "1.0",
-      },
-      hideElements: {
-        type: "boolean",
-        description: "Draw only the shadow.",
-        "x-since": "1.0",
-      },
       transform: {
-        $ref: "#/$defs/fx.get.AxesTransform",
-        description: "Shadow transform in effect-local space.",
-        "x-since": "1.0",
+        description: "The shadow's transform now.",
+        $ref: "#/$defs/fx.dropShadow.transform.set.AxesTransform",
       },
     },
     required: [
-      "parentColourTransformMode",
-      "colour",
-      "opacity",
-      "hideElements",
       "transform",
     ],
-    description: "Drop Shadow parameters (06 §3.4; all static).",
   },
-  "fx.get.DynamicParam": {
+  "fx.get.params": {
+    title: "GetParams",
+    description: "`fx.get` parameters.",
+    type: "object",
+    properties: {
+      effectId: {
+        description: "The effect.",
+        type: "string",
+      },
+      includeCurves: {
+        description: "Include the stored curve of each animated parameter.",
+        type: "boolean",
+        default: false,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "effectId",
+    ],
+  },
+  "fx.get.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
+        type: "string",
+        const: "skeleton",
+      },
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
+      },
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
+  },
+  "fx.get.Dynamic": {
+    description: "An animatable parameter: a constant, or its keyframes.",
     anyOf: [
       {
+        description: "The same at every frame.",
         type: "object",
         properties: {
           value: {
-            type: "number",
             description: "The value.",
-            "x-since": "1.0",
           },
         },
         required: [
           "value",
         ],
-        description: "Constant value.",
       },
       {
+        description: "Animated.",
         type: "object",
         properties: {
           keyframes: {
+            description: "In order.",
             type: "array",
             items: {
-              $ref: "#/$defs/fx.get.FrameValue",
+              $ref: "#/$defs/fx.get.ParamKey",
             },
-            description: "Keyframes sorted by frame, at least one.",
-            minItems: 1,
-            "x-since": "1.0",
           },
         },
         required: [
           "keyframes",
         ],
-        description: "Keyframed value.",
       },
     ],
-    description: "A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4).",
   },
-  "fx.get.Easing": {
-    oneOf: [
-      {
-        type: "string",
-        const: "constant",
-        description: "Hold, then step.",
-      },
-      {
-        type: "string",
-        const: "linear",
-        description: "Straight line.",
-      },
-      {
-        type: "string",
-        const: "easeInOut",
-        description: "Slow start, slow end.",
-      },
-      {
-        type: "string",
-        const: "fastInOut",
-        description: "Fast start, fast end.",
-      },
-      {
-        type: "string",
-        const: "extremeEaseInOut",
-        description: "Strong slow start and end.",
-      },
-      {
-        type: "string",
-        const: "extremeFastInOut",
-        description: "Strong fast start and end.",
-      },
-      {
-        type: "string",
-        const: "slowAcceleration",
-        description: "Ease in.",
-      },
-      {
-        type: "string",
-        const: "slowDeceleration",
-        description: "Ease out.",
-      },
-    ],
-    description: "Easing presets (05 §10.4).",
-  },
-  "fx.get.Element": {
+  "fx.get.ParamKey": {
+    description: "A keyframe of one parameter.",
     type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "Immutable ID.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
-        type: "string",
-        const: "element",
-        readOnly: true,
-        description: "Always `element`.",
-        "x-since": "1.0",
-      },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      name: {
-        pattern: "^(?:[^\\u0000-\\u001F\\u007F\\\\/:*?\"<>|.\\s]|[^\\u0000-\\u001F\\u007F\\\\/:*?\"<>|.\\s][^\\u0000-\\u001F\\u007F\\\\/:*?\"<>|.]*[^\\u0000-\\u001F\\u007F\\\\/:*?\"<>|.\\s])$",
-        description: "Unique in the scene.",
-        "x-command": "element.rename",
-        minLength: 1,
-        maxLength: 64,
-        type: "string",
-        "x-since": "1.0",
-      },
-      elementType: {
-        $ref: "#/$defs/fx.get.ElementType",
-        description: "Element type; read-only except through conversion commands.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      start: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Non-cell elements: first frame of the bar (persisted). Cell-based elements: derived from the exposure (query results only).",
-        "x-unit": "frame",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      duration: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 0,
-        description: "Non-cell elements: length of the bar (absent for cell-based elements: derived).",
-        "x-unit": "frame",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      loops: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Loop count ≥ 1; 1 = not looped.",
-        "x-since": "1.0",
-      },
-      loopType: {
-        $ref: "#/$defs/fx.get.LoopType",
-        description: "Count or fill.",
-        "x-since": "1.0",
-      },
-      positionLoop: {
-        $ref: "#/$defs/fx.get.PositionLoop",
-        description: "Cycle or offset.",
-        "x-since": "1.0",
-      },
-      cycleLength: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "`fill` loops: the cycle length in frames, which `duration` and `loops` cannot express when the last cycle is\npartial (SI-089).",
-        "x-unit": "frame",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      role: {
-        $ref: "#/$defs/fx.get.Role",
-        description: "Composite role.",
-        "x-since": "1.0",
-      },
-      deformable: {
-        type: "boolean",
-        description: "Deformable by a skeleton.",
-        "x-since": "1.0",
-      },
-      visibleInScene: {
-        type: "boolean",
-        description: "Shown in scene views, playback and export.",
-        "x-command": "element.visibility.set",
-        "x-since": "1.0",
-      },
-      visibleInXsheet: {
-        type: "boolean",
-        description: "Cell-based elements: shown in the Exposure Sheet and Drawing View.",
-        "x-command": "element.visibility.set",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      locked: {
-        type: "boolean",
-        description: "Locked in scene views.",
-        "x-command": "element.lock.set",
-        "x-since": "1.0",
-      },
-      collapsed: {
-        type: "boolean",
-        description: "Timeline display state of parents.",
-        "x-since": "1.0",
-      },
-      markerColour: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Colour",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Marker colour; `null` = category default.",
-        "x-command": "element.colour.set",
-        "x-since": "1.0",
-      },
-      backgroundColour: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Colour",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Background colour; `null` = category default.",
-        "x-command": "element.colour.set",
-        "x-since": "1.0",
-      },
-      note: {
-        type: "string",
-        description: "Element note (≤ 10 000 characters).",
-        maxLength: 10000,
-        "x-omitDefault": true,
-        "x-command": "element.note.set",
-        "x-since": "1.0",
-      },
-      columnWidth: {
-        type: "integer",
-        "x-unit": "pixel",
-        minimum: 20,
-        description: "Exposure Sheet column width, 20–1000 view pixels.",
-        maximum: 1000,
-        "x-since": "1.0",
-      },
-      drawingBankId: {
-        "x-kindSpecific": true,
-        description: "Cell-based: the drawing bank (shared by clones).",
-        "x-ref": "drawingBank",
-        readOnly: true,
-        $ref: "#/$defs/fx.get.Id",
-        "x-since": "1.0",
-      },
-      exposure: {
-        type: "array",
-        items: {
-          type: "array",
-          prefixItems: [
-            {
-              anyOf: [
-                {
-                  $ref: "#/$defs/fx.get.Id",
-                },
-                {
-                  type: "null",
-                },
-              ],
-            },
-            {
-              type: "integer",
-              maximum: 2147483647,
-              minimum: 1,
-            },
-          ],
-          minItems: 2,
-          maxItems: 2,
-        },
-        description: "Cell-based: canonical exposure runs from frame 1.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      cellNotes: {
-        type: "object",
-        additionalProperties: false,
-        patternProperties: {
-          "^(?:[1-9][0-9]{0,8}|1[0-9]{9}|20[0-9]{8}|21[0-3][0-9]{7}|214[0-6][0-9]{6}|2147[0-3][0-9]{5}|21474[0-7][0-9]{4}|214748[0-2][0-9]{3}|2147483[0-5][0-9]{2}|21474836[0-3][0-9]|214748364[0-7])$": {
-            type: "string",
-            maxLength: 10000,
-          },
-        },
-        description: "Cell-based: notes by frame.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      importOptions: {
-        type: "object",
-        additionalProperties: true,
-        description: "Image elements: import options (section 09; SI-008).",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      streamed: {
-        type: "boolean",
-        description: "Sound: streamed playback.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      showMouthShapes: {
-        type: "boolean",
-        description: "Sound: the Exposure Sheet shows mouths.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      placements: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.SoundPlacement",
-        },
-        description: "Sound: placements sorted by `startFrame`, non-overlapping.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      lipSyncMappings: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.LipSyncMapping",
-        },
-        description: "Sound: one mapping per mapped drawing element.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      sequences: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.MediaSequence",
-        },
-        description: "Media: sequences, non-overlapping.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      transform: {
-        "x-kindSpecific": true,
-        description: "Transformable elements: the static transform.",
-        $ref: "#/$defs/fx.get.Transform",
-        "x-since": "1.0",
-      },
-      exportGroup: {
-        "x-kindSpecific": true,
-        description: "Pegs: export grouping.",
-        $ref: "#/$defs/fx.get.ExportGroup",
-        "x-since": "1.0",
-      },
-      camera: {
-        "x-kindSpecific": true,
-        description: "Cameras: FOV settings.",
-        $ref: "#/$defs/fx.get.CameraBlock",
-        "x-since": "1.0",
-      },
-      skeleton: {
-        "x-kindSpecific": true,
-        description: "Skeletons: display and deformation settings.",
-        $ref: "#/$defs/fx.get.SkeletonBlock",
-        "x-since": "1.0",
-      },
-      bone: {
-        "x-kindSpecific": true,
-        description: "Bones: rest pose and influence.",
-        $ref: "#/$defs/fx.get.BoneBlock",
-        "x-since": "1.0",
-      },
-      slot: {
-        readOnly: true,
-        description: "Effect parameter elements: the slot.",
-        "x-kindSpecific": true,
-        $ref: "#/$defs/fx.get.ParamSlot",
-        "x-since": "1.0",
-      },
-      params: {
-        type: "object",
-        additionalProperties: true,
-        description: "Effects: static parameter values (exact shape per `elementType`).",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      blocks: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.ParticleBlock",
-        },
-        description: "Particle effects: blocks, consecutive.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      channels: {
-        type: "object",
-        additionalProperties: {
-          $ref: "#/$defs/fx.get.Channel",
-        },
-        description: "Animated channels by channel id.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      createdAt: {
-        $ref: "#/$defs/fx.get.Timestamp",
-        description: "Creation time.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      parentId: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      childIds: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.Id",
-        },
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      depth: {
-        type: "integer",
-        minimum: 0,
-        maximum: 2147483647,
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      timelineIndex: {
-        type: "integer",
-        minimum: 0,
-        maximum: 2147483647,
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      xsheetIndex: {
-        anyOf: [
-          {
-            type: "integer",
-            minimum: 0,
-            maximum: 2147483647,
-          },
-          {
-            type: "null",
-          },
-        ],
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      cloneGroupId: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      cloneIds: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.Id",
-        },
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      drawingCount: {
-        type: "integer",
-        minimum: 0,
-        maximum: 2147483647,
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      hiddenByParent: {
-        type: "boolean",
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      effectiveMarkerColour: {
-        $ref: "#/$defs/fx.get.Colour",
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "An element of a scene (10 §4.5–§4.7). Stored in `scenes/<sceneId>/elements/<elementId>.json`.",
-    "x-objectType": "element",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "name",
-        "elementType",
-        "loops",
-        "loopType",
-        "positionLoop",
-        "role",
-        "deformable",
-        "visibleInScene",
-        "locked",
-        "collapsed",
-        "markerColour",
-        "backgroundColour",
-        "columnWidth",
-        "createdAt",
-      ],
-      allOf: [
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "drawing",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "drawingBankId",
-              "exposure",
-              "transform",
-              "channels",
-              "visibleInXsheet",
-            ],
-            properties: {
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              transform: {
-                required: [
-                  "rotationPivot",
-                  "scalePivot",
-                  "rotateAboutPivot",
-                ],
-                properties: {
-                  pivot: false,
-                  applyPivotTo: false,
-                  useChildDrawingPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "pivot.x",
-                    "pivot.y",
-                    "rotation",
-                    "scale.x",
-                    "scale.y",
-                    "skew",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "annotation",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "drawingBankId",
-              "exposure",
-              "transform",
-              "channels",
-              "visibleInXsheet",
-            ],
-            properties: {
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              transform: {
-                required: [
-                  "rotationPivot",
-                  "scalePivot",
-                  "rotateAboutPivot",
-                ],
-                properties: {
-                  pivot: false,
-                  applyPivotTo: false,
-                  useChildDrawingPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "pivot.x",
-                    "pivot.y",
-                    "rotation",
-                    "scale.x",
-                    "scale.y",
-                    "skew",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "image",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "drawingBankId",
-              "exposure",
-              "importOptions",
-              "transform",
-              "channels",
-              "visibleInXsheet",
-            ],
-            properties: {
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              transform: {
-                required: [
-                  "rotationPivot",
-                  "scalePivot",
-                  "rotateAboutPivot",
-                ],
-                properties: {
-                  pivot: false,
-                  applyPivotTo: false,
-                  useChildDrawingPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "pivot.x",
-                    "pivot.y",
-                    "rotation",
-                    "scale.x",
-                    "scale.y",
-                    "skew",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "sound",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "streamed",
-              "showMouthShapes",
-              "placements",
-              "lipSyncMappings",
-              "visibleInXsheet",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              channels: false,
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "media",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "sequences",
-              "transform",
-              "channels",
-              "visibleInXsheet",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              transform: {
-                required: [
-                  "rotationPivot",
-                  "scalePivot",
-                  "rotateAboutPivot",
-                ],
-                properties: {
-                  pivot: false,
-                  applyPivotTo: false,
-                  useChildDrawingPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "pivot.x",
-                    "pivot.y",
-                    "rotation",
-                    "scale.x",
-                    "scale.y",
-                    "skew",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "peg",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "transform",
-              "exportGroup",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              visibleInXsheet: false,
-              transform: {
-                required: [
-                  "pivot",
-                  "applyPivotTo",
-                  "useChildDrawingPivot",
-                ],
-                properties: {
-                  rotationPivot: false,
-                  scalePivot: false,
-                  rotateAboutPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "pivot.x",
-                    "pivot.y",
-                    "rotation",
-                    "scale.x",
-                    "scale.y",
-                    "skew",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "camera",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "camera",
-              "transform",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              exportGroup: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              visibleInXsheet: false,
-              transform: {
-                required: [],
-                properties: {
-                  rotationPivot: false,
-                  scalePivot: false,
-                  rotateAboutPivot: false,
-                  pivot: false,
-                  applyPivotTo: false,
-                  useChildDrawingPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "rotation",
-                    "fov",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "skeleton",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "skeleton",
-              "transform",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              exportGroup: false,
-              camera: false,
-              bone: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              visibleInXsheet: false,
-              transform: {
-                required: [
-                  "pivot",
-                  "applyPivotTo",
-                ],
-                properties: {
-                  rotationPivot: false,
-                  scalePivot: false,
-                  rotateAboutPivot: false,
-                  useChildDrawingPivot: false,
-                },
-              },
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "position",
-                    "velocity",
-                    "pivot.x",
-                    "pivot.y",
-                    "rotation",
-                    "scale.x",
-                    "scale.y",
-                    "skew",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "bone",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "bone",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              slot: false,
-              params: false,
-              blocks: false,
-              visibleInXsheet: false,
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "rotation",
-                    "bone.x",
-                    "bone.y",
-                    "bone.length",
-                  ],
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "effectParameter",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "slot",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              params: false,
-              blocks: false,
-              channels: false,
-              visibleInXsheet: false,
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "colourTransform",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              blocks: false,
-              visibleInXsheet: false,
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "multRed",
-                    "multGreen",
-                    "multBlue",
-                    "multAlpha",
-                    "addRed",
-                    "addGreen",
-                    "addBlue",
-                    "addAlpha",
-                  ],
-                },
-              },
-              params: {
-                $ref: "#/$defs/fx.get.ColourTransformParams",
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "clipping",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              blocks: false,
-              visibleInXsheet: false,
-              channels: {
-                propertyNames: {
-                  enum: [],
-                },
-              },
-              params: {
-                $ref: "#/$defs/fx.get.ClippingParams",
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "dropShadow",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              blocks: false,
-              visibleInXsheet: false,
-              channels: {
-                propertyNames: {
-                  enum: [],
-                },
-              },
-              params: {
-                $ref: "#/$defs/fx.get.DropShadowParams",
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "blur",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              blocks: false,
-              visibleInXsheet: false,
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "radius",
-                    "angle",
-                  ],
-                },
-              },
-              params: {
-                $ref: "#/$defs/fx.get.BlurParams",
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "shake",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "channels",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              blocks: false,
-              visibleInXsheet: false,
-              channels: {
-                propertyNames: {
-                  enum: [
-                    "amplitude",
-                  ],
-                },
-              },
-              params: {
-                $ref: "#/$defs/fx.get.ShakeParams",
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "particleNature",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "blocks",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              channels: false,
-              visibleInXsheet: false,
-              params: {
-                $ref: "#/$defs/fx.get.ParticleParams",
-              },
-              blocks: {
-                items: {
-                  properties: {
-                    particleType: {
-                      enum: [
-                        "rain",
-                        "snow",
-                        "hail",
-                        "fog",
-                        "cloud",
-                        "eruption",
-                      ],
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        {
-          if: {
-            properties: {
-              elementType: {
-                const: "particleImpact",
-              },
-            },
-            required: [
-              "elementType",
-            ],
-          },
-          then: {
-            required: [
-              "params",
-              "blocks",
-              "start",
-              "duration",
-            ],
-            properties: {
-              drawingBankId: false,
-              exposure: false,
-              cellNotes: false,
-              importOptions: false,
-              streamed: false,
-              showMouthShapes: false,
-              placements: false,
-              lipSyncMappings: false,
-              sequences: false,
-              transform: false,
-              exportGroup: false,
-              camera: false,
-              skeleton: false,
-              bone: false,
-              slot: false,
-              channels: false,
-              visibleInXsheet: false,
-              params: {
-                $ref: "#/$defs/fx.get.ParticleParams",
-              },
-              blocks: {
-                items: {
-                  properties: {
-                    particleType: {
-                      enum: [
-                        "shatter",
-                        "magic",
-                        "explosion",
-                        "splash",
-                        "fire",
-                        "celestial",
-                      ],
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
-        ],
-      },
-    },
-  },
-  "fx.get.ElementType": {
-    oneOf: [
-      {
-        type: "string",
-        const: "drawing",
-        description: "Vector drawing element.",
-      },
-      {
-        type: "string",
-        const: "annotation",
-        description: "Annotation (note drawing) element.",
-      },
-      {
-        type: "string",
-        const: "image",
-        description: "Bitmap image element.",
-      },
-      {
-        type: "string",
-        const: "sound",
-        description: "Sound element.",
-      },
-      {
-        type: "string",
-        const: "media",
-        description: "Media element (linked sources).",
-      },
-      {
-        type: "string",
-        const: "peg",
-        description: "Peg.",
-      },
-      {
-        type: "string",
-        const: "camera",
-        description: "Camera.",
-      },
-      {
-        type: "string",
-        const: "skeleton",
-        description: "Skeleton effect.",
-      },
-      {
-        type: "string",
-        const: "bone",
-        description: "Bone.",
-      },
-      {
-        type: "string",
-        const: "effectParameter",
-        description: "Effect parameter element (mask, sprites, bones, skin slot).",
-      },
-      {
-        type: "string",
-        const: "colourTransform",
-        description: "Colour transform effect.",
-      },
-      {
-        type: "string",
-        const: "clipping",
-        description: "Clipping effect.",
-      },
-      {
-        type: "string",
-        const: "dropShadow",
-        description: "Drop shadow effect.",
-      },
-      {
-        type: "string",
-        const: "blur",
-        description: "Blur effect.",
-      },
-      {
-        type: "string",
-        const: "shake",
-        description: "Shake effect.",
-      },
-      {
-        type: "string",
-        const: "particleNature",
-        description: "Natural-phenomena particle effect.",
-      },
-      {
-        type: "string",
-        const: "particleImpact",
-        description: "Action/impact particle effect.",
-      },
-    ],
-    description: "Element types (10 §4.5). The 04 read model reports this value as `type`; the object model uses `elementType`\n(design decision D6).",
-  },
-  "fx.get.EnvelopePoint": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      time: {
-        type: "number",
-        "x-unit": "second",
-        description: "Time within the source (seconds).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      left: {
-        type: "number",
-        maximum: 1,
-        description: "Left gain 0–1.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      right: {
-        type: "number",
-        maximum: 1,
-        description: "Right gain 0–1.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "time",
-      "left",
-      "right",
-    ],
-    description: "A gain point of a placement envelope (07 §9.5).",
-  },
-  "fx.get.ExportGroup": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      groupOnVectorExport: {
-        type: "boolean",
-        description: "Group the subtree on vector export.",
-        "x-since": "1.0",
-      },
-      addComposite: {
-        type: "boolean",
-        description: "Add a composite for the export group.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "groupOnVectorExport",
-      "addComposite",
-    ],
-    description: "Export-group block of pegs (05 §8.2, 09).",
-  },
-  "fx.get.Ext": {
-    type: "object",
-    propertyNames: {
-      pattern: "^[A-Za-z0-9][A-Za-z0-9-]*(\\.[A-Za-z0-9][A-Za-z0-9-]*)+$",
-    },
-    description: "Extension data keyed by reverse-DNS namespace; unknown namespaces are preserved verbatim.",
-  },
-  "fx.get.FovMode": {
-    oneOf: [
-      {
-        type: "string",
-        const: "static",
-        description: "A single FOV value.",
-      },
-      {
-        type: "string",
-        const: "dynamic",
-        description: "The `fov` channel.",
-      },
-    ],
-    description: "Camera FOV mode (05 §12.3).",
-  },
-  "fx.get.FrameRange": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      from: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "First frame (1-based).",
-        "x-since": "1.0",
-      },
-      to: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Last frame (inclusive).",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "from",
-      "to",
-    ],
-    description: "An inclusive frame range `{from, to}` (10 §1.1).",
-  },
-  "fx.get.FrameValue": {
-    type: "object",
-    additionalProperties: false,
     properties: {
       frame: {
+        description: "Scene frame, in the first run.",
         type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Absolute scene frame.",
-        "x-unit": "frame",
-        "x-since": "1.0",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       value: {
-        type: "number",
-        description: "Value.",
-        "x-since": "1.0",
+        description: "Its value.",
+      },
+      interpolation: {
+        description: "The way to the next keyframe: an easing's name, or `curve` for handles set in the function editor.",
+        type: "string",
       },
     },
     required: [
       "frame",
       "value",
+      "interpolation",
     ],
-    description: "A `{frame, value}` keyframe of a dynamic block parameter.",
   },
-  "fx.get.HandleMode": {
-    oneOf: [
-      {
-        type: "string",
-        const: "smooth",
-        description: "Collinear handles (default).",
-      },
-      {
-        type: "string",
-        const: "broken",
-        description: "Independent handles.",
-      },
-    ],
-    description: "Handle mode.",
-  },
-  "fx.get.HandleOffset": {
+  "fx.get.SlotOut": {
+    description: "A parameter element with what is attached to it.",
     type: "object",
-    additionalProperties: false,
     properties: {
-      dt: {
-        type: "number",
-        "x-unit": "frame",
-        description: "Frame offset.",
-        "x-since": "1.0",
+      slot: {
+        description: "What it is for.",
+        $ref: "#/$defs/fx.get.ParamSlot",
       },
-      dv: {
-        type: "number",
-        description: "Value offset.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "dt",
-      "dv",
-    ],
-    description: "A handle offset `{dt, dv}` (05 §10.3).",
-  },
-  "fx.get.Handles": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      left: {
-        $ref: "#/$defs/fx.get.HandleOffset",
-        description: "Left handle.",
-        "x-since": "1.0",
-      },
-      right: {
-        $ref: "#/$defs/fx.get.HandleOffset",
-        description: "Right handle.",
-        "x-since": "1.0",
-      },
-      mode: {
-        $ref: "#/$defs/fx.get.HandleMode",
-        description: "Smooth or broken.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "left",
-      "right",
-      "mode",
-    ],
-    description: "Handles of a key.",
-  },
-  "fx.get.Id": {
-    type: "string",
-    pattern: "^[A-Za-z0-9_-]{1,64}$",
-  },
-  "fx.get.InfluenceType": {
-    oneOf: [
-      {
+      elementId: {
+        description: "The parameter element.",
         type: "string",
-        const: "infinite",
-        description: "Unlimited (default).",
       },
-      {
-        type: "string",
-        const: "elliptical",
-        description: "Elliptical zone.",
-      },
-    ],
-    description: "Influence type of a bone.",
-  },
-  "fx.get.Key": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "ID, unique within the channel (ID-03).",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
-        type: "string",
-        const: "key",
-        readOnly: true,
-        description: "Always `key`.",
-        "x-since": "1.0",
-      },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      frame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Integer frame, unique in the channel.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      value: {
-        type: "number",
-        description: "Value.",
-        "x-since": "1.0",
-      },
-      constantSegment: {
-        type: "boolean",
-        description: "The segment starting here holds the value.",
-        "x-since": "1.0",
-      },
-      handles: {
-        $ref: "#/$defs/fx.get.Handles",
-        description: "Spline handles.",
-        "x-since": "1.0",
-      },
-      easing: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Easing",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Easing preset of the segment starting here (interpolation curves).",
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "A key of a 1-D channel (10 §4.12). Addressed as `key:\"<frame>\"` or `key:@<id>`.",
-    "x-objectType": "key",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "frame",
-        "value",
-        "constantSegment",
-        "handles",
-        "easing",
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
-        ],
-      },
-    },
-  },
-  "fx.get.LipSyncMapping": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      drawingElementId: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "The mapped drawing element.",
-        "x-ref": "element",
-        "x-since": "1.0",
-      },
-      mapping: {
-        $ref: "#/$defs/fx.get.MouthMapping",
-        description: "Shape → drawing.",
-        "x-since": "1.0",
-      },
-      autoReapply: {
-        type: "boolean",
-        description: "Re-apply automatically when the track changes.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "drawingElementId",
-      "mapping",
-      "autoReapply",
-    ],
-    description: "A lip-sync mapping for one drawing element (10 §4.14).",
-  },
-  "fx.get.LoopType": {
-    oneOf: [
-      {
-        type: "string",
-        const: "count",
-        description: "The duration becomes `loops × L`.",
-      },
-      {
-        type: "string",
-        const: "fill",
-        description: "The cycle length is kept; cycles follow the duration.",
-      },
-    ],
-    description: "Loop type (05 §8.4).",
-  },
-  "fx.get.MediaSequence": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "Immutable ID.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
-        type: "string",
-        const: "mediaSequence",
-        readOnly: true,
-        description: "Always `mediaSequence`.",
-        "x-since": "1.0",
-      },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      assetId: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "A `linked` asset.",
-        "x-ref": "asset",
-        "x-since": "1.0",
-      },
-      startFrame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "First frame.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      stopFrame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Last frame.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      linkOffset: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Frame of the source shown at `startFrame`, ≥ 1.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      sourceLength: {
-        type: "integer",
-        minimum: 0,
-        maximum: 2147483647,
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      missing: {
-        type: "boolean",
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "A run of frames of a media element showing one linked source (10 §4.15).",
-    "x-objectType": "mediaSequence",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "assetId",
-        "startFrame",
-        "stopFrame",
-        "linkOffset",
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
-        ],
-      },
-    },
-  },
-  "fx.get.MotionPoint": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "ID, unique within the channel (ID-03).",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
-        type: "string",
-        const: "motionPoint",
-        readOnly: true,
-        description: "Always `motionPoint`.",
-        "x-since": "1.0",
-      },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      frame: {
-        type: [
-          "integer",
-          "null",
-        ],
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Keyframe frame (integer, unique); `null` = control point.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      position: {
-        $ref: "#/$defs/fx.get.Point3",
-        description: "Position in parent space (fields).",
-        "x-unit": "field",
-        "x-since": "1.0",
-      },
-      tension: {
-        type: "number",
-        maximum: 1,
-        description: "TCB tension, −1…1.",
-        minimum: -1,
-        "x-since": "1.0",
-      },
-      continuity: {
-        type: "number",
-        maximum: 1,
-        description: "TCB continuity, −1…1.",
-        minimum: -1,
-        "x-since": "1.0",
-      },
-      bias: {
-        type: "number",
-        maximum: 1,
-        description: "TCB bias, −1…1.",
-        minimum: -1,
-        "x-since": "1.0",
-      },
-      constantSegment: {
-        type: "boolean",
-        description: "The segment starting at this keyframe holds the position.",
-        "x-since": "1.0",
-      },
-      lockDepth: {
-        type: "boolean",
-        description: "Constant Z for the segment starting here (05 §9.3).",
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "A point of a motion path (10 §4.12): a keyframe (`frame` set) or a control point (`frame: null`).",
-    "x-objectType": "motionPoint",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "frame",
-        "position",
-        "tension",
-        "continuity",
-        "bias",
-        "constantSegment",
-        "lockDepth",
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
-        ],
-      },
-    },
-  },
-  "fx.get.MouthMapping": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      A: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for A.",
-        "x-since": "1.0",
-      },
-      B: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for B.",
-        "x-since": "1.0",
-      },
-      C: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for C.",
-        "x-since": "1.0",
-      },
-      D: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for D.",
-        "x-since": "1.0",
-      },
-      E: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for E.",
-        "x-since": "1.0",
-      },
-      F: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for F.",
-        "x-since": "1.0",
-      },
-      G: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for G.",
-        "x-since": "1.0",
-      },
-      X: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Id",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Drawing for X.",
-        "x-since": "1.0",
-      },
-    },
-    description: "Which drawing represents each mouth shape (07 §10.8).",
-    required: [
-      "A",
-      "B",
-      "C",
-      "D",
-      "E",
-      "F",
-      "G",
-      "X",
-    ],
-  },
-  "fx.get.MouthTrack": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      mouths: {
-        type: "string",
-        description: "One letter (`A`–`G`, `X`) per frame of the placement.",
-        pattern: "^[A-GX]*$",
-        "x-since": "1.0",
-      },
-      manual: {
+      attachedIds: {
+        description: "The elements attached to it, in Timeline order.",
         type: "array",
         items: {
-          $ref: "#/$defs/fx.get.FrameRange",
+          type: "string",
         },
-        description: "Placement-relative frame ranges set by hand or explicitly.",
-        "x-since": "1.0",
-      },
-      labels: {
-        type: "object",
-        additionalProperties: false,
-        patternProperties: {
-          "^(?:[1-9][0-9]{0,8}|1[0-9]{9}|20[0-9]{8}|21[0-3][0-9]{7}|214[0-6][0-9]{6}|2147[0-3][0-9]{5}|21474[0-7][0-9]{4}|214748[0-2][0-9]{3}|2147483[0-5][0-9]{2}|21474836[0-3][0-9]|214748364[0-7])$": {
-            type: "string",
-          },
-        },
-        description: "Optional display labels, keyed by placement-relative frame.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      source: {
-        $ref: "#/$defs/fx.get.MouthTrackSource",
-        description: "How the track was produced.",
-        "x-since": "1.0",
-      },
-      producedFor: {
-        $ref: "#/$defs/fx.get.ProducedFor",
-        description: "Timing snapshot.",
-        "x-since": "1.0",
-      },
-      stale: {
-        type: "boolean",
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
       },
     },
     required: [
-      "mouths",
-      "manual",
-      "source",
-      "producedFor",
+      "slot",
+      "elementId",
+      "attachedIds",
     ],
-    description: "A placement's lip-sync track (10 §4.14, 07 §10.3).",
-  },
-  "fx.get.MouthTrackSource": {
-    oneOf: [
-      {
-        type: "string",
-        const: "detected",
-        description: "Detected from audio.",
-      },
-      {
-        type: "string",
-        const: "transcript",
-        description: "Aligned to a transcript.",
-      },
-      {
-        type: "string",
-        const: "phonemes",
-        description: "From explicit phonemes.",
-      },
-      {
-        type: "string",
-        const: "explicit",
-        description: "Set explicitly.",
-      },
-    ],
-    description: "How a mouth track was produced (10 §4.14).",
   },
   "fx.get.ParamSlot": {
+    description: "Slot of an effect-parameter element (06 §2.3).",
     oneOf: [
       {
+        description: "Clipping mask.",
         type: "string",
         const: "mask",
-        description: "Clipping mask.",
       },
       {
+        description: "Particle sprites.",
         type: "string",
         const: "sprites",
-        description: "Particle sprites.",
       },
       {
+        description: "Skeleton bones.",
         type: "string",
         const: "bones",
-        description: "Skeleton bones.",
       },
       {
+        description: "Skeleton skin.",
         type: "string",
         const: "skin",
-        description: "Skeleton skin.",
       },
     ],
-    description: "Slot of an effect-parameter element (06 §2.3).",
-  },
-  "fx.get.ParentColourTransformMode": {
-    oneOf: [
-      {
-        type: "string",
-        const: "drawingsOnly",
-        description: "To the original drawings only (default).",
-      },
-      {
-        type: "string",
-        const: "drawingsAndShadow",
-        description: "To drawings and shadow.",
-      },
-      {
-        type: "string",
-        const: "shadowOnly",
-        description: "To the shadow only.",
-      },
-    ],
-    description: "How an inherited Colour Transform applies to a Drop Shadow (06 §3.4).",
-  },
-  "fx.get.ParticleBackground": {
-    oneOf: [
-      {
-        type: "string",
-        const: "transparent",
-        description: "None (default).",
-      },
-      {
-        type: "string",
-        const: "darkSkyGradient",
-        description: "Dark blue sky gradient.",
-      },
-      {
-        type: "string",
-        const: "lightSkyGradient",
-        description: "Light blue sky gradient.",
-      },
-    ],
-    description: "Background of a particle block (06 §3.8.3).",
-  },
-  "fx.get.ParticleBlock": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "Immutable ID.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
-        type: "string",
-        const: "particleBlock",
-        readOnly: true,
-        description: "Always `particleBlock`.",
-        "x-since": "1.0",
-      },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      particleType: {
-        $ref: "#/$defs/fx.get.ParticleType",
-        description: "Particle type (06 Block `type`; SI-004).",
-        "x-since": "1.0",
-      },
-      variant: {
-        type: [
-          "string",
-          "null",
-        ],
-        description: "Sub-behaviour; `null` = type default.",
-        "x-since": "1.0",
-      },
-      presetId: {
-        type: [
-          "string",
-          "null",
-        ],
-        description: "Last applied preset (informational).",
-        "x-since": "1.0",
-      },
-      seed: {
-        type: "integer",
-        maximum: 4294967295,
-        minimum: 0,
-        description: "Seed of all random choices, 0–2³²−1 (06 §3.8.3, §4.6: a full unsigned 32-bit range, stated explicitly).",
-        "x-since": "1.0",
-      },
-      spriteSetId: {
-        type: [
-          "string",
-          "null",
-        ],
-        description: "Built-in sprite set.",
-        "x-since": "1.0",
-      },
-      static: {
-        $ref: "#/$defs/fx.get.BlockStatic",
-        description: "Static parameters.",
-        "x-since": "1.0",
-      },
-      dynamic: {
-        type: "object",
-        additionalProperties: {
-          $ref: "#/$defs/fx.get.DynamicParam",
-        },
-        description: "Dynamic parameters by id (exactly the ids of 06 §3.8.4).",
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      index: {
-        type: "integer",
-        minimum: 0,
-        maximum: 2147483647,
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "A simulation block of a particle effect (10 §4.6, 06 §3.8.2, §8.4).",
-    "x-objectType": "particleBlock",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "particleType",
-        "variant",
-        "presetId",
-        "seed",
-        "spriteSetId",
-        "static",
-        "dynamic",
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
-        ],
-      },
-    },
-  },
-  "fx.get.ParticleParams": {
-    type: "object",
-    additionalProperties: false,
-    description: "Particle effects have no effect-level parameters; their content is in `blocks` (06 §3.8).",
-  },
-  "fx.get.ParticleType": {
-    oneOf: [
-      {
-        type: "string",
-        const: "rain",
-        description: "Nature: rain.",
-      },
-      {
-        type: "string",
-        const: "snow",
-        description: "Nature: snow.",
-      },
-      {
-        type: "string",
-        const: "hail",
-        description: "Nature: hail.",
-      },
-      {
-        type: "string",
-        const: "fog",
-        description: "Nature: fog.",
-      },
-      {
-        type: "string",
-        const: "cloud",
-        description: "Nature: cloud.",
-      },
-      {
-        type: "string",
-        const: "eruption",
-        description: "Nature: eruption.",
-      },
-      {
-        type: "string",
-        const: "shatter",
-        description: "Action: shatter.",
-      },
-      {
-        type: "string",
-        const: "magic",
-        description: "Action: magic.",
-      },
-      {
-        type: "string",
-        const: "explosion",
-        description: "Action: explosion.",
-      },
-      {
-        type: "string",
-        const: "splash",
-        description: "Action: splash.",
-      },
-      {
-        type: "string",
-        const: "fire",
-        description: "Action: fire.",
-      },
-      {
-        type: "string",
-        const: "celestial",
-        description: "Action: celestial.",
-      },
-    ],
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-  },
-  "fx.get.Point2": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      x: {
-        type: "number",
-        description: "X coordinate.",
-        "x-since": "1.0",
-      },
-      y: {
-        type: "number",
-        description: "Y coordinate.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "x",
-      "y",
-    ],
-    description: "A 2-D point `{x, y}` (10 §1.1).",
-  },
-  "fx.get.Point3": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      x: {
-        type: "number",
-        description: "X coordinate.",
-        "x-since": "1.0",
-      },
-      y: {
-        type: "number",
-        description: "Y coordinate.",
-        "x-since": "1.0",
-      },
-      z: {
-        type: "number",
-        description: "Z coordinate.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "x",
-      "y",
-      "z",
-    ],
-    description: "A 3-D point `{x, y, z}` (10 §1.1).",
-  },
-  "fx.get.PositionLoop": {
-    oneOf: [
-      {
-        type: "string",
-        const: "cycle",
-        description: "Every cycle restarts from the first position.",
-      },
-      {
-        type: "string",
-        const: "offset",
-        description: "Cycles advance by the first cycle's displacement.",
-      },
-    ],
-    description: "Position looping mode (05 §8.4).",
-  },
-  "fx.get.ProducedFor": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      assetId: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "Asset.",
-        "x-ref": "asset",
-        "x-since": "1.0",
-      },
-      inPoint: {
-        type: "number",
-        "x-unit": "second",
-        description: "In-point (seconds).",
-        "x-since": "1.0",
-      },
-      outPoint: {
-        type: "number",
-        "x-unit": "second",
-        description: "Out-point (seconds).",
-        "x-since": "1.0",
-      },
-      loops: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 0,
-        description: "Loop count.",
-        "x-since": "1.0",
-      },
-      stopFrame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 0,
-        description: "Stop frame.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      frameRate: {
-        type: "number",
-        description: "Project frame rate.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "assetId",
-      "inPoint",
-      "outPoint",
-      "loops",
-      "stopFrame",
-      "frameRate",
-    ],
-    description: "The timing a mouth track was produced for (10 §4.14).",
-  },
-  "fx.get.Role": {
-    oneOf: [
-      {
-        type: "string",
-        const: "normal",
-        description: "Normal compositing.",
-      },
-      {
-        type: "string",
-        const: "foreground",
-        description: "In front of all normal elements.",
-      },
-      {
-        type: "string",
-        const: "background",
-        description: "Behind all normal elements; auto-extends to the scene length.",
-      },
-      {
-        type: "string",
-        const: "envelope",
-        description: "Marks a bone-deformation skin.",
-      },
-    ],
-    description: "Composite role (04 §6.1, 05 §8.1; SI-003: the superset of 04/05 and 10 §4.5).",
-  },
-  "fx.get.Scale2": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      x: {
-        type: "number",
-        not: {
-          exclusiveMinimum: -0.001,
-          exclusiveMaximum: 0.001,
-        },
-        description: "Horizontal factor.",
-        "x-since": "1.0",
-      },
-      y: {
-        type: "number",
-        not: {
-          exclusiveMinimum: -0.001,
-          exclusiveMaximum: 0.001,
-        },
-        description: "Vertical factor.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "x",
-      "y",
-    ],
-    description: "A 2-D scale `{x, y}`; `|s| ≥ 0.001`, negative values flip.",
-  },
-  "fx.get.ShakeAxis": {
-    oneOf: [
-      {
-        type: "string",
-        const: "x",
-        description: "East–west.",
-      },
-      {
-        type: "string",
-        const: "y",
-        description: "North–south.",
-      },
-      {
-        type: "string",
-        const: "xy",
-        description: "Both in the plane (default).",
-      },
-      {
-        type: "string",
-        const: "z",
-        description: "Front–back.",
-      },
-      {
-        type: "string",
-        const: "xyz",
-        description: "All three.",
-      },
-    ],
-    description: "Shake axes (06 §3.6).",
-  },
-  "fx.get.ShakeParams": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      axis: {
-        $ref: "#/$defs/fx.get.ShakeAxis",
-        description: "Displacement axes (static).",
-        "x-since": "1.0",
-      },
-      waveTime: {
-        type: "integer",
-        "x-unit": "frame",
-        minimum: 1,
-        description: "Oscillation period 1–999 frames (static).",
-        maximum: 999,
-        "x-since": "1.0",
-      },
-      decayHalfLifeFrames: {
-        type: "number",
-        "x-unit": "frame",
-        description: "Half-life 0.1–999 frames (static).",
-        minimum: 0.1,
-        maximum: 999,
-        "x-since": "1.0",
-      },
-      amplitude: {
-        type: "number",
-        "x-unit": "field",
-        description: "Peak displacement 0–100 fields (animatable).",
-        minimum: 0,
-        maximum: 100,
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "axis",
-      "waveTime",
-      "decayHalfLifeFrames",
-      "amplitude",
-    ],
-    description: "Shake parameters (06 §3.6).",
-  },
-  "fx.get.SkeletonBlock": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      boneColour: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.Colour",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "Bone colour; `null` = preference.",
-        "x-since": "1.0",
-      },
-      showTrack: {
-        type: "boolean",
-        description: "Show the track.",
-        "x-since": "1.0",
-      },
-      showRoot: {
-        type: "boolean",
-        description: "Show the root.",
-        "x-since": "1.0",
-      },
-      showBones: {
-        type: "boolean",
-        description: "Show bones.",
-        "x-since": "1.0",
-      },
-      showInfluence: {
-        type: "boolean",
-        description: "Show influence.",
-        "x-since": "1.0",
-      },
-      vectorQuality: {
-        $ref: "#/$defs/fx.get.VectorQuality",
-        description: "Deformation quality.",
-        "x-since": "1.0",
-      },
-      deformationEnabled: {
-        type: "boolean",
-        description: "Deformation on.",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "boneColour",
-      "showTrack",
-      "showRoot",
-      "showBones",
-      "showInfluence",
-      "vectorQuality",
-      "deformationEnabled",
-    ],
-    description: "Skeleton block (05 §13.6).",
-  },
-  "fx.get.SoundPlacement": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      id: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "Immutable ID.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      type: {
-        type: "string",
-        const: "soundPlacement",
-        readOnly: true,
-        description: "Always `soundPlacement`.",
-        "x-since": "1.0",
-      },
-      rev: {
-        type: "integer",
-        maximum: 18446744073709551615n,
-        minimum: 0,
-        description: "Revision of the last change.",
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      assetId: {
-        $ref: "#/$defs/fx.get.Id",
-        description: "A `sound` asset, or a `movie` asset with audio.",
-        "x-ref": "asset",
-        "x-since": "1.0",
-      },
-      startFrame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "First frame.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      stopFrame: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Last frame; `startFrame ≤ stopFrame ≤` natural end.",
-        "x-unit": "frame",
-        "x-since": "1.0",
-      },
-      inPoint: {
-        type: "number",
-        "x-unit": "second",
-        description: "In-point in the source (seconds).",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      outPoint: {
-        type: "number",
-        "x-unit": "second",
-        description: "Out-point in the source (seconds); `inPoint < outPoint`.",
-        minimum: 0,
-        "x-since": "1.0",
-      },
-      loops: {
-        type: "integer",
-        maximum: 2147483647,
-        minimum: 1,
-        description: "Repetitions of the trimmed segment.",
-        "x-since": "1.0",
-      },
-      volume: {
-        type: "integer",
-        maximum: 50,
-        description: "Global gain −50…+50.",
-        minimum: -50,
-        "x-since": "1.0",
-      },
-      envelope: {
-        type: "array",
-        items: {
-          $ref: "#/$defs/fx.get.EnvelopePoint",
-        },
-        description: "Gain points, times ascending.",
-        "x-since": "1.0",
-      },
-      mouthTrack: {
-        anyOf: [
-          {
-            $ref: "#/$defs/fx.get.MouthTrack",
-          },
-          {
-            type: "null",
-          },
-        ],
-        description: "The placement's lip-sync track.",
-        "x-since": "1.0",
-      },
-      meta: {
-        type: "object",
-        additionalProperties: true,
-        description: "Free-form metadata.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      ext: {
-        $ref: "#/$defs/fx.get.Ext",
-        description: "Extension data.",
-        "x-omitDefault": true,
-        "x-since": "1.0",
-      },
-      path: {
-        type: "string",
-        description: "Canonical path (10 §2.4).",
-        "x-transient": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-      naturalEndFrame: {
-        type: "integer",
-        minimum: 0,
-        maximum: 2147483647,
-        "x-derived": true,
-        readOnly: true,
-        "x-since": "1.0",
-      },
-    },
-    "x-since": "1.0",
-    description: "One use of a sound asset in a sound element (10 §4.14, 07 §1.2).",
-    "x-objectType": "soundPlacement",
-    required: [
-      "id",
-      "type",
-    ],
-    if: {
-      required: [
-        "rev",
-      ],
-    },
-    then: {
-      required: [
-        "id",
-        "type",
-        "rev",
-        "assetId",
-        "startFrame",
-        "stopFrame",
-        "inPoint",
-        "outPoint",
-        "loops",
-        "volume",
-        "envelope",
-        "mouthTrack",
-      ],
-    },
-    else: {
-      propertyNames: {
-        enum: [
-          "id",
-          "type",
-          "name",
-        ],
-      },
-    },
-  },
-  "fx.get.Timestamp": {
-    type: "string",
-    pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
-    description: "ISO-8601 UTC timestamp with milliseconds.",
-  },
-  "fx.get.Transform": {
-    type: "object",
-    additionalProperties: false,
-    properties: {
-      offset: {
-        $ref: "#/$defs/fx.get.Point3",
-        description: "Static position (fields). Camera default (0, 0, 16).",
-        "x-unit": "field",
-        "x-command": "anim.transform.set",
-        "x-since": "1.0",
-      },
-      rotation: {
-        type: "number",
-        "x-command": "anim.transform.set",
-        description: "Static rotation (degrees; camera: roll).",
-        "x-unit": "degree",
-        "x-since": "1.0",
-      },
-      skew: {
-        type: "number",
-        "x-command": "anim.transform.set",
-        description: "Static skew, −89…89 degrees.",
-        minimum: -89,
-        maximum: 89,
-        "x-unit": "degree",
-        "x-since": "1.0",
-      },
-      scale: {
-        $ref: "#/$defs/fx.get.Scale2",
-        description: "Static scale.",
-        "x-command": "anim.transform.set",
-        "x-since": "1.0",
-      },
-      keepProportions: {
-        type: "boolean",
-        description: "Keep the scale ratio when editing one value.",
-        "x-since": "1.0",
-      },
-      rotationPivot: {
-        "x-kindSpecific": true,
-        description: "Elements: rotation pivot (fields).",
-        "x-unit": "field",
-        $ref: "#/$defs/fx.get.Point2",
-        "x-since": "1.0",
-      },
-      scalePivot: {
-        "x-kindSpecific": true,
-        description: "Elements: scale pivot (fields).",
-        "x-unit": "field",
-        $ref: "#/$defs/fx.get.Point2",
-        "x-since": "1.0",
-      },
-      rotateAboutPivot: {
-        type: "boolean",
-        description: "Elements: rotate about the rotation pivot.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      pivot: {
-        "x-kindSpecific": true,
-        description: "Pegs and skeletons: pivot (fields).",
-        "x-unit": "field",
-        $ref: "#/$defs/fx.get.Point2",
-        "x-since": "1.0",
-      },
-      applyPivotTo: {
-        "x-kindSpecific": true,
-        description: "Pegs and skeletons: what the pivot applies to.",
-        $ref: "#/$defs/fx.get.ApplyPivotTo",
-        "x-since": "1.0",
-      },
-      useChildDrawingPivot: {
-        type: "boolean",
-        description: "Pegs: use the child drawing's pivot.",
-        "x-kindSpecific": true,
-        "x-since": "1.0",
-      },
-      lockDepth: {
-        type: "boolean",
-        description: "Constant Z for nodes with a motion path (05 §9.3).",
-        "x-since": "1.0",
-      },
-      orientToPath: {
-        type: "boolean",
-        description: "Rotation follows the motion-path tangent (05 §8.3).",
-        "x-since": "1.0",
-      },
-    },
-    required: [
-      "offset",
-      "rotation",
-      "skew",
-      "scale",
-      "keepProportions",
-      "lockDepth",
-      "orientToPath",
-    ],
-    description: "The static transform block (10 §4.6, 05 §1.5, §8). Pivot fields depend on the element type: drawing, annotation,\nimage and media elements have `rotationPivot`, `scalePivot`, `rotateAboutPivot`; pegs have `pivot`,\n`applyPivotTo`, `useChildDrawingPivot`; skeletons have `pivot`, `applyPivotTo`; cameras have none (ADR-0010).",
-  },
-  "fx.get.VectorQuality": {
-    oneOf: [
-      {
-        type: "string",
-        const: "low",
-        description: "Low.",
-      },
-      {
-        type: "string",
-        const: "medium",
-        description: "Medium (default).",
-      },
-      {
-        type: "string",
-        const: "high",
-        description: "High.",
-      },
-      {
-        type: "string",
-        const: "highest",
-        description: "Highest.",
-      },
-    ],
-    description: "Skeleton rendering quality.",
   },
   "fx.get.result": {
-    $ref: "#/$defs/fx.get.Element",
-    title: "fx.get result",
-    "x-spec": "`Effect`",
+    title: "EffectOut",
+    description: "An effect (06 §8.3).",
+    type: "object",
+    properties: {
+      id: {
+        description: "The effect.",
+        type: "string",
+      },
+      name: {
+        description: "Its name.",
+        type: "string",
+      },
+      type: {
+        description: "Its type.",
+        $ref: "#/$defs/fx.get.FxType",
+      },
+      sceneId: {
+        description: "The scene it is in.",
+        type: "string",
+      },
+      parentId: {
+        description: "The element it is under (`null` at the top level).",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      startFrame: {
+        description: "First frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      duration: {
+        description: "Frames of one run of its animation; the bar is `duration × loops`.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      loops: {
+        description: "Runs.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      visible: {
+        description: "Shown in the scene.",
+        type: "boolean",
+      },
+      locked: {
+        description: "Locked.",
+        type: "boolean",
+      },
+      collapsed: {
+        description: "Its rows folded in the Timeline.",
+        type: "boolean",
+      },
+      animated: {
+        description: "Whether a parameter has a keyframe.",
+        type: "boolean",
+      },
+      compositing: {
+        description: "Whether the elements under it are made one picture before it acts.",
+        type: "boolean",
+      },
+      static: {
+        description: "The values of the parameters that take no keyframes.",
+        type: "object",
+        additionalProperties: true,
+      },
+      dynamic: {
+        description: "The parameters that do.",
+        type: "object",
+        additionalProperties: {
+          $ref: "#/$defs/fx.get.Dynamic",
+        },
+      },
+      slots: {
+        description: "Its parameter elements.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/fx.get.SlotOut",
+        },
+      },
+      blocks: {
+        description: "A particle effect's blocks; `null` for every other type.",
+        type: [
+          "array",
+          "null",
+        ],
+        items: true,
+      },
+      curves: {
+        description: "With `includeCurves`: the stored channel of each animated parameter, its keys in local frames.",
+        type: [
+          "object",
+          "null",
+        ],
+        additionalProperties: true,
+      },
+    },
+    required: [
+      "id",
+      "name",
+      "type",
+      "sceneId",
+      "startFrame",
+      "duration",
+      "loops",
+      "visible",
+      "locked",
+      "collapsed",
+      "animated",
+      "compositing",
+      "static",
+      "dynamic",
+      "slots",
+    ],
   },
   "fx.hitTest.run.params": {
-    title: "fx.hitTest.run parameters",
+    title: "HitParams",
+    description: "`fx.hitTest.run` parameters.",
     type: "object",
     properties: {
       viewId: {
+        description: "The view (`view.list`).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       x: {
+        description: "View pixels from the view's left edge.",
         type: "number",
       },
       y: {
+        description: "View pixels from its top edge.",
         type: "number",
-        description: "(view pixels)",
       },
       radius: {
+        description: "How far around the point to look, in whole view pixels, 0 to 20.",
         type: "integer",
-        minimum: 0,
-        maximum: 20,
+        maximum: 9223372036854775807n,
         default: 3,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "viewId",
       "x",
       "y",
     ],
-    additionalProperties: false,
-    "x-spec": "`viewId: id; x: number; y: number (view pixels); radius?: int = 3 (0–20)`",
+  },
+  "fx.hitTest.run.PickHit": {
+    description: "One object under the point.",
+    type: "object",
+    properties: {
+      objectId: {
+        description: "The object: one of a drawing, or an element seen edge-on in a Top or Side view.",
+        type: "string",
+      },
+      kind: {
+        description: "`zone`, `brush`, `pencil`, `text`, `bitmap`; `element` or `camera` in a Top or Side view.",
+        type: "string",
+      },
+      elementId: {
+        description: "The element it is in.",
+        type: "string",
+      },
+    },
+    required: [
+      "objectId",
+      "kind",
+      "elementId",
+    ],
   },
   "fx.hitTest.run.result": {
-    title: "fx.hitTest.run result",
+    title: "PickHits",
+    description: "`{hits}`.",
     type: "object",
     properties: {
       hits: {
+        description: "Top-most first.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            objectId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            kind: {
-              type: "string",
-              maxLength: 65536,
-            },
-            elementId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-          },
-          required: [
-            "objectId",
-            "kind",
-            "elementId",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.hitTest.run.PickHit",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "hits",
     ],
-    "x-spec": "`{hits: [{objectId, kind, elementId}]}` (top-most first)",
-    additionalProperties: false,
   },
   "fx.keyframe.add.params": {
-    title: "fx.keyframe.add parameters",
+    title: "KeyAddParams",
+    description: "`fx.keyframe.add` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
-        type: "integer",
-        description: "Default: current.",
+        description: "Scene frame (default: the current one), inside the effect's frames.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       values: {
+        description: "Values for it; the other parameters keep the value they have at the frame.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
+        default: {},
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; frame?: int = current; blockId?: id; values?: object`",
   },
   "fx.keyframe.add.result": {
-    title: "fx.keyframe.add result",
+    title: "KeyAdded",
+    description: "`{frame, created}`.",
     type: "object",
     properties: {
       frame: {
+        description: "Its scene frame, in the first run.",
         type: "integer",
-        description: "Default: current.",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       created: {
+        description: "Whether it is new.",
         type: "boolean",
       },
     },
@@ -59310,104 +55636,109 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "frame",
       "created",
     ],
-    "x-spec": "`{frame, created: bool}`",
-    additionalProperties: false,
   },
   "fx.keyframe.list.params": {
-    title: "fx.keyframe.list parameters",
+    title: "KeyListParams",
+    description: "`fx.keyframe.list` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; blockId?: id`",
+  },
+  "fx.keyframe.list.FxKey": {
+    description: "One keyframe of an effect.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "Scene frame, in the first run.",
+        type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
+      },
+      values: {
+        description: "The value there of every parameter that takes keyframes.",
+        type: "object",
+        additionalProperties: true,
+      },
+    },
+    required: [
+      "frame",
+      "values",
+    ],
   },
   "fx.keyframe.list.result": {
-    title: "fx.keyframe.list result",
+    title: "KeyListResult",
+    description: "`{keyframes}`.",
     type: "object",
     properties: {
       keyframes: {
+        description: "In order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            frame: {
-              type: "integer",
-              description: "Default: current.",
-            },
-            values: {
-              type: "object",
-              properties: {},
-              additionalProperties: false,
-              "x-placeholder": true,
-              description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-              "x-specIssue": "SI-030",
-            },
-          },
-          required: [
-            "frame",
-            "values",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.keyframe.list.FxKey",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "keyframes",
     ],
-    "x-spec": "`{keyframes: [{frame, values}]}`",
-    additionalProperties: false,
   },
   "fx.keyframe.remove.params": {
-    title: "fx.keyframe.remove parameters",
+    title: "KeyRemoveParams",
+    description: "`fx.keyframe.remove` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
+        description: "Scene frame of the keyframe.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
       "frame",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; frame: int; blockId?: id`",
   },
   "fx.keyframe.remove.result": {
-    title: "fx.keyframe.remove result",
+    title: "KeyRemoved",
+    description: "`{removed, nowStatic}`.",
     type: "object",
     properties: {
       removed: {
+        description: "Whether there was one.",
         type: "boolean",
       },
       nowStatic: {
+        description: "Whether the effect has no keyframe left; it then keeps the values of the last one.",
         type: "boolean",
       },
     },
@@ -59415,447 +55746,576 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "removed",
       "nowStatic",
     ],
-    "x-spec": "`{removed: bool, nowStatic: bool}`",
-    additionalProperties: false,
+  },
+  "fx.list.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
+        type: "string",
+        const: "skeleton",
+      },
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
+      },
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
   },
   "fx.list.params": {
-    title: "fx.list parameters",
+    title: "ListParams",
+    description: "`fx.list` parameters.",
     type: "object",
     properties: {
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene (default: the current one).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       type: {
-        type: "string",
-        description: "one of the values the owning section lists (effect type)",
+        description: "Only this type.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.list.FxType",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
       },
       underElementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Only the effects somewhere under this element.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`sceneId?: id; type?: enum (effect type); underElementId?: id`",
+  },
+  "fx.list.ListedEffect": {
+    description: "One effect of `fx.list`.",
+    type: "object",
+    properties: {
+      id: {
+        description: "The effect.",
+        type: "string",
+      },
+      name: {
+        description: "Its name.",
+        type: "string",
+      },
+      type: {
+        description: "Its type.",
+        $ref: "#/$defs/fx.list.FxType",
+      },
+      parentId: {
+        description: "The element it is under (`null` at the top level).",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      startFrame: {
+        description: "First frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      duration: {
+        description: "Frames of one run of its animation; the bar is `duration × loops`.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      loops: {
+        description: "Runs.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      animated: {
+        description: "Whether a parameter has a keyframe.",
+        type: "boolean",
+      },
+      paramElementIds: {
+        description: "Its parameter elements.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "id",
+      "name",
+      "type",
+      "startFrame",
+      "duration",
+      "loops",
+      "animated",
+      "paramElementIds",
+    ],
   },
   "fx.list.result": {
-    title: "fx.list result",
+    title: "ListResult",
+    description: "`{effects}`.",
     type: "object",
     properties: {
       effects: {
+        description: "The effects in Timeline order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            type: {
-              type: "string",
-              description: "one of the values the owning section lists (effect type)",
-            },
-            parentId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            startFrame: {
-              type: "number",
-            },
-            duration: {
-              type: "number",
-            },
-            loops: {
-              type: "number",
-            },
-            animated: {
-              type: "boolean",
-            },
-            paramElementIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "id",
-            "name",
-            "type",
-            "parentId",
-            "startFrame",
-            "duration",
-            "loops",
-            "animated",
-            "paramElementIds",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.list.ListedEffect",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "effects",
     ],
-    "x-spec": "`{effects: [{id, name, type, parentId, startFrame, duration, loops, animated, paramElementIds}]}`",
-    additionalProperties: false,
+  },
+  "fx.paramElement.add.ParamSlot": {
+    description: "Slot of an effect-parameter element (06 §2.3).",
+    oneOf: [
+      {
+        description: "Clipping mask.",
+        type: "string",
+        const: "mask",
+      },
+      {
+        description: "Particle sprites.",
+        type: "string",
+        const: "sprites",
+      },
+      {
+        description: "Skeleton bones.",
+        type: "string",
+        const: "bones",
+      },
+      {
+        description: "Skeleton skin.",
+        type: "string",
+        const: "skin",
+      },
+    ],
   },
   "fx.paramElement.add.params": {
-    title: "fx.paramElement.add parameters",
+    title: "SlotAddParams",
+    description: "`fx.paramElement.add` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       slot: {
-        type: "string",
-        enum: [
-          "mask",
-          "sprites",
-          "bones",
-          "skin",
-        ],
+        description: "The parameter element: `mask` takes drawings, images, media, pegs and effects; `sprites` and `skin` drawings and\nimages; `bones` bones of the same skeleton, which become root bones.",
+        $ref: "#/$defs/fx.paramElement.add.ParamSlot",
       },
       elementIds: {
+        description: "The elements, in the order they take.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        minItems: 1,
+        maxItems: 10000,
       },
       index: {
-        type: "integer",
+        description: "Their place among the elements attached, 0 the top (default: the bottom).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
       "slot",
       "elementIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; slot: enum \"mask\"|\"sprites\"|\"bones\"|\"skin\"; elementIds: [id]; index?: int`",
   },
   "fx.paramElement.add.result": {
-    title: "fx.paramElement.add result",
+    title: "Attached",
+    description: "`{attachedIds}`.",
     type: "object",
     properties: {
       attachedIds: {
+        description: "The elements of the call, attached now.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "attachedIds",
     ],
-    "x-spec": "`{attachedIds: [id]}`",
-    additionalProperties: false,
   },
   "fx.paramElement.list.params": {
-    title: "fx.paramElement.list parameters",
+    title: "SlotListParams",
+    description: "`fx.paramElement.list` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id`",
+  },
+  "fx.paramElement.list.SlotOut": {
+    description: "A parameter element with what is attached to it.",
+    type: "object",
+    properties: {
+      slot: {
+        description: "What it is for.",
+        $ref: "#/$defs/fx.paramElement.list.ParamSlot",
+      },
+      elementId: {
+        description: "The parameter element.",
+        type: "string",
+      },
+      attachedIds: {
+        description: "The elements attached to it, in Timeline order.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "slot",
+      "elementId",
+      "attachedIds",
+    ],
+  },
+  "fx.paramElement.list.ParamSlot": {
+    description: "Slot of an effect-parameter element (06 §2.3).",
+    oneOf: [
+      {
+        description: "Clipping mask.",
+        type: "string",
+        const: "mask",
+      },
+      {
+        description: "Particle sprites.",
+        type: "string",
+        const: "sprites",
+      },
+      {
+        description: "Skeleton bones.",
+        type: "string",
+        const: "bones",
+      },
+      {
+        description: "Skeleton skin.",
+        type: "string",
+        const: "skin",
+      },
+    ],
   },
   "fx.paramElement.list.result": {
-    title: "fx.paramElement.list result",
+    title: "SlotList",
+    description: "`{slots}`.",
     type: "object",
     properties: {
       slots: {
+        description: "The effect's parameter elements (empty for a type with none).",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            slot: {
-              type: "string",
-            },
-            elementId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            attachedIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "slot",
-            "elementId",
-            "attachedIds",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.paramElement.list.SlotOut",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "slots",
     ],
-    "x-spec": "`{slots: [{slot, elementId, attachedIds: [id]}]}`",
-    additionalProperties: false,
+  },
+  "fx.paramElement.remove.ParamSlot": {
+    description: "Slot of an effect-parameter element (06 §2.3).",
+    oneOf: [
+      {
+        description: "Clipping mask.",
+        type: "string",
+        const: "mask",
+      },
+      {
+        description: "Particle sprites.",
+        type: "string",
+        const: "sprites",
+      },
+      {
+        description: "Skeleton bones.",
+        type: "string",
+        const: "bones",
+      },
+      {
+        description: "Skeleton skin.",
+        type: "string",
+        const: "skin",
+      },
+    ],
   },
   "fx.paramElement.remove.params": {
-    title: "fx.paramElement.remove parameters",
+    title: "SlotRemoveParams",
+    description: "`fx.paramElement.remove` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       slot: {
-        type: "string",
-        enum: [
-          "mask",
-          "sprites",
-          "bones",
-          "skin",
-        ],
+        description: "The parameter element. Bones stay in their skeleton: `anim.bone.delete` removes them.",
+        $ref: "#/$defs/fx.paramElement.remove.ParamSlot",
       },
       elementIds: {
+        description: "Elements attached to it.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        minItems: 1,
+        maxItems: 10000,
       },
       newParentId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The peg, effect, skeleton or camera they go under, at the bottom (default: directly above the effect, at its\nlevel).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
       "slot",
       "elementIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; slot: enum \"mask\"|\"sprites\"|\"bones\"|\"skin\"; elementIds: [id]; newParentId?: id`",
   },
   "fx.paramElement.remove.result": {
-    title: "fx.paramElement.remove result",
+    title: "Detached",
+    description: "`{detachedIds}`.",
     type: "object",
     properties: {
       detachedIds: {
+        description: "The elements detached.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "detachedIds",
     ],
-    "x-spec": "`{detachedIds: [id]}`",
-    additionalProperties: false,
   },
   "fx.paramRows.get.params": {
-    title: "fx.paramRows.get parameters",
+    title: "RowsGetParams",
+    description: "`fx.paramRows.get` parameters.",
     type: "object",
     properties: {
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene (default: the current one).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`sceneId?: id`",
+  },
+  "fx.paramRows.get.RowState": {
+    description: "One effect's rows.",
+    type: "object",
+    properties: {
+      effectId: {
+        description: "The effect.",
+        type: "string",
+      },
+      visible: {
+        description: "Whether its parameter rows are listed in the Timeline.",
+        type: "boolean",
+      },
+    },
+    required: [
+      "effectId",
+      "visible",
+    ],
   },
   "fx.paramRows.get.result": {
-    title: "fx.paramRows.get result",
+    title: "RowsGet",
+    description: "`{effects}`.",
     type: "object",
     properties: {
       effects: {
+        description: "The scene's effects that have parameter elements, in Timeline order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            effectId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            visible: {
-              type: "boolean",
-            },
-          },
-          required: [
-            "effectId",
-            "visible",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.paramRows.get.RowState",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "effects",
     ],
-    "x-spec": "`{effects: [{effectId, visible}]}`",
-    additionalProperties: false,
+  },
+  "fx.paramRows.set.RowScope": {
+    description: "Which effects a call is for.",
+    oneOf: [
+      {
+        description: "The ones named, else the selected ones.",
+        type: "string",
+        const: "effects",
+      },
+      {
+        description: "Every effect of the scene, and the ones made later.",
+        type: "string",
+        const: "all",
+      },
+    ],
   },
   "fx.paramRows.set.params": {
-    title: "fx.paramRows.set parameters",
+    title: "RowsSetParams",
+    description: "`fx.paramRows.set` parameters.",
     type: "object",
     properties: {
       scope: {
-        type: "string",
-        enum: [
-          "effects",
-          "all",
-        ],
-        default: "effects",
+        description: "Which effects.",
+        $ref: "#/$defs/fx.paramRows.set.RowScope",
       },
       effectIds: {
-        type: "array",
+        description: "With `effects`: the effects (default: the selected rows' effects with parameter elements).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
-        description: "(default: selection)",
+        default: null,
       },
       visible: {
+        description: "Shown or hidden. The effects act alike either way.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "visible",
     ],
-    additionalProperties: false,
-    "x-spec": "`scope: enum \"effects\"|\"all\" = \"effects\"; effectIds?: [id] (default: selection); visible: bool`",
   },
   "fx.paramRows.set.result": {
-    title: "fx.paramRows.set result",
+    title: "RowsSet",
+    description: "`{changedEffectIds}`.",
     type: "object",
     properties: {
       changedEffectIds: {
+        description: "The effects whose rows changed.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "changedEffectIds",
     ],
-    "x-spec": "`{changedEffectIds: [id]}`",
-    additionalProperties: false,
   },
   "fx.params.get.params": {
-    title: "fx.params.get parameters",
+    title: "ParamsGetParams",
+    description: "`fx.params.get` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
-        type: "integer",
-        description: "Default: current.",
+        description: "Scene frame (default: the current one). Outside the effect's frames, the nearest of them is read.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; frame?: int = current; blockId?: id`",
   },
   "fx.params.get.result": {
-    title: "fx.params.get result",
+    title: "ParamsOut",
+    description: "`{values, isKeyframe, derived}`.",
     type: "object",
     properties: {
       values: {
+        description: "Every parameter's value at the frame.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
       isKeyframe: {
+        description: "Whether the frame is a keyframe.",
         type: "boolean",
       },
       derived: {
-        type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        description: "`active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha;\n`add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's\nspace, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow\nand its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields.",
       },
     },
     required: [
@@ -59863,83 +56323,95 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "isKeyframe",
       "derived",
     ],
-    "x-spec": "`{values: object, isKeyframe: bool, derived: object}`",
-    additionalProperties: false,
+  },
+  "fx.params.set.KeyMode": {
+    description: "How a value is written.",
+    oneOf: [
+      {
+        description: "Without keyframes the constant changes; with keyframes the one at the frame, made when there is none.",
+        type: "string",
+        const: "auto",
+      },
+      {
+        description: "Every keyframe is removed and the values are constant.",
+        type: "string",
+        const: "static",
+      },
+    ],
   },
   "fx.params.set.params": {
-    title: "fx.params.set parameters",
+    title: "ParamsSetParams",
+    description: "`fx.params.set` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       values: {
+        description: "New values by parameter name (`fx.types.get` lists them). A parameter that takes keyframes also accepts\n`{\"keyframes\": [{\"frame\", \"value\", \"interpolation\"?}]}`, its whole animation in scene frames.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
       frame: {
-        type: "integer",
-        description: "Default: current.",
+        description: "Scene frame the values are for (default: the current one, or the nearest of the effect's frames).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       keyMode: {
-        type: "string",
-        enum: [
-          "auto",
-          "static",
-        ],
-        default: "auto",
+        description: "How the values are written.",
+        $ref: "#/$defs/fx.params.set.KeyMode",
       },
       clamp: {
+        description: "Hold values outside their range to it instead of refusing them.",
         type: "boolean",
         default: false,
       },
       confirm: {
+        description: "`static` on an animated effect: remove its keyframes (without it the call answers `needs_confirmation`).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
       "values",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; values: object; frame?: int = current; blockId?: id; keyMode?: enum \"auto\"|\"static\" = \"auto\"; clamp?: bool = false; confirm?: bool = false`",
   },
   "fx.params.set.result": {
-    title: "fx.params.set result",
+    title: "ParamsSetResult",
+    description: "`{values, keyframeCreated, clamped}`.",
     type: "object",
     properties: {
       values: {
+        description: "Every parameter's value at the frame now.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
       keyframeCreated: {
+        description: "Whether a keyframe was made.",
         type: "boolean",
       },
       clamped: {
+        description: "The parameters held to their range.",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -59947,8 +56419,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "keyframeCreated",
       "clamped",
     ],
-    "x-spec": "`{values: object, keyframeCreated: bool, clamped: [string]}` or `needs_confirmation`",
-    additionalProperties: false,
   },
   "fx.particles.get.params": {
     title: "fx.particles.get parameters",
@@ -60113,448 +56583,1089 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "fx.preset.apply.params": {
-    title: "fx.preset.apply parameters",
+    title: "ApplyParams",
+    description: "`fx.preset.apply` parameters.",
     type: "object",
     properties: {
       presetId: {
+        description: "The preset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       effectId: {
+        description: "The effect, of the preset's type.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       frame: {
-        type: "integer",
+        description: "Scene frame `values` are answered for (default: the current one, or the nearest of the effect's frames).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "presetId",
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`presetId: id; effectId: id; blockId?: id; frame?: int`",
   },
   "fx.preset.apply.result": {
-    title: "fx.preset.apply result",
+    title: "Applied",
+    description: "`{effectId, values}`.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The particle effect's block.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       values: {
+        description: "Every parameter's value at the frame now.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
     },
     required: [
       "effectId",
       "values",
     ],
-    "x-spec": "`{effectId, blockId?, values: object}`",
-    additionalProperties: false,
   },
   "fx.preset.changed.params": {
-    title: "fx.preset.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
+  },
+  "fx.preset.changed.Change": {
+    description: "What happened to a preset.",
+    oneOf: [
+      {
+        description: "Saved, also over an older one.",
+        type: "string",
+        const: "created",
+      },
+      {
+        description: "Renamed.",
+        type: "string",
+        const: "renamed",
+      },
+      {
+        description: "Deleted.",
+        type: "string",
+        const: "deleted",
+      },
+      {
+        description: "Read from a file.",
+        type: "string",
+        const: "imported",
+      },
+    ],
   },
   "fx.preset.changed.result": {
-    title: "fx.preset.changed result",
+    title: "PresetChanged",
+    description: "`fx.preset.changed` payload.",
     type: "object",
     properties: {
       presetId: {
+        description: "The preset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       change: {
-        type: "string",
-        enum: [
-          "created",
-          "renamed",
-          "deleted",
-          "imported",
-        ],
+        description: "What happened.",
+        $ref: "#/$defs/fx.preset.changed.Change",
       },
     },
     required: [
       "presetId",
       "change",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{presetId, change: enum \"created\"|\"renamed\"|\"deleted\"|\"imported\"}`",
-    additionalProperties: false,
   },
-  "fx.preset.create.spec.Preset": {
+  "fx.preset.create.Preset": {
+    description: "A preset (06 §3.7).",
     type: "object",
     properties: {
       id: {
+        description: "Its id (ignored in a body given to a command or read from a file).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        default: "",
       },
       name: {
+        description: "Its name, 1 to 60 characters, unique among the presets of its effect type and source.",
         type: "string",
-        maxLength: 65536,
+        default: "",
       },
       source: {
-        type: "string",
-        enum: [
-          "builtin",
-          "user",
-        ],
+        description: "Where it comes from (ignored in a body given to a command or read from a file).",
+        $ref: "#/$defs/fx.preset.create.Source",
+        default: "user",
       },
       effectType: {
-        type: "string",
-        maxLength: 65536,
+        description: "The effect type it is for.",
+        $ref: "#/$defs/fx.preset.create.FxType",
       },
       particleType: {
-        type: "string",
-        maxLength: 65536,
+        description: "Particle presets: the particle type it sets.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       variant: {
-        type: "string",
-        maxLength: 65536,
+        description: "Particle presets: the variant.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       tags: {
+        description: "Words to filter by.",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
-      },
-      thumbnail: {
-        type: "string",
-        maxLength: 16777216,
-        description: "PNG, base64",
+        default: [],
       },
       static: {
+        description: "Values of parameters that take no keyframes; the ones left out keep the effect's.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "Values for static parameters (only those present are applied) — shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
+        default: {},
       },
       dynamic: {
+        description: "Values or keyframes of parameters that do.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "For each animatable parameter either a constant value or a keyframe list `[{frame, value, interpolation?}]` with frames relative to the block or effect start (1 = first frame) — shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: {
+          $ref: "#/$defs/fx.preset.create.Motion",
+        },
+        default: {},
       },
       spriteSetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Particle presets: the sprite set.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       background: {
-        type: "string",
-        maxLength: 65536,
+        description: "Particle presets: the background.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       seed: {
-        type: "integer",
+        description: "Particle presets: a fixed seed.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+        default: null,
       },
       version: {
+        description: "The version of this form: 1.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+        default: 1,
+      },
+      thumbnail: {
+        description: "A PNG in base64, with `includeThumbnail` (ignored in a body given to a command or read from a file).",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
-    required: [
-      "id",
-      "name",
-      "source",
-      "effectType",
-      "tags",
-      "thumbnail",
-      "static",
-      "dynamic",
-      "version",
-    ],
     additionalProperties: false,
-    "x-specSection": "06",
+    required: [
+      "effectType",
+    ],
+  },
+  "fx.preset.create.Source": {
+    description: "Where a preset comes from.",
+    oneOf: [
+      {
+        description: "Shipped with the application; read-only.",
+        type: "string",
+        const: "builtin",
+      },
+      {
+        description: "The user's.",
+        type: "string",
+        const: "user",
+      },
+    ],
+  },
+  "fx.preset.create.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
+        type: "string",
+        const: "skeleton",
+      },
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
+      },
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
+  },
+  "fx.preset.create.Motion": {
+    description: "An animatable parameter of a preset.",
+    anyOf: [
+      {
+        description: "The same at every frame.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
+        additionalProperties: false,
+        required: [
+          "value",
+        ],
+      },
+      {
+        description: "Animated.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "In order.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.preset.create.PresetKey",
+            },
+          },
+        },
+        additionalProperties: false,
+        required: [
+          "keyframes",
+        ],
+      },
+    ],
+  },
+  "fx.preset.create.PresetKey": {
+    description: "One keyframe of a preset.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "From the effect's start: 1 is its first frame.",
+        type: "integer",
+        maximum: 100000,
+        minimum: 1,
+      },
+      value: {
+        description: "The value.",
+        type: "number",
+      },
+      interpolation: {
+        description: "The way to the next keyframe (default: the one new keyframes get).",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preset.create.Easing",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
+  },
+  "fx.preset.create.Easing": {
+    description: "Easing presets (05 §10.4).",
+    oneOf: [
+      {
+        description: "Hold, then step.",
+        type: "string",
+        const: "constant",
+      },
+      {
+        description: "Straight line.",
+        type: "string",
+        const: "linear",
+      },
+      {
+        description: "Slow start, slow end.",
+        type: "string",
+        const: "easeInOut",
+      },
+      {
+        description: "Fast start, fast end.",
+        type: "string",
+        const: "fastInOut",
+      },
+      {
+        description: "Strong slow start and end.",
+        type: "string",
+        const: "extremeEaseInOut",
+      },
+      {
+        description: "Strong fast start and end.",
+        type: "string",
+        const: "extremeFastInOut",
+      },
+      {
+        description: "Ease in.",
+        type: "string",
+        const: "slowAcceleration",
+      },
+      {
+        description: "Ease out.",
+        type: "string",
+        const: "slowDeceleration",
+      },
+    ],
+  },
+  "fx.preset.create.OnConflict": {
+    description: "What to do about a user preset with the same name.",
+    oneOf: [
+      {
+        description: "Ask first: the call answers `needs_confirmation`.",
+        type: "string",
+        const: "fail",
+      },
+      {
+        description: "Put this one in its place.",
+        type: "string",
+        const: "replace",
+      },
+      {
+        description: "Number the new name.",
+        type: "string",
+        const: "rename",
+      },
+    ],
   },
   "fx.preset.create.params": {
-    title: "fx.preset.create parameters",
+    title: "CreateParams",
+    description: "`fx.preset.create` parameters: an effect, or a body.",
     type: "object",
     properties: {
       name: {
+        description: "The preset's name, 1 to 60 characters.",
         type: "string",
-        maxLength: 65536,
-        description: "(1–60)",
       },
       effectId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The effect whose values and keyframes to save.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A block of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       body: {
-        $ref: "#/$defs/fx.preset.create.spec.Preset",
+        description: "A whole preset instead of an effect; `name` and `tags` stand over its own.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preset.create.Preset",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
       },
       tags: {
-        type: "array",
+        description: "Words to filter by.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
+        default: null,
       },
       includeSeed: {
+        description: "Save a particle effect's seed too.",
         type: "boolean",
         default: false,
       },
       onConflict: {
-        type: "string",
-        enum: [
-          "fail",
-          "replace",
-          "rename",
-        ],
-        default: "fail",
+        description: "What to do about a user preset with the same name.",
+        $ref: "#/$defs/fx.preset.create.OnConflict",
       },
     },
+    additionalProperties: false,
     required: [
       "name",
     ],
-    additionalProperties: false,
-    "x-spec": "`name: string (1–60); effectId?: id; blockId?: id; body?: Preset; tags?: [string]; includeSeed?: bool = false; onConflict?: enum \"fail\"|\"replace\"|\"rename\" = \"fail\"`",
   },
   "fx.preset.create.result": {
-    title: "fx.preset.create result",
+    title: "Created",
+    description: "`{presetId}`.",
     type: "object",
     properties: {
       presetId: {
+        description: "The preset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "presetId",
     ],
-    "x-spec": "`{presetId}` or `needs_confirmation`",
-    additionalProperties: false,
   },
   "fx.preset.delete.params": {
-    title: "fx.preset.delete parameters",
+    title: "DeleteParams",
+    description: "`fx.preset.delete` parameters.",
     type: "object",
     properties: {
       presetId: {
+        description: "The user preset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       confirm: {
+        description: "Delete it (without this the call answers `needs_confirmation`): there is no undo.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "presetId",
     ],
-    additionalProperties: false,
-    "x-spec": "`presetId: id; confirm?: bool = false`",
   },
   "fx.preset.delete.result": {
-    title: "fx.preset.delete result",
+    title: "Deleted",
+    description: "`{deleted}`.",
     type: "object",
     properties: {
       deleted: {
+        description: "Whether it was deleted.",
         type: "boolean",
       },
     },
     required: [
       "deleted",
     ],
-    "x-spec": "`{deleted: bool}` or `needs_confirmation`",
-    additionalProperties: false,
   },
   "fx.preset.export.params": {
-    title: "fx.preset.export parameters",
+    title: "ExportParams",
+    description: "`fx.preset.export` parameters.",
     type: "object",
     properties: {
       presetIds: {
+        description: "The presets, in the order written; built-in ones may be among them.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        minItems: 1,
+        maxItems: 1000,
       },
       path: {
+        description: "The file (`.json` is added when the name has no extension).",
         type: "string",
         minLength: 1,
         maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
       overwrite: {
+        description: "Replace an existing file (without it the call answers `needs_confirmation`).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "presetIds",
       "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`presetIds: [id]; path: path; overwrite?: bool = false`",
   },
   "fx.preset.export.result": {
-    title: "fx.preset.export result",
+    title: "Exported",
+    description: "`{path}`.",
     type: "object",
     properties: {
       path: {
+        description: "The file written.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
     },
     required: [
       "path",
     ],
-    "x-spec": "`{path}`",
-    additionalProperties: false,
   },
   "fx.preset.get.params": {
-    title: "fx.preset.get parameters",
+    title: "GetParams",
+    description: "`fx.preset.get` parameters.",
     type: "object",
     properties: {
       presetId: {
+        description: "The preset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       includeThumbnail: {
+        description: "Add a picture of what it does, 96 by 72 pixels.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "presetId",
     ],
-    additionalProperties: false,
-    "x-spec": "`presetId: id; includeThumbnail?: bool = false`",
   },
-  "fx.preset.get.spec.Preset": {
+  "fx.preset.get.Source": {
+    description: "Where a preset comes from.",
+    oneOf: [
+      {
+        description: "Shipped with the application; read-only.",
+        type: "string",
+        const: "builtin",
+      },
+      {
+        description: "The user's.",
+        type: "string",
+        const: "user",
+      },
+    ],
+  },
+  "fx.preset.get.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
+        type: "string",
+        const: "skeleton",
+      },
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
+      },
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
+  },
+  "fx.preset.get.Motion": {
+    description: "An animatable parameter of a preset.",
+    anyOf: [
+      {
+        description: "The same at every frame.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
+        additionalProperties: false,
+        required: [
+          "value",
+        ],
+      },
+      {
+        description: "Animated.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "In order.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.preset.get.PresetKey",
+            },
+          },
+        },
+        additionalProperties: false,
+        required: [
+          "keyframes",
+        ],
+      },
+    ],
+  },
+  "fx.preset.get.PresetKey": {
+    description: "One keyframe of a preset.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "From the effect's start: 1 is its first frame.",
+        type: "integer",
+        maximum: 100000,
+        minimum: 1,
+      },
+      value: {
+        description: "The value.",
+        type: "number",
+      },
+      interpolation: {
+        description: "The way to the next keyframe (default: the one new keyframes get).",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preset.get.Easing",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
+  },
+  "fx.preset.get.Easing": {
+    description: "Easing presets (05 §10.4).",
+    oneOf: [
+      {
+        description: "Hold, then step.",
+        type: "string",
+        const: "constant",
+      },
+      {
+        description: "Straight line.",
+        type: "string",
+        const: "linear",
+      },
+      {
+        description: "Slow start, slow end.",
+        type: "string",
+        const: "easeInOut",
+      },
+      {
+        description: "Fast start, fast end.",
+        type: "string",
+        const: "fastInOut",
+      },
+      {
+        description: "Strong slow start and end.",
+        type: "string",
+        const: "extremeEaseInOut",
+      },
+      {
+        description: "Strong fast start and end.",
+        type: "string",
+        const: "extremeFastInOut",
+      },
+      {
+        description: "Ease in.",
+        type: "string",
+        const: "slowAcceleration",
+      },
+      {
+        description: "Ease out.",
+        type: "string",
+        const: "slowDeceleration",
+      },
+    ],
+  },
+  "fx.preset.get.result": {
+    title: "Preset",
+    description: "A preset (06 §3.7).",
     type: "object",
     properties: {
       id: {
+        description: "Its id (ignored in a body given to a command or read from a file).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        default: "",
       },
       name: {
+        description: "Its name, 1 to 60 characters, unique among the presets of its effect type and source.",
         type: "string",
-        maxLength: 65536,
+        default: "",
       },
       source: {
-        type: "string",
-        enum: [
-          "builtin",
-          "user",
-        ],
+        description: "Where it comes from (ignored in a body given to a command or read from a file).",
+        $ref: "#/$defs/fx.preset.get.Source",
+        default: "user",
       },
       effectType: {
-        type: "string",
-        maxLength: 65536,
+        description: "The effect type it is for.",
+        $ref: "#/$defs/fx.preset.get.FxType",
       },
       particleType: {
-        type: "string",
-        maxLength: 65536,
+        description: "Particle presets: the particle type it sets.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       variant: {
-        type: "string",
-        maxLength: 65536,
+        description: "Particle presets: the variant.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       tags: {
+        description: "Words to filter by.",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
-      },
-      thumbnail: {
-        type: "string",
-        maxLength: 16777216,
-        description: "PNG, base64",
+        default: [],
       },
       static: {
+        description: "Values of parameters that take no keyframes; the ones left out keep the effect's.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "Values for static parameters (only those present are applied) — shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
+        default: {},
       },
       dynamic: {
+        description: "Values or keyframes of parameters that do.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "For each animatable parameter either a constant value or a keyframe list `[{frame, value, interpolation?}]` with frames relative to the block or effect start (1 = first frame) — shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: {
+          $ref: "#/$defs/fx.preset.get.Motion",
+        },
+        default: {},
       },
       spriteSetId: {
+        description: "Particle presets: the sprite set.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      background: {
+        description: "Particle presets: the background.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      seed: {
+        description: "Particle presets: a fixed seed.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+        default: null,
+      },
+      version: {
+        description: "The version of this form: 1.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+        default: 1,
+      },
+      thumbnail: {
+        description: "A PNG in base64, with `includeThumbnail` (ignored in a body given to a command or read from a file).",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "effectType",
+    ],
+  },
+  "fx.preset.import.OnImport": {
+    description: "`fx.preset.import`'s way with a name that is taken.",
+    oneOf: [
+      {
+        description: "Refuse the whole file (`fx.presetNameExists`).",
+        type: "string",
+        const: "fail",
+      },
+      {
+        description: "Put the file's preset in its place.",
+        type: "string",
+        const: "replace",
+      },
+      {
+        description: "Number the new name.",
+        type: "string",
+        const: "rename",
+      },
+    ],
+  },
+  "fx.preset.import.params": {
+    title: "ImportParams",
+    description: "`fx.preset.import` parameters.",
+    type: "object",
+    properties: {
+      path: {
+        description: "The preset file, or a file with one preset.",
         type: "string",
         minLength: 1,
         maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
-      background: {
+      onConflict: {
+        description: "What to do when a user preset has the name of one in the file.",
+        $ref: "#/$defs/fx.preset.import.OnImport",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "path",
+    ],
+  },
+  "fx.preset.import.result": {
+    title: "Imported",
+    description: "`{presetIds, skipped}`.",
+    type: "object",
+    properties: {
+      presetIds: {
+        description: "The presets added or replaced, in the file's order.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      skipped: {
+        description: "The names of the file's presets the library already has, values and all.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "presetIds",
+      "skipped",
+    ],
+  },
+  "fx.preset.list.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
         type: "string",
-        maxLength: 65536,
+        const: "skeleton",
       },
-      seed: {
-        type: "integer",
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
       },
-      version: {
-        type: "integer",
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
+  },
+  "fx.preset.list.SourceFilter": {
+    description: "Which presets to list.",
+    oneOf: [
+      {
+        description: "The built-in ones.",
+        type: "string",
+        const: "builtin",
+      },
+      {
+        description: "The user's.",
+        type: "string",
+        const: "user",
+      },
+      {
+        description: "Both.",
+        type: "string",
+        const: "all",
+      },
+    ],
+  },
+  "fx.preset.list.params": {
+    title: "ListParams",
+    description: "`fx.preset.list` parameters.",
+    type: "object",
+    properties: {
+      effectType: {
+        description: "Only presets for this effect type.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preset.list.FxType",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
+      },
+      particleType: {
+        description: "Only presets for this particle type.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      source: {
+        description: "Only presets from here.",
+        $ref: "#/$defs/fx.preset.list.SourceFilter",
+      },
+      tags: {
+        description: "Only presets with all of these tags.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+        default: [],
+      },
+    },
+    additionalProperties: false,
+  },
+  "fx.preset.list.Listed": {
+    description: "One preset of `fx.preset.list`.",
+    type: "object",
+    properties: {
+      id: {
+        description: "The preset.",
+        type: "string",
+      },
+      name: {
+        description: "Its name.",
+        type: "string",
+      },
+      source: {
+        description: "Where it comes from.",
+        $ref: "#/$defs/fx.preset.list.Source",
+      },
+      effectType: {
+        description: "The effect type it is for.",
+        $ref: "#/$defs/fx.preset.list.FxType",
+      },
+      particleType: {
+        description: "The particle type it sets.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      variant: {
+        description: "The variant.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      tags: {
+        description: "Its tags.",
+        type: "array",
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
@@ -60563,217 +57674,92 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "source",
       "effectType",
       "tags",
-      "thumbnail",
-      "static",
-      "dynamic",
-      "version",
     ],
-    additionalProperties: false,
-    "x-specSection": "06",
   },
-  "fx.preset.get.result": {
-    $ref: "#/$defs/fx.preset.get.spec.Preset",
-    title: "fx.preset.get result",
-    "x-spec": "`Preset`",
-  },
-  "fx.preset.import.params": {
-    title: "fx.preset.import parameters",
-    type: "object",
-    properties: {
-      path: {
+  "fx.preset.list.Source": {
+    description: "Where a preset comes from.",
+    oneOf: [
+      {
+        description: "Shipped with the application; read-only.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
+        const: "builtin",
       },
-      onConflict: {
+      {
+        description: "The user's.",
         type: "string",
-        enum: [
-          "fail",
-          "replace",
-          "rename",
-        ],
-        default: "rename",
+        const: "user",
       },
-    },
-    required: [
-      "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`path: path; onConflict?: enum \"fail\"|\"replace\"|\"rename\" = \"rename\"`",
-  },
-  "fx.preset.import.result": {
-    title: "fx.preset.import result",
-    type: "object",
-    properties: {
-      presetIds: {
-        type: "array",
-        items: {
-          type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
-        },
-        maxItems: 100000,
-      },
-      skipped: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
-      },
-    },
-    required: [
-      "presetIds",
-      "skipped",
-    ],
-    "x-spec": "`{presetIds: [id], skipped: [string]}`",
-    additionalProperties: false,
-  },
-  "fx.preset.list.params": {
-    title: "fx.preset.list parameters",
-    type: "object",
-    properties: {
-      effectType: {
-        type: "string",
-        description: "one of the values the owning section lists (effect type)",
-      },
-      particleType: {
-        type: "string",
-        maxLength: 65536,
-      },
-      source: {
-        type: "string",
-        enum: [
-          "builtin",
-          "user",
-          "all",
-        ],
-        default: "all",
-      },
-      tags: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
-      },
-    },
-    additionalProperties: false,
-    "x-spec": "`effectType?: enum (effect type); particleType?: string; source?: enum \"builtin\"|\"user\"|\"all\" = \"all\"; tags?: [string]`",
   },
   "fx.preset.list.result": {
-    title: "fx.preset.list result",
+    title: "ListResult",
+    description: "`{presets}`.",
     type: "object",
     properties: {
       presets: {
+        description: "The built-in ones first.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-              description: "(1–60)",
-            },
-            source: {
-              type: "string",
-              default: "all",
-            },
-            effectType: {
-              type: "string",
-              description: "one of the values the owning section lists (effect type)",
-            },
-            particleType: {
-              type: "string",
-              maxLength: 65536,
-            },
-            variant: {
-              type: "string",
-              maxLength: 65536,
-            },
-            tags: {
-              type: "array",
-              items: {
-                type: "string",
-                maxLength: 65536,
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "id",
-            "name",
-            "source",
-            "effectType",
-            "particleType",
-            "variant",
-            "tags",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.preset.list.Listed",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "presets",
     ],
-    "x-spec": "`{presets: [{id, name, source, effectType, particleType, variant, tags}]}`",
-    additionalProperties: false,
+  },
+  "fx.preset.rename.OnTaken": {
+    description: "What to do when the new name is taken.",
+    oneOf: [
+      {
+        description: "Refuse (`fx.presetNameExists`).",
+        type: "string",
+        const: "fail",
+      },
+      {
+        description: "Number the new name.",
+        type: "string",
+        const: "rename",
+      },
+    ],
   },
   "fx.preset.rename.params": {
-    title: "fx.preset.rename parameters",
+    title: "RenameParams",
+    description: "`fx.preset.rename` parameters.",
     type: "object",
     properties: {
       presetId: {
+        description: "The user preset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "The new name, 1 to 60 characters.",
         type: "string",
-        maxLength: 65536,
       },
       onConflict: {
-        type: "string",
-        enum: [
-          "fail",
-          "rename",
-        ],
-        default: "fail",
+        description: "What to do when another user preset has the name.",
+        $ref: "#/$defs/fx.preset.rename.OnTaken",
       },
     },
+    additionalProperties: false,
     required: [
       "presetId",
       "name",
     ],
-    additionalProperties: false,
-    "x-spec": "`presetId: id; name: string; onConflict?: enum \"fail\"|\"rename\" = \"fail\"`",
   },
   "fx.preset.rename.result": {
-    title: "fx.preset.rename result",
+    title: "Renamed",
+    description: "`{name}`.",
     type: "object",
     properties: {
       name: {
+        description: "The name it has now.",
         type: "string",
-        maxLength: 65536,
       },
     },
     required: [
       "name",
     ],
-    "x-spec": "`{name}`",
-    additionalProperties: false,
   },
   "fx.preview.cache.delete.params": {
     title: "fx.preview.cache.delete parameters",
@@ -61180,120 +58166,288 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     "x-spec": "`{stopped: bool}`",
     additionalProperties: false,
   },
+  "fx.renderList.get.Quality": {
+    description: "Quality (09 §11.2).",
+    oneOf: [
+      {
+        description: "The final-quality renderer.",
+        type: "string",
+        const: "final",
+      },
+      {
+        description: "The interactive renderer's output (until M4 C4.2: as final, SI-107).",
+        type: "string",
+        const: "draft",
+      },
+    ],
+  },
   "fx.renderList.get.params": {
-    title: "fx.renderList.get parameters",
+    title: "RenderListParams",
+    description: "`fx.renderList.get` parameters.",
     type: "object",
     properties: {
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene (default: the current one).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       frame: {
+        description: "Scene frame.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       quality: {
-        type: "string",
-        enum: [
-          "draft",
-          "final",
-        ],
-        default: "final",
+        description: "`final`: what a final render draws; `draft`: what the views draw, the all-effects switch honoured.",
+        $ref: "#/$defs/fx.renderList.get.Quality",
       },
       includeParticles: {
+        description: "Add a row per particle.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "frame",
     ],
-    additionalProperties: false,
-    "x-spec": "`sceneId?: id; frame: int; quality?: enum \"draft\"|\"final\" = \"final\"; includeParticles?: bool = false`",
+  },
+  "fx.renderList.get.RenderItem": {
+    description: "One row of the render list.",
+    type: "object",
+    properties: {
+      order: {
+        description: "Its place, 0 drawn first.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      elementId: {
+        description: "The element; of a scope, its effect.",
+        type: "string",
+      },
+      drawingId: {
+        description: "The drawing shown.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      kind: {
+        description: "What it is.",
+        $ref: "#/$defs/fx.renderList.get.ItemKind",
+      },
+      scope: {
+        description: "Of a scope: what the effect does with the image.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.renderList.get.ScopeName",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
+      effectId: {
+        description: "Of a scope: the effect.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      mask: {
+        description: "Part of a clip's mask: its shape counts and it is not drawn.",
+        type: "boolean",
+      },
+      worldMatrix: {
+        description: "Where it is in the scene, 16 numbers row-major; a shadow's copy already moved.",
+        type: "array",
+        items: {
+          type: "number",
+        },
+      },
+      colourTransform: {
+        description: "The colour transform applied to it: of a drawing, the ones above it that need no image of their own.",
+        $ref: "#/$defs/fx.renderList.get.ColourOut",
+      },
+    },
+    required: [
+      "order",
+      "elementId",
+      "kind",
+      "worldMatrix",
+      "colourTransform",
+    ],
+  },
+  "fx.renderList.get.ItemKind": {
+    description: "What an item is.",
+    oneOf: [
+      {
+        description: "A drawing with strokes or fills.",
+        type: "string",
+        const: "vector",
+      },
+      {
+        description: "An image, or a drawing that holds bitmaps only.",
+        type: "string",
+        const: "bitmap",
+      },
+      {
+        description: "A drawing that holds text only.",
+        type: "string",
+        const: "text",
+      },
+      {
+        description: "What follows, to the matching `scopeEnd`, is drawn as one image that the effect changes.",
+        type: "string",
+        const: "scopeBegin",
+      },
+      {
+        description: "The end of the innermost open scope.",
+        type: "string",
+        const: "scopeEnd",
+      },
+    ],
+  },
+  "fx.renderList.get.ScopeName": {
+    description: "A scope's operation.",
+    oneOf: [
+      {
+        description: "Kept inside the mask, whose items come first, each with `mask: true`.",
+        type: "string",
+        const: "clip",
+      },
+      {
+        description: "Its colours transformed as one picture.",
+        type: "string",
+        const: "flatten",
+      },
+      {
+        description: "Blurred.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "One colour in the items' shape: a shadow.",
+        type: "string",
+        const: "shadowPass",
+      },
+    ],
+  },
+  "fx.renderList.get.ColourOut": {
+    description: "`{mult, add}`, each red, green, blue, alpha.",
+    type: "object",
+    properties: {
+      mult: {
+        description: "Factors, 0 to 1.",
+        type: "array",
+        items: {
+          type: "number",
+        },
+        minItems: 4,
+        maxItems: 4,
+      },
+      add: {
+        description: "Added after the factors, −255 to 255.",
+        type: "array",
+        items: {
+          type: "number",
+        },
+        minItems: 4,
+        maxItems: 4,
+      },
+    },
+    required: [
+      "mult",
+      "add",
+    ],
   },
   "fx.renderList.get.result": {
-    title: "fx.renderList.get result",
+    title: "RenderItems",
+    description: "`{items}`.",
     type: "object",
     properties: {
       items: {
+        description: "Back to front.",
         type: "array",
         items: {
-          type: "object",
-          properties: {},
-          additionalProperties: false,
-          "x-placeholder": true,
-          description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-          "x-undefinedType": "RenderItem",
-          "x-specIssue": "SI-030",
+          $ref: "#/$defs/fx.renderList.get.RenderItem",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "items",
     ],
-    "x-spec": "`{items: [RenderItem]}`",
-    additionalProperties: false,
   },
   "fx.renderer.capabilities.get.params": {
-    title: "fx.renderer.capabilities.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "fx.renderer.capabilities.get.result": {
-    title: "fx.renderer.capabilities.get result",
+    title: "Capabilities",
+    description: "`{gpuAccelerated, maxTextureSize, interactiveAntialiasingSupported, systemMemoryMB, recommendedTextureCacheMB}`.",
     type: "object",
     properties: {
       gpuAccelerated: {
+        description: "Whether the views are drawn by a graphics processor (`false` without a window).",
         type: "boolean",
       },
       maxTextureSize: {
-        type: "number",
+        description: "The longest side of a texture the views take; without a window, of an image the final renderer takes.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       interactiveAntialiasingSupported: {
+        description: "Whether the views can smooth edges. Final renders always do.",
         type: "boolean",
       },
       systemMemoryMB: {
-        type: "number",
+        description: "The computer's memory in MB (`null` when it cannot be read).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 18446744073709551615n,
+        minimum: 0,
       },
       recommendedTextureCacheMB: {
-        type: "number",
+        description: "The texture cache recommended for it, in MB.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
       "gpuAccelerated",
       "maxTextureSize",
       "interactiveAntialiasingSupported",
-      "systemMemoryMB",
       "recommendedTextureCacheMB",
     ],
-    "x-spec": "`{gpuAccelerated, maxTextureSize, interactiveAntialiasingSupported, systemMemoryMB, recommendedTextureCacheMB}`",
-    additionalProperties: false,
   },
   "fx.renderer.options.changed.params": {
-    title: "fx.renderer.options.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "fx.renderer.options.changed.result": {
-    title: "fx.renderer.options.changed result",
+    title: "OptionsChanged",
+    description: "`fx.renderer.options.changed` payload.",
     type: "object",
     properties: {
       values: {
+        description: "The options that changed, with their values now.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
       restartRequired: {
+        description: "Whether one of them waits for a restart.",
         type: "boolean",
       },
     },
@@ -61301,68 +58455,56 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "values",
       "restartRequired",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{values, restartRequired}`",
-    additionalProperties: false,
   },
   "fx.renderer.options.get.params": {
-    title: "fx.renderer.options.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "fx.renderer.options.get.result": {
-    title: "fx.renderer.options.get result",
+    title: "OptionsOut",
+    description: "`{values}`.",
     type: "object",
     properties: {
       values: {
+        description: "`interactiveAntialiasing`, `antialiasToolOverlays`, `smoothMotionPaths`, `filterTextures`,\n`fastCentrelineStrokes`, `displayBitmapMaxSize` (0: no cap), `bitmapMemoryPercent`, `overlayBuffering`,\n`finalHighQualityTextures`, `finalTextureCacheMB` and `previewCacheMB`.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
     },
     required: [
       "values",
     ],
-    "x-spec": "`{values: object}`",
-    additionalProperties: false,
   },
   "fx.renderer.options.set.params": {
-    title: "fx.renderer.options.set parameters",
+    title: "OptionsSetParams",
+    description: "`fx.renderer.options.set` parameters.",
     type: "object",
     properties: {
       values: {
+        description: "New values by option name (`fx.renderer.options.get` lists them); the others stay.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
     },
+    additionalProperties: false,
     required: [
       "values",
     ],
-    additionalProperties: false,
-    "x-spec": "`values: object`",
   },
   "fx.renderer.options.set.result": {
-    title: "fx.renderer.options.set result",
+    title: "OptionsSet",
+    description: "`{values, restartRequired}`.",
     type: "object",
     properties: {
       values: {
+        description: "Every option now.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
       restartRequired: {
+        description: "Whether a change of this call waits for a restart.",
         type: "boolean",
       },
     },
@@ -61370,70 +58512,88 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "values",
       "restartRequired",
     ],
-    "x-spec": "`{values: object, restartRequired: bool}`",
-    additionalProperties: false,
   },
   "fx.shake.displacement.get.params": {
-    title: "fx.shake.displacement.get parameters",
+    title: "DisplacementParams",
+    description: "`fx.shake.displacement.get` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The Shake effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "integer",
+        description: "First scene frame (default: the effect's first).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       endFrame: {
-        type: "integer",
+        description: "Last scene frame (default: the effect's last).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; startFrame?: int; endFrame?: int`",
+  },
+  "fx.shake.displacement.get.Displacement": {
+    description: "The displacement at one frame, in fields of the effect's space.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "Scene frame.",
+        type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
+      },
+      dx: {
+        description: "East.",
+        type: "number",
+      },
+      dy: {
+        description: "North.",
+        type: "number",
+      },
+      dz: {
+        description: "Front.",
+        type: "number",
+      },
+    },
+    required: [
+      "frame",
+      "dx",
+      "dy",
+      "dz",
+    ],
   },
   "fx.shake.displacement.get.result": {
-    title: "fx.shake.displacement.get result",
+    title: "DisplacementResult",
+    description: "`{samples}`.",
     type: "object",
     properties: {
       samples: {
+        description: "One per frame; zero where the effect does not act.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            frame: {
-              type: "number",
-            },
-            dx: {
-              type: "number",
-            },
-            dy: {
-              type: "number",
-            },
-            dz: {
-              type: "number",
-            },
-          },
-          required: [
-            "frame",
-            "dx",
-            "dy",
-            "dz",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.shake.displacement.get.Displacement",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "samples",
     ],
-    "x-spec": "`{samples: [{frame, dx, dy, dz}]}` (fields)",
-    additionalProperties: false,
   },
   "fx.simulation.run.params": {
     title: "fx.simulation.run parameters",
@@ -61620,64 +58780,91 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "fx.timing.set.params": {
-    title: "fx.timing.set parameters",
+    title: "TimingParams",
+    description: "`fx.timing.set` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "integer",
+        description: "New first frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       duration: {
-        type: "integer",
-        minimum: 1,
+        description: "New length of one run of its animation, in frames.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       loops: {
-        type: "integer",
-        minimum: 1,
-        maximum: 999,
+        description: "New number of runs, 1 to 999.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       scaleKeys: {
+        description: "With a new duration, move the keyframes in proportion; without this they stay and those past the end go.",
         type: "boolean",
         default: true,
       },
       confirm: {
+        description: "Remove keyframes past the new end (without it the call answers `needs_confirmation`).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; startFrame?: int; duration?: int (≥1); loops?: int (1–999); scaleKeys?: bool = true; confirm?: bool = false`",
   },
   "fx.timing.set.result": {
-    title: "fx.timing.set result",
+    title: "TimingOut",
+    description: "`{startFrame, duration, loops, removedKeyframes}`.",
     type: "object",
     properties: {
       startFrame: {
+        description: "First frame.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       duration: {
+        description: "Frames of one run.",
         type: "integer",
-        minimum: 1,
+        maximum: 2147483647,
+        minimum: 0,
       },
       loops: {
+        description: "Runs.",
         type: "integer",
-        minimum: 1,
-        maximum: 999,
+        maximum: 2147483647,
+        minimum: 0,
       },
       removedKeyframes: {
+        description: "The scene frames keyframes were removed from.",
         type: "array",
         items: {
           type: "integer",
+          maximum: 9223372036854775807n,
+          minimum: -9223372036854775808n,
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -61686,523 +58873,538 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "loops",
       "removedKeyframes",
     ],
-    "x-spec": "`{startFrame, duration, loops, removedKeyframes: [int]}` or `needs_confirmation`",
-    additionalProperties: false,
+  },
+  "fx.types.get.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
+        type: "string",
+        const: "skeleton",
+      },
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
+      },
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
   },
   "fx.types.get.params": {
-    title: "fx.types.get parameters",
+    title: "TypesGetParams",
+    description: "`fx.types.get` parameters.",
     type: "object",
     properties: {
       effectType: {
-        type: "string",
-        description: "one of the values the owning section lists (as above)",
+        description: "The type.",
+        $ref: "#/$defs/fx.types.get.FxType",
       },
       particleType: {
-        type: "string",
-        maxLength: 65536,
+        description: "Only this particle type of a particle effect.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectType",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectType: enum (as above); particleType?: string`",
   },
-  "fx.types.get.spec.TypeDescriptor": {
+  "fx.types.get.Flags": {
+    description: "The flags of an effect type (06 §2.2).",
+    type: "object",
+    properties: {
+      compositing: {
+        description: "The elements under it are always made one picture first. A Colour Transform does so only while its `flatten` is\non, which `fx.get` reports per effect.",
+        type: "boolean",
+      },
+      transform: {
+        description: "It moves the elements under it.",
+        type: "boolean",
+      },
+      loopable: {
+        description: "It can repeat its animation.",
+        type: "boolean",
+      },
+      sequenced: {
+        description: "It is made of blocks.",
+        type: "boolean",
+      },
+      animatable: {
+        description: "It has parameters that take keyframes.",
+        type: "boolean",
+      },
+    },
+    required: [
+      "compositing",
+      "transform",
+      "loopable",
+      "sequenced",
+      "animatable",
+    ],
+  },
+  "fx.types.get.ParamSlot": {
+    description: "Slot of an effect-parameter element (06 §2.3).",
+    oneOf: [
+      {
+        description: "Clipping mask.",
+        type: "string",
+        const: "mask",
+      },
+      {
+        description: "Particle sprites.",
+        type: "string",
+        const: "sprites",
+      },
+      {
+        description: "Skeleton bones.",
+        type: "string",
+        const: "bones",
+      },
+      {
+        description: "Skeleton skin.",
+        type: "string",
+        const: "skin",
+      },
+    ],
+  },
+  "fx.types.get.ParticleTypeInfo": {
+    description: "One particle type of a particle effect.",
     type: "object",
     properties: {
       type: {
-        type: "string",
-        maxLength: 65536,
+        description: "The type.",
+        $ref: "#/$defs/fx.types.get.ParticleType",
       },
-      displayName: {
-        type: "string",
-        maxLength: 65536,
-      },
-      flags: {
-        type: "object",
-        properties: {
-          compositing: {
-            type: "boolean",
-          },
-          transform: {
-            type: "boolean",
-          },
-          loopable: {
-            type: "boolean",
-          },
-          sequenced: {
-            type: "boolean",
-          },
-          animatable: {
-            type: "boolean",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "compositing",
-          "transform",
-          "loopable",
-          "sequenced",
-          "animatable",
-        ],
-      },
-      slots: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
-      },
-      paramsSchema: {
-        type: "object",
-        properties: {
-          type: {
-            type: "string",
-            maxLength: 65536,
-          },
-          properties: {
-            type: "object",
-            properties: {
-              axis: {
-                type: "object",
-                properties: {
-                  enum: {
-                    type: "array",
-                    items: {
-                      type: "string",
-                      maxLength: 65536,
-                    },
-                    maxItems: 100000,
-                  },
-                  default: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "enum",
-                  "default",
-                  "animatable",
-                ],
-              },
-              waveTime: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  minimum: {
-                    type: "number",
-                  },
-                  maximum: {
-                    type: "number",
-                  },
-                  default: {
-                    type: "number",
-                  },
-                  unit: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "type",
-                  "minimum",
-                  "maximum",
-                  "default",
-                  "unit",
-                  "animatable",
-                ],
-              },
-              decayHalfLifeFrames: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  minimum: {
-                    type: "number",
-                  },
-                  maximum: {
-                    type: "number",
-                  },
-                  default: {
-                    type: "number",
-                  },
-                  unit: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "type",
-                  "minimum",
-                  "maximum",
-                  "default",
-                  "unit",
-                  "animatable",
-                ],
-              },
-              amplitude: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  minimum: {
-                    type: "number",
-                  },
-                  maximum: {
-                    type: "number",
-                  },
-                  default: {
-                    type: "number",
-                  },
-                  unit: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "type",
-                  "minimum",
-                  "maximum",
-                  "default",
-                  "unit",
-                  "animatable",
-                ],
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "axis",
-              "waveTime",
-              "decayHalfLifeFrames",
-              "amplitude",
-            ],
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "type",
-          "properties",
-        ],
-      },
-      particleTypes: {
-        type: [
-          "string",
-          "number",
-          "boolean",
-          "null",
-        ],
-        "x-placeholder": true,
-        description: "type not stated by the owning section (spec issue); a scalar",
-        "x-specIssue": "SI-030",
+      maxParticles: {
+        description: "The most particles one block may hold.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
-    additionalProperties: false,
+    required: [
+      "type",
+      "maxParticles",
+    ],
+  },
+  "fx.types.get.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
+  },
+  "fx.types.get.result": {
+    title: "TypeDescriptor",
+    description: "One effect type (06 §8.4).",
+    type: "object",
+    properties: {
+      type: {
+        description: "The type.",
+        $ref: "#/$defs/fx.types.get.FxType",
+      },
+      displayName: {
+        description: "Its name in the application.",
+        type: "string",
+      },
+      flags: {
+        description: "What it does.",
+        $ref: "#/$defs/fx.types.get.Flags",
+      },
+      slots: {
+        description: "Its parameter elements.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/fx.types.get.ParamSlot",
+        },
+      },
+      paramsSchema: {
+        description: "A JSON Schema of its parameters; `animatable` and `unit` beside the usual members.",
+      },
+      particleTypes: {
+        description: "Particle effects: the particle types it offers. `null` for every other type.",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          $ref: "#/$defs/fx.types.get.ParticleTypeInfo",
+        },
+      },
+    },
     required: [
       "type",
       "displayName",
       "flags",
       "slots",
       "paramsSchema",
-      "particleTypes",
     ],
-    "x-specSection": "06",
   },
-  "fx.types.get.result": {
-    $ref: "#/$defs/fx.types.get.spec.TypeDescriptor",
-    title: "fx.types.get result",
-    "x-spec": "`TypeDescriptor`",
+  "fx.types.list.FxType": {
+    description: "An effect type as the `fx` commands name it (06 §2.1).",
+    oneOf: [
+      {
+        description: "Skeleton (05 §13).",
+        type: "string",
+        const: "skeleton",
+      },
+      {
+        description: "Colour Transform.",
+        type: "string",
+        const: "colourTransform",
+      },
+      {
+        description: "Clipping.",
+        type: "string",
+        const: "clipping",
+      },
+      {
+        description: "Drop Shadow.",
+        type: "string",
+        const: "dropShadow",
+      },
+      {
+        description: "Blur.",
+        type: "string",
+        const: "blur",
+      },
+      {
+        description: "Shake.",
+        type: "string",
+        const: "shake",
+      },
+      {
+        description: "Natural-phenomena particles.",
+        type: "string",
+        const: "natureParticles",
+      },
+      {
+        description: "Action and impact particles.",
+        type: "string",
+        const: "actionParticles",
+      },
+    ],
   },
   "fx.types.list.params": {
-    title: "fx.types.list parameters",
+    title: "TypesListParams",
+    description: "`fx.types.list` parameters.",
     type: "object",
     properties: {
       effectType: {
-        type: "string",
-        enum: [
-          "skeleton",
-          "colourTransform",
-          "clipping",
-          "dropShadow",
-          "blur",
-          "shake",
-          "natureParticles",
-          "actionParticles",
+        description: "Only this type.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.types.list.FxType",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       includeDefaults: {
+        description: "Include each parameter's default.",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`effectType?: enum \"skeleton\"|\"colourTransform\"|\"clipping\"|\"dropShadow\"|\"blur\"|\"shake\"|\"natureParticles\"|\"actionParticles\"; includeDefaults?: bool = true`",
   },
-  "fx.types.list.spec.TypeDescriptor": {
+  "fx.types.list.TypeDescriptor": {
+    description: "One effect type (06 §8.4).",
     type: "object",
     properties: {
       type: {
-        type: "string",
-        maxLength: 65536,
+        description: "The type.",
+        $ref: "#/$defs/fx.types.list.FxType",
       },
       displayName: {
+        description: "Its name in the application.",
         type: "string",
-        maxLength: 65536,
       },
       flags: {
-        type: "object",
-        properties: {
-          compositing: {
-            type: "boolean",
-          },
-          transform: {
-            type: "boolean",
-          },
-          loopable: {
-            type: "boolean",
-          },
-          sequenced: {
-            type: "boolean",
-          },
-          animatable: {
-            type: "boolean",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "compositing",
-          "transform",
-          "loopable",
-          "sequenced",
-          "animatable",
-        ],
+        description: "What it does.",
+        $ref: "#/$defs/fx.types.list.Flags",
       },
       slots: {
+        description: "Its parameter elements.",
         type: "array",
         items: {
-          type: "string",
-          maxLength: 65536,
+          $ref: "#/$defs/fx.types.list.ParamSlot",
         },
-        maxItems: 100000,
       },
       paramsSchema: {
-        type: "object",
-        properties: {
-          type: {
-            type: "string",
-            maxLength: 65536,
-          },
-          properties: {
-            type: "object",
-            properties: {
-              axis: {
-                type: "object",
-                properties: {
-                  enum: {
-                    type: "array",
-                    items: {
-                      type: "string",
-                      maxLength: 65536,
-                    },
-                    maxItems: 100000,
-                  },
-                  default: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "enum",
-                  "default",
-                  "animatable",
-                ],
-              },
-              waveTime: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  minimum: {
-                    type: "number",
-                  },
-                  maximum: {
-                    type: "number",
-                  },
-                  default: {
-                    type: "number",
-                  },
-                  unit: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "type",
-                  "minimum",
-                  "maximum",
-                  "default",
-                  "unit",
-                  "animatable",
-                ],
-              },
-              decayHalfLifeFrames: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  minimum: {
-                    type: "number",
-                  },
-                  maximum: {
-                    type: "number",
-                  },
-                  default: {
-                    type: "number",
-                  },
-                  unit: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "type",
-                  "minimum",
-                  "maximum",
-                  "default",
-                  "unit",
-                  "animatable",
-                ],
-              },
-              amplitude: {
-                type: "object",
-                properties: {
-                  type: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  minimum: {
-                    type: "number",
-                  },
-                  maximum: {
-                    type: "number",
-                  },
-                  default: {
-                    type: "number",
-                  },
-                  unit: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                  animatable: {
-                    type: "boolean",
-                  },
-                },
-                additionalProperties: false,
-                required: [
-                  "type",
-                  "minimum",
-                  "maximum",
-                  "default",
-                  "unit",
-                  "animatable",
-                ],
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "axis",
-              "waveTime",
-              "decayHalfLifeFrames",
-              "amplitude",
-            ],
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "type",
-          "properties",
-        ],
+        description: "A JSON Schema of its parameters; `animatable` and `unit` beside the usual members.",
       },
       particleTypes: {
+        description: "Particle effects: the particle types it offers. `null` for every other type.",
         type: [
-          "string",
-          "number",
-          "boolean",
+          "array",
           "null",
         ],
-        "x-placeholder": true,
-        description: "type not stated by the owning section (spec issue); a scalar",
-        "x-specIssue": "SI-030",
+        items: {
+          $ref: "#/$defs/fx.types.list.ParticleTypeInfo",
+        },
       },
     },
-    additionalProperties: false,
     required: [
       "type",
       "displayName",
       "flags",
       "slots",
       "paramsSchema",
-      "particleTypes",
     ],
-    "x-specSection": "06",
+  },
+  "fx.types.list.Flags": {
+    description: "The flags of an effect type (06 §2.2).",
+    type: "object",
+    properties: {
+      compositing: {
+        description: "The elements under it are always made one picture first. A Colour Transform does so only while its `flatten` is\non, which `fx.get` reports per effect.",
+        type: "boolean",
+      },
+      transform: {
+        description: "It moves the elements under it.",
+        type: "boolean",
+      },
+      loopable: {
+        description: "It can repeat its animation.",
+        type: "boolean",
+      },
+      sequenced: {
+        description: "It is made of blocks.",
+        type: "boolean",
+      },
+      animatable: {
+        description: "It has parameters that take keyframes.",
+        type: "boolean",
+      },
+    },
+    required: [
+      "compositing",
+      "transform",
+      "loopable",
+      "sequenced",
+      "animatable",
+    ],
+  },
+  "fx.types.list.ParamSlot": {
+    description: "Slot of an effect-parameter element (06 §2.3).",
+    oneOf: [
+      {
+        description: "Clipping mask.",
+        type: "string",
+        const: "mask",
+      },
+      {
+        description: "Particle sprites.",
+        type: "string",
+        const: "sprites",
+      },
+      {
+        description: "Skeleton bones.",
+        type: "string",
+        const: "bones",
+      },
+      {
+        description: "Skeleton skin.",
+        type: "string",
+        const: "skin",
+      },
+    ],
+  },
+  "fx.types.list.ParticleTypeInfo": {
+    description: "One particle type of a particle effect.",
+    type: "object",
+    properties: {
+      type: {
+        description: "The type.",
+        $ref: "#/$defs/fx.types.list.ParticleType",
+      },
+      maxParticles: {
+        description: "The most particles one block may hold.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "type",
+      "maxParticles",
+    ],
+  },
+  "fx.types.list.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
   },
   "fx.types.list.result": {
-    title: "fx.types.list result",
+    title: "TypesResult",
+    description: "`{types}`.",
     type: "object",
     properties: {
       types: {
+        description: "The types, in the catalogue's order.",
         type: "array",
         items: {
-          $ref: "#/$defs/fx.types.list.spec.TypeDescriptor",
+          $ref: "#/$defs/fx.types.list.TypeDescriptor",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "types",
     ],
-    "x-spec": "`{types: [TypeDescriptor]}`",
-    additionalProperties: false,
   },
   "import.completed.params": {
     title: "import.completed parameters",
@@ -64039,11 +61241,11 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         $ref: "#/$defs/inspect.frame.describe.CameraBounds",
       },
       opacity: {
-        description: "1: elements have no opacity until effects (M7).",
+        description: "The opacity an opaque part keeps under the Colour Transforms above it, 0 to 1.",
         type: "number",
       },
       effects: {
-        description: "Active effects (none until M7).",
+        description: "The effects acting on it at the frame, the nearest first: `{effectId, type}`.",
         type: "array",
         items: true,
       },
@@ -89625,7 +86827,7 @@ export interface anim_display_get_result {
   arms: boolean;
   /** Frame markers on paths. */
   frameMarkers: boolean;
-  /** Effects in the views (`fx.allEffects.set`, 06; true until M7 builds it, SI-226). */
+  /** Effects in the views (`fx.allEffects.set`, 06 §2.9). */
   effects: boolean;
   /** Bone influence envelopes. */
   envelopes: boolean;
@@ -100964,25 +98166,33 @@ export interface export_snapshot_run_result {
   jobId: string;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type fx_allEffects_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `{enabled}`. */
 export interface fx_allEffects_changed_result {
+  /** Whether the interactive views draw effects. Previews, final renders and exports always do. */
   enabled: boolean;
 }
 
+/** No parameters. */
 export type fx_allEffects_get_params = Record<string, unknown>;
 
+/** `{enabled}`. */
 export interface fx_allEffects_get_result {
+  /** Whether the interactive views draw effects. Previews, final renders and exports always do. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface fx_allEffects_set_params {
+  /** Whether the interactive views draw effects. Previews, final renders and exports always do. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface fx_allEffects_set_result {
+  /** Whether the interactive views draw effects. Previews, final renders and exports always do. */
   enabled: boolean;
 }
 
@@ -101302,1065 +98512,495 @@ export interface fx_block_type_set_result {
   block: fx_block_type_set_spec_Block;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type fx_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** What of an effect changed. */
+export type fx_changed_What = 'params' | 'keyframes' | 'timing' | 'slots' | 'blocks';
+
+/** `fx.changed` payload. */
 export interface fx_changed_result {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  what: 'params' | 'keyframes' | 'timing' | 'slots' | 'blocks';
+  /** The block, when one block changed. */
+  blockId?: string | null;
+  /** What changed. */
+  what: fx_changed_What;
 }
 
-export interface fx_create_spec_BlockSpec {
-  type?: string;
-  variant?: string | null;
-  /** object ID or path reference (10 §3) */
-  presetId?: string;
-  seed?: number | bigint;
-  /** object ID or path reference (10 §3) */
-  spriteSetId?: string;
-  static?: {
-    background: string;
-    simulationStart: number;
-    firstFrame: number | bigint;
-    duration: number;
-    maxParticles: number;
-    lifetimeFrames: number | bigint;
-    fade: boolean;
-    areaWidth: number | bigint;
-    areaHeight: number | bigint;
-    areaDepth: number;
-    floorLevel: number;
-  };
-  dynamic?: {
-    intensity: {
-      keyframes: ({
-        frame: number | bigint;
-        value: number;
-      })[];
-    };
-    scale: {
-      value: number;
-    };
-    bounciness: {
-      value: number;
-    };
-    speedMin: {
-      value: number;
-    };
-    speedMax: {
-      value: number;
-    };
-    directionEW: {
-      value: number;
-    };
-    directionNS: {
-      value: number;
-    };
-    directionFB: {
-      value: number;
-    };
-  };
-}
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_create_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
 
+/** `fx.create` parameters. */
 export interface fx_create_params {
-  /** one of the values the owning section lists (effect type) */
-  type: string;
-  /** (1–20 chars) */
-  name?: string;
+  /** The effect type. */
+  type: fx_create_FxType;
+  /** Name, 1 to 20 characters, unique in the scene (default: the type's default name). */
+  name?: string | null;
+  /** How many effects, 1 to 99 (`element.countOutOfRange` otherwise). */
   count?: number;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  /** object ID or path reference (10 §3) */
-  parentId?: string;
-  index?: number | bigint;
+  /** The scene (default: that of the parent or the children, else the current one). */
+  sceneId?: string | null;
+  /** The element to create it under: a peg, effect, skeleton or camera. */
+  parentId?: string | null;
+  /** Position among the parent's children, 0 the top; without a parent, at the scene's top level. */
+  index?: number | null;
+  /** Elements to attach under the effect, in this order (with one effect only). Without `parentId` and `index` the effect goes where the first of them was. A skeleton takes drawing and image elements into its skin. */
   childIds?: string[];
-  startFrame?: number | bigint;
-  duration?: number | bigint;
-  loops?: number;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** First frame (default: the children's first frame, else 1). */
+  startFrame?: number | bigint | null;
+  /** Frames of one run of its animation (default: to the children's last frame, else the scene's length). */
+  duration?: number | bigint | null;
+  /** Runs, 1 to 999. */
+  loops?: number | bigint | null;
+  /** Parameter values as in `fx.params.set`; a plain value stands over a preset's animation. */
   params?: Record<string, unknown>;
-  /** object ID or path reference (10 §3) */
-  presetId?: string;
-  blocks?: fx_create_spec_BlockSpec[];
+  /** A preset to start from. */
+  presetId?: string | null;
+  /** The blocks of a particle effect. */
+  blocks?: unknown[] | null;
 }
 
+/** `{effectIds, paramElementIds, warnings}`. */
 export interface fx_create_result {
+  /** The effects, the first one current. */
   effectIds: string[];
-  paramElementIds: {
-    /** object ID or path reference (10 §3) */
-    slot: string;
-  };
+  /** The first effect's parameter elements by slot. */
+  paramElementIds: Record<string, string>;
+  /** The codes of the call's warnings (`fx.notVisibleInDrawingMode`). */
   warnings: string[];
 }
 
+/** `fx.curve.get` parameters. */
 export interface fx_curve_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  param?: string;
+  /** A block of a particle effect. */
+  blockId?: string | null;
+  /** Only this parameter. */
+  param?: string | null;
 }
 
+/** The curve of one parameter. */
+export interface fx_curve_get_CurveOut {
+  /** The parameter: also the `channel` the `anim.function.*` commands take, with the effect as `nodeId`. */
+  param: string;
+  /** The stored curve (`null` while the parameter is constant). */
+  functionId?: string | null;
+}
+
+/** `{curves}`. */
 export interface fx_curve_get_result {
-  curves: ({
-    param: string;
-    /** object ID or path reference (10 §3) */
-    functionId: string;
-  })[];
+  /** The parameters that take keyframes. */
+  curves: fx_curve_get_CurveOut[];
 }
 
+/** A 2-D affine transform as axes and origin (06 §3.4 shadow transform). */
+export interface fx_dropShadow_transform_set_AxesTransform {
+  /** Image of the x axis. */
+  xAxis: fx_dropShadow_transform_set_Point2;
+  /** Image of the y axis. */
+  yAxis: fx_dropShadow_transform_set_Point2;
+  /** Origin (fields). */
+  origin: fx_dropShadow_transform_set_Point2;
+}
+
+/** A 2-D point `{x, y}` (10 §1.1). */
+export interface fx_dropShadow_transform_set_Point2 {
+  /** X coordinate. */
+  x: number;
+  /** Y coordinate. */
+  y: number;
+}
+
+/** `fx.dropShadow.transform.set` parameters: `matrix`, or `reset`, or any of `offset`, `scale` and `skew`. */
 export interface fx_dropShadow_transform_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The Drop Shadow effect. */
   effectId: string;
-  matrix?: {
-    xAxis: {
-      x: number;
-      y: number;
-    };
-    yAxis: {
-      x: number;
-      y: number;
-    };
-    origin: {
-      x: number;
-      y: number;
-    };
-  };
-  offset?: {
-    x: number;
-    y: number;
-  };
-  scale?: {
-    x: number;
-    y: number;
-  };
-  skew?: number;
+  /** The whole transform: the images of the two axes, and the origin in fields. */
+  matrix?: fx_dropShadow_transform_set_AxesTransform | null;
+  /** Fields right and up from the elements. */
+  offset?: fx_dropShadow_transform_set_Point2 | null;
+  /** Scale along the two axes. */
+  scale?: fx_dropShadow_transform_set_Point2 | null;
+  /** Slant in degrees, −89 to 89. */
+  skew?: number | null;
+  /** Back to the default place. */
   reset?: boolean;
 }
 
+/** `{transform}`. */
 export interface fx_dropShadow_transform_set_result {
-  /** type not stated by the owning section (spec issue); a scalar */
-  transform: string | number | boolean | null;
+  /** The shadow's transform now. */
+  transform: fx_dropShadow_transform_set_AxesTransform;
 }
 
+/** `fx.get` parameters. */
 export interface fx_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
+  /** Include the stored curve of each animated parameter. */
   includeCurves?: boolean;
 }
 
-/** Pivot application of pegs and skeletons (05 §2.3). */
-export type fx_get_ApplyPivotTo = 'rotation' | 'scaling' | 'both';
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_get_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
 
-/** A 2-D affine transform as axes and origin (06 §3.4 shadow transform). */
-export interface fx_get_AxesTransform {
-  /** Image of the x axis. */
-  xAxis: fx_get_Point2;
-  /** Image of the y axis. */
-  yAxis: fx_get_Point2;
-  /** Origin (fields). */
-  origin: fx_get_Point2;
-}
-
-/** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
-export interface fx_get_BlockStatic {
-  /** Background drawn behind the particles. */
-  background: fx_get_ParticleBackground;
-  /** First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll). */
-  simulationStart: number;
-  /** First displayed frame. */
-  firstFrame: number;
-  /** Frames the block lasts, ≥ 1. */
-  duration: number;
-  /** Particle cap (≤ 3000; 50 for fog and cloud). */
-  maxParticles: number;
-  /** Lifetime in frames: −1 (unlimited) or 0–512. */
-  lifetimeFrames: number;
-  /** Fade particles out. */
-  fade: boolean;
-  /** Region width 0–1999 particle units. */
-  areaWidth: number;
-  /** Region height 0–1999. */
-  areaHeight: number;
-  /** Region depth 0–1999. */
-  areaDepth: number;
-  /** Floor height 0–1999. */
-  floorLevel: number;
-}
-
-/** Blur parameters (06 §3.5). */
-export interface fx_get_BlurParams {
-  /** Uniform (true) or directional (false) blur (static). */
-  radial: boolean;
-  /** Radius 0–100 output pixels (animatable). */
-  radius: number;
-  /** Motion-blur direction 0–360 degrees (animatable). */
-  angle: number;
-}
-
-/** Bone block (10 §4.6, 05 §13.1–§13.3). */
-export interface fx_get_BoneBlock {
-  /** Rest pose. */
-  rest: fx_get_BoneRest;
-  /** Zone of influence. */
-  influence: fx_get_BoneInfluence;
-}
-
-/** Zone of influence of a bone (05 §13.3). */
-export interface fx_get_BoneInfluence {
-  /** Infinite or elliptical. */
-  type: fx_get_InfluenceType;
-  /** Length radius (fields). */
-  lengthRadius: number;
-  /** Width radius (fields). */
-  widthRadius: number;
-  /** Explicit region polygon, or `null`. */
-  region: fx_get_Point2[] | null;
-}
-
-/** Rest pose of a bone (05 §13.1). */
-export interface fx_get_BoneRest {
-  /** X (fields). */
-  x: number;
-  /** Y (fields). */
-  y: number;
-  /** Rotation (degrees). */
-  rotation: number;
-  /** Length (fields), > 0.01. */
-  length: number;
-}
-
-/** Camera block (10 §4.6, 05 §12.3). */
-export interface fx_get_CameraBlock {
-  /** Static or dynamic FOV. */
-  fovMode: fx_get_FovMode;
-  /** FOV 1–179 degrees (default 2·atan(0.375) ≈ 41.1121, 05 §2.7). */
-  fov: number;
-}
-
-/** An animation channel (10 §4.12). The `name` is the channel id (`rotation`, `scale.x`, …, or an effect parameter id) and equals its key in the element's `channels` map. A 1-D channel has `curveType` and `keys`; the motion-path channel `position` has `points` instead. */
-export interface fx_get_Channel {
-  /** Immutable ID. */
-  id: fx_get_Id;
-  /** Always `channel`. */
-  type: 'channel';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** The channel id. */
-  name: string;
-  /** 1-D channels: curve type. */
-  curveType?: fx_get_CurveType;
-  /** 1-D channels: keys sorted by frame, at least one. */
-  keys?: (fx_get_Key | fx_get_KeyStub)[];
-  /** Motion path: points in path order; first and last are keyframes. */
-  points?: (fx_get_MotionPoint | fx_get_MotionPointStub)[];
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-}
-
-/** A `fx_get_Channel` reduced to its stub (10 §2.2). */
-export interface fx_get_ChannelStub {
-  id: fx_get_Id;
-  type: 'channel';
-  name?: string;
-}
-
-/** Clipping parameters (06 §3.3). */
-export interface fx_get_ClippingParams {
-  /** Draw children outside the mask instead of inside. */
-  inverted: boolean;
-}
-
-/** sRGB colour with straight alpha, #RRGGBBAA (written upper case; #RRGGBB accepted on input). */
-export type fx_get_Colour = string;
-
-/** Colour Transform parameters (06 §3.2). */
-export interface fx_get_ColourTransformParams {
-  /** Red multiplier 0–1 (animatable). */
-  multRed: number;
-  /** Green multiplier 0–1 (animatable). */
-  multGreen: number;
-  /** Blue multiplier 0–1 (animatable). */
-  multBlue: number;
-  /** Alpha multiplier 0–1 (animatable). */
-  multAlpha: number;
-  /** Red offset −255…255 (animatable). */
-  addRed: number;
-  /** Green offset −255…255 (animatable). */
-  addGreen: number;
-  /** Blue offset −255…255 (animatable). */
-  addBlue: number;
-  /** Alpha offset −255…255 (animatable). */
-  addAlpha: number;
-  /** Composite the sub-tree first (static). */
-  flatten: boolean;
-}
-
-/** Curve type of a 1-D channel (05 §10.3). */
-export type fx_get_CurveType = 'spline' | 'interpolation' | 'velocityBased';
-
-/** Drop Shadow parameters (06 §3.4; all static). */
-export interface fx_get_DropShadowParams {
-  /** How a parent Colour Transform applies. */
-  parentColourTransformMode: fx_get_ParentColourTransformMode;
-  /** Shadow colour (alpha ignored). */
-  colour: fx_get_Colour;
-  /** Opacity percent 0–100. */
-  opacity: number;
-  /** Draw only the shadow. */
-  hideElements: boolean;
-  /** Shadow transform in effect-local space. */
-  transform: fx_get_AxesTransform;
-}
-
-/** A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4). */
-export type fx_get_DynamicParam = {
+/** An animatable parameter: a constant, or its keyframes. */
+export type fx_get_Dynamic = {
   /** The value. */
-  value: number;
+  value: unknown;
 } | {
-  /** Keyframes sorted by frame, at least one. */
-  keyframes: fx_get_FrameValue[];
+  /** In order. */
+  keyframes: fx_get_ParamKey[];
 };
 
-/** Easing presets (05 §10.4). */
-export type fx_get_Easing = 'constant' | 'linear' | 'easeInOut' | 'fastInOut' | 'extremeEaseInOut' | 'extremeFastInOut' | 'slowAcceleration' | 'slowDeceleration';
-
-/** An element of a scene (10 §4.5–§4.7). Stored in `scenes/<sceneId>/elements/<elementId>.json`. */
-export interface fx_get_Element {
-  /** Immutable ID. */
-  id: fx_get_Id;
-  /** Always `element`. */
-  type: 'element';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** Unique in the scene. */
-  name: string;
-  /** Element type; read-only except through conversion commands. */
-  elementType: fx_get_ElementType;
-  /** Non-cell elements: first frame of the bar (persisted). Cell-based elements: derived from the exposure (query results only). */
-  start?: number;
-  /** Non-cell elements: length of the bar (absent for cell-based elements: derived). */
-  duration?: number;
-  /** Loop count ≥ 1; 1 = not looped. */
-  loops: number;
-  /** Count or fill. */
-  loopType: fx_get_LoopType;
-  /** Cycle or offset. */
-  positionLoop: fx_get_PositionLoop;
-  /** `fill` loops: the cycle length in frames, which `duration` and `loops` cannot express when the last cycle is partial (SI-089). */
-  cycleLength?: number;
-  /** Composite role. */
-  role: fx_get_Role;
-  /** Deformable by a skeleton. */
-  deformable: boolean;
-  /** Shown in scene views, playback and export. */
-  visibleInScene: boolean;
-  /** Cell-based elements: shown in the Exposure Sheet and Drawing View. */
-  visibleInXsheet?: boolean;
-  /** Locked in scene views. */
-  locked: boolean;
-  /** Timeline display state of parents. */
-  collapsed: boolean;
-  /** Marker colour; `null` = category default. */
-  markerColour: fx_get_Colour | null;
-  /** Background colour; `null` = category default. */
-  backgroundColour: fx_get_Colour | null;
-  /** Element note (≤ 10 000 characters). */
-  note?: string;
-  /** Exposure Sheet column width, 20–1000 view pixels. */
-  columnWidth: number;
-  /** Cell-based: the drawing bank (shared by clones). */
-  drawingBankId?: fx_get_Id;
-  /** Cell-based: canonical exposure runs from frame 1. */
-  exposure?: ([fx_get_Id | null, number])[];
-  /** Cell-based: notes by frame. */
-  cellNotes?: Record<string, string>;
-  /** Image elements: import options (section 09; SI-008). */
-  importOptions?: Record<string, unknown>;
-  /** Sound: streamed playback. */
-  streamed?: boolean;
-  /** Sound: the Exposure Sheet shows mouths. */
-  showMouthShapes?: boolean;
-  /** Sound: placements sorted by `startFrame`, non-overlapping. */
-  placements?: (fx_get_SoundPlacement | fx_get_SoundPlacementStub)[];
-  /** Sound: one mapping per mapped drawing element. */
-  lipSyncMappings?: fx_get_LipSyncMapping[];
-  /** Media: sequences, non-overlapping. */
-  sequences?: (fx_get_MediaSequence | fx_get_MediaSequenceStub)[];
-  /** Transformable elements: the static transform. */
-  transform?: fx_get_Transform;
-  /** Pegs: export grouping. */
-  exportGroup?: fx_get_ExportGroup;
-  /** Cameras: FOV settings. */
-  camera?: fx_get_CameraBlock;
-  /** Skeletons: display and deformation settings. */
-  skeleton?: fx_get_SkeletonBlock;
-  /** Bones: rest pose and influence. */
-  bone?: fx_get_BoneBlock;
-  /** Effect parameter elements: the slot. */
-  slot?: fx_get_ParamSlot;
-  /** Effects: static parameter values (exact shape per `elementType`). */
-  params?: Record<string, unknown>;
-  /** Particle effects: blocks, consecutive. */
-  blocks?: (fx_get_ParticleBlock | fx_get_ParticleBlockStub)[];
-  /** Animated channels by channel id. */
-  channels?: Record<string, fx_get_Channel | fx_get_ChannelStub>;
-  /** Creation time. */
-  createdAt: fx_get_Timestamp;
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-  parentId?: fx_get_Id | null;
-  childIds?: fx_get_Id[];
-  depth?: number;
-  timelineIndex?: number;
-  xsheetIndex?: number | null;
-  cloneGroupId?: fx_get_Id | null;
-  cloneIds?: fx_get_Id[];
-  drawingCount?: number;
-  hiddenByParent?: boolean;
-  effectiveMarkerColour?: fx_get_Colour;
+/** A keyframe of one parameter. */
+export interface fx_get_ParamKey {
+  /** Scene frame, in the first run. */
+  frame: number | bigint;
+  /** Its value. */
+  value: unknown;
+  /** The way to the next keyframe: an easing's name, or `curve` for handles set in the function editor. */
+  interpolation: string;
 }
 
-/** A `fx_get_Element` reduced to its stub (10 §2.2). */
-export interface fx_get_ElementStub {
-  id: fx_get_Id;
-  type: 'element';
-  name?: string;
+/** A parameter element with what is attached to it. */
+export interface fx_get_SlotOut {
+  /** What it is for. */
+  slot: fx_get_ParamSlot;
+  /** The parameter element. */
+  elementId: string;
+  /** The elements attached to it, in Timeline order. */
+  attachedIds: string[];
 }
-
-/** Element types (10 §4.5). The 04 read model reports this value as `type`; the object model uses `elementType` (design decision D6). */
-export type fx_get_ElementType = 'drawing' | 'annotation' | 'image' | 'sound' | 'media' | 'peg' | 'camera' | 'skeleton' | 'bone' | 'effectParameter' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'particleNature' | 'particleImpact';
-
-/** A gain point of a placement envelope (07 §9.5). */
-export interface fx_get_EnvelopePoint {
-  /** Time within the source (seconds). */
-  time: number;
-  /** Left gain 0–1. */
-  left: number;
-  /** Right gain 0–1. */
-  right: number;
-}
-
-/** Export-group block of pegs (05 §8.2, 09). */
-export interface fx_get_ExportGroup {
-  /** Group the subtree on vector export. */
-  groupOnVectorExport: boolean;
-  /** Add a composite for the export group. */
-  addComposite: boolean;
-}
-
-/** Extension data keyed by reverse-DNS namespace; unknown namespaces are preserved verbatim. */
-export type fx_get_Ext = Record<string, unknown>;
-
-/** Camera FOV mode (05 §12.3). */
-export type fx_get_FovMode = 'static' | 'dynamic';
-
-/** An inclusive frame range `{from, to}` (10 §1.1). */
-export interface fx_get_FrameRange {
-  /** First frame (1-based). */
-  from: number;
-  /** Last frame (inclusive). */
-  to: number;
-}
-
-/** A `{frame, value}` keyframe of a dynamic block parameter. */
-export interface fx_get_FrameValue {
-  /** Absolute scene frame. */
-  frame: number;
-  /** Value. */
-  value: number;
-}
-
-/** Handle mode. */
-export type fx_get_HandleMode = 'smooth' | 'broken';
-
-/** A handle offset `{dt, dv}` (05 §10.3). */
-export interface fx_get_HandleOffset {
-  /** Frame offset. */
-  dt: number;
-  /** Value offset. */
-  dv: number;
-}
-
-/** Handles of a key. */
-export interface fx_get_Handles {
-  /** Left handle. */
-  left: fx_get_HandleOffset;
-  /** Right handle. */
-  right: fx_get_HandleOffset;
-  /** Smooth or broken. */
-  mode: fx_get_HandleMode;
-}
-
-export type fx_get_Id = string;
-
-/** Influence type of a bone. */
-export type fx_get_InfluenceType = 'infinite' | 'elliptical';
-
-/** A key of a 1-D channel (10 §4.12). Addressed as `key:"<frame>"` or `key:@<id>`. */
-export interface fx_get_Key {
-  /** ID, unique within the channel (ID-03). */
-  id: fx_get_Id;
-  /** Always `key`. */
-  type: 'key';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** Integer frame, unique in the channel. */
-  frame: number;
-  /** Value. */
-  value: number;
-  /** The segment starting here holds the value. */
-  constantSegment: boolean;
-  /** Spline handles. */
-  handles: fx_get_Handles;
-  /** Easing preset of the segment starting here (interpolation curves). */
-  easing: fx_get_Easing | null;
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-}
-
-/** A `fx_get_Key` reduced to its stub (10 §2.2). */
-export interface fx_get_KeyStub {
-  id: fx_get_Id;
-  type: 'key';
-}
-
-/** A lip-sync mapping for one drawing element (10 §4.14). */
-export interface fx_get_LipSyncMapping {
-  /** The mapped drawing element. */
-  drawingElementId: fx_get_Id;
-  /** Shape → drawing. */
-  mapping: fx_get_MouthMapping;
-  /** Re-apply automatically when the track changes. */
-  autoReapply: boolean;
-}
-
-/** Loop type (05 §8.4). */
-export type fx_get_LoopType = 'count' | 'fill';
-
-/** A run of frames of a media element showing one linked source (10 §4.15). */
-export interface fx_get_MediaSequence {
-  /** Immutable ID. */
-  id: fx_get_Id;
-  /** Always `mediaSequence`. */
-  type: 'mediaSequence';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** A `linked` asset. */
-  assetId: fx_get_Id;
-  /** First frame. */
-  startFrame: number;
-  /** Last frame. */
-  stopFrame: number;
-  /** Frame of the source shown at `startFrame`, ≥ 1. */
-  linkOffset: number;
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-  sourceLength?: number;
-  missing?: boolean;
-}
-
-/** A `fx_get_MediaSequence` reduced to its stub (10 §2.2). */
-export interface fx_get_MediaSequenceStub {
-  id: fx_get_Id;
-  type: 'mediaSequence';
-}
-
-/** A point of a motion path (10 §4.12): a keyframe (`frame` set) or a control point (`frame: null`). */
-export interface fx_get_MotionPoint {
-  /** ID, unique within the channel (ID-03). */
-  id: fx_get_Id;
-  /** Always `motionPoint`. */
-  type: 'motionPoint';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** Keyframe frame (integer, unique); `null` = control point. */
-  frame: number | null;
-  /** Position in parent space (fields). */
-  position: fx_get_Point3;
-  /** TCB tension, −1…1. */
-  tension: number;
-  /** TCB continuity, −1…1. */
-  continuity: number;
-  /** TCB bias, −1…1. */
-  bias: number;
-  /** The segment starting at this keyframe holds the position. */
-  constantSegment: boolean;
-  /** Constant Z for the segment starting here (05 §9.3). */
-  lockDepth: boolean;
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-}
-
-/** A `fx_get_MotionPoint` reduced to its stub (10 §2.2). */
-export interface fx_get_MotionPointStub {
-  id: fx_get_Id;
-  type: 'motionPoint';
-}
-
-/** Which drawing represents each mouth shape (07 §10.8). */
-export interface fx_get_MouthMapping {
-  /** Drawing for A. */
-  A: fx_get_Id | null;
-  /** Drawing for B. */
-  B: fx_get_Id | null;
-  /** Drawing for C. */
-  C: fx_get_Id | null;
-  /** Drawing for D. */
-  D: fx_get_Id | null;
-  /** Drawing for E. */
-  E: fx_get_Id | null;
-  /** Drawing for F. */
-  F: fx_get_Id | null;
-  /** Drawing for G. */
-  G: fx_get_Id | null;
-  /** Drawing for X. */
-  X: fx_get_Id | null;
-}
-
-/** A placement's lip-sync track (10 §4.14, 07 §10.3). */
-export interface fx_get_MouthTrack {
-  /** One letter (`A`–`G`, `X`) per frame of the placement. */
-  mouths: string;
-  /** Placement-relative frame ranges set by hand or explicitly. */
-  manual: fx_get_FrameRange[];
-  /** Optional display labels, keyed by placement-relative frame. */
-  labels?: Record<string, string>;
-  /** How the track was produced. */
-  source: fx_get_MouthTrackSource;
-  /** Timing snapshot. */
-  producedFor: fx_get_ProducedFor;
-  stale?: boolean;
-}
-
-/** How a mouth track was produced (10 §4.14). */
-export type fx_get_MouthTrackSource = 'detected' | 'transcript' | 'phonemes' | 'explicit';
 
 /** Slot of an effect-parameter element (06 §2.3). */
 export type fx_get_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
 
-/** How an inherited Colour Transform applies to a Drop Shadow (06 §3.4). */
-export type fx_get_ParentColourTransformMode = 'drawingsOnly' | 'drawingsAndShadow' | 'shadowOnly';
-
-/** Background of a particle block (06 §3.8.3). */
-export type fx_get_ParticleBackground = 'transparent' | 'darkSkyGradient' | 'lightSkyGradient';
-
-/** A simulation block of a particle effect (10 §4.6, 06 §3.8.2, §8.4). */
-export interface fx_get_ParticleBlock {
-  /** Immutable ID. */
-  id: fx_get_Id;
-  /** Always `particleBlock`. */
-  type: 'particleBlock';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** Particle type (06 Block `type`; SI-004). */
-  particleType: fx_get_ParticleType;
-  /** Sub-behaviour; `null` = type default. */
-  variant: string | null;
-  /** Last applied preset (informational). */
-  presetId: string | null;
-  /** Seed of all random choices, 0–2³²−1 (06 §3.8.3, §4.6: a full unsigned 32-bit range, stated explicitly). */
-  seed: number;
-  /** Built-in sprite set. */
-  spriteSetId: string | null;
-  /** Static parameters. */
-  static: fx_get_BlockStatic;
-  /** Dynamic parameters by id (exactly the ids of 06 §3.8.4). */
-  dynamic: Record<string, fx_get_DynamicParam>;
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-  index?: number;
-}
-
-/** A `fx_get_ParticleBlock` reduced to its stub (10 §2.2). */
-export interface fx_get_ParticleBlockStub {
-  id: fx_get_Id;
-  type: 'particleBlock';
-}
-
-/** Particle effects have no effect-level parameters; their content is in `blocks` (06 §3.8). */
-export type fx_get_ParticleParams = Record<string, unknown>;
-
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
-
-/** A 2-D point `{x, y}` (10 §1.1). */
-export interface fx_get_Point2 {
-  /** X coordinate. */
-  x: number;
-  /** Y coordinate. */
-  y: number;
-}
-
-/** A 3-D point `{x, y, z}` (10 §1.1). */
-export interface fx_get_Point3 {
-  /** X coordinate. */
-  x: number;
-  /** Y coordinate. */
-  y: number;
-  /** Z coordinate. */
-  z: number;
-}
-
-/** Position looping mode (05 §8.4). */
-export type fx_get_PositionLoop = 'cycle' | 'offset';
-
-/** The timing a mouth track was produced for (10 §4.14). */
-export interface fx_get_ProducedFor {
-  /** Asset. */
-  assetId: fx_get_Id;
-  /** In-point (seconds). */
-  inPoint: number;
-  /** Out-point (seconds). */
-  outPoint: number;
-  /** Loop count. */
-  loops: number;
-  /** Stop frame. */
-  stopFrame: number;
-  /** Project frame rate. */
-  frameRate: number;
-}
-
-/** Composite role (04 §6.1, 05 §8.1; SI-003: the superset of 04/05 and 10 §4.5). */
-export type fx_get_Role = 'normal' | 'foreground' | 'background' | 'envelope';
-
-/** A 2-D scale `{x, y}`; `|s| ≥ 0.001`, negative values flip. */
-export interface fx_get_Scale2 {
-  /** Horizontal factor. */
-  x: number;
-  /** Vertical factor. */
-  y: number;
-}
-
-/** Shake axes (06 §3.6). */
-export type fx_get_ShakeAxis = 'x' | 'y' | 'xy' | 'z' | 'xyz';
-
-/** Shake parameters (06 §3.6). */
-export interface fx_get_ShakeParams {
-  /** Displacement axes (static). */
-  axis: fx_get_ShakeAxis;
-  /** Oscillation period 1–999 frames (static). */
-  waveTime: number;
-  /** Half-life 0.1–999 frames (static). */
-  decayHalfLifeFrames: number;
-  /** Peak displacement 0–100 fields (animatable). */
-  amplitude: number;
-}
-
-/** Skeleton block (05 §13.6). */
-export interface fx_get_SkeletonBlock {
-  /** Bone colour; `null` = preference. */
-  boneColour: fx_get_Colour | null;
-  /** Show the track. */
-  showTrack: boolean;
-  /** Show the root. */
-  showRoot: boolean;
-  /** Show bones. */
-  showBones: boolean;
-  /** Show influence. */
-  showInfluence: boolean;
-  /** Deformation quality. */
-  vectorQuality: fx_get_VectorQuality;
-  /** Deformation on. */
-  deformationEnabled: boolean;
-}
-
-/** One use of a sound asset in a sound element (10 §4.14, 07 §1.2). */
-export interface fx_get_SoundPlacement {
-  /** Immutable ID. */
-  id: fx_get_Id;
-  /** Always `soundPlacement`. */
-  type: 'soundPlacement';
-  /** Revision of the last change. */
-  rev: number | bigint;
-  /** A `sound` asset, or a `movie` asset with audio. */
-  assetId: fx_get_Id;
+/** An effect (06 §8.3). */
+export interface fx_get_result {
+  /** The effect. */
+  id: string;
+  /** Its name. */
+  name: string;
+  /** Its type. */
+  type: fx_get_FxType;
+  /** The scene it is in. */
+  sceneId: string;
+  /** The element it is under (`null` at the top level). */
+  parentId?: string | null;
   /** First frame. */
   startFrame: number;
-  /** Last frame; `startFrame ≤ stopFrame ≤` natural end. */
-  stopFrame: number;
-  /** In-point in the source (seconds). */
-  inPoint: number;
-  /** Out-point in the source (seconds); `inPoint < outPoint`. */
-  outPoint: number;
-  /** Repetitions of the trimmed segment. */
+  /** Frames of one run of its animation; the bar is `duration × loops`. */
+  duration: number;
+  /** Runs. */
   loops: number;
-  /** Global gain −50…+50. */
-  volume: number;
-  /** Gain points, times ascending. */
-  envelope: fx_get_EnvelopePoint[];
-  /** The placement's lip-sync track. */
-  mouthTrack: fx_get_MouthTrack | null;
-  /** Free-form metadata. */
-  meta?: Record<string, unknown>;
-  /** Extension data. */
-  ext?: fx_get_Ext;
-  /** Canonical path (10 §2.4). */
-  path?: string;
-  naturalEndFrame?: number;
+  /** Shown in the scene. */
+  visible: boolean;
+  /** Locked. */
+  locked: boolean;
+  /** Its rows folded in the Timeline. */
+  collapsed: boolean;
+  /** Whether a parameter has a keyframe. */
+  animated: boolean;
+  /** Whether the elements under it are made one picture before it acts. */
+  compositing: boolean;
+  /** The values of the parameters that take no keyframes. */
+  static: Record<string, unknown>;
+  /** The parameters that do. */
+  dynamic: Record<string, fx_get_Dynamic>;
+  /** Its parameter elements. */
+  slots: fx_get_SlotOut[];
+  /** A particle effect's blocks; `null` for every other type. */
+  blocks?: unknown[] | null;
+  /** With `includeCurves`: the stored channel of each animated parameter, its keys in local frames. */
+  curves?: Record<string, unknown> | null;
 }
 
-/** A `fx_get_SoundPlacement` reduced to its stub (10 §2.2). */
-export interface fx_get_SoundPlacementStub {
-  id: fx_get_Id;
-  type: 'soundPlacement';
-}
-
-/** ISO-8601 UTC timestamp with milliseconds. */
-export type fx_get_Timestamp = string;
-
-/** The static transform block (10 §4.6, 05 §1.5, §8). Pivot fields depend on the element type: drawing, annotation, image and media elements have `rotationPivot`, `scalePivot`, `rotateAboutPivot`; pegs have `pivot`, `applyPivotTo`, `useChildDrawingPivot`; skeletons have `pivot`, `applyPivotTo`; cameras have none (ADR-0010). */
-export interface fx_get_Transform {
-  /** Static position (fields). Camera default (0, 0, 16). */
-  offset: fx_get_Point3;
-  /** Static rotation (degrees; camera: roll). */
-  rotation: number;
-  /** Static skew, −89…89 degrees. */
-  skew: number;
-  /** Static scale. */
-  scale: fx_get_Scale2;
-  /** Keep the scale ratio when editing one value. */
-  keepProportions: boolean;
-  /** Elements: rotation pivot (fields). */
-  rotationPivot?: fx_get_Point2;
-  /** Elements: scale pivot (fields). */
-  scalePivot?: fx_get_Point2;
-  /** Elements: rotate about the rotation pivot. */
-  rotateAboutPivot?: boolean;
-  /** Pegs and skeletons: pivot (fields). */
-  pivot?: fx_get_Point2;
-  /** Pegs and skeletons: what the pivot applies to. */
-  applyPivotTo?: fx_get_ApplyPivotTo;
-  /** Pegs: use the child drawing's pivot. */
-  useChildDrawingPivot?: boolean;
-  /** Constant Z for nodes with a motion path (05 §9.3). */
-  lockDepth: boolean;
-  /** Rotation follows the motion-path tangent (05 §8.3). */
-  orientToPath: boolean;
-}
-
-/** Skeleton rendering quality. */
-export type fx_get_VectorQuality = 'low' | 'medium' | 'high' | 'highest';
-
-export type fx_get_result = fx_get_Element | fx_get_ElementStub;
-
+/** `fx.hitTest.run` parameters. */
 export interface fx_hitTest_run_params {
-  /** object ID or path reference (10 §3) */
+  /** The view (`view.list`). */
   viewId: string;
+  /** View pixels from the view's left edge. */
   x: number;
-  /** (view pixels) */
+  /** View pixels from its top edge. */
   y: number;
-  radius?: number;
+  /** How far around the point to look, in whole view pixels, 0 to 20. */
+  radius?: number | bigint;
 }
 
+/** One object under the point. */
+export interface fx_hitTest_run_PickHit {
+  /** The object: one of a drawing, or an element seen edge-on in a Top or Side view. */
+  objectId: string;
+  /** `zone`, `brush`, `pencil`, `text`, `bitmap`; `element` or `camera` in a Top or Side view. */
+  kind: string;
+  /** The element it is in. */
+  elementId: string;
+}
+
+/** `{hits}`. */
 export interface fx_hitTest_run_result {
-  hits: ({
-    /** object ID or path reference (10 §3) */
-    objectId: string;
-    kind: string;
-    /** object ID or path reference (10 §3) */
-    elementId: string;
-  })[];
+  /** Top-most first. */
+  hits: fx_hitTest_run_PickHit[];
 }
 
+/** `fx.keyframe.add` parameters. */
 export interface fx_keyframe_add_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** Default: current. */
-  frame?: number | bigint;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** Scene frame (default: the current one), inside the effect's frames. */
+  frame?: number | bigint | null;
+  /** A block of a particle effect. */
+  blockId?: string | null;
+  /** Values for it; the other parameters keep the value they have at the frame. */
   values?: Record<string, unknown>;
 }
 
+/** `{frame, created}`. */
 export interface fx_keyframe_add_result {
-  /** Default: current. */
+  /** Its scene frame, in the first run. */
   frame: number | bigint;
+  /** Whether it is new. */
   created: boolean;
 }
 
+/** `fx.keyframe.list` parameters. */
 export interface fx_keyframe_list_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
+  /** A block of a particle effect. */
+  blockId?: string | null;
 }
 
-export interface fx_keyframe_list_result {
-  keyframes: ({
-    /** Default: current. */
-    frame: number | bigint;
-    /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-    values: Record<string, unknown>;
-  })[];
-}
-
-export interface fx_keyframe_remove_params {
-  /** object ID or path reference (10 §3) */
-  effectId: string;
+/** One keyframe of an effect. */
+export interface fx_keyframe_list_FxKey {
+  /** Scene frame, in the first run. */
   frame: number | bigint;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
+  /** The value there of every parameter that takes keyframes. */
+  values: Record<string, unknown>;
 }
 
+/** `{keyframes}`. */
+export interface fx_keyframe_list_result {
+  /** In order. */
+  keyframes: fx_keyframe_list_FxKey[];
+}
+
+/** `fx.keyframe.remove` parameters. */
+export interface fx_keyframe_remove_params {
+  /** The effect. */
+  effectId: string;
+  /** Scene frame of the keyframe. */
+  frame: number | bigint;
+  /** A block of a particle effect. */
+  blockId?: string | null;
+}
+
+/** `{removed, nowStatic}`. */
 export interface fx_keyframe_remove_result {
+  /** Whether there was one. */
   removed: boolean;
+  /** Whether the effect has no keyframe left; it then keeps the values of the last one. */
   nowStatic: boolean;
 }
 
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_list_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+
+/** `fx.list` parameters. */
 export interface fx_list_params {
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  /** one of the values the owning section lists (effect type) */
-  type?: string;
-  /** object ID or path reference (10 §3) */
-  underElementId?: string;
+  /** The scene (default: the current one). */
+  sceneId?: string | null;
+  /** Only this type. */
+  type?: fx_list_FxType | null;
+  /** Only the effects somewhere under this element. */
+  underElementId?: string | null;
 }
 
+/** One effect of `fx.list`. */
+export interface fx_list_ListedEffect {
+  /** The effect. */
+  id: string;
+  /** Its name. */
+  name: string;
+  /** Its type. */
+  type: fx_list_FxType;
+  /** The element it is under (`null` at the top level). */
+  parentId?: string | null;
+  /** First frame. */
+  startFrame: number;
+  /** Frames of one run of its animation; the bar is `duration × loops`. */
+  duration: number;
+  /** Runs. */
+  loops: number;
+  /** Whether a parameter has a keyframe. */
+  animated: boolean;
+  /** Its parameter elements. */
+  paramElementIds: string[];
+}
+
+/** `{effects}`. */
 export interface fx_list_result {
-  effects: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    name: string;
-    /** one of the values the owning section lists (effect type) */
-    type: string;
-    /** object ID or path reference (10 §3) */
-    parentId: string;
-    startFrame: number;
-    duration: number;
-    loops: number;
-    animated: boolean;
-    paramElementIds: string[];
-  })[];
+  /** The effects in Timeline order. */
+  effects: fx_list_ListedEffect[];
 }
 
+/** Slot of an effect-parameter element (06 §2.3). */
+export type fx_paramElement_add_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
+
+/** `fx.paramElement.add` parameters. */
 export interface fx_paramElement_add_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  slot: 'mask' | 'sprites' | 'bones' | 'skin';
+  /** The parameter element: `mask` takes drawings, images, media, pegs and effects; `sprites` and `skin` drawings and images; `bones` bones of the same skeleton, which become root bones. */
+  slot: fx_paramElement_add_ParamSlot;
+  /** The elements, in the order they take. */
   elementIds: string[];
-  index?: number | bigint;
+  /** Their place among the elements attached, 0 the top (default: the bottom). */
+  index?: number | null;
 }
 
+/** `{attachedIds}`. */
 export interface fx_paramElement_add_result {
+  /** The elements of the call, attached now. */
   attachedIds: string[];
 }
 
+/** `fx.paramElement.list` parameters. */
 export interface fx_paramElement_list_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
 }
 
+/** A parameter element with what is attached to it. */
+export interface fx_paramElement_list_SlotOut {
+  /** What it is for. */
+  slot: fx_paramElement_list_ParamSlot;
+  /** The parameter element. */
+  elementId: string;
+  /** The elements attached to it, in Timeline order. */
+  attachedIds: string[];
+}
+
+/** Slot of an effect-parameter element (06 §2.3). */
+export type fx_paramElement_list_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
+
+/** `{slots}`. */
 export interface fx_paramElement_list_result {
-  slots: ({
-    slot: string;
-    /** object ID or path reference (10 §3) */
-    elementId: string;
-    attachedIds: string[];
-  })[];
+  /** The effect's parameter elements (empty for a type with none). */
+  slots: fx_paramElement_list_SlotOut[];
 }
 
+/** Slot of an effect-parameter element (06 §2.3). */
+export type fx_paramElement_remove_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
+
+/** `fx.paramElement.remove` parameters. */
 export interface fx_paramElement_remove_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  slot: 'mask' | 'sprites' | 'bones' | 'skin';
+  /** The parameter element. Bones stay in their skeleton: `anim.bone.delete` removes them. */
+  slot: fx_paramElement_remove_ParamSlot;
+  /** Elements attached to it. */
   elementIds: string[];
-  /** object ID or path reference (10 §3) */
-  newParentId?: string;
+  /** The peg, effect, skeleton or camera they go under, at the bottom (default: directly above the effect, at its level). */
+  newParentId?: string | null;
 }
 
+/** `{detachedIds}`. */
 export interface fx_paramElement_remove_result {
+  /** The elements detached. */
   detachedIds: string[];
 }
 
+/** `fx.paramRows.get` parameters. */
 export interface fx_paramRows_get_params {
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** The scene (default: the current one). */
+  sceneId?: string | null;
 }
 
-export interface fx_paramRows_get_result {
-  effects: ({
-    /** object ID or path reference (10 §3) */
-    effectId: string;
-    visible: boolean;
-  })[];
-}
-
-export interface fx_paramRows_set_params {
-  scope?: 'effects' | 'all';
-  /** (default: selection) */
-  effectIds?: string[];
+/** One effect's rows. */
+export interface fx_paramRows_get_RowState {
+  /** The effect. */
+  effectId: string;
+  /** Whether its parameter rows are listed in the Timeline. */
   visible: boolean;
 }
 
+/** `{effects}`. */
+export interface fx_paramRows_get_result {
+  /** The scene's effects that have parameter elements, in Timeline order. */
+  effects: fx_paramRows_get_RowState[];
+}
+
+/** Which effects a call is for. */
+export type fx_paramRows_set_RowScope = 'effects' | 'all';
+
+/** `fx.paramRows.set` parameters. */
+export interface fx_paramRows_set_params {
+  /** Which effects. */
+  scope?: fx_paramRows_set_RowScope;
+  /** With `effects`: the effects (default: the selected rows' effects with parameter elements). */
+  effectIds?: string[] | null;
+  /** Shown or hidden. The effects act alike either way. */
+  visible: boolean;
+}
+
+/** `{changedEffectIds}`. */
 export interface fx_paramRows_set_result {
+  /** The effects whose rows changed. */
   changedEffectIds: string[];
 }
 
+/** `fx.params.get` parameters. */
 export interface fx_params_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** Default: current. */
-  frame?: number | bigint;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
+  /** Scene frame (default: the current one). Outside the effect's frames, the nearest of them is read. */
+  frame?: number | bigint | null;
+  /** A block of a particle effect. */
+  blockId?: string | null;
 }
 
+/** `{values, isKeyframe, derived}`. */
 export interface fx_params_get_result {
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** Every parameter's value at the frame. */
   values: Record<string, unknown>;
+  /** Whether the frame is a keyframe. */
   isKeyframe: boolean;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  derived: Record<string, unknown>;
+  /** `active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha; `add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's space, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow and its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields. */
+  derived: unknown;
 }
 
+/** How a value is written. */
+export type fx_params_set_KeyMode = 'auto' | 'static';
+
+/** `fx.params.set` parameters. */
 export interface fx_params_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** New values by parameter name (`fx.types.get` lists them). A parameter that takes keyframes also accepts `{"keyframes": [{"frame", "value", "interpolation"?}]}`, its whole animation in scene frames. */
   values: Record<string, unknown>;
-  /** Default: current. */
-  frame?: number | bigint;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  keyMode?: 'auto' | 'static';
+  /** Scene frame the values are for (default: the current one, or the nearest of the effect's frames). */
+  frame?: number | bigint | null;
+  /** A block of a particle effect. */
+  blockId?: string | null;
+  /** How the values are written. */
+  keyMode?: fx_params_set_KeyMode;
+  /** Hold values outside their range to it instead of refusing them. */
   clamp?: boolean;
+  /** `static` on an animated effect: remove its keyframes (without it the call answers `needs_confirmation`). */
   confirm?: boolean;
 }
 
+/** `{values, keyframeCreated, clamped}`. */
 export interface fx_params_set_result {
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** Every parameter's value at the frame now. */
   values: Record<string, unknown>;
+  /** Whether a keyframe was made. */
   keyframeCreated: boolean;
+  /** The parameters held to their range. */
   clamped: string[];
 }
 
@@ -102402,169 +99042,307 @@ export interface fx_particles_get_result {
   })[];
 }
 
+/** `fx.preset.apply` parameters. */
 export interface fx_preset_apply_params {
-  /** object ID or path reference (10 §3) */
+  /** The preset. */
   presetId: string;
-  /** object ID or path reference (10 §3) */
+  /** The effect, of the preset's type. */
   effectId: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  frame?: number | bigint;
+  /** A block of a particle effect. */
+  blockId?: string | null;
+  /** Scene frame `values` are answered for (default: the current one, or the nearest of the effect's frames). */
+  frame?: number | bigint | null;
 }
 
+/** `{effectId, values}`. */
 export interface fx_preset_apply_result {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** The particle effect's block. */
+  blockId?: string | null;
+  /** Every parameter's value at the frame now. */
   values: Record<string, unknown>;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type fx_preset_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** What happened to a preset. */
+export type fx_preset_changed_Change = 'created' | 'renamed' | 'deleted' | 'imported';
+
+/** `fx.preset.changed` payload. */
 export interface fx_preset_changed_result {
-  /** object ID or path reference (10 §3) */
+  /** The preset. */
   presetId: string;
-  change: 'created' | 'renamed' | 'deleted' | 'imported';
+  /** What happened. */
+  change: fx_preset_changed_Change;
 }
 
-export interface fx_preset_create_spec_Preset {
-  /** object ID or path reference (10 §3) */
-  id: string;
-  name: string;
-  source: 'builtin' | 'user';
-  effectType: string;
-  particleType?: string;
-  variant?: string;
-  tags: string[];
-  /** PNG, base64 */
-  thumbnail: string;
-  /** Values for static parameters (only those present are applied) — shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  static: Record<string, unknown>;
-  /** For each animatable parameter either a constant value or a keyframe list `[{frame, value, interpolation?}]` with frames relative to the block or effect start (1 = first frame) — shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  dynamic: Record<string, unknown>;
-  /** object ID or path reference (10 §3) */
-  spriteSetId?: string;
-  background?: string;
-  seed?: number | bigint;
-  version: number | bigint;
-}
-
-export interface fx_preset_create_params {
-  /** (1–60) */
-  name: string;
-  /** object ID or path reference (10 §3) */
-  effectId?: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  body?: fx_preset_create_spec_Preset;
+/** A preset (06 §3.7). */
+export interface fx_preset_create_Preset {
+  /** Its id (ignored in a body given to a command or read from a file). */
+  id?: string;
+  /** Its name, 1 to 60 characters, unique among the presets of its effect type and source. */
+  name?: string;
+  /** Where it comes from (ignored in a body given to a command or read from a file). */
+  source?: fx_preset_create_Source;
+  /** The effect type it is for. */
+  effectType: fx_preset_create_FxType;
+  /** Particle presets: the particle type it sets. */
+  particleType?: string | null;
+  /** Particle presets: the variant. */
+  variant?: string | null;
+  /** Words to filter by. */
   tags?: string[];
+  /** Values of parameters that take no keyframes; the ones left out keep the effect's. */
+  static?: Record<string, unknown>;
+  /** Values or keyframes of parameters that do. */
+  dynamic?: Record<string, fx_preset_create_Motion>;
+  /** Particle presets: the sprite set. */
+  spriteSetId?: string | null;
+  /** Particle presets: the background. */
+  background?: string | null;
+  /** Particle presets: a fixed seed. */
+  seed?: number | null;
+  /** The version of this form: 1. */
+  version?: number;
+  /** A PNG in base64, with `includeThumbnail` (ignored in a body given to a command or read from a file). */
+  thumbnail?: string | null;
+}
+
+/** Where a preset comes from. */
+export type fx_preset_create_Source = 'builtin' | 'user';
+
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_preset_create_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+
+/** An animatable parameter of a preset. */
+export type fx_preset_create_Motion = {
+  /** The value. */
+  value: number;
+} | {
+  /** In order. */
+  keyframes: fx_preset_create_PresetKey[];
+};
+
+/** One keyframe of a preset. */
+export interface fx_preset_create_PresetKey {
+  /** From the effect's start: 1 is its first frame. */
+  frame: number;
+  /** The value. */
+  value: number;
+  /** The way to the next keyframe (default: the one new keyframes get). */
+  interpolation?: fx_preset_create_Easing | null;
+}
+
+/** Easing presets (05 §10.4). */
+export type fx_preset_create_Easing = 'constant' | 'linear' | 'easeInOut' | 'fastInOut' | 'extremeEaseInOut' | 'extremeFastInOut' | 'slowAcceleration' | 'slowDeceleration';
+
+/** What to do about a user preset with the same name. */
+export type fx_preset_create_OnConflict = 'fail' | 'replace' | 'rename';
+
+/** `fx.preset.create` parameters: an effect, or a body. */
+export interface fx_preset_create_params {
+  /** The preset's name, 1 to 60 characters. */
+  name: string;
+  /** The effect whose values and keyframes to save. */
+  effectId?: string | null;
+  /** A block of a particle effect. */
+  blockId?: string | null;
+  /** A whole preset instead of an effect; `name` and `tags` stand over its own. */
+  body?: fx_preset_create_Preset | null;
+  /** Words to filter by. */
+  tags?: string[] | null;
+  /** Save a particle effect's seed too. */
   includeSeed?: boolean;
-  onConflict?: 'fail' | 'replace' | 'rename';
+  /** What to do about a user preset with the same name. */
+  onConflict?: fx_preset_create_OnConflict;
 }
 
+/** `{presetId}`. */
 export interface fx_preset_create_result {
-  /** object ID or path reference (10 §3) */
+  /** The preset. */
   presetId: string;
 }
 
+/** `fx.preset.delete` parameters. */
 export interface fx_preset_delete_params {
-  /** object ID or path reference (10 §3) */
+  /** The user preset. */
   presetId: string;
+  /** Delete it (without this the call answers `needs_confirmation`): there is no undo. */
   confirm?: boolean;
 }
 
+/** `{deleted}`. */
 export interface fx_preset_delete_result {
+  /** Whether it was deleted. */
   deleted: boolean;
 }
 
+/** `fx.preset.export` parameters. */
 export interface fx_preset_export_params {
+  /** The presets, in the order written; built-in ones may be among them. */
   presetIds: string[];
-  /** file-system path (11 §6.2) */
+  /** The file (`.json` is added when the name has no extension). */
   path: string;
+  /** Replace an existing file (without it the call answers `needs_confirmation`). */
   overwrite?: boolean;
 }
 
+/** `{path}`. */
 export interface fx_preset_export_result {
-  /** file-system path (11 §6.2) */
+  /** The file written. */
   path: string;
 }
 
+/** `fx.preset.get` parameters. */
 export interface fx_preset_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The preset. */
   presetId: string;
+  /** Add a picture of what it does, 96 by 72 pixels. */
   includeThumbnail?: boolean;
 }
 
-export interface fx_preset_get_spec_Preset {
-  /** object ID or path reference (10 §3) */
-  id: string;
-  name: string;
-  source: 'builtin' | 'user';
-  effectType: string;
-  particleType?: string;
-  variant?: string;
-  tags: string[];
-  /** PNG, base64 */
-  thumbnail: string;
-  /** Values for static parameters (only those present are applied) — shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  static: Record<string, unknown>;
-  /** For each animatable parameter either a constant value or a keyframe list `[{frame, value, interpolation?}]` with frames relative to the block or effect start (1 = first frame) — shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  dynamic: Record<string, unknown>;
-  /** object ID or path reference (10 §3) */
-  spriteSetId?: string;
-  background?: string;
-  seed?: number | bigint;
-  version: number | bigint;
+/** Where a preset comes from. */
+export type fx_preset_get_Source = 'builtin' | 'user';
+
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_preset_get_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+
+/** An animatable parameter of a preset. */
+export type fx_preset_get_Motion = {
+  /** The value. */
+  value: number;
+} | {
+  /** In order. */
+  keyframes: fx_preset_get_PresetKey[];
+};
+
+/** One keyframe of a preset. */
+export interface fx_preset_get_PresetKey {
+  /** From the effect's start: 1 is its first frame. */
+  frame: number;
+  /** The value. */
+  value: number;
+  /** The way to the next keyframe (default: the one new keyframes get). */
+  interpolation?: fx_preset_get_Easing | null;
 }
 
-export type fx_preset_get_result = fx_preset_get_spec_Preset;
+/** Easing presets (05 §10.4). */
+export type fx_preset_get_Easing = 'constant' | 'linear' | 'easeInOut' | 'fastInOut' | 'extremeEaseInOut' | 'extremeFastInOut' | 'slowAcceleration' | 'slowDeceleration';
 
+/** A preset (06 §3.7). */
+export interface fx_preset_get_result {
+  /** Its id (ignored in a body given to a command or read from a file). */
+  id?: string;
+  /** Its name, 1 to 60 characters, unique among the presets of its effect type and source. */
+  name?: string;
+  /** Where it comes from (ignored in a body given to a command or read from a file). */
+  source?: fx_preset_get_Source;
+  /** The effect type it is for. */
+  effectType: fx_preset_get_FxType;
+  /** Particle presets: the particle type it sets. */
+  particleType?: string | null;
+  /** Particle presets: the variant. */
+  variant?: string | null;
+  /** Words to filter by. */
+  tags?: string[];
+  /** Values of parameters that take no keyframes; the ones left out keep the effect's. */
+  static?: Record<string, unknown>;
+  /** Values or keyframes of parameters that do. */
+  dynamic?: Record<string, fx_preset_get_Motion>;
+  /** Particle presets: the sprite set. */
+  spriteSetId?: string | null;
+  /** Particle presets: the background. */
+  background?: string | null;
+  /** Particle presets: a fixed seed. */
+  seed?: number | null;
+  /** The version of this form: 1. */
+  version?: number;
+  /** A PNG in base64, with `includeThumbnail` (ignored in a body given to a command or read from a file). */
+  thumbnail?: string | null;
+}
+
+/** `fx.preset.import`'s way with a name that is taken. */
+export type fx_preset_import_OnImport = 'fail' | 'replace' | 'rename';
+
+/** `fx.preset.import` parameters. */
 export interface fx_preset_import_params {
-  /** file-system path (11 §6.2) */
+  /** The preset file, or a file with one preset. */
   path: string;
-  onConflict?: 'fail' | 'replace' | 'rename';
+  /** What to do when a user preset has the name of one in the file. */
+  onConflict?: fx_preset_import_OnImport;
 }
 
+/** `{presetIds, skipped}`. */
 export interface fx_preset_import_result {
+  /** The presets added or replaced, in the file's order. */
   presetIds: string[];
+  /** The names of the file's presets the library already has, values and all. */
   skipped: string[];
 }
 
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_preset_list_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+
+/** Which presets to list. */
+export type fx_preset_list_SourceFilter = 'builtin' | 'user' | 'all';
+
+/** `fx.preset.list` parameters. */
 export interface fx_preset_list_params {
-  /** one of the values the owning section lists (effect type) */
-  effectType?: string;
-  particleType?: string;
-  source?: 'builtin' | 'user' | 'all';
+  /** Only presets for this effect type. */
+  effectType?: fx_preset_list_FxType | null;
+  /** Only presets for this particle type. */
+  particleType?: string | null;
+  /** Only presets from here. */
+  source?: fx_preset_list_SourceFilter;
+  /** Only presets with all of these tags. */
   tags?: string[];
 }
 
-export interface fx_preset_list_result {
-  presets: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    /** (1–60) */
-    name: string;
-    source: string;
-    /** one of the values the owning section lists (effect type) */
-    effectType: string;
-    particleType: string;
-    variant: string;
-    tags: string[];
-  })[];
-}
-
-export interface fx_preset_rename_params {
-  /** object ID or path reference (10 §3) */
-  presetId: string;
+/** One preset of `fx.preset.list`. */
+export interface fx_preset_list_Listed {
+  /** The preset. */
+  id: string;
+  /** Its name. */
   name: string;
-  onConflict?: 'fail' | 'rename';
+  /** Where it comes from. */
+  source: fx_preset_list_Source;
+  /** The effect type it is for. */
+  effectType: fx_preset_list_FxType;
+  /** The particle type it sets. */
+  particleType?: string | null;
+  /** The variant. */
+  variant?: string | null;
+  /** Its tags. */
+  tags: string[];
 }
 
+/** Where a preset comes from. */
+export type fx_preset_list_Source = 'builtin' | 'user';
+
+/** `{presets}`. */
+export interface fx_preset_list_result {
+  /** The built-in ones first. */
+  presets: fx_preset_list_Listed[];
+}
+
+/** What to do when the new name is taken. */
+export type fx_preset_rename_OnTaken = 'fail' | 'rename';
+
+/** `fx.preset.rename` parameters. */
+export interface fx_preset_rename_params {
+  /** The user preset. */
+  presetId: string;
+  /** The new name, 1 to 60 characters. */
+  name: string;
+  /** What to do when another user preset has the name. */
+  onConflict?: fx_preset_rename_OnTaken;
+}
+
+/** `{name}`. */
 export interface fx_preset_rename_result {
+  /** The name it has now. */
   name: string;
 }
 
@@ -102676,70 +99454,140 @@ export interface fx_preview_stop_result {
   stopped: boolean;
 }
 
+/** Quality (09 §11.2). */
+export type fx_renderList_get_Quality = 'final' | 'draft';
+
+/** `fx.renderList.get` parameters. */
 export interface fx_renderList_get_params {
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** The scene (default: the current one). */
+  sceneId?: string | null;
+  /** Scene frame. */
   frame: number | bigint;
-  quality?: 'draft' | 'final';
+  /** `final`: what a final render draws; `draft`: what the views draw, the all-effects switch honoured. */
+  quality?: fx_renderList_get_Quality;
+  /** Add a row per particle. */
   includeParticles?: boolean;
 }
 
-export interface fx_renderList_get_result {
-  items: (Record<string, unknown>)[];
+/** One row of the render list. */
+export interface fx_renderList_get_RenderItem {
+  /** Its place, 0 drawn first. */
+  order: number;
+  /** The element; of a scope, its effect. */
+  elementId: string;
+  /** The drawing shown. */
+  drawingId?: string | null;
+  /** What it is. */
+  kind: fx_renderList_get_ItemKind;
+  /** Of a scope: what the effect does with the image. */
+  scope?: fx_renderList_get_ScopeName | null;
+  /** Of a scope: the effect. */
+  effectId?: string | null;
+  /** Part of a clip's mask: its shape counts and it is not drawn. */
+  mask?: boolean;
+  /** Where it is in the scene, 16 numbers row-major; a shadow's copy already moved. */
+  worldMatrix: number[];
+  /** The colour transform applied to it: of a drawing, the ones above it that need no image of their own. */
+  colourTransform: fx_renderList_get_ColourOut;
 }
 
+/** What an item is. */
+export type fx_renderList_get_ItemKind = 'vector' | 'bitmap' | 'text' | 'scopeBegin' | 'scopeEnd';
+
+/** A scope's operation. */
+export type fx_renderList_get_ScopeName = 'clip' | 'flatten' | 'blur' | 'shadowPass';
+
+/** `{mult, add}`, each red, green, blue, alpha. */
+export interface fx_renderList_get_ColourOut {
+  /** Factors, 0 to 1. */
+  mult: number[];
+  /** Added after the factors, −255 to 255. */
+  add: number[];
+}
+
+/** `{items}`. */
+export interface fx_renderList_get_result {
+  /** Back to front. */
+  items: fx_renderList_get_RenderItem[];
+}
+
+/** No parameters. */
 export type fx_renderer_capabilities_get_params = Record<string, unknown>;
 
+/** `{gpuAccelerated, maxTextureSize, interactiveAntialiasingSupported, systemMemoryMB, recommendedTextureCacheMB}`. */
 export interface fx_renderer_capabilities_get_result {
+  /** Whether the views are drawn by a graphics processor (`false` without a window). */
   gpuAccelerated: boolean;
+  /** The longest side of a texture the views take; without a window, of an image the final renderer takes. */
   maxTextureSize: number;
+  /** Whether the views can smooth edges. Final renders always do. */
   interactiveAntialiasingSupported: boolean;
-  systemMemoryMB: number;
+  /** The computer's memory in MB (`null` when it cannot be read). */
+  systemMemoryMB?: number | bigint | null;
+  /** The texture cache recommended for it, in MB. */
   recommendedTextureCacheMB: number;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type fx_renderer_options_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `fx.renderer.options.changed` payload. */
 export interface fx_renderer_options_changed_result {
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** The options that changed, with their values now. */
   values: Record<string, unknown>;
+  /** Whether one of them waits for a restart. */
   restartRequired: boolean;
 }
 
+/** No parameters. */
 export type fx_renderer_options_get_params = Record<string, unknown>;
 
+/** `{values}`. */
 export interface fx_renderer_options_get_result {
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** `interactiveAntialiasing`, `antialiasToolOverlays`, `smoothMotionPaths`, `filterTextures`, `fastCentrelineStrokes`, `displayBitmapMaxSize` (0: no cap), `bitmapMemoryPercent`, `overlayBuffering`, `finalHighQualityTextures`, `finalTextureCacheMB` and `previewCacheMB`. */
   values: Record<string, unknown>;
 }
 
+/** `fx.renderer.options.set` parameters. */
 export interface fx_renderer_options_set_params {
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** New values by option name (`fx.renderer.options.get` lists them); the others stay. */
   values: Record<string, unknown>;
 }
 
+/** `{values, restartRequired}`. */
 export interface fx_renderer_options_set_result {
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** Every option now. */
   values: Record<string, unknown>;
+  /** Whether a change of this call waits for a restart. */
   restartRequired: boolean;
 }
 
+/** `fx.shake.displacement.get` parameters. */
 export interface fx_shake_displacement_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The Shake effect. */
   effectId: string;
-  startFrame?: number | bigint;
-  endFrame?: number | bigint;
+  /** First scene frame (default: the effect's first). */
+  startFrame?: number | bigint | null;
+  /** Last scene frame (default: the effect's last). */
+  endFrame?: number | bigint | null;
 }
 
+/** The displacement at one frame, in fields of the effect's space. */
+export interface fx_shake_displacement_get_Displacement {
+  /** Scene frame. */
+  frame: number | bigint;
+  /** East. */
+  dx: number;
+  /** North. */
+  dy: number;
+  /** Front. */
+  dz: number;
+}
+
+/** `{samples}`. */
 export interface fx_shake_displacement_get_result {
-  samples: ({
-    frame: number;
-    dx: number;
-    dy: number;
-    dz: number;
-  })[];
+  /** One per frame; zero where the effect does not act. */
+  samples: fx_shake_displacement_get_Displacement[];
 }
 
 export interface fx_simulation_run_params {
@@ -102785,136 +99633,148 @@ export interface fx_spriteSet_list_result {
   })[];
 }
 
+/** `fx.timing.set` parameters. */
 export interface fx_timing_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The effect. */
   effectId: string;
-  startFrame?: number | bigint;
-  duration?: number | bigint;
-  loops?: number;
+  /** New first frame. */
+  startFrame?: number | bigint | null;
+  /** New length of one run of its animation, in frames. */
+  duration?: number | bigint | null;
+  /** New number of runs, 1 to 999. */
+  loops?: number | bigint | null;
+  /** With a new duration, move the keyframes in proportion; without this they stay and those past the end go. */
   scaleKeys?: boolean;
+  /** Remove keyframes past the new end (without it the call answers `needs_confirmation`). */
   confirm?: boolean;
 }
 
+/** `{startFrame, duration, loops, removedKeyframes}`. */
 export interface fx_timing_set_result {
-  startFrame: number | bigint;
-  duration: number | bigint;
+  /** First frame. */
+  startFrame: number;
+  /** Frames of one run. */
+  duration: number;
+  /** Runs. */
   loops: number;
+  /** The scene frames keyframes were removed from. */
   removedKeyframes: (number | bigint)[];
 }
 
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_types_get_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+
+/** `fx.types.get` parameters. */
 export interface fx_types_get_params {
-  /** one of the values the owning section lists (as above) */
-  effectType: string;
-  particleType?: string;
+  /** The type. */
+  effectType: fx_types_get_FxType;
+  /** Only this particle type of a particle effect. */
+  particleType?: string | null;
 }
 
-export interface fx_types_get_spec_TypeDescriptor {
-  type: string;
+/** The flags of an effect type (06 §2.2). */
+export interface fx_types_get_Flags {
+  /** The elements under it are always made one picture first. A Colour Transform does so only while its `flatten` is on, which `fx.get` reports per effect. */
+  compositing: boolean;
+  /** It moves the elements under it. */
+  transform: boolean;
+  /** It can repeat its animation. */
+  loopable: boolean;
+  /** It is made of blocks. */
+  sequenced: boolean;
+  /** It has parameters that take keyframes. */
+  animatable: boolean;
+}
+
+/** Slot of an effect-parameter element (06 §2.3). */
+export type fx_types_get_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
+
+/** One particle type of a particle effect. */
+export interface fx_types_get_ParticleTypeInfo {
+  /** The type. */
+  type: fx_types_get_ParticleType;
+  /** The most particles one block may hold. */
+  maxParticles: number;
+}
+
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_types_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** One effect type (06 §8.4). */
+export interface fx_types_get_result {
+  /** The type. */
+  type: fx_types_get_FxType;
+  /** Its name in the application. */
   displayName: string;
-  flags: {
-    compositing: boolean;
-    transform: boolean;
-    loopable: boolean;
-    sequenced: boolean;
-    animatable: boolean;
-  };
-  slots: string[];
-  paramsSchema: {
-    type: string;
-    properties: {
-      axis: {
-        enum: string[];
-        default: string;
-        animatable: boolean;
-      };
-      waveTime: {
-        type: string;
-        minimum: number;
-        maximum: number;
-        default: number;
-        unit: string;
-        animatable: boolean;
-      };
-      decayHalfLifeFrames: {
-        type: string;
-        minimum: number;
-        maximum: number;
-        default: number;
-        unit: string;
-        animatable: boolean;
-      };
-      amplitude: {
-        type: string;
-        minimum: number;
-        maximum: number;
-        default: number;
-        unit: string;
-        animatable: boolean;
-      };
-    };
-  };
-  /** type not stated by the owning section (spec issue); a scalar */
-  particleTypes: string | number | boolean | null;
+  /** What it does. */
+  flags: fx_types_get_Flags;
+  /** Its parameter elements. */
+  slots: fx_types_get_ParamSlot[];
+  /** A JSON Schema of its parameters; `animatable` and `unit` beside the usual members. */
+  paramsSchema: unknown;
+  /** Particle effects: the particle types it offers. `null` for every other type. */
+  particleTypes?: fx_types_get_ParticleTypeInfo[] | null;
 }
 
-export type fx_types_get_result = fx_types_get_spec_TypeDescriptor;
+/** An effect type as the `fx` commands name it (06 §2.1). */
+export type fx_types_list_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
 
+/** `fx.types.list` parameters. */
 export interface fx_types_list_params {
-  effectType?: 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+  /** Only this type. */
+  effectType?: fx_types_list_FxType | null;
+  /** Include each parameter's default. */
   includeDefaults?: boolean;
 }
 
-export interface fx_types_list_spec_TypeDescriptor {
-  type: string;
+/** One effect type (06 §8.4). */
+export interface fx_types_list_TypeDescriptor {
+  /** The type. */
+  type: fx_types_list_FxType;
+  /** Its name in the application. */
   displayName: string;
-  flags: {
-    compositing: boolean;
-    transform: boolean;
-    loopable: boolean;
-    sequenced: boolean;
-    animatable: boolean;
-  };
-  slots: string[];
-  paramsSchema: {
-    type: string;
-    properties: {
-      axis: {
-        enum: string[];
-        default: string;
-        animatable: boolean;
-      };
-      waveTime: {
-        type: string;
-        minimum: number;
-        maximum: number;
-        default: number;
-        unit: string;
-        animatable: boolean;
-      };
-      decayHalfLifeFrames: {
-        type: string;
-        minimum: number;
-        maximum: number;
-        default: number;
-        unit: string;
-        animatable: boolean;
-      };
-      amplitude: {
-        type: string;
-        minimum: number;
-        maximum: number;
-        default: number;
-        unit: string;
-        animatable: boolean;
-      };
-    };
-  };
-  /** type not stated by the owning section (spec issue); a scalar */
-  particleTypes: string | number | boolean | null;
+  /** What it does. */
+  flags: fx_types_list_Flags;
+  /** Its parameter elements. */
+  slots: fx_types_list_ParamSlot[];
+  /** A JSON Schema of its parameters; `animatable` and `unit` beside the usual members. */
+  paramsSchema: unknown;
+  /** Particle effects: the particle types it offers. `null` for every other type. */
+  particleTypes?: fx_types_list_ParticleTypeInfo[] | null;
 }
 
+/** The flags of an effect type (06 §2.2). */
+export interface fx_types_list_Flags {
+  /** The elements under it are always made one picture first. A Colour Transform does so only while its `flatten` is on, which `fx.get` reports per effect. */
+  compositing: boolean;
+  /** It moves the elements under it. */
+  transform: boolean;
+  /** It can repeat its animation. */
+  loopable: boolean;
+  /** It is made of blocks. */
+  sequenced: boolean;
+  /** It has parameters that take keyframes. */
+  animatable: boolean;
+}
+
+/** Slot of an effect-parameter element (06 §2.3). */
+export type fx_types_list_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
+
+/** One particle type of a particle effect. */
+export interface fx_types_list_ParticleTypeInfo {
+  /** The type. */
+  type: fx_types_list_ParticleType;
+  /** The most particles one block may hold. */
+  maxParticles: number;
+}
+
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_types_list_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** `{types}`. */
 export interface fx_types_list_result {
-  types: fx_types_list_spec_TypeDescriptor[];
+  /** The types, in the catalogue's order. */
+  types: fx_types_list_TypeDescriptor[];
 }
 
 /** Events take no parameters; subscribe to them (11 §9). */
@@ -103330,9 +100190,9 @@ export interface inspect_frame_describe_Described {
   drawingId?: string | null;
   worldTransform: inspect_frame_describe_WorldTransform;
   cameraBounds: inspect_frame_describe_CameraBounds;
-  /** 1: elements have no opacity until effects (M7). */
+  /** The opacity an opaque part keeps under the Colour Transforms above it, 0 to 1. */
   opacity: number;
-  /** Active effects (none until M7). */
+  /** The effects acting on it at the frame, the nearest first: `{effectId, type}`. */
   effects: unknown[];
   /** `drawing`, `image` (full detail). */
   kind?: string | null;

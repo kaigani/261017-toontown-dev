@@ -1389,6 +1389,18 @@ pub(crate) fn precheck_skin_remove(cx: &Cx, v: &Value) -> Result<(), CommandErro
     plan_skin(cx, &p, false).map(|_| ())
 }
 
+/// Puts elements into a skeleton's skin group through `anim.skeleton.skin.add` (one rule for every way in).
+pub(crate) fn skin_add(cx: &mut Cx, skeleton: &Id, ids: &[Id]) -> Result<(), CommandError> {
+    let element_ids = ids.iter().map(|i| i.as_str().to_owned()).collect();
+    anim_skeleton_skin_add(cx, SkinParams { skeleton_id: skeleton.as_str().to_owned(), element_ids }).map(|_| ())
+}
+
+/// Takes elements out of a skeleton's skin group through `anim.skeleton.skin.remove`.
+pub(crate) fn skin_remove(cx: &mut Cx, skeleton: &Id, ids: &[Id]) -> Result<(), CommandError> {
+    let element_ids = ids.iter().map(|i| i.as_str().to_owned()).collect();
+    anim_skeleton_skin_remove(cx, SkinParams { skeleton_id: skeleton.as_str().to_owned(), element_ids }).map(|_| ())
+}
+
 #[command(
     id = "anim.skeleton.skin.add",
     precheck = precheck_skin_add,
@@ -1602,6 +1614,19 @@ pub(crate) fn hand_up_chains(cx: &mut Cx, deleted: &[Id]) -> Result<(), CommandE
             up = parent_bone(&doc, &u);
         }
         reparent_bones(cx, &skeleton, &children, up.as_ref())?;
+    }
+    Ok(())
+}
+
+/// Makes bones of a skeleton root bones, where they are, as `anim.bone.parent.set` does for one.
+///
+/// # Errors
+/// As [`reparent_bones`].
+pub(crate) fn make_roots(cx: &mut Cx, skeleton: &Id, bones: &[Id]) -> Result<(), CommandError> {
+    reparent_bones(cx, skeleton, bones, None)?;
+    let ids: Vec<&str> = bones.iter().map(Id::as_str).collect();
+    if !ids.is_empty() {
+        cx.emit("anim.hierarchy.changed", json!({ "nodeIds": ids }));
     }
     Ok(())
 }

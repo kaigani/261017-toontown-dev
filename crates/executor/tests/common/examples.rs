@@ -49,6 +49,9 @@ pub fn with_files(id: &str) -> bool {
         // M7 C7.1: the palette file examples write and read `/tmp/main.animpal`.
         "colour.palette.export",
         "colour.palette.import",
+        // M7 C7.2: the preset file examples write and read `/tmp/shakes.json`.
+        "fx.preset.export",
+        "fx.preset.import",
     ]
     .iter()
     .any(|p| id.starts_with(p))
@@ -135,6 +138,10 @@ pub fn prepared_with_files(id: &str, dir: &std::path::Path) -> ExecutorHandle {
         let path = dir.join("main.animpal");
         ok(&h, "colour.palette.export", json!({ "paletteIds": ["palette:\"Main\""], "path": path.to_string_lossy() }));
     }
+    if id == "fx.preset.import" {
+        let path = dir.join("shakes.json");
+        ok(&h, "fx.preset.export", json!({ "presetIds": ["builtin.shake.small"], "path": path.to_string_lossy() }));
+    }
     if id == "workspace.import" {
         let layout = ok(&h, "workspace.get", json!({ "name": "Drawing" }));
         let file =
@@ -192,8 +199,30 @@ pub fn agent_placeholders(h: &ExecutorHandle, dir: &std::path::Path, params: &mu
     walk(params, &[("a1", &a.session_id), ("cf_1", &token)]);
 }
 
+/// What the `fx.*` examples name beyond the fixture's own effects (M7 C7.2): `Window` with `Shape` in its mask, and the
+/// preset `user.0`.
+pub fn effects_for(h: &ExecutorHandle, id: &str) {
+    match id {
+        "fx.paramElement.remove" => {
+            let window = ok(h, "fx.create", json!({ "type": "clipping", "name": "Window" }));
+            let shape = ok(h, "element.create", json!({ "type": "drawing", "name": "Shape" }));
+            ok(
+                h,
+                "fx.paramElement.add",
+                json!({ "effectId": window["effectIds"][0], "slot": "mask", "elementIds": shape["elementIds"] }),
+            );
+        }
+        "fx.preset.rename" | "fx.preset.delete" => {
+            let body = json!({ "effectType": "blur", "dynamic": { "radius": { "value": 3 } } });
+            ok(h, "fx.preset.create", json!({ "name": "Haze", "body": body }));
+        }
+        _ => {}
+    }
+}
+
 /// The clipboard a paste example expects (paste examples paste cells of `Bob`).
 pub fn clipboard_for(h: &ExecutorHandle, id: &str) {
+    effects_for(h, id);
     // M5 C5.2a: the static light table's examples name items `lt1` and `lt2` (two drawings of Bob sent first), and
     // the bare `xsheet.lightTable.add` sends the drawings of the selected cells.
     if id == "xsheet.lightTable.add" {

@@ -248,6 +248,27 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
         "Deleting a palette removes it, its styles and its colours' uses; Cancel keeps everything.",
     ),
     ("colour.editorFailed", "The colour editor's window could not be opened; the edit is closed and nothing changed."),
+    // Effects (06 §9.4; M7 C7.2).
+    ("fx.notFound", "The element is not an effect."),
+    ("fx.wrongType", "The command is for another type of effect; details give the types."),
+    ("fx.unknownParameter", "The effect type has no parameter of that name; details list its parameters."),
+    ("fx.notAnimatable", "The parameter holds one value for the whole effect; it takes no keyframes."),
+    ("fx.valueBelowMinimum", "The value is below the parameter's smallest value; details give the range."),
+    ("fx.valueAboveMaximum", "The value is above the parameter's largest value; details give the range."),
+    ("fx.frameOutsideSpan", "The frame is outside the frames the effect covers."),
+    ("fx.invalidAttachment", "The element cannot go there: the details say what the place takes."),
+    ("fx.slotNotFound", "The effect has no such parameter element."),
+    ("fx.noParameterElements", "The effect has no parameter elements, so it has no rows to show."),
+    ("fx.needsConfirmation", "The change removes something or replaces a file; confirm to go on."),
+    ("fx.notVisibleInDrawingMode", "Effects show in Staging mode; Drawing mode shows the drawing alone."),
+    ("fx.shadowDegenerate", "The shadow's transform flattens it to a line, so no shadow is drawn."),
+    ("fx.particleTypeInvalid", "There is no particle type of that name."),
+    ("fx.presetNotFound", "There is no preset with that id."),
+    ("fx.presetReadOnly", "Built-in presets cannot be renamed or deleted; save a copy as a preset of your own."),
+    ("fx.presetTypeMismatch", "The preset belongs to another type of effect."),
+    ("fx.presetNameExists", "Another preset of this effect type has that name."),
+    ("fx.presetFileInvalid", "The file is not a preset file this version can read; details say where it fails."),
+    ("fx.optionRequiresRestart", "The option applies when the application starts again."),
 ];
 
 fn not_found(code: &str, what: &str, id: &str, pointer: &str) -> CommandError {

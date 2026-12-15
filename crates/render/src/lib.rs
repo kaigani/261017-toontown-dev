@@ -16,7 +16,10 @@
 //! - Colours are straight-alpha sRGB RGBA8; the rendered buffer is premultiplied RGBA8, and [`encode_png`] converts
 //!   it to straight alpha with `round(c × 255 / a)`.
 
+mod bounds;
 pub mod canvas;
+pub mod paint;
+pub mod scope;
 pub mod skin;
 
 use std::sync::Arc;
@@ -170,6 +173,9 @@ pub enum RenderError {
     /// The caller's cancellation or work account stopped the render.
     #[error("render stopped: {0}")]
     Stopped(String),
+    /// Scopes past a bound, found before any pixel is drawn.
+    #[error("the scopes pass a bound: {0:?}")]
+    Scopes(scope::Refused),
     /// PNG encoding failed.
     #[error("PNG encoding failed: {0}")]
     Png(String),
@@ -196,7 +202,7 @@ fn stops(s: &[(f32, Rgba)]) -> Vec<(f32, AlphaColor<Srgb>)> {
     s.iter().map(|(o, c)| (*o, colour(*c))).collect()
 }
 
-fn set_paint(ctx: &mut RenderContext, paint: &Paint) -> Result<(), RenderError> {
+fn set_paint(ctx: &mut RenderContext, paint: &Paint, smooth: bool) -> Result<(), RenderError> {
     match paint {
         Paint::Solid(c) => {
             ctx.reset_paint_transform();
@@ -222,9 +228,10 @@ fn set_paint(ctx: &mut RenderContext, paint: &Paint) -> Result<(), RenderError> 
                 vello_cpu::PixelMetadata { may_have_transparency: true, alpha_type: peniko::ImageAlphaType::Alpha },
             );
             let extend = if *repeat { Extend::Repeat } else { Extend::Pad };
+            let quality = if smooth { ImageQuality::Medium } else { ImageQuality::Low };
             let image = peniko::ImageBrush {
                 image: vello_cpu::ImageSource::Pixmap(Arc::new(pixmap)),
-                sampler: ImageSampler { x_extend: extend, y_extend: extend, quality: ImageQuality::Medium, alpha: 1.0 },
+                sampler: ImageSampler { x_extend: extend, y_extend: extend, quality, alpha: 1.0 },
             };
             let unit = kurbo::Affine::new(*unit_to_pixel)
                 * kurbo::Affine::scale_non_uniform(1.0 / f64::from(*width), 1.0 / f64::from(*height));
@@ -258,12 +265,13 @@ fn push_unit_clip(ctx: &mut RenderContext, paint: &Paint) -> bool {
     true
 }
 
-/// Draws `items` under `base` (the transform of the enclosing layers); `keep_going` is asked before each item, with
+/// Draws `items` under `base` (the transform of the enclosing layers), images filtered when `smooth`; `keep_going` is asked before each item, with
 /// a running count over all nesting levels.
 fn draw_items(
     ctx: &mut RenderContext,
     items: &[Item],
     base: kurbo::Affine,
+    smooth: bool,
     keep_going: &mut dyn FnMut(usize) -> Result<(), String>,
     counter: &mut usize,
 ) -> Result<(), RenderError> {
@@ -274,7 +282,7 @@ fn draw_items(
             Item::Fill { path, rule, paint } => {
                 ctx.set_transform(base);
                 let clip = push_unit_clip(ctx, paint);
-                set_paint(ctx, paint)?;
+                set_paint(ctx, paint, smooth)?;
                 ctx.set_fill_rule(match rule {
                     Rule::NonZero => PenikoFill::NonZero,
                     Rule::EvenOdd => PenikoFill::EvenOdd,
@@ -287,7 +295,7 @@ fn draw_items(
             Item::Stroke { path, width, paint } => {
                 ctx.set_transform(base);
                 let clip = push_unit_clip(ctx, paint);
-                set_paint(ctx, paint)?;
+                set_paint(ctx, paint, smooth)?;
                 ctx.set_stroke(kurbo::Stroke::new(*width).with_join(Join::Round).with_caps(Cap::Round));
                 ctx.stroke_path(&bez(path));
                 if clip {
@@ -295,7 +303,7 @@ fn draw_items(
                 }
             }
             Item::Layer { transform, items } => {
-                draw_items(ctx, items, base * kurbo::Affine::new(*transform), keep_going, counter)?;
+                draw_items(ctx, items, base * kurbo::Affine::new(*transform), smooth, keep_going, counter)?;
             }
             Item::Mosaic { clip, tiles } => {
                 ctx.set_transform(base);
@@ -304,7 +312,7 @@ fn draw_items(
                 ctx.push_layer(Some(&bez(clip)), None, None, None, None);
                 let before = ctx.blend_mode();
                 ctx.set_blend_mode(peniko::BlendMode::new(peniko::Mix::Normal, peniko::Compose::Copy));
-                let drawn = draw_items(ctx, tiles, base, keep_going, counter);
+                let drawn = draw_items(ctx, tiles, base, smooth, keep_going, counter);
                 ctx.set_blend_mode(before);
                 ctx.pop_layer();
                 drawn?;
@@ -315,37 +323,191 @@ fn draw_items(
     Ok(())
 }
 
+/// The caller's check, asked between items and between steps of a scope's operation.
+struct Work<'a> {
+    keep_going: &'a mut dyn FnMut(usize) -> Result<(), String>,
+    counter: usize,
+    /// Images and textures are sampled filtered.
+    smooth: bool,
+}
+
+impl Work<'_> {
+    fn go(&mut self) -> Result<(), RenderError> {
+        (self.keep_going)(self.counter).map_err(RenderError::Stopped)
+    }
+
+    /// Draws `nodes` onto `target`, whose pixel (0, 0) is the frame's pixel `origin`. `background` clears the target
+    /// first. Each scope's image is composited and freed before what follows it is drawn.
+    fn paint(
+        &mut self,
+        target: &mut Pixmap,
+        origin: (i32, i32),
+        background: Rgba,
+        nodes: &[scope::Node],
+    ) -> Result<(), RenderError> {
+        let (w, h) = (target.width(), target.height());
+        let base = kurbo::Affine::translate((-f64::from(origin.0), -f64::from(origin.1)));
+        let mut init = vello_cpu::TargetInit::Clear(colour(background));
+        let mut ctx = context(w, h);
+        for node in nodes {
+            let scope = match node {
+                scope::Node::Items(items) => {
+                    draw_items(&mut ctx, items, base, self.smooth, self.keep_going, &mut self.counter)?;
+                    continue;
+                }
+                scope::Node::Scope(s) => s,
+            };
+            self.go()?;
+            self.counter += 1;
+            let Some(image) = self.scope(scope)? else { continue };
+            let (iw, ih) = (f64::from(image.width()), f64::from(image.height()));
+            let place = kurbo::Affine::translate((f64::from(scope.bounds[0]), f64::from(scope.bounds[1])));
+            ctx.set_transform(base * place);
+            ctx.reset_paint_transform();
+            ctx.set_paint(peniko::ImageBrush {
+                image: vello_cpu::ImageSource::Pixmap(Arc::new(image)),
+                sampler: ImageSampler {
+                    x_extend: Extend::Pad,
+                    y_extend: Extend::Pad,
+                    quality: ImageQuality::Low,
+                    alpha: 1.0,
+                },
+            });
+            ctx.fill_rect(&kurbo::Rect::new(0.0, 0.0, iw, ih));
+            self.finish(ctx, target, init)?;
+            init = vello_cpu::TargetInit::SrcOver;
+            ctx = context(w, h);
+        }
+        self.finish(ctx, target, init)
+    }
+
+    /// Rasterises what the context holds onto the target. Cancellation is observed before the flush (so an empty render
+    /// observes it too, C33-R1-07) and before the rasterisation, which run without callbacks.
+    fn finish(
+        &mut self,
+        mut ctx: RenderContext,
+        target: &mut Pixmap,
+        target_init: vello_cpu::TargetInit,
+    ) -> Result<(), RenderError> {
+        self.go()?;
+        ctx.flush();
+        self.go()?;
+        let settings = RasterizerSettings {
+            render_mode: RenderMode::OptimizeQuality,
+            target_init,
+            ..RasterizerSettings::default()
+        };
+        ctx.render_with(target, &mut Resources::new(), settings);
+        Ok(())
+    }
+
+    /// A scope's image with its operation applied; `None` when its box is empty.
+    fn scope(&mut self, scope: &scope::Scope) -> Result<Option<Pixmap>, RenderError> {
+        const CLEAR: Rgba = [0; 4];
+        let Some((w, h)) = scope.size() else { return Ok(None) };
+        let side = |n: u32| u16::try_from(n).map_err(|_| RenderError::Size(w, h));
+        let (w16, h16) = (side(w)?, side(h)?);
+        let origin = (scope.bounds[0], scope.bounds[1]);
+        // A clip's mask first: only its alpha is kept while the content is drawn (ruling G-10 condition 4).
+        let alpha: Option<Vec<u8>> = match &scope.kind {
+            scope::ScopeKind::Clip { mask, .. } => {
+                let mut image = Pixmap::new(w16, h16);
+                self.paint(&mut image, origin, CLEAR, mask)?;
+                Some(image.data().iter().map(|p| p.a).collect())
+            }
+            _ => None,
+        };
+        let mut image = Pixmap::new(w16, h16);
+        self.paint(&mut image, origin, CLEAR, &scope.nodes)?;
+        let pixels = image.data_as_u8_slice_mut();
+        match &scope.kind {
+            scope::ScopeKind::Clip { inverted, .. } => {
+                if let Some(alpha) = &alpha {
+                    scope::clip(pixels, alpha, *inverted);
+                }
+            }
+            scope::ScopeKind::Flatten(t) => scope::flatten(pixels, t),
+            scope::ScopeKind::Silhouette { colour, opacity } => scope::silhouette(pixels, *colour, *opacity),
+            scope::ScopeKind::Blur { radius, angle } => {
+                let counter = self.counter;
+                let mut go = || (self.keep_going)(counter);
+                scope::Kernel::new(*radius, *angle)
+                    .apply(pixels, usize::from(w16), &mut go)
+                    .map_err(RenderError::Stopped)?;
+            }
+        }
+        Ok(Some(image))
+    }
+}
+
+/// A single-threaded scalar context.
+fn context(w: u16, h: u16) -> RenderContext {
+    RenderContext::new_with(w, h, RenderSettings { level: Level::fallback(), num_threads: 0 })
+}
+
+/// The frame's image, its size checked.
+fn frame(w: u32, h: u32) -> Result<Pixmap, RenderError> {
+    match (u16::try_from(w), u16::try_from(h)) {
+        (Ok(w16), Ok(h16)) if (1..=MAX_SIDE).contains(&w) && (1..=MAX_SIDE).contains(&h) => Ok(Pixmap::new(w16, h16)),
+        _ => Err(RenderError::Size(w, h)),
+    }
+}
+
 /// Renders a scene: premultiplied RGBA8 rows, top first. `keep_going` is asked between items (cancellation and the
 /// caller's watchdog); it returns an error message to stop.
 ///
 /// # Errors
 /// [`RenderError::Size`], [`RenderError::ImageSize`], [`RenderError::Stopped`].
 pub fn render(scene: &Scene, keep_going: &mut dyn FnMut(usize) -> Result<(), String>) -> Result<Vec<u8>, RenderError> {
-    let (w, h) = (scene.width, scene.height);
-    if !(1..=MAX_SIDE).contains(&w) || !(1..=MAX_SIDE).contains(&h) {
-        return Err(RenderError::Size(w, h));
-    }
-    let (w16, h16) = (
-        u16::try_from(w).map_err(|_| RenderError::Size(w, h))?,
-        u16::try_from(h).map_err(|_| RenderError::Size(w, h))?,
-    );
-    let mut ctx = RenderContext::new_with(w16, h16, RenderSettings { level: Level::fallback(), num_threads: 0 });
-    ctx.set_transform(kurbo::Affine::IDENTITY);
-    // Cancellation is observed before each item, then before the flush (so an empty render observes it too,
-    // C33-R1-07) and before the rasterisation, which run without callbacks.
-    let mut counter = 0;
-    draw_items(&mut ctx, &scene.items, kurbo::Affine::IDENTITY, keep_going, &mut counter)?;
-    keep_going(counter).map_err(RenderError::Stopped)?;
-    ctx.flush();
-    keep_going(counter).map_err(RenderError::Stopped)?;
-    let mut pixmap = Pixmap::new(w16, h16);
-    let settings = RasterizerSettings {
-        render_mode: RenderMode::OptimizeQuality,
-        target_init: vello_cpu::TargetInit::Clear(colour(scene.background)),
-        ..RasterizerSettings::default()
-    };
-    ctx.render_with(&mut pixmap, &mut Resources::new(), settings);
+    let mut pixmap = frame(scene.width, scene.height)?;
+    let mut ctx = context(pixmap.width(), pixmap.height());
+    let mut work = Work { keep_going, counter: 0, smooth: true };
+    draw_items(&mut ctx, &scene.items, kurbo::Affine::IDENTITY, true, work.keep_going, &mut work.counter)?;
+    work.finish(ctx, &mut pixmap, vello_cpu::TargetInit::Clear(colour(scene.background)))?;
     Ok(pixmap.data_as_u8_slice().to_vec())
+}
+
+/// How [`render_nodes`] renders.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Options {
+    /// The most bytes of scopes' images held at once: a picture that needs more is refused whole.
+    pub max_offscreen: u64,
+    /// Images and textures are sampled filtered (off: the nearest pixel).
+    pub smooth: bool,
+}
+
+impl Default for Options {
+    /// A product render.
+    fn default() -> Self {
+        Self { max_offscreen: scope::MAX_OFFSCREEN_BYTES, smooth: true }
+    }
+}
+
+/// As [`render`], for items and the scopes of effects among them. Without a scope the bytes are [`render`]'s.
+///
+/// # Errors
+/// As [`render`], and [`RenderError::Scopes`] before any pixel is drawn.
+pub fn render_nodes(
+    (width, height): (u32, u32),
+    background: Rgba,
+    nodes: &[scope::Node],
+    options: Options,
+    keep_going: &mut dyn FnMut(usize) -> Result<(), String>,
+) -> Result<Vec<u8>, RenderError> {
+    let mut pixmap = frame(width, height)?;
+    scope::check_offscreen(nodes, options.max_offscreen).map_err(RenderError::Scopes)?;
+    Work { keep_going, counter: 0, smooth: options.smooth }.paint(&mut pixmap, (0, 0), background, nodes)?;
+    Ok(pixmap.data_as_u8_slice().to_vec())
+}
+
+/// One scope's image with its operation applied, premultiplied RGBA8 rows of its box; empty when the box is.
+///
+/// # Errors
+/// As [`render_nodes`].
+pub fn scope_image(scope: &scope::Scope) -> Result<Vec<u8>, RenderError> {
+    let mut go = |_: usize| Ok(());
+    let image = Work { keep_going: &mut go, counter: 0, smooth: true }.scope(scope)?;
+    Ok(image.map(|p| p.data_as_u8_slice().to_vec()).unwrap_or_default())
 }
 
 /// Straight alpha from premultiplied RGBA8: `round(c × 255 / a)`, 0 where `a` is 0.

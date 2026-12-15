@@ -196,8 +196,9 @@ fn generated_schemas_reject_every_mutated_leaf_and_unknown_member() {
         }
     }
     println!("mutated leaves {}, unknown members {}, model-typed parts {}", checked.0, checked.1, checked.2);
-    // The floors fall as later checkpoints implement stubs (M6 C6.3a: 2722 leaves, 968 unknown members).
-    assert!(checked.0 > 2000 && checked.1 > 800, "{checked:?}");
+    // The floors fall as later checkpoints implement stubs (M6 C6.3a: 2722 leaves, 968 unknown members; M7
+    // C7.2a: 2214 and 741).
+    assert!(checked.0 > 1800 && checked.1 > 600, "{checked:?}");
 }
 
 /// Every placeholder (a position the owning section leaves undefined) is strict and belongs to a recorded spec issue.

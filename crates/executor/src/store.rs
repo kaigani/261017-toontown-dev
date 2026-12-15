@@ -86,6 +86,8 @@ pub(crate) struct Settings {
     pub drawing: Option<Value>,
     /// Keymap overrides relative to the bundled defaults (01 §8.1; `keymap.json`, M4 C4.1).
     pub keymap: crate::keymap::Overrides,
+    /// The user's effect presets (06 §3.7; `effectPresets.json`, M7 C7.2a).
+    pub effect_presets: std::sync::Arc<crate::commands::fx_preset::Library>,
     /// Suppressed message ids (01 §9.4) and first-run flags (01 §11), kept in `state.json`.
     pub suppressed: std::collections::BTreeSet<String>,
     /// First-run flags (01 §1.1, §11).
@@ -205,6 +207,7 @@ fn shape(kind: &str, d: &Value) -> Result<(), String> {
             }
         }
         "drawing" => crate::drawing::shape(d),
+        "effectPresets" => member("presets", Value::is_array, "a list"),
         _ => Ok(()),
     }
 }
@@ -291,6 +294,9 @@ impl Env {
                     "keymap" => self.settings.keymap = crate::keymap::Overrides::from_stored(&d),
                     "workspaces" => self.settings.workspaces = Some(d),
                     "drawing" => self.settings.drawing = Some(d),
+                    "effectPresets" => {
+                        self.settings.effect_presets = crate::commands::fx_preset::from_stored(&d).into();
+                    }
                     _ => {}
                 },
             }
@@ -384,6 +390,7 @@ impl Env {
                 Value::Object(m)
             }
             "keymap" => self.settings.keymap.to_stored(),
+            "effectPresets" => json!(&*self.settings.effect_presets),
             _ => return Ok(()),
         };
         settings::write(&self.dirs.settings, kind, &data)
@@ -406,6 +413,10 @@ impl Env {
             crate::cx::SettingsChange::Keymap(o) => {
                 self.settings.keymap = o;
                 self.save("keymap");
+            }
+            crate::cx::SettingsChange::EffectPresets(p) => {
+                self.settings.effect_presets = p;
+                self.save("effectPresets");
             }
             crate::cx::SettingsChange::Suppressed(s) => {
                 self.settings.suppressed = s;

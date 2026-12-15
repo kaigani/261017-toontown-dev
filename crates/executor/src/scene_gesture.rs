@@ -362,6 +362,7 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<std::rc::Rc<RenderList>, Comman
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
     };
     let mut ev = evaluator(doc, "picking in the scene view");
     render_list::shared(cx, &req, &mut ev)
@@ -686,7 +687,7 @@ fn pick_content(
         }
         (SceneMapping::Ortho(o), _) => {
             let hits = match composition {
-                Some(scene) => crate::commands::inspect::ortho_hits_in(cx, scene, v)?,
+                Some(scene) => crate::commands::inspect::ortho_hits_in(cx, scene, v, PICK_PX)?,
                 None => {
                     let win = cx.ui().shell().view(&o.view_id)?.clone();
                     crate::commands::inspect::ortho_hits(cx, &win, v)?

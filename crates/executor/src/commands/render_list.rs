@@ -8,6 +8,9 @@
 //! - **Visibility** as `anim.evaluate` reports it (SI-100): a hidden element or one under a hidden ancestor, and
 //!   annotation elements (view-only, 04), are not drawn; nor are elements with no drawing at the frame, an empty
 //!   drawing, or a plane at or behind the near plane. Each entry keeps its verdict.
+//! - **Effects** (06 §6.2; M7 C7.2a, `render_tree`): the scopes of Clipping, Blur, Drop Shadow and a flattening Colour
+//!   Transform, the colour transform of each drawable, and Shake. [`RenderList::draws`] is the tree the renderer draws;
+//!   [`RenderList::entries`] lists each element once, in the same order.
 //! - **Order** (SI-106): role tier (background, normal, foreground; 04 §6.1), then the world Z of the origin rounded to
 //!   1e-6 field (05 §2.8; smaller Z first), then the Timeline order (index 0 of a level is the front, a parent's row
 //!   above its children; back-to-front is the displayed rows bottom to top).
@@ -22,14 +25,16 @@ use tt_anim::eval::Evaluator;
 use tt_anim::matrix::Mat4;
 use tt_model::Id;
 use tt_model::document::Document;
-use tt_model::entities::element::{Element, ElementType, Role};
+use tt_model::entities::element::{Element, ElementType, ParamSlot, Role};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
 use tt_render::Item;
+use tt_render::scope::{ColourTransform, Node, Scope, ScopeKind};
 use tt_vector::geom::{Affine, P, Rect};
 
 use super::anim_common::eval_error;
 use super::draw_render::Builder;
+use super::render_tree::{self, Draw, Key, Kind, Look, Placed};
 use super::timing::err;
 use crate::app::AppContext;
 
@@ -55,6 +60,12 @@ pub(crate) enum Verdict {
     OutOfFrame,
     /// Left out by the request's `exclude` override (itself or an ancestor; 11 §7.5).
     Excluded,
+    /// Under a Clipping's mask: it shapes the clip and is not drawn (06 §3.3).
+    Mask,
+    /// Under an effect's parameter element that shapes nothing at the frame: never content (06 §2.6).
+    Parameter,
+    /// Its Drop Shadow draws only the shadow (06 §3.4 *hide elements*).
+    ShadowOnly,
 }
 
 impl Verdict {
@@ -68,6 +79,9 @@ impl Verdict {
             Verdict::BehindCamera => "behindCamera",
             Verdict::OutOfFrame => "outOfFrame",
             Verdict::Excluded => "excluded",
+            Verdict::Mask => "mask",
+            Verdict::Parameter => "effectParameter",
+            Verdict::ShadowOnly => "shadowOnly",
         }
     }
 }
@@ -85,8 +99,6 @@ pub(crate) struct Entry {
     pub world: Mat4,
     /// World Z of the origin (fields).
     pub z: f64,
-    /// Back-to-front Timeline rank.
-    pub rank: usize,
     /// Drawing units → output pixels (when the plane is in front of the camera).
     pub to_pixel: Option<Affine>,
     /// Drawing bounds (du).
@@ -99,6 +111,17 @@ pub(crate) struct Entry {
     pub verdict: Verdict,
     /// Drawn deformed by a skeleton (05 §13.3; `render_skin`): where, and with which pose.
     pub skin: Option<super::render_skin::SkinPlacement>,
+    /// The opacity an opaque part of it keeps under the colour transforms above it, 0 to 1.
+    pub opacity: f64,
+    /// The clips above it, innermost first ([`RenderList::clips`]).
+    pub clips: Vec<usize>,
+}
+
+/// A clip of a render list.
+#[derive(Debug, Clone)]
+pub(crate) struct Clip {
+    pub mask: Vec<Draw>,
+    pub inverted: bool,
 }
 
 /// A frame's render list, back to front.
@@ -113,6 +136,16 @@ pub(crate) struct RenderList {
     pub height: u32,
     /// Every content element of the composition, back to front; `verdict` says whether it is drawn.
     pub entries: Vec<Entry>,
+    /// What is drawn, back to front: the drawn entries in the scopes of the effects above them.
+    pub draws: Vec<Draw>,
+    /// The clips, for a hit test: an element outside the frame has its own too.
+    pub clips: Vec<Clip>,
+    /// Output pixels of this list for each pixel of the scene's output size: a blur's radius follows it (06 §3.5).
+    pub scale: f64,
+    /// The effects that act at the frame.
+    pub effects: BTreeSet<Id>,
+    /// What an effect could not do (`fx.shadowDegenerate`).
+    pub warnings: Vec<serde_json::Value>,
 }
 
 /// What to build.
@@ -129,6 +162,9 @@ pub(crate) struct Request<'a> {
     /// Never wait for the system font list (the window's state reads; ruling E-43): while it is not read, a drawing with
     /// text that would be drawn has unknown bounds (verdict `empty`) until the window reads again.
     pub never_wait: bool,
+    /// Whether effects are drawn: always, but in a draft with the all-effects switch off (06 §2.9). Off, every element
+    /// is drawn as if no effect existed, a mask's drawings included.
+    pub effects: bool,
 }
 
 /// Render-time visibility overrides (11 §7.5; C33-R1-05): `exclude` leaves out the listed elements and their
@@ -153,14 +189,6 @@ fn excluded_subtrees(nodes: &[TreeNode], exclude: &BTreeSet<Id>, inherited: bool
             out.insert(n.id.clone());
         }
         excluded_subtrees(&n.children, exclude, x, out);
-    }
-}
-
-/// The scene's elements in displayed Timeline order (front first, a parent before its children).
-fn displayed(nodes: &[TreeNode], out: &mut Vec<Id>) {
-    for n in nodes {
-        out.push(n.id.clone());
-        displayed(&n.children, out);
     }
 }
 
@@ -203,25 +231,6 @@ fn tier(role: Role) -> u8 {
 
 /// Depths closer than this to a group's anchor are ties, ordered by the Timeline (05 §2.8).
 pub(crate) const DEPTH_TIE: f64 = 1e-6;
-
-/// Sorts entries back to front (SI-106, C33-R1-01): by role tier, then by world Z, where a group starts at its smallest
-/// Z (the anchor) and takes every following entry whose Z is less than [`DEPTH_TIE`] above the anchor; a group is drawn
-/// in Timeline order. Grouping from the anchor, not between neighbours, keeps the rule transitive: a long chain of
-/// near-equal depths splits where the distance from the group's anchor reaches 1e-6 field. Equal inputs give one order
-/// on every platform (a total order on `(tier, z, rank)` first, then a deterministic grouping pass).
-pub(crate) fn composite_order(entries: &mut [Entry]) {
-    entries.sort_by(|a, b| tier(a.role).cmp(&tier(b.role)).then(a.z.total_cmp(&b.z)).then(a.rank.cmp(&b.rank)));
-    let mut start = 0;
-    while start < entries.len() {
-        let (t, anchor) = (tier(entries[start].role), entries[start].z);
-        let mut end = start + 1;
-        while end < entries.len() && tier(entries[end].role) == t && entries[end].z - anchor < DEPTH_TIE {
-            end += 1;
-        }
-        entries[start..end].sort_by_key(|en| en.rank);
-        start = end;
-    }
-}
 
 /// The affine map drawing units → output pixels of a plane with world matrix `world`, or `None` when it is at or behind
 /// the near plane.
@@ -279,6 +288,7 @@ struct SharedKey {
     width: u32,
     height: u32,
     never_wait: bool,
+    effects: bool,
     fonts_read: bool,
 }
 
@@ -318,6 +328,7 @@ pub(crate) fn shared(
         width: req.width,
         height: req.height,
         never_wait: req.never_wait,
+        effects: req.effects,
         fonts_read: crate::fonts_gate::now().is_some(),
     };
     if let Some(hit) = LISTS.with(|l| l.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
@@ -361,51 +372,316 @@ pub(crate) fn build(
     let mut view = ev.camera(&camera, f).map_err(eval_error)?;
     view.width = f64::from(req.width);
     view.height = f64::from(req.height);
-    let length = doc.scene_length(scene);
-    let mut order = Vec::new();
-    displayed(scene.tree(), &mut order);
-    let n = order.len();
-    let frame_rect = Rect { min_x: 0.0, min_y: 0.0, max_x: f64::from(req.width), max_y: f64::from(req.height) };
     let mut excluded = BTreeSet::new();
     if !req.overrides.exclude.is_empty() {
         excluded_subtrees(scene.tree(), &req.overrides.exclude, false, &mut excluded);
     }
     let mut hidden = BTreeSet::new();
     hidden_subtrees(doc, scene.tree(), false, &mut hidden);
-    let mut skins = super::render_skin::Skins::new(doc, scene);
-    let mut entries = Vec::new();
-    for (i, id) in order.iter().enumerate() {
-        if req.only.is_some_and(|only| !only.contains(id)) {
-            continue;
+    let mut walk = Walk {
+        doc,
+        req,
+        ev,
+        view,
+        length: doc.scene_length(scene),
+        excluded,
+        hidden,
+        skins: super::render_skin::Skins::new(doc, scene),
+        rank: tt_anim::hierarchy::count(scene.tree()),
+        entries: Vec::new(),
+        effects: BTreeSet::new(),
+        warnings: Vec::new(),
+    };
+    let mut draws = walk.nodes(scene.tree(), [0.0; 3])?;
+    render_tree::back_to_front(&mut draws);
+    let Walk { mut entries, effects, warnings, view, .. } = walk;
+    let scale = f64::from(req.width) / f64::from((*doc.project().camera_width()).max(1));
+    let clips = settle(&mut entries, &mut draws, &view, req, scale);
+    Ok(RenderList {
+        scene: req.scene.clone(),
+        frame: req.frame,
+        camera,
+        view,
+        width: req.width,
+        height: req.height,
+        entries,
+        draws,
+        clips,
+        scale,
+        effects,
+        warnings,
+    })
+}
+
+/// Puts the entries in the order they are drawn in, drops from `draws` what cannot be seen, and completes the verdicts:
+/// an element outside the frame whose blur comes into it is drawn.
+fn settle(
+    entries: &mut Vec<Entry>,
+    draws: &mut Vec<Draw>,
+    view: &CameraView,
+    req: &Request<'_>,
+    scale: f64,
+) -> Vec<Clip> {
+    let mut order = Vec::with_capacity(entries.len());
+    listed(draws, &mut order);
+    let mut place = vec![0; entries.len()];
+    for (new, old) in order.iter().enumerate() {
+        if let Some(p) = place.get_mut(*old) {
+            *p = new;
         }
-        let Some(e) = doc.element(id) else { continue };
+    }
+    let mut sorted: Vec<(usize, Entry)> = place.iter().copied().zip(std::mem::take(entries)).collect();
+    sorted.sort_by_key(|(at, _)| *at);
+    *entries = sorted.into_iter().map(|(_, e)| e).collect();
+    render_tree::each(draws, &mut |p| p.entry = place.get(p.entry).copied().unwrap_or(p.entry));
+    render_tree::prune(draws);
+    // A shadow's copies are placed now that every map above them is known.
+    render_tree::each(draws, &mut |p| {
+        let (Some(map), Some(en)) = (p.moved, entries.get(p.entry)) else { return };
+        p.skin = en.skin.as_ref().and_then(|s| s.moved(view, &map));
+        p.to_pixel = plane_to_pixel(view, &map.mul(&en.world));
+    });
+    let mut clips = Vec::new();
+    annotate(draws, entries, &mut clips, &mut Vec::new(), &mut Vec::new());
+    let frame = Rect { min_x: 0.0, min_y: 0.0, max_x: f64::from(req.width), max_y: f64::from(req.height) };
+    render_tree::cull(draws, frame, scale, &mut |p| {
+        let en = entries.get(p.entry)?;
+        if p.moved.is_none() { en.pixel_box } else { box_of(p.skin.as_ref(), p.to_pixel.as_ref(), en.bounds.as_ref()) }
+    });
+    render_tree::each(draws, &mut |p| {
+        if let Some(en) = entries.get_mut(p.entry)
+            && p.moved.is_none()
+            && en.verdict == Verdict::OutOfFrame
+        {
+            en.verdict = Verdict::Drawn;
+        }
+    });
+    clips
+}
+
+/// Notes on each entry its opacity and its clips. `above` are the transforms of the flatten scopes around, outermost
+/// first, and `cut` the clips.
+fn annotate(
+    draws: &[Draw],
+    entries: &mut [Entry],
+    clips: &mut Vec<Clip>,
+    above: &mut Vec<ColourTransform>,
+    cut: &mut Vec<usize>,
+) {
+    for d in draws {
+        let g = match d {
+            Draw::One(p) => {
+                if let Some(en) = entries.get_mut(p.entry) {
+                    let opaque = p.colour.alpha(255.0);
+                    en.opacity = above.iter().rev().fold(opaque, |a, t| t.alpha(a)) / 255.0;
+                    en.clips = cut.iter().rev().copied().collect();
+                }
+                continue;
+            }
+            Draw::Scope(g) => g,
+        };
+        match &g.kind {
+            Kind::Shadow { .. } => {}
+            Kind::Blur { .. } => annotate(&g.draws, entries, clips, above, cut),
+            Kind::Flatten(t) => {
+                above.push(*t);
+                annotate(&g.draws, entries, clips, above, cut);
+                above.pop();
+            }
+            Kind::Clip { mask, inverted } => {
+                cut.push(clips.len());
+                clips.push(Clip { mask: mask.clone(), inverted: *inverted });
+                annotate(&g.draws, entries, clips, above, cut);
+                cut.pop();
+            }
+        }
+    }
+}
+
+/// The entries of `draws` in order, a mask's before what it clips, each once (a shadow's copies are not listed).
+fn listed(draws: &[Draw], out: &mut Vec<usize>) {
+    for d in draws {
+        match d {
+            Draw::One(p) => out.push(p.entry),
+            Draw::Scope(g) => match &g.kind {
+                Kind::Shadow { .. } => {}
+                Kind::Clip { mask, .. } => {
+                    listed(mask, out);
+                    listed(&g.draws, out);
+                }
+                Kind::Flatten(_) | Kind::Blur { .. } => listed(&g.draws, out),
+            },
+        }
+    }
+}
+
+/// The pixel box of drawing bounds `bounds` where they are drawn.
+fn box_of(
+    skin: Option<&super::render_skin::SkinPlacement>,
+    to_pixel: Option<&Affine>,
+    bounds: Option<&Rect>,
+) -> Option<Rect> {
+    match (skin, to_pixel, bounds) {
+        (Some(s), Some(_), Some(b)) => Some(s.pixel_box(b)),
+        (None, Some(m), Some(b)) => Some(map_rect(m, b)),
+        _ => None,
+    }
+}
+
+/// One walk of a scene's elements, in displayed Timeline order (front first, a parent before its children).
+struct Walk<'w, 'a, 'd> {
+    doc: &'w Document,
+    req: &'w Request<'a>,
+    ev: &'w mut Evaluator<'d, CommandError>,
+    view: CameraView,
+    length: u64,
+    excluded: BTreeSet<Id>,
+    hidden: BTreeSet<Id>,
+    skins: super::render_skin::Skins<'w>,
+    /// Elements not yet reached: the next one's back-to-front rank, plus one.
+    rank: usize,
+    entries: Vec<Entry>,
+    effects: BTreeSet<Id>,
+    warnings: Vec<serde_json::Value>,
+}
+
+impl Walk<'_, '_, '_> {
+    /// What the elements of `nodes` and everything under them draw. `shift` is the displacement (scene fields) of the
+    /// Shakes above them.
+    fn nodes(&mut self, nodes: &[TreeNode], shift: [f64; 3]) -> Result<Vec<Draw>, CommandError> {
+        let mut out = Vec::new();
+        for n in nodes {
+            out.extend(self.node(n, shift)?);
+        }
+        Ok(out)
+    }
+
+    fn node(&mut self, n: &TreeNode, shift: [f64; 3]) -> Result<Vec<Draw>, CommandError> {
+        self.rank = self.rank.saturating_sub(1);
+        let rank = self.rank;
+        let doc = self.doc;
+        let Some(e) = doc.element(&n.id) else { return self.nodes(&n.children, shift) };
         let kind = *e.element_type();
-        if !matches!(kind, ElementType::Drawing | ElementType::Image | ElementType::Annotation) {
-            continue;
+        if kind.is_effect() {
+            return self.effect(n, e, rank, shift);
         }
-        let world = ev.world(id, f).map_err(eval_error)?;
-        let drawing = shown_drawing(doc, e, req.frame, length);
+        if kind == ElementType::Skeleton {
+            self.skins.shift(&n.id, shift);
+        }
+        let mut out = Vec::new();
+        if matches!(kind, ElementType::Drawing | ElementType::Image | ElementType::Annotation)
+            && self.req.only.is_none_or(|only| only.contains(&n.id))
+        {
+            out.push(self.content(e, rank, shift)?);
+        }
+        out.extend(self.nodes(&n.children, shift)?);
+        Ok(out)
+    }
+
+    /// What an effect makes of its sub-tree (06 §2.4, §6.2).
+    fn effect(&mut self, n: &TreeNode, e: &Element, rank: usize, shift: [f64; 3]) -> Result<Vec<Draw>, CommandError> {
+        let (doc, f) = (self.doc, f64::from(self.req.frame));
+        let acts = self.req.effects && render_tree::in_span(e, f);
+        let look = if acts { render_tree::look(self.ev, e, f)? } else { Look::Plain };
+        let world = if acts { self.ev.world(&n.id, f).map_err(eval_error)? } else { Mat4::IDENTITY };
+        let world = moved_by(&world, shift);
+        let below = match &look {
+            Look::Shake(d) => {
+                let d = render_tree::turned(&world, *d);
+                [shift[0] + d[0], shift[1] + d[1], shift[2] + d[2]]
+            }
+            _ => shift,
+        };
+        // What stands under a parameter element (a mask, sprites) is kept apart from the content.
+        let (mut inside, mut mask, mut sprites) = (Vec::new(), Vec::new(), Vec::new());
+        for c in &n.children {
+            let slot = doc.element(&c.id).and_then(|p| *p.slot());
+            match slot {
+                Some(ParamSlot::Mask) => mask.extend(self.node(c, shift)?),
+                Some(ParamSlot::Sprites) => sprites.extend(self.node(c, shift)?),
+                _ => inside.extend(self.node(c, below)?),
+            }
+        }
+        if acts {
+            self.effects.insert(n.id.clone());
+        }
+        let entries = &mut self.entries;
+        let mut name = |at: usize, why: Verdict| {
+            if let Some(en) = entries.get_mut(at)
+                && matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame)
+            {
+                en.verdict = why;
+            }
+        };
+        render_tree::leave_out(&mut sprites, |at| name(at, Verdict::Parameter));
+        inside.extend(sprites);
+        let key = Key { tier: tier(*e.role()), z: world.translation()[2], rank: rank_key(rank) };
+        let scope =
+            |kind, draws| Draw::Scope(render_tree::Group { effect: n.id.clone(), kind, draws, key, fixed: false });
+        // Nothing to composite: an effect without content stands nowhere in the order.
+        if inside.is_empty() && mask.is_empty() {
+            return Ok(inside);
+        }
+        match look {
+            Look::Clip { inverted } => {
+                // The mask's elements shape the clip: they are drawn into the mask only.
+                render_tree::each(&mut mask, &mut |p| {
+                    if p.moved.is_none() {
+                        name(p.entry, Verdict::Mask);
+                    }
+                });
+                return Ok(vec![scope(Kind::Clip { mask, inverted }, inside)]);
+            }
+            _ if self.req.effects => {
+                render_tree::leave_out(&mut mask, |at| name(at, Verdict::Parameter));
+                inside.extend(mask);
+            }
+            _ => inside.extend(mask),
+        }
+        Ok(match look {
+            Look::Colour { transform, flatten: true } => vec![scope(Kind::Flatten(transform), inside)],
+            Look::Colour { transform, flatten: false } => {
+                render_tree::tint(&mut inside, &n.id, &transform);
+                inside
+            }
+            Look::Blur { radius, angle } => vec![scope(Kind::Blur { radius, angle }, inside)],
+            Look::Shadow(p) => {
+                // Shadows under shadows double: the copies are charged before they are made.
+                self.ev.charge(render_tree::count(&inside).saturating_mul(tt_anim::eval::NODE_FRAME_COST))?;
+                let map = render_tree::shadow_map(&world, &p.transform);
+                if map.is_none() {
+                    self.warnings.push(serde_json::json!({ "code": "fx.shadowDegenerate", "effectId": n.id.as_str() }));
+                }
+                render_tree::shadow(inside, &n.id, &p, map, |at| name(at, Verdict::ShadowOnly))
+            }
+            Look::Shake(_) | Look::Plain | Look::Clip { .. } => inside,
+        })
+    }
+
+    /// A content element's entry, and its drawing.
+    fn content(&mut self, e: &Element, rank: usize, shift: [f64; 3]) -> Result<Draw, CommandError> {
+        let (doc, req, id) = (self.doc, self.req, e.id());
+        let f = f64::from(req.frame);
+        let kind = *e.element_type();
+        let still = self.ev.world(id, f).map_err(eval_error)?;
+        let world = moved_by(&still, shift);
+        let drawing = shown_drawing(doc, e, req.frame, self.length);
         let shown = drawing.as_ref().and_then(|d| doc.drawing(d));
         let included = req.overrides.include.contains(id);
+        let (excluded, hidden) = (self.excluded.contains(id), self.hidden.contains(id));
         // Ruling E-43 (b): a text node's bounds need the font list. They are computed for every entry once it is read
         // (the list is then what it always was); before that only for an entry that may be drawn, waiting for the list
         // within the bound, and never for one that cannot be drawn, whose bounds no reader uses.
-        let may_draw = !excluded.contains(id)
-            && (included || !hidden.contains(id))
-            && (included || kind != ElementType::Annotation)
-            && drawing.is_some();
+        let may_draw =
+            !excluded && (included || !hidden) && (included || kind != ElementType::Annotation) && drawing.is_some();
         let (bounds, extent) = entry_bounds(shown, may_draw, req.never_wait)?;
-        let to_pixel = plane_to_pixel(&view, &world);
+        let to_pixel = plane_to_pixel(&self.view, &world);
         // A skin element drawn deformed has its deformed box (05 §13.3; design note 11 §4.3).
-        let skin = if may_draw { skins.placement(ev, &view, id, &world, f)? } else { None };
-        let pixel_box = match (&skin, &to_pixel, &bounds) {
-            (Some(s), Some(_), Some(b)) => Some(s.pixel_box(b)),
-            (None, Some(m), Some(b)) => Some(map_rect(m, b)),
-            _ => None,
-        };
-        let verdict = if excluded.contains(id) {
+        let skin = if may_draw { self.skins.placement(self.ev, &self.view, id, &world, f)? } else { None };
+        let pixel_box = box_of(skin.as_ref(), to_pixel.as_ref(), bounds.as_ref());
+        let verdict = if excluded {
             Verdict::Excluded
-        } else if !included && hidden.contains(id) {
+        } else if !included && hidden {
             Verdict::Hidden
         } else if !included && kind == ElementType::Annotation {
             Verdict::Annotation
@@ -416,42 +692,52 @@ pub(crate) fn build(
         } else if to_pixel.is_none() {
             Verdict::BehindCamera
         } else if pixel_box.is_some_and(|b| {
-            b.max_x <= frame_rect.min_x
-                || b.min_x >= frame_rect.max_x
-                || b.max_y <= frame_rect.min_y
-                || b.min_y >= frame_rect.max_y
+            b.max_x <= 0.0 || b.min_x >= f64::from(req.width) || b.max_y <= 0.0 || b.min_y >= f64::from(req.height)
         }) {
             Verdict::OutOfFrame
         } else {
             Verdict::Drawn
         };
-        entries.push(Entry {
+        let z = world.translation()[2];
+        let placed = Placed {
+            entry: self.entries.len(),
+            moved: None,
+            colour: ColourTransform::IDENTITY,
+            live: matches!(verdict, Verdict::Drawn | Verdict::OutOfFrame),
+            fixed: false,
+            key: Key { tier: tier(*e.role()), z, rank: rank_key(rank) },
+            to_pixel: None,
+            skin: None,
+        };
+        self.entries.push(Entry {
             id: id.clone(),
             name: e.name().clone(),
             kind,
             role: *e.role(),
             drawing,
-            z: world.translation()[2],
+            z,
             world,
-            rank: n - 1 - i,
             to_pixel,
             bounds,
             extent,
             pixel_box,
             verdict,
             skin,
+            opacity: 1.0,
+            clips: Vec::new(),
         });
+        Ok(Draw::One(Box::new(placed)))
     }
-    composite_order(&mut entries);
-    Ok(RenderList {
-        scene: req.scene.clone(),
-        frame: req.frame,
-        camera,
-        view,
-        width: req.width,
-        height: req.height,
-        entries,
-    })
+}
+
+/// A Timeline rank as a [`Key`] holds it.
+fn rank_key(rank: usize) -> i64 {
+    i64::try_from(rank).unwrap_or(i64::MAX / 2).saturating_mul(2)
+}
+
+/// `world` moved by `d` scene fields; without a move its bits are kept.
+pub(crate) fn moved_by(world: &Mat4, d: [f64; 3]) -> Mat4 {
+    if d == [0.0; 3] { *world } else { Mat4::translate(d[0], d[1], d[2]).mul(world) }
 }
 
 /// Warns that skin element `element` is drawn undeformed, its weights past `docs/canvas-format.md` §18.6's bound
@@ -466,92 +752,263 @@ fn undeformed(b: &mut Builder, element: &str, reached: Option<usize>) {
     }));
 }
 
-/// The rasteriser items of a render list: each drawn element's drawing, built in drawing units and wrapped in a layer
-/// that takes them to output pixels. Returns the items, the warnings (objects not drawn and why) and the work used.
+/// A frame ready for the renderer.
+#[derive(Debug, Clone)]
+pub(crate) struct Picture {
+    /// What to draw, back to front, in output pixels; the scopes' boxes are set when it is rendered.
+    pub nodes: Vec<Node>,
+    /// The effect of each scope, by its tag.
+    pub effects: Vec<Id>,
+    /// Objects not drawn and why, and what an effect could not do.
+    pub warnings: Vec<serde_json::Value>,
+    /// The work used.
+    pub work: u64,
+    /// Images and textures are sampled filtered.
+    pub smooth: bool,
+}
+
+impl Picture {
+    /// The picture through `m` (a view's output pixels → its own): a blur's radius and direction follow the view.
+    pub(crate) fn through(mut self, m: &Affine) -> Self {
+        fn nodes(list: &mut [Node], m: &Affine, scale: f64, turn: f64) {
+            for n in list {
+                match n {
+                    Node::Items(items) => {
+                        *items = vec![Item::Layer { transform: m.0, items: std::mem::take(items) }];
+                    }
+                    Node::Scope(s) => {
+                        match &mut s.kind {
+                            ScopeKind::Clip { mask, .. } => nodes(mask, m, scale, turn),
+                            ScopeKind::Blur { radius, angle } => {
+                                *radius *= scale;
+                                *angle = angle.map(|a| a - turn);
+                            }
+                            ScopeKind::Flatten(_) | ScopeKind::Silhouette { .. } => {}
+                        }
+                        nodes(&mut s.nodes, m, scale, turn);
+                    }
+                }
+            }
+        }
+        // Pixels run down, so a view turned clockwise turns a direction the other way.
+        nodes(&mut self.nodes, m, m.det().abs().sqrt(), tt_anim::num::atan2_deg(m.0[1], m.0[0]));
+        self
+    }
+}
+
+/// The picture of a render list: each drawing built in drawing units, its paints under its colour transform, in a layer
+/// that takes it to output pixels, in the scopes of the effects above it.
 ///
 /// # Errors
-/// `limit.exceeded` past the render work budget; the planar map's errors.
-pub(crate) fn items(
+/// `limit.exceeded` past the render work budget or the memory textures may hold; the planar map's errors.
+pub(crate) fn picture(
     doc: &Document,
     blobs: Option<&tt_persist::container::Blobs>,
     cache: &crate::planar::SharedCache,
     list: &RenderList,
     work: u64,
-) -> Result<(Vec<Item>, Vec<serde_json::Value>, u64), CommandError> {
+) -> Result<Picture, CommandError> {
+    let (nodes, mut painter) = nodes_of(doc, blobs, cache, list, &list.draws, work)?;
+    let mut warnings = list.warnings.clone();
+    warnings.append(&mut painter.b.warnings);
+    Ok(Picture { nodes, work: painter.b.work(), effects: painter.effects, warnings, smooth: true })
+}
+
+/// The nodes of `draws`, and the painter that made them.
+fn nodes_of<'p>(
+    doc: &'p Document,
+    blobs: Option<&'p tt_persist::container::Blobs>,
+    cache: &'p crate::planar::SharedCache,
+    list: &'p RenderList,
+    draws: &[Draw],
+    work: u64,
+) -> Result<(Vec<Node>, Painter<'p>), CommandError> {
     let styles: Option<BTreeMap<Id, Id>> =
         doc.scene(&list.scene).map(|s| s.palette_styles().iter().map(|(p, st)| (p.clone(), st.clone())).collect());
-    let mut b = Builder::in_drawing_units(doc, blobs, styles, work);
-    let mut out = Vec::new();
-    for en in list.entries.iter().filter(|en| en.verdict == Verdict::Drawn) {
-        let (Some(d), Some(m)) = (en.drawing.as_ref().and_then(|d| doc.drawing_shared(d)), en.to_pixel) else {
-            continue;
+    let mut uses = BTreeMap::new();
+    used(draws, &mut uses);
+    let mut painter = Painter {
+        doc,
+        cache,
+        list,
+        b: Builder::in_drawing_units(doc, blobs, styles, work),
+        uses,
+        kept: BTreeMap::new(),
+        effects: Vec::new(),
+    };
+    let nodes = painter.nodes(draws)?;
+    Ok((nodes, painter))
+}
+
+/// Whether a clip lets output pixel `at` through: where its mask covers the pixel at all, or (inverted) does not cover
+/// it whole (06 §6.8: a hit matches the visible picture).
+///
+/// # Errors
+/// As [`picture`].
+pub(crate) fn lets_through(
+    doc: &Document,
+    blobs: Option<&tt_persist::container::Blobs>,
+    cache: &crate::planar::SharedCache,
+    list: &RenderList,
+    clip: &Clip,
+    at: P,
+) -> Result<bool, CommandError> {
+    if !(at.x.abs() < 1e6 && at.y.abs() < 1e6) {
+        return Ok(clip.inverted);
+    }
+    let (x, y) = (at.x.floor() as i32, at.y.floor() as i32);
+    let mut nodes = nodes_of(doc, blobs, cache, list, &clip.mask, 0)?.0;
+    let bounds = [x, y, x + 1, y + 1];
+    tt_render::scope::fit(&mut nodes, bounds);
+    let one = Scope { kind: ScopeKind::Flatten(ColourTransform::IDENTITY), bounds, nodes, tag: 0 };
+    let pixel = tt_render::scope_image(&one).map_err(|e| err("render.failed", e.to_string(), serde_json::json!({})))?;
+    let covered = pixel.get(3).copied().unwrap_or(0);
+    Ok(if clip.inverted { covered < u8::MAX } else { covered > 0 })
+}
+
+/// How often each entry is drawn: once, and once for each shadow of it.
+fn used(draws: &[Draw], out: &mut BTreeMap<usize, usize>) {
+    for d in draws {
+        match d {
+            Draw::One(p) => *out.entry(p.entry).or_default() += 1,
+            Draw::Scope(g) => {
+                if let Kind::Clip { mask, .. } = &g.kind {
+                    used(mask, out);
+                }
+                used(&g.draws, out);
+            }
+        }
+    }
+}
+
+/// Makes the nodes of a render list.
+struct Painter<'p> {
+    doc: &'p Document,
+    cache: &'p crate::planar::SharedCache,
+    list: &'p RenderList,
+    b: Builder<'p>,
+    /// Drawings of each entry still to come.
+    uses: BTreeMap<usize, usize>,
+    /// What [`Self::content`] answered for entries drawn again later.
+    kept: BTreeMap<usize, (Vec<Item>, bool)>,
+    effects: Vec<Id>,
+}
+
+impl Painter<'_> {
+    fn nodes(&mut self, draws: &[Draw]) -> Result<Vec<Node>, CommandError> {
+        let mut out: Vec<Node> = Vec::new();
+        for d in draws {
+            match d {
+                Draw::One(p) => {
+                    let Some(item) = self.placed(p)? else { continue };
+                    match out.last_mut() {
+                        Some(Node::Items(items)) => items.push(item),
+                        _ => out.push(Node::Items(vec![item])),
+                    }
+                }
+                Draw::Scope(g) => {
+                    let kind = match &g.kind {
+                        Kind::Clip { mask, inverted } => {
+                            ScopeKind::Clip { mask: self.nodes(mask)?, inverted: *inverted }
+                        }
+                        Kind::Flatten(t) => ScopeKind::Flatten(*t),
+                        Kind::Blur { radius, angle } => {
+                            ScopeKind::Blur { radius: radius * self.list.scale, angle: *angle }
+                        }
+                        Kind::Shadow { colour, opacity } => {
+                            ScopeKind::Silhouette { colour: *colour, opacity: *opacity }
+                        }
+                    };
+                    let tag = self.effects.len();
+                    self.effects.push(g.effect.clone());
+                    out.push(Node::Scope(Scope { kind, bounds: [0; 4], nodes: self.nodes(&g.draws)?, tag }));
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// One drawing of an element, in its layer.
+    fn placed(&mut self, p: &Placed) -> Result<Option<Item>, CommandError> {
+        let Some(en) = self.list.entries.get(p.entry) else { return Ok(None) };
+        let left = self.uses.get_mut(&p.entry).map_or(0, |n| {
+            *n = n.saturating_sub(1);
+            *n
+        });
+        let made = match self.kept.remove(&p.entry) {
+            Some(made) => made,
+            None => self.content(en)?,
         };
+        if left > 0 {
+            self.kept.insert(p.entry, made.clone());
+        }
+        let (mut items, deformed) = made;
+        if items.is_empty() {
+            return Ok(None);
+        }
+        self.b.transform(&mut items, &p.colour)?;
+        let (plane, skin) =
+            if p.moved.is_some() { (p.to_pixel, p.skin.as_ref()) } else { (en.to_pixel, en.skin.as_ref()) };
+        let to_pixel = if deformed { skin.map(|s| s.to_pixel) } else { plane };
+        let Some(to_pixel) = to_pixel else { return Ok(None) };
+        Ok(Some(Item::Layer { transform: to_pixel.0, items }))
+    }
+
+    /// An entry's drawing and whether it is deformed: in its own drawing units, or in its skeleton's.
+    fn content(&mut self, en: &Entry) -> Result<(Vec<Item>, bool), CommandError> {
+        let (doc, b) = (self.doc, &mut self.b);
+        let none = (Vec::new(), false);
+        let Some(d) = en.drawing.as_ref().and_then(|d| doc.drawing_shared(d)) else { return Ok(none) };
         // A skin drawn deformed (05 §13.3; `render_skin`): its geometry and weights kept per key (design note 11 §4.2),
         // so a frame at a new pose only sums each point's deformation.
-        let kept = en.skin.as_ref().and_then(|s| {
-            let key = s.stamp(&en.id, d.id(), *d.rev());
-            super::render_skin::cached_geometry(&key, d).map(|g| (key, g))
-        });
+        let kept =
+            en.skin.as_ref().and_then(|s| super::render_skin::cached_geometry(&s.stamp(&en.id, d.id(), *d.rev()), d));
         let geometry = match (&en.skin, kept) {
-            (Some(_), Some((_, g))) if g.too_large().is_none() => Some(g),
-            (_, kept) => {
+            (Some(_), Some(g)) if g.too_large().is_none() => g,
+            (skin, kept) => {
                 // A kept geometry past the bound (`docs/canvas-format.md` §18.6): drawn undeformed again.
-                let over = kept.and_then(|(_, g)| g.too_large());
-                let zones: BTreeMap<String, crate::planar::LayerZones> =
-                    crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-                if en.skin.is_some() {
+                let over = kept.and_then(|g| g.too_large());
+                let zones: BTreeMap<String, crate::planar::LayerZones> = crate::planar::drawing_zones(self.cache, d)?
+                    .into_iter()
+                    .map(|lz| (lz.layer.id.clone(), lz))
+                    .collect();
+                if skin.is_some() {
                     b.tags = Some(Vec::new());
                 }
                 b.drawing(d, &zones)?;
                 let items = b.take_items();
                 let tags = b.tags.take().unwrap_or_default();
-                if items.is_empty() {
-                    continue;
+                let Some(s) = skin.as_ref().filter(|_| !items.is_empty()) else { return Ok((items, false)) };
+                if over.is_some() {
+                    undeformed(b, en.id.as_str(), over);
+                    return Ok((items, false));
                 }
-                match &en.skin {
-                    Some(_) if over.is_some() => {
-                        undeformed(&mut b, en.id.as_str(), over);
-                        out.push(Item::Layer { transform: m.0, items });
-                        None
-                    }
-                    Some(s) => {
-                        // 03 §7.5: whether each item's swatch follows the deformation (a gradient or texture asks).
-                        let follows: Vec<bool> = tags
-                            .iter()
-                            .map(|t| match t {
-                                super::draw_render::Tag::Colour(c) => super::render_skin::swatch_deformable(doc, c),
-                                super::draw_render::Tag::Bitmap(_) => false,
-                            })
-                            .collect();
-                        let g = std::sync::Arc::new(s.geometry(items, &follows));
-                        super::render_skin::keep_geometry(s.stamp(&en.id, d.id(), *d.rev()), d, g.clone());
-                        if g.too_large().is_some() {
-                            // Past the bound: its items went into the geometry, so walk the drawing again (once; the
-                            // kept geometry says so from now on), and draw it undeformed with the warning.
-                            b.drawing(d, &zones)?;
-                            let items = b.take_items();
-                            undeformed(&mut b, en.id.as_str(), g.too_large());
-                            out.push(Item::Layer { transform: m.0, items });
-                            None
-                        } else {
-                            Some(g)
-                        }
-                    }
-                    None => {
-                        out.push(Item::Layer { transform: m.0, items });
-                        None
-                    }
+                // 03 §7.5: whether each item's swatch follows the deformation (a gradient or texture asks).
+                let follows: Vec<bool> = tags
+                    .iter()
+                    .map(|t| match t {
+                        super::draw_render::Tag::Colour(c) => super::render_skin::swatch_deformable(doc, c),
+                        super::draw_render::Tag::Bitmap(_) => false,
+                    })
+                    .collect();
+                let g = std::sync::Arc::new(s.geometry(items, &follows));
+                super::render_skin::keep_geometry(s.stamp(&en.id, d.id(), *d.rev()), d, g.clone());
+                if g.too_large().is_some() {
+                    // Past the bound: its items went into the geometry, so walk the drawing again (once; the kept
+                    // geometry says so from now on), and draw it undeformed with the warning.
+                    b.drawing(d, &zones)?;
+                    let items = b.take_items();
+                    undeformed(b, en.id.as_str(), g.too_large());
+                    return Ok((items, false));
                 }
+                g
             }
         };
-        if let (Some(s), Some(g)) = (&en.skin, geometry) {
-            let deformed = s.instantiate(&g);
-            // The deformation's work: each deformed point against each bone, at an eighth of a unit (a builder unit is
-            // an anchor's whole drawing work).
-            b.charge(s.work(&deformed))?;
-            out.push(Item::Layer { transform: s.to_pixel.0, items: deformed });
-        }
+        let Some(s) = &en.skin else { return Ok(none) };
+        let deformed = s.instantiate(&geometry);
+        // The deformation's work: each deformed point against each bone, at an eighth of a unit (a builder unit is an
+        // anchor's whole drawing work).
+        b.charge(s.work(&deformed))?;
+        Ok((deformed, true))
     }
-    let used = b.work();
-    Ok((out, std::mem::take(&mut b.warnings), used))
 }

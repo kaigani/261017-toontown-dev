@@ -177,6 +177,8 @@ fn every_session_field_is_classified_against_the_rollback() {
         // never committed, so no committed revision reads it.
         thumbs: _,
         selection_checked: _,
+        // What the window reported it draws with: no command writes it (06 §6.9).
+        display_device: _,
         // Written only by `scene_bone_preview` after its dry run, outside any call; keyed by element and pose, and read
         // only while the element's stamp is the kept one, so a kept entry is never read for another skin or pose.
         outline_previews: _,

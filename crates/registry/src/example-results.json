@@ -10566,6 +10566,1497 @@
       "varies": []
     }
   ],
+  "fx.allEffects.get": [
+    {
+      "title": "Whether the views draw effects",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "fx.allEffects.set": [
+    {
+      "title": "Draw the scene without its effects",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.create": [
+    {
+      "title": "A Colour Transform over Bob that halves its opacity",
+      "result": {
+        "effectIds": [
+          "el_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "paramElementIds": {},
+        "warnings": []
+      },
+      "varies": []
+    },
+    {
+      "title": "A Shake from frame 5 with the medium preset",
+      "result": {
+        "effectIds": [
+          "el_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "paramElementIds": {},
+        "warnings": []
+      },
+      "varies": []
+    },
+    {
+      "title": "A Blur that clears over twelve frames",
+      "result": {
+        "effectIds": [
+          "el_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "paramElementIds": {},
+        "warnings": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.curve.get": [
+    {
+      "title": "The curves of the Fade effect",
+      "result": {
+        "curves": [
+          {
+            "param": "multRed",
+            "functionId": null
+          },
+          {
+            "param": "multGreen",
+            "functionId": null
+          },
+          {
+            "param": "multBlue",
+            "functionId": null
+          },
+          {
+            "param": "multAlpha",
+            "functionId": "ch_01K742SG2A902410YTC6YNB8CP"
+          },
+          {
+            "param": "addRed",
+            "functionId": null
+          },
+          {
+            "param": "addGreen",
+            "functionId": null
+          },
+          {
+            "param": "addBlue",
+            "functionId": null
+          },
+          {
+            "param": "addAlpha",
+            "functionId": null
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.dropShadow.transform.set": [
+    {
+      "title": "The shadow half a field right and down",
+      "result": {
+        "transform": {
+          "xAxis": {
+            "x": 1.0,
+            "y": 0.0
+          },
+          "yAxis": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "origin": {
+            "x": 0.5,
+            "y": -0.5
+          }
+        }
+      },
+      "varies": []
+    },
+    {
+      "title": "Back to the default place",
+      "result": {
+        "transform": {
+          "xAxis": {
+            "x": 1.0,
+            "y": 0.0
+          },
+          "yAxis": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "origin": {
+            "x": 0.2,
+            "y": -0.2
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.get": [
+    {
+      "title": "Everything about the Fade effect",
+      "result": {
+        "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+        "name": "Fade",
+        "type": "colourTransform",
+        "sceneId": "sc_01K742SG0YSRA1305J7887BDVZ",
+        "parentId": null,
+        "startFrame": 1,
+        "duration": 48,
+        "loops": 1,
+        "visible": true,
+        "locked": false,
+        "collapsed": false,
+        "animated": true,
+        "compositing": true,
+        "static": {
+          "flatten": true
+        },
+        "dynamic": {
+          "addAlpha": {
+            "value": 0
+          },
+          "addBlue": {
+            "value": 0
+          },
+          "addGreen": {
+            "value": 0
+          },
+          "addRed": {
+            "value": 0
+          },
+          "multAlpha": {
+            "keyframes": [
+              {
+                "frame": 1,
+                "value": 0.0,
+                "interpolation": "curve"
+              },
+              {
+                "frame": 12,
+                "value": 1.0,
+                "interpolation": "curve"
+              }
+            ]
+          },
+          "multBlue": {
+            "value": 1
+          },
+          "multGreen": {
+            "value": 1
+          },
+          "multRed": {
+            "value": 1
+          }
+        },
+        "slots": [],
+        "blocks": null
+      },
+      "varies": []
+    }
+  ],
+  "fx.hitTest.run": [
+    {
+      "title": "What is under a point of the Camera view",
+      "result": {
+        "hits": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.keyframe.add": [
+    {
+      "title": "A keyframe of the Fade effect at frame 6",
+      "result": {
+        "frame": 6,
+        "created": true
+      },
+      "varies": []
+    }
+  ],
+  "fx.keyframe.list": [
+    {
+      "title": "The keyframes of the Fade effect",
+      "result": {
+        "keyframes": [
+          {
+            "frame": 1,
+            "values": {
+              "multRed": 1.0,
+              "multGreen": 1.0,
+              "multBlue": 1.0,
+              "multAlpha": 0.0,
+              "addRed": 0,
+              "addGreen": 0,
+              "addBlue": 0,
+              "addAlpha": 0
+            }
+          },
+          {
+            "frame": 12,
+            "values": {
+              "multRed": 1.0,
+              "multGreen": 1.0,
+              "multBlue": 1.0,
+              "multAlpha": 1.0,
+              "addRed": 0,
+              "addGreen": 0,
+              "addBlue": 0,
+              "addAlpha": 0
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.keyframe.remove": [
+    {
+      "title": "The Fade effect's keyframe at frame 1",
+      "result": {
+        "removed": true,
+        "nowStatic": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.list": [
+    {
+      "title": "The effects of the Intro scene",
+      "result": {
+        "effects": [
+          {
+            "id": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "name": "Rig",
+            "type": "skeleton",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": [
+              "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+              "el_01K742SG1C65EBSWTVDPTZ7EJ0"
+            ]
+          },
+          {
+            "id": "el_01K742SG1E231F7W54P5SD2AAB",
+            "name": "Clip",
+            "type": "clipping",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": [
+              "el_01K742SG1FGTQ1G2HBTRT3T0FR"
+            ]
+          },
+          {
+            "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "name": "Fade",
+            "type": "colourTransform",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
+            "name": "Shadow",
+            "type": "dropShadow",
+            "parentId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1J3M0SDFTX818N3V2K",
+            "name": "Soft",
+            "type": "blur",
+            "parentId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
+            "name": "Quake",
+            "type": "shake",
+            "parentId": "el_01K742SG1J3M0SDFTX818N3V2K",
+            "startFrame": 1,
+            "duration": 24,
+            "loops": 2,
+            "animated": false,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1M9CJZV12YYC0CWB8B",
+            "name": "Snow",
+            "type": "natureParticles",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": [
+              "el_01K742SG1N7SQGF0AQF87N7SEP"
+            ]
+          },
+          {
+            "id": "el_01K742SG1PHXPEHSG259WYPMBV",
+            "name": "Boom",
+            "type": "actionParticles",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": []
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Only its Colour Transforms",
+      "result": {
+        "effects": [
+          {
+            "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "name": "Fade",
+            "type": "colourTransform",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramElement.add": [
+    {
+      "title": "Bob into the skin of the Rig",
+      "result": {
+        "attachedIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramElement.list": [
+    {
+      "title": "The bones and skin of the Rig",
+      "result": {
+        "slots": [
+          {
+            "slot": "bones",
+            "elementId": "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+            "attachedIds": [
+              "el_01K742SG1DA6M66PRBFSTF1J1Y"
+            ]
+          },
+          {
+            "slot": "skin",
+            "elementId": "el_01K742SG1C65EBSWTVDPTZ7EJ0",
+            "attachedIds": []
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramElement.remove": [
+    {
+      "title": "The Shape out of the mask of the Window effect",
+      "result": {
+        "detachedIds": [
+          "el_01K7JJN800NAF57VT4TKA5WVYF"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramRows.get": [
+    {
+      "title": "The rows of the Intro scene's effects",
+      "result": {
+        "effects": [
+          {
+            "effectId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "visible": true
+          },
+          {
+            "effectId": "el_01K742SG1E231F7W54P5SD2AAB",
+            "visible": true
+          },
+          {
+            "effectId": "el_01K742SG1M9CJZV12YYC0CWB8B",
+            "visible": true
+          },
+          {
+            "effectId": "el_01K742SG1PHXPEHSG259WYPMBV",
+            "visible": true
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramRows.set": [
+    {
+      "title": "Hide the Rig's bone and skin rows",
+      "result": {
+        "changedEffectIds": [
+          "el_01K742SG1AC44Z1PPR4WQ603NH"
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Show every effect's rows",
+      "result": {
+        "changedEffectIds": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.params.get": [
+    {
+      "title": "The Fade effect at frame 6",
+      "result": {
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 0.428817920058698,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        },
+        "isKeyframe": false,
+        "derived": {
+          "active": true,
+          "mult": [
+            1.0,
+            1.0,
+            1.0,
+            0.428817920058698
+          ],
+          "add": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.params.set": [
+    {
+      "title": "Half the opacity under the Fade effect at frame 3",
+      "result": {
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 0.5,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        },
+        "keyframeCreated": true,
+        "clamped": []
+      },
+      "varies": []
+    },
+    {
+      "title": "Fade out over frames 1 to 12",
+      "result": {
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 1.0,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        },
+        "keyframeCreated": false,
+        "clamped": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.apply": [
+    {
+      "title": "Fade out with the Fade effect",
+      "result": {
+        "effectId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 1.0,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.create": [
+    {
+      "title": "Save the Fade effect as a preset",
+      "result": {
+        "presetId": "user.0"
+      },
+      "varies": []
+    },
+    {
+      "title": "A preset from values",
+      "result": {
+        "presetId": "user.0"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.delete": [
+    {
+      "title": "Delete a preset",
+      "result": {
+        "deleted": true
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.export": [
+    {
+      "title": "Write two presets to a file",
+      "result": {
+        "path": "/tmp/shakes.json"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.get": [
+    {
+      "title": "The values of the medium Shake",
+      "result": {
+        "id": "builtin.shake.medium",
+        "name": "Medium",
+        "source": "builtin",
+        "effectType": "shake",
+        "particleType": null,
+        "variant": null,
+        "tags": [
+          "medium"
+        ],
+        "static": {
+          "axis": "xy",
+          "waveTime": 4,
+          "decayHalfLifeFrames": 6.0
+        },
+        "dynamic": {
+          "amplitude": {
+            "value": 0.5
+          }
+        },
+        "spriteSetId": null,
+        "background": null,
+        "seed": null,
+        "version": 1
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.import": [
+    {
+      "title": "Add the presets of a file",
+      "result": {
+        "presetIds": [
+          "user.0"
+        ],
+        "skipped": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.list": [
+    {
+      "title": "The presets for a Shake",
+      "result": {
+        "presets": [
+          {
+            "id": "builtin.shake.small",
+            "name": "Small",
+            "source": "builtin",
+            "effectType": "shake",
+            "particleType": null,
+            "variant": null,
+            "tags": [
+              "light"
+            ]
+          },
+          {
+            "id": "builtin.shake.medium",
+            "name": "Medium",
+            "source": "builtin",
+            "effectType": "shake",
+            "particleType": null,
+            "variant": null,
+            "tags": [
+              "medium"
+            ]
+          },
+          {
+            "id": "builtin.shake.large",
+            "name": "Large",
+            "source": "builtin",
+            "effectType": "shake",
+            "particleType": null,
+            "variant": null,
+            "tags": [
+              "heavy"
+            ]
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.rename": [
+    {
+      "title": "Rename a preset",
+      "result": {
+        "name": "Evening"
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderList.get": [
+    {
+      "title": "What frame 1 of the Intro scene is made of",
+      "result": {
+        "items": [
+          {
+            "order": 0,
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "kind": "vector",
+            "worldMatrix": [
+              1.0,
+              0.0,
+              0.0,
+              -4.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "colourTransform": {
+              "mult": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "add": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderer.capabilities.get": [
+    {
+      "title": "What this computer's renderer can do",
+      "result": {
+        "gpuAccelerated": false,
+        "maxTextureSize": 4096,
+        "interactiveAntialiasingSupported": false,
+        "systemMemoryMB": 65311,
+        "recommendedTextureCacheMB": 2048
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderer.options.get": [
+    {
+      "title": "The renderer's options",
+      "result": {
+        "values": {
+          "interactiveAntialiasing": true,
+          "antialiasToolOverlays": true,
+          "smoothMotionPaths": true,
+          "filterTextures": true,
+          "fastCentrelineStrokes": false,
+          "displayBitmapMaxSize": 0,
+          "bitmapMemoryPercent": 30,
+          "overlayBuffering": true,
+          "finalHighQualityTextures": true,
+          "finalTextureCacheMB": 2048,
+          "previewCacheMB": 200
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderer.options.set": [
+    {
+      "title": "Filtered textures in the views, unfiltered in final renders",
+      "result": {
+        "values": {
+          "interactiveAntialiasing": true,
+          "antialiasToolOverlays": true,
+          "smoothMotionPaths": true,
+          "filterTextures": true,
+          "fastCentrelineStrokes": false,
+          "displayBitmapMaxSize": 0,
+          "bitmapMemoryPercent": 30,
+          "overlayBuffering": true,
+          "finalHighQualityTextures": false,
+          "finalTextureCacheMB": 2048,
+          "previewCacheMB": 200
+        },
+        "restartRequired": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.shake.displacement.get": [
+    {
+      "title": "The first twelve frames of the Quake effect",
+      "result": {
+        "samples": [
+          {
+            "frame": 1,
+            "dx": 0.0,
+            "dy": 0.5,
+            "dz": 0.0
+          },
+          {
+            "frame": 2,
+            "dx": 0.44544935907016964,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 3,
+            "dx": 0.0,
+            "dy": -0.3968502629920499,
+            "dz": 0.0
+          },
+          {
+            "frame": 4,
+            "dx": -0.3535533905932738,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 5,
+            "dx": 0.0,
+            "dy": 0.3149802624737183,
+            "dz": 0.0
+          },
+          {
+            "frame": 6,
+            "dx": 0.28061551207734325,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 7,
+            "dx": 0.0,
+            "dy": -0.25,
+            "dz": 0.0
+          },
+          {
+            "frame": 8,
+            "dx": -0.22272467953508482,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 9,
+            "dx": 0.0,
+            "dy": 0.19842513149602495,
+            "dz": 0.0
+          },
+          {
+            "frame": 10,
+            "dx": 0.1767766952966369,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 11,
+            "dx": 0.0,
+            "dy": -0.15749013123685915,
+            "dz": 0.0
+          },
+          {
+            "frame": 12,
+            "dx": -0.14030775603867163,
+            "dy": 0.0,
+            "dz": 0.0
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.timing.set": [
+    {
+      "title": "The Fade effect 24 frames long, its keyframes in proportion",
+      "result": {
+        "startFrame": 1,
+        "duration": 24,
+        "loops": 1,
+        "removedKeyframes": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.types.get": [
+    {
+      "title": "The parameters of Shake",
+      "result": {
+        "type": "shake",
+        "displayName": "Shake",
+        "flags": {
+          "compositing": false,
+          "transform": true,
+          "loopable": true,
+          "sequenced": false,
+          "animatable": true
+        },
+        "slots": [],
+        "paramsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "enum": [
+                "x",
+                "y",
+                "xy",
+                "z",
+                "xyz"
+              ],
+              "default": "xy",
+              "animatable": false,
+              "description": "The directions the elements move in."
+            },
+            "waveTime": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999,
+              "unit": "frames",
+              "default": 4,
+              "animatable": false,
+              "description": "Frames of one full swing."
+            },
+            "decayHalfLifeFrames": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 999.0,
+              "unit": "frames",
+              "default": 6.0,
+              "animatable": false,
+              "description": "Frames until the swing is half as wide."
+            },
+            "amplitude": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "unit": "fields",
+              "default": 0.5,
+              "animatable": true,
+              "description": "Widest displacement; each keyframe is a new jolt."
+            }
+          }
+        },
+        "particleTypes": null
+      },
+      "varies": []
+    }
+  ],
+  "fx.types.list": [
+    {
+      "title": "Every effect type with its parameters",
+      "result": {
+        "types": [
+          {
+            "type": "skeleton",
+            "displayName": "Skeleton",
+            "flags": {
+              "compositing": false,
+              "transform": true,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": false
+            },
+            "slots": [
+              "bones",
+              "skin"
+            ],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            },
+            "particleTypes": null
+          },
+          {
+            "type": "colourTransform",
+            "displayName": "Colour Transform",
+            "flags": {
+              "compositing": false,
+              "transform": false,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": true
+            },
+            "slots": [],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "multRed": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "default": 1.0,
+                  "animatable": true,
+                  "description": "Factor of the red channel."
+                },
+                "multGreen": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "default": 1.0,
+                  "animatable": true,
+                  "description": "Factor of the green channel."
+                },
+                "multBlue": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "default": 1.0,
+                  "animatable": true,
+                  "description": "Factor of the blue channel."
+                },
+                "multAlpha": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "default": 1.0,
+                  "animatable": true,
+                  "description": "Factor of the opacity."
+                },
+                "addRed": {
+                  "type": "integer",
+                  "minimum": -255,
+                  "maximum": 255,
+                  "default": 0,
+                  "animatable": true,
+                  "description": "Added to red after the factor."
+                },
+                "addGreen": {
+                  "type": "integer",
+                  "minimum": -255,
+                  "maximum": 255,
+                  "default": 0,
+                  "animatable": true,
+                  "description": "Added to green after the factor."
+                },
+                "addBlue": {
+                  "type": "integer",
+                  "minimum": -255,
+                  "maximum": 255,
+                  "default": 0,
+                  "animatable": true,
+                  "description": "Added to blue after the factor."
+                },
+                "addAlpha": {
+                  "type": "integer",
+                  "minimum": -255,
+                  "maximum": 255,
+                  "default": 0,
+                  "animatable": true,
+                  "description": "Added to the opacity after the factor."
+                },
+                "flatten": {
+                  "type": "boolean",
+                  "default": false,
+                  "animatable": false,
+                  "description": "Make one picture of the elements first, then change that."
+                }
+              }
+            },
+            "particleTypes": null
+          },
+          {
+            "type": "clipping",
+            "displayName": "Clipping",
+            "flags": {
+              "compositing": true,
+              "transform": false,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": false
+            },
+            "slots": [
+              "mask"
+            ],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "inverted": {
+                  "type": "boolean",
+                  "default": false,
+                  "animatable": false,
+                  "description": "Show the elements outside the mask instead of inside it."
+                }
+              }
+            },
+            "particleTypes": null
+          },
+          {
+            "type": "dropShadow",
+            "displayName": "Drop Shadow",
+            "flags": {
+              "compositing": false,
+              "transform": false,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": false
+            },
+            "slots": [],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "parentColourTransformMode": {
+                  "enum": [
+                    "drawingsOnly",
+                    "drawingsAndShadow",
+                    "shadowOnly"
+                  ],
+                  "default": "drawingsOnly",
+                  "animatable": false,
+                  "description": "What a Colour Transform above the effect changes."
+                },
+                "colour": {
+                  "type": "string",
+                  "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                  "default": "#000000FF",
+                  "animatable": false,
+                  "description": "The shadow's colour; its alpha is ignored."
+                },
+                "opacity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "unit": "percent",
+                  "default": 50,
+                  "animatable": false,
+                  "description": "The shadow's opacity."
+                },
+                "hideElements": {
+                  "type": "boolean",
+                  "default": false,
+                  "animatable": false,
+                  "description": "Draw the shadow without the elements."
+                },
+                "transform": {
+                  "type": "object",
+                  "required": [
+                    "xAxis",
+                    "yAxis",
+                    "origin"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "xAxis": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -1000000.0,
+                          "maximum": 1000000.0
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -1000000.0,
+                          "maximum": 1000000.0
+                        }
+                      }
+                    },
+                    "yAxis": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -1000000.0,
+                          "maximum": 1000000.0
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -1000000.0,
+                          "maximum": 1000000.0
+                        }
+                      }
+                    },
+                    "origin": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -1000000.0,
+                          "maximum": 1000000.0
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -1000000.0,
+                          "maximum": 1000000.0
+                        }
+                      }
+                    }
+                  },
+                  "unit": "fields",
+                  "default": {
+                    "xAxis": {
+                      "x": 1.0,
+                      "y": 0.0
+                    },
+                    "yAxis": {
+                      "x": 0.0,
+                      "y": 1.0
+                    },
+                    "origin": {
+                      "x": 0.2,
+                      "y": -0.2
+                    }
+                  },
+                  "animatable": false,
+                  "description": "The shadow's place, scale and skew in the effect's space."
+                }
+              }
+            },
+            "particleTypes": null
+          },
+          {
+            "type": "blur",
+            "displayName": "Blur",
+            "flags": {
+              "compositing": true,
+              "transform": false,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": true
+            },
+            "slots": [],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radial": {
+                  "type": "boolean",
+                  "default": true,
+                  "animatable": false,
+                  "description": "Blur alike in all directions (off: along the angle)."
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 100.0,
+                  "unit": "pixels",
+                  "default": 4.0,
+                  "animatable": true,
+                  "description": "Strength, in pixels of the full output size."
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 360.0,
+                  "unit": "degrees",
+                  "default": 0.0,
+                  "animatable": true,
+                  "description": "Direction when not radial: 0 east, counter-clockwise."
+                }
+              }
+            },
+            "particleTypes": null
+          },
+          {
+            "type": "shake",
+            "displayName": "Shake",
+            "flags": {
+              "compositing": false,
+              "transform": true,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": true
+            },
+            "slots": [],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "axis": {
+                  "enum": [
+                    "x",
+                    "y",
+                    "xy",
+                    "z",
+                    "xyz"
+                  ],
+                  "default": "xy",
+                  "animatable": false,
+                  "description": "The directions the elements move in."
+                },
+                "waveTime": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999,
+                  "unit": "frames",
+                  "default": 4,
+                  "animatable": false,
+                  "description": "Frames of one full swing."
+                },
+                "decayHalfLifeFrames": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 999.0,
+                  "unit": "frames",
+                  "default": 6.0,
+                  "animatable": false,
+                  "description": "Frames until the swing is half as wide."
+                },
+                "amplitude": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 100.0,
+                  "unit": "fields",
+                  "default": 0.5,
+                  "animatable": true,
+                  "description": "Widest displacement; each keyframe is a new jolt."
+                }
+              }
+            },
+            "particleTypes": null
+          },
+          {
+            "type": "natureParticles",
+            "displayName": "Natural-phenomena Particles",
+            "flags": {
+              "compositing": false,
+              "transform": false,
+              "loopable": false,
+              "sequenced": true,
+              "animatable": true
+            },
+            "slots": [
+              "sprites"
+            ],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            },
+            "particleTypes": [
+              {
+                "type": "rain",
+                "maxParticles": 3000
+              },
+              {
+                "type": "snow",
+                "maxParticles": 3000
+              },
+              {
+                "type": "hail",
+                "maxParticles": 3000
+              },
+              {
+                "type": "fog",
+                "maxParticles": 50
+              },
+              {
+                "type": "cloud",
+                "maxParticles": 50
+              },
+              {
+                "type": "eruption",
+                "maxParticles": 3000
+              }
+            ]
+          },
+          {
+            "type": "actionParticles",
+            "displayName": "Action Particles",
+            "flags": {
+              "compositing": false,
+              "transform": false,
+              "loopable": false,
+              "sequenced": true,
+              "animatable": true
+            },
+            "slots": [
+              "sprites"
+            ],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            },
+            "particleTypes": [
+              {
+                "type": "shatter",
+                "maxParticles": 3000
+              },
+              {
+                "type": "magic",
+                "maxParticles": 3000
+              },
+              {
+                "type": "explosion",
+                "maxParticles": 3000
+              },
+              {
+                "type": "splash",
+                "maxParticles": 3000
+              },
+              {
+                "type": "fire",
+                "maxParticles": 3000
+              },
+              {
+                "type": "celestial",
+                "maxParticles": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Only Blur",
+      "result": {
+        "types": [
+          {
+            "type": "blur",
+            "displayName": "Blur",
+            "flags": {
+              "compositing": true,
+              "transform": false,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": true
+            },
+            "slots": [],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radial": {
+                  "type": "boolean",
+                  "default": true,
+                  "animatable": false,
+                  "description": "Blur alike in all directions (off: along the angle)."
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 100.0,
+                  "unit": "pixels",
+                  "default": 4.0,
+                  "animatable": true,
+                  "description": "Strength, in pixels of the full output size."
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 360.0,
+                  "unit": "degrees",
+                  "default": 0.0,
+                  "animatable": true,
+                  "description": "Direction when not radial: 0 east, counter-clockwise."
+                }
+              }
+            },
+            "particleTypes": null
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
   "inspect.contactSheet.render": [
     {
       "title": "Every fourth frame of 1–24",

@@ -332,6 +332,8 @@ pub struct DrawingSettings {
     pub staging: StagingDisplay,
     /// The motion recording options (05 §14.2; M6 ruling F-64, SI-238: no 01 §7.3 key).
     pub recording: RecordOptions,
+    /// The renderer options without a 01 §7.3 key (06 §6.9; SI-265; M7 C7.2).
+    pub renderer: crate::commands::fx_view::RendererOptions,
 }
 
 /// The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64;
@@ -360,9 +362,10 @@ impl RecordOptions {
     pub const SMOOTHNESS: (u32, u32) = (0, 100);
 }
 
-/// The six display options of 05 §4 that 01 §7.3 gives no key (SI-226): persisted with the user's view settings in this
+/// The seven display options of 05 §4 that 01 §7.3 gives no key (SI-226): persisted with the user's view settings in this
 /// file, as the Exposure Sheet's display options are. Smooth paths and smooth tool furniture are the 01 keys
-/// `display.smoothMotionPaths` and `display.smoothToolOverlays`; *effects in views* is `fx.allEffects.set`'s (06).
+/// `display.smoothMotionPaths` and `display.smoothToolOverlays`; *effects in views* is set by
+/// `fx.allEffects.set` (06 §2.9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default)]
 pub struct StagingDisplay {
@@ -378,6 +381,8 @@ pub struct StagingDisplay {
     pub frame_markers: bool,
     /// Bone influence envelopes (default off).
     pub envelopes: bool,
+    /// Effects in the interactive views (default on; `fx.allEffects.set`).
+    pub effects: bool,
 }
 
 impl Default for StagingDisplay {
@@ -389,6 +394,7 @@ impl Default for StagingDisplay {
             arms: false,
             frame_markers: true,
             envelopes: false,
+            effects: true,
         }
     }
 }
@@ -408,6 +414,7 @@ impl Default for DrawingSettings {
             xsheet: XsheetView::default(),
             staging: StagingDisplay::default(),
             recording: RecordOptions::default(),
+            renderer: crate::commands::fx_view::RendererOptions::default(),
         }
     }
 }
@@ -502,6 +509,7 @@ impl DrawingSettings {
         if !colour(&a.background.colour) {
             a.background.colour = d.aids.background.colour.clone();
         }
+        self.renderer.sanitize();
         let r = &mut self.recording;
         let (lo, hi) = RecordOptions::CAPTURE_SPEED;
         if !(r.capture_speed.is_finite() && (lo..=hi).contains(&r.capture_speed)) {

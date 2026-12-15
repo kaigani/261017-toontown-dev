@@ -426,6 +426,8 @@ fn toggle_fill(
         "timeline.soundWaveforms.set" => ("enabled", s.timeline.waveforms_off),
         // The scene views' display options, peg-only mode and snap last keyframe (05 §4, §6.1, §6.5; M6 C6.1).
         "anim.display.allPegs.set" => ("enabled", !ui.drawing().staging.all_pegs),
+        // Effects in Views (05 line 376; 06 §2.9): one state with `anim.display.get`'s `effects` (SI-226, F-44).
+        "fx.allEffects.set" => ("enabled", !ui.drawing().staging.effects),
         "anim.display.pivotPath.set" => ("enabled", !ui.drawing().staging.pivot_path),
         "anim.display.pegGhosts.set" => ("enabled", !ui.drawing().staging.peg_ghosts),
         "anim.display.arms.set" => ("enabled", !ui.drawing().staging.arms),
@@ -653,11 +655,6 @@ fn checked_of(s: &crate::session::Session, command_id: &str, params: &Map<String
         let mode = crate::commands::timeline::range_mode(&s.timeline.ranges, scene);
         let name = serde_json::to_value(mode).ok()?;
         return Some(name.as_str() == Some(want));
-    }
-    // Effects in Views (05 line 376): `fx.allEffects.set` is M7's; until then the views show effects (`anim.display.get`'s
-    // `effects`, SI-226), and the disabled item shows that state (ruling F-47 item 1; one state, F-44).
-    if command_id == "fx.allEffects.set" {
-        return Some(true);
     }
     toggle_fill(s, command_id, params).map(|(_, next)| !next)
 }

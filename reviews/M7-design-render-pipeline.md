@@ -231,6 +231,33 @@ The C7.2a handoff gives the same table measured by
 bound.
 - M11 item: render in bands of rows, pixel-identical to the whole frame, to lift the bound (merge note).
 
+### 4.7 As built (C7.2a step 1; `crates/render/src/scope.rs`, tests in `crates/render/tests/c72_render.rs`)
+
+Where the code settles or differs from §4.1 to §4.6; the rest is as written there.
+
+- **The integer-offset result** (G-10 condition 3): identical, 0 pixels, for all seven paints and shapes at all five
+  offsets. No paint needed another form.
+- **The tree is its own type.** `scope::Node` is either plain items or a scope, and a frame with effects is a list of
+  nodes (`render_nodes`). §4.1 made the scope an `Item`. As an item it could have stood inside a layer or a mosaic, whose
+  space is not the frame's, and every walk of a drawing's items would have needed an arm for a case it never meets.
+  `render`, for a scene without effects, draws in one pass as before.
+- **Compositing.** What was drawn so far and the scope's image go onto the target together, then the image is freed and
+  the next content starts a new pass over the target. So a picture with scopes is rounded to 8 bits once for each scope,
+  and scopes beside one another do not add up in the byte count.
+- **A clip draws its mask first**, in an RGBA image that is reduced to alpha and freed before the content's image opens.
+  The count is then 5 bytes a pixel for an open clip, as the table of §4.6 has it.
+- **Flatten keeps a straight colour's fraction** until it is premultiplied again (§4.3 rounded each step). Only stored
+  values are rounded, which is closer to the formula; the identity gives back every pixel exactly.
+- **The motion blur is centred on the pixel:** half its length each way. Its taps are merged into whole-number weights by
+  pixel offset. It reads one image while it writes another, so it counts a second image while it is applied. A length of
+  1 or less covers only the pixel itself, so it is no blur.
+- **The padding** is `Kernel::reach`, computed from the kernel's own weights, so it is exact (condition 1). §4.4's
+  motion-blur formula was larger than needed. §4.4's test asked for alpha 0 in the outermost row and above 0 one row in;
+  in 8 bits a kernel's last taps can round to 0 over several rows, so that test would judge the rounding. The test now
+  proves what the condition is for: the reach equals the support of the three passes combined, a larger box gives the
+  same picture, and every pixel past the reach is clear. For some radii the kernel goes further than the radius rounded
+  up, so padding by the radius would cut it (the control).
+
 ## 5. Colour transform without flatten, per drawable (06 §3.2, §6.5)
 
 ### 5.1 The context
@@ -378,9 +405,9 @@ G-10 condition 9 accepts the interims as written. SI-257's alternatives go to th
 
 | Condition | Section | Test (C7.2a; named again in its handoff with the result) |
 |---|---|---|
-| 1. Blur padding by the kernel's real reach | §4.4, SI-259 | `c72_render::a_blurred_square_fades_to_zero_inside_its_bounds` |
+| 1. Blur padding by the kernel's real reach | §4.4, §4.7, SI-259 | `c72_render::a_blurs_reach_is_its_kernels` |
 | 2. A scope's box is conservative | §13 | `c72_render::a_scope_around_a_golden_draws_it_unchanged` |
-| 3. The same pixels at an integer offset | §4.1 | `c72_render::an_integer_offset_draws_the_same_pixels`; the result is recorded in §4.1 |
+| 3. The same pixels at an integer offset | §4.1 | `c72_render::an_integer_offset_draws_the_same_pixels`; identical (§4.7) |
 | 4. 8-bit masks, pixmaps freed when composited, a 768 MiB bound, refused with the effect named | §4.2, §4.6 | `c72_render::the_deepest_full_frame_nesting_fits_and_one_more_is_refused`, and the bound at and one past it with the lowered bound |
 | 5. The 8-bit worst case | §10 | the flatten x4 golden, with its largest step reported |
 | 6. The transformed-texel cache under an animated transform | §5.2 | `c72_render::an_animated_transform_keeps_the_texel_cache_within_its_bound` |

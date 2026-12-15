@@ -315,6 +315,49 @@ pub(crate) fn frame_param(cx: &Cx, given: Option<u32>) -> Result<u32, CommandErr
 /// # Errors
 /// `command.timeout` when the caller's budget passed; `limit.exceeded` past the time limit; `render.failed`.
 pub(crate) fn rasterise(scene: &Scene, cancelled: &dyn Fn() -> bool) -> Result<Vec<u8>, CommandError> {
+    timed(cancelled, &|_| None, &mut |go| tt_render::render(scene, go))
+}
+
+/// The most bytes of offscreen images one render holds: the product's bound, or the test hook's.
+fn offscreen_bound() -> u64 {
+    #[cfg(feature = "test-hooks")]
+    if let Some(b) = crate::hooks::offscreen_bound() {
+        return b;
+    }
+    tt_render::scope::MAX_OFFSCREEN_BYTES
+}
+
+/// Rasterises a picture with its effects' scopes, as [`rasterise`].
+///
+/// # Errors
+/// As [`rasterise`]; `limit.exceeded` with the effect (`effectId`) whose scope would pass the offscreen bound or the
+/// deepest nesting, before any pixel is drawn: a picture is never answered without an effect.
+pub(crate) fn rasterise_picture(
+    mut picture: render_list::Picture,
+    (width, height): (u32, u32),
+    background: [u8; 4],
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Vec<u8>, CommandError> {
+    let side = |n: u32| i32::try_from(n).unwrap_or(i32::MAX);
+    tt_render::scope::fit(&mut picture.nodes, [0, 0, side(width), side(height)]);
+    let options = tt_render::Options { max_offscreen: offscreen_bound(), smooth: picture.smooth };
+    let effect = |tag: usize| picture.effects.get(tag).map(|e| e.as_str().to_owned());
+    timed(cancelled, &effect, &mut |go| {
+        tt_render::render_nodes((width, height), background, &picture.nodes, options, go)
+    })
+}
+
+/// A renderer's check between two pieces of work: `Err` stops it.
+type KeepGoing<'a> = dyn FnMut(usize) -> Result<(), String> + 'a;
+
+/// Runs a render under the frame's time limit and the caller's cancellation, its errors typed; `effect` names the
+/// effect of a scope.
+fn timed(
+    cancelled: &dyn Fn() -> bool,
+    effect: &dyn Fn(usize) -> Option<String>,
+    render: &mut dyn FnMut(&mut KeepGoing<'_>) -> Result<Vec<u8>, tt_render::RenderError>,
+) -> Result<Vec<u8>, CommandError> {
+    use tt_render::scope::{MAX_NESTING, Refused};
     let started = std::time::Instant::now();
     let mut keep_going = |_: usize| {
         if tt_vector::work::cancel_requested() || cancelled() {
@@ -325,7 +368,7 @@ pub(crate) fn rasterise(scene: &Scene, cancelled: &dyn Fn() -> bool) -> Result<V
             Ok(())
         }
     };
-    tt_render::render(scene, &mut keep_going).map_err(|e| match e {
+    render(&mut keep_going).map_err(|e| match e {
         tt_render::RenderError::Stopped(m) if m == "cancelled" => CommandError::new(
             tt_registry::codes::COMMAND_TIMEOUT,
             "the render was cancelled: the call overran its watchdog budget or its job was cancelled",
@@ -335,11 +378,23 @@ pub(crate) fn rasterise(scene: &Scene, cancelled: &dyn Fn() -> bool) -> Result<V
             format!("the render took longer than {} s", FRAME_TIME_LIMIT.as_secs()),
             json!({ "limitSeconds": FRAME_TIME_LIMIT.as_secs() }),
         ),
+        tt_render::RenderError::Scopes(Refused::Nesting { tag, depth }) => err(
+            "limit.exceeded",
+            format!("effects that composite are nested {depth} deep; a picture holds {MAX_NESTING}"),
+            json!({ "limit": "effectNesting", "max": MAX_NESTING, "actual": depth, "effectId": effect(tag) }),
+        ),
+        tt_render::RenderError::Scopes(Refused::Offscreen { tag, held, next, max }) => err(
+            "limit.exceeded",
+            "the effects need more memory for their images than one picture may hold",
+            json!({ "limit": "offscreenBytes", "max": max, "held": held, "next": next, "effectId": effect(tag) }),
+        )
+        .hint("render at a smaller size, or nest fewer effects"),
         other => err("render.failed", other.to_string(), json!({})),
     })
 }
 
-/// Renders a frame of `doc`: the render list, its items, the pixels.
+/// Renders a frame of `doc`: the render list, its items, the pixels; images and textures filtered when `smooth`
+/// ([`super::fx_view::smooth_textures`]).
 ///
 /// # Errors
 /// As [`render_list::build`], [`render_list::items`] and [`rasterise`].
@@ -348,22 +403,23 @@ pub(crate) fn render_frame(
     blobs: Option<&tt_persist::container::Blobs>,
     cache: &crate::planar::SharedCache,
     req: &Request<'_>,
-    background: [u8; 4],
+    (background, smooth): ([u8; 4], bool),
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Rendered, CommandError> {
     let mut ev = evaluator(doc, "rendering a frame");
     let list = render_list::build(doc, req, &mut ev)?;
     let pixels_work = u64::from(req.width) * u64::from(req.height) / 1024;
-    let (items, warnings, used) = render_list::items(doc, blobs, cache, &list, pixels_work)?;
-    if used > FRAME_WORK_BUDGET {
+    let mut picture = render_list::picture(doc, blobs, cache, &list, pixels_work)?;
+    if picture.work > FRAME_WORK_BUDGET {
         return Err(err(
             "limit.exceeded",
             "the frame is too large to render within the work limit",
             json!({ "limit": FRAME_WORK_BUDGET }),
         ));
     }
-    let scene = Scene { width: req.width, height: req.height, background, items };
-    let pixels = rasterise(&scene, cancelled)?;
+    let warnings = std::mem::take(&mut picture.warnings);
+    picture.smooth = smooth;
+    let pixels = rasterise_picture(picture, (req.width, req.height), background, cancelled)?;
     Ok(Rendered { pixels, list, warnings })
 }
 
@@ -568,9 +624,11 @@ pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResu
         only: only.as_ref(),
         overrides: &overrides,
         never_wait: false,
+        effects: p.quality == Quality::Final || super::anim_display::effects_shown(cx),
     };
     let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let rendered = render_frame(&doc, blobs, &cx.planar_cache(), &req, bg, &|| false)?;
+    let smooth = super::fx_view::smooth_textures(cx, p.quality);
+    let rendered = render_frame(&doc, blobs, &cx.planar_cache(), &req, (bg, smooth), &|| false)?;
     let mut warnings = rendered.warnings;
     if p.camera_frame {
         warnings.push(json!({ "code": "render.cameraFrameNotApplicable", "message": "the composition is the camera frame itself" }));
@@ -1240,6 +1298,10 @@ struct RangeJob {
     format: SequenceFormat,
     format_name: &'static str,
     quality: Quality,
+    /// Whether effects are drawn: always, but in a draft with the all-effects switch off (06 §2.9).
+    effects: bool,
+    /// Whether images and textures are sampled filtered (06 §6.9).
+    smooth: bool,
     range: Value,
     /// The staging token of this job: its staged files are `.<target>.tt-partial-<token>` (ADR-0020 decision 11).
     token: String,
@@ -1293,6 +1355,7 @@ impl RangeJob {
                 only: self.only.as_ref(),
                 overrides: &self.overrides,
                 never_wait: false,
+                effects: self.effects,
             };
             // A frame stopped by this job's cancellation is the job's cancellation, not a watchdog timeout (C33-R3-01).
             let (pixels, frame_warnings) = if self.xsheet {
@@ -1301,8 +1364,15 @@ impl RangeJob {
                     .map_err(|e| if progress.cancelled() { range_cancelled() } else { e })?;
                 (px, w)
             } else {
-                let r = render_frame(&self.doc, Some(&self.blobs), &self.cache, &req, self.background, &cancelled)
-                    .map_err(|e| if progress.cancelled() { range_cancelled() } else { e })?;
+                let r = render_frame(
+                    &self.doc,
+                    Some(&self.blobs),
+                    &self.cache,
+                    &req,
+                    (self.background, self.smooth),
+                    &cancelled,
+                )
+                .map_err(|e| if progress.cancelled() { range_cancelled() } else { e })?;
                 (r.pixels, r.warnings)
             };
             for w in frame_warnings {
@@ -1842,6 +1912,8 @@ pub(crate) fn render_range_run(cx: &mut Cx, p: RangeParams) -> Result<Job<Manife
         format: p.format,
         format_name,
         quality: p.quality,
+        effects: p.quality == Quality::Final || super::anim_display::effects_shown(cx),
+        smooth: super::fx_view::smooth_textures(cx, p.quality),
         range: json!({ "from": from, "to": to, "step": step }),
         pattern: display_pattern(&p.name_pattern, &name, ext),
     };

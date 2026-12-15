@@ -148,7 +148,10 @@ pub(crate) fn check_value(channel: &str, v: f64) -> Result<(), CommandError> {
         "pivot.x" | "pivot.y" | "position.x" | "position.y" | "position.z" | "x" | "y" | "z" => {
             bound(-MAX_DISTANCE, MAX_DISTANCE)
         }
-        _ => bound(-MAX_VALUE, MAX_VALUE),
+        _ => {
+            let (lo, hi) = super::fx_params::channel_range(channel).unwrap_or((-MAX_VALUE, MAX_VALUE));
+            bound(lo, hi)
+        }
     }
 }
 
@@ -577,6 +580,12 @@ impl ChannelEdit {
                 }
             } else if self.existed.contains(name) {
                 ops.push(op("remove", &path, None));
+                // An effect parameter whose last keyframe went keeps its value as the constant (06 §2.10).
+                if let Some(param) = super::fx_params::animated_param(*self.src.element_type(), name)
+                    && let Some(k) = was.and_then(|c| c.keys().as_ref()?.last())
+                {
+                    ops.push(op("add", &format!("/params/{name}"), Some(param.constant(*k.value()))));
+                }
             }
         }
         if !ops.is_empty() {

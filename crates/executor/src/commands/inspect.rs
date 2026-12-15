@@ -109,9 +109,9 @@ pub(crate) struct Described {
     drawing_id: Option<String>,
     world_transform: WorldTransform,
     camera_bounds: CameraBounds,
-    /// 1: elements have no opacity until effects (M7).
+    /// The opacity an opaque part keeps under the Colour Transforms above it, 0 to 1.
     opacity: f64,
-    /// Active effects (none until M7).
+    /// The effects acting on it at the frame, the nearest first: `{effectId, type}`.
     effects: Vec<Value>,
     /// `drawing`, `image` (full detail).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -173,6 +173,7 @@ fn frame_list(
     frame: Option<u32>,
     camera: Option<&str>,
     overrides: &Overrides,
+    effects: bool,
 ) -> Result<(Document, RenderList), CommandError> {
     let scene = render::scene_param(cx, scene)?;
     let frame = render::frame_param(cx, frame)?;
@@ -188,11 +189,26 @@ fn frame_list(
         only: None,
         overrides,
         never_wait: false,
+        effects,
     };
     let mut ev = super::anim_common::evaluator(&doc, "describing a frame");
     let list = render_list::build(&doc, &req, &mut ev)?;
     drop(ev);
     Ok((doc, list))
+}
+
+/// The effects of `acting` above element `id`, the nearest first.
+fn above(
+    doc: &Document,
+    parents: &std::collections::BTreeMap<tt_model::Id, Option<tt_model::Id>>,
+    id: &tt_model::Id,
+    acting: &std::collections::BTreeSet<tt_model::Id>,
+) -> Vec<Value> {
+    let up = |id: &tt_model::Id| parents.get(id).cloned().flatten();
+    std::iter::successors(up(id), up)
+        .filter(|p| acting.contains(p))
+        .filter_map(|p| doc.element(&p).map(|e| json!({ "effectId": p.as_str(), "type": e.element_type().as_str() })))
+        .collect()
 }
 
 fn role_str(r: tt_model::entities::element::Role) -> &'static str {
@@ -217,14 +233,15 @@ fn role_str(r: tt_model::entities::element::Role) -> &'static str {
 )]
 pub(crate) fn inspect_frame_describe(cx: &mut Cx, p: FrameParams) -> Result<Description, CommandError> {
     let overrides = render::overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, p.camera_id.as_deref(), &overrides)?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, p.camera_id.as_deref(), &overrides, true)?;
     let full = p.detail == Detail::Full;
     let to_cam = render::image_to_camera(&list);
     let cam = Affine(to_cam);
     let (w, h) = (f64::from(list.width), f64::from(list.height));
+    let parents = doc.scene(&list.scene).map(|s| tt_anim::hierarchy::parents(s.tree())).unwrap_or_default();
     let mut elements = Vec::new();
     let mut omitted = Vec::new();
-    let mut warnings = Vec::new();
+    let mut warnings = list.warnings.clone();
     for en in &list.entries {
         let drawing_id = en.drawing.as_ref().map(|d| d.as_str().to_owned());
         if en.verdict != Verdict::Drawn {
@@ -265,8 +282,8 @@ pub(crate) fn inspect_frame_describe(cx: &mut Cx, p: FrameParams) -> Result<Desc
                 fields: Box2::of(&fields),
                 pixels: Box2::of(&px),
             },
-            opacity: 1.0,
-            effects: Vec::new(),
+            opacity: tidy(en.opacity),
+            effects: above(&doc, &parents, &en.id, &list.effects),
             kind: full.then(|| en.kind.as_str().to_owned()),
             role: full.then(|| role_str(en.role).to_owned()),
             depth: full.then(|| tidy(en.z)),
@@ -337,13 +354,13 @@ pub(crate) struct HitParams {
 #[derive(Debug, Clone, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct HitOut {
-    element_id: String,
+    pub(crate) element_id: String,
     drawing_id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     layer_id: Option<String>,
-    object_id: String,
+    pub(crate) object_id: String,
     /// `zone`, `brush`, `pencil`, `text`, `bitmap`.
-    kind: String,
+    pub(crate) kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     colour_id: Option<String>,
 }
@@ -432,7 +449,7 @@ pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, Comman
     if !(p.point.x.is_finite() && p.point.y.is_finite()) {
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE)?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE, true)?;
     let pixel = match p.space {
         Space::Image => P::new(p.point.x, p.point.y),
         Space::Camera => Affine(render::invert(render::image_to_camera(&list))).apply(P::new(p.point.x, p.point.y)),
@@ -470,10 +487,11 @@ pub(crate) fn ortho_hits(
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
     let (scene, _) = crate::canvas::ortho_composition(cx, &w.view_id)?;
-    ortho_hits_in(cx, &scene, at)
+    ortho_hits_in(cx, &scene, at, crate::scene_gesture::PICK_PX)
 }
 
-/// [`ortho_hits`] in a composition already built (a press's: ruling F-14, one composition per press).
+/// [`ortho_hits`] in a composition already built (a press's: ruling F-14, one composition per press), within `near`
+/// view pixels.
 ///
 /// # Errors
 /// `project.none`.
@@ -481,11 +499,12 @@ pub(crate) fn ortho_hits_in(
     cx: &Cx,
     scene: &crate::canvas::Scene,
     at: crate::shell::Point,
+    near: f64,
 ) -> Result<Vec<HitOut>, CommandError> {
     let doc = cx.document()?;
     let mut hits = Vec::new();
     for s in scene.segments.iter().flatten().rev() {
-        if crate::scene_pick::near_outline(&s.outline, [at.x, at.y], crate::scene_gesture::PICK_PX) {
+        if crate::scene_pick::near_outline(&s.outline, [at.x, at.y], near) {
             let drawing = tt_model::Id::parse(&s.element_id)
                 .ok()
                 .and_then(|e| crate::app::AppContext::exposed_drawing(doc, &e, cx.app().frame))
@@ -502,7 +521,7 @@ pub(crate) fn ortho_hits_in(
         }
     }
     for c in scene.cameras.iter().flatten() {
-        if crate::scene_pick::near_camera(c, [at.x, at.y]) {
+        if crate::scene_pick::near_camera(c, [at.x, at.y], near) {
             hits.push(HitOut {
                 element_id: c.element_id.clone(),
                 drawing_id: String::new(),
@@ -546,7 +565,8 @@ fn view_to_output(
 }
 
 /// The objects under output pixel `pixel` of a frame, front-most first: each element's drawing at the point through
-/// its plane matrix. `around`: the elements outside the camera frame too (a Camera view shows the table around it).
+/// its plane matrix. `around`: as a Camera view shows it, the elements outside the camera frame too (it shows the table
+/// around it) and without effects while the all-effects switch is off.
 ///
 /// # Errors
 /// `render.noScene`, `render.noCamera`, the evaluator's and the planar map's refusals.
@@ -557,7 +577,8 @@ pub(crate) fn image_hits(
     pixel: P,
     around: bool,
 ) -> Result<Vec<HitOut>, CommandError> {
-    let (doc, list) = frame_list(cx, scene_id, frame, None, &Overrides::NONE)?;
+    let effects = !around || super::anim_display::effects_shown(cx);
+    let (doc, list) = frame_list(cx, scene_id, frame, None, &Overrides::NONE, effects)?;
     hits_in(cx, &doc, &list, pixel, around)
 }
 
@@ -575,6 +596,9 @@ pub(crate) fn hits_in(
     let cache = cx.planar_cache();
     let mut hits = Vec::new();
     let shown = |v: Verdict| v == Verdict::Drawn || (around && v == Verdict::OutOfFrame);
+    // Whether each clip lets the point through (06 §6.8), asked once and only when something under it is hit.
+    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
+    let mut open: std::collections::BTreeMap<usize, bool> = std::collections::BTreeMap::new();
     for en in list.entries.iter().rev().filter(|en| shown(en.verdict)) {
         let (Some(m), Some(did)) = (en.to_pixel, en.drawing.as_ref()) else { continue };
         let Some(d) = doc.drawing(did) else { continue };
@@ -599,8 +623,29 @@ pub(crate) fn hits_in(
         }) {
             continue;
         }
+        // Faded out by the colour transforms above it: nothing of it is seen.
+        if en.opacity == 0.0 {
+            continue;
+        }
         let zones = crate::planar::drawing_zones(&cache, d)?;
-        for hit in super::colour::hits(d, &zones, q, 0.0, false)? {
+        let found = super::colour::hits(d, &zones, q, 0.0, false)?;
+        let mut through = true;
+        for at in en.clips.iter().filter(|_| !found.is_empty()) {
+            through = through
+                && match (open.get(at), list.clips.get(*at)) {
+                    (Some(o), _) => *o,
+                    (None, Some(clip)) => {
+                        let o = render_list::lets_through(doc, blobs, &cache, list, clip, pixel)?;
+                        open.insert(*at, o);
+                        o
+                    }
+                    (None, None) => true,
+                };
+        }
+        if !through {
+            continue;
+        }
+        for hit in found {
             let kind = hit.kind.as_str();
             if kind == "bitmap" && !bitmap_opaque(cx, d, &hit.id, q) {
                 continue;
@@ -618,7 +663,63 @@ pub(crate) fn hits_in(
     Ok(hits)
 }
 
+/// Elements by their place from the top.
+type Ranks = std::collections::BTreeMap<String, usize>;
+
+/// What a view shows at each of `points` (a pick's: the asked point first, the others within `near` view pixels of it),
+/// top-most first, with the place from the top of each element that can be hit: one composition for all of them. A Top
+/// or Side view picks by distance, so it answers for the first point alone.
+///
+/// # Errors
+/// `view.notFound`; the composition's and the planar map's refusals.
+pub(crate) fn hits_over(
+    cx: &Cx,
+    view: &str,
+    points: &[crate::shell::Point],
+    near: f64,
+) -> Result<(Vec<Vec<HitOut>>, Ranks), CommandError> {
+    let places = |ids: &mut dyn Iterator<Item = &str>| {
+        let mut out = Ranks::new();
+        for (i, id) in ids.enumerate() {
+            out.entry(id.to_owned()).or_insert(i);
+        }
+        out
+    };
+    if let Some(w) = ortho_window(cx, Some(view))? {
+        let (scene, _) = crate::canvas::ortho_composition(cx, &w.view_id)?;
+        let hits = points.first().map(|at| ortho_hits_in(cx, &scene, *at, near)).transpose()?.unwrap_or_default();
+        let places = places(&mut hits.iter().map(HitOut::element_id));
+        return Ok((vec![hits], places));
+    }
+    if let Some((_, chain)) = camera_window(cx, Some(view))? {
+        let effects = super::anim_display::effects_shown(cx);
+        let (scene, frame) = (Some(chain.scene.as_str()), Some(chain.frame));
+        let (doc, list) = frame_list(cx, scene, frame, None, &Overrides::NONE, effects)?;
+        let mut out = Vec::with_capacity(points.len());
+        for at in points {
+            let pixel = view_to_output(&chain, *at)?;
+            out.push(hits_in(cx, &doc, &list, P::new(pixel.x, pixel.y), true)?);
+        }
+        return Ok((out, places(&mut list.entries.iter().rev().map(|e| e.id.as_str()))));
+    }
+    let hits = points.iter().map(|at| view_hit_list(cx, Some(view), *at)).collect::<Result<_, _>>()?;
+    Ok((hits, std::collections::BTreeMap::new()))
+}
+
 impl HitOut {
+    /// A hit for a test of the hits' order.
+    #[cfg(test)]
+    pub(crate) fn of(element: &str, object: &str, kind: &str) -> Self {
+        Self {
+            element_id: element.to_owned(),
+            drawing_id: String::new(),
+            layer_id: None,
+            object_id: object.to_owned(),
+            kind: kind.to_owned(),
+            colour_id: None,
+        }
+    }
+
     /// The element hit.
     pub(crate) fn element_id(&self) -> &str {
         &self.element_id
@@ -909,7 +1010,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
     if p.points.iter().any(|q| !(q.x.is_finite() && q.y.is_finite() && q.z.is_none_or(f64::is_finite))) {
         return Err(super::common::invalid("/points", "points must be finite"));
     }
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE)?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE, true)?;
     let needs_element = |s: CSpace| matches!(s, CSpace::Drawing | CSpace::Local | CSpace::Parent);
     let (world, parent) = if needs_element(from) || needs_element(to) {
         let r = p.element_id.as_deref().ok_or_else(|| {
@@ -1163,6 +1264,7 @@ pub(crate) fn inspect_contact_sheet_render(cx: &mut Cx, p: ContactSheetParams) -
     let bg = render::background(&doc, &scene, "scene")?;
     let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
     let cache = cx.planar_cache();
+    let smooth = super::fx_view::smooth_textures(cx, render::Quality::Final);
     let mut sheet = vec![255u8; (sheet_w * sheet_h * 4) as usize];
     let mut cells = Vec::with_capacity(frames.len());
     let mut warnings: Vec<Value> = Vec::new();
@@ -1180,8 +1282,9 @@ pub(crate) fn inspect_contact_sheet_render(cx: &mut Cx, p: ContactSheetParams) -
             only: None,
             overrides: &overrides,
             never_wait: false,
+            effects: true,
         };
-        let r = render::render_frame(&doc, blobs, &cache, &req, bg, &|| false)?;
+        let r = render::render_frame(&doc, blobs, &cache, &req, (bg, smooth), &|| false)?;
         for w in r.warnings {
             if !warnings.contains(&w) {
                 warnings.push(w);
@@ -1608,6 +1711,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
             only: None,
             overrides: &overrides,
             never_wait: false,
+            effects: super::anim_display::effects_shown(cx),
         };
         let docr = cx.document()?;
         let mut ev = super::anim_common::evaluator(docr, "capturing the Camera view");
@@ -1725,14 +1829,8 @@ impl Capture {
         }
         if let (Some((list, m)), Some(doc)) = (self.camera.as_ref(), self.doc.as_ref()) {
             let work = u64::from(r.width) * u64::from(r.height) / 1024;
-            let (items, _, _) = render_list::items(doc, self.blobs.as_ref(), &self.cache, list, work)?;
-            let scene = tt_render::Scene {
-                width: r.width,
-                height: r.height,
-                background: r.background,
-                items: vec![tt_render::Item::Layer { transform: *m, items }],
-            };
-            let pixels = render::rasterise(&scene, stop)?;
+            let picture = render_list::picture(doc, self.blobs.as_ref(), &self.cache, list, work)?.through(&Affine(*m));
+            let pixels = render::rasterise_picture(picture, (r.width, r.height), r.background, stop)?;
             return self.encode(&pixels);
         }
         let drawing =
