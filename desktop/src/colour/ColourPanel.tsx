@@ -197,7 +197,10 @@ export function ColourPanel() {
           id="colour.contextMenu"
           label="Colour"
           at={menu}
-          groups={colourMenu(palette, styleId, colourId)}
+          groups={colourMenu(palette, styleId, colourId, (from) => {
+            // The dialog's flow: the call without `toColourId` (colourFlows.tsx).
+            void actions.perform('colour.recolour.apply', { fromColourId: from });
+          })}
           onClose={() => {
             setMenu(null);
           }}

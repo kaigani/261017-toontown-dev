@@ -3,14 +3,23 @@
 import type { MenuGroup } from '../shell/contextMenuModel';
 import type { Palette } from './colourModel';
 
+/** Replace Uses with nothing to replace with (the palette holds only the current colour). */
+export const NO_OTHER_COLOUR = 'the palette has no other colour to replace it with';
+
 /** The panel's context menu (design note 3 §3.5): every colour, palette and style command, by group. */
 export function colourMenu(
   palette: Palette | null,
   styleId: string | null,
   colourId: string | null,
+  /** Opens Replace Uses' dialog for `colourId` (the item's reference is the dialog's default call, so the menu does
+   *  not perform it). */
+  replaceUses?: (colourId: string) => void,
 ): MenuGroup[] {
   const pid = palette?.id;
   const p = pid ? { paletteId: pid } : {};
+  // Replace Uses opens its dialog with the first other swatch chosen: the item declares that complete call (the
+  // dialog's default), so its availability is the call's own; with no other swatch it cannot be completed.
+  const other = colourId ? palette?.swatches.find((s) => s.colourId !== colourId) : undefined;
   return [
     {
       label: 'Colour',
@@ -43,7 +52,17 @@ export function colourMenu(
           id: 'replaceUses',
           label: 'Replace Uses of This Colour With…',
           command: 'colour.recolour.apply',
-          params: colourId ? { fromColourId: colourId } : {},
+          params: colourId
+            ? { fromColourId: colourId, ...(other ? { toColourId: other.colourId } : {}) }
+            : {},
+          ...(colourId && !other ? { unavailable: NO_OTHER_COLOUR } : {}),
+          ...(colourId && replaceUses
+            ? {
+                onSelect: () => {
+                  replaceUses(colourId);
+                },
+              }
+            : {}),
         },
         {
           id: 'showNames',

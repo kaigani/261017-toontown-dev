@@ -317,7 +317,8 @@
         "colour.recolour.apply"
       ],
       "params": {
-        "fromColourId": "col_skin"
+        "fromColourId": "col_skin",
+        "toColourId": "col_sky"
       }
     },
     {
@@ -30411,6 +30412,10 @@
       "file": "desktop/src/colour/useColourPanel.ts"
     },
     {
+      "command": "colour.recolour.apply",
+      "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
       "command": "colour.recovery.run",
       "file": "desktop/src/colour/colourDialogs.tsx"
     },
@@ -34813,6 +34818,7 @@
     {
       "command": "colour.recolour.apply",
       "files": [
+        "desktop/src/colour/ColourPanel.tsx",
         "desktop/src/colour/colourDialogs.tsx",
         "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
@@ -34823,6 +34829,18 @@
       "files": [
         "desktop/src/colour/colourDialogs.tsx",
         "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.renamePalette",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
+      ]
+    },
+    {
+      "command": "colour.renameStyle",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
       ]
     },
     {

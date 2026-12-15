@@ -6905,6 +6905,42 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      and (a["current"] or {}).get("rotation") == (a["rest"] or {}).get("rotation"),
                      "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
 
+    # M7 C7.1b: the skeleton page's bone colour (05 §13.6; M7 design note 3 §4.4): a real click on its chip opens the
+    # colour chooser; R typed 255 and Tab, then a real click on the chooser's OK sends one anim.skeleton.set. The
+    # colour family's row (ruling G-4).
+    async def bone_colour_flow():
+        t.click("properties.skeleton.boneColour")
+        await asyncio.sleep(0.5)
+        if not t.exists("colourChooser.field.r"):
+            raise RuntimeError("the colour chooser did not open")
+        t.click("colourChooser.field.r")
+        key(0x24)
+        key(0x23, 0x10)  # Home, Shift+End: the field's text selected
+        type_text("255")
+        key(0x09)
+        await asyncio.sleep(0.4)
+        t.click("colourChooser.ok")
+        return "a real click on the bone colour's chip, R typed 255 and Tab, a real click on the chooser's OK"
+
+    async def bone_colour_state():
+        s_ = await cmd("anim.skeleton.get", {"skeletonId": ctx["sk"], "frame": 5})
+        return {"boneColour": (s_.get("boneColour") or "").upper() or None,
+                "chooser": t.exists("colourChooser")}
+
+    rows.append({"name": "Properties › Skeleton page Bone colour",
+                 "spec": f"{spec_line('anim.skeleton.set')}; 05 §13.6; M7 design note 3 §4.4",
+                 "action": ("none",), "custom": seen("properties.skeleton.boneColour", bone_colour_flow),
+                 "expect": ("anim.skeleton.set", {}),
+                 # The chip starts at the preference's colour #7FA3C8; R 255 makes it #FFA3C8.
+                 "sentMatch": one("anim.skeleton.set", lambda q: on_sk(q)
+                                  and str(q.get("boneColour") or "").upper() == "#FFA3C8"),
+                 "undoOf": "anim.skeleton.set", "setup": bone_page(current="skeleton"), "state": bone_colour_state,
+                 "effect": lambda b, a, k: a["boneColour"] == "#FFA3C8" != b["boneColour"] and not a["chooser"],
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the chooser's colour is the person's typing in its fields; an agent sets the colour with "
+                              "the command its OK sends (anim.skeleton.set {boneColour})",
+                 "family": "colour"})
+
     # The motion point page (05 §9.4): the peg's path of three keyframes, the middle one selected; the page chosen by a
     # real click on its tab.
     def point_page(kind="key"):
@@ -9398,6 +9434,124 @@ async def colour_rows(t: Table, bob: str) -> list:
     menu_row("recover", "Recover Colours", "colour.recovery.run", {"all": True},
              lambda b, a, k: len(a["palettes"]) >= len(b["palettes"]) and a["history"] != b["history"],
              spare_missing, after=unmade, spec="03 §2.2, §15")
+
+    # ----- the items that open the system file choice (03 §2.2, §3.6, §8.1): a real click, then a typed path and Enter
+    # in the operating system's own dialog, which only real input reaches -----------------------------------------------
+    def cloth_png():
+        png = t.work / "d39-cloth.png"
+        if not png.exists():
+            import struct
+            import zlib
+
+            def chunk(kind, data):
+                body = kind + data
+                return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+            rows_px = b"".join(b"\x00" + bytes([200, 60, 40, 255] * 8) for _ in range(8))
+            png.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 8, 8, 8, 6, 0, 0, 0))
+                            + chunk(b"IDAT", zlib.compress(rows_px)) + chunk(b"IEND", b""))
+        return png
+
+    def typed_file(path_of):
+        async def go():
+            await asyncio.sleep(1.5)
+            type_text(str(path_of()))
+            key(0x0D)
+            await asyncio.sleep(1.0)
+        return go
+
+    def same_file(a, b):
+        return a is not None and os.path.normcase(os.path.abspath(str(a))) == os.path.normcase(os.path.abspath(str(b)))
+
+    def texture_sent(sent, before):
+        q = (sent[0].get("params") or {}) if len(sent) == 1 else {}
+        return (len(sent) == 1 and sent[0].get("command") == "colour.swatch.create"
+                and q.get("paletteId") == ctx["pal"] and q.get("kind") == "texture"
+                and same_file((q.get("value") or {}).get("image"), cloth_png()))
+
+    picker = ("the system file choice is the operating system's own dialog (a typed path), which only real input "
+              "reaches; an agent passes the path as the command's parameter")
+    texture = {**base, "spec": f"{spec_line('colour.swatch.create')}; 03 §2.2, §8.1",
+               "post_click": typed_file(cloth_png),
+               "expect": lambda b: ("colour.swatch.create", {}), "sentMatch": texture_sent,
+               "undoOf": "colour.swatch.create", "effect": new_swatch("texture"),
+               "disabled": None, "osOnly": True, "mcpReason": picker}
+    rows.append({**texture, "name": "Colour panel › Add Texture…", "action": ("dom", "colour.addTexture")})
+    rows.append({**texture, "name": "Colour panel context menu › Add Texture…",
+                 "action": ("context", "colour", "colour.contextMenu.addTexture")})
+
+    def import_file():
+        return t.work / "d39-import.animpal"
+
+    async def exported():
+        await cmd("colour.palette.export", {"paletteIds": [ctx["pal2"]], "path": str(import_file()), "overwrite": True})
+
+    def import_sent(sent, before):
+        q = (sent[0].get("params") or {}) if len(sent) == 1 else {}
+        return (len(sent) == 1 and sent[0].get("command") == "colour.palette.import"
+                and same_file(q.get("path"), import_file()) and q.get("onIdConflict") == "copy")
+
+    rows.append({**base, "name": "Colour panel context menu › Import Palette…",
+                 "spec": f"{spec_line('colour.palette.import')}; 03 §2.2, §3.6 item 4",
+                 "action": ("context", "colour", "colour.contextMenu.importPalette"),
+                 "post_click": typed_file(import_file), "setup": setup(exported),
+                 "expect": lambda b: ("colour.palette.import", {}), "sentMatch": import_sent,
+                 "undoOf": "colour.palette.import",
+                 # The file's palette id is the project's ("D39 Second"): imported as a copy (03 §3.6 item 4).
+                 "effect": lambda b, a, k: len(a["palettes"]) == len(b["palettes"]) + 1,
+                 "disabled": None, "osOnly": True, "mcpReason": picker, "wait": 2.0})
+
+    # ----- the Edit Texture tool's Copy and Paste Fill Mapping (03 §8.4; design note 3 §6), in the Drawing view's
+    # menu: two zones of Bob's drawing filled with Green as a linear gradient, of different sizes so their default
+    # mappings differ (A wide on the left, B narrow on the right); A selected with the tool (its target), and B's mapping
+    # copied first by the runner. Copy is judged by a dry-run paste onto B (nothing changes while the clipboard holds
+    # B's own mapping); Paste by A's mapping, which becomes B's -----------------------------------------------------
+    async def fill_target():
+        await cmd("colour.swatch.set", {"colourId": ctx["green"], "kind": "linearGradient"})
+        a = await cmd("draw.rectangle.add", {"from": {"x": -190, "y": -30}, "to": {"x": -110, "y": 30}, "layer": "new"})
+        b = await cmd("draw.rectangle.add", {"from": {"x": 130, "y": -15}, "to": {"x": 170, "y": 15}, "layer": "new"})
+        zones = [(a.get("zoneIds") or [None])[0], (b.get("zoneIds") or [None])[0]]
+        painted = (await cmd("colour.paint.apply", {"objectIds": zones, "colourId": ctx["green"]})).get("painted") or []
+        if len(painted) != 2:
+            raise RuntimeError(f"the two zones were not painted: {painted}")
+        ctx["fd"] = painted[0].get("drawingId")
+        ctx["fa"], ctx["fb"] = painted[0].get("objectId"), painted[1].get("objectId")
+        await cmd("colour.fillMapping.get", {"drawingId": ctx["fd"], "objectId": ctx["fb"], "toClipboard": True})
+        await cmd("window.panel.set", {"panelId": "drawingView", "visible": True, "focus": True})
+        await cmd("view.active.set", {"viewId": "drawingView"})
+        await cmd("tool.active.set", {"toolId": "editTexture"})
+        await cmd("draw.selection.set", {"by": "ids", "ids": [ctx["fa"]], "mode": "replace"})
+        await shown("drawingView.canvas")
+        await asyncio.sleep(0.8)
+
+    async def fill_state():
+        dry = await e2e.call(t.s, "run_command", {"id": "colour.fillMapping.set", "dryRun": True, "params": {
+            "drawingId": ctx["fd"], "objectIds": [ctx["fb"]], "mapping": "clipboard"}})
+        dry = dry.get("result") or dry
+        matrices = {}
+        for k in ("fa", "fb"):
+            got = await run("colour.fillMapping.get", {"drawingId": ctx["fd"], "objectId": ctx[k]})
+            matrices[k] = (got.get("result") or {}).get("matrix")
+        return {"pasteOntoB": len(((dry.get("result") or dry).get("changed")) or []), **matrices}
+
+    async def tool_back():
+        await run("tool.active.set", {"toolId": "select"})
+
+    fill = {**base, "setup": setup(fill_target), "state": fill_state, "disabled": None, "after": tool_back}
+    rows.append({**fill, "name": "Drawing view context menu › Copy Fill Mapping",
+                 "spec": f"{spec_line('colour.fillMapping.get')}; 03 §8.4; M7 design note 3 §6",
+                 "action": ("context", "drawingView.canvas", "drawingView.drawingMenu.fillMapping.copy"),
+                 "expect": lambda b: ("colour.fillMapping.get", {"drawingId": ctx["fd"], "objectId": ctx["fa"],
+                                                                 "toClipboard": True}),
+                 "label": None,
+                 # B's own mapping pasted onto B changes nothing; A's (copied) changes it.
+                 "effect": lambda b, a, k: b["pasteOntoB"] == 0 and a["pasteOntoB"] == 1})
+    rows.append({**fill, "name": "Drawing view context menu › Paste Fill Mapping",
+                 "spec": f"{spec_line('colour.fillMapping.set')}; 03 §8.4; M7 design note 3 §6",
+                 "action": ("context", "drawingView.canvas", "drawingView.drawingMenu.fillMapping.paste"),
+                 "expect": lambda b: ("colour.fillMapping.set", {"drawingId": ctx["fd"], "objectIds": [ctx["fa"]],
+                                                                 "mapping": "clipboard"}),
+                 "undoOf": "colour.fillMapping.set",
+                 "effect": lambda b, a, k: a["fa"] == b["fb"] != b["fa"]})
 
     # ----- the colour editor's own window (03 §6; design note 3 §4): the OS form clicks in that window, the MCP form
     # runs what the control declares in the window's tree (the host nests the editor's tree in the main window's) -----

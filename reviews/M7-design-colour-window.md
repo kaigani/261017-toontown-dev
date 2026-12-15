@@ -103,8 +103,8 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
 | Import Palette | `colour.palette.import {path, onIdConflict: "copy"}` | The system file choice (`.animpal`). The window always imports as copies (03 §3.6 item 4); no dialog asks about the id policy, which stays an agent's parameter. |
 | Export Palette | `colour.palette.export {paletteIds, path, overwrite}` | The chooser: every visible palette with a check box, the current one checked, Select all and Clear all, OK disabled with none checked. Then the save choice, with `.animpal` appended. The system save choice asks before it returns an existing file, and its No keeps the choice open (03 §3.7's "No returns to the choice"); its path is written with `overwrite: true` and no second question (one replacement decision per operation, ruling D-49 item 1). `colour.fileExists` stays the agents' refusal. Changed at step 6 (the first build asked again after the system choice): built on the proposal, not a stop. |
 | Add Texture | `colour.swatch.create {kind: "texture", image}` | The system file choice, starting in the last folder used. The folder is kept in the window's local storage (`tt.colour.textureFolder`): it is a preference of this machine, not of the document or the workspace. |
-| Replace Uses of a Colour | `colour.recolour.apply {fromColourId, toColourId}` | Pick the colour that replaces the current one from the shown palette. |
-| Missing Colours | `colour.missing.list`, then `colour.recovery.run {all: true}` | The colours that drawings use and no palette holds, with Recover Colours. |
+| Replace Uses of a Colour | `colour.recolour.apply {fromColourId, toColourId}` | Pick the colour that replaces the current one from the shown palette. The menu item declares the complete call the dialog sends by default (the first other swatch), so its availability is that call's; choosing it opens the dialog (`onSelect`). With no other swatch it is disabled with that reason, asked of no one. Changed at step 6 (the item declared `fromColourId` alone, which the kernel's precheck rightly refuses, so it was never enabled): built on the proposal, not a stop. |
+| Missing Colours | `colour.missing.list`, then `colour.recovery.run {all: true}` | The colours that drawings use and no palette holds, with Recover Colours. Recover Colours is available whenever a colour is missing: recovery recreates a colour without a recovery copy as the placeholder "Deleted colour" (03 §11.2). Changed at step 6 (it was disabled unless some colour had a copy). |
 
 The import and export dialogs follow ruling G-11 (SI-256): both commands stay atomic actions, so the dialog stays open
 with an indeterminate busy line and no Cancel while the call runs, and cannot be dismissed meanwhile.
@@ -274,6 +274,8 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
   - Tint Blend's colour uses the shared pickers (`ColourPickers`): its RGB and HSV fields are shown together, so there
     is no separate mode switch. The chip shows the blend colour.
   - The dialog renders outside the window's actions, so its submit is the main window's typed submit, passed in.
+
+As built (step 6): the dialog's preview hook is one object for the dialog's life (it was rebuilt each render, so every re-render asked a dry run, OK's included), and while OK is out a change event asks no dry run on the committed values.
 
 ## 6. The Edit Texture tool in the views (design note 2 §8)
 

@@ -186,6 +186,39 @@ describe('the tint dialogs (design note 3 §5)', () => {
     expect(relays(h).at(-1)).toEqual({ colourId: 'col_a', styleId: 'sty_day', value: null });
   });
 
+  it("OK's own change event asks no dry run on the committed values", async () => {
+    const box: { host: ScriptedHost | null } = { host: null };
+    const h = mount({
+      'colour.tintOffset.apply': (p) => {
+        // The commit changes the palette: its event arrives while OK is out.
+        if (p['dryRun'] !== true)
+          box.host?.event('colour.swatch.changed', {
+            paletteId: 'pal_1',
+            colourId: 'col_a',
+            styleId: 'sty_day',
+            change: 'edited',
+          });
+        return answer(p);
+      },
+    });
+    box.host = h;
+    await opened(h, 'offset');
+    typeIn('colour.tintOffset.red', 40);
+    await waitFor(() => {
+      expect(relays(h).at(-1)?.value).toEqual({ rgba: '#280000FF' });
+    });
+    const before = calls(h, 'colour.tintOffset.apply', true).length;
+    act(() => {
+      el('colour.tintOffset.submit').click();
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="colour.tintOffset"]')).toBeNull();
+    });
+    expect(calls(h, 'colour.tintOffset.apply', false)).toHaveLength(1);
+    expect(calls(h, 'colour.tintOffset.apply', true)).toHaveLength(before);
+    expect(relays(h).at(-1)).toEqual({ colourId: 'col_a', styleId: 'sty_day', value: null });
+  });
+
   it('only the newest answer is drawn while dry runs are in flight', async () => {
     let release: (() => void) | null = null;
     const h = mount({

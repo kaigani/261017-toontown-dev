@@ -92,7 +92,9 @@ def _ipc(self, body: str) -> None:
         outer = json.loads(body)
         req = json.loads(outer["json"]) if isinstance(outer, dict) and isinstance(outer.get("json"), str) else outer
         call = {"command": req.get("command"), "params": req.get("params") or {}}
-        if (req.get("options") or {}).get("dryRun"):
+        # A dry run is an option, or a `dryRun: true` parameter where the command declares one (the tint dialogs'
+        # previews, M7 C7.1b).
+        if (req.get("options") or {}).get("dryRun") or call["params"].get("dryRun") is True:
             call["dryRun"] = True
         self.calls.append(call)
     except (ValueError, TypeError, KeyError, AttributeError):

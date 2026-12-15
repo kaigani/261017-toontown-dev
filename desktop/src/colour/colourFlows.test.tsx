@@ -14,6 +14,7 @@ import {
   ok,
   type ScriptedHost,
 } from '../test-support/scriptedHost';
+import { NO_OTHER_COLOUR } from './colourMenu';
 
 afterEach(cleanup);
 
@@ -111,7 +112,8 @@ async function menuItem(id: string) {
     fireEvent.click(el('colour.menuButton'));
   });
   await waitFor(() => {
-    expect((el(`colour.contextMenu.${id}`) as HTMLButtonElement).disabled).toBe(false);
+    // The menu marks an unavailable item with aria-disabled (it stays focusable for its reason).
+    expect(el(`colour.contextMenu.${id}`).getAttribute('aria-disabled')).toBe('false');
   });
   act(() => {
     fireEvent.click(el(`colour.contextMenu.${id}`));
@@ -250,5 +252,98 @@ describe('the colour flows (D-44)', () => {
     await waitFor(() => {
       expect(document.querySelector('[data-tt-id="colour.import"]')).toBeNull();
     });
+  });
+
+  it('Missing Colours recovers a colour without a recovery copy (a placeholder); none missing: disabled', async () => {
+    let missing = [
+      { colourId: 'col_gone', drawingIds: ['d1'], recoverable: false, recordedPaletteName: null },
+    ];
+    const h = mount({
+      'colour.missing.list': () => ok({ missing }),
+      'colour.recovery.run': () => ok({ recovered: [], placeholders: ['col_gone'] }),
+    });
+    await menuItem('missing');
+    await waitFor(() => el('colour.missing'));
+    expect(el('colour.missing.list').textContent).toContain('no recovery copy');
+    expect((el('colour.missing.submit') as HTMLButtonElement).disabled).toBe(false);
+    act(() => {
+      fireEvent.click(el('colour.missing.submit'));
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.recovery.run')).toEqual([{ all: true }]);
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="colour.missing"]')).toBeNull();
+    });
+    missing = [];
+    await menuItem('missing');
+    await waitFor(() => el('colour.missing.none'));
+    expect((el('colour.missing.submit') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('Replace Uses declares the call its dialog sends by default; Replace sends the chosen colour', async () => {
+    const two = [
+      {
+        colourId: 'col_0',
+        name: 'Skin',
+        kind: 'solid',
+        index: 0,
+        deformable: false,
+        value: { rgba: '#FF0000FF' },
+      },
+      {
+        colourId: 'col_1',
+        name: 'Ink',
+        kind: 'solid',
+        index: 1,
+        deformable: false,
+        value: { rgba: '#000000FF' },
+      },
+    ];
+    const h = mount({
+      'colour.swatch.list': () => ok({ paletteId: 'pal_1', styleId: 'sty_day', swatches: two }),
+      'colour.palette.get': () =>
+        ok({
+          id: 'pal_1',
+          name: 'Main',
+          styles: [{ id: 'sty_day', name: 'Day' }],
+          swatches: two.map((s) => ({ ...s, values: { sty_day: s.value } })),
+          hidden: false,
+        }),
+      'colour.recolour.apply': () => ok({ changed: [] }),
+    });
+    await waitFor(() => el('colour.swatch.col_1'));
+    act(() => {
+      fireEvent.click(el('colour.menuButton'));
+    });
+    await waitFor(() => {
+      expect(el('colour.contextMenu.replaceUses').getAttribute('aria-disabled')).toBe('false');
+    });
+    expect(JSON.parse(el('colour.contextMenu.replaceUses').dataset['ttParams'] ?? '{}')).toEqual({
+      fromColourId: 'col_0',
+      toColourId: 'col_1',
+    });
+    act(() => {
+      fireEvent.click(el('colour.contextMenu.replaceUses'));
+    });
+    await waitFor(() => el('colour.replace'));
+    act(() => {
+      fireEvent.click(el('colour.replace.submit'));
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.recolour.apply')).toEqual([{ fromColourId: 'col_0', toColourId: 'col_1' }]);
+    });
+  });
+
+  it('Replace Uses is disabled with its reason when the palette holds only the current colour', async () => {
+    mount();
+    await waitFor(() => el('colour.swatch.col_0'));
+    act(() => {
+      fireEvent.click(el('colour.menuButton'));
+    });
+    await waitFor(() => el('colour.contextMenu.replaceUses'));
+    const item = el('colour.contextMenu.replaceUses');
+    expect(item.getAttribute('aria-disabled')).toBe('true');
+    expect(item.title).toContain(NO_OTHER_COLOUR);
   });
 });

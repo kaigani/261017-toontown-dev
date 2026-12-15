@@ -7,7 +7,7 @@
 // is asked while one is in flight. A change to the target palette re-runs the dry run on its new values (condition 3).
 // OK sends the command once (one step, "Offset Style" or "Blend Style"), then clears the previews; a refusal stays on
 // the dialog. Cancel clears them and sends nothing.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { EngineApi } from '../ipc';
 import { Dialog } from '../shell/dialogs';
@@ -126,7 +126,8 @@ function usePreview(engine: EngineApi, styleId: string) {
     },
     [clear],
   );
-  return { ask, clear };
+  // One object for the dialog's life: the dry-run effect below depends on it and must not re-run on every render.
+  return useMemo(() => ({ ask, clear }), [ask, clear]);
 }
 
 export function TintDialog({
@@ -149,6 +150,9 @@ export function TintDialog({
   const call = tintCall(target, offsets, { colour: blendColour, blending });
   const callKey = JSON.stringify(call);
   const latest = useRef(call);
+  // OK is out: the commit's own change event must not ask a dry run on the committed values (it would show the
+  // tint applied twice until the preview is cleared).
+  const submitting = useRef(false);
   useEffect(() => {
     latest.current = call;
   });
@@ -169,7 +173,7 @@ export function TintDialog({
             e.name === 'colour.style.changed' ||
             e.name === 'colour.palette.changed') &&
           p['paletteId'] === target.paletteId;
-        if (touched) preview.ask(latest.current);
+        if (touched && !submitting.current) preview.ask(latest.current);
       })
       .then((u) => {
         if (stopped) u();
@@ -196,10 +200,12 @@ export function TintDialog({
       }}
       onSubmit={() => {
         setPending(true);
+        submitting.current = true;
         const c = latest.current;
         void submit(c.command, c.params).then(async (r) => {
           setPending(false);
           if (r !== null) {
+            submitting.current = false;
             setRefusal(r);
             return;
           }

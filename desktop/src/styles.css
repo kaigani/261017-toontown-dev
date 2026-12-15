@@ -1211,6 +1211,14 @@ select:focus-visible {
   border: 1px solid var(--tt-border);
 }
 
+/* A row has the list's fixed height (it is virtualised): a long name is cut, never wrapped into the next row. */
+.swatch-list .swatch .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .swatch-list.grid .swatch .chip {
   width: 22px;
   height: 22px;

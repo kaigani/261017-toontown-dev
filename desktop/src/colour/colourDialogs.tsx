@@ -176,7 +176,9 @@ export function ReplaceDialog({
   );
 }
 
-/** The missing colours of the project (03 §9.3; `colour.missing.list`), with Recover Colours (`colour.recovery.run`). */
+/** The missing colours of the project (03 §9.3; `colour.missing.list`), with Recover Colours (`colour.recovery.run`).
+ *  Recovery recreates every missing colour: from its recovery copy, or as the placeholder "Deleted colour" when it
+ *  has none (03 §11.2), so Recover Colours is available whenever a colour is missing. */
 export function MissingDialog({
   missing,
   cx,
@@ -186,7 +188,6 @@ export function MissingDialog({
   cx: ColourFlowContext;
   close: (env: Envelope | null) => void;
 }) {
-  const recoverable = missing.some((m) => m.recoverable);
   return (
     <Dialog
       id="colour.missing"
@@ -198,7 +199,7 @@ export function MissingDialog({
         void cx.run('colour.recovery.run', { all: true }).then(close);
       }}
       submitLabel="Recover Colours"
-      submitDisabled={!recoverable}
+      submitDisabled={missing.length === 0}
       command="colour.recovery.run"
     >
       {missing.length === 0 ? (
@@ -212,7 +213,7 @@ export function MissingDialog({
               {m.colourId}: {m.drawingIds.length} drawing{m.drawingIds.length === 1 ? '' : 's'}
               {m.recoverable
                 ? `, recoverable${m.recordedPaletteName ? ` (from ${m.recordedPaletteName})` : ''}`
-                : ', no recovery copy'}
+                : ', no recovery copy (recreated as a placeholder)'}
             </li>
           ))}
         </ul>
