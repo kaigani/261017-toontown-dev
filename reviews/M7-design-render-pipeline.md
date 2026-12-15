@@ -472,6 +472,25 @@ motion blur over the full frame. The three-box blur costs about 24 additions per
 (about 200 million at 1920 x 1080); the motion blur up to `radius` samples per pixel. If a single frame with effects
 passes 100 ms on the plan's largest fixture, I measure it and tell you at once (F-134), as with SI-256.
 
+**Amendment (C7.2a, measured).** Receipts: `reviews/evidence/M7-C7.2a/c72-budgets-pcores.json` and `-ecores.json` (`crates/executor/examples/c72_budgets.rs`, release
+build, 15 samples a case, medians). The whole of `render.frame.run` is timed: the list, the geometry, the pixels and the PNG
+file. Every scope covers the whole frame, so these are the worst cases of the size. The efficiency cores were the worse in every
+case, and their figures are given.
+
+| The frame | 1920 x 1080 | added | 3840 x 2160 | added |
+|---|---|---|---|---|
+| plain | 62 ms |  | 227 ms |  |
+| clip | 81 ms | +19 ms | 305 ms | +78 ms |
+| colour, no flatten | 61 ms | +-1 ms | 229 ms | +2 ms |
+| flatten | 98 ms | +36 ms | 376 ms | +148 ms |
+| drop shadow | 73 ms | +12 ms | 272 ms | +45 ms |
+| blur, all directions, radius 100 | 198 ms | +137 ms | 788 ms | +561 ms |
+| blur along 30 degrees, radius 100 | 590 ms | +528 ms | 4283 ms | +4056 ms |
+| every effect nested | 428 ms | +367 ms | 1717 ms | +1490 ms |
+
+No bound is stated for `render.frame.run` itself before Q15 is answered (it renders on the document thread). The view's own
+budgets are the effects window note's §7.6.
+
 ## 12. Spec issues raised with this note (`plan/spec-issues.md`)
 
 | SI | Subject | Interim |

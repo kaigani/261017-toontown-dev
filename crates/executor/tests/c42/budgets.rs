@@ -41,18 +41,29 @@ fn view_commands_hold_the_document_thread_briefly() {
     assert!(p <= Duration::from_millis(20), "plan §6: a view command holds the document thread at most 20 ms ({p:?})");
 }
 
+/// CI asserts the shape (ruling D-45): a drag of 100 samples against one of 10 in the same process, taken in turns, and a
+/// ceiling that only a gross regression passes. The 20 ms hold itself is a workstation figure, held with
+/// `TT_BUDGET_RECEIPT=1` (runners, debug: 3.7 ms on Windows and 6.3 ms on macOS in run 49537384131, 20.8 ms on a loaded
+/// Windows runner in run 49662780216).
 #[test]
 fn a_gesture_reaches_its_command_quickly() {
     let h = ready();
-    // A 100-sample Grabber drag: grouping, the mapping at the press, `to_command` and a cheap `view.pan.set`.
-    let pts: Vec<(f64, f64)> = (0..100).map(|i| (900.0 + f64::from(i), 500.0 + f64::from(i) * 0.5)).collect();
-    let mut nav = Vec::new();
-    for _ in 0..20 {
+    // A Grabber drag: grouping, the mapping at the press, `to_command` and a cheap `view.pan.set`.
+    let grab = |n: u32| {
+        let pts: Vec<(f64, f64)> = (0..n).map(|i| (900.0 + f64::from(i), 500.0 + f64::from(i) * 0.5)).collect();
         let t = Instant::now();
         let env = pointer(&h, "grabber", drag(&pts));
-        nav.push(t.elapsed());
+        let took = t.elapsed();
         assert!(env.is_ok(), "{env:?}");
+        took
+    };
+    let (mut few, mut nav) = (Vec::new(), Vec::new());
+    for _ in 0..30 {
+        few.push(grab(10));
+        nav.push(grab(100));
     }
+    few.sort();
+    let small = few[few.len() / 2];
     // A 100-sample Brush stroke into the sample drawing: the same path plus `draw.stroke.add` (fit, planar map).
     let mut ink = Vec::new();
     for k in 0..10 {
@@ -63,11 +74,25 @@ fn a_gesture_reaches_its_command_quickly() {
         ink.push(t.elapsed());
         assert!(env.is_ok(), "{env:?}");
     }
+    let mid = {
+        nav.sort();
+        nav[nav.len() / 2]
+    };
     let ((np, nmax), (ip, imax)) = (p95(nav), p95(ink));
+    let ratio = mid.as_secs_f64() / small.max(Duration::from_millis(1)).as_secs_f64();
+    eprintln!("gesture to command (Grabber): 10 samples {small:?}, 100 samples {mid:?}, ratio {ratio:.1}");
     eprintln!("gesture to command (100-sample Grabber): p95 {np:?}, max {nmax:?}");
     eprintln!("gesture to committed stroke (100-sample Brush): p95 {ip:?}, max {imax:?}");
-    crate::common::timing::record("c42/budgets.rs:68", np, Duration::from_millis(20));
-    assert!(np <= Duration::from_millis(20), "the gesture path itself within the 20 ms hold ({np:?})");
+    let ceiling = Duration::from_millis(100);
+    crate::common::timing::record("c42/budgets.rs 100-sample Grabber", mid, ceiling);
+    assert!(
+        ratio <= 6.0,
+        "ten times the samples, at most six times the time (1.3 on the workstation) ({small:?}, {mid:?})"
+    );
+    assert!(mid <= ceiling, "{mid:?}");
+    if std::env::var("TT_BUDGET_RECEIPT").is_ok_and(|v| v == "1") {
+        assert!(np <= Duration::from_millis(20), "the gesture path itself within the 20 ms hold ({np:?})");
+    }
     crate::common::timing::record("c42/budgets.rs:69", ip, Duration::from_millis(250));
     assert!(ip <= Duration::from_millis(250), "a 100-sample brush gesture committed ({ip:?})");
 }
