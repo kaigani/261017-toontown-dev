@@ -103,6 +103,10 @@
     "26": {
       "status": "DONE",
       "note": "Hovering Green shows Green: 1 use in 1 drawing; hovering Glass shows Glass: not used, with captures. Expected counts were independently counted from the fixture: one Green fill in its single drawing and no Glass objects."
+    },
+    "27": {
+      "status": "DONE",
+      "note": "Floated Colour through the normal window.panel.set mechanism; real Green click in its OS window makes Green current. Docked it back and compared every row/value, selectors and current mark to document state; both locations retain the same state, with captures."
     }
   },
   "findings": [

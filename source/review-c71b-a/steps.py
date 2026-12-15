@@ -147,7 +147,7 @@ async def run_step(t,n):
         t.rec('expected',{'Green':{'uses':1,'drawings':1},'Glass':{'uses':0,'drawings':0}})
     elif n==27:
         await c('window.panel.set',{'panelId':'colour','visible':True,'floating':True,'focus':True});await asyncio.sleep(2)
-        t.rec('floatLayout',await c('workspace.layout.get',{}))
+        t.rec('floatLayout',await c('workspace.get',{}))
         import urllib.request,threading
         pages=json.load(urllib.request.urlopen('http://127.0.0.1:9237/json'));page=next(p for p in pages if 'panel=colour' in p.get('url',''))
         fp=D.Cdp.__new__(D.Cdp);fp.lock=threading.Lock();fp.answers={};fp.waiting={};fp.n=0;fp.calls=[];fp.bodies=set();fp.ws=D.WebSocket(page['webSocketDebuggerUrl']);fp.reader=threading.Thread(target=fp._read,daemon=True);fp.reader.start()
