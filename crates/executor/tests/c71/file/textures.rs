@@ -364,3 +364,25 @@ fn palette_thumbnails_are_bounded_before_they_render() {
     // Without thumbnails the read is not bounded by them.
     ok(&h, "colour.palette.get", json!({ "paletteId": MAIN, "thumbnailSize": 256 }));
 }
+
+/// Finding SB-08 (ruling G-16 item 7): the texture bound is the decoder's own limit. A PNG whose header claims 8,192
+/// pixels a side, with almost no pixel data, is refused from its header: a decoder that read on would allocate 256 MiB
+/// and then fail on the missing data with `colour.imageLoadFailed`.
+#[test]
+fn an_8192_square_header_is_refused_by_the_decoders_limit() {
+    let d = dir();
+    let h = fixture();
+    let mut bytes = png(1, 1, [1, 2, 3, 255]);
+    // IHDR is the first chunk: length (4), type (4), width (4), height (4) ... its CRC covers type and data.
+    assert_eq!(&bytes[12..16], b"IHDR");
+    bytes[16..20].copy_from_slice(&8192u32.to_be_bytes());
+    bytes[20..24].copy_from_slice(&8192u32.to_be_bytes());
+    let crc = crc32(&bytes[12..29]);
+    bytes[29..33].copy_from_slice(&crc.to_be_bytes());
+    let p = d.join("huge-header.png");
+    std::fs::write(&p, &bytes).unwrap();
+    let e = refused(&h, "colour.invalidValue", || add(&h, &p));
+    assert_eq!(e.details["limit"], json!("textureSide"), "{e:?}");
+    assert_eq!((e.details["maximum"].clone(), e.details["actual"].clone()), (json!(4096), json!(8192)));
+    let _ = std::fs::remove_dir_all(&d);
+}

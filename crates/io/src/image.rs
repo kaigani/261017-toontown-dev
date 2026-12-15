@@ -193,10 +193,11 @@ fn decode_with_image(bytes: &[u8], format: Format, limits: &Limits) -> Result<Rg
     };
     let name = format.name();
     let mut l = image::Limits::default();
-    // The sides are checked below against the declared size, so a refusal names it (`actual`); the library's own side
-    // limit stays as a backstop one past ours, and its allocation limit holds while the header is read.
-    l.max_image_width = Some(limits.max_side.saturating_add(1));
-    l.max_image_height = Some(limits.max_side.saturating_add(1));
+    // The sides are checked below against the size the header declares, before any pixel is allocated, so a refusal
+    // names the real size (`actual`, ruling G-18 item 3) whatever it is (finding SB-08: the texture bound is this
+    // decoder's). The library reads only the header first; its allocation limit holds while it does.
+    l.max_image_width = None;
+    l.max_image_height = None;
     // Room for the decoded image in its own layout (up to 16-bit RGBA) plus the RGBA8 conversion.
     l.max_alloc = Some(limits.max_pixels.saturating_mul(12));
     let mut reader = image::ImageReader::with_format(Cursor::new(bytes), fmt);
@@ -210,8 +211,8 @@ fn decode_with_image(bytes: &[u8], format: Format, limits: &Limits) -> Result<Rg
     Ok(Rgba { width, height, pixels: rgba.into_raw() })
 }
 
-/// A library error as a [`DecodeError`]. A limit the library meets before the size is known (its header reader) has
-/// no declared size to report: `actual` is then one past the maximum, the least it can be.
+/// A library error as a [`DecodeError`]. A limit the library meets before the size is known (its allocation limit
+/// while it reads a header) has no declared size to report: `actual` is then one past the maximum, the least it can be.
 fn image_error(format: &'static str, e: &image::ImageError, limits: &Limits) -> DecodeError {
     match e {
         image::ImageError::Limits(l) => match l.kind() {
