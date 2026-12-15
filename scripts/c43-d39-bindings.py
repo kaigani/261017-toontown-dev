@@ -132,6 +132,10 @@ class WebSocket:
             head += chunk
         if b" 101 " not in head.split(b"\r\n")[0]:
             raise RuntimeError(f"no WebSocket upgrade: {head[:200]!r}")
+        # The reader thread waits for the page's next message without a bound (M7 C7.1b: a page quiet for 60 s, the
+        # main window's while rows acted in the colour editor's window, timed the read out and ended the reader, and
+        # every later call went unanswered). A closed page still ends it; each call keeps its own 60 s bound.
+        self.s.settimeout(None)
 
     def _exact(self, n: int) -> bytes:
         out = b""
@@ -535,14 +539,14 @@ class Table:
         alive = False
         if self.editor is not None:
             with contextlib.suppress(Exception):
-                alive = bool(self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditor\"]')"))
+                alive = bool(self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditorWindow\"]')"))
         if not alive:
             self.editor = Cdp(CDP_PORT, surface="colourEditor")
             self.editor.record()
             start = time.monotonic()
-            while not self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditor\"]')"):
+            while not self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditorWindow\"]')"):
                 if time.monotonic() - start > 20.0:
-                    raise RuntimeError("the colour editor's page shows no editor")
+                    raise RuntimeError("the colour editor's page shows no editor window")
                 time.sleep(0.2)
         return self.editor
 
@@ -9249,7 +9253,7 @@ async def colour_rows(t: Table, bob: str) -> list:
         await run("colour.editor.close", {"commit": False})
         for p in await palettes():
             if p["id"] not in ctx["before"]:
-                await run("colour.palette.delete", {"paletteId": p["id"]})
+                await run("colour.palette.delete", {"paletteId": p["id"], "confirm": True})
         await run("colour.swatchNames.set", {"visible": True})
         made = await cmd("colour.palette.create", {
             "name": "D39 Colours", "styles": ["Day", "Night"], "makeCurrent": True, "swatches": [
@@ -9289,7 +9293,8 @@ async def colour_rows(t: Table, bob: str) -> list:
                              for s in await swatches(ctx["pal"])],
                 "styles": [(s.get("id") or s.get("styleId"), s.get("name")) for s in styles.get("styles") or []],
                 "names": names.get("checked"),
-                "editor": McpTable.node(tr, "colourEditor.ok") is not None,
+                # The editor's window is open: its editor, or texture properties for a texture (design note 3 §4.5).
+                "editor": any(McpTable.node(tr, i) is not None for i in ("colourEditor.ok", "textureProperties.ok")),
                 "history": [hist.get("position"), hist.get("total")]}
 
     def new_swatch(kind):
@@ -9328,7 +9333,8 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "action": ("dom", "colour.showNames"),
                  "expect": lambda b: ("colour.swatchNames.set", {"visible": not b["names"]}),
                  "label": None, "toggle": True, "effect": lambda b, a, k: a["names"] == (not b["names"]),
-                 "disabled": ("dom", "colour.showNames")})
+                 # The names are the window's display (scope ui, no project needed): available without a project.
+                 "disabled": None})
 
     # ----- the lists and a swatch (03 §2.1, §2.4, §5.2) ----------------------------------------------------------------
     rows.append({**base, "name": "Colour panel › palette list",
@@ -9341,7 +9347,8 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "spec": f"{spec_line('colour.style.select')}; 03 §5.2",
                  "action": lambda: ("select", "colour.style", ctx["night"]),
                  "expect": lambda b: ("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["night"]}),
-                 "label": None, "effect": lambda b, a, k: a["current"][2] == ctx["night"],
+                 # The scene's style is the document's (03 §5.2): one undo step.
+                 "label": "Style Change", "effect": lambda b, a, k: a["current"][2] == ctx["night"],
                  "disabled": ("dom", "colour.style")})
     rows.append({**base, "name": "Colour panel › a swatch (click)",
                  "spec": f"{spec_line('colour.current.set')}; 03 §2.4",
@@ -9425,7 +9432,8 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2, §8.5",
                  "action": ed("colourEditor.deformable"), "setup": setup(green_gradient, editing("green")),
                  "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["green"], "deformable": True}),
-                 "undoOf": "colour.swatch.set",
+                 # The step names what changed (03 §6.2): the deformable flag alone.
+                 "label": "Change Deformable Attribute",
                  "effect": lambda b, a, k: deformable_of("green", a) is True and deformable_of("green", b) is False,
                  "after": editor_closed, "disabled": None})
     for button, label, commit in (("ok", "OK", True), ("cancel", "Cancel", False)):
@@ -9485,7 +9493,8 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "spec": f"{spec_line('colour.swatch.set')}; 03 §8.2",
                  "action": ("none",), "custom": tile_then_ok, "setup": setup(cloth),
                  "expect": lambda b: ("colour.swatch.set", {}), "sentMatch": cloth_set,
-                 "undoOf": "colour.swatch.set", "effect": lambda b, a, k: b["editor"] and not a["editor"],
+                 # A texture's properties are one step, named for the texture (03 §8.2).
+                 "label": "Edit Texture", "effect": lambda b, a, k: b["editor"] and not a["editor"],
                  "after": editor_closed, "disabled": None, "osOnly": True,
                  "mcpReason": "OK sends what the person changed in the page first (a click on Tile); an agent sets "
                               "the texture with colour.swatch.set {tile}"})
