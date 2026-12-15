@@ -99,6 +99,10 @@
     "25": {
       "status": "DONE",
       "note": "Default black/alpha255/blending50 previews red about (128,0,0). Blue25 gives #BF0040FF and Glass alpha160, matching independent calculation. One Blend Style commit and real Ctrl+Z restore all values. Blend chip has zero size: same visible-chip defect C71B-R1B-01. Six arithmetic/history checks pass in step25-calculations.json."
+    },
+    "26": {
+      "status": "DONE",
+      "note": "Captured Fade's start/end and axis, Glow's centre/radius/second axis and ring, and Tex's corner/side handles with bounding frame. Captured Red and empty-space clicks clearing the manipulator; exact handle coordinates and summaries recorded."
     }
   },
   "findings": [

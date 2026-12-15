@@ -59,7 +59,12 @@ async def close(t,ok=False):
 async def mapping(t,name):return await t.c('colour.fillMapping.get',{'drawingId':t.ids['drawing'],'objectId':t.ids[name+'Zone']})
 def summary(t,view='drawingView'):
     s=t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")');s=json.loads(s) if isinstance(s,str) else s
-    return {k:v for k,v in s.items() if k!='metrics'}
+    s={k:v for k,v in s.items() if k!='metrics'}
+    if isinstance(s.get('lastGesture'),dict):
+        g=dict(s['lastGesture']);ev=g.pop('events',[])
+        if ev:g['firstEvent']=ev[0];g['lastEvent']=ev[-1]
+        s['lastGesture']=g
+    return s
 def handles(t,view='drawingView'):
     s=summary(t,view);t.rec('lastSummary',s);r=t.rect(view+'.canvas');return [[r['x']+p[0],r['y']+p[1]] for p in s.get('fillHandles',[])]
 async def pick(t,name,view='drawingView'):

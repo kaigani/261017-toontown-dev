@@ -1,0 +1,1557 @@
+{
+  "step": 26,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN800GVKF69N6M58SGM4D",
+    "day": "sty_01K7JJN80132QN928R8N8KHRT5",
+    "night": "sty_01K7JJN8029QJGFSACZ50WXAKT",
+    "Red": "col_01K7JJN803QZSZ6J0QERX0Z1JM",
+    "Green": "col_01K7JJN804YDJ78Y9HBYWKD1AD",
+    "Glass": "col_01K7JJN80524T689DVHD2RWCW6",
+    "Fade": "col_01K7JJN806JZGGE2420N7NCB29",
+    "Glow": "col_01K7JJN8076B3WJ1HTPS9BARNP",
+    "Tex": "col_01K7JJN808RHER0EE6P5433HSJ",
+    "el": "el_01K7JJN800T7VKFRBDNXGDVK49",
+    "drawing": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_KZKYW552WYN6VPM6RPN3NP936S",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_NKVWH2P100GDGNE6EH1ZJWTMYD",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_NQRGSZBQVHNCD62KC94XQV7VVQ",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_22QDK086N9RQ65A1CBC3Z27JZE",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_RFTB73N8W5528ACN4SANHMC0ZJ"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.654Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.660Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.698Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.726Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.770Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.775Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.779Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.795Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.814Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.830Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.852Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.872Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.883Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.908Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "FadeSummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+        "rev": 15,
+        "bucket": 0
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "drawing",
+    "overlay": false,
+    "coloursDrawn": 2,
+    "fillHandles": [
+      [
+        276,
+        343.5
+      ],
+      [
+        376,
+        343.5
+      ]
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 42512828,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "editTexture",
+      "view": "drawingView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        -1,
+        336,
+        343.5
+      ],
+      "eventCount": 39,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "draw.selection.set",
+          "params": {
+            "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+            "by": "ids",
+            "ids": [
+              "zn_NQRGSZBQVHNCD62KC94XQV7VVQ"
+            ]
+          }
+        }
+      ],
+      "firstEvent": {
+        "type": "down",
+        "x": 325.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 0,
+        "pressure": 1,
+        "button": "left"
+      },
+      "lastEvent": {
+        "type": "up",
+        "x": 325.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 3,
+        "pressure": 1
+      }
+    }
+  },
+  "handles-Fade": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 2,
+      "fillHandles": [
+        [
+          276,
+          343.5
+        ],
+        [
+          376,
+          343.5
+        ]
+      ],
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.selection.set",
+            "params": {
+              "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+              "by": "ids",
+              "ids": [
+                "zn_NQRGSZBQVHNCD62KC94XQV7VVQ"
+              ]
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 325.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 325.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 3,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-handles-Fade.png",
+    "sampleSource": "composited screenshot"
+  },
+  "GlowSummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+        "rev": 15,
+        "bucket": 0
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "drawing",
+    "overlay": false,
+    "coloursDrawn": 3,
+    "fillHandles": [
+      [
+        446,
+        343.5
+      ],
+      [
+        510.0312423743285,
+        343.5
+      ],
+      [
+        446,
+        279.4687576256715
+      ]
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 42512828,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "editTexture",
+      "view": "drawingView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        -1,
+        336,
+        343.5
+      ],
+      "eventCount": 38,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "draw.selection.set",
+          "params": {
+            "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+            "by": "ids",
+            "ids": [
+              "zn_22QDK086N9RQ65A1CBC3Z27JZE"
+            ]
+          }
+        }
+      ],
+      "firstEvent": {
+        "type": "down",
+        "x": 445.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 0,
+        "pressure": 1,
+        "button": "left"
+      },
+      "lastEvent": {
+        "type": "up",
+        "x": 445.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 17,
+        "pressure": 1
+      }
+    }
+  },
+  "handles-Glow": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 3,
+      "fillHandles": [
+        [
+          446,
+          343.5
+        ],
+        [
+          510.0312423743285,
+          343.5
+        ],
+        [
+          446,
+          279.4687576256715
+        ]
+      ],
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 38,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.selection.set",
+            "params": {
+              "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+              "by": "ids",
+              "ids": [
+                "zn_22QDK086N9RQ65A1CBC3Z27JZE"
+              ]
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 445.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 445.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-handles-Glow.png",
+    "sampleSource": "composited screenshot"
+  },
+  "TexSummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+        "rev": 15,
+        "bucket": 0
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "drawing",
+    "overlay": false,
+    "coloursDrawn": 4,
+    "fillHandles": [
+      [
+        516,
+        303.5
+      ],
+      [
+        580,
+        303.5
+      ],
+      [
+        580,
+        335.5
+      ],
+      [
+        516,
+        335.5
+      ],
+      [
+        548,
+        303.5
+      ],
+      [
+        580,
+        319.5
+      ],
+      [
+        548,
+        335.5
+      ],
+      [
+        516,
+        319.5
+      ]
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 42512828,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "editTexture",
+      "view": "drawingView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        -1,
+        336,
+        343.5
+      ],
+      "eventCount": 39,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "draw.selection.set",
+          "params": {
+            "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+            "by": "ids",
+            "ids": [
+              "zn_RFTB73N8W5528ACN4SANHMC0ZJ"
+            ]
+          }
+        }
+      ],
+      "firstEvent": {
+        "type": "down",
+        "x": 565.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 0,
+        "pressure": 1,
+        "button": "left"
+      },
+      "lastEvent": {
+        "type": "up",
+        "x": 565.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 4,
+        "pressure": 1
+      }
+    }
+  },
+  "handles-Tex": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 4,
+      "fillHandles": [
+        [
+          516,
+          303.5
+        ],
+        [
+          580,
+          303.5
+        ],
+        [
+          580,
+          335.5
+        ],
+        [
+          516,
+          335.5
+        ],
+        [
+          548,
+          303.5
+        ],
+        [
+          580,
+          319.5
+        ],
+        [
+          548,
+          335.5
+        ],
+        [
+          516,
+          319.5
+        ]
+      ],
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.selection.set",
+            "params": {
+              "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+              "by": "ids",
+              "ids": [
+                "zn_RFTB73N8W5528ACN4SANHMC0ZJ"
+              ]
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 565.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 565.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 4,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-handles-Tex.png",
+    "sampleSource": "composited screenshot"
+  },
+  "RedSummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+        "rev": 15,
+        "bucket": 0
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "drawing",
+    "overlay": false,
+    "coloursDrawn": 5,
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 42512828,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "editTexture",
+      "view": "drawingView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        -1,
+        336,
+        343.5
+      ],
+      "eventCount": 39,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "draw.selection.set",
+          "params": {
+            "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+            "by": "ids",
+            "ids": []
+          }
+        }
+      ],
+      "firstEvent": {
+        "type": "down",
+        "x": 85.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 0,
+        "pressure": 1,
+        "button": "left"
+      },
+      "lastEvent": {
+        "type": "up",
+        "x": 85.921875,
+        "y": 343,
+        "modifiers": [],
+        "dt": 3,
+        "pressure": 1
+      }
+    }
+  },
+  "handles-Red": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 5,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.selection.set",
+            "params": {
+              "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+              "by": "ids",
+              "ids": []
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 85.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 85.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 3,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-handles-Red.png",
+    "sampleSource": "composited screenshot"
+  },
+  "emptySummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+        "rev": 15,
+        "bucket": 0
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "drawing",
+    "overlay": false,
+    "coloursDrawn": 5,
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 42512828,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "editTexture",
+      "view": "drawingView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        -1,
+        336,
+        343.5
+      ],
+      "eventCount": 38,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "draw.selection.set",
+          "params": {
+            "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+            "by": "ids",
+            "ids": []
+          }
+        }
+      ],
+      "firstEvent": {
+        "type": "down",
+        "x": 29.921875,
+        "y": 30,
+        "modifiers": [],
+        "dt": 0,
+        "pressure": 1,
+        "button": "left"
+      },
+      "lastEvent": {
+        "type": "up",
+        "x": 29.921875,
+        "y": 30,
+        "modifiers": [],
+        "dt": 17,
+        "pressure": 1
+      }
+    }
+  },
+  "handles-empty": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 5,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 38,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.selection.set",
+            "params": {
+              "drawingId": "dr_01K7JJN8001JRRXAY0DTVPTSAN",
+              "by": "ids",
+              "ids": []
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 29.921875,
+          "y": 30,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 29.921875,
+          "y": 30,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-handles-empty.png",
+    "sampleSource": "composited screenshot"
+  },
+  "afterHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.654Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.660Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.698Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.726Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.770Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.775Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.779Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.795Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.814Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.830Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.852Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.872Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.883Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-33acbf",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:57:38.908Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  }
+}
