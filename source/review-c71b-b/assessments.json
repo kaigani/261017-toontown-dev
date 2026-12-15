@@ -63,6 +63,10 @@
     "16": {
       "status": "DONE",
       "note": "Dragged the middle stop past the last and beyond the bar; committed positions are clamped and sorted. Reopened, dragged one stop down to remove it, then another down with only two left; final two-stop value and captures recorded."
+    },
+    "17": {
+      "status": "DONE",
+      "note": "First-stop colour drag held while capturing gradient artwork, then Cancel; committed gradient retained. Pending and restored pictures recorded."
     }
   },
   "findings": [
