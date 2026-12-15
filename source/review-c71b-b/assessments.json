@@ -103,6 +103,10 @@
     "26": {
       "status": "DONE",
       "note": "Captured Fade's start/end and axis, Glow's centre/radius/second axis and ring, and Tex's corner/side handles with bounding frame. Captured Red and empty-space clicks clearing the manipulator; exact handle coordinates and summaries recorded."
+    },
+    "27": {
+      "status": "DONE",
+      "note": "Held end-handle drag previews the gradient while the document mapping stays unchanged; release commits one Edit Fill Mapping step. Released endpoint, fixed start and a later axis translation of 30 by 10 pixels are checked from matrices and view scale."
     }
   },
   "findings": [

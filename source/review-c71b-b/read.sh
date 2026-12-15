@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -eu
-sed -n '260,310p' scripts/c43-d39-bindings.py
-rg -n -B8 -A8 'data-tt-id=|data-tt-role=' desktop/src/canvas/CanvasView.tsx | tail -65
+sed -n '284,290p' spec/A_command_registry.md
+rg -n 'mode_set|fn.*mode|app.mode.set' crates/executor/src --glob '*.rs' | head -20
