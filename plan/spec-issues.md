@@ -3392,8 +3392,8 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   - **An applied preset cropped by a shorter run** ends on the curve's own value at the last frame, not on the preset's
     last keyframe. `fx.preset.apply`'s `frame` is where a new effect starts.
   - **Renderer options:** `finalTextureCacheMB` is 64 to 65,536, by default an eighth of the machine's memory held to
-    256 to 2,048 (512 when the memory is not known); `previewCacheMB` is 50 to 4,000. 01's ranges are used where 06 gives
-    none. They are one state with the preferences. What each drives is owned by: `previewCacheMB` C7.3,
+    256 to 2,048 (512 when the host does not know the memory: the desktop host tells it, the headless one does not);
+    `previewCacheMB` is 50 to 4,000. 01's ranges are used where 06 gives none. They are one state with the preferences. What each drives is owned by: `previewCacheMB` C7.3,
     `overlayBuffering` C7.2b, `finalTextureCacheMB` M10.
   - **An element render** (a list of elements): the effects above a listed element apply to it; a mask element that is
     not listed shapes nothing.

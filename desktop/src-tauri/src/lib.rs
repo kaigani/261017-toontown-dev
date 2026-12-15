@@ -40,6 +40,15 @@ use std::sync::Arc;
 
 use tt_engine::{Engine, EngineConfig, EngineError, RunMode};
 
+/// Tells the kernel the computer's memory (06 §6.9: the recommended texture cache follows it). Where the system does not
+/// say, the kernel keeps its fixed default.
+fn tell_memory() {
+    let what = sysinfo::RefreshKind::nothing().with_memory(sysinfo::MemoryRefreshKind::nothing().with_ram());
+    if let Ok(system) = sysinfo::System::new_with_specifics(what) {
+        tt_executor::set_machine_memory_mb(system.total_memory() >> 20);
+    }
+}
+
 /// Declares the command registry from one list: [`COMMANDS`] (the paths, for the gating tests) and the Tauri invoke
 /// handler are generated from the same tokens, so they cannot disagree.
 macro_rules! command_registry {
@@ -210,6 +219,7 @@ pub fn run() -> Result<(), DesktopError> {
     };
     // Dev-only (`test-hooks`; ruling E-29 item 3): the watchdog's live check stops the engine on a trigger file.
     degrade_hook::install();
+    tell_memory();
     let host = host::Host::start(options).map_err(DesktopError::Executor)?;
     // 01 §1.1 rule 1: one instance per user session; a second one forwards its documents and exits.
     let settings = host.settings_dir.clone();

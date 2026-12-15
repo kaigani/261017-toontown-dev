@@ -438,7 +438,7 @@ impl Param {
     }
 }
 
-/// A shadow transform with every number within ±10⁶ fields (SI-101's distance), held to it when `clamp`.
+/// A shadow transform with every number within 10^6 fields either way (SI-101's distance), held to it when `clamp`.
 ///
 /// # Errors
 /// `fx.valueBelowMinimum`, `fx.valueAboveMaximum`.

@@ -52,6 +52,8 @@ tt-render.workspace = true
 tauri-plugin-dialog = "2.8"
 serde.workspace = true
 serde_json.workspace = true
+# The computer's memory, told to the kernel at start (06 §6.9).
+sysinfo.workspace = true
 tauri.workspace = true
 thiserror.workspace = true
 

@@ -4821,6 +4821,7 @@ dependencies = [
  "raw-window-handle",
  "serde",
  "serde_json",
+ "sysinfo",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
@@ -4969,7 +4970,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "sysinfo",
  "tt-model",
  "unicode-normalization",
 ]

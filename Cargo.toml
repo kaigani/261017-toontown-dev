@@ -44,7 +44,8 @@ unicode-normalization = "0.1"
 # through tao).
 unicode-segmentation = "1.13"
 getrandom = "0.4"
-# The computer's memory, for the recommended texture cache (06 §6.9; M7 C7.2; MIT). Nothing else of it is compiled in.
+# The computer's memory, for the recommended texture cache (06 §6.9; M7 C7.2; MIT). The desktop host alone: it links
+# shell32.dll, which scripts/check-headless-deps.py forbids in the headless build.
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 ryu = "1.0"
 proptest = "1.12"

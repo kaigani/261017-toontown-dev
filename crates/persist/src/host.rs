@@ -30,15 +30,21 @@ fn bounded(cmd: &mut Command) -> Option<Output> {
     }
 }
 
-/// The computer's memory in whole megabytes, read once; `None` when the system does not say.
+static MEMORY_MB: OnceLock<u64> = OnceLock::new();
+
+/// Tells the kernel the computer's memory in whole megabytes, once, at the host's start. The desktop host does; the
+/// kernel asks the system nothing itself, because the library that answers links a window system library the headless
+/// build must not have.
+pub fn set_memory_mb(mb: u64) {
+    if mb > 0 {
+        let _ = MEMORY_MB.set(mb);
+    }
+}
+
+/// The computer's memory in whole megabytes, as the host told it; `None` when no host did.
 #[must_use]
 pub fn memory_mb() -> Option<u64> {
-    static MEMORY: OnceLock<Option<u64>> = OnceLock::new();
-    *MEMORY.get_or_init(|| {
-        let what = sysinfo::RefreshKind::nothing().with_memory(sysinfo::MemoryRefreshKind::nothing().with_ram());
-        let system = sysinfo::System::new_with_specifics(what).ok()?;
-        Some(system.total_memory() >> 20).filter(|mb| *mb > 0)
-    })
+    MEMORY_MB.get().copied()
 }
 
 /// The user name (`USERNAME` / `USER`), or `unknown`.
