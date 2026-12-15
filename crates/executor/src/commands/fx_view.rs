@@ -63,7 +63,7 @@ pub(crate) enum ItemKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum ScopeName {
-    /// Kept inside the mask, whose items come first, each with `mask: true`.
+    /// Kept inside the mask, whose items come first, each with `role: "mask"`.
     Clip,
     /// Its colours transformed as one picture.
     Flatten,
@@ -71,6 +71,14 @@ pub(crate) enum ScopeName {
     Blur,
     /// One colour in the items' shape: a shadow.
     ShadowPass,
+}
+
+/// What an item is for, beside content (SI-261).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum ItemRole {
+    /// Part of a clip's mask: its shape counts and it is not drawn.
+    Mask,
 }
 
 /// `{mult, add}`, each red, green, blue, alpha.
@@ -107,9 +115,9 @@ pub(crate) struct RenderItem {
     /// Of a scope: the effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     effect_id: Option<String>,
-    /// Part of a clip's mask: its shape counts and it is not drawn.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    mask: bool,
+    /// `mask`: part of a clip's mask. Absent: content.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    role: Option<ItemRole>,
     /// Where it is in the scene, 16 numbers row-major; a shadow's copy already moved.
     world_matrix: Vec<f64>,
     /// The colour transform applied to it: of a drawing, the ones above it that need no image of their own.
@@ -174,7 +182,7 @@ impl Rows<'_> {
             kind: drawing_kind(self.doc, e.kind, e.drawing.as_ref()),
             scope: None,
             effect_id: None,
-            mask,
+            role: mask.then_some(ItemRole::Mask),
             world_matrix: world.0.map(tidy).to_vec(),
             colour_transform: p.colour.into(),
         });
@@ -203,7 +211,7 @@ impl Rows<'_> {
                 kind: ItemKind::ScopeBegin,
                 scope: Some(scope),
                 effect_id: Some(id),
-                mask,
+                role: mask.then_some(ItemRole::Mask),
                 world_matrix: self.worlds.get(&g.effect).unwrap_or(&Mat4::IDENTITY).0.map(tidy).to_vec(),
                 colour_transform: colour.into(),
             };

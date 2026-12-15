@@ -207,11 +207,32 @@ alpha shape is kept and overlaps do not accumulate, because the pass is one comp
 |---|---|---|
 | Nesting of scopes | 32 deep | `limit.exceeded` `{limit: "effectNesting", max: 32, actual}` from the compositor, before any pixel |
 | Offscreen bytes held at once in one render: each open scope's RGBA pixmap, 4 bytes a pixel, plus a clip's 8-bit mask, 1 byte a pixel, while it is applied. A pixmap is freed when it is composited. The frame's own pixmap is not counted. | 805,306,368 bytes (768 MiB; G-10 condition 4) | `limit.exceeded` `{limit: "offscreenBytes", max, held, next, effectId}`, as the held-texture bound (design note 1 §6.1) |
-| Blur radius | 0 to 100 output pixels (06 §3.5) | the parameter commands' `fx.valueAboveMaximum` |
-| Work | the existing render work budget, charged per offscreen pixel and per blur pass | `limit.exceeded` as today |
+| Blur radius, the parameter | 0 to 100 of the scene's output pixels (06 §3.5) | the parameter commands' `fx.valueAboveMaximum` |
+| Blur radius, the kernel: the parameter at the picture's scale | 51,200 of the picture's pixels (`scope::MAX_KERNEL_RADIUS`) | `limit.exceeded` `{limit: "blurRadiusPixels", max, actual, effectId}` before any pixel |
+| Work | the existing render work budget, 200,000,000 units of 1,024 pixel operations: each scope's image once for its operation and once for its compositing, a clip twice, a blur in all directions six passes, a blur along a line one for each of its samples at the picture's scale (`scope::work`) | `limit.exceeded` as today |
 
 Each bound is tested at the bound and one past it, with a test hook that lowers the byte bound (the C7.1a pattern),
 so the tests stay small.
+
+**The kernel's bound is not the parameter's** (ruling G-29 item 1). 06 line 53 scales a radius with the picture, "so the
+look is size-independent". The first build scaled it and then cut it to 100 of the picture's own pixels, so a radius of
+100 rendered at twice the size was the blur of 50, with no word. Now:
+- The kernel takes 100 times the largest scale a render can ask for. The widest picture is 8,192 pixels and the narrowest
+  camera 16, so that is 512 times, 51,200 pixels. A view can pass it only by zooming into a picture of the narrowest
+  cameras. One pixel past it is refused by name; a blur is never drawn with less.
+- **The sums fit 32 bits there.** A box pass at 51,200 has 17,066 whole pixels on each side, so its weight is 8,738,304 +
+  2 x end and its largest sum, rounding included, 2,232,702,080 of 4,294,967,295. A blur along a line weighs each sample
+  4,096 up to about 4,090 pixels long, and less beyond, so that 255 times the weights' sum fits; at the product's usual
+  sizes the weights are what they were, and no golden changes.
+- **The work is charged at the scaled length.** A box pass costs the same at every radius. A blur along a line costs its
+  samples at every pixel, and a frame past the budget is refused, as one with too much geometry is.
+- In practice the byte bound below is met first: an image grows by the blur's reach on each side.
+- **Test:** `c72_effects` `goldens::the_largest_blur_looks_the_same_at_every_size`. One scene with a radius of 100, in all
+  directions and along a line, at half, once and twice its size: each picture agrees with the next one reduced by two
+  within 2 of 255 in every channel, along a line within 6 (its samples are read between pixels, which softens across the
+  line by a part of a pixel at any size). The control is what the cut drew, and it must differ by more than four times that. Beside it,
+  `scope::tests::the_sums_fit_at_the_widest_blur`, `a_blur_is_bounded_at_the_bound_and_one_past` and
+  `the_work_of_scopes_counts_their_passes`.
 
 **The offscreen bound** (G-10 condition 4) is a bound, not an allocation: bytes are counted as pixmaps open and
 close, and nothing is reserved. A full-frame scope at 8,192 x 8,192 (10 line 339's largest camera) holds 256 MiB and
@@ -258,6 +279,60 @@ Where the code settles or differs from §4.1 to §4.6; the rest is as written th
   same picture, and every pixel past the reach is clear. For some radii the kernel goes further than the radius rounded
   up, so padding by the radius would cut it (the control).
 
+### 4.8 As built (C7.2a, the compositor and the commands; `render_tree.rs`, `render_list.rs`, `fx*.rs`)
+
+**The tree (§3)**
+- A frame's list holds the tree (`draws`), and beside it each element once, in the drawn order (`entries`). Hit tests and
+  `describe_frame` read the entries; the renderer draws the tree. One walk makes both, so they cannot disagree.
+- **A Colour Transform without flatten above a compositing scope** (§5.1 said "up to the nearest scope"):
+  - It passes through a Clip to the clip's content. The mask does not get it: a mask's shape is not a colour.
+  - Over a Blur or a shadow's pass it wraps that scope in a flatten with the same transform. The blurred image is the
+    drawable the transform reaches, and transforming its members first would give another picture.
+  - Over a Flatten it is combined with that flatten's own transform (the nesting formula), so one image is made.
+- **A Blur at radius 0 and a Flatten with the identity keep their scope.** An animated radius that passes 0 then does
+  not change the depth order or the rounding of its members for one frame. The picture may differ from the one without
+  the effect by the one 8-bit rounding a scope costs (§4.7; at most 1 level, `c72a_compositor`).
+- **A shadow's place (SI-257).** The silhouette's key is the smallest tier and the smallest Z of its members, just behind
+  the lowest of their ranks, so it is behind every element that casts it.
+- **An element composition** (`render_frame {composition: element}`, `only`): the effects above a listed element apply to
+  it. A mask element outside the list is skipped, so the clip keeps what the listed masks cover.
+
+**The list for agents (§3.4)**
+- `fx.renderList.get` gives a scope's rows the effect's id as `elementId`, with `scope` and `effectId`. A mask's rows
+  have `role: "mask"` (SI-261).
+- A row does not repeat an effect's own values (a clip's inversion, a blur's radius and angle, a shadow's colour):
+  `fx.params.get` with the row's `effectId` and the frame answers them.
+- `includeParticles: true` is refused with `command.notImplemented`, owner M7 C7.3.
+
+**Colours (§5.2, SI-260)**
+- A gradient is exact for every fragment, clear ends included: the builder inserts the stops at which a channel crosses
+  its bound, and a stop of alpha 0 beside an additive alpha is split into the clear stop and the first colour that is
+  not clear. SI-260's difference is left only for texels, between a clear texel and one that is not.
+- Transformed texels are kept for the render that made them and counted in its held-texture bound. A render past the
+  bound is refused with `limit.exceeded`. Nothing is evicted, because nothing is kept between renders: an animated
+  transform cannot fill a cache that lasts one frame. This meets G-10 condition 6 in another way than §5.2 planned.
+
+**Shadow and hit tests (§6, §7)**
+- `fx.shadowDegenerate {effectId}` is in `result.warnings` of the render and of `fx.renderList.get`'s build. No
+  silhouette is drawn; the elements are.
+- An element whose colour transforms leave it an opacity of 0 is missed as a whole.
+
+**The 8-bit worst case (§10, G-10 condition 5).** Against the same formula in f64: an alpha multiplier of 4 differs by at
+most 3.44 levels, and no pixel of 256 by more than 4. An *added* alpha is the worse case, since a nearly clear pixel
+keeps few bits of its colour: added 64 differs by up to 64.5 levels on 7 of 256 pixels, and added 255 by up to 255
+levels on 21 of 256, all at the clear end of a soft edge. Ruling G-24 accepts it as a known limit. The 16-bit
+intermediate that would remove it is on the M11 list.
+
+**The deepest nesting of full-frame scopes (§4.6, measured)** equals the table of §4.6: 32 at 1920 x 1080, 24 at
+3840 x 2160 and 3 at 8,192 x 8,192; with the innermost a clip 32, 24 and 2.
+
+**Goldens (§10).** Twenty pictures of 480 x 270 and their index (`crates/executor/tests/golden/c72/`), drawn through
+the render command from the sample project (`c72_effects`, module `c72a_goldens`). They are compared byte for byte on
+Windows and on macOS, in debug (`check properties`) and in release (`c33 render release`). `raster determinism` runs the
+scopes themselves against committed hashes (`c72_render`). Each is drawn twice, and no two may be alike, so a
+golden that shows nothing of its effect fails; the one exception allowed is radius 0 beside the plain picture.
+A nested project is saved, reopened by another engine and drawn again to the same bytes.
+
 ## 5. Colour transform without flatten, per drawable (06 §3.2, §6.5)
 
 ### 5.1 The context
@@ -266,6 +341,31 @@ Every entry carries the combined `(mult, add)` of the non-flattening Colour Tran
 flatten, clip, blur or silhouette scope (06 §3.2 line 301: no clamp between them). A flatten scope's own transform
 applies to its image (§4.3) and is not passed into it. Identity is `mult = 1, add = 0`; an entry with identity draws
 exactly as today.
+
+**What a transform without flatten does on its way down** (`render_tree::tint`; ruling G-29 item 2). 06 lines 120 to 124
+apply a child effect to its own sub-tree first, and make its result "a single child of the parent effect". So a transform
+goes on through what stays a set of drawables and stops at what has become one picture:
+
+| Below the transform | What it does there | Why |
+|---|---|---|
+| A drawing | joins the drawing's own transform, `t after own` | each drawable is transformed (06 line 296) |
+| A clip | goes on to what the clip holds; the mask is left alone | a clip cuts and makes no new picture; a mask's colour is never seen |
+| A flattening transform | joins that transform, `t after own`, on the flatten's image | the image is the one child; §4.3 |
+| A blur or a shadow | its whole picture is transformed as one, by a flatten scope of the transform's own effect around it | the blurred image, or the shadow with its content, is the one child (the shadow's parent mode, §5.3, says which pass is in it) |
+| A drawing its shadow's parent mode keeps from it | nothing | §5.3 |
+
+**What is clamped, and when** (06 lines 301 to 303). A clamp to 0 to 255 happens only where a picture is stored in 8 bits:
+- transforms without a flatten between them are combined first, `mult = m2 m1`, `add = a2 + m2 a1`, and the combined one
+  is applied and clamped once, at the drawable's paint;
+- a transform **without** flatten above one **with** it: the content is drawn into the flatten's image, where it is clamped
+  as any picture is. Then the two transforms are combined and applied to that image in one step, clamped once, at the
+  end. There is no clamp between the two, because nothing is stored between them: an inner result above 255 that the
+  outer one halves comes back into range and keeps its difference;
+- a transform **with** flatten above one without it: the inner one is applied and clamped at each drawable, because the
+  outer one's image stores the result, and the outer one is clamped a second time on that image;
+- a transform without flatten above a blur or a shadow: the inner effect's image is stored and clamped, then the transform
+  is applied to it and clamped.
+
 
 ### 5.2 Applied to each paint
 
@@ -389,28 +489,30 @@ G-10 condition 9 accepts the interims as written. SI-257's alternatives go to th
 - `c72_render` (`check properties`): each scope's operation against hand-worked pixels (a 4 x 4 premultiplied patch
   through clip, inverted clip, flatten, silhouette, box and motion blur); the composite at an integer offset equals
   drawing the content directly when the operation is identity; the bounds at and one past each limit; nesting.
-- **A scope's box is conservative** (G-10 condition 2): `c72_render::a_scope_around_a_golden_draws_it_unchanged`. The
+- **A scope's box is conservative** (G-10 condition 2): `c72_effects`,
+  `c72a_compositor::a_scope_around_a_golden_draws_it_unchanged`. The
   content of every M3 to M6 golden scene is wrapped in a clip with a full-frame opaque mask, and separately in a
   flatten with the identity transform. Each must equal the direct render within 1 level at every pixel. Fixtures added
   for the box's edge cases: wide strokes with round caps and mitre joins, a textured pencil line, a rotated bitmap, a
   deformed skin, and content partly outside the frame. A control that computes the box from the geometry without the
   stroke's reach fails.
-- `c72_compositor`: the render tree for every effect kind, spans and loops, parameter elements never drawn, the
+- `c72_effects`, module `c72a_compositor` (planned as a binary of its own, `c72_compositor`; one binary holds the
+  compositor, the parameters, the commands and the goldens, ruling G-8): the render tree for every effect kind, spans and loops, parameter elements never drawn, the
   all-effects switch on draft only, SI-257's order (a member deeper than an outside element), the colour-transform
   nesting formula, the parent modes; `fx.renderList.get` against hand-written lists; hit tests through clips and
   shakes; a scene without effects gives today's list and today's bytes for every M3 to M6 golden.
-- The goldens of §10 in `raster determinism`, and `c72_argument_sweep` for every C7.2 command.
+- The goldens of §10 (§4.8 says where they run), and `c72_argument_sweep` for every C7.2 command.
 
 ## 14. Ruling G-10: each condition, where it is met, its test
 
 | Condition | Section | Test (C7.2a; named again in its handoff with the result) |
 |---|---|---|
 | 1. Blur padding by the kernel's real reach | §4.4, §4.7, SI-259 | `c72_render::a_blurs_reach_is_its_kernels` |
-| 2. A scope's box is conservative | §13 | `c72_render::a_scope_around_a_golden_draws_it_unchanged` |
+| 2. A scope's box is conservative | §13 | `c72_effects`: `c72a_compositor::a_scope_around_a_golden_draws_it_unchanged` |
 | 3. The same pixels at an integer offset | §4.1 | `c72_render::an_integer_offset_draws_the_same_pixels`; identical (§4.7) |
 | 4. 8-bit masks, pixmaps freed when composited, a 768 MiB bound, refused with the effect named | §4.2, §4.6 | `c72_render::the_deepest_full_frame_nesting_fits_and_one_more_is_refused`, and the bound at and one past it with the lowered bound |
-| 5. The 8-bit worst case | §10 | the flatten x4 golden, with its largest step reported |
-| 6. The transformed-texel cache under an animated transform | §5.2 | `c72_render::an_animated_transform_keeps_the_texel_cache_within_its_bound` |
-| 7. Five more goldens | §10 | the goldens in `raster determinism` |
+| 5. The 8-bit worst case | §10, §4.8 | `c72_render::the_eight_bit_worst_case_is_within_its_stated_step` (f64 reference), and the golden `colour-added-alpha`; accepted by ruling G-24 |
+| 6. The transformed-texel cache under an animated transform | §5.2, §4.8 | met differently: texels live for one render, inside its held-texture bound; `c72_render::an_animated_transform_keeps_the_texel_cache_within_its_bound` |
+| 7. Five more goldens | §10, §4.8 | `c72a_goldens::effect_goldens_match_byte_for_byte`; nesting at 32 and 33: `c72a_compositor::scopes_nest_to_their_bound`; empty bounds: `c72a_goldens::an_empty_scope_changes_nothing` |
 | 8. Why a scope is this crate's own pass | §4.1 | — |
 | 9. Interims accepted; window tolerances for C7.2b; the fallback label in the view | §9, §12 | C7.2b's rows |

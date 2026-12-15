@@ -5,7 +5,8 @@ use std::sync::Arc;
 
 use tt_render::paint::{Texels, TooManyTexels, transform_items};
 use tt_render::scope::{
-    ColourTransform, Kernel, MAX_NESTING, MAX_OFFSCREEN_BYTES, Node, Refused, Scope, ScopeKind, check_offscreen, fit,
+    ColourTransform, Kernel, MAX_KERNEL_RADIUS, MAX_NESTING, MAX_OFFSCREEN_BYTES, Node, Refused, Scope, ScopeKind,
+    check_offscreen, fit, work,
 };
 use tt_render::{El, Item, Options, Paint, RenderError, Rgba, Rule, render_nodes};
 
@@ -357,6 +358,39 @@ fn nesting_is_bounded_at_the_bound_and_one_past() {
     assert_eq!(got[(4 + 1) * 4..][..4], [10, 200, 30, 255]);
     let e = render_nodes((4, 4), CLEAR, &nested(MAX_NESTING + 1, 4, false), Options::default(), &mut go).unwrap_err();
     assert_eq!(e, RenderError::Scopes(Refused::Nesting { tag: MAX_NESTING + 1, depth: MAX_NESTING + 1 }));
+}
+
+/// Ruling G-29 item 1: a blur past the kernel's bound is refused by name; none is drawn with less.
+#[test]
+fn a_blur_is_bounded_at_the_bound_and_one_past() {
+    let square = || vec![Node::Items(vec![solid(1.0, 1.0, 3.0, 3.0, [10, 200, 30, 255])])];
+    for angle in [None, Some(20.0)] {
+        let wide = |radius| [scope(ScopeKind::Blur { radius, angle }, [0, 0, 4, 4], square())];
+        assert!(check_offscreen(&wide(MAX_KERNEL_RADIUS), u64::MAX).is_ok());
+        let past = wide(MAX_KERNEL_RADIUS + 1.0);
+        let e = render_nodes((4, 4), CLEAR, &past, Options::default(), &mut go).unwrap_err();
+        assert_eq!(e, RenderError::Scopes(Refused::Radius { tag: 7, pixels: 51_201 }));
+        // The kernel keeps growing to the bound, not to the parameter's 100.
+        assert!(Kernel::new(200.0, angle).reach().0 > Kernel::new(100.0, angle).reach().0 * 3 / 2);
+    }
+}
+
+/// The effects' work counts every pass at the picture's scale: a blur along a line pays for its samples.
+#[test]
+fn the_work_of_scopes_counts_their_passes() {
+    let of = |kind| work(&[scope(kind, [0, 0, 10, 4], vec![])]);
+    assert_eq!(work(&[Node::Items(vec![solid(0.0, 0.0, 9.0, 9.0, WHITE)])]), 0);
+    assert_eq!(of(ScopeKind::Flatten(ColourTransform::IDENTITY)), 80);
+    assert_eq!(of(ScopeKind::Blur { radius: 0.0, angle: None }), 40);
+    assert_eq!(of(ScopeKind::Blur { radius: 30.0, angle: None }), 280);
+    assert_eq!(of(ScopeKind::Blur { radius: 60.0, angle: None }), 280, "three boxes whatever the radius");
+    let (short, long) = (Some(0.0), Some(0.0));
+    let (short, long) =
+        (of(ScopeKind::Blur { radius: 101.0, angle: short }), of(ScopeKind::Blur { radius: 801.0, angle: long }));
+    assert_eq!((short, long), (40 * 102, 40 * 802), "one for each sample");
+    let held = scope(ScopeKind::Flatten(ColourTransform::IDENTITY), [0, 0, 10, 4], vec![]);
+    let clip = ScopeKind::Clip { mask: vec![held.clone()], inverted: false };
+    assert_eq!(work(&[scope(clip, [0, 0, 10, 4], vec![held])]), 40 * 3 + 80 + 80, "what it holds and its mask too");
 }
 
 #[test]

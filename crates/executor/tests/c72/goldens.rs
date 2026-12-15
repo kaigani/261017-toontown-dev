@@ -302,3 +302,54 @@ fn a_reopened_project_draws_the_same_bytes() {
     assert_eq!(after, before);
     assert_ne!(before[0], before[1], "the shake moves");
 }
+
+// ----- one look at every size (06 line 53; ruling G-29 item 1) ----------------------------------------------------------
+
+/// Premultiplied RGBA, 0 to 255, of a frame `width` pixels wide.
+fn premultiplied(h: &ExecutorHandle, width: u32) -> (u32, Vec<[f64; 4]>) {
+    let p = json!({ "sceneId": INTRO, "frame": 1, "width": width, "height": width / 2, "background": "transparent" });
+    let png = tt_persist::b64::decode(ok(h, "render.frame.run", p)["data"].as_str().unwrap()).unwrap();
+    let (w, _, px) = tt_render::decode_png(&png, 4096).unwrap();
+    let px = px.as_chunks::<4>().0.iter().map(|c| {
+        let a = f64::from(c[3]);
+        [f64::from(c[0]) * a / 255.0, f64::from(c[1]) * a / 255.0, f64::from(c[2]) * a / 255.0, a]
+    });
+    (u32::from(w), px.collect())
+}
+
+/// The largest difference of a channel between a picture and one twice its size, reduced by two.
+fn off(small: &(u32, Vec<[f64; 4]>), big: &(u32, Vec<[f64; 4]>)) -> f64 {
+    let w = small.0 as usize;
+    assert_eq!(big.0 as usize, 2 * w);
+    let mut worst = 0.0_f64;
+    for (i, px) in small.1.iter().enumerate() {
+        let (x, y) = (2 * (i % w), 2 * (i / w));
+        for (c, v) in px.iter().enumerate() {
+            let at = |dx: usize, dy: usize| big.1[(y + dy) * 2 * w + x + dx][c];
+            worst = worst.max((v - (at(0, 0) + at(1, 0) + at(0, 1) + at(1, 1)) / 4.0).abs());
+        }
+    }
+    worst
+}
+
+/// The largest radius drawn at half, once and twice the scene's output size is one look: each picture is the next one
+/// reduced by two, within 2 of 255, along a line within 6: its samples are read between pixels, which softens across the
+/// line by a part of a pixel whatever the picture's size. The control is the earlier rule, a radius capped at 100 of the
+/// picture's own pixels: what it drew at twice the size is the blur of half the radius, and it is refused.
+#[test]
+fn the_largest_blur_looks_the_same_at_every_size() {
+    let line = json!({ "radius": 100, "radial": false, "angle": 30 });
+    for (params, same) in [(json!({ "radius": 100 }), 2.0), (line, 6.0)] {
+        let h = fixture();
+        // A narrow camera, so the three sizes stay small: 320 pixels are its whole width.
+        ok(&h, "project.properties.set", json!({ "cameraWidth": 320, "cameraHeight": 160 }));
+        base(&h);
+        let haze = over(&h, "blur", "Haze", &ALL, params.clone());
+        let [half, once, twice] = [160, 320, 640].map(|w| premultiplied(&h, w));
+        let (down, up) = (off(&half, &once), off(&once, &twice));
+        assert!(down <= same && up <= same, "{params}: {down} at one half, {up} at twice");
+        ok(&h, "fx.params.set", json!({ "effectId": haze, "values": { "radius": 50 }, "frame": 1 }));
+        let wrong = off(&once, &premultiplied(&h, 640));
+        assert!(wrong > 4.0 * same, "{params}: the capped blur is {wrong} away");
+    }
+}

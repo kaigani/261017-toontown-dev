@@ -15,8 +15,12 @@ pub use crate::bounds::fit;
 pub const MAX_OFFSCREEN_BYTES: u64 = 805_306_368;
 /// The deepest nesting of scopes.
 pub const MAX_NESTING: usize = 32;
-/// The largest blur radius in output pixels (06 §3.5).
+/// The largest blur radius in the scene's output pixels (06 §3.5).
 pub const MAX_BLUR_RADIUS: f64 = 100.0;
+/// The largest blur radius in a picture's own pixels (ruling G-29 item 1): [`MAX_BLUR_RADIUS`] at the largest scale a
+/// render can ask for, the widest picture (8,192) of the narrowest camera (16). A scope past it is refused, never drawn
+/// with less.
+pub const MAX_KERNEL_RADIUS: f64 = MAX_BLUR_RADIUS * 512.0;
 
 /// A colour transform (06 §3.2): `c' = c * mult + add` on straight colour, `add` on the 0-255 scale; red, green, blue,
 /// alpha.
@@ -96,7 +100,7 @@ pub enum ScopeKind {
     Flatten(ColourTransform),
     /// Blur the image.
     Blur {
-        /// The radius in output pixels, 0 to [`MAX_BLUR_RADIUS`].
+        /// The radius in the picture's pixels, 0 to [`MAX_KERNEL_RADIUS`].
         radius: f64,
         /// `None`: in all directions. Degrees, 0 = east, counter-clockwise: along that line only.
         angle: Option<f64>,
@@ -155,6 +159,31 @@ pub enum Refused {
         /// The bound.
         max: u64,
     },
+    /// A blur wider than [`MAX_KERNEL_RADIUS`].
+    Radius {
+        /// The blur.
+        tag: usize,
+        /// Its radius in the picture's pixels, rounded up.
+        pixels: u64,
+    },
+}
+
+/// The pixel operations the scopes cost beside drawing what they hold: each image composited once and its operation
+/// once a pixel; a blur in all directions six passes; a blur along a line one for each of its samples. The boxes are
+/// [`fit`]'s.
+#[must_use]
+pub fn work(nodes: &[Node]) -> u64 {
+    nodes.iter().fold(0, |sum: u64, node| {
+        let Node::Scope(s) = node else { return sum };
+        let Some((w, h)) = s.size() else { return sum };
+        let (passes, inside) = match &s.kind {
+            ScopeKind::Clip { mask, .. } => (2, work(mask)),
+            ScopeKind::Flatten(_) | ScopeKind::Silhouette { .. } => (1, 0),
+            ScopeKind::Blur { radius, angle } => (Kernel::new(*radius, *angle).passes(), 0),
+        };
+        let own = (u64::from(w) * u64::from(h)).saturating_mul(passes + 1);
+        sum.saturating_add(own).saturating_add(inside).saturating_add(work(&s.nodes))
+    })
 }
 
 /// Walks the scopes as the renderer opens and closes them and refuses the first that would pass a bound: an image is
@@ -187,6 +216,11 @@ fn walk(nodes: &[Node], depth: usize, held: u64, max: u64, peak: &mut u64) -> Re
             return Err(Refused::Nesting { tag: s.tag, depth });
         }
         let Some((w, h)) = s.size() else { continue };
+        if let ScopeKind::Blur { radius, .. } = &s.kind
+            && *radius > MAX_KERNEL_RADIUS
+        {
+            return Err(Refused::Radius { tag: s.tag, pixels: radius.ceil() as u64 });
+        }
         let pixels = u64::from(w) * u64::from(h);
         let mut held = held;
         if let ScopeKind::Clip { mask, .. } = &s.kind {
@@ -278,10 +312,11 @@ impl Kernel {
     /// The kernel of a blur (06 §3.5, SI-259). In all directions: three boxes whose variance is that of a Gaussian of
     /// standard deviation `radius / 3`. Along a line: a box of length `radius` centred on the pixel, sampled at unit
     /// steps between pixels, the two end samples weighted by the fraction. A radius of 1 or less smears no further than
-    /// the pixel itself, so a line that short is no blur.
+    /// the pixel itself, so a line that short is no blur. A radius past [`MAX_KERNEL_RADIUS`] answers the kernel at it,
+    /// for the box of a scope that [`check_offscreen`] then refuses.
     #[must_use]
     pub fn new(radius: f64, angle: Option<f64>) -> Self {
-        let radius = if radius.is_finite() { radius.clamp(0.0, MAX_BLUR_RADIUS) } else { 0.0 };
+        let radius = if radius.is_finite() { radius.clamp(0.0, MAX_KERNEL_RADIUS) } else { 0.0 };
         match angle {
             _ if radius <= 0.0 => Self::None,
             None => Self::boxes(radius),
@@ -323,13 +358,23 @@ impl Kernel {
                 }
             }
         }
-        let taps: Vec<(i32, i32, u32)> = weights
-            .into_iter()
-            .map(|((y, x), w)| (x, y, (w * 4096.0 + 0.5) as u32))
-            .filter(|(_, _, w)| *w > 0)
-            .collect();
+        // A whole sample weighs 4,096; on a line so long that 255 times the weights' sum would pass 32 bits, less.
+        // (`weights` holds at most four entries a sample, each rounded up by at most a half.)
+        let one = (f64::from(1 << 24) / (length + 4.0) - 3.0).floor().min(4096.0);
+        let taps: Vec<(i32, i32, u32)> =
+            weights.into_iter().map(|((y, x), w)| (x, y, (w * one + 0.5) as u32)).filter(|(_, _, w)| *w > 0).collect();
         let sum = taps.iter().map(|(_, _, w)| *w).sum();
         Self::Line { taps, sum }
+    }
+
+    /// What the kernel costs, in operations a pixel.
+    #[must_use]
+    pub fn passes(&self) -> u64 {
+        match self {
+            Self::None => 0,
+            Self::Boxes { .. } => 6,
+            Self::Line { taps, .. } => taps.len() as u64,
+        }
     }
 
     /// How far a pixel's colour can travel along x and along y: what a blurred image's box grows by on each side
@@ -511,4 +556,38 @@ fn smear(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Ruling G-29 item 1: at [`MAX_KERNEL_RADIUS`] no sum passes 32 bits (an overflow stops a debug build), and a row
+    /// wider than the kernel that is opaque white all over stays white at its middle.
+    #[test]
+    fn the_sums_fit_at_the_widest_blur() {
+        let go = &mut || Ok(());
+        let boxes = Kernel::new(MAX_KERNEL_RADIUS, None);
+        let Kernel::Boxes { core, end } = boxes else { panic!("{boxes:?}") };
+        let total = u64::from(weight(core, end));
+        assert_eq!(total, (2 * core as u64 + 1) * 256 + 2 * u64::from(end));
+        assert!(255 * total + total / 2 <= u64::from(u32::MAX), "core {core}");
+        let width = 2 * core + 5;
+        let mut row = vec![255_u8; width * 4];
+        across(&mut row, width, core, end, go).unwrap();
+        assert_eq!(row[width / 2 * 4..][..4], [255; 4]);
+        let mut column = vec![255_u8; width * 4];
+        down(&mut column, 1, core, end, go).unwrap();
+        assert_eq!(column[width / 2 * 4..][..4], [255; 4]);
+
+        for angle in [0.0, 33.0, 90.0] {
+            let Kernel::Line { taps, sum } = Kernel::new(MAX_KERNEL_RADIUS, Some(angle)) else { panic!("no line") };
+            let exact: u64 = taps.iter().map(|t| u64::from(t.2)).sum();
+            assert_eq!(exact, u64::from(sum), "{angle} degrees");
+            assert!(255 * exact + exact / 2 <= u64::from(u32::MAX), "{angle} degrees: {exact}");
+        }
+        // A blur of the parameter's range at the product's usual scales keeps its full weights.
+        let Kernel::Line { sum, .. } = Kernel::new(800.0, Some(0.0)) else { panic!("no line") };
+        assert_eq!(sum, 800 * 4096);
+    }
 }

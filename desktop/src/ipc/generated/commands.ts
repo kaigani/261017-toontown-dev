@@ -58258,9 +58258,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
           "null",
         ],
       },
-      mask: {
-        description: "Part of a clip's mask: its shape counts and it is not drawn.",
-        type: "boolean",
+      role: {
+        description: "`mask`: part of a clip's mask. Absent: content.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.renderList.get.ItemRole",
+          },
+          {
+            type: "null",
+          },
+        ],
       },
       worldMatrix: {
         description: "Where it is in the scene, 16 numbers row-major; a shadow's copy already moved.",
@@ -58316,7 +58323,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     description: "A scope's operation.",
     oneOf: [
       {
-        description: "Kept inside the mask, whose items come first, each with `mask: true`.",
+        description: "Kept inside the mask, whose items come first, each with `role: \"mask\"`.",
         type: "string",
         const: "clip",
       },
@@ -58334,6 +58341,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         description: "One colour in the items' shape: a shadow.",
         type: "string",
         const: "shadowPass",
+      },
+    ],
+  },
+  "fx.renderList.get.ItemRole": {
+    description: "What an item is for, beside content (SI-261).",
+    oneOf: [
+      {
+        description: "Part of a clip's mask: its shape counts and it is not drawn.",
+        type: "string",
+        const: "mask",
       },
     ],
   },
@@ -99483,8 +99500,8 @@ export interface fx_renderList_get_RenderItem {
   scope?: fx_renderList_get_ScopeName | null;
   /** Of a scope: the effect. */
   effectId?: string | null;
-  /** Part of a clip's mask: its shape counts and it is not drawn. */
-  mask?: boolean;
+  /** `mask`: part of a clip's mask. Absent: content. */
+  role?: fx_renderList_get_ItemRole | null;
   /** Where it is in the scene, 16 numbers row-major; a shadow's copy already moved. */
   worldMatrix: number[];
   /** The colour transform applied to it: of a drawing, the ones above it that need no image of their own. */
@@ -99496,6 +99513,9 @@ export type fx_renderList_get_ItemKind = 'vector' | 'bitmap' | 'text' | 'scopeBe
 
 /** A scope's operation. */
 export type fx_renderList_get_ScopeName = 'clip' | 'flatten' | 'blur' | 'shadowPass';
+
+/** What an item is for, beside content (SI-261). */
+export type fx_renderList_get_ItemRole = 'mask';
 
 /** `{mult, add}`, each red, green, blue, alpha. */
 export interface fx_renderList_get_ColourOut {

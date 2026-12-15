@@ -327,11 +327,24 @@ fn offscreen_bound() -> u64 {
     tt_render::scope::MAX_OFFSCREEN_BYTES
 }
 
+/// Refuses a picture past the frame's work budget.
+fn within_budget(work: u64) -> Result<(), CommandError> {
+    if work > FRAME_WORK_BUDGET {
+        return Err(err(
+            "limit.exceeded",
+            "the frame is too large to render within the work limit",
+            json!({ "limit": FRAME_WORK_BUDGET }),
+        ));
+    }
+    Ok(())
+}
+
 /// Rasterises a picture with its effects' scopes, as [`rasterise`].
 ///
 /// # Errors
-/// As [`rasterise`]; `limit.exceeded` with the effect (`effectId`) whose scope would pass the offscreen bound or the
-/// deepest nesting, before any pixel is drawn: a picture is never answered without an effect.
+/// As [`rasterise`]; `limit.exceeded` past the frame's work budget, the effects' passes counted, and with the effect
+/// (`effectId`) whose scope would pass the offscreen bound, the deepest nesting or the widest blur, before any pixel is
+/// drawn: a picture is never answered without an effect.
 pub(crate) fn rasterise_picture(
     mut picture: render_list::Picture,
     (width, height): (u32, u32),
@@ -340,6 +353,8 @@ pub(crate) fn rasterise_picture(
 ) -> Result<Vec<u8>, CommandError> {
     let side = |n: u32| i32::try_from(n).unwrap_or(i32::MAX);
     tt_render::scope::fit(&mut picture.nodes, [0, 0, side(width), side(height)]);
+    // The effects' own work, at the picture's scale: refused, never drawn with a smaller effect (ruling G-29 item 1).
+    within_budget(picture.work.saturating_add(tt_render::scope::work(&picture.nodes) / 1024))?;
     let options = tt_render::Options { max_offscreen: offscreen_bound(), smooth: picture.smooth };
     let effect = |tag: usize| picture.effects.get(tag).map(|e| e.as_str().to_owned());
     timed(cancelled, &effect, &mut |go| {
@@ -357,7 +372,7 @@ fn timed(
     effect: &dyn Fn(usize) -> Option<String>,
     render: &mut dyn FnMut(&mut KeepGoing<'_>) -> Result<Vec<u8>, tt_render::RenderError>,
 ) -> Result<Vec<u8>, CommandError> {
-    use tt_render::scope::{MAX_NESTING, Refused};
+    use tt_render::scope::{MAX_KERNEL_RADIUS, MAX_NESTING, Refused};
     let started = std::time::Instant::now();
     let mut keep_going = |_: usize| {
         if tt_vector::work::cancel_requested() || cancelled() {
@@ -389,6 +404,12 @@ fn timed(
             json!({ "limit": "offscreenBytes", "max": max, "held": held, "next": next, "effectId": effect(tag) }),
         )
         .hint("render at a smaller size, or nest fewer effects"),
+        tt_render::RenderError::Scopes(Refused::Radius { tag, pixels }) => err(
+            "limit.exceeded",
+            "a blur is wider at this picture's scale than one picture may draw",
+            json!({ "limit": "blurRadiusPixels", "max": MAX_KERNEL_RADIUS, "actual": pixels, "effectId": effect(tag) }),
+        )
+        .hint("render at a smaller size"),
         other => err("render.failed", other.to_string(), json!({})),
     })
 }
@@ -410,13 +431,7 @@ pub(crate) fn render_frame(
     let list = render_list::build(doc, req, &mut ev)?;
     let pixels_work = u64::from(req.width) * u64::from(req.height) / 1024;
     let mut picture = render_list::picture(doc, blobs, cache, &list, pixels_work)?;
-    if picture.work > FRAME_WORK_BUDGET {
-        return Err(err(
-            "limit.exceeded",
-            "the frame is too large to render within the work limit",
-            json!({ "limit": FRAME_WORK_BUDGET }),
-        ));
-    }
+    within_budget(picture.work)?;
     let warnings = std::mem::take(&mut picture.warnings);
     picture.smooth = smooth;
     let pixels = rasterise_picture(picture, (req.width, req.height), background, cancelled)?;

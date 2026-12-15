@@ -49,7 +49,7 @@ fn line(h: &ExecutorHandle, frame: i64, quality: &str) -> String {
     let mut out = Vec::new();
     for (i, r) in rows.iter().enumerate() {
         assert_eq!(r["order"], i);
-        let mark = if r["mask"] == true { "~" } else { "" };
+        let mark = if r["role"] == "mask" { "~" } else { "" };
         out.push(match r["kind"].as_str().unwrap() {
             "scopeBegin" => {
                 assert_eq!(r["elementId"], r["effectId"]);

@@ -3379,6 +3379,32 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
 below is written as it would appear in spec A, with what the window does without it. None is built.
+## SI-265 — Effect parameters, presets, renderer options and the render list where 06 and A leave a choice (M7 C7.2a; interim)
+
+- **Sections:** 06 §2.6 (spans and repeats), §3.4 to §3.7 (presets among them), §6.8, §6.9 (renderer options), §8; spec A rows
+  `fx.params.set`, `fx.keyframe.add`, `fx.timing.set`, `fx.preset.apply`, `fx.renderer.options.set`,
+  `fx.renderList.get`, `fx.hitTest.run`.
+- **Problem and interim decisions (each is not a stop):**
+  - **A frame in a repeated run** of an effect names the same frame of its first run: keyframes are written there, and
+    every run shows them. An edit at a frame outside the effect's span acts at its nearest frame. `fx.keyframe.add`
+    refuses there instead, because a keyframe somewhere else is not what was asked. `duration` is one run's length.
+  - **Shake:** its values are read and written as its formula's, the exception to SI-089 that 06 §3.6 implies.
+  - **An applied preset cropped by a shorter run** ends on the curve's own value at the last frame, not on the preset's
+    last keyframe. `fx.preset.apply`'s `frame` is where a new effect starts.
+  - **Renderer options:** `finalTextureCacheMB` is 64 to 65,536, by default an eighth of the machine's memory held to
+    256 to 2,048 (512 when the memory is not known); `previewCacheMB` is 50 to 4,000. 01's ranges are used where 06 gives
+    none. They are one state with the preferences. What each drives is owned by: `previewCacheMB` C7.3,
+    `overlayBuffering` C7.2b, `finalTextureCacheMB` M10.
+  - **An element render** (a list of elements): the effects above a listed element apply to it; a mask element that is
+    not listed shapes nothing.
+  - **Default names** of effects are numbered by the rule of `element.create`.
+  - **`fx.renderList.get`:** a scope's rows carry the effect's id as `elementId`. A clip's inversion, a blur's radius and
+    angle and a shadow's colour are not repeated there; `fx.params.get` answers them.
+  - **`fx.hitTest.run`** answers objects in a drawing's views, and elements and cameras in the Top and Side views. With a
+    radius it looks at the pixels within it, nearest first. Objects of one drawing that no single point has together
+    stand in the order found.
+- **Question:** does any of these need another rule?
+
 
 | Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
 |---|---|---|
