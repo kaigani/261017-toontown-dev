@@ -23,6 +23,10 @@
     "6": {
       "status": "DONE",
       "note": "H slider drag preserves S/V (within integer rounding); R slider drag preserves G/B. Real axis selectors, slider drags, before/after fields and Cancel recorded."
+    },
+    "7": {
+      "status": "DONE",
+      "note": "Known defect: alpha has no slider; used numeric field as instructed. Captured pending alpha 0, 255 and 128 and committed Green alpha 128."
     }
   },
   "findings": [
