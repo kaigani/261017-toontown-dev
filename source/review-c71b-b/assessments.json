@@ -15,6 +15,10 @@
     "4": {
       "status": "DONE",
       "note": "Dragged colour and typed G=200, then Cancel. Document, artwork and chip return to original red and history makes no step."
+    },
+    "5": {
+      "status": "DONE",
+      "note": "Physical typed entries and Tab clamp R/H/S/alpha to 255/359/100/0. RGB 10/20/30 independently implies HSV 210/66.67/11.76; conversion fields and committed #0A141E00 recorded."
     }
   },
   "findings": [
