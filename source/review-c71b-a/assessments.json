@@ -15,6 +15,10 @@
     "4": {
       "status": "DONE",
       "note": "Clicking Green with an empty drawing selection sets Green current, marks only Green, and adds no undo step."
+    },
+    "5": {
+      "status": "DONE",
+      "note": "Real Select click selects the Red zone. Clicking Blue changes only that zone, adds exactly one Set Colour step, and real Ctrl+Z restores Red; Green remains unchanged."
     }
   },
   "findings": []
