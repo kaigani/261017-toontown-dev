@@ -3,6 +3,10 @@
     "1": {
       "status": "DONE",
       "note": "Palette and style selectors, swatch buttons, list, and context menu are present. Edit, Add, Delete and names controls are directly on the panel; captured with menu items."
+    },
+    "2": {
+      "status": "DONE",
+      "note": "Captured and sampled chips: Red (255,0,0); Fade left (223,0,31) to right (19,0,235); Glass alternates (204,204,204) and white, unlike opaque white. Solid, gradient and transparency behavior match."
     }
   },
   "findings": []
