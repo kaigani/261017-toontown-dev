@@ -91,6 +91,10 @@
     "23": {
       "status": "DONE",
       "note": "Real add, drag, style and palette-name changes each undo and redo through real Ctrl+Z/Ctrl+Y, with history moving once each way. At every state all rows/values/current mark and selectors match document lists and scene styles; all 72 comparisons pass."
+    },
+    "24": {
+      "status": "DONE",
+      "note": "Tint +100 red produces saturated values and matching chips (Green #64FF00FF, Blue #6400FFFF, Fade blue stop #6400FFFF). Agent import adds selector options. A real Dropper pick of the repainted rectangle switches the panel to Rev Second with Second current."
     }
   },
   "findings": [
