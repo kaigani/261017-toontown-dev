@@ -1,6 +1,6 @@
 """M7 C7.1b: the colour window's budgets in the running application (plan §6; rulings G-6, F-39).
 
-Usage: python scripts/c71b-window-measure.py <toontown binary> <out dir> [--runs N] [--bounds workstation|ci]
+Usage: python scripts/c71b-window-measure.py <toontown binary> <out dir> [--runs N] [--panel] [--bounds workstation|ci]
 
 Pinned both ways (F-39), `{cores}` in the out dir naming the core type:
   scripts/pinned-receipt.ps1 -Exe python -Arguments '-X utf8 scripts/c71b-window-measure.py target/release/toontown.exe
@@ -146,26 +146,30 @@ window.__ttColour = window.__ttColour || (() => {
   // The window's own commands between `trips(t0)` and the function it answers (G-21 item 4: where a mount's time goes):
   // each with its start and end from `t0`, its answer's size, and the time one decode of that answer takes.
   const trips = (t0) => {
-    const own = window.__TAURI_INTERNALS__;
+    const was = window.fetch;
     const out = [];
-    const was = own.invoke;
-    own.invoke = (command, args, options) => {
+    const bodies = [];
+    window.fetch = (url, options) => {
+      const p = was.call(window, url, options);
+      const at = String(url?.url ?? url);
+      if (!at.includes('ipc')) return p;
       const start = performance.now() - t0;
-      const name = command === 'run_command' ? JSON.parse(args.json).command : command;
-      const p = was.call(own, command, args, options);
-      p.then((r) => {
-        const end = performance.now() - t0;
-        const bytes = typeof r === 'string' ? r.length : (r?.byteLength ?? 0);
-        out.push({ name, start, end, bytes, raw: bytes > 100000 ? r : null });
-      }, () => undefined);
+      let name = at.split('/').pop();
+      try { name = JSON.parse(JSON.parse(options.body).json).command ?? name; } catch { /* a host call */ }
+      bodies.push(p.then(async (r) => {
+        const b = await r.clone().arrayBuffer();
+        out.push({ name, start, end: performance.now() - t0, bytes: b.byteLength, raw: b });
+      }, () => undefined));
       return p;
     };
-    return () => {
-      own.invoke = was;
+    return async () => {
+      window.fetch = was;
+      await Promise.all(bodies);
       return out.map(({ raw: r, ...x }) => {
-        if (r === null) return x;
+        if (x.bytes < 100000 || !x.name.startsWith('colour.')) return x;
         const d0 = performance.now();
-        dec(r);
+        const text = JSON.parse(new TextDecoder().decode(r));
+        if (typeof text === 'string') JSON.parse(text);
         return { ...x, decodeMs: performance.now() - d0 };
       });
     };
@@ -252,7 +256,7 @@ def stats(xs: list) -> dict:
     return {"n": len(xs), "p50Ms": pct(xs, 0.5), "p95Ms": pct(xs, 0.95), "maxMs": round(max(xs), 3) if xs else None}
 
 
-async def measure(s, cdp, runs: int, work: Path) -> dict:
+async def measure(s, cdp, runs: int, work: Path, panel_only: bool = False) -> dict:
     async def cmd(name: str, params: dict | None = None) -> dict:
         env = await e2e.run_cmd(s, name, params or {})
         if env.get("status") != "ok":
@@ -331,6 +335,93 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
     await until("window.__ttColour.drawnCount(%s) >= 0" % json.dumps(view), "the Drawing view's summary")
     await asyncio.sleep(1.0)
 
+    async def panel() -> None:
+        # ----- G-6: the Colour panel with a 10,000-swatch palette --------------------------------------------------------
+        big = await cmd("colour.palette.create", {"name": "Ten thousand", "makeCurrent": True, "swatches": [
+            {"name": f"S{i:05d}", "value": {"rgba": "#%02X%02X%02XFF" % (i % 256, (i // 256) % 256, (i * 7) % 256)}}
+            for i in range(BIG)]})
+        ids = big["colourIds"]
+        await cmd("colour.swatchNames.set", {"visible": True})
+        await cmd("window.panel.set", {"panelId": "colour", "visible": True, "floating": False})
+        await until("!!document.querySelector('[data-tt-id^=\"colour.swatch.\"]')", "the panel's rows")
+        async def mount(traced: bool) -> dict:
+            js("window.__ttColour.call('run_command', %s)" % json.dumps(
+                {"command": "window.panel.set", "params": {"panelId": "colour", "visible": False}}))
+            await until("!document.querySelector('[data-tt-id=\"colour\"]')", "the panel hidden")
+            await asyncio.sleep(0.5)
+            r = js("(async (traced) => { const m = window.__ttColour; const t0 = performance.now();"
+                   " const done = traced ? m.trips(t0) : null;"
+                   " const p = m.appear('[data-tt-id^=\"colour.swatch.\"]', t0); const r = await m.inv('run_command', "
+                   "{command: 'window.panel.set', params: {panelId: 'colour', visible: true, floating: false}});"
+                   " if (r.error) return {error: r.error}; const ms = await p; if (ms === null) return {error: 'no rows'};"
+                   " await new Promise((s) => setTimeout(s, traced ? 1500 : 0));"
+                   " return {ms, trips: done ? await done() : []}; })(%s)" % json.dumps(traced))
+            if "error" in r:
+                raise RuntimeError(f"panel mount: {r['error'][:400]}")
+            return r
+
+        # The same mount with the 3-swatch palette first: docking a panel mounts the whole dock again, whatever it shows.
+        await cmd("colour.palette.select", {"paletteId": pal})
+        await asyncio.sleep(1.0)
+        small = [(await mount(False))["ms"] for _ in range(MOUNTS)]
+        out["panelMountSmall"] = {**stats(small), "samples": small, "swatches": 3}
+        await cmd("colour.palette.select", {"paletteId": big["paletteId"]})
+        await asyncio.sleep(1.0)
+        mounts = [(await mount(False))["ms"] for _ in range(MOUNTS)]
+        # One more mount with its commands recorded (their answers are copied to size them, so it is not in the timed
+        # runs): a read that begins after the rows are up is the read after the event subscription.
+        traced = await mount(True)
+        # And one under the profiler: the page's own time by function, the idle time apart.
+        cdp.call("Profiler.enable", {})
+        cdp.call("Profiler.start", {})
+        profiled = await mount(False)
+        prof = (cdp.call("Profiler.stop", {}).get("result") or {}).get("profile") or {}
+        own: dict = {}
+        names = {n["id"]: n["callFrame"] for n in prof.get("nodes") or []}
+        for node, us in zip(prof.get("samples") or [], prof.get("timeDeltas") or []):
+            f = names.get(node) or {}
+            key = f"{f.get('functionName') or '(anonymous)'}:{f.get('lineNumber')}:{f.get('columnNumber')}"
+            own[key] = own.get(key, 0) + us / 1000
+        out["panelMount"] = {**stats(mounts), "samples": mounts, "swatches": BIG,
+                             "traced": {"ms": traced["ms"], "allCalls": len(traced["trips"]), "colourCalls": sorted(
+                                 (x for x in traced["trips"] if x["name"].startswith("colour.")),
+                                 key=lambda x: x["start"])},
+                             "profiled": {"ms": profiled["ms"], "selfMs": dict(sorted(
+                                 ((k, round(v, 1)) for k, v in own.items()), key=lambda x: -x[1])[:15])}}
+
+        scrolls = []
+        for i in range(runs):
+            row = (i * 2654435761) % BIG
+            r = js("(async (id, row) => { const m = window.__ttColour; const el = document.querySelector("
+                   "'[data-tt-id=\"colour.swatches\"]'); const h = el.scrollHeight / %d; const t0 = performance.now();"
+                   " const p = m.appear('[data-tt-id=\"colour.swatch.' + id + '\"]', t0); el.scrollTop = row * h;"
+                   " const ms = await p; return ms === null ? {error: 'row ' + row + ' not shown'} : {ms}; })(%s, %d)"
+                   % (BIG, json.dumps(ids[row]), row))
+            if "error" in r:
+                raise RuntimeError(f"panel scroll: {r['error'][:400]}")
+            scrolls.append(r["ms"])
+        out["panelScroll"] = {**stats(scrolls), "samples": scrolls, "swatches": BIG}
+
+        # A swatch in view: the list scrolled to its row; the canvas draws Bob (no zone uses it), so the frame is the panel's.
+        target = ids[BIG // 2]
+        js("(() => { const el = document.querySelector('[data-tt-id=\"colour.swatches\"]'); el.scrollTop = %d * "
+           "el.scrollHeight / %d; return true; })()" % (BIG // 2, BIG))
+        await until("!!document.querySelector('[data-tt-id=\"colour.swatch.%s\"]')" % target, "the target row")
+        pc = await commits(target, f'[data-tt-id="colour.swatch.{target}"]')
+        one = js("(async () => { const m = window.__ttColour; const t0 = performance.now(); const done = m.trips(t0); const r ="
+                 " await m.inv('run_command', {command: 'colour.swatch.set', params: {colourId: %s, rgba: '#123456FF'}});"
+                 " await new Promise((s) => setTimeout(s, 2000)); return {answer: r.ms, trips: await done()}; })()" % json.dumps(target))
+        # The panel's figure is the row's; the canvas frame (no zone uses the swatch) is beside it.
+        row = pc.pop("row")
+        out["panelCommit"] = {**row, "canvasFrame": {k: pc[k] for k in ("n", "p50Ms", "p95Ms", "maxMs")},
+                              "answer": pc["answer"], "swatches": BIG, "oneCommitAnswerMs": one["answer"],
+                              "oneCommitColourCalls": sorted(
+                                  (x for x in one["trips"] if x["name"].startswith("colour.")),
+                                  key=lambda x: x["start"])}
+
+    if panel_only:
+        await panel()
+        return out
     out["commitSample"] = {**await commits(paint), "scene": "Bob (a painted rectangle) and Ann (an ellipse)"}
     ms, answers, frames = [], [], []
     for i in range(runs):
@@ -402,64 +493,11 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
     out["editTexture"] = {**stats(moves), "samples": moves, "handle": [hx, hy]}
     await cmd("tool.active.set", {"toolId": "select"})
 
-    # ----- G-6: the Colour panel with a 10,000-swatch palette --------------------------------------------------------
-    big = await cmd("colour.palette.create", {"name": "Ten thousand", "makeCurrent": True, "swatches": [
-        {"name": f"S{i:05d}", "value": {"rgba": "#%02X%02X%02XFF" % (i % 256, (i // 256) % 256, (i * 7) % 256)}}
-        for i in range(BIG)]})
-    ids = big["colourIds"]
-    await cmd("colour.swatchNames.set", {"visible": True})
-    await cmd("window.panel.set", {"panelId": "colour", "visible": True, "floating": False})
-    await until("!!document.querySelector('[data-tt-id^=\"colour.swatch.\"]')", "the panel's rows")
-    mounts = []
-    for _ in range(MOUNTS):
-        js("window.__ttColour.call('run_command', %s)" % json.dumps(
-            {"command": "window.panel.set", "params": {"panelId": "colour", "visible": False}}))
-        await until("!document.querySelector('[data-tt-id=\"colour\"]')", "the panel hidden")
-        r = js("(async () => { const m = window.__ttColour; const t0 = performance.now(); const done = m.trips(t0);"
-               " const p = m.appear('[data-tt-id^=\"colour.swatch.\"]', t0); const r = await m.inv('run_command', {command: "
-               "'window.panel.set', params: {panelId: 'colour', visible: true, floating: false}}); if (r.error) return"
-               " {error: r.error}; const ms = await p; await new Promise((s) => setTimeout(s, 1500)); const trips = done();"
-               " return ms === null ? {error: 'no rows'} : {ms, trips}; })()")
-        if "error" in r:
-            raise RuntimeError(f"panel mount: {r['error'][:400]}")
-        mounts.append(r["ms"])
-        trips = r["trips"]
-    # The last mount's commands, in order of their start: a read that begins after the rows are up is the re-read after
-    # the event subscription.
-    out["panelMount"] = {**stats(mounts), "samples": mounts, "swatches": BIG, "lastMountMs": mounts[-1],
-                         "lastMountTrips": sorted(trips, key=lambda x: x["start"])}
-
-    scrolls = []
-    for i in range(runs):
-        row = (i * 2654435761) % BIG
-        r = js("(async (id, row) => { const m = window.__ttColour; const el = document.querySelector("
-               "'[data-tt-id=\"colour.swatches\"]'); const h = el.scrollHeight / %d; const t0 = performance.now();"
-               " const p = m.appear('[data-tt-id=\"colour.swatch.' + id + '\"]', t0); el.scrollTop = row * h;"
-               " const ms = await p; return ms === null ? {error: 'row ' + row + ' not shown'} : {ms}; })(%s, %d)"
-               % (BIG, json.dumps(ids[row]), row))
-        if "error" in r:
-            raise RuntimeError(f"panel scroll: {r['error'][:400]}")
-        scrolls.append(r["ms"])
-    out["panelScroll"] = {**stats(scrolls), "samples": scrolls, "swatches": BIG}
-
-    # A swatch in view: the list scrolled to its row; the canvas draws Bob (no zone uses it), so the frame is the panel's.
-    target = ids[BIG // 2]
-    js("(() => { const el = document.querySelector('[data-tt-id=\"colour.swatches\"]'); el.scrollTop = %d * "
-       "el.scrollHeight / %d; return true; })()" % (BIG // 2, BIG))
-    await until("!!document.querySelector('[data-tt-id=\"colour.swatch.%s\"]')" % target, "the target row")
-    pc = await commits(target, f'[data-tt-id="colour.swatch.{target}"]')
-    one = js("(async () => { const m = window.__ttColour; const t0 = performance.now(); const done = m.trips(t0); const r ="
-             " await m.inv('run_command', {command: 'colour.swatch.set', params: {colourId: %s, rgba: '#123456FF'}});"
-             " await new Promise((s) => setTimeout(s, 2000)); return {answer: r.ms, trips: done()}; })()" % json.dumps(target))
-    # The panel's figure is the row's; the canvas frame (no zone uses the swatch) is beside it.
-    row = pc.pop("row")
-    out["panelCommit"] = {**row, "canvasFrame": {k: pc[k] for k in ("n", "p50Ms", "p95Ms", "maxMs")},
-                          "answer": pc["answer"], "swatches": BIG, "oneCommitAnswerMs": one["answer"],
-                          "oneCommitTrips": sorted(one["trips"], key=lambda x: x["start"])}
+    await panel()
     return out
 
 
-async def session(app: str, out: Path, runs: int) -> dict:
+async def session(app: str, out: Path, runs: int, panel_only: bool) -> dict:
     work = Path(tempfile.mkdtemp(prefix="tt-c71b-measure-"))
     user = work / "user"
     (user / "Settings").mkdir(parents=True)
@@ -488,7 +526,7 @@ async def session(app: str, out: Path, runs: int) -> dict:
             await s.initialize()
             await e2e.gui_tree(s, run, lambda r: e2e.by_id(r, "startScreen") is not None, "the GUI is up")
             cdp = d39.Cdp(d39.CDP_PORT)
-            return await measure(s, cdp, runs, work)
+            return await measure(s, cdp, runs, work, panel_only)
     finally:
         with contextlib.suppress(Exception):
             e2e.stop(proc)
@@ -499,6 +537,7 @@ def main() -> int:
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--runs", type=int, default=60)
+    ap.add_argument("--panel", action="store_true", help="the Colour panel's populations alone")
     ap.add_argument("--bounds", choices=sorted(BOUNDS), default="workstation")
     a = ap.parse_args()
     if sys.platform != "win32":
@@ -508,10 +547,10 @@ def main() -> int:
     out = Path(a.out.replace("{cores}", os.environ.get("TT_CORES", "unpinned")))
     out.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
-    pops = asyncio.run(session(str(Path(a.app).resolve()), out, a.runs))
+    pops = asyncio.run(session(str(Path(a.app).resolve()), out, a.runs, a.panel))
     bounds = BOUNDS[a.bounds]
     checks = {k: {"p95Ms": pops[k]["p95Ms"], "boundMs": v, "met": pops[k]["p95Ms"] is not None and pops[k]["p95Ms"] <= v}
-              for k, v in bounds.items()}
+              for k, v in bounds.items() if k in pops}
     record = {"kind": "toontown.c71b.window-measure", "cores": os.environ.get("TT_CORES", "unpinned"),
               "machine": platform.processor(), "runs": a.runs, "bounds": a.bounds, "checks": checks,
               "seconds": round(time.monotonic() - started, 1), "populations": pops}

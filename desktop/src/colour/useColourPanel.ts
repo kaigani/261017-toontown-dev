@@ -169,8 +169,13 @@ export function useColourPanel(): ColourPanelState {
               return;
             }
             // The swatches in the style the kernel resolves for the current scene, and the styles with their scenes.
-            const list = parseSwatchList(await run('colour.swatch.list', { paletteId: id }));
-            const styles = parseStyleList(await run('colour.style.list', { paletteId: id }));
+            // Asked together: a busy engine answers the second as soon as the first (G-21 item 4, the mount's time).
+            const [swatchAnswer, styleAnswer] = await Promise.all([
+              run('colour.swatch.list', { paletteId: id }),
+              run('colour.style.list', { paletteId: id }),
+            ]);
+            const list = parseSwatchList(swatchAnswer);
+            const styles = parseStyleList(styleAnswer);
             if (!list || !styles) {
               if (live()) show(null);
               return;

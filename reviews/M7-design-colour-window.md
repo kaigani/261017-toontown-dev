@@ -54,6 +54,7 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
     every swatch it is asked for, solids included;
   - the current colour: `colour.current.get`;
   - the scene's styles: `colour.sceneStyles.get`.
+  The swatches and the styles of the shown palette are asked for together (G-21 item 4).
   Each read kind has its own read gate (an answer applies only when newest) and its own queue (at most one more read
   in flight). The panel subscribes, reads, and reads again once subscribed.
 - **Re-reads by event, only what changed** (memory rule: one-command engine queues re-reads; `colourModel.readsFor`):
