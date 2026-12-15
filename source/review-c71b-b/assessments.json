@@ -83,6 +83,10 @@
     "21": {
       "status": "DONE",
       "note": "Replaced only Day image with a 48 by 24 cyan PNG. Artwork, reopened dimensions, and both style image records captured. A text file named .png is refused on the form and leaves document/history unchanged."
+    },
+    "22": {
+      "status": "DONE",
+      "note": "Tint Offset capture and real inputs record R=300 clamped to 255 with the slider at its end, a slider drag to about zero, H=-400 clamped to -360 in HSB, and Blending=150 clamped to 100."
     }
   },
   "findings": [

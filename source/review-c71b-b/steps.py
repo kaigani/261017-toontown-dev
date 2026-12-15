@@ -41,11 +41,19 @@ async def viewshot(t,label,view='drawingView'):
     from PIL import Image
     main(t);await asyncio.sleep(.7);r=t.rect(view+'.canvas');raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png','clip':{**{k:r[k] for k in ('x','y','width','height')},'scale':1}})['result']['data']);p=OUT/f'step{t.n:02}-{label}.png';p.write_bytes(raw)
     if len(raw)>=300000:raise RuntimeError('capture exceeds limit')
+    sampleSource='composited screenshot'
+    if 22<=t.n<=25:
+        # Read the canvas itself: the modal's dark backdrop changes screenshot RGB by 0.6.
+        expr='new Promise(resolve=>requestAnimationFrame(()=>resolve('+t.q(view+'.canvas')+'.toDataURL("image/png"))))'
+        answer=t.page.call('Runtime.evaluate',{'expression':expr,'returnByValue':True,'awaitPromise':True})
+        url=answer['result']['result']['value'];raw=base64.b64decode(url.split(',',1)[1]);cp=OUT/f'step{t.n:02}-{label}-canvas.png';cp.write_bytes(raw)
+        if len(raw)>=300000:raise RuntimeError('canvas capture exceeds limit')
+        sampleSource=cp.name
     m=(await t.c('draw.viewMapping.get',{'view':view}))['drawingToView'];im=Image.open(io.BytesIO(raw)).convert('RGB');samples={}
     for name in ('Red','Green','Fade','Glow','Tex'):
         x,y=D.c42.apply(m,*t.ids[name+'Point']);x,y=round(x),round(y)
         samples[name]={'pixel':[x,y],'rgb':im.getpixel((x,y)) if 0<=x<im.width and 0<=y<im.height else None}
-    t.rec(label,{'view':view,'mapping':m,'samples':samples,'summary':summary(t,view),'capture':p.name});return samples
+    t.rec(label,{'view':view,'mapping':m,'samples':samples,'summary':summary(t,view),'capture':p.name,'sampleSource':sampleSource});return samples
 async def close(t,ok=False):
     t.click('colourEditor.ok' if ok else 'colourEditor.cancel');await asyncio.sleep(.8);main(t)
 async def mapping(t,name):return await t.c('colour.fillMapping.get',{'drawingId':t.ids['drawing'],'objectId':t.ids[name+'Zone']})
