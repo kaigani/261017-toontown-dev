@@ -23,7 +23,13 @@
     "6": {
       "status": "DONE",
       "note": "Double-click Green opens its editor; closing without edits adds no undo. With the Red zone selected, double-click Blue opens its editor and recolours the zone Blue in one Set Colour step; Green stays unchanged."
+    },
+    "7": {
+      "status": "DONE",
+      "note": "Row and grid reorder work, including Red after Blue and Fade first, with one Move Colour step each. Outside-list release incorrectly moves Green to the end and adds a step: finding C71B-R1A-01."
     }
   },
-  "findings": []
+  "findings": [
+    "### C71B-R1A-01 - P2: releasing a drag outside the list reorders it\n\nRequirement: design note 3 section 3.3 says, \"Dragging out of the list cancels the move.\"\n\nReproduce: use the fixture; move Red after Blue, then Fade before Green. Drag Green from its row centre to 60 CSS pixels left of the list at the vertical middle of the list, and release (twelve waypoints, foreground checked). The order changes from Fade, Green, Blue, Red, Glass to Fade, Blue, Red, Glass, Green and history advances from 11 to 12 with Move Colour. The expected result is unchanged order and history. The row holds pointer capture and its outside release is clamped to an index. Evidence: `reviews/evidence/M7-C7.1b-r1a/step07.json`, checks Fade first and outside release."
+  ]
 }
