@@ -19,6 +19,10 @@
     "5": {
       "status": "DONE",
       "note": "Physical typed entries and Tab clamp R/H/S/alpha to 255/359/100/0. RGB 10/20/30 independently implies HSV 210/66.67/11.76; conversion fields and committed #0A141E00 recorded."
+    },
+    "6": {
+      "status": "DONE",
+      "note": "H slider drag preserves S/V (within integer rounding); R slider drag preserves G/B. Real axis selectors, slider drags, before/after fields and Cancel recorded."
     }
   },
   "findings": [
