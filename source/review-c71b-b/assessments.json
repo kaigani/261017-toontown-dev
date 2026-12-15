@@ -75,6 +75,10 @@
     "19": {
       "status": "DONE",
       "note": "Created a skeleton, opened its Properties Element page, picked RGB 17/34/51 and confirmed. Bone colour and one-step history recorded; another change then own Cancel leaves colour and history unchanged."
+    },
+    "20": {
+      "status": "DONE",
+      "note": "Double-click Tex opens texture properties. Size 64 by 32 is text, not an editable field. Renaming Cloth and unticking Tile commits both in one Edit Texture step. A later name edit and Cancel leave the committed values intact."
     }
   },
   "findings": [
