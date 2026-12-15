@@ -46,6 +46,7 @@ class Test:
         if double:time.sleep(.07);button(True,h=self.handle);button(False,h=self.handle)
         time.sleep(.35)
     def drag(self,a,b):
+        self.out.setdefault('gestures',[]).append({'from':a,'to':b,'waypoints':12,'foregroundChecked':True})
         self.move(*a);button(True)
         for k in range(1,13):self.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
         button(False);time.sleep(.6)
@@ -145,6 +146,7 @@ class Test:
     async def editor_close(self):
         await asyncio.sleep(3)
         p=D.Cdp(D.CDP_PORT,surface='colourEditor');self.rec('editor',p.js('document.body.innerText'))
+        self.out.setdefault('editors',[]).append(p.js('({name:document.querySelector(\'[data-tt-id="colourEditor.name"]\')?.value,fields:[...document.querySelectorAll("input")].map(e=>({id:e.dataset.ttId,value:e.value}))})'))
         h=D.u32.FindWindowW(None,'Colour Editor');r=p.js('document.querySelector(\'[data-tt-id="colourEditor.cancel"]\').getBoundingClientRect().toJSON()')
         self.move(r['x']+r['width']/2,r['y']+r['height']/2,h,p);button(True,h=h);button(False,h=h);time.sleep(.6);front()
     def native(self):
