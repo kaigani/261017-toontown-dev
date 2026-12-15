@@ -59,6 +59,10 @@
     "15": {
       "status": "DONE",
       "note": "Clicking stop 1 shows blue. Clicking the bar's middle adds selected stop 0.5 with (128,0,128,255), independently expected from linear channel interpolation (127.5 rounded). Artwork retains the red-to-blue appearance and OK reads three sorted stops."
+    },
+    "16": {
+      "status": "DONE",
+      "note": "Dragged the middle stop past the last and beyond the bar; committed positions are clamped and sorted. Reopened, dragged one stop down to remove it, then another down with only two left; final two-stop value and captures recorded."
     }
   },
   "findings": [
