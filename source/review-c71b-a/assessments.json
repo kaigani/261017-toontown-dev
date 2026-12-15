@@ -19,6 +19,10 @@
     "5": {
       "status": "DONE",
       "note": "Real Select click selects the Red zone. Clicking Blue changes only that zone, adds exactly one Set Colour step, and real Ctrl+Z restores Red; Green remains unchanged."
+    },
+    "6": {
+      "status": "DONE",
+      "note": "Double-click Green opens its editor; closing without edits adds no undo. With the Red zone selected, double-click Blue opens its editor and recolours the zone Blue in one Set Colour step; Green stays unchanged."
     }
   },
   "findings": []
