@@ -100,14 +100,14 @@ async def run_step(t,n):
         # Read the native dialog's accessibility names for its actual folder, without input.
         import subprocess
         folder=subprocess.run(['powershell.exe','-NoProfile','-Command','Add-Type -AssemblyName UIAutomationClient; $h=[IntPtr]'+str(int(t.native()))+'; $r=[System.Windows.Automation.AutomationElement]::FromHandle($h); $r.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name}'],capture_output=True,text=True)
-        t.rec('nativeDialogLocation',[s for s in folder.stdout.splitlines() if str(FILES) in s or 'Address:' in s]);await t.file(FILES/'bad.png');await state('bad image');await t.shot('refusal',None)
+        t.rec('nativeDialogLocation',[s for s in folder.stdout.splitlines() if str(FILES) in s or 'Address:' in s]);await t.file(FILES/'bad.png');await state('bad image');await t.shot('refusal',None);t.rec('refusal',t.tree('message'));t.click('message.ok')
     elif n==19:
         h=await history();t.menu('exportPalette');t.rec('chooser',t.tree('colour.export'));await t.shot('chooser',None)
         t.click('colour.export.none');t.rec('clear',t.tree('colour.export'));t.check('none disables OK',t.js(t.q('colour.export.submit')+'.disabled'))
         t.click('colour.export.all');t.click('colour.export.submit');await t.file(FILES/'exported');t.check('extension appended',(FILES/'exported.animpal').exists());t.check('no undo',await history()==h)
     elif n==20:
         h=await history();t.menu('importPalette');await t.file(FILES/'exported.animpal');s=await state('imported');t.check('one Import Palette',await history()==h+1);await undo();await state('undone')
-        (FILES/'bad.animpal').write_text('invalid palette\n',encoding='utf-8');h=await history();t.menu('importPalette');await t.file(FILES/'bad.animpal');await state('refused');await t.shot('refused',None);t.check('invalid no undo',await history()==h)
+        (FILES/'bad.animpal').write_text('invalid palette\n',encoding='utf-8');h=await history();t.menu('importPalette');await t.file(FILES/'bad.animpal');await state('refused');await t.shot('refused',None);t.check('invalid no undo',await history()==h);t.rec('refusal',t.tree('message'));t.click('message.ok')
     elif n==21:
         t.click(t.sw('Green'),right=True);a=t.tree('colour.contextMenu.');t.rec('rightMenu',a);key(0x1b);b=t.menu();t.rec('buttonMenu',b);t.check('same menu items',[r['id'] for r in a]==[r['id'] for r in b]);await t.shot('menu');key(0x1b)
     elif n==22:
@@ -129,6 +129,9 @@ async def run_step(t,n):
         await c('colour.paint.apply',{'objectIds':[i['RedZone']],'colourId':i['second']});await c('colour.palette.select',{'paletteId':i['pal']});await c('tool.active.set',{'toolId':'dropper'});await t.canvas_click(-110,0);s=await state('dropper',True);t.check('dropper switched palette',s['current']['paletteId']==i['pal2'] and s['current']['colourId']==i['second'])
     elif n==25:
         await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(1);t.rec('noProject',t.tree());t.click('colour.addColour');t.rec('afterClick',t.tree());t.rec('body',t.js('document.body.innerText'));t.menu();t.rec('menu',t.tree('colour.contextMenu.'));await t.shot('disabled');key(0x1b)
+        for id in ('colour.palette','colour.style','colour.addColour'):
+            t.move(*t.centre(id));await asyncio.sleep(1.2);await t.shot('hover-'+id.split('.')[-1],native=True)
+        t.rec('messages',t.tree('message'));return
     elif n==26:
         for name in ('Green','Glass'):
             t.move(*t.centre(t.sw(name)));await asyncio.sleep(1.3);t.rec(name+'Usage',t.js(t.q('colour.usage')+'.textContent'));await t.shot(name+'-usage')

@@ -67,6 +67,10 @@
     "17": {
       "status": "DONE",
       "note": "Delete Colour removes Red without a question, adds one Remove Colour step, and selects Green. Red artwork remains sampled (255,0,0); real Ctrl+Z restores Red in its original first position."
+    },
+    "18": {
+      "status": "DONE",
+      "note": "Cancel is unchanged. Own 16x16 PNG creates Texture, tile true/deformable false, with its two-colour image in the chip. The next native chooser address is the PNG folder. Renamed text image is refused by filename with no document/history change; error is closed."
     }
   },
   "findings": [

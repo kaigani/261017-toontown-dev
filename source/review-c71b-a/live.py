@@ -13,15 +13,15 @@ def front(h=None):
     if D.u32.GetForegroundWindow()!=h and not D.c42.ensure_foreground(h):raise RuntimeError('foreground verification failed')
     return h
 D.front=front
-def key(v,*mods,h=None):
+def key(v,*mods,h=None,pause=.13):
     front(h)
     for down,vs in [(True,(*mods,v)),(False,reversed((*mods,v)))]:
         for k in vs:
             front(h);i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(k,0),(8 if down else 10)|(1 if k in (0x23,0x24,0x25,0x26,0x27,0x28,0x2e) else 0),0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
-    time.sleep(.13)
+    time.sleep(pause)
 def text(s,h=None):
     for ch in s:
-        v=D.u32.VkKeyScanW(ord(ch));key(v&255,*([0x10] if v&256 else []),h=h)
+        v=D.u32.VkKeyScanW(ord(ch));key(v&255,*([0x10] if v&256 else []),h=h,pause=.01)
 def move_screen(x,y,h=None):
     p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p))
     for k in range(1,7):front(h);D.u32.SetCursorPos(round(p.x+(x-p.x)*k/6),round(p.y+(y-p.y)*k/6));time.sleep(.008)
