@@ -27,6 +27,10 @@
     "7": {
       "status": "DONE",
       "note": "Known defect: alpha has no slider; used numeric field as instructed. Captured pending alpha 0, 255 and 128 and committed Green alpha 128."
+    },
+    "8": {
+      "status": "DONE",
+      "note": "Known defect: previous-chip activation omitted. Pending and previous style values captured; both chip elements have zero size (C71B-R1B-01), so visible differing chips cannot be captured. Cancel leaves no step."
     }
   },
   "findings": [
