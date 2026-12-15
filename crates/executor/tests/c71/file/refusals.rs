@@ -100,3 +100,37 @@ fn import_refusals_import_nothing() {
     assert!(import(&h, &p, json!({})).error.is_none());
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Finding SB-12 (ruling G-16 item 11): a relative or malformed export path answers 03's `colour.invalidPath`; a path
+/// outside an agent's roots keeps its own code, `fs.outsideRoots`. (The empty string is refused by the argument layer
+/// as `arg.invalid`, ruling G-18 item 6.)
+#[test]
+fn malformed_export_paths_answer_the_colour_code_and_roots_keep_theirs() {
+    let d = dir();
+    let h = fixture();
+    let exp = |params: serde_json::Value| run(&h, "colour.palette.export", params);
+    refused(&h, "colour.invalidPath", || exp(json!({ "paletteIds": [MAIN], "path": "relative.animpal" })));
+    let nul = format!("{}\u{0}x.animpal", s(&d.join("a")));
+    refused(&h, "colour.invalidPath", || exp(json!({ "paletteIds": [MAIN], "path": nul })));
+    assert_eq!(listing(&d), Vec::<String>::new(), "nothing written");
+    let allowed = d.join("allowed");
+    std::fs::create_dir(&allowed).unwrap();
+    h.grant_roots("s1", vec![allowed.clone()]).unwrap();
+    let agent = |path: &std::path::Path| {
+        h.invoke(tt_executor::Invocation {
+            command: "colour.palette.export".into(),
+            params: json!({ "paletteIds": [MAIN], "path": s(path) }),
+            options: Default::default(),
+            origin: tt_executor::Origin::Agent {
+                session: "s1".into(),
+                name: "test".into(),
+                scopes: [tt_registry::Scope::Ui, tt_registry::Scope::FilesWrite].into_iter().collect(),
+            },
+        })
+    };
+    let e = agent(&d.join("outside.animpal")).error.unwrap();
+    assert_eq!(e.code, "fs.outsideRoots", "{e:?}");
+    assert!(agent(&allowed.join("inside.animpal")).is_ok(), "inside the roots");
+    assert_eq!(listing(&d), ["allowed"]);
+    let _ = std::fs::remove_dir_all(&d);
+}

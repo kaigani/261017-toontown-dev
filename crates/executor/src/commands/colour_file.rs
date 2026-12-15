@@ -106,7 +106,11 @@ fn export_path(cx: &Cx, given: &str) -> Result<PathBuf, CommandError> {
     if given.trim().is_empty() {
         return Err(err("colour.invalidPath", "the export path is empty", json!({ "pointer": "/path" })));
     }
-    let mut p = crate::persistence::path_param(cx, given, "/path")?;
+    // A relative or malformed path is 03's `colour.invalidPath` (finding SB-12, ruling G-16 item 11); a refusal of the
+    // agent's roots keeps its own code.
+    let mut p = crate::persistence::path_param(cx, given, "/path").map_err(|e| {
+        if e.code == "fs.invalidPath" { CommandError { code: "colour.invalidPath".to_owned(), ..e } } else { e }
+    })?;
     if p.extension().is_none() {
         p.set_extension("animpal");
     }
