@@ -59,6 +59,10 @@
     "15": {
       "status": "DONE",
       "note": "Duplicate Style inserts Style 1 after Day and selects it for the scene. Renaming it Day is refused in place. Delete Style asks no question; with one left the visible item is aria-disabled with a reason and hover capture."
+    },
+    "16": {
+      "status": "DONE",
+      "note": "Add Colour after Green creates/current-selects New 1 at index 2 with #00FF00FF. After Fade it creates/current-selects New 2 immediately after Fade with #FF0000FF, independently expected from its first stop."
     }
   },
   "findings": [
