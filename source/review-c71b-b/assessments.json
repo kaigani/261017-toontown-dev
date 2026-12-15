@@ -51,6 +51,10 @@
     "13": {
       "status": "DONE",
       "note": "Day-only edit preserves Night #800000FF. Switching styles commits pending #FF2850FF to Day, never Night. Known defect C71B-R1A-03: Drawing stays Day (255,40,80) immediately, after actual hide/show (moved out of centre first), frame 2/back, a Night edit to #700000FF, agent Day/Night switching, and restart. Camera and exported PNG show Night (112,0,0), including restarted Camera. Export has 12,832 exact Night-colour pixels and zero Day-colour pixels. Full samples: step13-style-summary.json and step313.json."
+    },
+    "14": {
+      "status": "DONE",
+      "note": "Real Kind changes convert every style to two same-colour endpoints then back to Solid. Gradient controls and history recorded; two immediate kind switches make two steps. Separate disabled Shape control is absent."
     }
   },
   "findings": [
