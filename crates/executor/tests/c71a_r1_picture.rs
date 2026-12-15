@@ -92,8 +92,8 @@ fn case27_no_recovery_grey() {
     let c = ok(&h, "colour.swatch.create", json!({"value":{"rgba":"#3070B0FF"}}))["colourId"].clone();
     let d = new_drawing(&h);
     rect(&h, &d, 300.0, Some(&c));
-    ok(&h, "doc.object.patch", json!({"targets":[d],"props":{"colourRecovery":[]}}));
     ok(&h, "colour.swatch.delete", json!({"colourId":c}));
+    ok(&h, "doc.object.patch", json!({"targets":[d],"props":{"colourRecovery":[]}}));
     let (_, px) = render(&h, &d, None);
     assert!(
         px.as_chunks::<4>()
