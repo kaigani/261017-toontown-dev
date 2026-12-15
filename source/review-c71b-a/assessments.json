@@ -31,6 +31,10 @@
     "8": {
       "status": "DONE",
       "note": "Down selects Green then Blue and Enter opens the editor. After closing and refocusing by a real click, Delete has no effect despite verified focus and no open menu/dialog: C71B-R1A-02."
+    },
+    "9": {
+      "status": "DONE",
+      "note": "Real selector choices show Rev Second with its first swatch current, then Rev Colours with Red current. Neither switch adds an undo step."
     }
   },
   "findings": [
