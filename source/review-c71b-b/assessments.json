@@ -3,6 +3,10 @@
     "1": {
       "status": "DONE",
       "note": "Name, combined Kind/shape list, area, slider, six axis selectors and fields, alpha field, Deformable and OK/Cancel exist. Known defect: no alpha slider. Chips have zero size and component labels are absent; gradient bar is absent on solid, and no separate disabled Shape exists (C71B-R1B-01)."
+    },
+    "2": {
+      "status": "DONE",
+      "note": "Held drag previews artwork at (167,59,59), while colour.swatch.get stays #FF0000FF and history stays 14. Known defect: pending panel chip stays red; captured and excluded."
     }
   },
   "findings": [

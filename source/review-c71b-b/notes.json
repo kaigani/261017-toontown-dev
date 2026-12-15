@@ -1,0 +1,15 @@
+{
+ "2":"Held drag previews artwork at (167,59,59), while colour.swatch.get stays #FF0000FF and history stays 14. Known defect: pending panel chip stays red; captured and excluded.",
+ "3":"OK closes and commits the displayed pending value in one Edit Colour step. Real list-focus Ctrl+Z restores #FF0000FF in document, artwork and chip; captures and histories recorded.",
+ "4":"Dragged colour and typed G=200, then Cancel. Document, artwork and chip return to original red and history makes no step.",
+ "5":"Physical typed entries and Tab clamp R/H/S/alpha to 255/359/100/0. RGB 10/20/30 independently implies HSV 210/66.67/11.76; conversion fields and committed #0A141E00 recorded.",
+ "6":"H slider drag preserves S/V (within integer rounding); R slider drag preserves G/B. Real axis selectors, slider drags, before/after fields and Cancel recorded.",
+ "7":"Known defect: alpha has no slider; used numeric field as instructed. Captured pending alpha 0, 255 and 128 and committed Green alpha 128.",
+ "8":"Known defect: previous-chip activation omitted. Pending and previous style values captured; both chip elements have zero size (C71B-R1B-01), so visible differing chips cannot be captured. Cancel leaves no step.",
+ "9":"Pending Red retargets to Green through a real main-panel click, committing Red. A second Green edit closed through the native title-bar close button; target, values and separate histories recorded.",
+ "10":"Renamed Crimson, ticked Deformable, changed the colour and clicked OK. Each intermediate history and final fields recorded. Empty name tested by clearing and OK; resulting refusal/window and swatch state recorded.",
+ "11":"An agent set drops pending Red, refreshes fields/artwork and shows the specified dropped-edit line. Closing adds no step. Agent deletion with a new pending edit removes preview and leaves the application responsive.",
+ "12":"Agent close(commit:true) commits held pending colour in one Edit Colour step; close(commit:false) discards. Captured document, artwork and history around both closes.",
+ "14":"Real Kind changes convert every style to two same-colour endpoints then back to Solid. Gradient controls and history recorded; two immediate kind switches make two steps. Separate disabled Shape control is absent.",
+ "17":"First-stop colour drag held while capturing gradient artwork, then Cancel; committed gradient retained. Pending and restored pictures recorded."
+}
