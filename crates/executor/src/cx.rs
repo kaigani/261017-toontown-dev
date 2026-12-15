@@ -366,6 +366,11 @@ impl Cx {
         self.effects.push(Effect::Blob(name, std::sync::Arc::new(bytes)));
     }
 
+    /// Whether this call staged a binary entry of this name.
+    pub(crate) fn has_staged_blob(&self, name: &str) -> bool {
+        self.effects.iter().any(|e| matches!(e, Effect::Blob(n, _) if n == name))
+    }
+
     /// The bytes of a binary entry as this call sees it: one it staged, else the project's.
     pub(crate) fn blob_bytes(&self, name: &str) -> Option<std::sync::Arc<Vec<u8>>> {
         let staged = self.effects.iter().rev().find_map(|e| match e {

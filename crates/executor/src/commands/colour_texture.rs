@@ -90,9 +90,11 @@ fn load_failed(path: &str, pointer: &str, why: &str) -> CommandError {
     )
 }
 
-/// Whether `image` already names a texture entry of the open project (a value copied from a read).
+/// Whether `image` already names a texture entry of the open project (a value copied from a read), or one this call
+/// staged.
 pub(crate) fn is_project_texture(cx: &Cx, image: &str) -> bool {
-    image.starts_with("textures/") && cx.project().is_ok_and(|p| p.store.blobs.contains(image))
+    image.starts_with("textures/")
+        && (cx.has_staged_blob(image) || cx.project().is_ok_and(|p| p.store.blobs.contains(image)))
 }
 
 /// Decoded straight-alpha pixels checked against the texture bound.
@@ -133,13 +135,13 @@ pub(crate) struct Encoded {
     pub height: u32,
 }
 
-/// Keeps an encoded texture in the project package (not in a dry run) and answers its entry and size.
+/// Keeps an encoded texture for the project package and answers its entry and size. The entry is staged with the call
+/// ([`crate::cx::Effect::Blob`]): it enters the project's store only when the call is accepted, never for a dry run, a
+/// refusal or a rolled-back batch (finding SB-02, ruling G-16 item 2). Content-addressed, so staging it again is
+/// harmless; a save writes only the entries the document references (MED-04).
 pub(crate) fn keep(cx: &mut Cx, e: Encoded) -> (String, u32, u32) {
-    if !cx.dry_run()
-        && let Ok(p) = cx.project_mut()
-    {
-        // Content-addressed: storing it again is harmless; an entry no swatch references is dropped at the next save.
-        p.store.blobs.insert(e.entry.clone(), tt_persist::container::BlobData::Bytes(Arc::new(e.png)));
+    if !cx.dry_run() && !cx.has_staged_blob(&e.entry) {
+        cx.stage_blob(e.entry.clone(), e.png);
     }
     (e.entry, e.width, e.height)
 }
@@ -208,7 +210,7 @@ fn paint(cx: &Cx, kind: SwatchKind, v: &SwatchValue, side: f64) -> Option<Paint>
             })
         }
         SwatchValue::Texture(t) => {
-            let bytes = cx.project().ok()?.store.blobs.read(&t.image, 64 << 20).ok()?;
+            let bytes = cx.blob_bytes(&t.image)?;
             let (w, h, rgba) = tt_render::decode_png(&bytes, super::draw_render::MAX_TEXTURE_SIDE)?;
             let scale = side / f64::from(w.max(h).max(1));
             let (sw, sh) = (f64::from(w) * scale, f64::from(h) * scale);

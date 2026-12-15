@@ -36,7 +36,8 @@ pub fn import(h: &ExecutorHandle, path: &Path, extra: Value) -> Envelope {
     run(h, "colour.palette.import", p)
 }
 
-/// Everything an import can change: the colour state, every scene's style map, the revision and the history.
+/// Everything an import can change: the colour state, every scene's style map, the revision, the history and the
+/// project's binary entries (finding SB-10).
 pub fn snapshot(h: &ExecutorHandle) -> Value {
     let scenes = ok(h, "doc.object.find", json!({ "type": "scene", "limit": 100 }))["items"].clone();
     let maps: Vec<Value> = scenes
@@ -47,7 +48,7 @@ pub fn snapshot(h: &ExecutorHandle) -> Value {
         .collect();
     let all = ok(h, "colour.palette.list", json!({ "includeHidden": true }));
     json!({ "colour": colour_state(h), "maps": maps, "list": all, "rev": rev(h), "history": history(h).1,
-            "current": ok(h, "colour.current.get", json!({})) })
+            "current": ok(h, "colour.current.get", json!({})), "blobs": h.blob_names().unwrap() })
 }
 
 /// Runs `f`, which must be refused with `code`, and checks that nothing changed and no change event was sent.

@@ -162,8 +162,10 @@ fn a_texture_entry_that_is_not_an_image_is_refused() {
     let p = d.join("jpeg-named-png.animpal");
     let jpg = tt_io::image::encode_still(tt_io::image::StillFormat::Jpeg, &[9, 9, 9, 255], 1, 1, 90).unwrap();
     archive(&p, &texture_manifest("textures/a.png"), &[("textures/a.png", &jpg)]);
-    let env = import(&h, &p, json!({}));
-    assert!(env.error.is_none() || env.error.as_ref().unwrap().code == "colour.imageLoadFailed", "{env:?}");
+    // One answer (finding SB-10): it is accepted, and its texture enters the store.
+    let blobs = h.blob_names().unwrap().len();
+    ok(&h, "colour.palette.import", json!({ "path": s(&p) }));
+    assert_eq!(h.blob_names().unwrap().len(), blobs + 1);
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -407,5 +409,43 @@ fn the_central_directory_is_bounded_before_it_is_read() {
     let size = u32::from_le_bytes(small[eocd + 12..eocd + 16].try_into().unwrap()) as usize;
     let lying = file(&d, "lying.animpal", &pad_directory(&small, 2 * (46 + 3 * 65_535) - size + 1));
     assert_eq!(reason(&h, &lying), "corrupt");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Findings SB-02 and SB-10 (ruling G-16 items 2 and 8): a valid texture before an invalid one in the same file leaves
+/// no entry in the store when the import is refused; a batch whose later step fails keeps none of an accepted
+/// import's textures; an accepted import's texture is in the store.
+#[test]
+fn a_refused_or_rolled_back_import_keeps_no_texture() {
+    let d = dir();
+    let h = fixture();
+    let mut m = texture_manifest("textures/a.png");
+    let styles: Vec<String> =
+        m["palettes"][0]["styles"].as_array().unwrap().iter().map(|st| st["id"].as_str().unwrap().to_owned()).collect();
+    let second: serde_json::Map<String, Value> =
+        styles.iter().map(|st| (st.clone(), json!({ "image": "textures/b.png", "tile": true }))).collect();
+    m["palettes"][0]["swatches"].as_array_mut().unwrap().push(json!({ "colourId": "col_01K7YYYYYYYYYYYYYYYYYYYYY2",
+        "name": "Bad", "kind": "texture", "deformable": false, "values": second }));
+    let mixed = d.join("mixed.animpal");
+    let good_png = png(3, 3, [200, 10, 10, 255]);
+    archive(&mixed, &m, &[("textures/a.png", &good_png), ("textures/b.png", b"not an image at all")]);
+    let blobs = h.blob_names().unwrap();
+    refused(&h, "colour.imageLoadFailed", || import(&h, &mixed, json!({})));
+    assert_eq!(h.blob_names().unwrap(), blobs, "the valid first texture was not kept");
+    // An accepted import, then a failing step: the batch rolls back and keeps no texture either.
+    let good = d.join("good.animpal");
+    archive(&good, &texture_manifest("textures/a.png"), &[("textures/a.png", &good_png)]);
+    let before = snapshot(&h);
+    let failed = batch(
+        &h,
+        json!({ "label": "rolled back", "steps": [{ "id": "colour.palette.import", "params": { "path": s(&good) } },
+            { "id": "colour.swatch.move", "params": { "colourId": crate::support::sw("Skin"), "index": 99 } }] }),
+    );
+    assert!(!failed.is_ok(), "the batch must fail");
+    assert_eq!(snapshot(&h), before, "nothing of the import is kept, its texture included");
+    // Accepted: the texture enters the store with the call.
+    ok(&h, "colour.palette.import", json!({ "path": s(&good) }));
+    let after = h.blob_names().unwrap();
+    assert_eq!(after.len(), blobs.len() + 1, "{after:?}");
     let _ = std::fs::remove_dir_all(&d);
 }

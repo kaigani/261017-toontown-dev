@@ -841,12 +841,9 @@ fn texture(cx: &mut Cx, img: &tt_io::image::Rgba, name: &str) -> Result<(String,
         .map_err(|e| err("render.failed", e.to_string(), json!({})))?;
     let hash = tt_persist::fsx::sha256(&png);
     let entry = format!("textures/vectorize-{}.png", &hash[..16]);
-    if !cx.dry_run()
-        && let Ok(p) = cx.project_mut()
-    {
-        // Content-addressed, so inserting it again is harmless; like `doc.import.json`, the entry is stored with the
-        // call and an unreferenced entry is dropped at the next save.
-        p.store.blobs.insert(entry.clone(), tt_persist::container::BlobData::Bytes(Arc::new(png)));
+    if !cx.dry_run() && !cx.has_staged_blob(&entry) {
+        // Staged with the call: it enters the store only when the call is accepted (ruling G-16 item 2).
+        cx.stage_blob(entry.clone(), png);
     }
     let doc = cx.document()?.clone();
     let id = cx.new_id(ObjectType::Swatch)?.as_str().to_owned();

@@ -181,14 +181,12 @@ pub(crate) fn colour_palette_export(cx: &mut Cx, p: ExportParams) -> Result<Expo
     let body = serde_json::to_vec_pretty(&manifest).map_err(|e| write_failed(e.to_string()))?;
     z.add_bytes("palettes.json", &body, Method::Deflate).map_err(|e| write_failed(e.to_string()))?;
     let mut written = 0u32;
-    {
-        let project = cx.project()?;
-        for t in &textures {
-            // A texture the project lacks is left out; the reader gives it the placeholder (03 §3.6 item 3).
-            if let Ok(bytes) = project.store.blobs.read(t, super::colour_texture::MAX_FILE_BYTES) {
-                z.add_bytes(t, &bytes, Method::Stored).map_err(|e| write_failed(e.to_string()))?;
-                written = written.saturating_add(1);
-            }
+    for t in &textures {
+        // A texture the project lacks is left out; the reader gives it the placeholder (03 §3.6 item 3). One staged by
+        // an earlier step of the same batch is the call's own and is written.
+        if let Some(bytes) = cx.blob_bytes(t) {
+            z.add_bytes(t, &bytes, Method::Stored).map_err(|e| write_failed(e.to_string()))?;
+            written = written.saturating_add(1);
         }
     }
     let bytes = z.finish().map_err(|e| write_failed(e.to_string()))?.into_inner();

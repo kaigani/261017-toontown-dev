@@ -338,6 +338,33 @@ impl ExecutorHandle {
     pub fn prepared_imports_held(&self) -> usize {
         self.imports.held()
     }
+
+    /// The names of the open project's binary entries, sorted (ruling G-16 items 2 and 8: a refusal's snapshot sees
+    /// the store); empty without a project.
+    ///
+    /// # Errors
+    /// `command.timeout`, `internal`.
+    pub fn blob_names(&self) -> Result<Vec<String>, CommandError> {
+        self.call("blob_names", |r| {
+            Request::Run(Box::new(move |core| {
+                // The saved container's entries and the ones added since, once each.
+                let names: std::collections::BTreeSet<String> = core
+                    .session_mut()
+                    .and_then(|s| s.project.as_ref())
+                    .map(|p| {
+                        let b = &p.store.blobs;
+                        b.base()
+                            .map(tt_persist::container::Container::names)
+                            .unwrap_or_default()
+                            .into_iter()
+                            .chain(b.extra().keys().cloned())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let _ = r.send(names.into_iter().collect());
+            }))
+        })
+    }
 }
 
 impl ExecutorHandle {
