@@ -186,7 +186,7 @@ class Test:
 async def main(n):
     work=RUNTIME/f'step{13 if n==313 else n:02}';work.mkdir(exist_ok=True);user=work/'user';(user/'Settings').mkdir(parents=True,exist_ok=True)
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':True}}
-    if n!=303:(user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8')
+    if n not in (303,313):(user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8')
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237';os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
     proc=M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json',None);e.APP_PID['pid']=proc.pid
     test=None

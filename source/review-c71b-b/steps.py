@@ -38,12 +38,13 @@ async def viewshot(t,label,view='drawingView'):
     for name in ('Red','Green','Fade','Glow','Tex'):
         x,y=D.c42.apply(m,*t.ids[name+'Point']);x,y=round(x),round(y)
         samples[name]={'pixel':[x,y],'rgb':im.getpixel((x,y)) if 0<=x<im.width and 0<=y<im.height else None}
-    t.rec(label,{'view':view,'mapping':m,'samples':samples,'summary':t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")'),'capture':p.name});return samples
+    t.rec(label,{'view':view,'mapping':m,'samples':samples,'summary':summary(t,view),'capture':p.name});return samples
 async def close(t,ok=False):
     t.click('colourEditor.ok' if ok else 'colourEditor.cancel');await asyncio.sleep(.8);main(t)
 async def mapping(t,name):return await t.c('colour.fillMapping.get',{'drawingId':t.ids['drawing'],'objectId':t.ids[name+'Zone']})
 def summary(t,view='drawingView'):
-    s=t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")');return json.loads(s) if isinstance(s,str) else s
+    s=t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")');s=json.loads(s) if isinstance(s,str) else s
+    return {k:v for k,v in s.items() if k!='metrics'}
 def handles(t,view='drawingView'):
     s=summary(t,view);t.rec('lastSummary',s);r=t.rect(view+'.canvas');return [[r['x']+p[0],r['y']+p[1]] for p in s.get('fillHandles',[])]
 async def pick(t,name,view='drawingView'):
@@ -53,7 +54,7 @@ def holdkey(t,v,down):
 
 async def run_step(t,n):
     c=t.c;i=t.ids
-    await hist(t,'before')
+    if n!=313:await hist(t,'before')
     if n==1:
         await opened(t);t.rec('controls',t.tree('colourEditor'));await capture(t,'controls')
         t.rec('shapeDiagnosis',{'selects':t.js('[...document.querySelectorAll("select")].map(e=>({id:e.dataset.ttId,disabled:e.disabled,options:[...e.options].map(o=>o.textContent)}))'),'barPresent':t.js('!!'+t.q('colourEditor.gradientBar'))})
@@ -110,15 +111,16 @@ async def run_step(t,n):
     elif n==13:
         await opened(t);typed(t,'colourEditor.field.g',40);await close(t,True);t.rec('dayEdit',await get(t))
         await opened(t);typed(t,'colourEditor.field.b',80);await capture(t,'pending-Day');main(t);t.select('colour.style',i['night']);await viewshot(t,'selector-at-once');t.rec('afterStyleSwitch',await get(t));editor(t);t.rec('newStyleFields',fields(t));await close(t)
-        await c('window.panel.set',{'panelId':'drawingView','visible':False});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await viewshot(t,'hide-show')
+        await c('workspace.layout.set',{'layout':{'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':490}],'bottom':[{'tabs':['drawingView'],'current':'drawingView','size':300}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}})
+        await c('window.panel.set',{'panelId':'drawingView','visible':False});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await asyncio.sleep(.8);await viewshot(t,'hide-show')
         await c('app.context.set',{'frame':2});await c('app.context.set',{'frame':1});await viewshot(t,'frame-back')
         await c('colour.swatch.set',{'colourId':i['Red'],'styleId':i['night'],'rgba':'#700000FF'});await viewshot(t,'Night-swatch-edit')
-        await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await asyncio.sleep(.7);await viewshot(t,'camera-Night','cameraView')
+        await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await c('view.zoom.set',{'viewId':'cameraView','zoom':.6});await asyncio.sleep(.7);await viewshot(t,'camera-Night','cameraView')
         t.rec('export',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step13-export.png'),'onConflict':'overwrite'}))
         await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await c('colour.style.select',{'paletteId':i['pal'],'styleId':i['day']});await viewshot(t,'agent-Day');await c('colour.style.select',{'paletteId':i['pal'],'styleId':i['night']});await viewshot(t,'agent-Night')
         await c('project.saveAs',{'path':str(FILES/'style.animpkg'),'onExists':'overwrite'});t.rec('savedProject',str(FILES/'style.animpkg'))
     elif n==313:
-        await c('project.open',{'path':str(FILES/'style.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step13.json').read_text())['ids']);await asyncio.sleep(1);await viewshot(t,'restarted-Night');await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await viewshot(t,'restarted-camera','cameraView');t.rec('restartedSwatch',await get(t))
+        await c('project.open',{'path':str(FILES/'style.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step13.json').read_text())['ids']);await c('app.context.set',{'elementId':i['el'],'frame':1});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await c('view.zoom.set',{'viewId':'drawingView','zoom':.5});await asyncio.sleep(1);await viewshot(t,'restarted-Night');await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await c('view.zoom.set',{'viewId':'cameraView','zoom':.6});await viewshot(t,'restarted-camera','cameraView');t.rec('restartedSwatch',await get(t))
     elif n==14:
         await opened(t);t.select('colourEditor.kind','linearGradient');t.rec('gradient',await get(t));t.rec('gradientControls',t.tree('colourEditor'));await capture(t,'gradient');t.select('colourEditor.kind','solid');t.rec('solid',await get(t));await close(t)
     elif n in (15,16,17):
