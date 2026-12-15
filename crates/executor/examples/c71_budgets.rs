@@ -8,6 +8,9 @@
 //!   whole scene and one colour's uses, each after the first call (reported on its own: it counts every drawing, later
 //!   calls only those changed since); and the sample fixture beside it.
 //!
+//! - **`colour.swatch.set`** (one swatch's commit and its dry run) in palettes of 3, 1,000 and 10,000 swatches (M7 C7.1b,
+//!   ruling G-6; `swatchSet` as the argument runs this part alone).
+//!
 //! The palette file's import and export are measured by `c71_palette_file::c71a_file::measure` (SI-256).
 //!
 //! Run: `cargo run --release -p tt-executor --example c71_budgets > c71-budgets.json`.
@@ -95,6 +98,31 @@ fn tint(h: &ExecutorHandle, pid: &str) -> Value {
     Value::Object(out)
 }
 
+/// One swatch's commit (`colour.swatch.set`) in palettes of 3, 1,000 and 10,000 swatches (ruling G-6: the Colour panel's
+/// commit with 10,000 swatches; work over 100 ms is a job), each sample a new value, and its dry run.
+fn swatch_set() -> Value {
+    let mut out = serde_json::Map::new();
+    for n in [3, 1_000, 10_000] {
+        let h = session();
+        let (_, ids) = palette(&h, n);
+        let target = ids[n / 2].clone();
+        let (mut commit, mut preview) = (Vec::new(), Vec::new());
+        for i in 0..SAMPLES {
+            let params = json!({ "colourId": target, "rgba": format!("#{:02X}4080FF", (i * 7) % 256) });
+            let mut dry = Invocation::user("colour.swatch.set", params.clone());
+            dry.options.dry_run = true;
+            preview.push(time(|| {
+                assert!(h.invoke(dry).error.is_none());
+            }));
+            commit.push(time(|| {
+                ok(&h, "colour.swatch.set", params);
+            }));
+        }
+        out.insert(n.to_string(), json!({ "commit": summary(commit, 100.0), "preview": summary(preview, 100.0) }));
+    }
+    Value::Object(out)
+}
+
 fn usage(h: &ExecutorHandle, colour: &str) -> Value {
     // The first call counts every drawing; later calls count only the drawings changed since (the kept uses).
     let first = time(|| {
@@ -114,6 +142,14 @@ fn usage(h: &ExecutorHandle, colour: &str) -> Value {
 }
 
 fn main() {
+    // `swatchSet` alone: the swatch commit's figures without the usage scene's build.
+    if std::env::args().nth(1).as_deref() == Some("swatchSet") {
+        let cores = std::env::var("TT_CORES").unwrap_or_else(|_| "unpinned".to_owned());
+        let out = json!({ "tool": "c71_budgets", "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+                          "cores": cores, "swatchSet": swatch_set() });
+        println!("{}", serde_json::to_string_pretty(&out).unwrap());
+        return;
+    }
     let built = Instant::now();
     let h = session();
     let (pid, _) = palette(&h, SWATCHES);
@@ -159,6 +195,7 @@ fn main() {
         // The core type the run was pinned to (ruling F-39: `scripts/pinned-receipt.ps1` sets it), else `unpinned`.
         "cores": std::env::var("TT_CORES").unwrap_or_else(|_| "unpinned".to_owned()),
         "tint": { "swatches": SWATCHES, "styles": 1, "results": tinted },
+        "swatchSet": swatch_set(),
         "usage": {
             "scene": { "elements": ELEMENTS, "paintedZones": ELEMENTS * RECTS, "colours": COLOURS,
                        "buildSeconds": build_s, "results": scene },

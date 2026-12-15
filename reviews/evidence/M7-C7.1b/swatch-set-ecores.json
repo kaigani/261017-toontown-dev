@@ -1,0 +1,61 @@
+{
+  "tool": "c71_budgets",
+  "profile": "release",
+  "cores": "ecores",
+  "swatchSet": {
+    "3": {
+      "commit": {
+        "samples": 30,
+        "p50Ms": 0.7546999999999999,
+        "p95Ms": 1.0518999999999998,
+        "maxMs": 1.2737,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      },
+      "preview": {
+        "samples": 30,
+        "p50Ms": 0.494,
+        "p95Ms": 0.6446,
+        "maxMs": 1.0051999999999999,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    },
+    "1000": {
+      "commit": {
+        "samples": 30,
+        "p50Ms": 23.7835,
+        "p95Ms": 26.544700000000002,
+        "maxMs": 28.6946,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      },
+      "preview": {
+        "samples": 30,
+        "p50Ms": 24.2415,
+        "p95Ms": 27.8175,
+        "maxMs": 30.8686,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    },
+    "10000": {
+      "commit": {
+        "samples": 30,
+        "p50Ms": 288.4077,
+        "p95Ms": 300.9597,
+        "maxMs": 308.00329999999997,
+        "boundP95Ms": 100.0,
+        "withinBound": false
+      },
+      "preview": {
+        "samples": 30,
+        "p50Ms": 287.3075,
+        "p95Ms": 310.43670000000003,
+        "maxMs": 310.4786,
+        "boundP95Ms": 100.0,
+        "withinBound": false
+      }
+    }
+  }
+}

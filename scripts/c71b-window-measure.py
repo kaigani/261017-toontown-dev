@@ -2,6 +2,10 @@
 
 Usage: python scripts/c71b-window-measure.py <toontown binary> <out dir> [--runs N] [--bounds workstation|ci]
 
+Pinned both ways (F-39), `{cores}` in the out dir naming the core type:
+  scripts/pinned-receipt.ps1 -Exe python -Arguments '-X utf8 scripts/c71b-window-measure.py target/release/toontown.exe
+    "reviews/evidence/M7-C7.1b/window-1-{cores}"' -Out <log prefix>
+
 Launches the product with the webview's debugging port, builds the scenes over the MCP connection, and times each trip
 inside the main window's page: `performance.now()` from the page's own IPC call to the frame that draws its result. A
 frame is "drawn" when the Drawing view's summary (`data-tt-value`) reports a higher `coloursDrawn`, the count of frames
@@ -10,10 +14,15 @@ at the end of the frame callback that drew). The application runs without `--can
 written every frame it changes. Each population has N runs (default 60):
 
 - `previewMove`: the colour editor's drag move: `colour_preview` (the host relay the editor's every move sends) of a
-  new value of a swatch painted in 2,000 zones of one drawing, to the frame that draws it (plan §6: 16.7 ms p95).
+  new value of a swatch painted in 2,000 zones of one drawing, to the frame that draws it (plan §6: 16.7 ms p95). Each
+  move is sent right after the previous one's frame, as a drag's moves follow one another. Every timed trip also
+  counts the display frames from its start to its draw (`frames`: how many trips drew in their first, second, ...).
 - `commitSample`: `colour.swatch.set` of the colour Bob's rectangle is painted with, on the sample scene (Bob, a painted
-  rectangle; Ann, an ellipse), to the frame that draws it (plan §6: 50 ms p95).
+  rectangle; Ann, an ellipse), to the frame that draws it (plan §6: 50 ms p95). Each commit starts 0.3 s after the
+  previous one's draw, from a quiet engine; its answer's time is beside it.
 - `commitFixture`: the same on the 2,000-zone drawing (reported, not claimed).
+- `commitDrawing`: beside them, a drawing commit (`draw.rectangle.add` on Bob's drawing) to the frame that draws it,
+  the host's commit path without colour (reported).
 - `editTexture`: the Edit Texture tool's drag move on a texture-filled zone: `fill_press` on a corner handle of the
   drawn manipulator, then `fill_preview` at a new point each run (the read each pointer move makes; plan §6: 16.7 ms
   p95, as M6 C6.2b's `previewMove`); the press is dropped afterwards.
@@ -60,6 +69,7 @@ BOUNDS["ci"] = {k: v * 10 for k, v in BOUNDS["workstation"].items()}
 GRID = (50, 40)  # 2,000 rectangles
 BIG = 10_000  # swatches in the G-6 palette
 MOUNTS = 20
+IDLE_S = 0.3  # between two commits (a person's commits are seconds apart)
 
 # The page's own IPC calls, timed in the page. `inv(command, request)` answers {ms, value} or {ms, error};
 # `drawn(view, before, start)` resolves when the view's summary reports more than `before` colour frames, with the time
@@ -97,6 +107,14 @@ window.__ttColour = window.__ttColour || (() => {
     check();
   });
   const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  // The display frames: `frames()` counts every frame begun, the one whose callbacks are running included (the
+  // canvas's callback may run before this counter's in a frame: then the frame's timestamp is not yet the counter's).
+  // A trip's frames are `frames()` at its draw less at its start: 1 for a draw in the first frame after the start.
+  let ticks = 0;
+  let tickAt = -1;
+  const tick = (t) => { ticks += 1; tickAt = t; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  const frames = () => ticks + (document.timeline.currentTime !== tickAt ? 1 : 0);
   const appear = (selector, start, limit = 10000) => new Promise((resolve) => {
     let done = false;
     const finish = async (ok) => {
@@ -125,7 +143,7 @@ window.__ttColour = window.__ttColour || (() => {
     obs.observe(el, { childList: true, subtree: true, attributes: true, characterData: true });
     const timer = setTimeout(() => { if (!done) { done = true; obs.disconnect(); resolve(null); } }, limit);
   });
-  return { call, inv, summary, drawnCount, drawn, appear, changed, frame };
+  return { call, inv, summary, drawnCount, drawn, appear, changed, frame, frames };
 })();
 true
 """
@@ -135,26 +153,52 @@ PREVIEW = r"""(async (view, colourId, styleId, i) => {
   const m = window.__ttColour;
   const before = m.drawnCount(view);
   const g = (40 + (i * 37) % 200).toString(16).padStart(2, '0');
+  const f0 = m.frames();
   const t0 = performance.now();
   const p = m.drawn(view, before, t0);
   const r = await m.inv('colour_preview', { colourId, styleId, value: { rgba: '#' + g + '30C0FF' } });
   if (r.error) return { error: r.error };
   const ms = await p;
-  return ms === null ? { error: 'no frame drew the preview' } : { ms };
+  return ms === null ? { error: 'no frame drew the preview' } : { ms, frames: m.frames() - f0 };
 })"""
 
 COMMIT = r"""(async (view, colourId, i, row) => {
   const m = window.__ttColour;
   const before = m.drawnCount(view);
   const g = (40 + (i * 53) % 200).toString(16).padStart(2, '0');
+  const f0 = m.frames();
   const t0 = performance.now();
   const p = m.drawn(view, before, t0);
   const q = row ? m.changed(row, t0) : Promise.resolve(null);
-  const r = await m.inv('run_command', { command: 'colour.swatch.set', params: { colourId, value: { rgba: '#C0' + g + '40FF' } } });
+  const r = await m.inv('run_command', { command: 'colour.swatch.set', params: { colourId, rgba: '#C0' + g + '40FF' } });
   if (r.error || r.value?.status !== 'ok') return { error: r.error || JSON.stringify(r.value).slice(0, 400) };
   const ms = await p;
   const rowMs = await q;
-  return ms === null ? { error: 'no frame drew the commit' } : { ms, rowMs, answerMs: r.ms };
+  return ms === null ? { error: 'no frame drew the commit' } : { ms, rowMs, answerMs: r.ms, frames: m.frames() - f0 };
+})"""
+
+
+# A drawing commit beside the colour ones (the host's commit path without colour): `draw.rectangle.add` on the view's
+# drawing, to the frame whose summary shows a new revision of it.
+DRAW = r"""(async (view, i) => {
+  const m = window.__ttColour;
+  const revs = () => JSON.stringify((m.summary(view).drawings || []).map((d) => [d.id, String(d.rev)]));
+  const before = revs();
+  const el = document.querySelector('[data-tt-id="' + view + '.canvas"]');
+  const f0 = m.frames();
+  const t0 = performance.now();
+  const p = new Promise((resolve) => {
+    let done = false;
+    const check = () => { if (!done && revs() !== before) { done = true; obs.disconnect(); resolve(performance.now() - t0); } };
+    const obs = new MutationObserver(check);
+    obs.observe(el, { attributes: true, attributeFilter: ['data-tt-value'] });
+    setTimeout(() => { if (!done) { done = true; obs.disconnect(); resolve(null); } }, 5000);
+  });
+  const x = -100 + (i % 20) * 10;
+  const r = await m.inv('run_command', { command: 'draw.rectangle.add', params: { from: { x, y: 70 }, to: { x: x + 6, y: 76 } } });
+  if (r.error || r.value?.status !== 'ok') return { error: r.error || JSON.stringify(r.value).slice(0, 400) };
+  const ms = await p;
+  return ms === null ? { error: 'no frame drew the drawing' } : { ms, answerMs: r.ms, frames: m.frames() - f0 };
 })"""
 
 
@@ -213,6 +257,27 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
             await asyncio.sleep(0.25)
         raise RuntimeError(f"{what}: {json.dumps(last)[:400]}")
 
+    def spread(fs: list) -> dict:
+        """How many trips drew in their first, second, ... display frame."""
+        return {str(k): fs.count(k) for k in sorted(set(fs))}
+
+    async def commits(colour: str, row: str | None = None) -> dict:
+        """`runs` commits of `colour`, each from a quiet engine: the previous commit's reactions (the views' scene pulls,
+        the panel's reads) are done before the next is sent, as between a person's commits."""
+        ms, answers, frames, rows_ms = [], [], [], []
+        for i in range(runs):
+            await asyncio.sleep(IDLE_S)
+            r = page(COMMIT, view, colour, i, row)
+            ms.append(r["ms"])
+            answers.append(r["answerMs"])
+            frames.append(r["frames"])
+            if row is not None:
+                if r.get("rowMs") is None:
+                    raise RuntimeError("the swatch's row did not change")
+                rows_ms.append(r["rowMs"])
+        return {**stats(ms), "samples": ms, "answer": stats(answers), "frames": spread(frames),
+                **({"row": {**stats(rows_ms), "samples": rows_ms}} if row is not None else {})}
+
     view = "drawingView"
     out: dict = {}
     # ----- the palette and the sample scene: Bob, a rectangle painted with Paint; Ann, an ellipse ----------------------
@@ -239,10 +304,17 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
     await until("window.__ttColour.drawnCount(%s) >= 0" % json.dumps(view), "the Drawing view's summary")
     await asyncio.sleep(1.0)
 
-    samples = []
+    out["commitSample"] = {**await commits(paint), "scene": "Bob (a painted rectangle) and Ann (an ellipse)"}
+    ms, answers, frames = [], [], []
     for i in range(runs):
-        samples.append(page(COMMIT, view, paint, i, None)["ms"])
-    out["commitSample"] = {**stats(samples), "samples": samples, "scene": "Bob (a painted rectangle) and Ann (an ellipse)"}
+        await asyncio.sleep(IDLE_S)
+        r = page(DRAW, view, i)
+        ms.append(r["ms"])
+        answers.append(r["answerMs"])
+        frames.append(r["frames"])
+        await cmd("edit.undo", {})
+    out["commitDrawing"] = {**stats(ms), "samples": ms, "answer": stats(answers), "frames": spread(frames),
+                            "command": "draw.rectangle.add on Bob's drawing (undone after each, not timed)"}
 
     # ----- the colour fixture: one drawing whose 2,000 zones are painted with Field ------------------------------------
     fix = (await cmd("element.create", {"type": "drawing", "name": "Fixture"}))["elementIds"][0]
@@ -261,17 +333,16 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
         raise RuntimeError(f"the fixture painted {zones} zones")
     await asyncio.sleep(1.5)
 
-    samples = []
+    samples, frames = [], []
     for i in range(runs):
-        samples.append(page(PREVIEW, view, field, style, i)["ms"])
+        r = page(PREVIEW, view, field, style, i)
+        samples.append(r["ms"])
+        frames.append(r["frames"])
     js("window.__ttColour.call('colour_preview', %s)" % json.dumps({"colourId": field, "styleId": style, "value": None}))
-    out["previewMove"] = {**stats(samples), "samples": samples, "zones": zones}
+    out["previewMove"] = {**stats(samples), "samples": samples, "frames": spread(frames), "zones": zones}
     await asyncio.sleep(0.5)
 
-    samples = []
-    for i in range(runs):
-        samples.append(page(COMMIT, view, field, i, None)["ms"])
-    out["commitFixture"] = {**stats(samples), "samples": samples, "zones": zones}
+    out["commitFixture"] = {**await commits(field), "zones": zones}
 
     # ----- Edit Texture: a texture-filled zone of Bob's drawing, a corner handle dragged ------------------------------
     img = work / "check.png"
@@ -344,14 +415,11 @@ async def measure(s, cdp, runs: int, work: Path) -> dict:
     js("(() => { const el = document.querySelector('[data-tt-id=\"colour.swatches\"]'); el.scrollTop = %d * "
        "el.scrollHeight / %d; return true; })()" % (BIG // 2, BIG))
     await until("!!document.querySelector('[data-tt-id=\"colour.swatch.%s\"]')" % target, "the target row")
-    rows_ms, frames = [], []
-    for i in range(runs):
-        r = page(COMMIT, view, target, i, f'[data-tt-id="colour.swatch.{target}"]')
-        if r.get("rowMs") is None:
-            raise RuntimeError("the swatch's row did not change")
-        rows_ms.append(r["rowMs"])
-        frames.append(r["ms"])
-    out["panelCommit"] = {**stats(rows_ms), "samples": rows_ms, "canvasFrame": stats(frames), "swatches": BIG}
+    pc = await commits(target, f'[data-tt-id="colour.swatch.{target}"]')
+    # The panel's figure is the row's; the canvas frame (no zone uses the swatch) is beside it.
+    row = pc.pop("row")
+    out["panelCommit"] = {**row, "canvasFrame": {k: pc[k] for k in ("n", "p50Ms", "p95Ms", "maxMs")},
+                          "answer": pc["answer"], "swatches": BIG}
     return out
 
 
@@ -375,7 +443,12 @@ async def session(app: str, out: Path, runs: int) -> dict:
             client = await stack.enter_async_context(e2e.httpx2.AsyncClient(
                 headers={"Authorization": f"Bearer {d['token']}"}, timeout=e2e.httpx2.Timeout(60.0, read=300.0)))
             streams = await stack.enter_async_context(e2e.streamable_http_client(d["endpoint"], http_client=client))
-            s = await stack.enter_async_context(e2e.ClientSession(streams[0], streams[1]))
+            from mcp import types
+
+            # The session's roots: the work folder, where the texture's image is written (11 §6.2).
+            async def roots(_ctx):
+                return types.ListRootsResult(roots=[types.Root(uri=work.resolve().as_uri(), name="work")])
+            s = await stack.enter_async_context(e2e.ClientSession(streams[0], streams[1], list_roots_callback=roots))
             await s.initialize()
             await e2e.gui_tree(s, run, lambda r: e2e.by_id(r, "startScreen") is not None, "the GUI is up")
             cdp = d39.Cdp(d39.CDP_PORT)
@@ -395,7 +468,8 @@ def main() -> int:
     if sys.platform != "win32":
         print("the window measurements read the webview through its debugging port (Windows)")
         return 0
-    out = Path(a.out)
+    # `{cores}` in the folder names the core type, so the two pinned runs of one command keep both receipts.
+    out = Path(a.out.replace("{cores}", os.environ.get("TT_CORES", "unpinned")))
     out.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     pops = asyncio.run(session(str(Path(a.app).resolve()), out, a.runs))
