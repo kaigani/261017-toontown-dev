@@ -104,7 +104,9 @@ async def run_step(t,n):
         await opened(t);colourdrag(t);await c('colour.swatch.delete',{'colourId':i['Red']});await asyncio.sleep(1);t.rec('windowAfterDelete',bool(D.u32.FindWindowW(None,'Colour Editor')));main(t);t.rec('responsive',await c('app.state.get',{}));await artwork(t,'deleted')
     elif n==12:
         for commit in (True,False):
-            await opened(t);colourdrag(t);await capture(t,'pending-'+str(commit));t.rec('before-'+str(commit),await get(t));await hist(t,'historyBefore-'+str(commit));await c('colour.editor.close',{'commit':commit});await asyncio.sleep(1);main(t);t.rec('after-'+str(commit),await get(t));await hist(t,'historyAfter-'+str(commit));await artwork(t,'closed-'+str(commit))
+            await opened(t);colourdrag(t)
+            if not commit:typed(t,'colourEditor.field.g',220)
+            await capture(t,'pending-'+str(commit));t.rec('before-'+str(commit),await get(t));await hist(t,'historyBefore-'+str(commit));await c('colour.editor.close',{'commit':commit});await asyncio.sleep(1);main(t);t.rec('after-'+str(commit),await get(t));await hist(t,'historyAfter-'+str(commit));await artwork(t,'closed-'+str(commit))
     elif n==13:
         await opened(t);typed(t,'colourEditor.field.g',40);await close(t,True);t.rec('dayEdit',await get(t))
         await opened(t);typed(t,'colourEditor.field.b',80);await capture(t,'pending-Day');main(t);t.select('colour.style',i['night']);await viewshot(t,'selector-at-once');t.rec('afterStyleSwitch',await get(t));editor(t);t.rec('newStyleFields',fields(t));await close(t)

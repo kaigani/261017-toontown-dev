@@ -43,6 +43,10 @@
     "11": {
       "status": "DONE",
       "note": "An agent set drops pending Red, refreshes fields/artwork and shows the specified dropped-edit line. Closing adds no step. Agent deletion with a new pending edit removes preview and leaves the application responsive."
+    },
+    "12": {
+      "status": "DONE",
+      "note": "Agent close(commit:true) commits held pending colour in one Edit Colour step; close(commit:false) discards. Captured document, artwork and history around both closes."
     }
   },
   "findings": [
