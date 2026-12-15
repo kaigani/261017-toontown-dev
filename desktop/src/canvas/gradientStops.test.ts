@@ -102,6 +102,10 @@ describe('gradient stops (M7 design note 3 §4.2)', () => {
     expect(slotValueOf('solid', 'co_a', own, { co_a: RED }, previews)).toEqual(RED);
     expect(slotValueOf('solid', 'co_c', own, { co_a: RED }, previews)).toBeUndefined();
     expect(slotValueOf('texture', 'co_a', own, {}, previews)).toBeUndefined();
+    // A drawing's own entry for a missing colour comes first (finding SB-07, §21); another drawing reads the shared one.
+    const both = { co_c: RED, 'dr_A/co_c': BLUE };
+    expect(slotValueOf('solid', 'co_c', own, both, previews, 'dr_A')).toEqual(BLUE);
+    expect(slotValueOf('solid', 'co_c', own, both, previews, 'dr_B')).toEqual(RED);
   });
 
   it('a held preview of the committed value draws what the committed records draw', () => {

@@ -1320,9 +1320,6 @@ fn recovered_colours(
         let Some(d) = Id::parse(&e.drawing_id).ok().and_then(|id| doc.drawing(&id)) else { continue };
         for r in d.colour_recovery() {
             let colour = r.colour_id.as_str();
-            if colours.contains_key(colour) {
-                continue;
-            }
             let defined = defined.get_or_insert_with(|| {
                 doc.palettes().flat_map(|p| p.swatches().iter().map(|s| s.colour_id().as_str())).collect()
             });
@@ -1332,7 +1329,12 @@ fn recovered_colours(
             let found =
                 crate::commands::draw_render::recovered(doc, d, colour, |p| styles.and_then(|m| m.get(p).cloned()));
             if let Some((_, tt_model::entities::palette::SwatchValue::Solid(c))) = found {
-                colours.insert(colour.to_owned(), c.rgba.channels());
+                // Each drawing's own copy under `<drawingId>/<colourId>` (a colour id has no `/`), which the window
+                // reads before the shared key, so two drawings holding different copies of one missing colour each
+                // draw their own, as the final renderer does (finding SB-07, ruling G-16 item 6;
+                // docs/canvas-format.md §21). The shared key keeps the first copy for readers of the colour alone.
+                colours.insert(format!("{}/{colour}", e.drawing_id), c.rgba.channels());
+                colours.entry(colour.to_owned()).or_insert_with(|| c.rgba.channels());
             }
         }
     }

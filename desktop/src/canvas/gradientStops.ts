@@ -72,16 +72,18 @@ export function showStops(m: StopsHolder, previews: ReadonlyMap<string, PackedSt
   m.stopCount = p.count;
 }
 
-/** A slot's value to draw: a solid slot's from the scene's colours, a gradient slot's first previewed stop, or its
- *  own value; `undefined` keeps the value it has. */
+/** A slot's value to draw: a solid slot's from the scene's colours (the drawing's own `<drawingId>/<colourId>` entry
+ *  first: a missing colour's recovery copy, docs/canvas-format.md §21), a gradient slot's first previewed stop, or
+ *  its own value; `undefined` keeps the value it has. */
 export function slotValueOf(
   kind: string | undefined,
   id: string,
   own: ArrayLike<number>,
   colours: Readonly<Record<string, Rgba>>,
   previews: ReadonlyMap<string, PackedStops>,
+  drawingId = '',
 ): ArrayLike<number> | undefined {
-  if (kind === 'solid') return colours[id];
+  if (kind === 'solid') return colours[`${drawingId}/${id}`] ?? colours[id];
   if (kind === 'gradient') return previews.get(id)?.first ?? own;
   return undefined;
 }

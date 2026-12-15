@@ -8,7 +8,7 @@
 // latest scene's is discarded and asked for again (T1, T6).
 
 import { bucketOf } from './bucket';
-import { decodeDrawing, type DecodedDrawing, FormatError } from './format';
+import { decodeDrawing, type DecodedDrawing, DRAWING_PREFIX, FormatError } from './format';
 import { decodeSkin, deformSkin, prepareSkin, skinDrawing, type PreparedSkin } from './skin';
 import { compose, scaleOf } from './geometry';
 import { stringifyWireJson } from '../ipc/wireJson';
@@ -130,8 +130,6 @@ function refusalText(e: unknown): string {
     return String(e);
   }
 }
-
-const DRAWING_PREFIX = 'dr_';
 
 /** The host's trip times of an answer (`trip`: epoch microseconds, `--canvas-metrics` only) in epoch milliseconds. */
 function hostTrip(v: unknown): Record<string, number> | null {

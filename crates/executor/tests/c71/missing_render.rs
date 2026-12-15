@@ -138,3 +138,56 @@ fn a_recovered_texture_whose_image_is_gone_is_grey() {
     ink_as(&grey, "#808080FF", "#808080FF");
     assert_eq!(sha(&got), sha(&render(&grey, &d, None)));
 }
+
+/// Finding SB-07 (ruling G-16 item 6): two shown drawings hold different copies of one missing colour; the canvas
+/// table gives each drawing its own (`<drawingId>/<colourId>`, docs/canvas-format.md §21) and the final renderer
+/// draws each drawing in its own, so the two agree per drawing.
+#[test]
+fn two_drawings_with_different_copies_each_draw_their_own() {
+    // The same steps on each handle give the same ids (the logical clock): a second drawing painted with Ink.
+    let setup = |h: &ExecutorHandle| -> (String, String) {
+        let a = ink_drawing(h);
+        let scene = ok(h, "doc.object.find", json!({ "type": "scene", "limit": 1 }))["items"][0]["id"].clone();
+        let made = ok(h, "element.create", json!({ "type": "drawing", "name": "Second", "sceneId": scene }));
+        let other = made["elementIds"][0].clone();
+        ok(h, "app.context.set", json!({ "elementId": other, "frame": 1 }));
+        let r =
+            ok(h, "draw.rectangle.add", json!({ "from": {"x": 0, "y": 0}, "to": {"x": 60, "y": 60}, "layer": "new" }));
+        ok(h, "colour.paint.apply", json!({ "objectIds": [r["zoneIds"][0]], "colourId": colour_id(h, &sw("Ink")) }));
+        let ink = colour_id(h, &sw("Ink"));
+        let uses = ok(h, "colour.usage.list", json!({ "colourId": ink }))["uses"].clone();
+        let b = uses
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|u| u["drawingId"].as_str().unwrap().to_owned())
+            .find(|d| *d != a)
+            .unwrap();
+        assert_ne!(a, b);
+        (a, b)
+    };
+    let h = fixture();
+    let (a, b) = setup(&h);
+    let ink = colour_id(&h, &sw("Ink"));
+    let red = copy_of_ink(&h, "#FF0000FF", "#FF0000FF", true);
+    let blue = copy_of_ink(&h, "#0000FFFF", "#0000FFFF", true);
+    ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink") }));
+    ok(&h, "doc.object.patch", json!({ "targets": [a], "props": { "colourRecovery": [red] } }));
+    ok(&h, "doc.object.patch", json!({ "targets": [b], "props": { "colourRecovery": [blue] } }));
+    // The final renderer: each drawing in its own copy, as if Ink were defined so.
+    for (d, value) in [(&a, "#FF0000FF"), (&b, "#0000FFFF")] {
+        let want = fixture();
+        assert_eq!(setup(&want), (a.clone(), b.clone()), "the same ids");
+        ink_as(&want, value, value);
+        assert_eq!(sha(&render(&h, d, None)), sha(&render(&want, d, None)), "{d} in {value}");
+    }
+    assert_ne!(sha(&render(&h, &a, None)), sha(&render(&h, &b, None)), "control: the two pictures differ");
+    // The canvas: the Camera view shows both, each with its own entry.
+    let scene = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    for d in [&a, &b] {
+        let shown = scene["entries"].as_array().unwrap().iter().any(|e| e["drawingId"] == json!(d));
+        assert!(shown, "{d} is shown: {}", scene["entries"]);
+    }
+    assert_eq!(scene["colours"][format!("{a}/{ink}")], json!([255, 0, 0, 255]), "{}", scene["colours"]);
+    assert_eq!(scene["colours"][format!("{b}/{ink}")], json!([0, 0, 255, 255]), "{}", scene["colours"]);
+}

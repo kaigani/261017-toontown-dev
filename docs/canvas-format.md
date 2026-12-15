@@ -251,7 +251,7 @@ The answer is `{generation, scene}`; `scene` has:
 | `background` | RGBA8 | 1.0 | 02 §10.7. |
 | `grid` | `{visible: bool, type: "normal"\|"field12"\|"field16", overlay: bool}` | 1.0 | 02 §10.1. |
 | `entries` | array, back to front | 1.0 | The drawings to draw (§11.3). |
-| `colours` | object: colour id → RGBA8 | 1.0 | Every solid colour slot's value. |
+| `colours` | object: colour id → RGBA8 | 1.0 | Every solid colour slot's value. A key `<drawingId>/<colourId>` is that drawing's own value of a colour no palette defines, read first (§21). |
 | `paletteStamp` | number | 1.0 | Changes when a palette, style or swatch changes. |
 | `drawingPivot` | point or null | 1.0 | Drawing view: the current drawing's pivot (drawing units). Camera view: null. |
 | `selection` | object or null | 1.0 | Drawing view: the current drawing's selection (frame-loop note §7.1). Camera view: null. |
@@ -951,3 +951,18 @@ its matrix; this form carries both, so the window draws the handles from the ker
 
 Form 1.10 changes the form: a 1.9 reader would show no manipulator for a selected gradient. The window reads the
 member from C7.1b; until then it ignores it (R1). The golden corpus gains one Drawing answer with each kind in C7.1b.
+
+## 21. A drawing's own colour entries (M7 C7.1a fix round 3; ruling G-16 item 6; no new form)
+
+A colour no palette defines is drawn from the recovery copy of the drawing that uses it (M7 design note 1 §8). Two
+drawings may hold different copies of one colour, and the final renderer draws each in its own. The scene answer's
+`colours` therefore also holds, for every shown drawing with a solid copy of such a colour, the key
+`<drawingId>/<colourId>` with that drawing's value. A colour id has no `/`, so no such key is a colour id.
+
+- **Meaning for the window.** A solid slot of a drawing takes `colours["<drawingId>/<colourId>"]` when present, else
+  `colours[<colourId>]` (`slotValueOf`, both back ends). The plain key keeps the first drawing's copy, for readers of
+  the colour alone (the brush cursor's ink).
+- **Older readers.** A reader that does not know the rule draws every drawing in the plain key's value, as before; the
+  keys are valid colour-table entries (RGBA8), so no answer is refused.
+- **Tests.** `c71_colour` `missing_render::two_drawings_with_different_copies_each_draw_their_own` (two drawings, the
+  canvas entries and the final renderer's pictures per drawing); Vitest `gradientStops.test.ts` (the lookup order).

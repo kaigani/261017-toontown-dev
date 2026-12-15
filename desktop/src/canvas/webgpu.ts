@@ -4,7 +4,7 @@
 
 import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
-import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
+import { DRAWING_PREFIX, VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import {
   packPreviews as packPreviewsOf,
   NO_STOPS,
@@ -166,6 +166,8 @@ interface GpuDrawing {
   slotValues: Uint8Array;
   /** The slot values as uploaded (a gradient slot's own first stop). */
   slotOwn: Uint8Array;
+  /** The drawing's id (`dr_` + its ULID): its own colour entries are read first (§21). */
+  drawingId: string;
   bytes: number;
 }
 
@@ -478,7 +480,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
   const applyColours = (d: GpuDrawing) => {
     let changed = false;
     for (const [i, id] of d.slotIds.entries()) {
-      const c = slotValueOf(d.slotKinds[i], id, d.slotOwn.subarray(i * 4, i * 4 + 4), colours, gradients);
+      const own = d.slotOwn.subarray(i * 4, i * 4 + 4);
+      const c = slotValueOf(d.slotKinds[i], id, own, colours, gradients, d.drawingId);
       if (!c) continue;
       for (let k = 0; k < 4; k++) {
         if (d.slotValues[i * 4 + k] !== c[k]) {
@@ -605,6 +608,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       slotKinds: dd.slots.map((s) => s.kind),
       slotValues,
       slotOwn: slotValues.slice(),
+      drawingId: `${DRAWING_PREFIX}${dd.drawingUlid}`,
       bytes,
     };
     for (const m of meshes) showStops(m, gradients);

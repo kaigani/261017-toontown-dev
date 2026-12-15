@@ -65,6 +65,9 @@ export type DecodedRecord =
       slot: number;
     };
 
+/** The prefix of a drawing id before its ULID. */
+export const DRAWING_PREFIX = 'dr_';
+
 export interface DecodedDrawing {
   generation: bigint;
   rev: bigint;
