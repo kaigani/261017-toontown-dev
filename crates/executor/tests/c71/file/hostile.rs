@@ -163,8 +163,10 @@ fn a_texture_entry_that_is_not_an_image_is_refused() {
     let jpg = tt_io::image::encode_still(tt_io::image::StillFormat::Jpeg, &[9, 9, 9, 255], 1, 1, 90).unwrap();
     archive(&p, &texture_manifest("textures/a.png"), &[("textures/a.png", &jpg)]);
     // One answer (finding SB-10): it is accepted, and its texture enters the store.
+    #[cfg(feature = "test-hooks")]
     let blobs = h.blob_names().unwrap().len();
     ok(&h, "colour.palette.import", json!({ "path": s(&p) }));
+    #[cfg(feature = "test-hooks")]
     assert_eq!(h.blob_names().unwrap().len(), blobs + 1);
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -416,6 +418,7 @@ fn the_central_directory_is_bounded_before_it_is_read() {
 /// no entry in the store when the import is refused; a batch whose later step fails keeps none of an accepted
 /// import's textures; an accepted import's texture is in the store.
 #[test]
+#[cfg(feature = "test-hooks")]
 fn a_refused_or_rolled_back_import_keeps_no_texture() {
     let d = dir();
     let h = fixture();

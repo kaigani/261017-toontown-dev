@@ -97,9 +97,12 @@ fn copy_is_the_default_one_step_with_new_ids_a_unique_name_and_the_copy_current(
         v.as_object_mut().unwrap().remove("history");
     }
     // The imported texture stays in the store after the undo, for the redo (MED-04); it is the only entry added.
-    let kept = after_undo.as_object_mut().unwrap().remove("blobs").unwrap();
-    let had = want.as_object_mut().unwrap().remove("blobs").unwrap();
-    assert_eq!(kept.as_array().unwrap().len(), had.as_array().unwrap().len() + 1, "{kept}");
+    #[cfg(feature = "test-hooks")]
+    {
+        let kept = after_undo.as_object_mut().unwrap().remove("blobs").unwrap();
+        let had = want.as_object_mut().unwrap().remove("blobs").unwrap();
+        assert_eq!(kept.as_array().unwrap().len(), had.as_array().unwrap().len() + 1, "{kept}");
+    }
     assert_eq!(after_undo, want, "undo restores the colour state");
     ok(&h, "edit.redo", json!({}));
     let strip = |mut v: Value| {

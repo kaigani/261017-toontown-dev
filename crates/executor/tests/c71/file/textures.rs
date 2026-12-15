@@ -343,6 +343,7 @@ fn a_psd_keeps_its_merged_transparency_by_the_formats_rule() {
 /// Ruling G-17 item 8: `colour.palette.get {thumbnails}` is bounded before any thumbnail renders. The product bound
 /// admits 65,536 swatches at side 32; the hook lowers it so Main (5 swatches) sits at it at side 16 and one past.
 #[test]
+#[cfg(feature = "test-hooks")]
 fn palette_thumbnails_are_bounded_before_they_render() {
     let h = fixture();
     let n = palette(&h, MAIN)["swatches"].as_array().unwrap().len() as u64;

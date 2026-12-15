@@ -47,8 +47,17 @@ pub fn snapshot(h: &ExecutorHandle) -> Value {
         .map(|sc| ok(h, "colour.sceneStyles.get", json!({ "sceneId": sc["id"] }))["styles"].clone())
         .collect();
     let all = ok(h, "colour.palette.list", json!({ "includeHidden": true }));
-    json!({ "colour": colour_state(h), "maps": maps, "list": all, "rev": rev(h), "history": history(h).1,
-            "current": ok(h, "colour.current.get", json!({})), "blobs": h.blob_names().unwrap() })
+    let snap = json!({ "colour": colour_state(h), "maps": maps, "list": all, "rev": rev(h), "history": history(h).1,
+                           "current": ok(h, "colour.current.get", json!({})) });
+    // The store's entry names (finding SB-10): read through a test hook, so the binary runs with `--features test-hooks`
+    // (`check properties`); without it the snapshot holds the rest.
+    #[cfg(feature = "test-hooks")]
+    let snap = {
+        let mut snap = snap;
+        snap.as_object_mut().unwrap().insert("blobs".to_owned(), json!(h.blob_names().unwrap()));
+        snap
+    };
+    snap
 }
 
 /// Runs `f`, which must be refused with `code`, and checks that nothing changed and no change event was sent.
