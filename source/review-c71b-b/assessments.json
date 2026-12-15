@@ -71,6 +71,10 @@
     "18": {
       "status": "DONE",
       "note": "Preferences onion-skin chooser contains area, slider, model fields and alpha, without name/kind/gradient/deformable. RGB 17/34/51 confirms through chooser and Preferences to #112233FF. Own Cancel retains the preference and leaves Preferences open. Known Escape/previous-chip defects excluded; physical Tab scrolls clipped chooser buttons into view."
+    },
+    "19": {
+      "status": "DONE",
+      "note": "Created a skeleton, opened its Properties Element page, picked RGB 17/34/51 and confirmed. Bone colour and one-step history recorded; another change then own Cancel leaves colour and history unchanged."
     }
   },
   "findings": [

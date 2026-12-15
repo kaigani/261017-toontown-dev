@@ -15,9 +15,11 @@ async def opened(t,name='Red',double=False):
 def fields(t):return t.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("colourEditor.field.")).map(e=>({id:e.dataset.ttId,value:e.value}))')
 def value(t,axis):return float(t.js(t.q('colourEditor.field.'+axis)+'.value'))
 def typed(t,id,s):
+    r=t.rect(id);x,y=t.centre(id)
+    if not t.js('(()=>{let e='+t.q(id)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):tabto(t,id)
     t.typefield(id,str(s));key(9,h=t.handle);time.sleep(.3)
 def tabto(t,id):
-    for _ in range(30):
+    for _ in range(100):
         if t.js('document.activeElement.dataset.ttId')==id:return
         key(9,h=t.handle)
     raise RuntimeError('physical Tab could not reach '+id)
@@ -145,8 +147,8 @@ async def run_step(t,n):
         await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.6);t.click(ident);typed(t,'colourChooser.field.r',200);await t.shot('two-chooser-chips',None);tabto(t,'colourChooser.cancel');t.click('colourChooser.cancel');t.rec('cancelled',t.tree('pref.'+pref));t.rec('dialogRemains',t.js('!!'+t.q('preferences')));t.click('preferences.cancel')
     elif n==19:
         sk=(await c('anim.skeleton.create',{'name':'Review skeleton'}))['skeletonId'];i['sk']=sk;await c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await c('app.context.set',{'elementId':sk,'frame':1});await c('xsheet.currentCell.set',{'elementId':sk,'frame':1});await asyncio.sleep(.8);t.click('properties.page.element');await asyncio.sleep(.7);t.rec('properties',t.tree('properties'));await hist(t,'skeletonBefore')
-        t.click('properties.skeleton.boneColour');typed(t,'colourChooser.field.r',17);typed(t,'colourChooser.field.g',34);typed(t,'colourChooser.field.b',51);await t.shot('bone-chooser',None);t.click('colourChooser.ok');await asyncio.sleep(.5);t.rec('picked',await c('anim.skeleton.get',{'skeletonId':sk}));await hist(t,'boneCommitted')
-        t.click('properties.skeleton.boneColour');typed(t,'colourChooser.field.r',200);t.click('colourChooser.cancel');t.rec('cancelled',await c('anim.skeleton.get',{'skeletonId':sk}));await hist(t,'boneCancelled')
+        tabto(t,'properties.skeleton.boneColour');t.click('properties.skeleton.boneColour');typed(t,'colourChooser.field.r',17);typed(t,'colourChooser.field.g',34);typed(t,'colourChooser.field.b',51);await t.shot('bone-chooser',None);tabto(t,'colourChooser.ok');t.click('colourChooser.ok');await asyncio.sleep(.5);t.rec('picked',await c('anim.skeleton.get',{'skeletonId':sk}));await hist(t,'boneCommitted')
+        tabto(t,'properties.skeleton.boneColour');t.click('properties.skeleton.boneColour');typed(t,'colourChooser.field.r',200);tabto(t,'colourChooser.cancel');t.click('colourChooser.cancel');t.rec('cancelled',await c('anim.skeleton.get',{'skeletonId':sk}));await hist(t,'boneCancelled')
     elif n==20:
         await opened(t,'Tex',True);t.rec('properties',t.tree('textureProperties'));await t.shot('properties','textureProperties');t.rec('sizeIsReadOnly',t.js('({tag:'+t.q('textureProperties.size')+'.tagName,editable:'+t.q('textureProperties.size')+'.isContentEditable})'));typed(t,'textureProperties.name','Cloth');t.click('textureProperties.tile');t.click('textureProperties.ok');await asyncio.sleep(.7);main(t);t.rec('afterOK',await get(t,'Tex'));await hist(t,'textureCommit');await opened(t,'Tex');typed(t,'textureProperties.name','Discard me');t.click('textureProperties.cancel');main(t);t.rec('afterCancel',await get(t,'Tex'))
     elif n==21:
@@ -160,7 +162,10 @@ async def run_step(t,n):
             typed(t,prefix+'.red',-100);typed(t,prefix+'.blending',50);await tintshot('offset-preview');t.rec('heldDocument',await get(t));t.click(prefix+'.cancel');await viewshot(t,'offset-cancel');await hist(t,'cancelHistory');t.menu(mode);typed(t,prefix+'.red',-100);typed(t,prefix+'.blending',50);t.click(prefix+'.submit');await asyncio.sleep(.8);t.rec('committedAll',await c('colour.palette.get',{'paletteId':i['pal']}));await viewshot(t,'offset-committed')
         elif n==24:
             for val in (-200,-50):
-                r=t.rect(prefix+'.red.slider');f=(val+255)/510;drag(t,[r['x']+r['width']/2,r['y']+r['height']/2],[r['x']+8+(r['width']-16)*f,r['y']+r['height']/2]);await tintshot('R'+str(val))
+                r=t.rect(prefix+'.red.slider');f=(val+255)/510;drag(t,[r['x']+r['width']/2,r['y']+r['height']/2],[r['x']+8+(r['width']-16)*f,r['y']+r['height']/2])
+                actual=int(t.js(t.q(prefix+'.red.slider')+'.value'))
+                for _ in range(abs(actual-val)):key(0x27 if actual<val else 0x25,h=t.handle)
+                await tintshot('R'+str(val))
             t.click(prefix+'.mode.hsb');typed(t,prefix+'.brightness',-50);await tintshot('HSBminus50');t.click(prefix+'.mode.rgb');typed(t,prefix+'.red',0);await tintshot('RGBzero');t.click(prefix+'.mode.hsb');await tintshot('HSBretained');t.click(prefix+'.cancel')
         else:
             t.rec('beforeAll',await c('colour.palette.get',{'paletteId':i['pal']}));await viewshot(t,'blend-default');typed(t,prefix+'.colour.field.b',255);typed(t,prefix+'.blending',25);t.rec('blueBlendFields',t.tree(prefix));await viewshot(t,'blend-blue25');t.click(prefix+'.submit');await asyncio.sleep(.7);t.rec('afterAll',await c('colour.palette.get',{'paletteId':i['pal']}));await hist(t,'blendHistory');t.click(t.sw('Red'));key(0x5a,0x11);await asyncio.sleep(.7);t.rec('undoneAll',await c('colour.palette.get',{'paletteId':i['pal']}));await viewshot(t,'blend-undone')
