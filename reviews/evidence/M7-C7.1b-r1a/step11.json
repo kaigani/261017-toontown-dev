@@ -1,0 +1,3512 @@
+{
+  "step": 11,
+  "checks": [
+    {
+      "label": "initial",
+      "current": {
+        "paletteId": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+        "colourId": "col_01K7JJN8033EKJJBWP0Q6FR3H8",
+        "styleId": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+        "swatch": {
+          "colourId": "col_01K7JJN8033EKJJBWP0Q6FR3H8",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN801XXFNR6JGWPYWYNZD": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802DC03MTA929K6ZB51": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3VQFDYHJ4X6RZ2AWQXH9C",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802DC03MTA929K6ZB51",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801ENDZJMHCVAX95J1J",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN8004F9ZHP1DB6TZ19B4"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+        "styleId": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN8033EKJJBWP0Q6FR3H8",
+            "name": "Red",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8047M5AEKYARH9R2YC0",
+            "name": "Green",
+            "kind": "solid",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805RBQFKEMH2V0SG1DF",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN806NCFDXPVF0G77DBXA",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8073VFKTTC5HE1S2YNZ",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3VQFEDY524MP87KWHAC3Z",
+        "styles": {
+          "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B": "sty_01M9X3VQFDYHJ4X6RZ2AWQXH9C",
+          "pal_01K7JJN8004F9ZHP1DB6TZ19B4": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+          "pal_01K7JJN800WFF7YYWP8AJVMAQ0": "sty_01K7JJN801ENDZJMHCVAX95J1J"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.796Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.802Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.808Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.814Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.822Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.923Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.967Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:45.009Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:45.053Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+          "text": "Default",
+          "value": "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN801XXFNR6JGWPYWYNZD",
+          "text": "Day",
+          "value": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802DC03MTA929K6ZB51",
+          "text": "Night",
+          "value": "sty_01K7JJN802DC03MTA929K6ZB51",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "RedGreenBlueGlassFade",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643.40625,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747.40625,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8033EKJJBWP0Q6FR3H8",
+          "text": "Red",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8047M5AEKYARH9R2YC0",
+          "text": "Green",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 129,
+            "width": 482,
+            "height": 24,
+            "top": 129,
+            "right": 1275.078125,
+            "bottom": 153,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805RBQFKEMH2V0SG1DF",
+          "text": "Blue",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 153,
+            "width": 482,
+            "height": 24,
+            "top": 153,
+            "right": 1275.078125,
+            "bottom": 177,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN806NCFDXPVF0G77DBXA",
+          "text": "Glass",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 177,
+            "width": 482,
+            "height": 24,
+            "top": 177,
+            "right": 1275.078125,
+            "bottom": 201,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8073VFKTTC5HE1S2YNZ",
+          "text": "Fade",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 201,
+            "width": 482,
+            "height": 24,
+            "top": 201,
+            "right": 1275.078125,
+            "bottom": 225,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751.40625,
+            "width": 484,
+            "height": 15.59375,
+            "top": 751.40625,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    },
+    {
+      "label": "created",
+      "current": {
+        "paletteId": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+        "colourId": "col_01K7JJN802GMNSNYBMPM2DPR2W",
+        "styleId": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+        "swatch": {
+          "colourId": "col_01K7JJN802GMNSNYBMPM2DPR2W",
+          "type": "swatch",
+          "rev": 11,
+          "name": "New 1",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN801YPTHWVQJW6S5XNYR": {
+              "rgba": "#000000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3VQFDYHJ4X6RZ2AWQXH9C",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802DC03MTA929K6ZB51",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801ENDZJMHCVAX95J1J",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          },
+          {
+            "id": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+            "name": "Rev Third",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800RXN8B7WPMXZ2Z205"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+        "styleId": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN802GMNSNYBMPM2DPR2W",
+            "name": "New 1",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#000000FF"
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3VQFEDY524MP87KWHAC3Z",
+        "styles": {
+          "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B": "sty_01M9X3VQFDYHJ4X6RZ2AWQXH9C",
+          "pal_01K7JJN8004F9ZHP1DB6TZ19B4": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+          "pal_01K7JJN800WFF7YYWP8AJVMAQ0": "sty_01K7JJN801ENDZJMHCVAX95J1J",
+          "pal_01K7JJN800RXN8B7WPMXZ2Z205": "sty_01K7JJN801YPTHWVQJW6S5XNYR"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.796Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.802Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.808Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.814Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.822Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.923Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.967Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:45.009Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:45.053Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Add Palette",
+            "source": "user",
+            "time": "2026-12-15T15:06:54.328Z",
+            "objectCount": 5
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 0, 1.000), rgba(0, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev SecondRev Third",
+          "value": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+          "text": "Default",
+          "value": "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800RXN8B7WPMXZ2Z205",
+          "text": "Rev Third",
+          "value": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "Default",
+          "value": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 80,
+            "height": 25,
+            "top": 48,
+            "right": 982.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN801YPTHWVQJW6S5XNYR",
+          "text": "Default",
+          "value": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 986.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1015.078125,
+            "bottom": 73,
+            "left": 986.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "New 1",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 0, 1.000), rgba(0, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643.40625,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747.40625,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN802GMNSNYBMPM2DPR2W",
+          "text": "New 1",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 0, 1.000), rgba(0, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751.40625,
+            "width": 484,
+            "height": 15.59375,
+            "top": 751.40625,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nRev Third\nDefault\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nNew 1\n\nColour opened\nAdd Palette: another palette is named `Rev Second`\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    },
+    {
+      "label": "final",
+      "current": {
+        "paletteId": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+        "colourId": "col_01K7JJN802GMNSNYBMPM2DPR2W",
+        "styleId": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+        "swatch": {
+          "colourId": "col_01K7JJN802GMNSNYBMPM2DPR2W",
+          "type": "swatch",
+          "rev": 11,
+          "name": "New 1",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN801YPTHWVQJW6S5XNYR": {
+              "rgba": "#000000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3VQFDYHJ4X6RZ2AWQXH9C",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802DC03MTA929K6ZB51",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801ENDZJMHCVAX95J1J",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          },
+          {
+            "id": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+            "name": "Rev Third",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800RXN8B7WPMXZ2Z205"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+        "styleId": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN802GMNSNYBMPM2DPR2W",
+            "name": "New 1",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#000000FF"
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3VQFEDY524MP87KWHAC3Z",
+        "styles": {
+          "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B": "sty_01M9X3VQFDYHJ4X6RZ2AWQXH9C",
+          "pal_01K7JJN8004F9ZHP1DB6TZ19B4": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+          "pal_01K7JJN800WFF7YYWP8AJVMAQ0": "sty_01K7JJN801ENDZJMHCVAX95J1J",
+          "pal_01K7JJN800RXN8B7WPMXZ2Z205": "sty_01K7JJN801YPTHWVQJW6S5XNYR"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.796Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.802Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.808Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.814Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.822Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.923Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:44.967Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:45.009Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-5ed4c5",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:06:45.053Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Add Palette",
+            "source": "user",
+            "time": "2026-12-15T15:06:54.328Z",
+            "objectCount": 5
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 0, 1.000), rgba(0, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev SecondRev Third",
+          "value": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+          "text": "Default",
+          "value": "pal_01M9X3VQFDYHJ4X6RZ2AWQXH9B",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800RXN8B7WPMXZ2Z205",
+          "text": "Rev Third",
+          "value": "pal_01K7JJN800RXN8B7WPMXZ2Z205",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "Default",
+          "value": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 80,
+            "height": 25,
+            "top": 48,
+            "right": 982.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN801YPTHWVQJW6S5XNYR",
+          "text": "Default",
+          "value": "sty_01K7JJN801YPTHWVQJW6S5XNYR",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 986.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1015.078125,
+            "bottom": 73,
+            "left": 986.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "New 1",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 0, 1.000), rgba(0, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643.40625,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747.40625,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN802GMNSNYBMPM2DPR2W",
+          "text": "New 1",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 0, 1.000), rgba(0, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751.40625,
+            "width": 484,
+            "height": 15.59375,
+            "top": 751.40625,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nRev Third\nDefault\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nNew 1\n\nColour opened\nAdd Palette: another palette is named `Rev Second`\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "empty prompt remains",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "taken prompt remains",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN8004F9ZHP1DB6TZ19B4",
+    "day": "sty_01K7JJN801XXFNR6JGWPYWYNZD",
+    "night": "sty_01K7JJN802DC03MTA929K6ZB51",
+    "Red": "col_01K7JJN8033EKJJBWP0Q6FR3H8",
+    "Green": "col_01K7JJN8047M5AEKYARH9R2YC0",
+    "Blue": "col_01K7JJN805RBQFKEMH2V0SG1DF",
+    "Glass": "col_01K7JJN806NCFDXPVF0G77DBXA",
+    "Fade": "col_01K7JJN8073VFKTTC5HE1S2YNZ",
+    "pal2": "pal_01K7JJN800WFF7YYWP8AJVMAQ0",
+    "second": "col_01K7JJN802BFAXMB4VZ2SC6WX6",
+    "el": "el_01K7JJN800SMKEQC9Q5PCD39KY",
+    "drawing": "dr_01K7JJN800KFKWHCGHV9V9KS35",
+    "RedZone": "zn_B528ZT44BHA4RMSDDN6AK5Z5KP",
+    "GreenZone": "zn_27MY1MB0RGEPPZBV9VYWVRVNJ6"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "prefill": "Palette",
+  "captures": [
+    "step11-prefill.png",
+    "step11-empty.png",
+    "step11-taken.png"
+  ],
+  "pixelSamples": {
+    "prefill": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          }
+        ],
+        "Blue": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          0,
+          0
+        ],
+        "Green": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "empty": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          }
+        ],
+        "Blue": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          0,
+          0
+        ],
+        "Green": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "taken": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              0,
+              0
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              153,
+              0
+            ]
+          }
+        ],
+        "Blue": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              122,
+              122,
+              122
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              134,
+              0,
+              19
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              80,
+              0,
+              73
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              11,
+              0,
+              142
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          0,
+          0
+        ],
+        "Green": [
+          255,
+          255,
+          255
+        ]
+      }
+    }
+  },
+  "empty": [
+    {
+      "id": "colour.newPalette",
+      "text": "New Palette",
+      "title": "",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 517.546875,
+        "y": 322,
+        "width": 244.90625,
+        "height": 156,
+        "top": 322,
+        "right": 762.453125,
+        "bottom": 478,
+        "left": 517.546875
+      }
+    },
+    {
+      "id": "colour.newPalette.value",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 576.453125,
+        "y": 371,
+        "width": 165,
+        "height": 23,
+        "top": 371,
+        "right": 741.453125,
+        "bottom": 394,
+        "left": 576.453125
+      }
+    },
+    {
+      "id": "colour.newPalette.refusal",
+      "text": "the name is empty",
+      "title": "",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 538.546875,
+        "y": 407,
+        "width": 202.90625,
+        "height": 17,
+        "top": 407,
+        "right": 741.453125,
+        "bottom": 424,
+        "left": 538.546875
+      }
+    },
+    {
+      "id": "colour.newPalette.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 642.125,
+        "y": 438,
+        "width": 55.984375,
+        "height": 23,
+        "top": 438,
+        "right": 698.109375,
+        "bottom": 461,
+        "left": 642.125
+      }
+    },
+    {
+      "id": "colour.newPalette.submit",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 706.109375,
+        "y": 438,
+        "width": 35.34375,
+        "height": 23,
+        "top": 438,
+        "right": 741.453125,
+        "bottom": 461,
+        "left": 706.109375
+      }
+    }
+  ],
+  "taken": [
+    {
+      "id": "colour.newPalette",
+      "text": "New Palette",
+      "title": "",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 508.84375,
+        "y": 322,
+        "width": 262.3125,
+        "height": 156,
+        "top": 322,
+        "right": 771.15625,
+        "bottom": 478,
+        "left": 508.84375
+      }
+    },
+    {
+      "id": "colour.newPalette.value",
+      "text": "",
+      "value": "Rev Second",
+      "title": "",
+      "disabled": false,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 567.75,
+        "y": 371,
+        "width": 165,
+        "height": 23,
+        "top": 371,
+        "right": 732.75,
+        "bottom": 394,
+        "left": 567.75
+      }
+    },
+    {
+      "id": "colour.newPalette.refusal",
+      "text": "another palette is named `Rev Second`",
+      "title": "",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 529.84375,
+        "y": 407,
+        "width": 220.3125,
+        "height": 17,
+        "top": 407,
+        "right": 750.15625,
+        "bottom": 424,
+        "left": 529.84375
+      }
+    },
+    {
+      "id": "colour.newPalette.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 650.828125,
+        "y": 438,
+        "width": 55.984375,
+        "height": 23,
+        "top": 438,
+        "right": 706.8125,
+        "bottom": 461,
+        "left": 650.828125
+      }
+    },
+    {
+      "id": "colour.newPalette.submit",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 714.8125,
+        "y": 438,
+        "width": 35.34375,
+        "height": 23,
+        "top": 438,
+        "right": 750.15625,
+        "bottom": 461,
+        "left": 714.8125
+      }
+    }
+  ]
+}

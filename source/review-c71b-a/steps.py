@@ -119,7 +119,10 @@ async def run_step(t,n):
             elif label=='move':t.drag(t.centre(t.sw('Glass')),t.centre(t.sw('Red')))
             elif label=='style':t.select('colour.style',i['night'])
             else:t.menu('renamePalette');t.typefield('colour.renamePalette.value','Undo Palette');t.click('colour.renamePalette.submit')
-            await state(label+' made',True);await undo();await state(label+' undo',True);await redo();await state(label+' redo',True)
+            await state(label+' made',True)
+            if label=='style':
+                cur=await c('colour.current.get',{});t.click('colour.swatch.'+cur['colourId'])
+            await undo();await state(label+' undo',True);await redo();await state(label+' redo',True)
     elif n==24:
         t.rec('tintBefore',await c('colour.swatch.list',{'paletteId':i['pal']}));await c('colour.tintOffset.apply',{'paletteId':i['pal'],'styleId':i['day'],'mode':'rgb','red':100,'green':0,'blue':0});await state('tint',True)
         await c('colour.palette.import',{'path':str(FILES/'exported.animpal'),'onIdConflict':'copy'});await state('import',True)

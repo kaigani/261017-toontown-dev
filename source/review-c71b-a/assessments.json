@@ -39,6 +39,10 @@
     "10": {
       "status": "DONE",
       "note": "Night creates one Style Change step and darkens the chip to (128,0,0), but artwork stays (255,0,0), even after a zoom redraw: C71B-R1A-03. Ctrl+Z after real list focus restores Day; selector focus owns Ctrl+Z under existing key rules."
+    },
+    "11": {
+      "status": "DONE",
+      "note": "Prompt suggests Palette (unique); empty and Rev Second are refused in place with reasons. Rev Third is appended/current with one opaque black solid named New 1."
     }
   },
   "findings": [
