@@ -34672,12 +34672,6 @@
       ]
     },
     {
-      "command": "colour.fileExists",
-      "files": [
-        "desktop/src/colour/colourFlows.tsx"
-      ]
-    },
-    {
       "command": "colour.fillMapping.get",
       "files": [
         "desktop/src/canvas/viewMenus.ts"

@@ -152,8 +152,10 @@ export function colourFlow(
           command === 'colour.palette.rename'
             ? palette?.name
             : palette?.styles.find((s) => s.id === p['styleId'])?.name;
-        const what = command === 'colour.palette.rename' ? 'Palette' : 'Style';
-        return named(cx, `colour.rename${what}`, `Rename ${what}`, current ?? '', command, p);
+        // Literal ids and titles: the D-44 inventory (scripts/c43_d44_coverage.py) reads each prompt from here.
+        return command === 'colour.palette.rename'
+          ? named(cx, 'colour.renamePalette', 'Rename Palette', current ?? '', command, p)
+          : named(cx, 'colour.renameStyle', 'Rename Style', current ?? '', command, p);
       })();
     }
     case 'colour.palette.delete': {
@@ -197,36 +199,21 @@ export function colourFlow(
       return (async () => {
         const list = parsePaletteList(await answerOf(cx.services.engine.run('colour.palette.list', {})));
         const visible = list?.palettes.filter((x) => !x.hidden) ?? [];
-        let initial: string[] = list?.currentPaletteId ? [list.currentPaletteId] : [];
-        for (;;) {
-          const ids = await cx.dialogs.open<string[]>('Export Palette', (close) => (
-            <ExportChooser palettes={visible} initial={initial} close={close} />
-          ));
-          if (!ids || ids.length === 0) return null;
-          initial = ids;
-          const path = await cx.services.engine
-            .pickPath({ kind: 'save', title: 'Export Palette', filters: PALETTE_FILTERS })
-            .catch(() => null);
-          if (!path) return null;
-          const write = (overwrite: boolean) =>
-            busy(cx, 'colour.exporting', 'Export Palette', `Writing ${path}…`, () =>
-              cx.run(command, { paletteIds: ids, path, overwrite }, ['colour.fileExists']),
-            );
-          const env = await write(false);
-          if (env?.status !== 'error' || env.error?.code !== 'colour.fileExists') return env;
-          const a = await cx.messages.show({
-            severity: 'question',
-            messageId: 'colour.fileExists',
-            title: 'Export Palette',
-            text: `${path} exists. Replace it?`,
-            buttons: [
-              { id: 'yes', label: 'Replace', role: 'destructive' },
-              { id: 'no', label: 'No', role: 'cancel' },
-            ],
-          });
-          // No returns to the choice (03 §3.7).
-          if (a.button === 'yes') return write(true);
-        }
+        const initial: string[] = list?.currentPaletteId ? [list.currentPaletteId] : [];
+        const ids = await cx.dialogs.open<string[]>('Export Palette', (close) => (
+          <ExportChooser palettes={visible} initial={initial} close={close} />
+        ));
+        if (!ids || ids.length === 0) return null;
+        // The system save choice asks before it returns an existing file, and its No keeps the choice open (03 §3.7's
+        // "No returns to the choice"). One replacement decision per operation (ruling D-49 item 1): the path it
+        // returns is written with `overwrite: true` and no second question; `colour.fileExists` stays the agents'.
+        const path = await cx.services.engine
+          .pickPath({ kind: 'save', title: 'Export Palette', filters: PALETTE_FILTERS })
+          .catch(() => null);
+        if (!path) return null;
+        return busy(cx, 'colour.exporting', 'Export Palette', `Writing ${path}…`, () =>
+          cx.run(command, { paletteIds: ids, path, overwrite: true }),
+        );
       })();
     }
     case 'colour.swatch.create': {

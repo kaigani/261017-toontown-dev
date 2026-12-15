@@ -23,6 +23,8 @@ PATTERNS = [
     ("dialog", re.compile(r"dialogs\.open(?:<(?:[^<>]|<[^<>]*>)*>)?\(\s*'([^']+)'")),
     ("progress", re.compile(r"waitJob\(.*?,\s*'([^']+)',\s*(?:true|false)\)")),
     ("prompt", re.compile(r"\bprompt\(\s*'[^']+',\s*'([^']+)'")),
+    # M7 C7.1b: the colour name prompts (desktop/src/colour/colourFlows.tsx `named`).
+    ("prompt", re.compile(r"\bnamed\(\s*cx,\s*'[^']+',\s*'([^']+)'")),
     ("message", re.compile(r"messageId:\s*'([^']+)'")),
     ("inline", re.compile(r"data-tt-id=\"(\w+\.conflict)\"")),
     ("popover", re.compile(r"role=\"dialog\"(?:(?!>).)*?aria-label=\"([^\"]+)\"", re.S)),
@@ -99,12 +101,14 @@ COVERAGE: dict[str, dict] = {
     "dialog:Cut Channel Keys": {"rows": ["Cut Channel Keys › OK", "Cut Channel Keys › Cancel"]},
     "dialog:Drag and Drop Options": {"rows": ["Drag and Drop Options › OK", "Drag and Drop Options › Cancel"]},
     "dialog:Preferences": {"rows": ["Preferences › OK", "Preferences › Cancel"]},
-    # M7 C7.1b: the colour dialogs and questions (scripts/c43-d44-flows.py `colour_rows`, written with C7.1b's D-44
-    # flows; until then the flows' end check names these rows as not run).
-    "dialog:Export Palette": {"rows": ["Export Palette › Export…", "Export Palette › Cancel"]},
-    "message:colour.fileExists": {"rows": ["Export Palette (existing file) › Replace",
-                                           "Export Palette (existing file) › No",
-                                           "Export Palette (existing file) › Enter (default No)"], "default": "No"},
+    # M7 C7.1b: the colour dialogs and questions (scripts/c43-d44-flows.py `colour_rows`). An existing export file is
+    # the system save choice's one question (ruling D-49 item 1): its Yes writes with overwrite, its No sends nothing.
+    "dialog:Export Palette": {"rows": ["Export Palette › Export…", "Export Palette › Cancel",
+                                       "Export Palette (existing file) › native Yes",
+                                       "Export Palette (existing file) › native No"]},
+    "prompt:New Palette": {"rows": ["New Palette › OK", "New Palette › Cancel", "New Palette › OK refused (stays open)"]},
+    "prompt:Rename Palette": {"rows": ["Rename Palette › OK", "Rename Palette › Cancel"]},
+    "prompt:Rename Style": {"rows": ["Rename Style › OK", "Rename Style › Cancel"]},
     "message:colour.deletePalette": {"rows": ["Delete Palette › Delete", "Delete Palette › Cancel",
                                               "Delete Palette › Enter (default Cancel)"], "default": "Cancel"},
     "dialog:Replace Uses of a Colour": {"rows": ["Replace Uses of a Colour › Replace",

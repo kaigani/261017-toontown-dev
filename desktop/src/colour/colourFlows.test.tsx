@@ -184,15 +184,9 @@ describe('the colour flows (D-44)', () => {
     });
   });
 
-  it("Export sends the checked palettes; the overwrite question's No returns to the chooser", async () => {
-    let writes = 0;
+  it('Export sends the checked palettes with overwrite: the save choice asked already (D-49 item 1)', async () => {
     const h = mount({
-      'colour.palette.export': (p) => {
-        writes += 1;
-        return p['overwrite'] === true
-          ? ok({ path: p['path'] })
-          : fail('colour.fileExists', 'The file exists.');
-      },
+      'colour.palette.export': (p) => ok({ path: p['path'] }),
     });
     h.picked = '/out/main.animpal';
     await menuItem('exportPalette');
@@ -209,28 +203,27 @@ describe('the colour flows (D-44)', () => {
     act(() => {
       fireEvent.click(el('colour.export.submit'));
     });
-    await waitFor(() => el('message.colour.fileExists'));
-    act(() => {
-      fireEvent.click(el('message.no'));
+    await waitFor(() => {
+      expect(sent(h, 'colour.palette.export')).toEqual([
+        { paletteIds: ['pal_1', 'pal_2'], path: '/out/main.animpal', overwrite: true },
+      ]);
     });
-    // No: back to the chooser, with the palettes as chosen.
+    // One replacement decision, the system choice's: the window asks no question of its own.
+    expect(document.querySelector('[role=alertdialog]')).toBeNull();
+  });
+
+  it('Export sends nothing when the save choice is cancelled', async () => {
+    const h = mount({ 'colour.palette.export': (p) => ok({ path: p['path'] }) });
+    h.picked = null;
+    await menuItem('exportPalette');
     await waitFor(() => el('colour.export'));
-    expect((el('colour.export.pal_2') as HTMLInputElement).checked).toBe(true);
     act(() => {
       fireEvent.click(el('colour.export.submit'));
     });
-    await waitFor(() => el('message.colour.fileExists'));
-    act(() => {
-      fireEvent.click(el('message.yes'));
-    });
     await waitFor(() => {
-      expect(sent(h, 'colour.palette.export')).toContainEqual({
-        paletteIds: ['pal_1', 'pal_2'],
-        path: '/out/main.animpal',
-        overwrite: true,
-      });
+      expect(document.querySelector('[data-tt-id="colour.export"]')).toBeNull();
     });
-    expect(writes).toBe(3);
+    expect(sent(h, 'colour.palette.export')).toEqual([]);
   });
 
   it('Add Texture sends the chosen file; Import imports it as copies behind a busy line', async () => {

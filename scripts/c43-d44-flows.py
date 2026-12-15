@@ -79,6 +79,10 @@ FLOW_COMMANDS = {
     "anim.stretch.apply",
     # M6 C6.2b: Cut Special on pegs or elements (the channel dialog, 05 §15).
     "anim.channel.cut",
+    # M7 C7.1b: the Colour panel's dialogs and questions (`colour_rows`).
+    "colour.palette.create", "colour.palette.rename", "colour.style.rename", "colour.palette.delete",
+    "colour.palette.export", "colour.recolour.apply", "colour.recovery.run", "colour.tintOffset.apply",
+    "colour.tintBlend.apply",
 }
 
 
@@ -2106,6 +2110,308 @@ def xsheet_rows(t: Flows) -> list:
     return rows
 
 
+def colour_rows(t: Flows) -> list:
+    """The Colour panel's dialogs and questions (M7 C7.1b; 03 §2.2, §3.6, §3.7, §4.5, §4.6, §9.3, §15; M7 design note 3
+    §3.5), each choice of each: opened from the panel's context menu (a real secondary click on the panel, then a real
+    click on the item), a typed value or the dialog's own default, then a real click on its button (or a real Enter on a
+    question). OK sends exactly the command the dialog completes; Cancel sends nothing and changes nothing. Every row
+    starts from its own fixture: the palette "D44 Colours" (styles Day and Night; Red and Green) current with Red the
+    current colour, and "D44 Second" beside it (Delete Palette needs two)."""
+    rows = []
+    cmd = t.cmd
+    keep: dict = {}
+
+    async def run(n, p):  # a step tolerated when it has nothing to do
+        return await e2e.run_cmd(t.s, n, p)
+
+    async def palettes():
+        return (await cmd("colour.palette.list", {"includeHidden": True})).get("palettes") or []
+
+    async def base(ctx):
+        await t.prepare_dirty()
+        if "before" not in keep:
+            keep["before"] = {x["id"] for x in await palettes()}
+        await run("colour.editor.close", {"commit": False})
+        for x in await palettes():
+            if x["id"] not in keep["before"]:
+                await run("colour.palette.delete", {"paletteId": x["id"], "confirm": True})
+        made = await cmd("colour.palette.create", {
+            "name": "D44 Colours", "styles": ["Day", "Night"], "makeCurrent": True, "swatches": [
+                {"name": "Red", "value": {"rgba": "#FF0000FF"}},
+                {"name": "Green", "value": {"rgba": "#00FF00FF"}},
+                {"name": "Spare", "value": {"rgba": "#808080FF"}}]})
+        ctx["pal"] = made.get("paletteId")
+        ctx["day"], ctx["night"] = (made.get("styleIds") or [None, None])[:2]
+        ctx["red"], ctx["green"], ctx["spare"] = (made.get("colourIds") or [None, None, None])[:3]
+        second = await cmd("colour.palette.create", {"name": "D44 Second", "makeCurrent": False,
+                                                     "swatches": [{"name": "Blue", "value": {"rgba": "#0000FFFF"}}]})
+        ctx["pal2"] = second.get("paletteId")
+        await cmd("colour.palette.select", {"paletteId": ctx["pal"]})
+        await cmd("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["day"]})
+        await cmd("colour.current.set", {"colourId": ctx["red"]})
+        await cmd("window.panel.set", {"panelId": "colour", "visible": True, "floating": False, "focus": True})
+        if not await t.wait_for(f"colour.swatch.{ctx['red']}"):
+            raise RuntimeError("the Colour panel does not show the fixture's palette")
+        keep["position"] = (await cmd("edit.history.get", {"limit": 1})).get("position")
+        await asyncio.sleep(0.5)
+
+    async def history_back():
+        # The drawing's changes of a row undone (the next fixture replaces the palettes themselves).
+        with contextlib.suppress(Exception):
+            await cmd("edit.history.move", {"position": keep["position"]})
+
+    async def state(ctx):
+        cur = await cmd("colour.current.get", {})
+        hist = await cmd("edit.history.get", {"limit": 1})
+        styles = (await run("colour.style.list", {"paletteId": ctx["pal"]})).get("result") or {}
+        missing = (await run("colour.missing.list", {})).get("result") or {}
+        return {"palettes": sorted((x["id"], x.get("name")) for x in await palettes()),
+                "current": [cur.get("paletteId"), cur.get("colourId"), cur.get("styleId")],
+                "styles": [(x.get("id") or x.get("styleId"), x.get("name")) for x in styles.get("styles") or []],
+                "missing": len(missing.get("missing") or []),
+                "history": [hist.get("position"), hist.get("total")]}
+
+    def context(item):
+        async def open_(ctx):
+            key(VK_ESCAPE)
+            r = t.rect("colour")
+            if not r or r.get("hidden"):
+                raise RuntimeError("the Colour panel is absent")
+            h = d39.front()
+            origin = d39.wintypes.POINT(0, 0)
+            d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+            d39.right_click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
+            ident = f"colour.contextMenu.{item}"
+            # The item shows enabled once the kernel's availability answered (a wait for a state, D-45).
+            for _ in range(100):
+                if t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.getAttribute('aria-disabled') ?? null"
+                            % json.dumps(ident)) == "false":
+                    break
+                await asyncio.sleep(0.1)
+            else:
+                raise RuntimeError(f"the context menu has no enabled {ident}")
+            t.click(ident)
+            return f"a real secondary click on the Colour panel, a real click on {item}"
+        return open_
+
+    def typed(field, value):
+        async def set_(ctx):
+            t.click(field)
+            select_field()
+            type_text(value)
+        return set_
+
+    async def nothing_set(_ctx):
+        return None
+
+    def row(name, spec, item, dialog, set_value, expect, effect, submit="OK", setup=base, cleanup=None):
+        for choice, button in (("submit", submit), ("cancel", "Cancel")):
+            async def flow(ctx, choice=choice, button=button):
+                how = await context(item)(ctx)
+                if not await t.wait_for(dialog, 8):
+                    raise RuntimeError(f"the dialog {dialog} did not open")
+                await asyncio.sleep(0.4)
+                await set_value(ctx)
+                await asyncio.sleep(0.4)
+                t.click(f"{dialog}.{choice}")
+                await asyncio.sleep(1.0)
+                ctx["open"] = t.exists(dialog)
+                return f"{how}, a real click on {button}"
+
+            rows.append({"name": f"{name} › {button}", "spec": spec, "path": ["Colour", "context menu", name],
+                         "choice": button, "setup": setup, "state": state, "flow": flow,
+                         "expect": (lambda c: (lambda ctx: expect(ctx)) if c == "submit" else (lambda ctx: []))(choice),
+                         "effect": (lambda c: lambda b, a, ctx: not ctx.get("open")
+                                    and effect(b, a, ctx, c == "submit"))(choice),
+                         "cleanup": cleanup})
+
+    def unchanged_unless(test):
+        return lambda b, a, ctx, ok: test(b, a, ctx) if ok else a == b
+
+    # ----- the name prompts (03 §2.2, §3.2, §4.3; design note 3 §3.5): a refused name keeps the prompt (E-53) -------
+    row("New Palette", f"03 §2.2, §3.2; {spec_line('colour.palette.create')}", "newPalette", "colour.newPalette",
+        typed("colour.newPalette.value", "D44 New"),
+        lambda ctx: [("colour.palette.create", {"name": "D44 New"}, [])],
+        unchanged_unless(lambda b, a, ctx: "D44 New" in [n for _, n in a["palettes"]]))
+    row("Rename Palette", f"03 §2.2; {spec_line('colour.palette.rename')}", "renamePalette", "colour.renamePalette",
+        typed("colour.renamePalette.value", "D44 Renamed"),
+        lambda ctx: [("colour.palette.rename", {"paletteId": ctx["pal"], "name": "D44 Renamed"}, [])],
+        unchanged_unless(lambda b, a, ctx: (ctx["pal"], "D44 Renamed") in a["palettes"]))
+    row("Rename Style", f"03 §2.2, §4.3; {spec_line('colour.style.rename')}", "renameStyle", "colour.renameStyle",
+        typed("colour.renameStyle.value", "Dawn"),
+        lambda ctx: [("colour.style.rename", {"paletteId": ctx["pal"], "styleId": ctx["day"], "name": "Dawn"}, [])],
+        unchanged_unless(lambda b, a, ctx: (ctx["day"], "Dawn") in a["styles"]))
+
+    async def refused_flow(ctx):
+        how = await context("newPalette")(ctx)
+        if not await t.wait_for("colour.newPalette", 8):
+            raise RuntimeError("the prompt colour.newPalette did not open")
+        await asyncio.sleep(0.4)
+        await typed("colour.newPalette.value", "D44 Colours")(ctx)
+        await asyncio.sleep(0.4)
+        t.click("colour.newPalette.submit")
+        if not await t.wait_for("colour.newPalette.refusal", 8):
+            raise RuntimeError("the refusal did not show")
+        ctx["answers"] = t.cdp.js(
+            "(() => { const q = (id) => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']');"
+            " const f = q('colour.newPalette.value'); const r = q('colour.newPalette.refusal');"
+            " return {open: !!q('colour.newPalette'), value: f ? f.value : null, refusal: r ? r.textContent : null,"
+            " boxes: Array.from(document.querySelectorAll('[role=alertdialog]')).length}; })()")
+        t.click("colour.newPalette.cancel")
+        await asyncio.sleep(0.6)
+        return f"{how}, an existing name typed, a real click on OK (refused), then Cancel"
+
+    def refused_kept(b, a, ctx):
+        o = ctx.get("answers") or {}
+        return (a == b and o.get("open") is True and o.get("value") == "D44 Colours" and bool(o.get("refusal"))
+                and o.get("boxes") == 0)
+
+    rows.append({"name": "New Palette › OK refused (stays open)",
+                 "spec": f"03 §3.2; {spec_line('colour.palette.create')}; ruling E-53",
+                 "path": ["Colour", "context menu", "New Palette"], "choice": "OK (refused)", "setup": base,
+                 "state": state, "flow": refused_flow,
+                 "expect": lambda ctx: [("colour.palette.create", {"name": "D44 Colours"}, [])],
+                 "effect": refused_kept})
+
+    # ----- Delete Palette (03 §3.5): the kernel names what goes, the question defaults to Cancel (D-49) --------------
+    for choice, button in (("delete", "Delete"), ("cancel", "Cancel"), ("enter", "Enter (default Cancel)")):
+        async def delete_flow(ctx, choice=choice, button=button):
+            how = await context("deletePalette")(ctx)
+            if not await t.wait_for("message.colour.deletePalette", 8):
+                raise RuntimeError("the Delete Palette question did not appear")
+            ctx["default"] = t.cdp.js("document.activeElement && document.activeElement.dataset.ttId")
+            if choice == "enter":
+                key(VK_RETURN)
+            else:
+                t.click(f"message.{choice}")
+            return f"{how}, then {'a real Enter' if choice == 'enter' else 'a real click on ' + button}"
+
+        def delete_expect(ctx, choice=choice):
+            asked = ("colour.palette.delete", {"paletteId": ctx["pal"]}, ["confirm"])
+            if choice == "delete":
+                return [asked, ("colour.palette.delete", {"paletteId": ctx["pal"], "confirm": True}, [])]
+            return [asked]
+
+        def delete_effect(b, a, ctx, choice=choice):
+            gone = ctx["pal"] not in [i for i, _ in a["palettes"]]
+            if choice == "delete":
+                return gone
+            return a == b and (choice != "enter" or ctx.get("default") == "message.cancel")
+
+        rows.append({"name": f"Delete Palette › {button}", "spec": f"03 §2.2, §3.5; {spec_line('colour.palette.delete')}",
+                     "path": ["Colour", "context menu", "Delete Palette"], "choice": button, "setup": base,
+                     "state": state, "flow": delete_flow, "expect": delete_expect, "effect": delete_effect})
+
+    # ----- Export Palette (03 §3.7): the chooser, then the system save choice. An existing file is the save choice's
+    # one question (ruling D-49 item 1): its Yes writes with overwrite, its No leaves the choice open and Escape then
+    # sends nothing ------------------------------------------------------------------------------------------------
+    def export_file():
+        return t.work / "d44-export.animpal"
+
+    async def no_export(ctx):
+        await base(ctx)
+        with contextlib.suppress(FileNotFoundError):
+            export_file().unlink()
+
+    async def existing_export(ctx):
+        await base(ctx)
+        await cmd("colour.palette.export", {"paletteIds": [ctx["pal2"]], "path": str(export_file()), "overwrite": True})
+
+    async def export_state(ctx):
+        return {**await state(ctx), "file": sha(export_file())}
+
+    def export_expect(ctx):
+        return [("colour.palette.export", {"paletteIds": [ctx["pal"]], "path": lambda v: same_path(v, export_file()),
+                                           "overwrite": True}, [])]
+
+    for choice, button, setup in (("new", "Export…", no_export), ("cancel", "Cancel", no_export),
+                                  ("yes", "native Yes", existing_export), ("no", "native No", existing_export)):
+        async def export_flow(ctx, choice=choice, button=button):
+            how = await context("exportPalette")(ctx)
+            if not await t.wait_for("colour.export", 8):
+                raise RuntimeError("the Export Palette chooser did not open")
+            await asyncio.sleep(0.4)
+            if choice == "cancel":
+                t.click("colour.export.cancel")
+                await asyncio.sleep(0.8)
+                return f"{how}, a real click on Cancel"
+            t.click("colour.export.submit")
+            await asyncio.sleep(1.8)
+            type_text(str(export_file()))
+            key(VK_RETURN)
+            await asyncio.sleep(1.2)
+            said = "a typed new path, Enter"
+            if choice in ("yes", "no"):
+                key(0x59 if choice == "yes" else 0x4E)  # the native "replace?" question: Y or N
+                said = f"a typed existing path, Enter, the native question's {button}"
+                if choice == "no":
+                    await asyncio.sleep(0.8)
+                    key(VK_ESCAPE)  # the save choice, still open after No, cancelled
+            await asyncio.sleep(2.0)
+            ctx["questions"] = t.cdp.js("document.querySelectorAll('[role=alertdialog]').length")
+            return f"{how}, a real click on Export…, {said}"
+
+        def export_effect(b, a, ctx, choice=choice):
+            if ctx.get("questions"):
+                return False  # no application question after the native one
+            if choice in ("new", "yes"):
+                return a["file"] is not None and a["file"] != b["file"]
+            return a == b
+
+        rows.append({"name": f"Export Palette{' (existing file)' if choice in ('yes', 'no') else ''} › {button}",
+                     "spec": f"03 §3.7; {spec_line('colour.palette.export')}; ruling D-49 item 1",
+                     "path": ["Colour", "context menu", "Export Palette"], "choice": button, "setup": setup,
+                     "state": export_state, "flow": export_flow,
+                     "expect": (lambda c: export_expect if c in ("new", "yes") else (lambda ctx: []))(choice),
+                     "effect": export_effect})
+
+    # ----- Replace Uses of a Colour (03 §9.3): a zone of Bob's drawing painted Red; Green (the first other) replaces it
+    async def painted(ctx):
+        await base(ctx)
+        r = await cmd("draw.rectangle.add", {"from": {"x": -20, "y": -20}, "to": {"x": 20, "y": 20}, "layer": "new"})
+        await cmd("colour.paint.apply", {"objectIds": (r.get("zoneIds") or [None])[:1], "colourId": ctx["red"]})
+        await asyncio.sleep(0.4)
+
+    row("Replace Uses of a Colour", f"03 §2.2, §9.3; {spec_line('colour.recolour.apply')}", "replaceUses",
+        "colour.replace", nothing_set,
+        lambda ctx: [("colour.recolour.apply", {"fromColourId": ctx["red"], "toColourId": ctx["green"]}, [])],
+        unchanged_unless(lambda b, a, ctx: a["history"][0] == b["history"][0] + 1), submit="Replace",
+        setup=painted, cleanup=history_back)
+
+    # ----- Missing Colours (03 §15): a zone painted Spare, then Spare deleted ---------------------------------------
+    async def spare_missing(ctx):
+        await base(ctx)
+        r = await cmd("draw.rectangle.add", {"from": {"x": -20, "y": -20}, "to": {"x": 20, "y": 20}, "layer": "new"})
+        await cmd("colour.paint.apply", {"objectIds": (r.get("zoneIds") or [None])[:1], "colourId": ctx["spare"]})
+        await cmd("colour.swatch.delete", {"colourId": ctx["spare"]})
+        await asyncio.sleep(0.4)
+
+    row("Missing Colours", f"03 §2.2, §15; {spec_line('colour.recovery.run')}", "missing", "colour.missing",
+        nothing_set, lambda ctx: [("colour.recovery.run", {"all": True}, [])],
+        unchanged_unless(lambda b, a, ctx: b["missing"] > 0 and a["missing"] == 0), submit="Recover Colours",
+        setup=spare_missing, cleanup=history_back)
+
+    # ----- Tint Offset and Tint Blend (03 §4.5, §4.6; design note 3 §5): the dialog previews by dry runs (not sent);
+    # OK sends the command once on the current palette and style -----------------------------------------------------
+    async def red_offset(ctx):
+        t.click("colour.tintOffset.red")
+        select_field()
+        type_text("40")
+        key(0x09)  # Tab: the field commits (Enter would submit the dialog)
+        await asyncio.sleep(0.6)
+
+    row("Tint Offset", f"03 §4.5; {spec_line('colour.tintOffset.apply')}", "tintOffset", "colour.tintOffset",
+        red_offset,
+        lambda ctx: [("colour.tintOffset.apply", {"paletteId": ctx["pal"], "styleId": ctx["day"], "mode": "rgb",
+                                                  "red": 40, "green": 0, "blue": 0}, [])],
+        unchanged_unless(lambda b, a, ctx: a["history"][0] == b["history"][0] + 1))
+    row("Tint Blend", f"03 §4.6; {spec_line('colour.tintBlend.apply')}", "tintBlend", "colour.tintBlend",
+        nothing_set,
+        lambda ctx: [("colour.tintBlend.apply", {"paletteId": ctx["pal"], "styleId": ctx["day"], "blending": 50}, [])],
+        unchanged_unless(lambda b, a, ctx: a["history"][0] == b["history"][0] + 1))
+    return rows
+
+
 async def fixture(t: Flows) -> None:
     cmd = t.cmd
     flow, other = t.work / "Flow.animpkg", t.work / "Other.animpkg"
@@ -2164,7 +2470,7 @@ async def session(app: str, run, out: Path, work: Path, group: str, only: set, s
             await fixture(t)
             if group == "main":
                 rows = [*unsaved_rows(t, None), *save_as_rows(t), *keymap_rows(t), *workspace_rows(t), *toolbar_rows(t), *undo_back_rows(t), *preferences_rows(t),
-                        *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), *xsheet_rows(t), jobs_row(t)]
+                        *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), *xsheet_rows(t), *colour_rows(t), jobs_row(t)]
             elif group == "token":
                 rows = token_rows(t)
             elif group == "confirm":
