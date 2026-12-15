@@ -1,0 +1,181 @@
+import asyncio, base64, contextlib, ctypes, importlib.util, json, os, sys, time, traceback
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sp=importlib.util.spec_from_file_location('prior_live',ROOT/'source/review-c52b/live.py');old=importlib.util.module_from_spec(sp);sp.loader.exec_module(old)
+D,e=old.d,old.e
+D.e6.dpi_aware()
+sp=importlib.util.spec_from_file_location('measure',ROOT/'scripts/c61-top-measure.py');M=importlib.util.module_from_spec(sp);sp.loader.exec_module(M)
+OUT=ROOT/'reviews/evidence/M7-C7.1b-r1a';OUT.mkdir(parents=True,exist_ok=True)
+RUNTIME=ROOT/'source/review-c71b-a/runtime';RUNTIME.mkdir(parents=True,exist_ok=True)
+FILES=OUT/'files';FILES.mkdir(exist_ok=True)
+def front(h=None):
+    h=h or D.window_handle();D.u32.GetForegroundWindow.restype=D.wintypes.HWND
+    if D.u32.GetForegroundWindow()!=h and not D.c42.ensure_foreground(h):raise RuntimeError('foreground verification failed')
+    return h
+D.front=front
+def key(v,*mods,h=None):
+    front(h)
+    for down,vs in [(True,(*mods,v)),(False,reversed((*mods,v)))]:
+        for k in vs:
+            front(h);i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(k,0),(8 if down else 10)|(1 if k in (0x23,0x24,0x25,0x26,0x27,0x28,0x2e) else 0),0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
+    time.sleep(.13)
+def text(s,h=None):
+    for ch in s:
+        v=D.u32.VkKeyScanW(ord(ch));key(v&255,*([0x10] if v&256 else []),h=h)
+def move_screen(x,y,h=None):
+    p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p))
+    for k in range(1,7):front(h);D.u32.SetCursorPos(round(p.x+(x-p.x)*k/6),round(p.y+(y-p.y)*k/6));time.sleep(.008)
+def button(down,right=False,h=None):front(h);(D._send_right if right else D.e6._send_button)(down)
+
+class Test:
+    def __init__(self,t,n):self.t=t;self.c=t.cmd;self.n=n;self.out={'step':n,'checks':[],'assertions':[]};self.ids={};self.handle=None;self.page=D.Cdp(D.CDP_PORT);t.cdp=self.page
+    def js(self,s):return self.page.js(s)
+    def rec(self,k,v):self.out[k]=v;return v
+    def check(self,k,v,detail=None):self.out['assertions'].append({'check':k,'pass':bool(v),'detail':detail})
+    def q(self,id):return 'document.querySelector('+json.dumps('[data-tt-id="'+id+'"]')+')'
+    def rect(self,id):return self.js(self.q(id)+'.getBoundingClientRect().toJSON()')
+    def centre(self,id):
+        r=self.rect(id);return [r['x']+r['width']/2,r['y']+r['height']/2]
+    def move(self,x,y,h=None,page=None):
+        h=front(h or self.handle);o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o));r=(page or self.page).js('devicePixelRatio');move_screen(o.x+x*r,o.y+y*r,h)
+    def click(self,id,right=False,double=False):
+        r=self.rect(id);x,y=self.centre(id)
+        hit=self.js('(()=>{let e='+self.q(id)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()')
+        if not hit or not r['width']:raise RuntimeError('control centre not reachable: '+id)
+        self.move(x,y);button(True,right,h=self.handle);button(False,right,h=self.handle)
+        if double:time.sleep(.07);button(True,h=self.handle);button(False,h=self.handle)
+        time.sleep(.35)
+    def drag(self,a,b):
+        self.move(*a);button(True)
+        for k in range(1,13):self.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
+        button(False);time.sleep(.6)
+    def typefield(self,id,s):
+        self.click(id);key(0x41,0x11)
+        if s:text(s)
+        else:key(0x08)
+    def select(self,id,value):
+        moves=self.js('(()=>{let e='+self.q(id)+';return [...e.options].findIndex(o=>o.value==='+json.dumps(value)+')-e.selectedIndex})()')
+        self.click(id)
+        for _ in range(abs(moves)):key(0x28 if moves>0 else 0x26)
+        key(0x0d);time.sleep(.6)
+    def menu(self,item=None):
+        self.click('colour.menuButton');time.sleep(.25)
+        rows=self.tree('colour.contextMenu.')
+        if item:self.click('colour.contextMenu.'+item)
+        return rows
+    def tree(self,prefix='colour'):
+        return self.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith('+json.dumps(prefix)+')).map(e=>({id:e.dataset.ttId,text:e.dataset.ttLabel||e.textContent,value:e.value,title:e.title,disabled:e.disabled,selected:e.getAttribute("aria-selected"),pressed:e.getAttribute("aria-pressed"),background:e.querySelector(".chip")?.style.background,rect:e.getBoundingClientRect().toJSON()}))')
+    async def shot(self,label,id='colour'):
+        r=self.rect(id) if id else {'x':0,'y':0,'width':self.js('innerWidth'),'height':self.js('innerHeight')}
+        data=base64.b64decode(self.page.call('Page.captureScreenshot',{'format':'png','clip':{**{k:r[k] for k in ('x','y','width','height')},'scale':1}})['result']['data'])
+        if len(data)>=300000:raise RuntimeError('capture exceeds limit')
+        p=OUT/f'step{self.n:02}-{label}.png';p.write_bytes(data);self.out.setdefault('captures',[]).append(p.name)
+        from PIL import Image
+        im=Image.open(p).convert('RGB');scale=im.width/r['width'];samples={}
+        for row in self.tree('colour.swatch.'):
+            ident=row['id'];cr=self.js(self.q(ident)+'.querySelector(".chip").getBoundingClientRect().toJSON()')
+            pts=[]
+            for fy in (.25,.55,.75):
+                for fx in (.15,.45,.85):
+                    x=round((cr['x']+cr['width']*fx-r['x'])*scale);y=round((cr['y']+cr['height']*fy-r['y'])*scale)
+                    if 0<=x<im.width and 0<=y<im.height:pts.append({'fraction':[fx,fy],'rgb':im.getpixel((x,y))})
+            samples[row['text']]=pts
+        self.out.setdefault('pixelSamples',{})[label]={'chips':samples,'size':list(im.size),'clip':r}
+        if id is None:
+            m=(await self.c('draw.viewMapping.get',{'view':'drawingView'})).get('drawingToView')
+            if m:
+                cv=self.rect('drawingView.canvas');rects={}
+                for name,dx in [('Red',-110),('Green',110)]:
+                    x,y=D.c42.apply(m,dx,0);px=round((cv['x']+x-r['x'])*scale);py=round((cv['y']+y-r['y'])*scale)
+                    if 0<=px<im.width and 0<=py<im.height:rects[name]=im.getpixel((px,py))
+                self.out['pixelSamples'][label]['rectangles']=rects
+        return p
+    async def state(self,label,compare=False):
+        await asyncio.sleep(.7)
+        cur=await self.c('colour.current.get',{});ps=await self.c('colour.palette.list',{});pid=cur.get('paletteId')
+        ss=await self.c('colour.swatch.list',{'paletteId':pid}) if pid else {}
+        st={'label':label,'current':cur,'palettes':ps,'swatches':ss,'styles':await self.c('colour.sceneStyles.get',{}),'history':await self.c('edit.history.get',{'limit':12}),'panel':self.tree(),'bodyEnd':self.js('document.body.innerText.slice(-1700)')}
+        self.out['checks'].append(st)
+        if compare and pid:
+            rows=[r for r in st['panel'] if r['id'].startswith('colour.swatch.')]
+            expected=ss.get('swatches',[])
+            self.check(label+' all row ids/names',[(r['id'].removeprefix('colour.swatch.'),r['text']) for r in rows]==[(s['colourId'],s['name']) for s in expected])
+            self.check(label+' current mark',[r['id'].removeprefix('colour.swatch.') for r in rows if r['selected']=='true']==([cur['colourId']] if cur.get('colourId') else []))
+        return st
+    async def fixture(self):
+        c=self.c
+        await c('project.create',{'name':'Rev Live A','onUnsaved':'discard'})
+        for el in (await c('element.list',{}))['elements']:
+            if el['type']=='drawing':await c('element.delete',{'elementIds':[el['id']]})
+        made=await c('colour.palette.create',{'name':'Rev Colours','styles':['Day','Night'],'makeCurrent':True,'swatches':[
+            {'name':'Red','values':{'Day':{'rgba':'#FF0000FF'},'Night':{'rgba':'#800000FF'}}},
+            {'name':'Green','value':{'rgba':'#00FF00FF'}},{'name':'Blue','value':{'rgba':'#0000FFFF'}},{'name':'Glass','value':{'rgba':'#FFFFFF40'}},
+            {'name':'Fade','kind':'linearGradient','value':{'stops':[{'position':0,'rgba':'#FF0000FF'},{'position':1,'rgba':'#0000FFFF'}]}}]})
+        self.ids.update(pal=made['paletteId'],day=made['styleIds'][0],night=made['styleIds'][1]);self.ids.update(zip(('Red','Green','Blue','Glass','Fade'),made['colourIds']))
+        second=await c('colour.palette.create',{'name':'Rev Second','makeCurrent':False,'swatches':[{'name':'Second','value':{'rgba':'#FFFF00FF'}}]});self.ids.update(pal2=second['paletteId'],second=second['colourIds'][0])
+        self.ids['el']=(await c('element.create',{'type':'drawing','name':'Rectangles'}))['elementIds'][0]
+        self.ids['drawing']=(await c('element.drawing.create',{'elementId':self.ids['el'],'name':'1','exposeFrom':1,'exposeTo':24}))['drawingId']
+        await c('app.context.set',{'elementId':self.ids['el'],'frame':1})
+        for name,a,b in [('Red',[-160,-40],[-60,40]),('Green',[60,-40],[160,40])]:
+            r=await c('draw.rectangle.add',{'from':dict(zip(('x','y'),a)),'to':dict(zip(('x','y'),b)),'layer':'new'})
+            self.ids[name+'Zone']=r['zoneIds'][0];await c('colour.paint.apply',{'objectIds':[r['zoneIds'][0]],'colourId':self.ids[name]})
+        await c('colour.palette.select',{'paletteId':self.ids['pal']});await c('colour.style.select',{'paletteId':self.ids['pal'],'styleId':self.ids['day']});await c('colour.current.set',{'colourId':self.ids['Red']})
+        await c('draw.selection.set',{'by':'ids','ids':[],'mode':'replace'});await c('tool.active.set',{'toolId':'select'});await c('colour.swatchNames.set',{'visible':True})
+        await c('workspace.layout.set',{'layout':{'centralPanel':'drawingView','corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':490}]},'floating':[],'toolPalettes':[{'id':'drawingTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}})
+        await c('view.active.set',{'viewId':'drawingView'});await c('view.zoom.set',{'viewId':'drawingView','zoom':1});await asyncio.sleep(1.3)
+        self.rec('ids',self.ids);self.rec('dpr',self.js('devicePixelRatio'));self.rec('dpi',D.u32.GetDpiForWindow(front()))
+    def sw(self,name):return 'colour.swatch.'+self.ids.get(name,name)
+    async def canvas_click(self,x,y):
+        m=(await self.c('draw.viewMapping.get',{'view':'drawingView'}))['drawingToView'];self.rec('mapping',m)
+        p=D.c42.apply(m,x,y);r=self.rect('drawingView.canvas');self.drag([r['x']+p[0],r['y']+p[1]],[r['x']+p[0],r['y']+p[1]])
+    async def editor_close(self):
+        await asyncio.sleep(3)
+        p=D.Cdp(D.CDP_PORT,surface='colourEditor');self.rec('editor',p.js('document.body.innerText'))
+        h=D.u32.FindWindowW(None,'Colour Editor');r=p.js('document.querySelector(\'[data-tt-id="colourEditor.cancel"]\').getBoundingClientRect().toJSON()')
+        self.move(r['x']+r['width']/2,r['y']+r['height']/2,h,p);button(True,h=h);button(False,h=h);time.sleep(.6);front()
+    def native(self):
+        h=D.u32.GetForegroundWindow();pid=D.wintypes.DWORD();D.u32.GetWindowThreadProcessId(h,ctypes.byref(pid))
+        if pid.value!=e.APP_PID['pid']:raise RuntimeError('native dialog is not owned by application')
+        return h
+    async def file(self,path=None):
+        await asyncio.sleep(1.5);h=self.native()
+        if path is None:key(0x1b,h=h)
+        else:text(str(path),h=h);key(0x0d,h=h)
+        await asyncio.sleep(1)
+
+async def main(n):
+    work=RUNTIME/f'step{3 if n==303 else n:02}';work.mkdir(exist_ok=True);user=work/'user';(user/'Settings').mkdir(parents=True,exist_ok=True)
+    seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':True}}
+    if n!=303:(user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8')
+    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237';os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
+    proc=M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json',None);e.APP_PID['pid']=proc.pid
+    test=None
+    try:
+        disc=e.wait_discovery(work/'discovery.json',proc)
+        async with contextlib.AsyncExitStack() as stack:
+            client=await stack.enter_async_context(e.httpx2.AsyncClient(headers={'Authorization':'Bearer '+disc['token']},timeout=60))
+            streams=await stack.enter_async_context(e.streamable_http_client(disc['endpoint'],http_client=client))
+            from mcp import types
+            async def roots(ctx):return types.ListRootsResult(roots=[types.Root(uri=ROOT.resolve().as_uri(),name='review')])
+            session=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await session.initialize();await asyncio.sleep(2)
+            test=Test(D.Table(session,None,work,work),n)
+            if n==303:
+                await test.c('project.open',{'path':str(FILES/'names.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(2)
+                test.rec('reopened',test.tree());test.check('names persist hidden',next(r for r in test.tree() if r['id']=='colour.showNames')['pressed']=='false');await test.shot('reopened')
+            else:await test.fixture();await run(test,n)
+    except Exception as ex:
+        if test:
+            test.rec('error',str(ex));test.rec('trace',traceback.format_exc())
+            with contextlib.suppress(Exception):test.rec('diagnostic',test.tree(''));await test.shot('error',None)
+        else:raise
+    finally:
+        if test:
+            (OUT/f'step{n:02}.json').write_text(json.dumps(test.out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print('STEP',n,'ERROR',test.out.get('error'),'ASSERTIONS',test.out['assertions'],flush=True)
+        e.stop(proc)
+
+async def run(t,n):
+    sys.modules['review_live']=sys.modules[__name__]
+    from steps import run_step
+    await run_step(t,n)
+
+if __name__=='__main__':asyncio.run(main(int(sys.argv[1])))

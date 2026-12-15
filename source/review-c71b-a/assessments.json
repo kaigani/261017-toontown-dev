@@ -1,0 +1,9 @@
+{
+  "steps": {
+    "1": {
+      "status": "DONE",
+      "note": "Palette and style selectors, swatch buttons, list, and context menu are present. Edit, Add, Delete and names controls are directly on the panel; captured with menu items."
+    }
+  },
+  "findings": []
+}
