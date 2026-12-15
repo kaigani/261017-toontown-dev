@@ -843,9 +843,9 @@ pub(crate) struct RecolourResult {
     /// Pens recoloured.
     pens_changed: Vec<String>,
     /// Locked drawings left alone.
-    skipped_locked: Vec<String>,
+    pub(crate) skipped_locked: Vec<String>,
     /// Protected colours whose references were left alone (SI-061).
-    skipped_protected: Vec<String>,
+    pub(crate) skipped_protected: Vec<String>,
 }
 
 #[command(

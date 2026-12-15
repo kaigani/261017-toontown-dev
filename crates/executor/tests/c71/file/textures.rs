@@ -339,3 +339,27 @@ fn a_psd_keeps_its_merged_transparency_by_the_formats_rule() {
     assert_eq!(without.pixels, [255, 0, 0, 255, 255, 0, 0, 255]);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Ruling G-17 item 8: `colour.palette.get {thumbnails}` is bounded before any thumbnail renders. The product bound
+/// admits 65,536 swatches at side 32; the hook lowers it so Main (5 swatches) sits at it at side 16 and one past.
+#[test]
+fn palette_thumbnails_are_bounded_before_they_render() {
+    let h = fixture();
+    let n = palette(&h, MAIN)["swatches"].as_array().unwrap().len() as u64;
+    assert_eq!(65_536u64 * 32 * 32, 67_108_864, "the product bound in pixels");
+    tt_executor::hooks::set_thumbnail_pixel_bound(n * 16 * 16);
+    let at = run(&h, "colour.palette.get", json!({ "paletteId": MAIN, "thumbnails": true, "thumbnailSize": 16 }));
+    let past = run(&h, "colour.palette.get", json!({ "paletteId": MAIN, "thumbnails": true, "thumbnailSize": 17 }));
+    tt_executor::hooks::set_thumbnail_pixel_bound(0);
+    let at = at.result.unwrap_or_else(|| panic!("at the bound"));
+    assert!(
+        at["swatches"].as_array().unwrap().iter().all(|s| s["thumbnail"].is_string()),
+        "every thumbnail at the bound"
+    );
+    let e = past.error.unwrap_or_else(|| panic!("one past is refused"));
+    assert_eq!(e.code, "limit.exceeded");
+    assert_eq!(e.details["limit"], json!("thumbnailPixels"));
+    assert_eq!((e.details["maximum"].clone(), e.details["actual"].clone()), (json!(n * 256), json!(n * 289)));
+    // Without thumbnails the read is not bounded by them.
+    ok(&h, "colour.palette.get", json!({ "paletteId": MAIN, "thumbnailSize": 256 }));
+}

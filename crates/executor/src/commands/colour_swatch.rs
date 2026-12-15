@@ -532,6 +532,7 @@ pub(crate) fn new_swatch_json(
 
 #[command(
     id = "colour.swatch.create",
+    precheck = crate::prechecks::colour_palette_or_current_target,
     kind = action,
     label = "Add Colour",
     scopes = [edit],
@@ -696,6 +697,7 @@ fn convert(v: &SwatchValue, to: SwatchKind) -> SwatchValue {
 
 #[command(
     id = "colour.swatch.set",
+    precheck = crate::prechecks::colour_colour_target,
     kind = action,
     label = "Edit Colour",
     scopes = [edit],
@@ -864,6 +866,7 @@ pub(crate) struct SwatchDeleted {
 
 #[command(
     id = "colour.swatch.delete",
+    precheck = crate::prechecks::colour_colour_target,
     kind = action,
     label = "Remove Colour",
     scopes = [edit],
@@ -884,12 +887,30 @@ pub(crate) fn colour_swatch_delete(cx: &mut Cx, p: SwatchDeleteParams) -> Result
             return Err(m::bad("/replaceWith", "a colour cannot replace itself", json!({})));
         }
         let params = super::colour_edit::RecolourParams::replace(colour.as_str(), to.as_str());
-        match super::colour_edit::colour_recolour_apply(cx, params) {
+        // What the recolour skipped is reported in its own form (ruling G-17 item 5, finding SA-06): spec A's result
+        // has no member for it, so as warnings `colour.recolourSkipped` naming the locked drawings and the protected
+        // colours (SI-261's list).
+        let (locked, protected) = match super::colour_edit::colour_recolour_apply(cx, params) {
             // A protected colour keeps its uses (SI-061): they stay orphaned, and the swatch is still deleted.
-            Err(e) if e.code == "colour.protected" => {}
+            Err(e) if e.code == "colour.protected" => (Vec::new(), vec![colour.as_str().to_owned()]),
             other => {
-                other?;
+                let r = other?;
+                (r.skipped_locked, r.skipped_protected)
             }
+        };
+        if !locked.is_empty() {
+            cx.warn(
+                "colour.recolourSkipped",
+                format!("{} locked drawing(s) keep their uses of the deleted colour (orphaned)", locked.len()),
+                locked,
+            );
+        }
+        if !protected.is_empty() {
+            cx.warn(
+                "colour.recolourSkipped",
+                "a protected colour keeps its uses (SI-061); they stay orphaned".to_owned(),
+                protected,
+            );
         }
         // What recolouring left (locked drawings, SI-061 protection) stays orphaned.
         let after = usage_counts(cx, &cx.document()?.clone())?.get(colour.as_str()).copied().unwrap_or(0);
@@ -926,6 +947,7 @@ pub(crate) struct SwatchMoved {
 
 #[command(
     id = "colour.swatch.move",
+    precheck = crate::prechecks::colour_colour_target,
     kind = action,
     label = "Move Colour",
     scopes = [edit],

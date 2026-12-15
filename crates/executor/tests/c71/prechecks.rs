@@ -22,8 +22,23 @@ fn states() -> Vec<(&'static str, ExecutorHandle)> {
         "colour.palette.set",
         json!({ "paletteId": EFFECTS, "mode": "replace", "palette": { "styles": [style], "swatches": [] } }),
     );
-    vec![("default", default), ("onePalette", one_palette), ("oneStyle", one_style), ("emptyCurrent", empty)]
+    // Ruling G-17 item 9: a hidden target, and no project at all.
+    let hidden = fixture_with_hidden_effects();
+    let none =
+        ExecutorHandle::spawn(tt_executor::ExecutorConfig { budget: std::time::Duration::from_secs(60) }).unwrap();
+    vec![
+        ("default", default),
+        ("onePalette", one_palette),
+        ("oneStyle", one_style),
+        ("emptyCurrent", empty),
+        ("hiddenEffects", hidden),
+        ("noProject", none),
+    ]
 }
+
+const WHITE: &str = "palette:\"Effects\"/swatch:\"White\"";
+const EFFECTS_STYLE: &str = "palette:\"Effects\"/style:\"Default\"";
+const NOPE: &str = "palette:\"Nope\"";
 
 /// The availability of a reference, as the window asks it.
 fn enabled(h: &ExecutorHandle, id: &str, params: &Value) -> tt_executor::host::Availability {
@@ -38,6 +53,29 @@ fn templates() -> Vec<(&'static str, Value)> {
         ("colour.style.delete", json!({ "paletteId": "palette:#2", "styleId": "palette:#2/style:#1" })),
         ("colour.editor.open", json!({})),
         ("colour.editor.open", json!({ "colourId": sw("Skin") })),
+        // Ruling G-17 item 9: the hidden and unknown targets of every command that changes a palette.
+        ("colour.editor.open", json!({ "colourId": WHITE })),
+        ("colour.editor.open", json!({ "colourId": sw("Nope") })),
+        ("colour.swatch.set", json!({ "colourId": WHITE, "name": "X" })),
+        ("colour.swatch.set", json!({ "colourId": sw("Nope"), "name": "X" })),
+        ("colour.swatch.delete", json!({ "colourId": WHITE })),
+        ("colour.swatch.move", json!({ "colourId": WHITE, "index": 0 })),
+        ("colour.swatch.create", json!({ "paletteId": EFFECTS })),
+        ("colour.swatch.create", json!({ "paletteId": NOPE })),
+        ("colour.tintOffset.apply", json!({ "paletteId": EFFECTS, "red": 10 })),
+        ("colour.tintOffset.apply", json!({ "paletteId": MAIN, "styleId": st("Nope"), "red": 10 })),
+        ("colour.tintBlend.apply", json!({ "paletteId": EFFECTS, "colour": "#000000FF", "blending": 50 })),
+        ("colour.style.duplicate", json!({ "paletteId": EFFECTS, "styleId": EFFECTS_STYLE })),
+        ("colour.style.rename", json!({ "paletteId": EFFECTS, "styleId": EFFECTS_STYLE, "name": "Other" })),
+        ("colour.style.rename", json!({ "paletteId": MAIN, "styleId": st("Nope"), "name": "Other" })),
+        ("colour.style.select", json!({ "paletteId": EFFECTS, "styleId": EFFECTS_STYLE })),
+        ("colour.style.select", json!({ "paletteId": MAIN, "styleId": st("Nope") })),
+        ("colour.palette.rename", json!({ "paletteId": EFFECTS, "name": "FX" })),
+        ("colour.palette.rename", json!({ "paletteId": NOPE, "name": "FX" })),
+        ("colour.palette.set", json!({ "paletteId": EFFECTS, "palette": { "styles": [{ "name": "Extra" }] } })),
+        ("colour.palette.duplicate", json!({ "paletteId": EFFECTS })),
+        ("colour.palette.select", json!({ "paletteId": EFFECTS })),
+        ("colour.palette.select", json!({ "paletteId": NOPE })),
     ]
 }
 
@@ -71,4 +109,21 @@ fn the_refusals_are_the_codes_the_design_note_names() {
     assert_eq!(e.code, "colour.lastStyle");
     let e = err(by("emptyCurrent"), "colour.editor.open", json!({}));
     assert_ne!(e.code, "internal");
+    // A hidden target: availability says why, with the handler's code; a hidden palette's style may still be chosen.
+    let hidden = by("hiddenEffects");
+    let a = enabled(hidden, "colour.swatch.set", &json!({ "colourId": WHITE, "name": "X" }));
+    assert!(!a.enabled && a.reason.is_some(), "{a:?}");
+    assert_eq!(
+        err(hidden, "colour.swatch.set", json!({ "colourId": WHITE, "name": "X" })).code,
+        "colour.paletteHidden"
+    );
+    assert_eq!(
+        err(hidden, "colour.palette.rename", json!({ "paletteId": EFFECTS, "name": "FX" })).code,
+        "colour.paletteHidden"
+    );
+    assert!(enabled(hidden, "colour.style.select", &json!({ "paletteId": EFFECTS, "styleId": EFFECTS_STYLE })).enabled);
+    // An unknown target: colour.notFound from both.
+    let d = by("default");
+    assert_eq!(err(d, "colour.palette.select", json!({ "paletteId": NOPE })).code, "colour.notFound");
+    assert!(!enabled(d, "colour.palette.select", &json!({ "paletteId": NOPE })).enabled);
 }

@@ -108,12 +108,63 @@ pub(crate) fn colour_palette_delete(cx: &Cx, v: &Value) -> Result<(), CommandErr
     crate::commands::colour_palette::last_palette(doc, &pid)
 }
 
-/// `colour.editor.open` without a colour: the current palette has no swatch (03 §2.5).
+/// `colour.editor.open`: a given colour that is unknown or in a hidden palette (ruling G-17 item 9); without a colour,
+/// the current palette has no swatch (03 §2.5).
 pub(crate) fn colour_editor_open(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     if has(v, "colourId") {
-        return Ok(());
+        return colour_colour_target(cx, v);
     }
     crate::commands::colour_ui::current_target(cx).map(|_| ())
+}
+
+/// The commands that change a colour given by `colourId` (`colour.swatch.set`, `delete`, `move`): an unknown colour
+/// and one in a hidden palette, resolved as their handlers resolve them (ruling G-17 item 9, finding SA-10).
+pub(crate) fn colour_colour_target(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    use crate::commands::colour_model as m;
+    let Some(r) = v.get("colourId").and_then(Value::as_str) else { return Ok(()) };
+    let (pid, _, _) = m::colour_ref(cx, r, "/colourId")?;
+    m::editable(cx.document()?, &pid, "/colourId").map(|_| ())
+}
+
+/// The commands that change a palette given by `paletteId` or else the current one (`colour.swatch.create`, both
+/// tints): an unknown palette, a hidden one, and for the tints an unknown style (ruling G-17 item 9).
+pub(crate) fn colour_palette_or_current_target(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    use crate::commands::colour_model as m;
+    let pid = m::palette_or_current(cx, v.get("paletteId").and_then(Value::as_str), "/paletteId")?;
+    let doc = cx.document()?;
+    let pal = m::editable(doc, &pid, "/paletteId")?;
+    if let Some(s) = v.get("styleId").and_then(Value::as_str) {
+        m::style_ref(cx, pal, s, "/styleId")?;
+    }
+    Ok(())
+}
+
+/// The commands that change a palette given by `paletteId` (`colour.palette.rename`, `set`, `duplicate`, `select`;
+/// `colour.style.duplicate` and `rename`, with their `styleId`): an unknown palette or style, a hidden palette
+/// (ruling G-17 item 9).
+pub(crate) fn colour_palette_target(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    use crate::commands::colour_model as m;
+    let Some(r) = v.get("paletteId").and_then(Value::as_str) else { return Ok(()) };
+    let pid = m::palette_ref(cx, r, "/paletteId")?;
+    let pal = m::editable(cx.document()?, &pid, "/paletteId")?;
+    if let Some(s) = v.get("styleId").and_then(Value::as_str) {
+        m::style_ref(cx, pal, s, "/styleId")?;
+    }
+    Ok(())
+}
+
+/// `colour.style.select`: an unknown palette or style. A hidden palette's style may be chosen for a scene (it changes
+/// the scene's map, not the palette; ruling G-18), so the hidden refusal is not one of its refusals.
+pub(crate) fn colour_style_select(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    use crate::commands::colour_model as m;
+    let Some(r) = v.get("paletteId").and_then(Value::as_str) else { return Ok(()) };
+    let pid = m::palette_ref(cx, r, "/paletteId")?;
+    let doc = cx.document()?;
+    let Some(pal) = doc.palette(&pid) else { return Ok(()) };
+    if let Some(s) = v.get("styleId").and_then(Value::as_str) {
+        m::style_ref(cx, pal, s, "/styleId")?;
+    }
+    Ok(())
 }
 
 /// `colour.style.delete`: a palette's only style (03 §2.5), after the handler's own reference checks.

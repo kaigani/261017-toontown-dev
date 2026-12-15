@@ -155,7 +155,12 @@ fn delete_with_replacement_skips_a_locked_drawing_and_leaves_its_uses_orphaned()
     let drawing = uses[0]["drawingId"].as_str().unwrap().to_owned();
     ok(&h, "draw.lock.set", json!({ "drawingId": drawing, "locked": true }));
     let before = ok(&h, "draw.drawing.get", json!({ "drawingId": drawing }));
-    let r = ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink"), "replaceWith": sw("Skin") }));
+    let env = run(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink"), "replaceWith": sw("Skin") }));
+    // Ruling G-17 item 5: the skipped drawing is named, in the warning form.
+    let skipped: Vec<_> = env.warnings.iter().filter(|w| w.code == "colour.recolourSkipped").collect();
+    assert_eq!(skipped.len(), 1, "{:?}", env.warnings);
+    assert_eq!(skipped[0].object_ids, vec![drawing.clone()]);
+    let r = env.result.clone().unwrap();
     assert_eq!(r["replaced"], 0, "{r}");
     assert!(r["orphanedReferences"].as_u64().unwrap() > 0, "{r}");
     // Its artwork is unchanged; its recovery list (not artwork) gains Ink's copy in the same step, so its revision

@@ -286,6 +286,9 @@ pub(crate) fn colour_palette_get(cx: &mut Cx, p: PaletteGetParams) -> Result<Pal
     let pid = palette_ref(cx, &p.palette_id, "/paletteId")?;
     let doc = cx.document()?.clone();
     let pal = doc.palette(&pid).ok_or_else(|| not_found("palette", &p.palette_id, "/paletteId"))?;
+    if p.thumbnails {
+        super::colour_texture::check_thumbnails(pal.swatches().len(), p.thumbnail_size, "/thumbnails")?;
+    }
     let mut v = m::palette_json(pal);
     let usage = if p.include_usage { Some(sw::usage_counts(cx, &doc)?) } else { None };
     let style = scene_style(&doc, cx.app().scene.as_ref(), pal);
@@ -617,6 +620,7 @@ pub(crate) struct PaletteSetResult {
 
 #[command(
     id = "colour.palette.set",
+    precheck = crate::prechecks::colour_palette_target,
     kind = action,
     label = "Edit Palette",
     scopes = [edit],
@@ -876,6 +880,7 @@ pub(crate) struct PaletteDuplicated {
 
 #[command(
     id = "colour.palette.duplicate",
+    precheck = crate::prechecks::colour_palette_target,
     kind = action,
     label = "Duplicate Palette",
     scopes = [edit],
@@ -975,6 +980,7 @@ pub(crate) struct PaletteRenamed {
 
 #[command(
     id = "colour.palette.rename",
+    precheck = crate::prechecks::colour_palette_target,
     kind = action,
     label = "Rename Palette",
     scopes = [edit],
@@ -1116,6 +1122,7 @@ pub(crate) struct PaletteSelected {
 
 #[command(
     id = "colour.palette.select",
+    precheck = crate::prechecks::colour_palette_target,
     kind = ui,
     label = "Select a palette",
     scopes = [ui],
@@ -1242,6 +1249,7 @@ fn scene_or_current(cx: &Cx, given: Option<&str>) -> Result<Id, CommandError> {
 
 #[command(
     id = "colour.style.duplicate",
+    precheck = crate::prechecks::colour_palette_target,
     kind = action,
     label = "Duplicate Style",
     scopes = [edit],
@@ -1306,6 +1314,7 @@ pub(crate) struct StyleRenameParams {
 
 #[command(
     id = "colour.style.rename",
+    precheck = crate::prechecks::colour_palette_target,
     kind = action,
     label = "Rename Style",
     scopes = [edit],
@@ -1441,6 +1450,7 @@ pub(crate) struct StyleSelected {
 
 #[command(
     id = "colour.style.select",
+    precheck = crate::prechecks::colour_style_select,
     kind = action,
     label = "Style Change",
     scopes = [edit],

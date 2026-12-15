@@ -1581,6 +1581,19 @@ pub mod hooks {
         (b > 0).then(|| usize::try_from(b).unwrap_or(usize::MAX))
     }
 
+    static THUMBNAIL_PIXELS: AtomicU64 = AtomicU64::new(0);
+
+    /// The thumbnail pixels one `colour.palette.get` may render, from now on (0: the product's 65,536 x 32 x 32; ruling
+    /// G-17 item 8): the test of the bound reads a small palette against a small bound.
+    pub fn set_thumbnail_pixel_bound(pixels: u64) {
+        THUMBNAIL_PIXELS.store(pixels, Ordering::Release);
+    }
+
+    pub(crate) fn thumbnail_pixel_bound() -> Option<u64> {
+        let b = THUMBNAIL_PIXELS.load(Ordering::Acquire);
+        (b > 0).then_some(b)
+    }
+
     static THUMBNAIL_BOUND: AtomicU64 = AtomicU64::new(0);
 
     /// The thumbnail cache's bound in bytes from now on (0: the product's; E-56's test of the bound).

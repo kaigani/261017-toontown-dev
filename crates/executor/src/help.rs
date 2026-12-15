@@ -228,6 +228,10 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ),
     ("colour.imageLoadFailed", "The texture image cannot be read or decoded; details give the reason."),
     ("colour.textureMissing", "A texture the palette file names is missing; a grey placeholder is used."),
+    (
+        "colour.recolourSkipped",
+        "Delete with a replacement left some uses alone (a locked drawing, a protected colour); they stay orphaned.",
+    ),
     ("colour.invalidFile", "The file is not a palette file, or is damaged; nothing was imported."),
     ("colour.unsupportedVersion", "The palette file was written by a newer version of the application."),
     ("colour.invalidPath", "The export location is empty, malformed or its folder does not exist."),

@@ -178,6 +178,7 @@ fn range(pointer: &str, v: f64, lo: f64, hi: f64) -> Result<(), CommandError> {
 
 #[command(
     id = "colour.tintOffset.apply",
+    precheck = crate::prechecks::colour_palette_or_current_target,
     kind = action,
     label = "Offset Style",
     scopes = [edit],
@@ -240,6 +241,7 @@ fn black() -> Colour {
 
 #[command(
     id = "colour.tintBlend.apply",
+    precheck = crate::prechecks::colour_palette_or_current_target,
     kind = action,
     label = "Blend Style",
     scopes = [edit],

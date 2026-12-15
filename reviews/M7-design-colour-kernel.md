@@ -211,6 +211,11 @@ whole (§3.4 "undo restores … per-scene styles").
   - Removes the swatch from every style. Label "Remove Colour".
   - `replaceWith` recolours every use through the existing `colour.recolour.apply` planner, in the same step (§5.4,
     §9.3). The result is `{orphanedReferences, replaced}`.
+  - Both counts are uses in artwork (zones, lines, brush strokes, texts), as `colour.usage.list` counts them without
+    pens. Pens using the colour are recoloured too (the planner's `includePens`), but they are counted in neither.
+  - What the recolour skipped is reported in recolour's own form, as warnings, because A's result has no member for it
+    (ruling G-17 item 5): `colour.recolourSkipped` naming the locked drawings, and a second one naming a protected
+    colour (SI-061). Their uses are in `orphanedReferences`. The member is proposed for A (SI-261's list).
   - The current colour then follows §3's index rule.
   - Event `colour.swatch.changed {change: "deleted"}`.
 - **`colour.swatch.move {colourId, index}`.**

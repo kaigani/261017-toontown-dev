@@ -55,6 +55,32 @@ fn decode_texture(
     })
 }
 
+/// The thumbnail pixels one read may render (ruling G-17 item 8, finding SA-09): 65,536 swatches at side 32.
+pub(crate) const MAX_THUMBNAIL_PIXELS: u64 = 65_536 * 32 * 32;
+
+/// Refuses, before any thumbnail is rendered, a read whose `count` thumbnails of `side` pixels square pass
+/// [`MAX_THUMBNAIL_PIXELS`]: `limit.exceeded` with `limit`, `maximum` and `actual` (pixels). Every read that renders a
+/// thumbnail per swatch asks it.
+///
+/// # Errors
+/// `limit.exceeded`.
+pub(crate) fn check_thumbnails(count: usize, side: u32, pointer: &str) -> Result<(), CommandError> {
+    #[cfg(feature = "test-hooks")]
+    let maximum = crate::hooks::thumbnail_pixel_bound().unwrap_or(MAX_THUMBNAIL_PIXELS);
+    #[cfg(not(feature = "test-hooks"))]
+    let maximum = MAX_THUMBNAIL_PIXELS;
+    let actual = (count as u64).saturating_mul(u64::from(side) * u64::from(side));
+    if actual > maximum {
+        return Err(err(
+            tt_registry::codes::LIMIT_EXCEEDED,
+            format!("{count} thumbnails of {side} pixels are {actual} pixels, more than one read renders ({maximum})"),
+            json!({ "pointer": pointer, "limit": "thumbnailPixels", "maximum": maximum, "actual": actual }),
+        )
+        .hint("ask for a smaller thumbnailSize, or read the swatches one at a time with colour.swatch.get"));
+    }
+    Ok(())
+}
+
 /// `colour.imageLoadFailed`.
 fn load_failed(path: &str, pointer: &str, why: &str) -> CommandError {
     err(
