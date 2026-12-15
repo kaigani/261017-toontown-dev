@@ -134,7 +134,10 @@ async def run_step(t,n):
         await c('colour.palette.import',{'path':str(FILES/'exported.animpal'),'onIdConflict':'copy'});await state('import')
         await c('colour.paint.apply',{'objectIds':[i['RedZone']],'colourId':i['second']});await c('colour.palette.select',{'paletteId':i['pal']});await c('tool.active.set',{'toolId':'dropper'});await t.canvas_click(-110,0);s=await state('dropper',True);t.check('dropper switched palette',s['current']['paletteId']==i['pal2'] and s['current']['colourId']==i['second'])
     elif n==25:
-        await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(1);t.rec('noProject',t.tree());t.click('colour.addColour');t.rec('afterClick',t.tree());t.rec('body',t.js('document.body.innerText'));t.menu();t.rec('menu',t.tree('colour.contextMenu.'));await t.shot('disabled');key(0x1b)
+        await c('project.saveAs',{'path':str(FILES/'closed.animpkg'),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'fail'});await asyncio.sleep(1)
+        t.rec('startScreenCovered',t.js('!!'+t.q('startScreen')))
+        if t.out['startScreenCovered']:t.click('start.name');key(0x1b);await asyncio.sleep(.5)
+        t.rec('noProject',t.tree());t.click('colour.addColour');t.rec('afterClick',t.tree());t.rec('body',t.js('document.body.innerText'));t.menu();t.rec('menu',t.tree('colour.contextMenu.'));await t.shot('disabled');key(0x1b)
         for id in ('colour.palette','colour.style','colour.addColour'):
             t.move(*t.centre(id));await asyncio.sleep(1.2);await t.shot('hover-'+id.split('.')[-1],native=True)
         t.rec('messages',t.tree('message'));return
