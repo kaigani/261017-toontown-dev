@@ -53,7 +53,14 @@ async def run_step(t,n):
         t.select('colour.palette',i['pal']);s=await state('first');t.check('first swatch Red current',s['current']['colourId']==i['Red']);t.check('no undo',await history()==h)
     elif n==10:
         h=await history();t.select('colour.style',i['night']);s=await state('Night');await t.shot('Night',None);t.check('one Style Change',await history()==h+1)
-        await undo();await state('Day undo');await t.shot('Day',None)
+        t.rec('canvasNight',t.js(t.q('drawingView.canvas')+'.getAttribute("data-tt-value")'))
+        await undo();await state('Day undo with selector focus')
+        if await history()==h+1:
+            t.rec('undoDiagnosis',{'focus':t.js('({id:document.activeElement.dataset.ttId,tag:document.activeElement.tagName})'),'foreground':int(front()),'dialogs':t.js('document.querySelectorAll("[role=menu],[role=dialog],[role=alertdialog]").length')})
+            t.click(t.sw('Red'));await undo()
+        await state('Day undo');await t.shot('Day',None)
+        # Trigger a normal view change only after preserving the stale Night frame.
+        t.select('colour.style',i['night']);await c('view.zoom.set',{'viewId':'drawingView','zoom':1.1});await asyncio.sleep(.8);await t.shot('Night-forced-redraw',None)
     elif n==11:
         t.menu('newPalette');t.rec('prefill',t.js(t.q('colour.newPalette.value')+'.value'));await t.shot('prefill',None)
         for label,value in [('empty',''),('taken','Rev Second')]:
