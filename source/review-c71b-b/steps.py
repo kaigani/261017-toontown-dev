@@ -3,7 +3,7 @@ from review_live import D, Test, key, text, front, button, OUT, FILES
 
 def main(t):
     if not hasattr(t,'mainpage'):t.mainpage=t.page
-    t.page=t.mainpage;t.handle=None
+    t.page=t.mainpage;t.handle=t.mainhandle
 def editor(t):
     if not hasattr(t,'edpage'):t.edpage=D.Cdp(D.CDP_PORT,surface='colourEditor')
     t.page=t.edpage;t.handle=D.u32.FindWindowW(None,'Colour Editor')
@@ -41,6 +41,15 @@ async def viewshot(t,label,view='drawingView'):
     t.rec(label,{'view':view,'mapping':m,'samples':samples,'summary':t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")'),'capture':p.name});return samples
 async def close(t,ok=False):
     t.click('colourEditor.ok' if ok else 'colourEditor.cancel');await asyncio.sleep(.8);main(t)
+async def mapping(t,name):return await t.c('colour.fillMapping.get',{'drawingId':t.ids['drawing'],'objectId':t.ids[name+'Zone']})
+def summary(t,view='drawingView'):
+    s=t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")');return json.loads(s) if isinstance(s,str) else s
+def handles(t,view='drawingView'):
+    s=summary(t,view);t.rec('lastSummary',s);r=t.rect(view+'.canvas');return [[r['x']+p[0],r['y']+p[1]] for p in s.get('fillHandles',[])]
+async def pick(t,name,view='drawingView'):
+    m=(await t.c('draw.viewMapping.get',{'view':view}))['drawingToView'];p=D.c42.apply(m,*t.ids[name+'Point']);r=t.rect(view+'.canvas');a=[r['x']+p[0],r['y']+p[1]];drag(t,a,a);await asyncio.sleep(.5)
+def holdkey(t,v,down):
+    front(t.handle);i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(v,0),8 if down else 10,0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
 
 async def run_step(t,n):
     c=t.c;i=t.ids
@@ -76,7 +85,12 @@ async def run_step(t,n):
     elif n==8:
         await opened(t);colourdrag(t);await capture(t,'two-chips');t.rec('knownDefect','Previous chip is noninteractive; click omitted as instructed.');await close(t)
     elif n==9:
-        await opened(t);colourdrag(t);await capture(t,'red-pending');main(t);t.click(t.sw('Green'));await asyncio.sleep(1);editor(t);t.rec('retargeted',t.tree('colourEditor'));t.rec('redCommitted',await get(t));await hist(t,'retargetHistory');colourdrag(t);await capture(t,'green-pending')
+        await opened(t);colourdrag(t);await capture(t,'red-pending');main(t);t.rec('beforeClickWindow',{'main':int(front()),'editor':int(D.u32.FindWindowW(None,'Colour Editor'))});t.click(t.sw('Green'));await asyncio.sleep(1);t.rec('afterClickCurrent',await c('colour.current.get',{}));t.rec('afterClickPanel',t.tree('colour.swatch.'));t.rec('afterClickFocus',t.js('({id:document.activeElement.dataset.ttId,tag:document.activeElement.tagName})'));await t.shot('after-Green-click',None)
+        if (await c('colour.current.get',{}))['colourId']!=i['Green']:raise RuntimeError('Green click failed; foreground and panel captured')
+        editor(t);t.rec('retargeted',t.tree('colourEditor'));t.rec('redCommitted',await get(t));await hist(t,'retargetHistory')
+        if t.js(t.q('colourEditor.name')+'.value')!='Green':
+            t.rec('retargetFailure','Current swatch is Green, editor remains Red; explicit Edit Colour used for remaining close test.');main(t);t.click('colour.editColour');await asyncio.sleep(1);editor(t)
+        colourdrag(t);await capture(t,'green-pending')
         h=t.handle;r=D.wintypes.RECT();D.u32.GetWindowRect(h,ctypes.byref(r));from review_live import move_screen
         move_screen(r.right-23,r.top+16,h);button(True,h=h);button(False,h=h);await asyncio.sleep(1);main(t);t.rec('greenCommitted',await get(t,'Green'));await hist(t,'closedHistory')
     elif n==10:
@@ -140,5 +154,25 @@ async def run_step(t,n):
             t.click(prefix+'.mode.hsb');typed(t,prefix+'.brightness',-50);await tintshot('HSBminus50');t.click(prefix+'.mode.rgb');typed(t,prefix+'.red',0);await tintshot('RGBzero');t.click(prefix+'.mode.hsb');await tintshot('HSBretained');t.click(prefix+'.cancel')
         else:
             t.rec('beforeAll',await c('colour.palette.get',{'paletteId':i['pal']}));await viewshot(t,'blend-default');typed(t,prefix+'.colour.field.b',255);typed(t,prefix+'.blending',25);t.rec('blueBlendFields',t.tree(prefix));await viewshot(t,'blend-blue25');t.click(prefix+'.submit');await asyncio.sleep(.7);t.rec('afterAll',await c('colour.palette.get',{'paletteId':i['pal']}));await hist(t,'blendHistory');t.click(t.sw('Red'));key(0x5a,0x11);await asyncio.sleep(.7);t.rec('undoneAll',await c('colour.palette.get',{'paletteId':i['pal']}));await viewshot(t,'blend-undone')
+    elif n in (26,27,28,29,30):
+        await c('tool.active.set',{'toolId':'editTexture'});await asyncio.sleep(.6)
+        if n==26:
+            for name in ('Fade','Glow','Tex','Red'):
+                await pick(t,name);t.rec(name+'Summary',summary(t));await viewshot(t,'handles-'+name)
+            r=t.rect('drawingView.canvas');drag(t,[r['x']+30,r['y']+30],[r['x']+30,r['y']+30]);t.rec('emptySummary',summary(t));await viewshot(t,'handles-empty')
+        elif n==27:
+            await pick(t,'Fade');t.rec('beforeMapping',await mapping(t,'Fade'));a=handles(t)[1];b=[a[0]+40,a[1]-30];t.rec('chosenEnd',b);drag(t,a,b,True);await viewshot(t,'linear-held');t.rec('heldMapping',await mapping(t,'Fade'));button(False);await asyncio.sleep(.8);t.rec('releasedMapping',await mapping(t,'Fade'));t.rec('releasedHandles',handles(t));await hist(t,'endHistory')
+            hs=handles(t);a=[(hs[0][0]+hs[1][0])/2,(hs[0][1]+hs[1][1])/2];drag(t,a,[a[0]+30,a[1]+10]);await asyncio.sleep(.5);t.rec('axisMapping',await mapping(t,'Fade'));t.rec('axisHandles',handles(t));await viewshot(t,'axis-moved')
+        elif n==28:
+            await pick(t,'Glow');t.rec('radialBefore',await mapping(t,'Glow'));hs=handles(t);a=hs[1];drag(t,a,[a[0]+30,a[1]-15]);await asyncio.sleep(.5);t.rec('radialRadius',await mapping(t,'Glow'));t.rec('radialRadiusHandles',handles(t));a=handles(t)[2];drag(t,a,[a[0],a[1]+25]);await asyncio.sleep(.5);t.rec('radialSecond',await mapping(t,'Glow'));await viewshot(t,'radial-edited')
+            await pick(t,'Tex');t.rec('textureBefore',await mapping(t,'Tex'));a=handles(t)[2];holdkey(t,0x10,True);drag(t,a,[a[0]+30,a[1]+8]);holdkey(t,0x10,False);await asyncio.sleep(.5);t.rec('textureConstrained',await mapping(t,'Tex'));await viewshot(t,'texture-constrained');a=handles(t)[5];holdkey(t,0x12,True);drag(t,a,[a[0],a[1]+20]);holdkey(t,0x12,False);await asyncio.sleep(.5)
+            info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;D.u32.GetGUIThreadInfo(0,ctypes.byref(info));active=bool(ctypes.c_uint.from_buffer(info,4).value&4);t.rec('nativeMenuActiveAfterAlt',active)
+            if active:key(0x1b)
+            t.rec('textureSkewed',await mapping(t,'Tex'));await viewshot(t,'texture-skewed')
+        elif n==29:
+            new=await c('draw.rectangle.add',{'from':{'x':-50,'y':100},'to':{'x':10,'y':150},'layer':'new'});i['SecondZone']=new['zoneIds'][0];i['SecondPoint']=[-20,125];await c('colour.paint.apply',{'objectIds':[i['SecondZone']],'colourId':i['Fade']});await pick(t,'Fade');first=await mapping(t,'Fade');t.rec('first',first);t.click('drawingView.canvas',right=True);t.rec('copyMenu',t.tree('drawingView.drawingMenu'));t.click('drawingView.drawingMenu.fillMapping.copy');await pick(t,'Second');t.rec('secondBefore',await mapping(t,'Second'));t.click('drawingView.canvas',right=True);t.click('drawingView.drawingMenu.fillMapping.paste');await asyncio.sleep(.5);t.rec('pasted',await mapping(t,'Second'));await hist(t,'pasteHistory');key(0x5a,0x11);await asyncio.sleep(.5);t.rec('undone',await mapping(t,'Second'));await viewshot(t,'paste-undone');await c('draw.lock.set',{'drawingId':i['drawing'],'locked':True});await asyncio.sleep(.5);a=handles(t)[1];drag(t,a,[a[0]+25,a[1]+20]);await asyncio.sleep(.5);t.rec('lockedMapping',await mapping(t,'Second'));t.rec('lockedLine',t.js('document.body.innerText.slice(-1600)'));await viewshot(t,'locked-refusal')
+        else:
+            await c('anim.transform.set',{'nodeIds':[i['el']],'target':'static','position':{'x':1,'y':.5,'z':0},'scale':{'x':1.3,'y':1.1}});await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await c('app.mode.set',{'mode':'drawing','viewId':'cameraView'});await c('view.active.set',{'viewId':'cameraView'});await c('tool.active.set',{'toolId':'editTexture'});await asyncio.sleep(.8);t.rec('element',await c('element.get',{'elementId':i['el']}));t.rec('cameraMapping',await c('draw.viewMapping.get',{'view':'cameraView'}));await pick(t,'Fade','cameraView');await viewshot(t,'camera-handles','cameraView');t.rec('beforeMapping',await mapping(t,'Fade'));a=handles(t,'cameraView')[1];b=[a[0]+35,a[1]-20];t.rec('chosenEnd',b);drag(t,a,b);await asyncio.sleep(.8);t.rec('releasedMapping',await mapping(t,'Fade'));t.rec('releasedHandles',handles(t,'cameraView'));await viewshot(t,'camera-released','cameraView')
+            before=await mapping(t,'Fade');r=t.rect('cameraView.canvas');hs=handles(t,'cameraView');a=[min(hs[0][0],hs[1][0])-15,min(hs[0][1],hs[1][1])-35];b=[max(hs[0][0],hs[1][0])+15,max(hs[0][1],hs[1][1])+35];holdkey(t,0x11,True);drag(t,a,b);holdkey(t,0x11,False);await asyncio.sleep(.5);t.rec('temporarySelection',await c('draw.selection.get',{}));t.rec('temporaryTool',await c('tool.active.get',{}));t.rec('temporaryMapping',await mapping(t,'Fade'));await viewshot(t,'temporary-select','cameraView')
     else:raise RuntimeError('step implementation pending')
     main(t);await hist(t,'afterHistory')

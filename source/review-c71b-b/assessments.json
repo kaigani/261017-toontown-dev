@@ -31,9 +31,14 @@
     "8": {
       "status": "DONE",
       "note": "Known defect: previous-chip activation omitted. Pending and previous style values captured; both chip elements have zero size (C71B-R1B-01), so visible differing chips cannot be captured. Cancel leaves no step."
+    },
+    "9": {
+      "status": "DONE",
+      "note": "A real, verified-main-window Green click selects Green but leaves the editor on Red and makes no commit (C71B-R1B-02). Explicit Edit Colour then retargets/commits Red; a Green edit and native title-bar Close commit Green as the next Edit Colour step."
     }
   },
   "findings": [
-    "### C71B-R1B-01 - P2: the separate editor window loses its control layout\n\nRequirement: spec `03_colour.md` line 474 requires \"Two chips: the colour being edited and the colour at the moment the editor opened; activating the previous chip reverts to it.\"\n\nReproduce: fresh fixture, select Red, click Edit Colour. Both chip spans have bounding rectangles 0 by 0 and neither is visible. The editor also shows seven unlabelled numeric fields and a 64 by 64 colour canvas inside a 360 by 67 input region. Expected two visible chips; their already-known noninteractive behavior is excluded. The window's rendered controls and dimensions are in `reviews/evidence/M7-C7.1b-r1b/step01.json`; capture `step01-controls.png`."
+    "### C71B-R1B-01 - P2: the separate editor window loses its control layout\n\nRequirement: spec `03_colour.md` line 474 requires \"Two chips: the colour being edited and the colour at the moment the editor opened; activating the previous chip reverts to it.\"\n\nReproduce: fresh fixture, select Red, click Edit Colour. Both chip spans have bounding rectangles 0 by 0 and neither is visible. The editor also shows seven unlabelled numeric fields and a 64 by 64 colour canvas inside a 360 by 67 input region. Expected two visible chips; their already-known noninteractive behavior is excluded. The window's rendered controls and dimensions are in `reviews/evidence/M7-C7.1b-r1b/step01.json`; capture `step01-controls.png`.",
+    "### C71B-R1B-02 - P1: selecting another swatch does not retarget the editor\n\nRequirement: spec `03_colour.md` lines 487-489 says, \"The editor is a floating, modeless window; it stays open while the user selects other swatches and re-targets itself to the newly selected swatch.\"\n\nReproduce: open Red, drag a pending colour, bring the verified main window forward and click Green. The current swatch becomes Green (agent read and selected row), but the editor still names Red; Red remains committed #FF0000FF and history stays 14. Expected Green in the editor and pending Red committed in one Edit Colour step. Clicking Edit Colour explicitly then retargets and commits Red; editing Green and using native title-bar Close commits Green as step 16. The ordinary single selection does not invoke this behavior. Builder colour_rows opens each target explicitly, so it does not exercise selection while an editor is open. Evidence: `reviews/evidence/M7-C7.1b-r1b/step09.json`, `step09-after-Green-click.png`."
   ]
 }

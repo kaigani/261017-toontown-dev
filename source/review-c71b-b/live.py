@@ -8,8 +8,9 @@ sp=importlib.util.spec_from_file_location('measure',ROOT/'scripts/c61-top-measur
 OUT=ROOT/'reviews/evidence/M7-C7.1b-r1b';OUT.mkdir(parents=True,exist_ok=True)
 RUNTIME=ROOT/'source/review-c71b-b/runtime';RUNTIME.mkdir(parents=True,exist_ok=True)
 FILES=ROOT/'source/review-c71b-b/assets';FILES.mkdir(exist_ok=True)
+MAIN_HWND=None
 def front(h=None):
-    h=h or D.window_handle();D.u32.GetForegroundWindow.restype=D.wintypes.HWND
+    h=h or MAIN_HWND or D.window_handle();D.u32.GetForegroundWindow.restype=D.wintypes.HWND
     if D.u32.GetForegroundWindow()!=h and not D.c42.ensure_foreground(h):raise RuntimeError('foreground verification failed')
     return h
 D.front=front
@@ -28,7 +29,10 @@ def move_screen(x,y,h=None):
 def button(down,right=False,h=None):front(h);(D._send_right if right else D.e6._send_button)(down)
 
 class Test:
-    def __init__(self,t,n):self.t=t;self.c=t.cmd;self.n=n;self.out={'step':n,'checks':[],'assertions':[]};self.ids={};self.handle=None;self.page=D.Cdp(D.CDP_PORT);t.cdp=self.page
+    def __init__(self,t,n):
+        global MAIN_HWND
+        MAIN_HWND=D.window_handle();self.mainhandle=MAIN_HWND
+        self.t=t;self.c=t.cmd;self.n=n;self.out={'step':n,'checks':[],'assertions':[]};self.ids={};self.handle=MAIN_HWND;self.page=D.Cdp(D.CDP_PORT);t.cdp=self.page
     def js(self,s):return self.page.js(s)
     def rec(self,k,v):self.out[k]=v;return v
     def check(self,k,v,detail=None):self.out['assertions'].append({'check':k,'pass':bool(v),'detail':detail})
