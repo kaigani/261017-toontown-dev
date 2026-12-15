@@ -16,6 +16,11 @@ def fields(t):return t.js('[...document.querySelectorAll("[data-tt-id]")].filter
 def value(t,axis):return float(t.js(t.q('colourEditor.field.'+axis)+'.value'))
 def typed(t,id,s):
     t.typefield(id,str(s));key(9,h=t.handle);time.sleep(.3)
+def tabto(t,id):
+    for _ in range(30):
+        if t.js('document.activeElement.dataset.ttId')==id:return
+        key(9,h=t.handle)
+    raise RuntimeError('physical Tab could not reach '+id)
 def drag(t,a,b,held=False):
     t.move(*a);button(True,h=t.handle)
     for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
@@ -135,9 +140,9 @@ async def run_step(t,n):
         else:
             t.click('colourEditor.stop.0');colourdrag(t,True);await capture(t,'gradient-held');await artwork(t,'gradient-held-artwork');button(False,h=t.handle);await close(t);await artwork(t,'gradient-cancelled')
     elif n==18:
-        pref='drawing.onionSkin.previousColour';await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(1);t.rec('prefsControls',t.tree('preferences'));ident='preferences.'+pref+'.chooser';t.click(ident);t.rec('chooser',t.tree('colourChooser'));await t.shot('chooser',None)
-        typed(t,'colourChooser.field.r',17);typed(t,'colourChooser.field.g',34);typed(t,'colourChooser.field.b',51);t.rec('chosenFields',t.tree('colourChooser'));t.click('colourChooser.ok');t.rec('staged',t.tree('preferences.'+pref));t.click('preferences.submit');t.rec('committed',await c('prefs.get',{'keys':[pref]}))
-        await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.6);t.click(ident);typed(t,'colourChooser.field.r',200);await t.shot('two-chooser-chips',None);t.click('colourChooser.cancel');t.rec('cancelled',t.tree('preferences.'+pref));t.rec('dialogRemains',t.js('!!'+t.q('preferences')));t.click('preferences.cancel')
+        pref='drawing.onionSkin.previousColour';await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(1);t.rec('prefsControls',t.tree('pref.'));ident='pref.'+pref+'.chooser';t.click(ident);t.rec('chooser',t.tree('colourChooser'));await t.shot('chooser',None)
+        typed(t,'colourChooser.field.r',17);typed(t,'colourChooser.field.g',34);typed(t,'colourChooser.field.b',51);t.rec('chosenFields',t.tree('colourChooser'));tabto(t,'colourChooser.ok');t.click('colourChooser.ok');t.rec('staged',t.tree('pref.'+pref));t.click('preferences.submit');t.rec('committed',await c('prefs.get',{'keys':[pref]}))
+        await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.6);t.click(ident);typed(t,'colourChooser.field.r',200);await t.shot('two-chooser-chips',None);tabto(t,'colourChooser.cancel');t.click('colourChooser.cancel');t.rec('cancelled',t.tree('pref.'+pref));t.rec('dialogRemains',t.js('!!'+t.q('preferences')));t.click('preferences.cancel')
     elif n==19:
         sk=(await c('anim.skeleton.create',{'name':'Review skeleton'}))['skeletonId'];i['sk']=sk;await c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await c('app.context.set',{'elementId':sk,'frame':1});await c('xsheet.currentCell.set',{'elementId':sk,'frame':1});await asyncio.sleep(.8);t.click('properties.page.element');await asyncio.sleep(.7);t.rec('properties',t.tree('properties'));await hist(t,'skeletonBefore')
         t.click('properties.skeleton.boneColour');typed(t,'colourChooser.field.r',17);typed(t,'colourChooser.field.g',34);typed(t,'colourChooser.field.b',51);await t.shot('bone-chooser',None);t.click('colourChooser.ok');await asyncio.sleep(.5);t.rec('picked',await c('anim.skeleton.get',{'skeletonId':sk}));await hist(t,'boneCommitted')

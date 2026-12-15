@@ -67,6 +67,10 @@
     "17": {
       "status": "DONE",
       "note": "First-stop colour drag held while capturing gradient artwork, then Cancel; committed gradient retained. Pending and restored pictures recorded."
+    },
+    "18": {
+      "status": "DONE",
+      "note": "Preferences onion-skin chooser contains area, slider, model fields and alpha, without name/kind/gradient/deformable. RGB 17/34/51 confirms through chooser and Preferences to #112233FF. Own Cancel retains the preference and leaves Preferences open. Known Escape/previous-chip defects excluded; physical Tab scrolls clipped chooser buttons into view."
     }
   },
   "findings": [

@@ -14,5 +14,9 @@
  "14":"Real Kind changes convert every style to two same-colour endpoints then back to Solid. Gradient controls and history recorded; two immediate kind switches make two steps. Separate disabled Shape control is absent.",
  "15":"Clicking stop 1 shows blue. Clicking the bar's middle adds selected stop 0.5 with (128,0,128,255), independently expected from linear channel interpolation (127.5 rounded). Artwork retains the red-to-blue appearance and OK reads three sorted stops.",
  "16":"Dragged the middle stop past the last and beyond the bar; committed positions are clamped and sorted. Reopened, dragged one stop down to remove it, then another down with only two left; final two-stop value and captures recorded.",
- "17":"First-stop colour drag held while capturing gradient artwork, then Cancel; committed gradient retained. Pending and restored pictures recorded."
+ "17":"First-stop colour drag held while capturing gradient artwork, then Cancel; committed gradient retained. Pending and restored pictures recorded.",
+ "18":"Preferences onion-skin chooser contains area, slider, model fields and alpha, without name/kind/gradient/deformable. RGB 17/34/51 confirms through chooser and Preferences to #112233FF. Own Cancel retains the preference and leaves Preferences open. Known Escape/previous-chip defects excluded; physical Tab scrolls clipped chooser buttons into view.",
+ "19":"Created a skeleton, opened its Properties Element page, picked RGB 17/34/51 and confirmed. Bone colour and one-step history recorded; another change then own Cancel leaves colour and history unchanged.",
+ "20":"Double-click Tex opens texture properties. Size 64 by 32 is text, not an editable field. Renaming Cloth and unticking Tile commits both in one Edit Texture step. A later name edit and Cancel leave the committed values intact.",
+ "21":"Replaced only Day image with a 48 by 24 cyan PNG. Artwork, reopened dimensions, and both style image records captured. A text file named .png is refused on the form and leaves document/history unchanged."
 }
