@@ -44,7 +44,7 @@ async def viewshot(t,label,view='drawingView'):
     sampleSource='composited screenshot'
     if 22<=t.n<=25:
         # Read the canvas itself: the modal's dark backdrop changes screenshot RGB by 0.6.
-        expr='new Promise(resolve=>requestAnimationFrame(()=>resolve('+t.q(view+'.canvas')+'.toDataURL("image/png"))))'
+        expr='new Promise((resolve,reject)=>requestAnimationFrame(()=>{try{resolve('+t.q(view+'.canvas')+'.querySelector("canvas").toDataURL("image/png"))}catch(e){reject(String(e))}}))'
         answer=t.page.call('Runtime.evaluate',{'expression':expr,'returnByValue':True,'awaitPromise':True})
         url=answer['result']['result']['value'];raw=base64.b64decode(url.split(',',1)[1]);cp=OUT/f'step{t.n:02}-{label}-canvas.png';cp.write_bytes(raw)
         if len(raw)>=300000:raise RuntimeError('canvas capture exceeds limit')

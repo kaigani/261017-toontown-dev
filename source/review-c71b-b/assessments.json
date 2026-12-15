@@ -87,6 +87,10 @@
     "22": {
       "status": "DONE",
       "note": "Tint Offset capture and real inputs record R=300 clamped to 255 with the slider at its end, a slider drag to about zero, H=-400 clamped to -360 in HSB, and Blending=150 clamped to 100."
+    },
+    "23": {
+      "status": "DONE",
+      "note": "R=-100 at 50 percent previews (205,0,0), while document Red stays #FF0000FF. Cancel restores red with no step. OK applies #CD0000FF and the same rule to Fade's red stop in one Offset Style step; texture and Night values stay unchanged."
     }
   },
   "findings": [
