@@ -360,17 +360,6 @@
       }
     },
     {
-      "id": "colourEditor.deformable",
-      "surface": "colourEditor",
-      "commands": [
-        "colour.swatch.set"
-      ],
-      "params": {
-        "colourId": "col_skin",
-        "deformable": true
-      }
-    },
-    {
       "id": "colourEditor.kind",
       "surface": "colourEditor",
       "commands": [
@@ -378,7 +367,7 @@
       ]
     },
     {
-      "id": "colourEditor.kind.linearGradient",
+      "id": "colourEditor.kind.gradient",
       "surface": "colourEditor",
       "commands": [
         "colour.swatch.set"
@@ -386,17 +375,6 @@
       "params": {
         "colourId": "col_skin",
         "kind": "linearGradient"
-      }
-    },
-    {
-      "id": "colourEditor.kind.radialGradient",
-      "surface": "colourEditor",
-      "commands": [
-        "colour.swatch.set"
-      ],
-      "params": {
-        "colourId": "col_skin",
-        "kind": "radialGradient"
       }
     },
     {
@@ -411,13 +389,6 @@
       }
     },
     {
-      "id": "colourEditor.name",
-      "surface": "colourEditor",
-      "commands": [
-        "colour.swatch.set"
-      ]
-    },
-    {
       "id": "colourEditor.ok",
       "surface": "colourEditor",
       "commands": [
@@ -425,6 +396,35 @@
       ],
       "params": {
         "commit": true
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_skin",
+        "kind": "linearGradient"
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_skin",
+        "kind": "radialGradient"
       }
     },
     {
@@ -438,17 +438,6 @@
       }
     },
     {
-      "id": "colourEditor.deformable",
-      "surface": "colourEditor:gradient",
-      "commands": [
-        "colour.swatch.set"
-      ],
-      "params": {
-        "colourId": "col_sky",
-        "deformable": true
-      }
-    },
-    {
       "id": "colourEditor.kind",
       "surface": "colourEditor:gradient",
       "commands": [
@@ -456,7 +445,7 @@
       ]
     },
     {
-      "id": "colourEditor.kind.linearGradient",
+      "id": "colourEditor.kind.gradient",
       "surface": "colourEditor:gradient",
       "commands": [
         "colour.swatch.set"
@@ -464,17 +453,6 @@
       "params": {
         "colourId": "col_sky",
         "kind": "linearGradient"
-      }
-    },
-    {
-      "id": "colourEditor.kind.radialGradient",
-      "surface": "colourEditor:gradient",
-      "commands": [
-        "colour.swatch.set"
-      ],
-      "params": {
-        "colourId": "col_sky",
-        "kind": "radialGradient"
       }
     },
     {
@@ -489,13 +467,6 @@
       }
     },
     {
-      "id": "colourEditor.name",
-      "surface": "colourEditor:gradient",
-      "commands": [
-        "colour.swatch.set"
-      ]
-    },
-    {
       "id": "colourEditor.ok",
       "surface": "colourEditor:gradient",
       "commands": [
@@ -503,6 +474,35 @@
       ],
       "params": {
         "commit": true
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_sky",
+        "kind": "linearGradient"
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_sky",
+        "kind": "radialGradient"
       }
     },
     {
@@ -12820,6 +12820,11 @@
   ],
   "guiOnly": [
     {
+      "id": "colourEditor.alphaSlider",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
       "id": "colourEditor.axis.b",
       "surface": "colourEditor",
       "reason": "typing"
@@ -12846,6 +12851,11 @@
     },
     {
       "id": "colourEditor.axis.v",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.deformable",
       "surface": "colourEditor",
       "reason": "typing"
     },
@@ -12885,8 +12895,38 @@
       "reason": "typing"
     },
     {
+      "id": "colourEditor.gradientBar.add",
+      "surface": "colourEditor",
+      "reason": "geometry"
+    },
+    {
+      "id": "colourEditor.name",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
       "id": "colourEditor.slider",
       "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "surface": "colourEditor",
+      "reason": "geometry"
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "surface": "colourEditor",
+      "reason": "geometry"
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "surface": "colourEditor:gradient",
       "reason": "typing"
     },
     {
@@ -12916,6 +12956,11 @@
     },
     {
       "id": "colourEditor.axis.v",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.deformable",
       "surface": "colourEditor:gradient",
       "reason": "typing"
     },
@@ -12958,6 +13003,16 @@
       "id": "colourEditor.gradientBar.add",
       "surface": "colourEditor:gradient",
       "reason": "geometry"
+    },
+    {
+      "id": "colourEditor.name",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
     },
     {
       "id": "colourEditor.slider",
@@ -13748,6 +13803,11 @@
       "id": "colour.tintBlend.cancel",
       "surface": "dialog:Tint Blend",
       "reason": "dismiss"
+    },
+    {
+      "id": "colour.tintBlend.colour.alphaSlider",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
     },
     {
       "id": "colour.tintBlend.colour.axis.b",
@@ -30377,15 +30437,15 @@
     },
     {
       "command": "colour.editor.close",
+      "file": "desktop/src/colour/settleEditor.ts"
+    },
+    {
+      "command": "colour.editor.close",
       "file": "desktop/src/colour/TextureProperties.tsx"
     },
     {
       "command": "colour.editor.open",
       "file": "desktop/src/colour/ColourPanel.tsx"
-    },
-    {
-      "command": "colour.editor.open",
-      "file": "desktop/src/colour/useColourEditor.ts"
     },
     {
       "command": "colour.gapClosing.get",
@@ -30436,6 +30496,10 @@
       "file": "desktop/src/colour/useColourPanel.ts"
     },
     {
+      "command": "colour.swatch.delete",
+      "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
       "command": "colour.swatch.get",
       "file": "desktop/src/colour/TextureProperties.tsx"
     },
@@ -30454,10 +30518,6 @@
     {
       "command": "colour.swatch.move",
       "file": "desktop/src/colour/ColourPanel.tsx"
-    },
-    {
-      "command": "colour.swatch.set",
-      "file": "desktop/src/colour/ColourEditor.tsx"
     },
     {
       "command": "colour.swatch.set",
@@ -31380,6 +31440,10 @@
     {
       "surface": "dialog:Missing Colours",
       "query": "colour.missing.list"
+    },
+    {
+      "surface": "dialog:New Palette",
+      "query": "colour.palette.list"
     },
     {
       "surface": "dialog:Open Backup",
@@ -34272,7 +34336,6 @@
         "desktop/src-tauri/src/shell.rs",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
-        "desktop/src/colour/useColourEditor.ts",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -34639,15 +34702,15 @@
       "files": [
         "desktop/src-tauri/src/colour_editor.rs",
         "desktop/src/colour/ColourEditor.tsx",
-        "desktop/src/colour/TextureProperties.tsx"
+        "desktop/src/colour/TextureProperties.tsx",
+        "desktop/src/colour/settleEditor.ts"
       ]
     },
     {
       "command": "colour.editor.open",
       "files": [
         "desktop/src/colour/ColourPanel.tsx",
-        "desktop/src/colour/colourMenu.ts",
-        "desktop/src/colour/useColourEditor.ts"
+        "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
@@ -34869,8 +34932,7 @@
       "command": "colour.sceneStyle.changed",
       "files": [
         "desktop/src/canvas/colourPreview.ts",
-        "desktop/src/colour/colourModel.ts",
-        "desktop/src/colour/useColourEditor.ts"
+        "desktop/src/colour/colourModel.ts"
       ]
     },
     {
@@ -35175,6 +35237,12 @@
       ]
     },
     {
+      "command": "colourEditor.shape",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
       "command": "command.disabled",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
@@ -35298,6 +35366,12 @@
       ]
     },
     {
+      "command": "display.bitmapPreviewMaxSize",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx"
+      ]
+    },
+    {
       "command": "display.canvasBackend",
       "files": [
         "desktop/src/canvas/CanvasView.tsx"
@@ -35311,6 +35385,12 @@
     },
     {
       "command": "display.fastPencilRendering",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx"
+      ]
+    },
+    {
+      "command": "display.smoothBitmaps",
       "files": [
         "desktop/src/canvas/CanvasView.tsx"
       ]
@@ -36615,6 +36695,12 @@
       ]
     },
     {
+      "command": "l.json",
+      "files": [
+        "desktop/src-tauri/src/diagnostics.rs"
+      ]
+    },
+    {
       "command": "library.global",
       "files": [
         "desktop/src/panels/ActivityPanel.tsx"
@@ -37751,6 +37837,12 @@
       "command": "textEdit.viewId",
       "files": [
         "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "texture.png",
+      "files": [
+        "desktop/src-tauri/src/layout_check.rs"
       ]
     },
     {

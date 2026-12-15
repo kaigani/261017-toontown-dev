@@ -42,7 +42,14 @@ From the top:
 - the swatch list.
 
 Every control is **disabled, never hidden**, when its command is unavailable (the availability answer, with its reason
-as the tooltip; §2.5's rules are the kernel's prechecks).
+as the tooltip; §2.5's rules are the kernel's prechecks). The palette and style lists too (ruling G-27 item 4): the
+kernel's reason, or that no project is open.
+
+The window's other lists were looked at for the same gap. Of its 29 other lists, seven can be disabled and gave no
+reason: FOV mode (camera), Type (Element page), Influence type and Vector quality (bones and skeleton), Apply pivot to
+(peg), and on the toolbar Grid type and Previous and Next drawings (which showed their name as their tip while
+disabled). They now show the kernel's reason, as the fields beside them do. The colour editor's Kind is disabled only
+until the swatch's first read. The rest are never disabled, or already say why.
 
 ### 3.2 Reads (one state, one answer)
 
@@ -63,7 +70,10 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
     puts it in the list (ruling G-21 item 4; before it, one swatch's change re-read a 10,000-swatch palette). An edit
     keeps its place. A move takes the answered index, only when the answer is of the revision the move was made at
     (`doc.changed` comes before its step's colour events). The palette is read whole when that does not hold, when more
-    than one swatch moved, when more than 8 changed, or when a texture's answer has no picture;
+    than one swatch moved, when more than 8 changed, or when a texture's answer has no picture. It is also read whole
+    when the event is not the only swatch event of its revision (ruling G-25 item 1): a batch that moves two swatches
+    tells both at one revision, the first one's read may already be out when the second arrives, and each answer's
+    index then counts both moves. A call that never reached the kernel counts as a refused one (item 13);
   - `colour.swatch.changed` `created` or `deleted` re-reads the shown palette, the list's count and the current colour;
     in another palette, the list only;
   - `colour.style.changed` re-reads the list and the scene styles, and the shown palette and the current colour when it
@@ -92,9 +102,17 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
 - **Double-click:** `colour.editor.open {colourId}`.
 - **Drag:** reorders. The drop sends one `colour.swatch.move {colourId, index}` ("Move Colour"). Click versus drag is
   decided as the Exposure Sheet's element list decides it: a drop on the swatch's own place is a click, and a drop on
-  another place is a move. Dragging out of the list cancels the move. Both gestures are rows of
+  another place is a move. The swatch is fixed by its id at the press: a list read again during the drag moves that
+  swatch, and when it is gone nothing is sent (ruling G-25 item 3). A release outside the list's rectangle cancels the
+  move, and the drop mark goes while the pointer is outside (item 4). Both gestures are rows of
   `window-gestures.json` (`colour:swatchMove`, `colour:swatchRecolour`).
-- **Keyboard:** arrows move the current swatch; Enter edits; Delete deletes (through the same commands).
+- **Keyboard:** arrows move the current swatch; Enter edits; Delete deletes (through the same commands). Delete does what
+  the Delete Colour button does, and nothing while the button is disabled; it never reaches the drawing's selection
+  (ruling G-25 item 5).
+- **The editor's pending value** (03 line 486; ruling G-25 item 10): a chip shows it while the editor holds one for the
+  style the panel shows, from the same relay the canvases draw from (`canvas/colourPreview.ts`). Nothing of the kernel's
+  changes. After a commit the chip keeps it until the palette has been read again, so it does not go back to the old
+  colour for a moment.
 
 ### 3.4 Selectors, prompts and dialogs
 
@@ -102,7 +120,16 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
 |---|---|---|
 | Choose a palette | `colour.palette.select` | — |
 | Choose a style | `colour.style.select` ("Style Change") | — |
-| New / Rename Palette, Duplicate / Rename Style | `colour.palette.create` / `.rename`, `colour.style.duplicate` / `.rename` | The name prompt. It stays open on `colour.nameEmpty` / `colour.nameExists`, with the refusal shown under the field (`FieldRefusal`). |
+| New / Rename Palette, Rename Style | `colour.palette.create` / `.rename`, `colour.style.rename` | The name prompt. It stays open on `colour.nameEmpty` / `colour.nameExists`, with the refusal shown under the field (`FieldRefusal`). New Palette suggests `Palette N`, the smallest N no palette has when it opens, hidden palettes counted (03 line 249; ruling G-25 item 7). A prefilled name is selected at open (03 line 266; item 8). |
+| Duplicate Palette, Duplicate Style | `colour.palette.duplicate`, `colour.style.duplicate` | none: the kernel names the copy (`<name> 2`, `Style N`). There is no New Style command; a style is added by duplicating one. |
+
+Every one-line prompt of `TextDialog` (`timeline/dialogs.tsx`) opens with its text selected, so these earlier ones
+changed too: Rename Element (Timeline and the menu bar), Rename Drawing and Rename Image, Marker Colour and Background
+Colour. The notes (Element Note, Cell Note) are multi-line and keep their caret: their text is edited, not replaced. The
+workspace prompts are another component (`NamePrompt`) and are unchanged.
+
+| Action | Command | Dialog |
+|---|---|---|
 | Delete Palette | `colour.palette.delete {confirm}` | Sent without `confirm` first: the kernel's `needs_confirmation` answer names the palette, its styles and the uses left. The question shows that summary, with Cancel the default (D-49); Delete sends the call again with `confirm: true`. |
 | Delete Style | `colour.style.delete` | none (03 §4.4: undoable) |
 | Import Palette | `colour.palette.import {path, onIdConflict: "copy"}` | The system file choice (`.animpal`). The window always imports as copies (03 §3.6 item 4); no dialog asks about the id policy, which stays an agent's parameter. |
@@ -158,14 +185,47 @@ panel's reads change as follows.
 
 The editor is a separate OS window, labelled `colour-editor`, as 03 §6.3 says ("a floating, modeless window"). It is
 the floating-window mechanism of M4 (design note "floating panels as separate windows"): the same bundle loads with
-`?surface=colourEditor`, and the geometry is remembered in the window state. The kernel decides whether it is open
-(`colour.editor.open` / `close`; `shell.colourEditor`) and the host reconciles the OS window, as it does for floats.
+`?surface=colourEditor`. The kernel decides whether it is open (`colour.editor.open` / `close`;
+`shell.colourEditor`) and the host reconciles the OS window, as it does for floats.
+
+Its place and size are remembered across launches, as a float's are (ruling G-25 item 12). A float is a panel, so its
+geometry is the kernel's (`window.panel.set`). The editor is not a panel and spec A has no member for its place, so the
+host keeps it: with the remembered settings, at each close (`ExecutorHandle::remember_colour_editor_place`), read at the
+first open of a run. A place whose title bar is on no screen now is not used; the editor then opens at its first place.
 
 ### 4.2 The pending value and the preview (ruling G-5, the reduced form)
 
 - **One owner.** The editor's webview holds the pending value `(colourId, styleId, value)`. Each change (a drag move,
   a typed number, a stop move) updates it and calls the relay `colour_preview` (§2). Every window applies the relayed
   value to its canvases, the editor's own chips included.
+- **One session is one step** (03 lines 424-425; finding C71B-R1B-03 of live session B). The first build sent the name
+  and the Deformable flag at once, as commands of their own, so one session made up to three steps and Cancel did not
+  take the name or the flag back. They are now pending with the value: the close sends one `colour.swatch.set` with
+  whatever changed, and Cancel drops all of it. The kernel names the step: "Edit Colour", or "Change Deformable
+  Attribute" when the flag alone changed (03 §15.2).
+  - The name is judged by the kernel when the field is left or Enter is pressed (a dry run of the same command). A
+    refused name shows its reason under the field. It is never sent, so the swatch keeps its name and the colour is
+    still committed.
+    OK with a refused name keeps the editor open, with the focus in the field.
+  - **Kind and Shape** (ruling G-28 item 2) send their `colour.swatch.set {kind}` at once, after committing what is
+    pending: the kernel converts the value of every style, and a solid drawn as a gradient needs mappings the canvases do
+    not have until the document changes. (The other form, a pending kind, would have the window convert the styles by a
+    second copy of the kernel's rule.) **The session is still one step:** the kernel joins the commits of one editor
+    session into one history entry (its run key is the colour and the session, `history::EDITOR_RUN`). A session whose
+    last commit leaves the swatch as the session found it leaves no entry.
+  - **Cancel** drops the pending edit, then sends the swatch back as the session found it, its kind and every style's
+    value, which the join turns into no step at all.
+  - **Another change between two commits of a session** (an agent's, an undo) ends the join: the entries on its two sides
+    stay apart, each undone on its own. If it changed this swatch, the window forgets what the session had committed, so a
+    Cancel after it sends nothing back over the other's change; a pending edit it touches is dropped with its line.
+- **The editor follows the selected swatch** (03 lines 487-489; finding C71B-R1B-02). The first build re-targeted only
+  at Edit Colour. The rule is the kernel's (`colour_ui::follow`): after a call that moved the current colour while the
+  editor is open (a click or an arrow key in the list, the dropper, Add Colour, an agent's `colour.current.set`), the
+  target becomes the new current swatch, and the window commits the edit to the colour it was made on. When no colour is
+  current after the call, the editor commits and closes (`{open: false, commit: true}`); a deletion of the target keeps
+  its own rule. `shell.colourEditor` then carries `follow: true`, and the host moves its
+  target without raising the editor's window, so the keyboard stays in the panel. An editor opened by id on another
+  swatch than the current one stays there until a swatch is selected.
 - **Substitution in a canvas** (`canvas/colourPreview.ts`):
   - a solid replaces the scene answer's `colours[colourId]` entry for drawing;
   - a gradient replaces the stops of every gradient record whose slot names the colour;
@@ -177,22 +237,44 @@ the floating-window mechanism of M4 (design note "floating panels as separate wi
   owner sends one `colour.swatch.set` with the value it holds, then relays `null`. `commit: false` relays `null` only.
   Re-targeting, closing the window, and OK commit the same way. Cancel restores the value at the last re-target:
   it relays `null` and sends nothing.
-- **Condition 3 (a change by anyone drops it):** the owner subscribes to `colour.swatch.changed`, `colour.style.changed`
+- **Condition 3 (a change by anyone drops it):** for the value, the name and the flag alike, when the one pending was
+  changed elsewhere. The edit is one, so all of it goes. The owner subscribes to `colour.swatch.changed`, `colour.style.changed`
   and `colour.palette.changed`. An event naming the target's colour, style or palette drops the pending edit. It
   relays `null` and shows the line "The colour was changed elsewhere; your edit was dropped". A deletion closes the
   editor with "The colour was deleted".
 - **A change of the target's style in the scene** (`colour.sceneStyle.changed` naming the target's palette, or a change
   of scene): the pending value belongs to the style it was made in. The owner commits it to that style, as a re-target
-  does, then follows the new style; a pending edit is never moved to another style.
+  does, then follows the new style; a pending edit is never moved to another style. The kernel re-targets here too
+  (`follow: true`); the editor's window no longer asks for it.
 - **Condition 4 (undo and redo):** undo and redo are document changes. They drop the pending edit only through
   condition 3.
 - **No pending edit after a crash of the editor's webview:** the host relays `null` when the window closes.
+- **A quit, a close, and what replaces the project (New, Open, a recovery, a backup; ruling G-25 item 11).** The edit is
+  not in the document, so the document cannot say it is there. The window first closes the editor with
+  `commit: true`, waits until the editor's window has relayed `null` (its commit has been answered; at most 2.5 s), reads
+  the state again, and only then asks the unsaved-changes question (`colour/settleEditor.ts`). Cancel at the question
+  leaves the project open, the editor closed and the edit committed. An agent's `project.close` or `app.quit` saves and
+  asks nothing of the editor, and the pending edit is dropped with its project.
+- **A Save with a pending edit** saves the committed document and leaves the edit pending and the editor open. The edit
+  is not yet a change of the project, and a Save that made one would add an undo step the person did not finish.
 
 ### 4.3 Controls (03 §6.2)
 
-- Name, Kind (Solid / Gradient), Shape (Linear / Radial), the gradient bar, the colour area and its slider, the model
+- Name, Kind (Solid / Gradient), Shape (Linear / Radial; disabled for a solid, as the gradient bar is, with the reason on
+  them), the gradient bar, the colour area and its slider, the model
   panel (RGB and HSV, each component with an axis selector and a numeric field), Alpha, the new and previous chips,
   Deformable, OK and Cancel.
+- **Alpha** has a slider beside its field (03 line 473; ruling G-25 item 9), in every surface that shares the pickers.
+- **The previous chip** is a button (03 line 474; ruling G-25 item 6). It shows the value the swatch had when the editor
+  last targeted it, and goes back to it: a whole gradient, not the selected stop alone. With nothing committed since, the
+  pending edit goes and no step is made. When the swatch was changed and committed meanwhile, going back is a change of
+  its own, committed at once, so no edit is left pending either way. A change of the swatch's kind starts it anew, since
+  a solid cannot be put back into a gradient. In the chooser it goes back to the field's colour.
+- **Every component is named in sight**, by a letter beside its field, and the controls have their styles. Found while
+  building the fix round: the first build named them to a screen reader only, and the editor's classes had no style rule,
+  so the chips had no size and the colour area's marker no place. Live session A found the rest in the window (ruling
+  G-28 item 4): the chips lie over a checker, the fields are grouped and titled RGB and HSV, the area's picture fills it,
+  and the layout check below keeps it so.
 - Ranges: R, G, B and alpha 0-255; H 0-359; S and V 0-100. Typed values outside a range are clamped. The numeric
   fields are the shared `NumericField`.
 - **The gradient bar** (`GradientBar.tsx`, 03 §6.4):
@@ -216,7 +298,14 @@ the floating-window mechanism of M4 (design note "floating panels as separate wi
   - The kernel answers stops numbered in position order. The editor keeps its own numbering when the answer is the
     value it sent, so the selected stop stays selected across a commit.
 - **Kind switches** follow 03 §6.4 through `colour.swatch.set {kind}`. The kernel converts every style (design note 1
-  §4.4). A kind switch commits the pending edit first, because it changes all styles at once.
+  §4.4); §4.2 says how a switch belongs to its session. Gradient takes the shape last chosen, linear at first.
+
+**The layout check** (ruling G-28 item 4; `scripts/c71b-layout-check.py`, `desktop/src/diagnostics/LayoutCheck.tsx` and
+`layoutRules.ts`, diagnostics builds only). The application opens every window, dialog and chooser of C7.1 and judges each
+control in it: at least 8 px a side; a visible name beside, above or under it, or its shown group's; wholly inside its
+window once scrolled to; nothing over its middle. The editor is judged for a solid, a gradient and a texture at its first
+and its least size, the main window at 100 and 150 percent. The last row puts the first build's defects back and must
+fail. It runs in CI's GUI timing job.
 
 ### 4.4 The chooser for colour fields
 
@@ -229,13 +318,18 @@ As built (C7.1b step 3d):
 - The editor's controls are one component, `ColourPickers`, shared by the editor and the chooser.
 - The chooser is a chip, `<field>.chooser` or the field itself. It hands its field one colour: at OK, or at a close by
   a press outside, when the draft differs. Cancel and Escape hand nothing, and Escape closes only the chooser, not a
-  dialog around it.
+  dialog around it. The modal key path decides that (`modalFocus.ts`, `usePopoverEscape`; ruling G-25 item 2): the
+  newest popover of the top modal takes Escape before the modal does, wherever the focus is, and the focus goes back to
+  the chip.
 - Staged fields keep their text and get the chip beside it; the chooser fills the text, and the dialog's OK sends it.
   These are the preference colours (the onion-skin tints and the element marker defaults among them), Element Colours,
   and the Marker and Background Colour dialogs.
 - The bone colour sends at once: the chooser replaces the operating system's colour input under the same id and sends
   one `anim.skeleton.set` (ruling F-132 item 3 still holds; its three tests now drive the chooser).
 - A field without alpha shows no Alpha and gets `#RRGGBB`.
+- **Where it opens** (ruling G-28 item 4 (d); `chooserPlacement.ts`): under its chip, else above it, else beside neither,
+  always wholly inside the window; taller than the window, it scrolls in itself. It is drawn on the page, not inside the
+  field's box, so no dialog, dock or scrolled list cuts it.
 - The scene background has no field in the window yet. Its command, `storyline.scene.set`, is the storyline view's,
   and its field takes the chooser when that view is built.
 
@@ -251,6 +345,8 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
   properties for a texture swatch" holds.
 - OK sends the changed fields only, then closes the editor with `commit: false`. With nothing changed, OK only closes.
 - A refusal, such as `colour.imageLoadFailed`, stays on the form with its message.
+- The title bar's close, an agent's `colour.editor.close {commit: true}` and selecting another swatch commit the form's
+  changes in one step, as they do a colour's edit (03 lines 477 and 488). The first build dropped them.
 - Replace image uses Add Texture's file choice and its remembered folder (`chooseImage`). The new image is named on the
   form and applied at OK.
 
@@ -282,7 +378,7 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
 
 As built (step 6): the dialog's preview hook is one object for the dialog's life (it was rebuilt each render, so every re-render asked a dry run, OK's included), and while OK is out a change event asks no dry run on the committed values.
 
-## 6. The Edit Texture tool in the views (design note 2 §8)
+## 6. The Edit Texture tool in the views (the window's account of design note 2 §3 and §4)
 
 - **Handles** are drawn from the scene answer's `fillMapping` (form 1.10): the linear, radial and texture sets. They
   are drawn as an overlay by `canvas/overlayBuilder.ts`, at the view's scale, with no geometry of the window's own.
@@ -319,6 +415,54 @@ As built (step 6): the dialog's preview hook is one object for the dialog's life
   - Each test has a control that fails: R29's form check removed, the held matrix ignored, the lock colour ignored,
     the texture handles reordered, a corpus matrix changed, the items without their reason, the reason asked of the
     kernel.
+
+### 6.1 The fills the views draw (ruling G-28 item 3)
+
+**What was missing.** The views drew a texture fill in its image's mean colour (SI-137, "until bitmap pixels are
+transported"). Design note 1 §6.1 gives the textures to the canvas's GPU cache and leaves the bound to this note, ruling
+G-7 (a) says how a too large one is drawn, and 06's rule of one reference picture asks for a stated tolerance. C7.1b's
+first build had none of it and its handoff did not say so. A held texture mapping could show nothing, so this section
+comes with the held fill.
+
+**Texture records.** TTRD 1.1 makes a texture fill a gradient record of one colour, the image's mean, whose reserved
+field names the image (`docs/canvas-format.md` §4.5); its other fields carry the tile flag, the image's size and the
+drawing-to-unit matrix. A reader of 1.0 draws what 1.0 drew. (A record kind of its own was written first and dropped: the
+version rule lets a minor version add no kind, and a 1.0 reader refuses one.) A bitmap node stays kind 3 and a skin's
+texture fill stays a solid mesh, both in the mean colour; their pixels are not this milestone's (SI-137).
+
+**Pixels.** `canvas_image {image, maxSide}` answers an image's size and its RGBA rows, premultiplied, off the document
+thread. `maxSide` is the least of the device's largest texture side, `display.bitmapPreviewMaxSize` when it is set, and
+what the cache has left. A larger image is reduced by an area average (premultiplied).
+
+**The cache.** Each canvas back end keeps one GPU texture per image that a resident drawing uses, and drops it with the
+last of them. The bound is 256 MiB a view. An image that would pass it is asked for at half the side, again until it
+fits, so the bound reduces detail and never the picture's presence. While an image is on its way, and when its answer is
+a refusal, its meshes draw in the mean colour.
+
+**Sampling.** As the final renderer samples: premultiplied, linear between texel centres (nearest with
+`display.smoothBitmaps` off), repeated with Tile on; with Tile off the unit square alone is covered, its edge
+antialiased over one pixel.
+
+**Tolerance.** On both back ends, for an image drawn at its full size: each channel within 6 of 255 of the final
+renderer's picture away from edges (one pixel), as for gradients. A reduced image has no pixel tolerance: its texels are
+averages of the full image's.
+
+**The held mapping.** Each gradient and texture record carries the tag of its object, 15 bits of a hash of the object's id
+(format §4.6). While a drag is held, the records of the drawing in `fillMapping`, at the revision shown at the press,
+whose tag is `fillMapping.objectId`'s are drawn through `inverse(H) · M · D`: `H` the matrix `fill_preview` answered, `M`
+the one the scene answer gives, `D` the record's own. Every other record keeps its own.
+- It is held until the committed answer draws, as the handles are: a payload of another revision draws its own matrices,
+  so no frame shows both or neither. The release asks once more at its own point, so the held picture is the released
+  one.
+- A skin in a Camera view draws in its skeleton's space. Its `D` starts there, and `inverse(H) · M` is applied after it,
+  so one formula serves both. (The first design named the record by its number, which a skin, whose fills are cut on a
+  grid into several records, could not use.)
+- Two objects of one drawing share a tag once in 32,767 pairs; both then follow the drag, and the release is right.
+
+**Judged on pixels** (`scripts/c71b-fill-hold.py`, OS form, both back ends): a linear, a radial, a tiled and an untiled
+texture fill, each dragged by a handle and held. The held picture equals the released one within 2 of 255 everywhere in
+the view, and both differ from the picture before. The control draws the old build's rule (the handles alone move) and
+must fail.
 
 ## 7. Rows, tests and budgets
 

@@ -3,6 +3,7 @@
 // per fragment, group opacity through an offscreen target (SI-139), cached static layers (06 §6.9), 4× MSAA.
 
 import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
+import { showHeld, type HeldFill, type MappedMesh } from './fillPaint';
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { DRAWING_PREFIX, VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import {
@@ -38,10 +39,13 @@ struct Draw {
   stopCol: array<vec4f, 16>,
   map: array<vec4f, 3>,
   // x: a gradient's unit map reads the rest point (1) or the deformed one (0: a skin's rigid fill, TTSK 1.1; 03 §7.5).
+  // y: a texture is repeated (1).
   flags: vec4u,
 };
 @group(0) @binding(0) var<uniform> u: Draw;
 @group(1) @binding(0) var slots: texture_2d<f32>;
+@group(2) @binding(0) var img: texture_2d<f32>;
+@group(2) @binding(1) var imgSampler: sampler;
 struct VOut { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) col: vec4f, @location(1) dpos: vec2f };
 fn mapPos(p: vec2f) -> vec2f {
   // The preview's envelope in drawing units (design note 4 §6; envelope.ts packMap): 1 projective, 2 bilinear.
@@ -82,7 +86,21 @@ fn gradient(t0: f32) -> vec4f {
   }
   return c;
 }
+// A texture (design note 3 §6.1): premultiplied pixels; with tiling off the unit square alone, its edges covered over a
+// pixel.
+fn image(q: vec2f) -> vec4f {
+  let t = textureSampleLevel(img, imgSampler, q, 0.0);
+  if (u.flags.y == 1u) { return t; }
+  let w = max(vec2f(length(vec2f(dpdx(q.x), dpdy(q.x))), length(vec2f(dpdx(q.y), dpdy(q.y)))), vec2f(1e-9));
+  let c = clamp(q / w + 0.5, vec2f(0.0), vec2f(1.0)) * clamp((1.0 - q) / w + 0.5, vec2f(0.0), vec2f(1.0));
+  return t * c.x * c.y;
+}
 @fragment fn fs(i: VOut) -> @location(0) vec4f {
+  if (u.mode == 3u) {
+    let t = image((mat3x3f(u.d2u0.xyz, u.d2u1.xyz, u.d2u2.xyz) * vec3f(i.dpos, 1.0)).xy);
+    if (u.tint.a > 0.0) { return vec4f(u.tint.rgb * t.a, t.a); }
+    return t;
+  }
   var c = i.col;
   if (u.mode != 0u) {
     let q = mat3x3f(u.d2u0.xyz, u.d2u1.xyz, u.d2u2.xyz) * vec3f(i.dpos, 1.0);
@@ -134,12 +152,13 @@ struct VOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
   return textureLoad(tex, xy, 0) * c.alpha.x;
 }`;
 
-interface GpuMesh {
+interface GpuMesh extends MappedMesh {
   vbo: GPUBuffer;
   ibo: GPUBuffer;
   count: number;
-  mode: 0 | 1 | 2;
-  d2u: readonly number[] | null;
+  mode: 0 | 1 | 2 | 3;
+  /** A texture mesh's image (mode 3): drawn in its slot's mean colour until the image is here. */
+  image: { id: string; tile: boolean } | null;
   stopPos: Float32Array;
   stopCol: Float32Array;
   stopCount: number;
@@ -168,6 +187,7 @@ interface GpuDrawing {
   slotOwn: Uint8Array;
   /** The drawing's id (`dr_` + its ULID): its own colour entries are read first (§21). */
   drawingId: string;
+  rev: bigint;
   bytes: number;
 }
 
@@ -295,6 +315,12 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       },
     ],
   });
+  const imageLayout = device.createBindGroupLayout({
+    entries: [
+      { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+      { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } },
+    ],
+  });
   const meshModule = device.createShaderModule({ code: MESH_WGSL });
   const viewModule = device.createShaderModule({ code: VIEW_WGSL });
   const compModule = device.createShaderModule({ code: COMP_WGSL });
@@ -315,7 +341,9 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
   const pipelines = (count: number) => {
     const have = pipelineSets.get(count);
     if (have) return have;
-    const meshLayout = device.createPipelineLayout({ bindGroupLayouts: [uniformLayout, textureLayout] });
+    const meshLayout = device.createPipelineLayout({
+      bindGroupLayouts: [uniformLayout, textureLayout, imageLayout],
+    });
     const meshPipelineWith = (depthStencil?: GPUDepthStencilState) =>
       device.createRenderPipeline({
         layout: meshLayout,
@@ -471,6 +499,58 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     lastError = `webgpu: device lost (${info.reason}): ${info.message}`;
   });
 
+  // The textures (design note 3 §6.1), each with its bind groups by sampler: repeated or not, smooth or not.
+  const images = new Map<string, { tex: GPUTexture; bytes: number; groups: Map<string, GPUBindGroup> }>();
+  let smoothImages = true;
+  let held: HeldFill | null = null;
+  const samplers = new Map<string, GPUSampler>();
+  const samplerKey = (tile: boolean) =>
+    `${tile ? 'repeat' : 'clamp-to-edge'}/${smoothImages ? 'linear' : 'nearest'}`;
+  const samplerOf = (tile: boolean) => {
+    const key = samplerKey(tile);
+    const known = samplers.get(key);
+    if (known) return known;
+    const mode: GPUAddressMode = tile ? 'repeat' : 'clamp-to-edge';
+    const filter: GPUFilterMode = smoothImages ? 'linear' : 'nearest';
+    const s = device.createSampler({
+      addressModeU: mode,
+      addressModeV: mode,
+      magFilter: filter,
+      minFilter: filter,
+    });
+    samplers.set(key, s);
+    return s;
+  };
+  const imageTexture = (w: number, h: number, rgba: Uint8Array) => {
+    const tex = device.createTexture({
+      size: [w, h],
+      format: 'rgba8unorm',
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+    });
+    device.queue.writeTexture({ texture: tex }, rgba, { bytesPerRow: w * 4 }, [w, h]);
+    return tex;
+  };
+  const imageGroup = (tex: GPUTexture, tile: boolean) =>
+    device.createBindGroup({
+      layout: imageLayout,
+      entries: [
+        { binding: 0, resource: tex.createView() },
+        { binding: 1, resource: samplerOf(tile) },
+      ],
+    });
+  const noImage = imageTexture(1, 1, new Uint8Array(4));
+  const noImageGroup = imageGroup(noImage, false);
+  const groupOf = (m: GpuMesh): GPUBindGroup | null => {
+    const img = m.image ? images.get(m.image.id) : undefined;
+    if (!img || !m.image) return null;
+    const key = samplerKey(m.image.tile);
+    const known = img.groups.get(key);
+    if (known) return known;
+    const g = imageGroup(img.tex, m.image.tile);
+    img.groups.set(key, g);
+    return g;
+  };
+
   const writeSlots = (d: GpuDrawing) => {
     device.queue.writeTexture({ texture: d.slots }, d.slotValues, { bytesPerRow: d.slotValues.byteLength }, [
       Math.max(1, d.slotIds.length),
@@ -532,6 +612,9 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     const none = {
       mode: 0 as const,
       d2u: null,
+      ownD2u: null,
+      tag: 0,
+      image: null,
       stopPos: NO_STOPS.pos,
       stopCol: NO_STOPS.col,
       stopCount: 0,
@@ -583,12 +666,25 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       bytes += r.vertices.byteLength + r.indices.byteLength;
       if (r.kind === 'solid') {
         meshes.push({ ...none, ...base, once: def !== null });
+      } else if (r.kind === 'texture') {
+        meshes.push({
+          ...none,
+          ...base,
+          mode: 3,
+          d2u: r.drawingToUnit,
+          ownD2u: r.drawingToUnit,
+          tag: r.tag ?? 0,
+          image: { id: r.imageId, tile: r.tile },
+        });
       } else {
         const own = packStops(r.stops);
         meshes.push({
           ...base,
           mode: r.radial ? 2 : 1,
           d2u: r.drawingToUnit,
+          ownD2u: r.drawingToUnit,
+          tag: r.tag ?? 0,
+          image: null,
           stopPos: own.pos,
           stopCol: own.col,
           stopCount: own.count,
@@ -609,9 +705,13 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       slotValues,
       slotOwn: slotValues.slice(),
       drawingId: `${DRAWING_PREFIX}${dd.drawingUlid}`,
+      rev: dd.rev,
       bytes,
     };
-    for (const m of meshes) showStops(m, gradients);
+    for (const m of meshes) {
+      showStops(m, gradients);
+      showHeld(m, d.drawingId, d.rev, held);
+    }
     writeSlots(d);
     applyColours(d);
     drawings.set(id, d);
@@ -619,6 +719,24 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
 
   return {
     kind: 'webgpu',
+    maxImageSide: device.limits.maxTextureDimension2D,
+    setImage(id, image) {
+      images.get(id)?.tex.destroy();
+      images.delete(id);
+      if (!image) return;
+      images.set(id, {
+        tex: imageTexture(image.width, image.height, image.rgba),
+        bytes: image.rgba.byteLength,
+        groups: new Map(),
+      });
+    },
+    setSmoothImages(on) {
+      smoothImages = on;
+    },
+    setHeldFill(next) {
+      held = next;
+      for (const d of drawings.values()) for (const m of d.meshes) showHeld(m, d.drawingId, d.rev, held);
+    },
     upload,
     drop,
     deform(id, positions) {
@@ -820,6 +938,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
             } else p.setPipeline(pl.meshAny);
           }
           p.setBindGroup(1, d.slotGroup);
+          const image = groupOf(m);
+          p.setBindGroup(2, image ?? noImageGroup);
           const u = nextSlot((f) => {
             f.set(
               [
@@ -841,13 +961,16 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
             const g = m.d2u ?? [1, 0, 0, 1, 0, 0];
             f.set([g[0] ?? 1, g[1] ?? 0, 0, 0, g[2] ?? 0, g[3] ?? 1, 0, 0, g[4] ?? 0, g[5] ?? 0, 1, 0], 12);
             if (tint) f.set([tint[0] / 255, tint[1] / 255, tint[2] / 255, 1], 24);
-            new Uint32Array(f.buffer, f.byteOffset + 28 * 4, 2).set([m.mode, m.stopCount]);
+            new Uint32Array(f.buffer, f.byteOffset + 28 * 4, 2).set([
+              m.mode === 3 && !image ? 0 : m.mode,
+              m.stopCount,
+            ]);
             f[30] = 1;
             new Uint32Array(f.buffer, f.byteOffset + 31 * 4, 1).set([mapKind]);
             f.set(m.stopPos, 32);
             f.set(m.stopCol, 48);
             if (map) f.set(map, 112);
-            new Uint32Array(f.buffer, f.byteOffset + 124 * 4, 1).set([m.gradRest]);
+            new Uint32Array(f.buffer, f.byteOffset + 124 * 4, 2).set([m.gradRest, m.image?.tile ? 1 : 0]);
           });
           p.setBindGroup(0, uniformGroup, [u]);
           p.setVertexBuffer(0, m.vbo);
@@ -995,10 +1118,14 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     stats(): BackendStats {
       let residentBytes = scene.bytes() + group.bytes() + movingTarget.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
+      for (const i of images.values()) residentBytes += i.bytes;
       return { kind: 'webgpu', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
     },
     destroy() {
       for (const id of [...drawings.keys()]) drop(id);
+      for (const i of images.values()) i.tex.destroy();
+      images.clear();
+      noImage.destroy();
       scene.destroy();
       group.destroy();
       movingTarget.destroy();

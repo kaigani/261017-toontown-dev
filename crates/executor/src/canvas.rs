@@ -10,6 +10,7 @@ use tt_model::document::Document;
 use tt_render::canvas::{self, CanvasDrawing, CanvasItem, Identity, Slot, SlotKind};
 use tt_render::{Item, Paint};
 
+use crate::commands::colour_model::{Styles, shown_styles, styles_in};
 use crate::commands::draw_render::{Sources, Tag, canvas_items};
 use tt_registry::CommandError;
 
@@ -18,6 +19,8 @@ use tt_registry::CommandError;
 pub(crate) struct CanvasSource {
     pub doc: Document,
     pub drawing: Id,
+    /// The styles of the scene the views show: the paints a payload carries (gradient stops, a texture's mean colour).
+    pub styles: Styles,
     /// The drawing's selected objects (local ids) when the source was taken: the selection parts' filter.
     pub selection: Vec<String>,
     pub cache: crate::planar::SharedCache,
@@ -106,7 +109,7 @@ pub(crate) fn build(
     generation: u64,
     bucket: i16,
     opts: PayloadOptions,
-) -> Result<(CanvasDrawing, Vec<Value>), CommandError> {
+) -> Result<(CanvasDrawing, canvas::Paints, Vec<Value>), CommandError> {
     let outline = opts.outline;
     let d = src.doc.drawing(&src.drawing).ok_or_else(|| not_found(src.drawing.as_str()))?;
     let never = || false;
@@ -116,10 +119,11 @@ pub(crate) fn build(
         Part::Selection => Some((src.selection.iter().cloned().collect(), true)),
         Part::Rest => Some((src.selection.iter().cloned().collect(), false)),
     };
-    let (items, tags, warnings) = canvas_items(&sources, &src.doc, d, None, only)?;
+    let (items, tags, own, warnings) = canvas_items(&sources, &src.doc, d, &src.styles, only)?;
     let mut slots: Vec<Slot> = Vec::new();
     let mut out = Vec::with_capacity(items.len());
-    for (item, tag) in items.into_iter().zip(tags) {
+    let mut kept = Vec::with_capacity(items.len());
+    for ((item, tag), paint) in items.into_iter().zip(tags).zip(own) {
         let (id, bitmap) = match tag {
             Tag::Colour(c) => (c, None),
             Tag::Bitmap(e) => (e.clone(), Some(e)),
@@ -135,10 +139,17 @@ pub(crate) fn build(
         let Ok(slot) = u16::try_from(slot) else { continue };
         let item = if outline { outline_of(item, bucket) } else { Some(item) };
         if let Some(item) = item {
+            // A texture mesh names its image by its slot (`docs/canvas-format.md` §4.5).
+            if let (Some(image), None, Some(mean)) = (&paint.image, &bitmap, slots.get(usize::from(slot)))
+                && !slots.iter().any(|s| &s.id == image)
+            {
+                slots.push(Slot { id: image.clone(), kind: SlotKind::Texture, rgba: mean.rgba });
+            }
             out.push(CanvasItem { item, slot, bitmap });
+            kept.push(paint);
         }
     }
-    let records = canvas::tessellate_with(&out, bucket, !opts.fast_pencil);
+    let (records, paints) = canvas::tessellate_painted(&out, &kept, bucket, !opts.fast_pencil);
     let bounds = canvas::bounds(&records);
     let ulid = src.drawing.as_str().strip_prefix("dr_").unwrap_or(src.drawing.as_str()).to_owned();
     let drawing = CanvasDrawing {
@@ -148,7 +159,7 @@ pub(crate) fn build(
         records,
         bounds,
     };
-    Ok((drawing, warnings))
+    Ok((drawing, paints, warnings))
 }
 
 /// Header flag of an outline-only payload (02 §10.2; SI-139).
@@ -175,7 +186,7 @@ fn outline_of(item: Item, bucket: i16) -> Option<Item> {
     }
 }
 
-/// [`build`] then [`canvas::encode`].
+/// [`build`] then [`canvas::encode_painted`].
 ///
 /// # Errors
 /// As [`build`]; `internal` when the drawing does not fit the format.
@@ -185,9 +196,30 @@ pub(crate) fn payload(
     bucket: i16,
     opts: PayloadOptions,
 ) -> Result<CanvasPayload, CommandError> {
-    let (drawing, warnings) = build(src, generation, bucket, opts)?;
-    let bytes = canvas::encode(&drawing).map_err(|e| CommandError::internal(e.to_string()))?;
+    let (drawing, paints, warnings) = build(src, generation, bucket, opts)?;
+    let bytes = canvas::encode_painted(&drawing, &paints).map_err(|e| CommandError::internal(e.to_string()))?;
     Ok(CanvasPayload { drawing_id: src.drawing.as_str().to_owned(), rev: drawing.identity.rev, bytes, warnings })
+}
+
+/// A texture image's pixels for the canvas (`docs/canvas-format.md` §23), reduced to at most `max_side` pixels a side:
+/// decoded on the caller's thread, within the bounds the renders read a texture with.
+///
+/// # Errors
+/// `ref.notFound` when the project holds no readable image of that entry.
+pub(crate) fn image_payload(
+    blobs: &tt_persist::container::Blobs,
+    image: &str,
+    max_side: u32,
+) -> Result<Vec<u8>, CommandError> {
+    crate::commands::draw_render::texture_pixels(blobs, image)
+        .and_then(|(w, h, px)| tt_render::canvas_image::encode_image(w, h, &px, max_side))
+        .ok_or_else(|| {
+            CommandError::with_details(
+                "ref.notFound",
+                format!("the project holds no readable image `{image}`"),
+                json!({ "ref": image }),
+            )
+        })
 }
 
 /// What a skin payload (TTSK 1.0, `docs/canvas-format.md` §18) is built from: the skin drawing's snapshot, the element
@@ -259,6 +291,8 @@ fn slotted(items: Vec<Item>, tags: Vec<Tag>) -> (Vec<(Item, u16)>, Vec<Slot>) {
 #[derive(Debug, Clone)]
 pub(crate) struct SkinParts {
     records: Vec<tt_render::canvas::Record>,
+    /// Each record's object tag (`docs/canvas-format.md` §4.6).
+    tags: Vec<u16>,
     slots: Vec<Slot>,
     rev: u64,
     bones: usize,
@@ -286,6 +320,8 @@ impl SkinParts {
 #[derive(Debug)]
 pub(crate) struct SkinWalk {
     items: Vec<(Item, u16)>,
+    /// Each item's object tag.
+    tags: Vec<u16>,
     slots: Vec<Slot>,
     rev: u64,
 }
@@ -303,12 +339,8 @@ impl SkinWalk {
 
     /// The records: the walk in the skeleton's rest space, tessellated (the costly part).
     pub(crate) fn tessellate(self, src: &SkinSource) -> SkinParts {
-        SkinParts {
-            records: src.placement.records(self.items),
-            slots: self.slots,
-            rev: self.rev,
-            bones: src.placement.bone_count(),
-        }
+        let (records, tags) = src.placement.records(self.items, &self.tags);
+        SkinParts { records, tags, slots: self.slots, rev: self.rev, bones: src.placement.bone_count() }
     }
 }
 
@@ -318,7 +350,7 @@ impl SkinWalk {
 /// # Errors
 /// The walk's; `internal` when the payload does not fit the format.
 pub(crate) fn skin_outline_payload(src: &SkinSource, generation: u64, bucket: i16) -> Result<Vec<u8>, CommandError> {
-    let SkinWalk { items, slots, rev } = skin_walk(src)?;
+    let SkinWalk { items, slots, rev, .. } = skin_walk(src)?;
     let width = canvas::tolerance(bucket) * 4.0;
     let out: Vec<CanvasItem> = src
         .placement
@@ -348,9 +380,9 @@ pub(crate) fn skin_walk(src: &SkinSource) -> Result<SkinWalk, CommandError> {
     let d = c.doc.drawing(&c.drawing).ok_or_else(|| not_found(c.drawing.as_str()))?;
     let never = || false;
     let sources = Sources { cache: &c.cache, blobs: c.blobs.as_ref(), selection: None, stop: &never };
-    let (items, tags, _) = canvas_items(&sources, &c.doc, d, None, None)?;
+    let (items, tags, own, _) = canvas_items(&sources, &c.doc, d, &c.styles, None)?;
     let (items, slots) = slotted(items, tags);
-    Ok(SkinWalk { items, slots, rev: *d.rev() })
+    Ok(SkinWalk { items, tags: own.into_iter().map(|p| p.tag).collect(), slots, rev: *d.rev() })
 }
 
 /// The payload of a skin source's parts with their weights, encoded.
@@ -364,14 +396,17 @@ pub(crate) fn skin_encode(
     generation: u64,
 ) -> Result<Vec<u8>, CommandError> {
     let c = &src.canvas;
-    let SkinParts { records, slots, rev, .. } = parts;
-    // TTSK 1.1's rigid-fill bit (§18.2): a gradient record whose swatch is not deformable (03 §7.5).
+    let SkinParts { records, tags, slots, rev, .. } = parts;
+    // TTSK 1.1's rigid-fill bit (§18.2): a gradient record whose swatch is not deformable (03 §7.5). With it, the
+    // object's tag (§4.6).
     let record_flags = records
         .iter()
-        .map(|r| match r {
+        .enumerate()
+        .map(|(i, r)| match r {
             tt_render::canvas::Record::Gradient { vertices, .. } => {
                 let colour = vertices.first().and_then(|v| slots.get(usize::from(v.slot))).map(|s| s.id.as_str());
-                u16::from(colour.is_some_and(|id| !crate::commands::render_skin::swatch_deformable(&c.doc, id)))
+                let rigid = colour.is_some_and(|id| !crate::commands::render_skin::swatch_deformable(&c.doc, id));
+                u16::from(rigid) | tags.get(i).copied().unwrap_or(0) << 1
             }
             _ => 0,
         })
@@ -411,6 +446,7 @@ fn skin_state(
         canvas: CanvasSource {
             doc: project.doc.clone(),
             drawing: d.id().clone(),
+            styles: shown_styles(cx)?,
             selection: Vec::new(),
             cache: session.planar.clone(),
             blobs: Some(project.store.blobs.clone()),
@@ -745,9 +781,10 @@ pub struct Scene {
     pub grid: SceneGrid,
     /// The drawings shown, back to front.
     pub entries: Vec<SceneEntry>,
-    /// Every solid colour id's value (the palette's first style, as the final renderer's walk resolves it).
+    /// Every solid colour id's value in the style the current scene uses, as the final renderer's walk resolves it.
     pub colours: std::collections::BTreeMap<String, [u8; 4]>,
-    /// Changes when any palette, style or swatch changes: drawings with gradient or texture slots reload on it.
+    /// Changes when any palette, style or swatch changes, and when the scene shown uses another style of a palette:
+    /// drawings with gradient or texture slots reload on it.
     pub palette_stamp: u64,
     /// The current drawing's pivot in drawing units (02 §7.1.1: shown with the Select tool, draggable); `null` without
     /// a current drawing.
@@ -1240,8 +1277,10 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             entries.extend(entry(&id, "staticOver", 1.0, None, aids.light_table_shade.stat, false));
         }
     }
-    let (mut colours, palette_stamp) = colours_of(doc, None);
-    recovered_colours(doc, &entries, None, &mut colours);
+    let styles = styles_in(doc, crate::camera_view::shown_scene(&s.app, doc).as_ref());
+    let mut colours = colours_of(doc, &styles);
+    let palette_stamp = palette_stamp(doc, &styles);
+    recovered_colours(doc, &entries, &styles, &mut colours);
     Ok(Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
@@ -1273,38 +1312,39 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
     })
 }
 
-/// The palette stamp alone (as the scene answer's `paletteStamp`): changes when any palette, style or swatch changes.
-pub(crate) fn palette_stamp(doc: &Document) -> u64 {
-    colours_of(doc, None).1
-}
-
-/// Every solid colour id's value and the palette stamp. `styles` maps a palette to the style the scene uses (the final
-/// renderer's camera walk, `render_list::items`); a palette it does not name, and every palette without `styles` (the
-/// Drawing view), takes its first style.
-fn colours_of(
-    doc: &Document,
-    styles: Option<&std::collections::BTreeMap<Id, Id>>,
-) -> (std::collections::BTreeMap<String, [u8; 4]>, u64) {
-    let mut colours = std::collections::BTreeMap::new();
-    let mut stamp: u64 = 0;
+/// What the colours of a picture drawn in `styles` depend on (the scene answer's `paletteStamp`, and part of a skin
+/// payload's key): every palette's styles and swatches by their revisions, and the style each palette is drawn in, so
+/// another style chosen for the scene, its undo, and a change to a scene with other styles each give another stamp
+/// (ruling G-27 item 1). Within 2^53, so it crosses JSON as an exact number.
+pub(crate) fn palette_stamp(doc: &Document, styles: &Styles) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
     for pal in doc.palettes() {
-        let first = pal.styles().first().map(|st| st.id().clone());
-        let style = styles.and_then(|m| m.get(pal.id()).cloned()).or(first);
+        pal.id().as_str().hash(&mut h);
+        styles.get(pal.id()).map(Id::as_str).hash(&mut h);
         for st in pal.styles() {
-            stamp = stamp.wrapping_mul(31).wrapping_add(*st.rev());
+            st.rev().hash(&mut h);
         }
         for sw in pal.swatches() {
-            stamp = stamp.wrapping_mul(31).wrapping_add(*sw.rev());
-            if let Some(tt_model::entities::palette::SwatchValue::Solid(c)) =
-                style.as_ref().and_then(|f| sw.values().get(f))
-            {
+            sw.rev().hash(&mut h);
+        }
+        (pal.styles().len(), pal.swatches().len()).hash(&mut h);
+    }
+    h.finish() & ((1 << 53) - 1)
+}
+
+/// Every solid colour id's value in `styles`.
+fn colours_of(doc: &Document, styles: &Styles) -> std::collections::BTreeMap<String, [u8; 4]> {
+    let mut colours = std::collections::BTreeMap::new();
+    for pal in doc.palettes() {
+        let Some(style) = styles.get(pal.id()) else { continue };
+        for sw in pal.swatches() {
+            if let Some(tt_model::entities::palette::SwatchValue::Solid(c)) = sw.values().get(style) {
                 colours.insert(sw.colour_id().as_str().to_owned(), c.rgba.channels());
             }
         }
-        stamp = stamp.wrapping_mul(31).wrapping_add(pal.swatches().len() as u64);
     }
-    // Within 2^53, so it crosses JSON as an exact number.
-    (colours, stamp & ((1 << 53) - 1))
+    colours
 }
 
 /// Entries for the colours no palette defines that the shown drawings' recovery lists hold, as the final renderer
@@ -1314,7 +1354,7 @@ fn colours_of(
 fn recovered_colours(
     doc: &Document,
     entries: &[SceneEntry],
-    styles: Option<&std::collections::BTreeMap<Id, Id>>,
+    styles: &Styles,
     colours: &mut std::collections::BTreeMap<String, [u8; 4]>,
 ) {
     let mut defined: Option<std::collections::BTreeSet<&str>> = None;
@@ -1328,8 +1368,7 @@ fn recovered_colours(
             if defined.contains(colour) {
                 continue;
             }
-            let found =
-                crate::commands::draw_render::recovered(doc, d, colour, |p| styles.and_then(|m| m.get(p).cloned()));
+            let found = crate::commands::draw_render::recovered(doc, d, colour, styles);
             if let Some((_, tt_model::entities::palette::SwatchValue::Solid(c))) = found {
                 // Each drawing's own copy under `<drawingId>/<colourId>` (a colour id has no `/`), which the window
                 // reads before the shared key, so two drawings holding different copies of one missing colour each
@@ -1376,9 +1415,9 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let sc = doc.scene(&scene_id);
     let background =
         sc.map_or([240, 240, 240, 255], |sc| rgba(&sc.background_colour().to_string(), [240, 240, 240, 255]));
-    let styles: Option<std::collections::BTreeMap<Id, Id>> =
-        sc.map(|s| s.palette_styles().iter().map(|(p, st)| (p.clone(), st.clone())).collect());
-    let (colours, palette_stamp) = colours_of(doc, styles.as_ref());
+    let styles = styles_in(doc, Some(&scene_id));
+    let colours = colours_of(doc, &styles);
+    let palette_stamp = palette_stamp(doc, &styles);
     let aids = &cx.ui().drawing().aids;
     let shown = crate::commands::anim_display::selection_display(cx);
     let display = SceneSelectionDisplay {
@@ -1600,7 +1639,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         staging.furniture = Some(f);
     }
     out.staging = Some(staging);
-    recovered_colours(doc, &out.entries, styles.as_ref(), &mut out.colours);
+    recovered_colours(doc, &out.entries, &styles, &mut out.colours);
     Ok(out)
 }
 

@@ -3,9 +3,13 @@
 // scene's styles, each read when the panel mounts and again when an engine event says it changed, nothing
 // else (memory: one-command engine queues re-reads). Each read kind has its own gate (answers out of order apply only
 // when newest) and its own queue (at most one more read in flight). The panel subscribes before it reads (D-86 item 2).
-// One swatch's edit or move reads that swatch alone, `colour.swatch.get` (ruling G-21 item 4).
+// One swatch's edit or move reads that swatch alone, `colour.swatch.get` (ruling G-21 item 4), while it is the only
+// swatch event of its revision: a batch that moves two swatches emits both at one revision, the first one's read may
+// already be out when the second arrives, and each answer's place then counts both moves (ruling G-25 item 1).
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { previewSourceOf, type PreviewValue } from '../canvas/colourPreview';
+import type { EngineApi } from '../ipc';
 import { useShell } from '../state/context';
 import { readGate, readQueue } from '../state/readGate';
 import {
@@ -35,6 +39,8 @@ export interface ColourPanelState {
   readonly palette: ShownPalette | null;
   readonly current: CurrentColour | null;
   readonly sceneStyles: Readonly<Record<string, string>> | null;
+  /** The editor's pending values the chips show in place of the palette's (03 §6.3), by colour id. */
+  readonly previews: ReadonlyMap<string, PreviewValue>;
 }
 
 /** The thumbnail side the chips ask for (design note 3 §3.3): the chip's size at twice the pixel density. */
@@ -43,6 +49,43 @@ export const THUMBNAIL_SIZE = 40;
 function changedRev(payload: unknown): number | null {
   const rev = (payload as { documentRev?: unknown } | null)?.documentRev;
   return typeof rev === 'number' ? rev : typeof rev === 'bigint' ? Number(rev) : null;
+}
+
+const NO_PREVIEWS: ReadonlyMap<string, PreviewValue> = new Map();
+
+/**
+ * The pending values of the colour editor for the style the palette is shown in (03 §6.3 "the swatch and all artwork
+ * using it update while the user drags"; ruling G-25 item 10), from the window's one relay source, which the canvases
+ * draw from. Nothing of the kernel's. A cleared value goes at once when the palette shown is up to date (a cancel);
+ * after a commit it stays until the palette is read again, so the chip does not go back to the old colour between the
+ * two.
+ */
+function usePanelPreviews(
+  engine: EngineApi,
+  palette: ShownPalette | null,
+  asked: { readonly current: number },
+  shownAt: { readonly current: number },
+): ReadonlyMap<string, PreviewValue> {
+  const [held, setHeld] = useState<{ styleId: string | null; values: ReadonlyMap<string, PreviewValue> }>({
+    styleId: null,
+    values: NO_PREVIEWS,
+  });
+  const styleId = palette?.styleId ?? null;
+  useEffect(() => {
+    const src = previewSourceOf(engine);
+    const changed = () => {
+      const now = styleId === null ? NO_PREVIEWS : src.inStyle(styleId);
+      setHeld((was) => {
+        if (was.styleId === styleId && was.values.size === 0 && now.size === 0) return was;
+        const behind = was.styleId === styleId && shownAt.current !== asked.current;
+        return { styleId, values: behind ? new Map([...was.values, ...now]) : now };
+      });
+    };
+    // At each palette read too: an up-to-date palette holds the committed value itself.
+    changed();
+    return src.subscribe(changed);
+  }, [engine, palette, styleId, asked, shownAt]);
+  return held.styleId === styleId ? held.values : NO_PREVIEWS;
 }
 
 export function useColourPanel(): ColourPanelState {
@@ -83,16 +126,28 @@ export function useColourPanel(): ColourPanelState {
   });
   // The shown palette as last set, the base of a one-swatch read.
   const held = useRef<ShownPalette | null>(null);
+  // How many palette reads were asked for, and how many of them the read in flight and those before it answer: while
+  // they differ, or the read in flight has not shown its answer, what the panel shows is older than an event it heard.
+  const asked = useRef(0);
+  const answering = useRef(0);
+  const shownAt = useRef(0);
   const show = useCallback((p: ShownPalette | null) => {
     held.current = p;
+    shownAt.current = answering.current;
     setPalette(p);
   }, []);
+  const previews = usePanelPreviews(engine, palette, asked, shownAt);
 
   // Named `run` so each read is a literal call site the parity gate reads (D-35).
   const run = useCallback(
     async (command: string, params: Record<string, unknown>): Promise<unknown> => {
-      const env = await engine.run(command, params).done;
-      return env.status === 'ok' ? env.result : undefined;
+      try {
+        const env = await engine.run(command, params).done;
+        return env.status === 'ok' ? env.result : undefined;
+      } catch {
+        // A call that never reached the kernel is as a refused one: the read has no answer (ruling G-25 item 13).
+        return undefined;
+      }
     },
     [engine],
   );
@@ -105,11 +160,13 @@ export function useColourPanel(): ColourPanelState {
       const reads: { stale: StaleSwatch; read: ReadSwatch }[] = [];
       for (const [colourId, s] of stale) {
         const texture = base.swatches.find((x) => x.colourId === colourId)?.kind === 'texture';
-        const env = await engine.run('colour.swatch.get', {
-          colourId,
-          ...(texture ? { thumbnail: true, thumbnailSize: THUMBNAIL_SIZE } : {}),
-        }).done;
-        const got = env.status === 'ok' ? parseSwatchGet(env.result, env.documentRev) : null;
+        const env = await engine
+          .run('colour.swatch.get', {
+            colourId,
+            ...(texture ? { thumbnail: true, thumbnailSize: THUMBNAIL_SIZE } : {}),
+          })
+          .done.catch(() => null);
+        const got = env?.status === 'ok' ? parseSwatchGet(env.result, env.documentRev) : null;
         if (!got) return null;
         reads.push({ stale: s, read: got });
       }
@@ -121,6 +178,7 @@ export function useColourPanel(): ColourPanelState {
   const read = useCallback(
     (kind: ColourRead, swatch?: { readonly colourId: string; readonly stale: StaleSwatch }): void => {
       if (kind === 'palette') {
+        asked.current += 1;
         const o = owed.current;
         if (swatch) {
           const was = o.swatches.get(swatch.colourId);
@@ -149,6 +207,7 @@ export function useColourPanel(): ColourPanelState {
             return;
           }
           case 'palette': {
+            answering.current = asked.current;
             const { whole, swatches: stale } = owed.current;
             owed.current = { whole: false, swatches: new Map() };
             if (!whole) {
@@ -225,6 +284,8 @@ export function useColourPanel(): ColourPanelState {
     let stopped = false;
     // The document's revision as the last `doc.changed` told it: it comes before the colour events of its step.
     let rev: number | null = null;
+    // The revision of the last swatch event of the shown palette: a second one at it reads the palette whole.
+    let swatchRev: number | null | undefined;
     const all = () => {
       for (const k of ['palettes', 'current', 'sceneStyles', 'palette'] as const) reader.current(k);
     };
@@ -234,7 +295,11 @@ export function useColourPanel(): ColourPanelState {
         if (e.name === 'doc.changed') rev = changedRev(e.payload);
         const one = staleSwatch(e.name, e.payload, shown.current, rev);
         if (one) {
-          reader.current('palette', one);
+          // A lone edit is safe without a known revision: it is put in by id (a move then reads the palette whole).
+          const alone = rev === null || swatchRev !== rev;
+          swatchRev = rev;
+          if (alone) reader.current('palette', one);
+          else reader.current('palette');
           return;
         }
         for (const k of readsFor(e.name, e.payload, shown.current)) reader.current(k);
@@ -259,5 +324,5 @@ export function useColourPanel(): ColourPanelState {
     if (shownId !== null && shownId !== palette?.id) reader.current('palette');
   }, [shownId, palette?.id]);
 
-  return { palettes, palette, current, sceneStyles };
+  return { palettes, palette, current, sceneStyles, previews };
 }

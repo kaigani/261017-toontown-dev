@@ -5,7 +5,7 @@
 //! patching the scenes' style maps in the same transaction when styles or palettes come and go (design note 1 §4.3),
 //! so one undo restores everything.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde_json::{Value, json};
 use tt_model::document::{Document, EntryKey};
@@ -123,6 +123,45 @@ pub(crate) fn scene_style(doc: &Document, scene: Option<&Id>, palette: &Palette)
         .or_else(|| palette.styles().first().map(|s| s.id().clone()))
 }
 
+/// A swatch as it stands in a document, without its revision: whether a colour editor's session changed it at all.
+pub(crate) fn swatch_state(doc: &Document, colour: &str) -> Option<Value> {
+    let sw = doc.palettes().flat_map(|p| p.swatches().iter()).find(|s| s.colour_id().as_str() == colour)?;
+    let mut v = swatch_json(sw);
+    if let Some(o) = v.as_object_mut() {
+        o.remove("rev");
+    }
+    Some(v)
+}
+
+/// The style each palette is drawn in: palette id to style id, one entry for every palette that has a style.
+pub(crate) type Styles = BTreeMap<Id, Id>;
+
+/// The styles a scene is drawn in (03 §1.5, lines 116-119: "take the style selected for the scene being rendered"), or
+/// without a scene each palette's first style ("outside any scene context"). The one resolver of a colour's style
+/// (ruling G-27 item 1): the final renderer, the scene answers and payloads of every view, a skin's and the onion
+/// skin's included, and every read-back of a colour's value take their styles from here.
+pub(crate) fn styles_in(doc: &Document, scene: Option<&Id>) -> Styles {
+    doc.palettes().filter_map(|p| Some((p.id().clone(), scene_style(doc, scene, p)?))).collect()
+}
+
+/// The styles the views show: the current scene's.
+///
+/// # Errors
+/// `no.project`.
+pub(crate) fn shown_styles(cx: &Cx) -> Result<Styles, CommandError> {
+    let doc = cx.document()?;
+    Ok(styles_in(doc, crate::camera_view::shown_scene(cx.app(), doc).as_ref()))
+}
+
+/// The style the views show a palette in: the current scene's.
+///
+/// # Errors
+/// `no.project`.
+pub(crate) fn shown_style(cx: &Cx, palette: &Palette) -> Result<Option<Id>, CommandError> {
+    let doc = cx.document()?;
+    Ok(scene_style(doc, crate::camera_view::shown_scene(cx.app(), doc).as_ref(), palette))
+}
+
 /// The style given, else the current scene's style for the palette (03 §16.1 item 3).
 ///
 /// # Errors
@@ -135,8 +174,7 @@ pub(crate) fn style_or_current(
 ) -> Result<Id, CommandError> {
     match given {
         Some(g) => style_ref(cx, palette, g, pointer),
-        None => scene_style(cx.document()?, cx.app().scene.as_ref(), palette)
-            .ok_or_else(|| not_found("style", "@current", pointer)),
+        None => shown_style(cx, palette)?.ok_or_else(|| not_found("style", "@current", pointer)),
     }
 }
 

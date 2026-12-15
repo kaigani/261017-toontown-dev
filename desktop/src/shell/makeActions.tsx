@@ -5,6 +5,7 @@
 // with Cancel (`job.cancel`); a long action shows Cancel for its request (request cancellation, ADR-0020 decision 8),
 // which never cancels a job.
 import { colourFlow } from '../colour/colourFlows';
+import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
 import type { ShellServices } from '../state/context';
 import type { AppState } from '../state/types';
@@ -311,6 +312,9 @@ export function makeActions(
   const perform = async (command: string, params: Record<string, unknown> = {}): Promise<Envelope | null> => {
     const p: Record<string, unknown> = { ...params };
     if (DISCARDING.has(command) && p['onUnsaved'] === undefined) {
+      // An open colour editor commits what it shows first, and the state is read again: the question is asked of the
+      // document with that edit in it (M7 ruling G-25 item 11).
+      if (await settleColourEditor(services.engine, run)) await services.store.refresh(['appState']);
       const choice = await unsaved();
       if (choice === null) return null;
       if (choice === 'discard') p['onUnsaved'] = 'discard';

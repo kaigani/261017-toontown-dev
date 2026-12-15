@@ -39,6 +39,19 @@ function asJson(d: DecodedDrawing): unknown {
             stops: r.stops,
             vertices: verts(r),
             indices: Array.from(r.indices),
+            ...(r.tag === undefined ? {} : { tag: r.tag }),
+          };
+        case 'texture':
+          return {
+            kind: 'texture',
+            tile: r.tile,
+            width: r.width,
+            height: r.height,
+            imageId: r.imageId,
+            drawingToUnit: r.drawingToUnit,
+            vertices: verts(r),
+            indices: Array.from(r.indices),
+            ...(r.tag === undefined ? {} : { tag: r.tag }),
           };
         case 'bitmap':
           return {
@@ -54,8 +67,8 @@ function asJson(d: DecodedDrawing): unknown {
   };
 }
 
-describe('TTRD 1.0 decoder against the golden corpus', () => {
-  it.each(['synthetic', 'drawing'])('%s.ttrd decodes to its expected JSON', (name) => {
+describe('TTRD decoder against the golden corpus', () => {
+  it.each(['synthetic', 'drawing', 'paints'])('%s.ttrd decodes to its expected JSON', (name) => {
     const d = decodeDrawing(file(`${name}.ttrd`));
     expect(asJson(d)).toEqual(json(`${name}.json`));
   });
@@ -102,6 +115,24 @@ describe('TTRD 1.0 decoder against the golden corpus', () => {
       }
       expect(err, c.file).toBeInstanceOf(FormatError);
       expect((err as FormatError).rule, c.file).toBe(c.rule);
+    }
+  });
+
+  it('reads a texture mesh that names no image as 1.0 does: a gradient of its mean colour (1.1)', () => {
+    const b = file('paints.ttrd').slice();
+    const v = new DataView(b.buffer);
+    // The first texture record follows the first solid one: its image slot is at offset 10 of it.
+    const tableEnd = decodeDrawing(b).slots.reduce((at, s) => at + 8 + Math.ceil(s.id.length / 4) * 4, 80);
+    const record = tableEnd + v.getUint32(tableEnd + 4, true);
+    expect(v.getUint16(record + 10, true)).toBe(4);
+    for (const slot of [0, 1, 9]) {
+      v.setUint16(record + 10, slot, true);
+      const r = decodeDrawing(b).records[1];
+      expect(r?.kind).toBe('gradient');
+      expect(r?.kind === 'gradient' && r.stops.map((s) => s[1])).toEqual([
+        [255, 255, 255, 255],
+        [255, 255, 255, 255],
+      ]);
     }
   });
 

@@ -190,6 +190,9 @@ export interface EngineApi {
      *  Rejects with `canvas.stale` when the pose is no longer the element's. */
     skin?: { elementId: string; pose: string; viewId?: string },
   ): Promise<ArrayBuffer>;
+  /** `canvas_image` (canvas-format §23): a texture image's premultiplied pixels, at most `maxSide` a side (validated by
+   *  `canvas/fillPaint.ts`). Rejects with the host's error value (`ref.notFound`). */
+  canvasImage?(image: string, maxSide: number): Promise<ArrayBuffer>;
   /** `canvas_skin` (canvas-format §19.4): a skin element's TTSK payload when its stamp is still `stamp` (validated by
    *  `canvas/skin.ts`). Rejects with the host's error value (`canvas.stale`, `canvas.pending`, `ref.notFound`). */
   canvasSkin?(elementId: string, stamp: string, viewId?: string): Promise<ArrayBuffer>;
@@ -851,6 +854,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       return transport.invokeBinary('canvas_load', {
         json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part, ...(skin ?? {}) }),
       });
+    },
+    async canvasImage(image, maxSide) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_image', { json: stringifyWireJson({ image, maxSide }) });
     },
     async canvasSkin(elementId, stamp, viewId = 'cameraView') {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');

@@ -100,6 +100,7 @@ fn three_reverse_order_styles_share_pick_and_native_click_selection() {
         p.palettes[0] = tt_model::object::from_json(&pal).unwrap();
         let h = ExecutorHandle::spawn(Default::default()).unwrap();
         assert!(h.open_document(tt_model::document::Document::from_parts(p).unwrap(), None, false).is_ok());
+        ok(&h, "colour.style.select", json!({"paletteId":pal["id"],"styleId":ids[0]}));
         let zone = box_zone(&h);
         ok(&h, "colour.paint.apply", json!({"drawingId":D,"objectIds":[zone["zoneIds"][0]],"colourId":c}));
         let pick = ok(&h, "colour.pick", json!({"drawingId":D,"space":"drawing","point":{"x":1050,"y":1025}}));

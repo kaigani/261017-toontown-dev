@@ -81,6 +81,10 @@ const NO_BENCH: BenchApi = {
   timingReplay: notBuilt,
   timingCheckReset: notBuilt,
   timingCheckReport: notBuilt,
+  layoutCheckPlan: () => Promise.resolve(null),
+  layoutCheckPut: notBuilt,
+  layoutCheckGet: notBuilt,
+  layoutCheckView: notBuilt,
 };
 
 /** The spike API of a build without M0 diagnostics: never a spike launch, every other call refused. */

@@ -919,6 +919,9 @@ fn accept_tree(stored: Option<&Rendered>, seq: Option<u64>, broadcast: u64) -> b
 /// The most samples a Record tool dots read takes: `anim.record.run`'s own ceiling (its schema; ruling F-99 item 8).
 const RECORD_SAMPLES_MAX: usize = 100_000;
 
+/// The remembered setting that holds the colour editor window's place.
+const COLOUR_EDITOR_PLACE: &str = "colourEditor.window";
+
 impl ExecutorHandle {
     /// Applies a sensor report from the desktop host (ADR-0021). Never blocks: the modal flag is shared at once, the
     /// rest is posted to the document thread and applied between requests.
@@ -1112,6 +1115,28 @@ impl ExecutorHandle {
         #[cfg(feature = "test-hooks")]
         crate::hooks::pause("thumbnails.afterSnapshot");
         Ok(self.thumbs.read(&items, &snapshot))
+    }
+
+    /// Where the colour editor's window was when it last closed, in this run or an earlier one (logical `x, y, width,
+    /// height`), as a floating panel's place is remembered (M7 ruling G-25 item 12). The editor is not a panel, so no
+    /// command sets its place: a host read of a value the host keeps with the remembered settings, never an agent's.
+    #[must_use]
+    pub fn colour_editor_place(&self) -> Option<[i64; 4]> {
+        let stored = crate::Poster(self.tx.clone())
+            .run(self.config.budget, |core| {
+                core.session().and_then(|s| s.env.settings.last_used.get(COLOUR_EDITOR_PLACE).cloned())
+            })
+            .ok()??;
+        serde_json::from_value::<[i64; 4]>(stored).ok().filter(|p| p[2] > 0 && p[3] > 0)
+    }
+
+    /// Keeps the colour editor's place for the next open and the next run ([`Self::colour_editor_place`]).
+    pub fn remember_colour_editor_place(&self, place: [i64; 4]) {
+        let _ = crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                s.env.apply(crate::cx::SettingsChange::LastUsed(COLOUR_EDITOR_PLACE.to_owned(), json!(place)));
+            }
+        });
     }
 
     /// The Exposure Sheet's view state for the window (M5 C5.2b): the display options, the panels' shown state and the

@@ -24,13 +24,16 @@ pub const CLOSE_GRACE: Duration = Duration::from_secs(2);
 
 /// The editor window's first logical size, and its smallest.
 const SIZE: (f64, f64) = (360.0, 600.0);
-const MIN_SIZE: (f64, f64) = (300.0, 440.0);
+pub(crate) const MIN_SIZE: (f64, f64) = (300.0, 440.0);
 
 /// What the host does after a `shell.colourEditor` notice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
     /// Open the window, or raise it when it is open (a re-target).
     Open,
+    /// The editor follows a swatch selected elsewhere (03 §6.3): the webview re-targets; the window is not raised, so
+    /// the keyboard stays where the person is working.
+    Follow,
     /// The editor closed: the webview commits or drops and closes; the host closes the window after the grace.
     Close,
     /// A malformed notice: nothing.
@@ -44,7 +47,8 @@ pub struct EditorState {
     target: Option<Value>,
     /// The colour and style of the last preview relayed with a value (cleared by a `null` relay).
     previewing: Option<(String, String)>,
-    /// The window's last logical geometry `(x, y, width, height)` in this run.
+    /// The window's last logical geometry `(x, y, width, height)`: this run's, kept at each close for the next run
+    /// (`tt_executor::ExecutorHandle::remember_colour_editor_place`; ruling G-25 item 12).
     geometry: Option<(i32, i32, u32, u32)>,
 }
 
@@ -62,7 +66,7 @@ impl EditorState {
                     "colourId": payload["colourId"],
                     "styleId": payload["styleId"],
                 }));
-                Step::Open
+                if payload.get("follow").and_then(Value::as_bool) == Some(true) { Step::Follow } else { Step::Open }
             }
             Some(false) => {
                 self.target = None;
@@ -117,18 +121,27 @@ pub fn on_notice(app: &AppHandle, payload: &Value) {
     let step = state().notice(payload);
     match step {
         Step::Open => {
+            // The last run's place, read here: the event pump's thread may wait for the engine, the main one may not.
+            if state().geometry.is_none() {
+                let kept = app.try_state::<Host>().and_then(|h| h.exec().colour_editor_place()).and_then(rect_of);
+                state().geometry = kept;
+            }
             let a = app.clone();
             let _ = app.run_on_main_thread(move || open_window(&a));
         }
         Step::Close => {
             let a = app.clone();
+            let place = state().geometry;
             let _ = std::thread::Builder::new().name("tt-colour-editor-close".into()).spawn(move || {
+                if let (Some((x, y, w, h)), Some(host)) = (place, a.try_state::<Host>()) {
+                    host.exec().remember_colour_editor_place([x.into(), y.into(), w.into(), h.into()]);
+                }
                 std::thread::sleep(CLOSE_GRACE);
                 let b = a.clone();
                 let _ = a.run_on_main_thread(move || close_if_closed(&b));
             });
         }
-        Step::Nothing => {}
+        Step::Follow | Step::Nothing => {}
     }
 }
 
@@ -157,7 +170,8 @@ fn open_window(app: &AppHandle) {
     if let Some(host) = app.try_state::<Host>() {
         host.expect_window(LABEL);
     }
-    let remembered = state().geometry;
+    // A place on no screen now (a monitor gone since) is not used.
+    let remembered = state().geometry.filter(|p| reachable(*p, &screens(app)));
     let url = WebviewUrl::App("index.html?surface=colourEditor".into());
     let mut builder = WebviewWindowBuilder::new(app, LABEL, url)
         .title("Colour Editor")
@@ -196,6 +210,33 @@ fn open_window(app: &AppHandle) {
             close_in_kernel(app, false);
         }
     }
+}
+
+/// A remembered place as a window's geometry; `None` when a member is out of its range.
+fn rect_of(p: [i64; 4]) -> Option<(i32, i32, u32, u32)> {
+    Some((i32::try_from(p[0]).ok()?, i32::try_from(p[1]).ok()?, u32::try_from(p[2]).ok()?, u32::try_from(p[3]).ok()?))
+}
+
+/// The screens' logical rectangles `(x, y, width, height)`.
+fn screens(app: &AppHandle) -> Vec<(f64, f64, f64, f64)> {
+    let list = app.available_monitors().unwrap_or_default();
+    list.iter()
+        .map(|m| {
+            let s = m.scale_factor();
+            let (p, z) = (m.position(), m.size());
+            (f64::from(p.x) / s, f64::from(p.y) / s, f64::from(z.width) / s, f64::from(z.height) / s)
+        })
+        .collect()
+}
+
+/// Whether a person can take hold of a window at this place: at least 80 by 24 pixels of its title bar are on one
+/// screen. With no screen known every place is taken as reachable.
+fn reachable(place: (i32, i32, u32, u32), screens: &[(f64, f64, f64, f64)]) -> bool {
+    let (x, y, w) = (f64::from(place.0), f64::from(place.1), f64::from(place.2));
+    screens.is_empty()
+        || screens
+            .iter()
+            .any(|&(sx, sy, sw, sh)| (x + w).min(sx + sw) - x.max(sx) >= 80.0 && y >= sy - 1.0 && y + 24.0 <= sy + sh)
 }
 
 /// The first place of the editor: inside the main window's right edge, below its toolbars.
@@ -288,12 +329,37 @@ mod tests {
         // A re-target is another open: the window is raised and the webview follows the new target.
         assert_eq!(s.notice(&opened("col_2")), Step::Open);
         assert_eq!(s.target()["colourId"], json!("col_2"));
+        // Following a swatch selected in the panel moves the target without raising the window.
+        let mut followed = opened("col_4");
+        followed["follow"] = json!(true);
+        assert_eq!(s.notice(&followed), Step::Follow);
+        assert_eq!(s.target()["colourId"], json!("col_4"));
         assert_eq!(s.notice(&json!({ "open": false, "commit": true })), Step::Close);
         assert!(!s.open());
         assert_eq!(s.target(), Value::Null);
         // A deletion's close (the kernel's repair) is a close too.
         s.notice(&opened("col_3"));
         assert_eq!(s.notice(&json!({ "open": false, "commit": false, "deleted": "col_3" })), Step::Close);
+    }
+
+    #[test]
+    fn a_remembered_place_is_used_only_where_a_person_can_reach_it() {
+        let one = [(0.0, 0.0, 1920.0, 1080.0)];
+        let two = [(0.0, 0.0, 1920.0, 1080.0), (1920.0, 0.0, 1280.0, 1024.0)];
+        assert!(reachable((100, 100, 360, 600), &one));
+        // Across the right edge with 80 pixels left, and with fewer.
+        assert!(reachable((1840, 100, 360, 600), &one));
+        assert!(!reachable((1841, 100, 360, 600), &one));
+        // On the second screen, then with that screen gone.
+        assert!(reachable((2000, 100, 360, 600), &two));
+        assert!(!reachable((2000, 100, 360, 600), &one));
+        // The title bar above or below every screen.
+        assert!(!reachable((100, -40, 360, 600), &one));
+        assert!(!reachable((100, 1070, 360, 600), &one));
+        assert!(reachable((5000, 5000, 360, 600), &[]), "no screen known: the place is kept");
+        assert_eq!(rect_of([1, -2, 360, 600]), Some((1, -2, 360, 600)));
+        assert_eq!(rect_of([1, 2, -1, 600]), None);
+        assert_eq!(rect_of([i64::MAX, 2, 360, 600]), None);
     }
 
     #[test]

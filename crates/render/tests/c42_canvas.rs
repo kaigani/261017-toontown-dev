@@ -326,6 +326,119 @@ fn every_validation_rule_refuses_its_corrupt_file_and_the_unmodified_file_decode
     corpus_json("corrupt.json", &Value::Array(index));
 }
 
+/// TTRD 1.1 (M7 C7.1b, `docs/canvas-format.md` §4.5, §4.6): a tiled and an untiled texture fill and a gradient, each with
+/// its object's tag, beside a solid.
+fn painted() -> (CanvasDrawing, canvas::Paints) {
+    let image = |repeat: bool, unit: [f64; 6]| Paint::Image {
+        rgba: std::sync::Arc::new(vec![255; 4 * 8]),
+        width: 4,
+        height: 2,
+        unit_to_pixel: unit,
+        repeat,
+    };
+    let fill = |x: f64, paint: Paint| Item::Fill { path: rect(x, 0.0, x + 8.0, 8.0), rule: Rule::NonZero, paint };
+    let red = Paint::Solid([200, 40, 40, 255]);
+    let sky = Paint::Linear { stops: vec![(0.0, [255, 0, 0, 255]), (1.0, [0, 0, 255, 255])], unit_to_pixel: UNIT };
+    let items = [
+        (fill(0.0, red.clone()), 0, "zn_a", None),
+        (fill(10.0, image(true, [4.0, 0.0, 0.0, -2.0, 10.0, 8.0])), 1, "zn_b", Some("textures/wood.png")),
+        (fill(20.0, sky), 2, "zn_c", None),
+        (fill(30.0, image(false, [0.0, 8.0, -8.0, 0.0, 38.0, 0.0])), 1, "st_d", Some("textures/wood.png")),
+        (fill(40.0, red), 0, "st_e", None),
+    ];
+    let paints: Vec<canvas::ItemPaint> = items
+        .iter()
+        .map(|i| canvas::ItemPaint { tag: canvas::object_tag(i.2), image: i.3.map(str::to_owned) })
+        .collect();
+    let items: Vec<CanvasItem> =
+        items.into_iter().map(|(item, slot, ..)| CanvasItem { item, slot, bitmap: None }).collect();
+    let (records, paints) = canvas::tessellate_painted(&items, &paints, 0, true);
+    let d = CanvasDrawing {
+        identity: Identity { generation: 1, rev: 7, drawing_id: ULID.into(), bucket: 0 },
+        flags: 0,
+        slots: vec![
+            Slot { id: "co_red".into(), kind: SlotKind::Solid, rgba: [200, 40, 40, 255] },
+            Slot { id: "co_wood".into(), kind: SlotKind::Texture, rgba: [255, 255, 255, 255] },
+            Slot { id: "co_sky".into(), kind: SlotKind::Gradient, rgba: [255, 0, 0, 255] },
+            Slot { id: "textures/wood.png".into(), kind: SlotKind::Texture, rgba: [255, 255, 255, 255] },
+        ],
+        bounds: canvas::bounds(&records),
+        records,
+    };
+    (d, paints)
+}
+
+const UNIT: [f64; 6] = [8.0, 0.0, 0.0, 8.0, 20.0, 0.0];
+
+#[test]
+fn a_texture_mesh_and_the_object_tags_round_trip_and_a_reader_of_the_geometry_alone_still_reads_it() {
+    let (d, paints) = painted();
+    assert_eq!(d.records.len(), 5, "a texture fill has a record of its own");
+    assert_eq!(paints.textures.iter().map(|t| (t.record, t.tile)).collect::<Vec<_>>(), [(1, true), (3, false)]);
+    // Drawing to unit: the image's first row (v = 0) is at the top of the tiled square (y = 8), one tile 4 by 2 units.
+    let m = paints.textures[0].drawing_to_unit;
+    let unit = |x: f32, y: f32| [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+    assert_eq!((unit(10.0, 8.0), unit(14.0, 6.0)), ([0.0, 0.0], [1.0, 1.0]));
+    let tag = |id: &str| canvas::object_tag(id) << 1;
+    let flag = |i: usize| paints.flags.get(i).copied().unwrap_or(0);
+    assert_eq!((flag(0), flag(1), flag(2), flag(3), flag(4)), (0, tag("zn_b"), tag("zn_c"), tag("st_d"), 0));
+
+    let bytes = canvas::encode_painted(&d, &paints).unwrap();
+    assert_eq!(bytes[6..8], 1u16.to_le_bytes(), "minor 1");
+    let (back, back_paints) = canvas::decode_painted(&bytes).unwrap();
+    assert_eq!((&back, &back_paints.textures), (&d, &paints.textures));
+    assert_eq!(back_paints.flags, (0..5).map(flag).collect::<Vec<_>>());
+    assert_eq!(decode(&bytes).unwrap(), d, "the geometry alone: a texture mesh in its slot's mean colour");
+    // Without textures and tags the bytes are 1.0's.
+    assert_eq!(canvas::encode_painted(&d, &canvas::Paints::default()).unwrap(), encode(&d).unwrap());
+    assert_eq!(encode(&d).unwrap()[6..8], [0, 0]);
+    // A texture names a solid mesh of its own, or nothing is encoded.
+    for record in [2, 9] {
+        let mut p = paints.clone();
+        p.textures[0].record = record;
+        assert!(canvas::encode_painted(&d, &p).is_err(), "record {record}");
+    }
+
+    corpus("paints.ttrd", &bytes);
+    let mut v = to_json(&d);
+    for (i, r) in v["records"].as_array_mut().unwrap().iter_mut().enumerate() {
+        if flag(i) != 0 {
+            r["tag"] = json!(flag(i) >> 1);
+        }
+        if let Some(t) = paints.textures.iter().find(|t| t.record == i) {
+            r["kind"] = json!("texture");
+            r["tile"] = json!(t.tile);
+            r["width"] = json!(t.width);
+            r["height"] = json!(t.height);
+            r["imageId"] = json!(t.image_id);
+            r["drawingToUnit"] = json!(t.drawing_to_unit);
+        }
+    }
+    corpus_json("paints.json", &v);
+    // The tag of an object, as both sides compute it.
+    let ids = ["zn_a", "zn_b", "st_d", "", "el_\u{e9}", "zn_01K7SYNTHET1C0000000000000"];
+    corpus_json("object-tags.json", &json!(ids.map(|id| json!([id, canvas::object_tag(id)]))));
+
+    // An image without a slot is not encoded.
+    let mut none = d.clone();
+    none.slots.pop();
+    assert!(canvas::encode_painted(&none, &paints).is_err());
+
+    // Nothing here is refused that 1.0 reads: a reserved field that names no image leaves 1.0's gradient, in the mean
+    // colour all over.
+    let l = layout(&bytes, &d);
+    for (offset, value) in [(10, 9u16.to_le_bytes().to_vec()), (10, vec![1, 0]), (36, 0.5f32.to_le_bytes().to_vec())] {
+        let mut b = bytes.clone();
+        b[l.gradient + offset..l.gradient + offset + value.len()].copy_from_slice(&value);
+        let (read, p) = canvas::decode_painted(&b).unwrap();
+        assert_eq!(p.textures.len(), 1, "the other texture alone");
+        assert!(
+            matches!(&read.records[1], Record::Gradient { stops, .. } if stops.iter().all(|s| s.1 == [255; 4])),
+            "offset {offset}"
+        );
+    }
+}
+
 fn mesh_area(vertices: &[Vertex], indices: &[u32]) -> f64 {
     indices
         .chunks(3)

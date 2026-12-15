@@ -250,6 +250,7 @@ export function ElementPage() {
               aria-label="Type"
               value={el.role}
               disabled={!enabledIn(roleFacts)}
+              {...(roleFacts?.reason ? { title: roleFacts.reason } : {})}
               data-tt-role="field"
               data-tt-id="properties.element.type"
               data-tt-command="element.properties.set"

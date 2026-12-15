@@ -9338,6 +9338,7 @@ async def colour_rows(t: Table, bob: str) -> list:
                 "names": names.get("checked"),
                 # The editor's window is open: its editor, or texture properties for a texture (design note 3 §4.5).
                 "editor": any(McpTable.node(tr, i) is not None for i in ("colourEditor.ok", "textureProperties.ok")),
+                "editing": (McpTable.node(tr, "colourEditor.name") or {}).get("value"),
                 "history": [hist.get("position"), hist.get("total")]}
 
     def new_swatch(kind):
@@ -9353,6 +9354,13 @@ async def colour_rows(t: Table, bob: str) -> list:
         await run("colour.editor.close", {"commit": False})
 
     base = {"setup": setup(), "state": state, "family": "colour"}
+    def editing(key):
+        async def go():
+            await cmd("colour.editor.open", {"colourId": ctx[key]})
+            await shown("colourEditor.ok")
+            await asyncio.sleep(0.5)
+        return go
+
     EDITOR_WAIT = 3.0  # seconds from the click to the state read of a row that opens the colour editor's window
     pal = lambda: {"paletteId": ctx["pal"]}  # noqa: E731
 
@@ -9394,12 +9402,59 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "expect": lambda b: ("colour.palette.select", {"paletteId": ctx["pal2"]}),
                  "label": None, "effect": lambda b, a, k: a["current"][0] == ctx["pal2"],
                  "disabled": ("dom", "colour.palette")})
+
+    # The style row samples the picture too (ruling G-27 item 1): a rectangle of Bob's drawing painted Red is #FF0000 in
+    # Day and #800000 in Night, read from the Drawing view's own capture. A row that read the state alone passed while
+    # the artwork stayed in Day.
+    async def red_zone():
+        r = await cmd("draw.rectangle.add", {"from": {"x": -60, "y": -40}, "to": {"x": 60, "y": 40}, "layer": "new"})
+        await cmd("colour.paint.apply", {"objectIds": (r.get("zoneIds") or [None])[:1], "colourId": ctx["red"]})
+        await cmd("window.panel.set", {"panelId": "drawingView", "visible": True, "focus": True})
+        await cmd("view.active.set", {"viewId": "drawingView"})
+        await cmd("draw.selection.set", {"by": "none"})
+        await shown("colour.style")
+        if (await drawn_reds())["day"] < 500:
+            raise RuntimeError("the Drawing view does not show the red rectangle")
+
+    async def drawn_reds() -> dict:
+        """How many pixels of the Drawing view's capture are Red as Day draws it and as Night draws it: the capture is
+        taken again until two in a row agree (the canvas draws a change some frames after its command), at most 10 s."""
+        last = None
+        for _ in range(20):
+            png = c42.png_of(await e2e.run_cmd(t.s, "inspect.screenshot", {"target": "drawingView"}))
+            if png is None:
+                raise RuntimeError("no capture of the Drawing view")
+            _w, _h, ch, px = c42.png_rgba(png)
+            got = {"day": 0, "night": 0}
+            for line in px:
+                for x in range(0, len(line), ch):
+                    if line[x + 1] <= 8 and line[x + 2] <= 8:
+                        got["day"] += line[x] >= 247
+                        got["night"] += 120 <= line[x] <= 136
+            if got == last:
+                return got
+            last = got
+            await asyncio.sleep(0.4)
+        raise RuntimeError(f"the Drawing view's picture does not settle: {last}")
+
+    async def style_state():
+        return {**await state(), "drawn": await drawn_reds()}
+
+    async def unpainted():
+        # The style change, the paint and the rectangle undone: Bob's drawing as the fixture left it.
+        await run("edit.undo", {"steps": 3})
+
     rows.append({**base, "name": "Colour panel › style list",
-                 "spec": f"{spec_line('colour.style.select')}; 03 §5.2",
+                 "spec": f"{spec_line('colour.style.select')}; 03 §5.2, §1.5",
+                 "setup": setup(red_zone), "state": style_state, "after": unpainted,
                  "action": lambda: ("select", "colour.style", ctx["night"]),
                  "expect": lambda b: ("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["night"]}),
-                 # The scene's style is the document's (03 §5.2): one undo step.
-                 "label": "Style Change", "effect": lambda b, a, k: a["current"][2] == ctx["night"],
+                 # The scene's style is the document's (03 §5.2): one undo step. The artwork changes with it: as many
+                 # pixels in Night's red as there were in Day's, and none of Day's left.
+                 "label": "Style Change",
+                 "effect": lambda b, a, k: (a["current"][2] == ctx["night"] and b["drawn"]["night"] == 0
+                                            and a["drawn"]["day"] == 0
+                                            and a["drawn"]["night"] >= 0.95 * b["drawn"]["day"]),
                  "disabled": ("dom", "colour.style")})
     rows.append({**base, "name": "Colour panel › a swatch (click)",
                  "spec": f"{spec_line('colour.current.set')}; 03 §2.4",
@@ -9407,6 +9462,16 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "expect": lambda b: ("colour.current.set", {"colourId": ctx["green"]}),
                  "label": None, "effect": lambda b, a, k: a["current"][1] == ctx["green"],
                  "disabled": None})
+    # The open editor re-targets itself to the swatch selected (03 §6.3, lines 487-489; C71B-R1B-02).
+    rows.append({**base, "name": "Colour panel › a swatch (click) with the colour editor open",
+                 "spec": f"{spec_line('colour.current.set')}; 03 §6.3",
+                 "setup": setup(editing("red")),
+                 "action": lambda: ("dom", f"colour.swatch.{ctx['green']}"),
+                 "expect": lambda b: ("colour.current.set", {"colourId": ctx["green"]}),
+                 "label": None,
+                 "effect": lambda b, a, k: (b["editing"] == "Red" and a["editing"] == "Green" and a["editor"]
+                                            and a["current"][1] == ctx["green"]),
+                 "wait": EDITOR_WAIT, "after": editor_closed, "disabled": None})
 
     # ----- the context menu's items that send at once (03 §2.2; design note 3 §3.5) -----------------------------------
     def menu_row(item, label, command, params, effect, *steps, undo=True, after=None, spec="03 §2.2", wait=None):
@@ -9576,13 +9641,6 @@ async def colour_rows(t: Table, bob: str) -> list:
             return lambda: ("dom", ident) if value is None else ("select", ident, value)
         return lambda: ("editor", ident) if value is None else ("editorSelect", ident, value)
 
-    def editing(key):
-        async def go():
-            await cmd("colour.editor.open", {"colourId": ctx[key]})
-            await shown("colourEditor.ok")
-            await asyncio.sleep(0.5)
-        return go
-
     async def green_gradient():
         await cmd("colour.swatch.set", {"colourId": ctx["green"], "kind": "linearGradient"})
 
@@ -9593,19 +9651,75 @@ async def colour_rows(t: Table, bob: str) -> list:
         return next((w[3] for w in s["swatches"] if w[0] == ctx[key]), None)
 
     rows.append({**base, "name": "Colour editor › Kind (list)", "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2",
-                 "action": ed("colourEditor.kind", "linearGradient"), "setup": setup(editing("green")),
+                 "action": ed("colourEditor.kind", "gradient"), "setup": setup(editing("green")),
                  "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["green"], "kind": "linearGradient"}),
                  "undoOf": "colour.swatch.set",
                  "effect": lambda b, a, k: kind_of("green", a) == "linearGradient" != kind_of("green", b),
                  "after": editor_closed, "disabled": None})
-    rows.append({**base, "name": "Colour editor › Deformable by bones",
+    rows.append({**base, "name": "Colour editor › Shape (list)", "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2, §7.1",
+                 "action": ed("colourEditor.shape", "radialGradient"),
+                 "setup": setup(green_gradient, editing("green")),
+                 "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["green"], "kind": "radialGradient"}),
+                 "undoOf": "colour.swatch.set",
+                 "effect": lambda b, a, k: kind_of("green", a) == "radialGradient" and kind_of("green", b) == "linearGradient",
+                 "after": editor_closed, "disabled": None})
+    # A session of the editor is one edit, committed at its close (03 §5.3, lines 424-425; C71B-R1B-03): OK sends the
+    # close, whose notice makes the editor send one `colour.swatch.set` with everything the person changed.
+    def closed_with(key, changed):
+        def match(sent, _before):
+            return sent == [{"command": "colour.editor.close", "params": {"commit": True}},
+                            {"command": "colour.swatch.set", "params": {"colourId": ctx[key], **changed}}]
+        return match
+
+    async def flag_then_ok():
+        t.editor_click("colourEditor.deformable")
+        await asyncio.sleep(0.3)
+        return t.editor_click("colourEditor.ok") + " (after a real click on Deformable by bones)"
+    rows.append({**base, "name": "Colour editor › Deformable by bones, then OK",
                  "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2, §8.5",
-                 "action": ed("colourEditor.deformable"), "setup": setup(green_gradient, editing("green")),
-                 "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["green"], "deformable": True}),
+                 "action": ("none",), "custom": flag_then_ok, "setup": setup(green_gradient, editing("green")),
+                 "expect": lambda b: ("colour.swatch.set", {}), "sentMatch": closed_with("green", {"deformable": True}),
                  # The step names what changed (03 §6.2): the deformable flag alone.
                  "label": "Change Deformable Attribute",
                  "effect": lambda b, a, k: deformable_of("green", a) is True and deformable_of("green", b) is False,
-                 "after": editor_closed, "disabled": None})
+                 "wait": EDITOR_WAIT, "after": editor_closed, "disabled": None, "osOnly": True,
+                 "mcpReason": "the flag is part of the editor's one edit, sent at OK after a person's click; an agent "
+                              "sets it with colour.swatch.set {deformable}"})
+
+    # A swatch clicked while the editor holds an edit (ruling G-28 item 1): the edit is committed to the colour it was
+    # made on, as one step, and the editor goes on with the colour clicked.
+    async def edit_then_swatch():
+        t.editor_click("colourEditor.area")
+        await asyncio.sleep(0.3)
+        t.editor_click("colourEditor.deformable")
+        await asyncio.sleep(0.3)
+        return ("a real click in the colour area and on Deformable by bones; "
+                + t.click(f"colour.swatch.{ctx['green']}"))
+
+    def edit_kept(sent, _before):
+        by = {c["command"]: c.get("params") or {} for c in sent}
+        kept = by.get("colour.swatch.set") or {}
+        return (len(sent) == 2 and by.get("colour.current.set") == {"colourId": ctx["green"]}
+                and kept.get("colourId") == ctx["red"] and kept.get("deformable") is True
+                and str(kept.get("rgba", "#FF0000FF")).upper() != "#FF0000FF")
+
+    async def values_state():
+        async def day(key):
+            got = (await cmd("colour.swatch.get", {"colourId": ctx[key]})).get("swatch") or {}
+            return ((got.get("values") or {}).get(ctx["day"]) or {}).get("rgba")
+        return {**await state(), "red": await day("red"), "green": await day("green")}
+    rows.append({**base, "name": "Colour panel › a swatch (click) with an edit pending in the colour editor",
+                 "spec": f"{spec_line('colour.current.set')}; 03 §5.3, §6.3",
+                 "action": ("none",), "custom": edit_then_swatch, "setup": setup(editing("red")), "state": values_state,
+                 "expect": lambda b: ("colour.current.set", {"colourId": ctx["green"]}), "sentMatch": edit_kept,
+                 "label": "Edit Colour",
+                 "effect": lambda b, a, k: (b["red"] == "#FF0000FF" != a["red"] and a["green"] == b["green"]
+                                            and deformable_of("red", a) is True and deformable_of("green", a) is False
+                                            and a["editing"] == "Green" and a["editor"]
+                                            and a["current"][1] == ctx["green"]),
+                 "wait": EDITOR_WAIT, "after": editor_closed, "disabled": None, "osOnly": True,
+                 "mcpReason": "the pending edit is a person's, made in the editor's window; an agent changes a colour with "
+                              "colour.swatch.set and the current colour with colour.current.set, one call each"})
     for button, label, commit in (("ok", "OK", True), ("cancel", "Cancel", False)):
         rows.append({**base, "name": f"Colour editor › {label}", "spec": f"{spec_line('colour.editor.close')}; 03 §6.3",
                      "action": ed(f"colourEditor.{button}"), "setup": setup(editing("red")),
@@ -9619,15 +9733,22 @@ async def colour_rows(t: Table, bob: str) -> list:
         key(0x41, 0x11)  # Ctrl+A: the field's text selected
         type_text("Crimson")
         key(0x0D)
-        return "a real click in the editor's name field, Ctrl+A, the typed name and Enter"
-    rows.append({**base, "name": "Colour editor › Name (typed)", "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2",
+        await asyncio.sleep(0.3)
+        t.editor_click("colourEditor.deformable")
+        await asyncio.sleep(0.3)
+        return ("a real click in the editor's name field, Ctrl+A, the typed name and Enter; a real click on Deformable "
+                "by bones; " + t.editor_click("colourEditor.ok"))
+    rows.append({**base, "name": "Colour editor › Name (typed) and Deformable, then OK: one step",
+                 "spec": f"{spec_line('colour.swatch.set')}; 03 §5.3, §6.2",
                  "action": ("none",), "custom": name_typed, "setup": setup(editing("red")),
-                 "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["red"], "name": "Crimson"}),
-                 "undoOf": "colour.swatch.set",
-                 "effect": lambda b, a, k: any(w[0] == ctx["red"] and w[1] == "Crimson" for w in a["swatches"]),
-                 "after": editor_closed, "disabled": None, "osOnly": True,
+                 "expect": lambda b: ("colour.swatch.set", {}),
+                 "sentMatch": closed_with("red", {"name": "Crimson", "deformable": True}),
+                 "label": "Edit Colour",
+                 "effect": lambda b, a, k: (any(w[0] == ctx["red"] and w[1] == "Crimson" for w in a["swatches"])
+                                            and deformable_of("red", a) is True),
+                 "wait": EDITOR_WAIT, "after": editor_closed, "disabled": None, "osOnly": True,
                  "mcpReason": "a typed name is the person's keyboard in the editor's field; an agent sets the name "
-                              "with the command the field sends (colour.swatch.set {name})"})
+                              "with the command the editor sends (colour.swatch.set {name})"})
 
     # ----- texture properties (03 §8.2; design note 3 §4.5): the editor's page for a texture swatch -------------------
     async def cloth():
@@ -9654,6 +9775,11 @@ async def colour_rows(t: Table, bob: str) -> list:
         await asyncio.sleep(0.3)
         return t.editor_click("textureProperties.ok") + " (after a real click on Tile)"
 
+    async def cloth_state():
+        got = await run("colour.swatch.get", {"colourId": ctx["cloth"]})
+        value = (((got.get("result") or {}).get("swatch") or {}).get("values") or {}).get(ctx["day"]) or {}
+        return {**await state(), "tile": value.get("tile")}
+
     def cloth_set(sent, before):
         return (len(sent) == 2 and sent[0].get("command") == "colour.swatch.set"
                 and (sent[0].get("params") or {}).get("colourId") == ctx["cloth"]
@@ -9663,8 +9789,11 @@ async def colour_rows(t: Table, bob: str) -> list:
                  "spec": f"{spec_line('colour.swatch.set')}; 03 §8.2",
                  "action": ("none",), "custom": tile_then_ok, "setup": setup(cloth),
                  "expect": lambda b: ("colour.swatch.set", {}), "sentMatch": cloth_set,
-                 # A texture's properties are one step, named for the texture (03 §8.2).
-                 "label": "Edit Texture", "effect": lambda b, a, k: b["editor"] and not a["editor"],
+                 # A texture's properties are one step, named for the texture (03 §8.2). The value stored is judged, not
+                 # only the window's closing (ruling G-25 item 14).
+                 "state": cloth_state, "label": "Edit Texture",
+                 "effect": lambda b, a, k: (b["editor"] and not a["editor"] and b["tile"] is True
+                                            and a["tile"] is False),
                  "after": editor_closed, "disabled": None, "osOnly": True,
                  "mcpReason": "OK sends what the person changed in the page first (a click on Tile); an agent sets "
                               "the texture with colour.swatch.set {tile}"})

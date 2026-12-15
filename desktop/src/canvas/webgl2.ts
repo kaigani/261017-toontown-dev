@@ -18,6 +18,7 @@ import {
   slotValueOf,
   type PackedStops,
 } from './gradientStops';
+import { showHeld, type HeldFill, type MappedMesh } from './fillPaint';
 import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
 import { entryMatrix, residentKey, type SceneEntry } from './scene';
@@ -69,6 +70,8 @@ uniform int u_stopCount;
 uniform float u_stopPos[16];
 uniform vec4 u_stopCol[16];
 uniform vec4 u_tint;
+uniform sampler2D u_img;
+uniform int u_tile;
 out vec4 o;
 vec4 gradient(float t) {
   t = clamp(t, 0.0, 1.0);
@@ -83,8 +86,22 @@ vec4 gradient(float t) {
   }
   return c;
 }
+// A texture (design note 3 §6.1): premultiplied pixels; with tiling off the unit square alone, its edges covered over a
+// pixel.
+vec4 image(vec2 q) {
+  vec4 t = textureLod(u_img, q, 0.0);
+  if (u_tile == 1) return t;
+  vec2 w = max(vec2(length(vec2(dFdx(q.x), dFdy(q.x))), length(vec2(dFdx(q.y), dFdy(q.y)))), vec2(1e-9));
+  vec2 c = clamp(q / w + 0.5, 0.0, 1.0) * clamp((1.0 - q) / w + 0.5, 0.0, 1.0);
+  return t * c.x * c.y;
+}
 void main() {
   vec4 c = v_col;
+  if (u_mode == 3) {
+    vec4 t = image((u_d2u * vec3(v_dpos, 1.0)).xy);
+    o = u_tint.a > 0.0 ? vec4(u_tint.rgb * t.a, t.a) : t;
+    return;
+  }
   if (u_mode != 0) {
     vec2 u = (u_d2u * vec3(v_dpos, 1.0)).xy;
     c = gradient(u_mode == 1 ? u.x : length(u - vec2(0.5)) / 0.5);
@@ -145,12 +162,13 @@ void main() { o = texture(u_tex, v_uv) * u_alpha; }`;
 /** Shade's opacity (SI-139). */
 export const SHADE_OPACITY = 0.4;
 
-interface GpuMesh {
+interface GpuMesh extends MappedMesh {
   vao: WebGLVertexArrayObject;
   buffers: WebGLBuffer[];
   count: number;
-  mode: 0 | 1 | 2;
-  d2u: number[] | null;
+  mode: 0 | 1 | 2 | 3;
+  /** A texture mesh's image (mode 3): drawn in its slot's mean colour until the image is here. */
+  image: { id: string; tile: boolean } | null;
   stopPos: Float32Array;
   stopCol: Float32Array;
   stopCount: number;
@@ -176,6 +194,7 @@ interface GpuDrawing {
   slotOwn: Uint8Array;
   /** The drawing's id (`dr_` + its ULID): its own colour entries are read first (§21). */
   drawingId: string;
+  rev: bigint;
   bytes: number;
 }
 
@@ -355,6 +374,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     mapKind: u(meshProg, 'u_mapKind'),
     map: u(meshProg, 'u_map'),
     gradRest: u(meshProg, 'u_gradRest'),
+    img: u(meshProg, 'u_img'),
+    tile: u(meshProg, 'u_tile'),
   };
   const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
   const anchorProg = program(gl, ANCHOR_VS, VIEW_FS);
@@ -426,6 +447,43 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     lastError = 'webgl2: context lost';
   });
 
+  // The textures (design note 3 §6.1), on texture unit 1 with a sampler of their own: repeated or not, smooth or not.
+  const maxImageSide = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 2048;
+  const images = new Map<string, { tex: WebGLTexture; bytes: number }>();
+  let smoothImages = true;
+  let held: HeldFill | null = null;
+  const samplerOf = (tile: boolean, smooth: boolean) => {
+    const s = gl.createSampler();
+    const wrap = tile ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    const filter = smooth ? gl.LINEAR : gl.NEAREST;
+    gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, wrap);
+    gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, wrap);
+    gl.samplerParameteri(s, gl.TEXTURE_MIN_FILTER, filter);
+    gl.samplerParameteri(s, gl.TEXTURE_MAG_FILTER, filter);
+    return s;
+  };
+  const samplers = [
+    [samplerOf(false, false), samplerOf(false, true)],
+    [samplerOf(true, false), samplerOf(true, true)],
+  ] as const;
+  /** Binds `tex` and `sampler` where a texture mesh reads them, and leaves unit 0 active. */
+  const bindImage = (tex: WebGLTexture, sampler: WebGLSampler) => {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.bindSampler(1, sampler);
+    gl.activeTexture(gl.TEXTURE0);
+  };
+  const pixels = (tex: WebGLTexture, w: number, h: number, rgba: Uint8Array) => {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
+  };
+  // Unit 1 always holds a complete texture: the mesh program names it whether a mesh reads it or not.
+  const noImage = gl.createTexture();
+  pixels(noImage, 1, 1, new Uint8Array(4));
+
   const slotTexture = (d: GpuDrawing) => {
     gl.bindTexture(gl.TEXTURE_2D, d.slots);
     const n = Math.max(1, d.slotIds.length);
@@ -456,7 +514,18 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     def: { buf: WebGLBuffer; offset: number } | null = null,
   ): Omit<
     GpuMesh,
-    'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'colourId' | 'own' | 'gradRest' | 'once'
+    | 'mode'
+    | 'd2u'
+    | 'ownD2u'
+    | 'tag'
+    | 'image'
+    | 'stopPos'
+    | 'stopCol'
+    | 'stopCount'
+    | 'colourId'
+    | 'own'
+    | 'gradRest'
+    | 'once'
   > => {
     const vao = gl.createVertexArray();
     const vbo = gl.createBuffer();
@@ -503,6 +572,9 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     const none = {
       mode: 0 as const,
       d2u: null,
+      ownD2u: null,
+      tag: 0,
+      image: null,
       stopPos: NO_STOPS.pos,
       stopCol: NO_STOPS.col,
       stopCount: 0,
@@ -544,6 +616,9 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
           mode: r.radial ? 2 : 1,
           d2u: r.drawingToUnit,
+          ownD2u: r.drawingToUnit,
+          tag: r.tag ?? 0,
+          image: null,
           stopPos: own.pos,
           stopCol: own.col,
           stopCount: own.count,
@@ -551,6 +626,18 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           own,
           gradRest: dd.skin?.rigid[i] ? 0 : 1,
           once: dd.skin?.rigid[i] === true,
+        });
+        bytes += r.vertices.byteLength + r.indices.byteLength;
+      } else if (r.kind === 'texture') {
+        if (r.indices.length === 0) continue;
+        meshes.push({
+          ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
+          ...none,
+          mode: 3,
+          d2u: r.drawingToUnit,
+          ownD2u: r.drawingToUnit,
+          tag: r.tag ?? 0,
+          image: { id: r.imageId, tile: r.tile },
         });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else {
@@ -574,9 +661,13 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       slotValues,
       slotOwn: slotValues.slice(),
       drawingId: `${DRAWING_PREFIX}${dd.drawingUlid}`,
+      rev: dd.rev,
       bytes,
     };
-    for (const m of meshes) showStops(m, gradients);
+    for (const m of meshes) {
+      showStops(m, gradients);
+      showHeld(m, d.drawingId, d.rev, held);
+    }
     slotTexture(d);
     applyColours(d);
     drawings.set(id, d);
@@ -640,6 +731,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, d.slots);
     gl.uniform1i(mu.slots, 0);
+    gl.uniform1i(mu.img, 1);
     gl.uniform4f(
       mu.tint,
       tint ? tint[0] / 255 : 0,
@@ -662,7 +754,12 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
         }
       }
-      gl.uniform1i(mu.mode, m.mode);
+      const img = m.image ? images.get(m.image.id) : undefined;
+      if (img && m.image) {
+        bindImage(img.tex, samplers[m.image.tile ? 1 : 0][smoothImages ? 1 : 0]);
+        gl.uniform1i(mu.tile, m.image.tile ? 1 : 0);
+      }
+      gl.uniform1i(mu.mode, m.mode === 3 && !img ? 0 : m.mode);
       gl.uniform1i(mu.gradRest, m.gradRest);
       if (m.d2u) gl.uniformMatrix3fv(mu.d2u, false, mat3(m.d2u));
       gl.uniform1i(mu.stopCount, m.stopCount);
@@ -677,6 +774,26 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
 
   return {
     kind: 'webgl2',
+    maxImageSide,
+    setImage(id, image) {
+      const old = images.get(id);
+      if (old) {
+        bindImage(noImage, samplers[0][0]);
+        gl.deleteTexture(old.tex);
+        images.delete(id);
+      }
+      if (!image) return;
+      const tex = gl.createTexture();
+      pixels(tex, image.width, image.height, image.rgba);
+      images.set(id, { tex, bytes: image.rgba.byteLength });
+    },
+    setSmoothImages(on) {
+      smoothImages = on;
+    },
+    setHeldFill(next) {
+      held = next;
+      for (const d of drawings.values()) for (const m of d.meshes) showHeld(m, d.drawingId, d.rev, held);
+    },
     upload,
     drop,
     deform(id, positions) {
@@ -892,6 +1009,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     stats(): BackendStats {
       let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes() + movingTarget.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
+      for (const i of images.values()) residentBytes += i.bytes;
       // Read at most every 250 ms: each read waits for the GPU (measured in a navigation frame's profile).
       const now = performance.now();
       if (now - errorReadAt >= 250) {
@@ -905,6 +1023,10 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     },
     destroy() {
       for (const id of [...drawings.keys()]) drop(id);
+      for (const i of images.values()) gl.deleteTexture(i.tex);
+      images.clear();
+      gl.deleteTexture(noImage);
+      for (const s of samplers.flat()) gl.deleteSampler(s);
       scene.destroy();
       group.destroy();
       overlayTarget.destroy();

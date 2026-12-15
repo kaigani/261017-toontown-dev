@@ -139,6 +139,31 @@ describe('texture properties (design note 3 §4.5)', () => {
     ]);
   });
 
+  it('closing the window, or selecting another swatch, commits the form in one edit (03 lines 487-489)', async () => {
+    for (const notice of [
+      { open: false, commit: true },
+      { open: true, follow: true, paletteId: 'pal_1', colourId: 'col_other', styleId: 'sty_day' },
+    ]) {
+      const h = mount();
+      await loaded();
+      act(() => {
+        fireEvent.change(el('textureProperties.name'), { target: { value: 'Oak' } });
+      });
+      act(() => {
+        el('textureProperties.tile').click();
+      });
+      act(() => {
+        h.event('shell.colourEditor', notice);
+      });
+      await waitFor(() => {
+        expect(sent(h, 'colour.swatch.set')).toEqual([
+          { colourId: 'col_wood', styleId: 'sty_day', name: 'Oak', tile: false },
+        ]);
+      });
+      cleanup();
+    }
+  });
+
   it('a refusal keeps the form open with its message; Cancel then sends nothing more', async () => {
     const h = mount(true);
     await loaded();

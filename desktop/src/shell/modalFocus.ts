@@ -5,7 +5,9 @@
 // of the window is inert, Escape takes the top modal's Cancel wherever the focus is, and no key reaches the keymap
 // (`anyModalOpen()`, which the shortcut handler reads: decided by a modal being open, not by the event's target). When
 // the modal closes, the focus returns to where it was. One exception: a control that takes keys as data while it
-// listens (the shortcut editor's capture, `data-modal-keys="own"`) receives Escape and Tab itself.
+// listens (the shortcut editor's capture, `data-modal-keys="own"`) receives Escape and Tab itself. A popover opened in a
+// modal, or in a panel with no modal open (the colour chooser; M7 ruling G-25 item 2), takes Escape before the modal it
+// sits in, wherever the focus is: one key path decides, so the order the two opened their listeners in does not.
 import { useEffect, useRef, type RefObject } from 'react';
 
 interface OpenModal {
@@ -18,6 +20,14 @@ interface OpenModal {
 }
 
 const stack: OpenModal[] = [];
+
+interface OpenPopover {
+  /** The modal that was on top when the popover opened (the one it sits in), or undefined with none open. */
+  readonly within: OpenModal | undefined;
+  readonly close: () => void;
+}
+
+const popovers: OpenPopover[] = [];
 
 /** Whether an application modal is open (the keymap receives no key then; D-49 item 3). */
 export function anyModalOpen(): boolean {
@@ -68,6 +78,14 @@ function ownsKeys(target: EventTarget | null): boolean {
 
 function onKey(e: KeyboardEvent): void {
   const top = stack[stack.length - 1];
+  const popover = popovers[popovers.length - 1];
+  // A modal opened over the popover (a message box) keeps Escape for itself.
+  if (e.key === 'Escape' && popover && popover.within === top) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    popover.close();
+    return;
+  }
   if (!top || ownsKeys(e.target)) return;
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -101,6 +119,29 @@ function listen(): void {
   // Capture phase: before any control's own handler and before the keymap's window listener.
   window.addEventListener('keydown', onKey, true);
   listening = true;
+}
+
+/** Gives a popover Escape for as long as it is mounted: `onEscape` runs and nothing else sees the key, the modal the
+ *  popover sits in included. */
+export function usePopoverEscape(onEscape: () => void): void {
+  const latest = useRef(onEscape);
+  useEffect(() => {
+    latest.current = onEscape;
+  });
+  useEffect(() => {
+    listen();
+    const entry: OpenPopover = {
+      within: stack[stack.length - 1],
+      close: () => {
+        latest.current();
+      },
+    };
+    popovers.push(entry);
+    return () => {
+      const i = popovers.indexOf(entry);
+      if (i >= 0) popovers.splice(i, 1);
+    };
+  }, []);
 }
 
 /** Makes `ref`'s element an application modal for as long as it is mounted; `onCancel` is its Cancel (Escape). The

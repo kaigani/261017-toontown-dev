@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Dialog } from '../shell/dialogs';
 import { ColourChooserButton } from './ColourChooser';
 
 afterEach(cleanup);
@@ -101,6 +102,66 @@ describe('the colour chooser (design note 3 §4.4)', () => {
     expect(open()).toBe(false);
     expect(outer).not.toHaveBeenCalled();
     expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('in a dialog, Escape closes the chooser only, wherever the focus is; the next Escape is the dialog’s', () => {
+    const onPick = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <Dialog id="outer" title="Outer" onCancel={onCancel} onSubmit={() => undefined} submitLabel="OK">
+        <Field initial="#FF0000FF" alpha onPick={onPick} />
+      </Dialog>,
+    );
+    for (const where of ['field.chooser', 'colourChooser.axis.s', 'body'] as const) {
+      act(() => {
+        el('field.chooser').click();
+      });
+      component('g', 255);
+      const at = where === 'body' ? document.body : el(where);
+      at.focus();
+      act(() => {
+        fireEvent.keyDown(at, { key: 'Escape' });
+      });
+      expect(open(), where).toBe(false);
+      expect(onCancel, where).not.toHaveBeenCalled();
+    }
+    expect(onPick).not.toHaveBeenCalled();
+    // The focus came back to the chip, inside the dialog.
+    act(() => {
+      el('field.chooser').click();
+    });
+    el('colourChooser.ok').focus();
+    act(() => {
+      fireEvent.keyDown(el('colourChooser.ok'), { key: 'Escape' });
+    });
+    expect(document.activeElement).toBe(el('field.chooser'));
+    act(() => {
+      fireEvent.keyDown(el('field.chooser'), { key: 'Escape' });
+    });
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('the previous chip goes back to the field’s colour; a field with none has nothing to go back to', () => {
+    const onPick = vi.fn();
+    render(<Field initial="#FF0000FF" alpha onPick={onPick} />);
+    act(() => {
+      el('field.chooser').click();
+    });
+    component('g', 255);
+    act(() => {
+      el('colourChooser.previousChip').click();
+    });
+    expect(el('colourChooser.newChip').style.background).toContain('rgba(255, 0, 0');
+    act(() => {
+      el('colourChooser.ok').click();
+    });
+    expect(onPick).not.toHaveBeenCalled();
+    cleanup();
+    render(<Field initial="" alpha onPick={onPick} />);
+    act(() => {
+      el('field.chooser').click();
+    });
+    expect((el('colourChooser.previousChip') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('a press outside closes it with the draft; a draft equal to the field hands nothing', () => {

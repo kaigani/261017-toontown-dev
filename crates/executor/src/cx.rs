@@ -169,6 +169,8 @@ pub struct Cx {
     warnings: Vec<Warning>,
     targets: Option<Value>,
     label: Option<String>,
+    /// The history run this call's step belongs to ([`crate::history::History::extends_run`]).
+    run: Option<String>,
     in_atomic_batch: bool,
     dry_run: bool,
     effects: Vec<Effect>,
@@ -235,6 +237,7 @@ impl Cx {
             warnings: Vec::new(),
             targets: None,
             label: None,
+            run: None,
             in_atomic_batch: false,
             dry_run,
             effects: Vec::new(),
@@ -529,6 +532,15 @@ impl Cx {
     #[must_use]
     pub fn command(&self) -> &'static str {
         self.command
+    }
+
+    /// Joins this call's step to the history run `key` while that run is open, else opens it.
+    pub(crate) fn set_run(&mut self, key: String) {
+        self.run = Some(key);
+    }
+
+    pub(crate) fn take_run(&mut self) -> Option<String> {
+        self.run.take()
     }
 
     /// Who invoked the command.

@@ -29,15 +29,15 @@
     ],
     "colours": {
       "col_01K742SG059XGSNZ6M9MACZ2ZY": [
-        242,
-        211,
-        180,
+        140,
+        122,
+        138,
         255
       ],
       "col_01K742SG09H7QE4RRR6XSYYS88": [
-        0,
-        0,
-        0,
+        16,
+        16,
+        16,
         255
       ],
       "col_01K742SG0CQ6FGRGT0FQ0QFDQQ": [
@@ -47,7 +47,7 @@
         255
       ]
     },
-    "paletteStamp": 846949229999325,
+    "paletteStamp": 6136857187488093,
     "drawingPivot": [
       0.0,
       -50.0
@@ -78,10 +78,10 @@
       "objectId": "zn_3NXGJMK46SD6J6WHCE59JRQV05",
       "kind": "texture",
       "matrix": [
-        64.0,
+        100.0,
         0.0,
         0.0,
-        -64.0,
+        -60.0,
         700.0,
         360.0
       ],

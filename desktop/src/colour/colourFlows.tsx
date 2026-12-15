@@ -8,7 +8,7 @@ import type { MessagesApi } from '../shell/messagesApi';
 import type { ShellServices } from '../state/context';
 import { TextDialog } from '../timeline/dialogs';
 import { BusyLine, ExportChooser, MissingDialog, ReplaceDialog } from './colourDialogs';
-import { parsePalette, parsePaletteList } from './colourModel';
+import { freeName, parsePalette, parsePaletteList } from './colourModel';
 
 type Params = Record<string, unknown>;
 
@@ -139,9 +139,15 @@ export function colourFlow(
 ): Promise<Envelope | null> | null {
   switch (command) {
     case 'colour.palette.create':
-      return p['name'] === undefined || p['name'] === null
-        ? named(cx, 'colour.newPalette', 'New Palette', 'Palette', command, p)
-        : null;
+      if (p['name'] !== undefined && p['name'] !== null) return null;
+      return (async () => {
+        // A name no palette has, a hidden one's included (the kernel refuses that too), from the names as they are now.
+        const list = parsePaletteList(
+          await answerOf(cx.services.engine.run('colour.palette.list', { includeHidden: true })),
+        );
+        const suggested = freeName('Palette', list?.palettes.map((x) => x.name) ?? []);
+        return named(cx, 'colour.newPalette', 'New Palette', suggested, command, p);
+      })();
     case 'colour.palette.rename':
     case 'colour.style.rename': {
       if (p['name'] !== undefined) return null;

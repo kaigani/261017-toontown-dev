@@ -481,6 +481,7 @@ export function TransformFields({
               aria-label="Apply pivot to"
               value={applies}
               disabled={!enabledIn(appliesFacts)}
+              {...(appliesFacts?.reason ? { title: appliesFacts.reason } : {})}
               data-tt-role="field"
               data-tt-id={`${prefix}.pivotAppliesTo`}
               data-tt-command="anim.node.options.set"

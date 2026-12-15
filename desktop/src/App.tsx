@@ -60,6 +60,8 @@ const TabletSpike = __TT_M0_DIAGNOSTICS__
 const CanvasSpike = __TT_M0_DIAGNOSTICS__
   ? lazy(() => import('./spikes/canvas/CanvasSpike').then((m) => ({ default: m.CanvasSpike })))
   : null;
+// M7 C7.1b: `--layout-check` judges the colour surfaces' layout (diagnostics build only).
+const LayoutCheck = __TT_M0_DIAGNOSTICS__ ? lazy(() => import('./diagnostics/LayoutCheck')) : null;
 
 /** Start-up runs once per application, even when React mounts the shell twice (development). */
 const startupDone = { value: false };
@@ -149,6 +151,11 @@ function ShellWithActions({
         <FloatWindow panelId={floatPanel} />
       ) : (
         <Window />
+      )}
+      {LayoutCheck && !floatPanel && (
+        <Suspense fallback={null}>
+          <LayoutCheck editor={surface === 'colourEditor'} />
+        </Suspense>
       )}
     </ActionsProvider>
   );

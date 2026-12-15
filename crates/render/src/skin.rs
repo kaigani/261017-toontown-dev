@@ -3,7 +3,7 @@
 //! writes what the kernel built once; the decoder validates under S1-S12 (and TTRD's V4-V9 for the records), as the
 //! window does.
 
-use crate::canvas::{EncodeError, FormatError, Reader, Record, Slot, is_ulid, read_body, write_body};
+use crate::canvas::{EncodeError, FormatError, Paints, Reader, Record, Slot, is_ulid, read_body, write_body};
 
 /// The magic bytes.
 pub const MAGIC: [u8; 4] = *b"TTSK";
@@ -132,7 +132,8 @@ pub struct SkinPayload {
     pub slots: Vec<Slot>,
     /// Records in painter order, rest-space skeleton drawing units.
     pub records: Vec<Record>,
-    /// Each record's flags (§18.2, TTSK 1.1): bit 0 on a gradient record, the rigid fill (its swatch not deformable).
+    /// Each record's flags (§18.2): bit 0 on a gradient record, the rigid fill (its swatch not deformable; TTSK 1.1);
+    /// bits 1 to 15 its object's tag ([`crate::canvas::object_tag`], §4.6).
     pub record_flags: Vec<u16>,
     /// Bounds of every vertex and corner.
     pub bounds: [f32; 4],
@@ -202,7 +203,7 @@ pub fn encode_skin(p: &SkinPayload) -> Result<Vec<u8>, EncodeError> {
     if p.record_flags.len() != p.records.len() {
         return Err(EncodeError(format!("{} record flags for {} records", p.record_flags.len(), p.records.len())));
     }
-    write_body(&mut out, &p.slots, &p.records, &p.record_flags)?;
+    write_body(&mut out, &p.slots, &p.records, &Paints { flags: p.record_flags.clone(), textures: Vec::new() })?;
     for v in 0..n {
         let (bones, values) = p.weights.vertex(v);
         out.extend_from_slice(&fit(bones.len(), "a vertex's weights")?.to_le_bytes());
@@ -301,7 +302,8 @@ pub fn decode_skin(b: &[u8]) -> Result<SkinPayload, FormatError> {
     let mut stamp = [0u8; 8];
     stamp.copy_from_slice(&b[144..152]);
     let mut r = Reader { b, at: HEADER_LEN, end: b.len(), overrun: "V5" };
-    let (slots, records, record_flags) = read_body(&mut r, slot_count, record_count)?;
+    let (slots, records, paints) = read_body(&mut r, slot_count, record_count, false)?;
+    let record_flags = paints.flags;
     if records.iter().any(|r| matches!(r, Record::Bitmap { .. })) {
         return Err(bad("S7", "a bitmap reference, which TTSK does not hold"));
     }

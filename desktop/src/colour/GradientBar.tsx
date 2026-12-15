@@ -20,13 +20,13 @@ import {
   addStop,
   barBackground,
   barPosition,
-  css,
   MAX_GRADIENT_STOPS,
   moveStop,
   removeStop,
   type EditValue,
   type Stop,
 } from './editorModel';
+import { chipStyle, colourChipStyle } from './swatchLayout';
 
 /** How far beyond the bar (CSS pixels, above or below) a dragged stop is removed. */
 export const REMOVE_PX = 24;
@@ -38,6 +38,8 @@ interface Props {
   /** The selected stop's index (the first stop when none is). */
   selected: number | null;
   disabled: boolean;
+  /** Why it is disabled, when the person can do something about it (a solid colour). */
+  disabledReason?: string | undefined;
   onSelect: (index: number | null) => void;
   onChange: (value: EditValue) => void;
 }
@@ -48,7 +50,7 @@ interface Press {
   readonly points: [number, number][];
 }
 
-export function GradientBar({ value, selected, disabled, onSelect, onChange }: Props) {
+export function GradientBar({ value, selected, disabled, disabledReason, onSelect, onChange }: Props) {
   const bar = useRef<HTMLDivElement | null>(null);
   const press = useRef<Press | null>(null);
   const shownSelected = value.stops.some((s) => s.index === selected)
@@ -156,66 +158,82 @@ export function GradientBar({ value, selected, disabled, onSelect, onChange }: P
     ...(ghost && !value.stops.some((s) => s.index === ghost.index) ? [ghost] : []),
   ].sort((a, b) => a.index - b.index);
   return (
-    <div ref={bar} className="gradient-bar" data-tt-role="group" data-tt-id="colourEditor.gradientBar">
+    <div className="gradient-bar-named">
+      <span className="colour-editor-model-name" aria-hidden="true">
+        Gradient
+      </span>
       <div
-        className="gradient-bar-strip"
-        data-tt-role="image"
-        data-tt-id="colourEditor.gradientBar.strip"
-        style={{ background: barBackground(value.stops) }}
-      />
-      <div
-        className="gradient-bar-stops"
-        role="button"
-        data-tt-role="button"
-        data-tt-id="colourEditor.gradientBar.add"
-        data-tt-gui-only="geometry"
-        aria-disabled={disabled || full}
-        title={
-          full
-            ? `A gradient holds at most ${String(MAX_GRADIENT_STOPS)} stops.`
-            : 'Click to add a stop with the colour there'
-        }
-        onPointerDown={(e) => {
-          add.current = e.button === 0 && e.target === e.currentTarget ? [e.clientX, e.clientY] : null;
-        }}
-        onPointerUp={(e) => {
-          const a = add.current;
-          add.current = null;
-          if (!a || disabled || e.target !== e.currentTarget || !isClickPath([a, [e.clientX, e.clientY]]))
-            return;
-          const r = addStop(value, place(e.clientX, e.clientY).t);
-          if (!r) return;
-          onChange(r.value);
-          onSelect(r.index);
-        }}
+        ref={bar}
+        className="gradient-bar"
+        role="group"
+        aria-label="Gradient"
+        aria-disabled={disabled}
+        data-tt-role="group"
+        data-tt-id="colourEditor.gradientBar"
+        title={disabledReason}
       >
-        {drawn.map((s) => (
-          <button
-            key={s.index}
-            type="button"
-            className="gradient-bar-stop"
-            data-tt-role="button"
-            data-tt-id={`colourEditor.stop.${String(s.index)}`}
-            data-tt-gui-only="geometry"
-            data-tt-removed={s === ghost ? 'true' : undefined}
-            aria-pressed={shownSelected === s.index}
-            disabled={disabled}
-            title={`Stop at ${String(Math.round(s.position * 100))}%`}
-            style={{ left: `${String(s.position * 100)}%`, background: css(s.rgba) }}
-            onPointerDown={(e) => {
-              onStopDown(e, s);
-            }}
-            onPointerMove={onStopMove}
-            onPointerUp={onStopUp}
-            onPointerCancel={cancel}
-            onLostPointerCapture={() => {
-              if (press.current) cancel();
-            }}
-            onKeyDown={(e) => {
-              onStopKey(e, s);
-            }}
-          />
-        ))}
+        <div
+          className="gradient-bar-strip"
+          data-tt-role="image"
+          data-tt-id="colourEditor.gradientBar.strip"
+          style={chipStyle(barBackground(value.stops))}
+        />
+        <div
+          className="gradient-bar-stops"
+          role="button"
+          data-tt-role="button"
+          data-tt-id="colourEditor.gradientBar.add"
+          data-tt-gui-only="geometry"
+          aria-disabled={disabled || full}
+          title={
+            disabledReason ??
+            (full
+              ? `A gradient holds at most ${String(MAX_GRADIENT_STOPS)} stops.`
+              : 'Click to add a stop with the colour there')
+          }
+          onPointerDown={(e) => {
+            add.current = e.button === 0 && e.target === e.currentTarget ? [e.clientX, e.clientY] : null;
+          }}
+          onPointerUp={(e) => {
+            const a = add.current;
+            add.current = null;
+            if (!a || disabled || e.target !== e.currentTarget || !isClickPath([a, [e.clientX, e.clientY]]))
+              return;
+            const r = addStop(value, place(e.clientX, e.clientY).t);
+            if (!r) return;
+            onChange(r.value);
+            onSelect(r.index);
+          }}
+        >
+          {drawn.map((s) => (
+            <button
+              key={s.index}
+              type="button"
+              className="gradient-bar-stop"
+              data-tt-role="button"
+              data-tt-id={`colourEditor.stop.${String(s.index)}`}
+              data-tt-gui-only="geometry"
+              data-tt-removed={s === ghost ? 'true' : undefined}
+              aria-label={`Stop at ${String(Math.round(s.position * 100))}%`}
+              aria-pressed={!disabled && shownSelected === s.index}
+              disabled={disabled}
+              title={disabledReason ?? `Stop at ${String(Math.round(s.position * 100))}%`}
+              style={{ ...colourChipStyle(s.rgba), left: `${String(s.position * 100)}%` }}
+              onPointerDown={(e) => {
+                onStopDown(e, s);
+              }}
+              onPointerMove={onStopMove}
+              onPointerUp={onStopUp}
+              onPointerCancel={cancel}
+              onLostPointerCapture={() => {
+                if (press.current) cancel();
+              }}
+              onKeyDown={(e) => {
+                onStopKey(e, s);
+              }}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

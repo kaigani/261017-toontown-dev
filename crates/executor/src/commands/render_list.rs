@@ -823,8 +823,7 @@ fn nodes_of<'p>(
     draws: &[Draw],
     work: u64,
 ) -> Result<(Vec<Node>, Painter<'p>), CommandError> {
-    let styles: Option<BTreeMap<Id, Id>> =
-        doc.scene(&list.scene).map(|s| s.palette_styles().iter().map(|(p, st)| (p.clone(), st.clone())).collect());
+    let styles = super::colour_model::styles_in(doc, Some(&list.scene));
     let mut uses = BTreeMap::new();
     used(draws, &mut uses);
     let mut painter = Painter {

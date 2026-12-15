@@ -63,7 +63,8 @@ export interface Resident {
   /** The revision it was loaded at (u64, exact: compared as `bigint`, never rounded). */
   rev: bigint;
   bucket: number;
-  /** The palette stamp it was loaded at (gradient and texture slots resolve at load). */
+  /** The palette stamp of the scene answer it was asked for (gradient and texture slots resolve at load, in the scene's
+   *  style): never a newer answer's, which the payload may have been built before (ruling G-27 item 1). */
   stamp: number;
   /** Has gradient or texture slots, so it reloads on a palette change. */
   paletteBound: boolean;
@@ -194,6 +195,8 @@ export class CanvasModel {
   /** The parts of the last answer the canvas holds (form 1.4, docs/canvas-format.md §13), asked by stamp. */
   private held: HeldParts = { paths: new Map(), segments: null };
   private readonly requestedAt = new Map<string, number>();
+  /** The palette stamp of the scene each load in flight was asked for. */
+  private readonly requestedStamp = new Map<string, number>();
   /** Each resident skin's prepared payload, its stamp, its deformed-vertex buffer and the skeleton plane it was last
    *  deformed for (design note 13 §4; `null` before its first deformation). */
   private readonly skins = new Map<
@@ -458,9 +461,11 @@ export class CanvasModel {
     drawingId: string,
     outline: boolean,
     bucket: number,
+    stamp: number,
     skin?: { elementId: string; pose: string },
   ): void {
     this.loading.set(key, bucket);
+    this.requestedStamp.set(key, stamp);
     this.requestedAt.set(key, this.clock.now());
     const load = skin
       ? this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil, 'all', skin)
@@ -490,7 +495,7 @@ export class CanvasModel {
     const key = residentKey(e);
     const pose = skinOutlineKey(e);
     if (!this.isSkinKey(e, key) && key !== pose && !this.loading.has(key) && this.wantedIn(scene, key)) {
-      this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key));
+      this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key), scene.paletteStamp);
       n++;
     }
     // An outline entry of a ready skin: its deformed outline at its pose (§19.7), the undeformed one meanwhile. One
@@ -503,7 +508,7 @@ export class CanvasModel {
       !this.outlineLoading(e) &&
       this.wantedIn(scene, pose)
     ) {
-      this.requestLoad(pose, e.drawingId, true, this.bucketIn(scene, pose), {
+      this.requestLoad(pose, e.drawingId, true, this.bucketIn(scene, pose), scene.paletteStamp, {
         elementId: e.elementId ?? '',
         pose: e.skinOutline.pose,
       });
@@ -869,7 +874,7 @@ export class CanvasModel {
         this.resident.set(item.key, {
           rev: entry.rev,
           bucket: item.bucket,
-          stamp: this.scene?.paletteStamp ?? 0,
+          stamp: this.requestedStamp.get(item.key) ?? 0,
           paletteBound,
           bytes: d.byteLength,
         });

@@ -2,9 +2,10 @@
 // texture (Edit Colour or a double-click on a texture swatch opens the editor, as for any swatch). Name; Width and
 // Height, read-only; Tile; Deformable by bones; the current style's thumbnail; Replace image (a file choice). The
 // fields are a draft: OK sends one `colour.swatch.set` with every changed field (the kernel's step "Edit Texture"),
-// then closes; a refusal stays on the form with its message. Cancel closes and sends nothing. No live preview: 03 asks
-// for none, and Tile applies only to zones painted afterwards.
-import { useEffect, useState } from 'react';
+// then closes; a refusal stays on the form with its message. Cancel closes and sends nothing. Closing the window any other
+// way, or selecting another swatch, commits the form as it does a colour's edit (03 §6.2, §6.3): the editor's commit asks
+// this page's (`formCommitRef`). No live preview: 03 asks for none, and Tile applies only to zones painted afterwards.
+import { useEffect, useState, type RefObject } from 'react';
 
 import type { ColourEditorTarget } from '../ipc';
 import { useActions } from '../shell/actionsApi';
@@ -43,7 +44,15 @@ function factsOf(v: unknown, styleId: string): Facts | null {
 
 const fileName = (path: string) => path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
 
-export function TextureProperties({ target, version }: { target: ColourEditorTarget; version: unknown }) {
+export function TextureProperties({
+  target,
+  version,
+  formCommitRef,
+}: {
+  target: ColourEditorTarget;
+  version: unknown;
+  formCommitRef: RefObject<(() => Promise<unknown>) | null>;
+}) {
   const { engine } = useShell();
   const actions = useActions();
   const gate = useReadGate();
@@ -75,21 +84,30 @@ export function TextureProperties({ target, version }: { target: ColourEditorTar
   }
   if (image !== null) changed['image'] = image;
 
+  const send = () =>
+    actions.submitTyped('colour.swatch.set', {
+      colourId: target.colourId,
+      styleId: target.styleId,
+      ...changed,
+    });
   const ok = async () => {
     if (busy) return;
     if (Object.keys(changed).length > 0) {
       setBusy(true);
-      const r = await actions.submitTyped('colour.swatch.set', {
-        colourId: target.colourId,
-        styleId: target.styleId,
-        ...changed,
-      });
+      const r = await send();
       setBusy(false);
       setRefusal(r);
       if (r !== null) return;
     }
     await actions.run('colour.editor.close', { commit: false });
   };
+  // Sent by OK already (`busy`) or with nothing changed: nothing is left to commit.
+  useEffect(() => {
+    formCommitRef.current = () => (busy || Object.keys(changed).length === 0 ? Promise.resolve() : send());
+    return () => {
+      formCommitRef.current = null;
+    };
+  });
 
   const size =
     facts?.width != null && facts.height != null
@@ -97,7 +115,7 @@ export function TextureProperties({ target, version }: { target: ColourEditorTar
       : '—';
   return (
     <div className="colour-editor texture-properties" data-tt-role="group" data-tt-id="textureProperties">
-      <label>
+      <label className="colour-editor-name">
         Name{' '}
         <input
           data-tt-role="textField"
@@ -186,22 +204,23 @@ export function TextureProperties({ target, version }: { target: ColourEditorTar
         <button
           type="button"
           data-tt-role="button"
-          data-tt-id="textureProperties.ok"
-          data-tt-command="colour.swatch.set"
-          disabled={!facts || busy}
-          onClick={() => void ok()}
-        >
-          OK
-        </button>
-        <button
-          type="button"
-          data-tt-role="button"
           data-tt-id="textureProperties.cancel"
           data-tt-command="colour.editor.close"
           data-tt-params={JSON.stringify({ commit: false })}
           onClick={() => void actions.run('colour.editor.close', { commit: false })}
         >
           Cancel
+        </button>
+        <button
+          type="button"
+          className="button-default"
+          data-tt-role="button"
+          data-tt-id="textureProperties.ok"
+          data-tt-command="colour.swatch.set"
+          disabled={!facts || busy}
+          onClick={() => void ok()}
+        >
+          OK
         </button>
       </div>
     </div>

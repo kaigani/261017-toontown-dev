@@ -30,6 +30,11 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | A palette import's document part holds the document: a query from the window or an agent waits for it (its file's read, parse, checks and texture work do not: G-11, built). | G-13 item 3; SI-256 open for the user | about 430 ms at 10,000 swatches; about 3 s at the 65,536 bound (release, median of five, `c71a_file::measure`) |
 | One swatch's commit grows with its palette (the model's general patch path rewrites the palette entry); the edit stays an action. | G-21 item 3 | one commit passes 100 ms between 3,000 and 4,000 swatches on the efficiency cores (77 ms p95 at 3,000; 101 and 122 at 4,000 on two runs) and between 4,000 and 10,000 on the performance cores (58 ms at 4,000, 154 at 10,000); 25 ms at 1,000 and 4 ms at 120 (the default palette's size). Undo and redo of the edit are within 9 ms of it up to 4,000 and 22 ms at 10,000 (handoff r2 §9) |
 | A swatch's delete walks every drawing for its recovery copies (`keep_removed`). | G-20 item 3 (b) | 10.6 ms p95 with 1,000 drawings, 128 ms with 10,000 (efficiency cores; 67 ms on the performance cores); `c71_budgets removalWalk` |
+| An open of a project re-creates a missing swatch from a drawing's copy at load (03 §5.4), so `colour.missing.list` right after an open does not name it. | G-26 | none |
+| The first `colour.usage.list` call over a large project counts every drawing. | G-12 | 157 ms on the performance cores, 262 ms on the efficiency cores (1,000 drawings, 10,000 painted zones) |
+| A link retargeted between an agent's roots check and the read (by a program that can write in the root) reads outside the roots. | G-16 | none |
+| Open for the user, with the interim built: SI-251 to SI-254, SI-256, SI-262 to SI-264. | G-26 | none |
+| A drawing's thumbnail in the Exposure Sheet shows each palette's first style, and a style change or a swatch edit does not renew it until the drawing changes. | G-27 item 2 | design note 1 §8.1 |
 
 ## Items for M11
 
@@ -42,4 +47,5 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | The project's own colour walks (the bundle export's and the lint's) find colour ids in drawings by their `col_` text; a palette import now keeps a file's ids whatever their text (SB-03), so a kept id of another text is missed there. Walk the model's colour references instead. | G-16 item 3 | a palette file with id `colour-2` painted, then bundle export and lint |
 | A commit to its frame on the sample scene: 58.4 ms p95 for a swatch (efficiency cores; bound 50), 81.4 ms for a drawing. The host's general commit path, beside M6's release-to-frame tickets. | G-21 item 1 | `scripts/c71b-window-measure.py`, `commitSample` and `commitDrawing` |
 | A one-swatch patch path in the model under the commit oracle's rules, with the bulk palette-add path above. | G-21 item 3 | `examples/c71_budgets.rs replay` |
+| Drawing thumbnails of the Exposure Sheet in the scene's style, renewed by a palette change (the cache key would take the palette stamp; the cost of rendering the visible thumbnails again after each swatch commit is to be measured first). | G-27 item 2 (proposal) | `crates/executor/src/thumbnails.rs` |
 | 16 bits per channel for the offscreen image of a flattened Colour Transform that adds alpha (the 8-bit image loses the colour at the clear end of a soft edge: up to 255 levels at alpha + 255, 21 of 256 pixels; within 4 levels without an added alpha). | G-24 (Q11) | `crates/render/tests/c72_render.rs`, the 8-bit worst case |

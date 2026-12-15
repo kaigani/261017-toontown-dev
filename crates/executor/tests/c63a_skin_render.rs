@@ -351,7 +351,8 @@ fn the_payload_flags_a_gradient_record_whose_swatch_is_not_deformable() {
             .iter()
             .zip(&p.record_flags)
             .filter(|(r, _)| matches!(r, tt_render::canvas::Record::Gradient { .. }))
-            .map(|(_, f)| *f)
+            // Bits 1 to 15: the object's tag (M7 C7.1b, `docs/canvas-format.md` §4.6).
+            .map(|(_, f)| *f & 1)
             .collect();
         assert!(!gradients.is_empty() && gradients.iter().all(|f| *f == want), "{name}: {gradients:?}");
     }

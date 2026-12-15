@@ -2,6 +2,8 @@
 // picture from a swatch's value; and which reads a colour event makes stale. The panel keeps no state an agent's command
 // would not change: every value here is a copy of a kernel answer, read again when an event says it changed.
 
+import type { PreviewValue } from '../canvas/colourPreview';
+
 export type SwatchKind = 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
 
 export interface Stop {
@@ -133,6 +135,14 @@ export function parsePaletteList(v: unknown): PaletteList | null {
   }
   const current = v['currentPaletteId'];
   return { palettes, currentPaletteId: str(current) ? current : null };
+}
+
+/** `<prefix> N` with the smallest N no name has: the kernel's own rule for a default name (03 §1.9, §3.1). */
+export function freeName(prefix: string, taken: readonly string[]): string {
+  const used = new Set(taken);
+  let n = 1;
+  while (used.has(`${prefix} ${String(n)}`)) n += 1;
+  return `${prefix} ${String(n)}`;
 }
 
 /** `colour.palette.get`'s answer, or null when it is malformed. */
@@ -311,11 +321,22 @@ function stopList(stops: readonly Stop[]): string {
     .join(', ');
 }
 
+/** A pending value of the colour editor as a swatch value, when it suits the swatch's kind (a kind switched elsewhere
+ *  leaves one that does not for an instant), else undefined. */
+function pendingValue(kind: SwatchKind, p: PreviewValue): SwatchValue | undefined {
+  const hex = (c: readonly number[]) =>
+    `#${c.map((n) => n.toString(16).toUpperCase().padStart(2, '0')).join('')}`;
+  if ('solid' in p) return kind === 'solid' ? { rgba: hex(p.solid) } : undefined;
+  return kind === 'linearGradient' || kind === 'radialGradient'
+    ? { stops: p.stops.map(([position, c]) => ({ position, rgba: hex(c) })) }
+    : undefined;
+}
+
 /** The chip's picture over its checker (design note 3 §3.3): the swatch's value in `styleId`. A solid fills it; a
  *  linear gradient runs left to right; a radial one in rings from the centre; a texture shows the kernel's thumbnail.
  *  `null` when the swatch has no value in the style (the chip shows the checker alone). */
-export function chipBackground(s: Swatch, styleId: string): string | null {
-  const v = s.values[styleId];
+export function chipBackground(s: Swatch, styleId: string, pending?: PreviewValue): string | null {
+  const v = (pending && pendingValue(s.kind, pending)) ?? s.values[styleId];
   if (!v) return null;
   if ('rgba' in v) return `linear-gradient(${cssColour(v.rgba)}, ${cssColour(v.rgba)})`;
   if ('stops' in v) {

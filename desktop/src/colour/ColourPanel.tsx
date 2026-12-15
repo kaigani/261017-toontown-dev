@@ -29,7 +29,7 @@ const objectsSelected = (s: StoreState): boolean => {
 export function ColourPanel() {
   useRenderProbe('ColourPanel');
   const actions = useActions();
-  const { palettes, palette, current, sceneStyles } = useColourPanel();
+  const { palettes, palette, current, sceneStyles, previews } = useColourPanel();
   const selected = useStoreValue(objectsSelected);
   const [menu, setMenu] = useState<MenuAt | null>(null);
   const usage = useSwatchUsage();
@@ -46,9 +46,11 @@ export function ColourPanel() {
       edit: { commandId: 'colour.editor.open', params: colourId ? { colourId } : {} },
       del: { commandId: 'colour.swatch.delete', params: colourId ? { colourId } : {} },
       names: { commandId: 'colour.swatchNames.set', params: {} },
+      palette: { commandId: 'colour.palette.select', params: p },
+      style: { commandId: 'colour.style.select', params: { ...p, ...(styleId ? { styleId } : {}) } },
     } satisfies Record<string, CommandRef>;
     return { ...r, list: Object.values(r) };
-  }, [paletteId, colourId]);
+  }, [paletteId, colourId, styleId]);
   const availability = useAvailability(refs.list);
   const namesShown = availability(refs.names)?.checked !== false;
 
@@ -87,6 +89,20 @@ export function ColourPanel() {
     );
   };
 
+  // The lists say why they are disabled (design note 3 §3.1; ruling G-27 item 4): the kernel's reason, or that there
+  // is nothing to list.
+  const paletteFacts = availability(refs.palette);
+  const styleFacts = availability(refs.style);
+  const noList = palettes ? 'The project has no palette shown' : 'No project is open';
+  const paletteWhy =
+    visible.length === 0 ? noList : enabledIn(paletteFacts) ? null : (paletteFacts?.reason ?? noList);
+  const styleWhy =
+    !palette || palette.styles.length === 0
+      ? noList
+      : enabledIn(styleFacts)
+        ? null
+        : (styleFacts?.reason ?? noList);
+
   const choose = (s: Swatch) => {
     void actions.run('colour.current.set', { colourId: s.colourId }).then((env) => {
       // Two commands (03 §16.1 item 9): the current colour (not undoable), then the recolour of the selection (one step).
@@ -111,7 +127,8 @@ export function ColourPanel() {
         <select
           aria-label="Palette"
           value={paletteId ?? ''}
-          disabled={visible.length === 0}
+          disabled={paletteWhy !== null}
+          title={paletteWhy ?? 'Palette'}
           data-tt-role="list"
           data-tt-id="colour.palette"
           data-tt-command="colour.palette.select"
@@ -130,7 +147,8 @@ export function ColourPanel() {
         <select
           aria-label="Style"
           value={styleId ?? ''}
-          disabled={!palette || palette.styles.length === 0}
+          disabled={styleWhy !== null}
+          title={styleWhy ?? 'Style of the current scene'}
           data-tt-role="list"
           data-tt-id="colour.style"
           data-tt-command="colour.style.select"
@@ -178,11 +196,15 @@ export function ColourPanel() {
           currentId={colourId}
           namesShown={namesShown}
           // The values are of the style the kernel resolved for the current scene (design note 3 §3.6).
-          background={(s) => chipBackground(s, palette.styleId)}
+          background={(s) => chipBackground(s, palette.styleId, previews.get(s.colourId))}
           onHover={usage.hover}
           onChoose={choose}
           onEdit={(s) => {
             void actions.run('colour.editor.open', { colourId: s.colourId });
+          }}
+          onDelete={() => {
+            // The Delete Colour button's call, and nothing when the button is disabled (its tip says why).
+            if (enabledIn(availability(refs.del))) void actions.run('colour.swatch.delete', sent(refs.del));
           }}
           onMove={(s, index) => {
             void actions.run('colour.swatch.move', { colourId: s.colourId, index });

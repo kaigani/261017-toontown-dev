@@ -561,9 +561,49 @@ matrix (`c71_colour::prechecks`) has a hidden-palette row and a no-project row f
 - **The canvas per drawing (ruling G-16 item 6, finding SB-07).** Two drawings may hold different copies of one
   missing colour. The canvas table carries each shown drawing's own solid copy under `<drawingId>/<colourId>`, read
   first by both back ends (`docs/canvas-format.md` §21), so the window agrees with the final renderer per drawing.
+- **The style of a recovery copy.** A copy is drawn in the style the walk draws its palette in, matched by name; since
+  ruling G-27 that is the scene's style in the Drawing view too (§8.1), not the first.
 - **The search rule.** Before the change, every reviewer test naming `render.colourMissing`, `colourMissing` or the
   missing-colour fixtures is run. Any golden that changes is named with its reason and changed-pixel count in the
   handoff. The canvas corpus is checked for missing colours (none expected).
+
+### 8.1 Which style a colour is read in (ruling G-27, findings R1A-03 and its item 2)
+
+03 lines 116 to 119: a colour takes the style selected for the scene being rendered; a drawing rendered outside any
+scene takes each palette's first style. One function answers it for the whole kernel: `colour_model::styles_in(doc,
+scene)`, one style for each palette. `shown_styles` and `shown_style` are it for the scene the views show
+(`camera_view::shown_scene`: the current scene, else the project's first).
+
+| Reader | Before | Verdict |
+|---|---|---|
+| Final renderer: render list, exposure-sheet composition, export | the scene's style | unchanged; now through `styles_in` |
+| Drawing view: scene answer's `colours`, payload, onion skin, light table | **first style** | fixed: the shown scene's |
+| Camera, Top and Side views: scene answer, payload | answer: the scene's; **payload: first style** | fixed: the scene's for both |
+| Skin payload's colours and the skin jobs' key | the key held the stamp without the styles | fixed: the stamp covers the styles drawn |
+| `paletteStamp` (the window's reload key) | palette and swatch revisions | fixed: also the style each palette is drawn in (`docs/canvas-format.md` §22) |
+| `inspect.screenshot` of the Drawing view without a window; `render.frame.run {composition: "activeView"}` of it | **first style** | fixed: the scene's |
+| Recovery copies (`recovered`, `recovered_colours`) | the Drawing view: **first style** | fixed: the style the walk draws, by name |
+| `colour.pick`'s `rgba` | **first style** | fixed: the scene the call names, else the shown scene's |
+| `tile_size` (a texture's natural size for a click and the default mapping) | **first style's image** | fixed: the same rule as `colour.pick` |
+| `colour.fillMapping.get` and `.set`, `colour.selection.apply`, `colour.recolour.apply` (gradient and texture mappings) | **first style** | fixed: the shown scene's |
+| `opaque` (a zone or line that hides what is under it) | **first style** | fixed: true only when the colour is opaque in **every** style of its palette, because what is removed under it stays removed when the style changes |
+| `colour.current.get`, `colour.swatch.list`, `.get`, `.set`, `.create`, `colour.palette.get`, `colour.style.list`, `colour.sceneStyles.get` | the scene's style; with no current scene the first | unchanged; with no current scene now the shown scene's, as the views |
+| `draw.drawing.render` | each palette's first style; `styleId` for its own palette | stays (line 118: no scene context) |
+| `element.drawing.list {thumbnails}`, `xsheet.exposures.get {include: ["thumbnails"]}`, a drawing's derived `thumbnail` | first style | stays: agents' queries of a drawing, outside a scene |
+| Drawing thumbnails of the Exposure Sheet and of the Cells and Drawing pages (`thumbnails_read`); the Timeline draws none | first style | **recorded limit**, see below |
+| Library thumbnails (M9) | not built | first style (line 118) |
+| `colour.palette.create`, `.set`, `.import`, a palette added to every scene | first style | stays (03 §1.5) |
+| `colour.recovery.run`, where a style is added by name (`ensure_styles`) | the new style gets the first style's value | stays (SI-067): no picture is drawn from it |
+
+**Thumbnails: a recorded limit, with a proposal.** A drawing's thumbnail in the Exposure Sheet shows each palette's
+first style, and its cache key is drawing, revision and size, so neither a style change nor an edited swatch renews it
+until the drawing changes or the project is opened again. To follow the scene, the key would take the palette stamp
+(§22 of the canvas format), and every swatch commit would then queue every visible thumbnail again. Proposal: an M11
+item with that cost measured, not M7.
+
+Tests: `c71_colour::c71a_scene_styles` (seven), one resolver compared over every answer, payload and the export, with
+the failing control stated there; `desktop/src/canvas/model.test.ts` (the window's reload); the D-39 row
+`Colour panel › style list`, which samples the artwork's colour in the Drawing view's capture.
 
 ## 9. Codes and labels
 

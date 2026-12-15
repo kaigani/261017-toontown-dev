@@ -23,6 +23,11 @@ pub(crate) const NAMES_SETTING: &str = "colour.swatchNames.visible";
 pub struct ColourUi {
     /// The colour editor's target `(palette, colour, style)` while it is open.
     pub editor: Option<(Id, Id, Id)>,
+    /// Counts the editor's sessions: one for each target it takes.
+    pub session: u64,
+    /// The session just left, as `(colour, style, session)`: its window commits after the target moved or the editor
+    /// closed, and that one commit still belongs to it.
+    pub leaving: Option<(Id, Id, u64)>,
     /// The tint dialog's `(mode, palette, style)` while it is open.
     pub tint_dialog: Option<(String, Id, Id)>,
     /// Swatch names shown (list mode) or chips only.
@@ -31,8 +36,41 @@ pub struct ColourUi {
 
 impl Default for ColourUi {
     fn default() -> Self {
-        Self { editor: None, tint_dialog: None, names_visible: true }
+        Self { editor: None, session: 0, leaving: None, tint_dialog: None, names_visible: true }
     }
+}
+
+impl ColourUi {
+    /// Moves the editor to a target, or closes it: a new target is a new session.
+    fn aim(&mut self, target: Option<(Id, Id, Id)>) {
+        if self.editor == target {
+            return;
+        }
+        self.leaving = self.editor.take().map(|(_, c, s)| (c, s, self.session));
+        self.session += 1;
+        self.editor = target;
+    }
+}
+
+/// The history run an edit of `colour` belongs to: the person's edits of the swatch the colour editor is on, or has
+/// just left, are one undoable step for each session (03 §5.3, lines 424-425; design note 3 §4.2). `None`: an agent's
+/// edit, or one made elsewhere.
+pub(crate) fn editor_run(cx: &mut Cx, colour: &Id, style: Option<&str>) -> Option<String> {
+    if *cx.origin() != crate::types::Origin::User {
+        return None;
+    }
+    let ui = &mut cx.session_mut().colour_ui;
+    let on_it = ui.editor.as_ref().is_some_and(|(_, c, _)| c == colour);
+    let left = ui.leaving.as_ref().filter(|(c, s, _)| c == colour && (!on_it || style == Some(s.as_str())));
+    let session = match left.map(|l| l.2) {
+        Some(n) => {
+            ui.leaving = None;
+            n
+        }
+        None if on_it => ui.session,
+        None => return None,
+    };
+    Some(format!("{}{}/{session}", crate::history::EDITOR_RUN, colour.as_str()))
 }
 
 /// The swatch-names preference stored at the last run (03 §5.6), default shown.
@@ -54,7 +92,7 @@ pub(crate) fn repair(s: &mut crate::session::Session, doc: &tt_model::document::
         && !alive(p, Some(c), st)
     {
         let colour = c.as_str().to_owned();
-        s.colour_ui.editor = None;
+        s.colour_ui.aim(None);
         s.emit("shell.colourEditor", json!({ "open": false, "commit": false, "deleted": colour }));
     }
     if let Some((_, p, st)) = &s.colour_ui.tint_dialog
@@ -63,6 +101,54 @@ pub(crate) fn repair(s: &mut crate::session::Session, doc: &tt_model::document::
         s.colour_ui.tint_dialog = None;
         s.emit("shell.tintDialog", json!({ "open": false }));
     }
+}
+
+/// The open editor with the current colour beside it, as a call found them.
+pub(crate) type EditorSeen = Option<((Id, Id, Id), Option<Id>)>;
+
+/// What [`follow`] compares: nothing is read while the editor is closed.
+pub(crate) fn editor_seen(s: &crate::session::Session) -> EditorSeen {
+    let target = s.colour_ui.editor.clone()?;
+    let doc = &s.project.as_ref()?.doc;
+    Some((target, crate::app::current_colour_of(&s.app, doc).1.map(|(c, _)| c)))
+}
+
+/// After a call that left the editor open: the editor re-targets itself to a newly selected swatch (03 §6.3, lines
+/// 487-489), whoever selected it and however, and to the style the shown scene now uses for its palette. An editor
+/// opened by its id on another swatch than the current one stays there until a swatch is selected; when no swatch is
+/// current any more, it commits and closes (ruling G-28 item 1). The notice says `follow`, so the host does not raise
+/// the editor's window: the person is working in the panel or a view.
+pub(crate) fn follow(s: &mut crate::session::Session, before: &EditorSeen) {
+    let (Some((was, colour_was)), Some((now, colour_now))) = (before, editor_seen(s)) else { return };
+    if *was != now {
+        return;
+    }
+    let Some(p) = &s.project else { return };
+    let colour = match colour_now {
+        c if c == *colour_was => now.1.clone(),
+        Some(c) => c,
+        None => {
+            s.colour_ui.aim(None);
+            s.emit("shell.colourEditor", json!({ "open": false, "commit": true }));
+            return;
+        }
+    };
+    let Some(pal) = p.doc.palettes().find(|p| p.swatches().iter().any(|x| *x.colour_id() == colour)) else { return };
+    let scene = crate::camera_view::shown_scene(&s.app, &p.doc);
+    let Some(style) = m::scene_style(&p.doc, scene.as_ref(), pal) else { return };
+    let target = (pal.id().clone(), colour, style);
+    if target == now {
+        return;
+    }
+    let notice = json!({
+        "open": true,
+        "follow": true,
+        "paletteId": target.0.as_str(),
+        "colourId": target.1.as_str(),
+        "styleId": target.2.as_str(),
+    });
+    s.colour_ui.aim(Some(target));
+    s.emit("shell.colourEditor", notice);
 }
 
 // ----- colour.editor.open -------------------------------------------------------------------------------------------
@@ -108,7 +194,7 @@ pub(crate) fn colour_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Emp
     let doc = cx.document()?.clone();
     let pal = editable(&doc, &pid, "/colourId")?;
     let style = style_or_current(cx, pal, None, "/colourId")?;
-    cx.session_mut().colour_ui.editor = Some((pid.clone(), colour.clone(), style.clone()));
+    cx.session_mut().colour_ui.aim(Some((pid.clone(), colour.clone(), style.clone())));
     cx.emit(
         "shell.colourEditor",
         json!({ "open": true, "paletteId": pid.as_str(), "colourId": colour.as_str(), "styleId": style.as_str() }),
@@ -143,7 +229,8 @@ fn yes() -> bool {
 )]
 pub(crate) fn colour_editor_close(cx: &mut Cx, p: EditorCloseParams) -> Result<Empty, CommandError> {
     // Headless there is no pending value: closing commits nothing (design note 1 §4.8).
-    if cx.session_mut().colour_ui.editor.take().is_some() {
+    if cx.session().colour_ui.editor.is_some() {
+        cx.session_mut().colour_ui.aim(None);
         cx.emit("shell.colourEditor", json!({ "open": false, "commit": p.commit }));
     }
     Ok(Empty {})

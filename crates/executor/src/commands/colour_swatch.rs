@@ -177,13 +177,13 @@ fn index_u32(i: usize) -> u32 {
 }
 
 /// The scene a `sceneId` parameter names, else the current one.
-fn scene_param(cx: &Cx, given: Option<&str>, pointer: &str) -> Result<Option<Id>, CommandError> {
+pub(crate) fn scene_param(cx: &Cx, given: Option<&str>, pointer: &str) -> Result<Option<Id>, CommandError> {
     match given {
         Some(s) => {
             let key = cx.resolve_as(s, ObjectType::Scene).map_err(|_| not_found("scene", s, pointer))?;
             Ok(Some(Id::parse(&key)?))
         }
-        None => Ok(cx.app().scene.clone()),
+        None => Ok(crate::camera_view::shown_scene(cx.app(), cx.document()?)),
     }
 }
 
@@ -494,7 +494,7 @@ fn default_value(cx: &Cx, kind: SwatchKind) -> Result<SwatchValue, CommandError>
         .and_then(|p| doc.palette(p))
         .zip(cur)
         .and_then(|(pal, (_, i))| {
-            let st = scene_style(doc, cx.app().scene.as_ref(), pal)?;
+            let st = m::shown_style(cx, pal).ok()??;
             pal.swatches().get(i).and_then(|s| s.values().get(&st).cloned())
         })
         .map_or(Colour::BLACK, |v| match v {
@@ -821,6 +821,10 @@ pub(crate) fn colour_swatch_set(cx: &mut Cx, p: SwatchSetParams) -> Result<Swatc
             EntryKey::Palette(pid.clone()),
             vec![op("replace", &format!("/swatches/{index}"), Some(sj.clone()))],
         )])?;
+        // One session of the colour editor is one step (03 §5.3).
+        if let Some(run) = super::colour_ui::editor_run(cx, &colour, p.style_id.as_deref()) {
+            cx.set_run(run);
+        }
         // 03 §15.2: the deformable flag alone is its own step; a texture swatch's edit is "Edit Texture".
         let only_flag = !values_changed && kind == old_kind && name == *sw.name();
         cx.set_label(if only_flag {
@@ -1014,7 +1018,7 @@ pub(crate) fn colour_current_get(cx: &mut Cx, _p: NoParams) -> Result<CurrentGet
     let (pal, colour) = crate::app::current_colour_of(cx.app(), doc);
     let pid = pal.ok_or_else(|| not_found("palette", "@current", ""))?;
     let p = doc.palette(&pid).ok_or_else(|| not_found("palette", pid.as_str(), ""))?;
-    let style = scene_style(doc, cx.app().scene.as_ref(), p).ok_or_else(|| not_found("style", "@scene", ""))?;
+    let style = m::shown_style(cx, p)?.ok_or_else(|| not_found("style", "@scene", ""))?;
     let swatch = colour.as_ref().and_then(|(_, i)| p.swatches().get(*i)).map_or(Value::Null, m::swatch_json);
     Ok(CurrentGetResult {
         palette_id: pid.as_str().to_owned(),

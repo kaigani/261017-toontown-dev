@@ -16,9 +16,9 @@ import { NumericField } from '../shell/NumericField';
 import { parseNumber, type Parsed } from '../shell/numeric';
 import { useShell } from '../state/context';
 import { ColourPickers } from './ColourPickers';
-import { css, toHex, type Rgba } from './editorModel';
+import { ColourChip } from './ColourChip';
+import type { Rgba } from './editorModel';
 import { changedOf, OFFSET_RANGES, OFFSETS, tintCall, type Offsets, type TintTarget } from './tintModel';
-import { chipStyle } from './swatchLayout';
 
 function clamped(lo: number, hi: number) {
   return (text: string): Parsed => {
@@ -39,6 +39,9 @@ function SliderField(props: {
   const [lo, hi] = range;
   return (
     <div className="tint-field">
+      <span className="tint-field-letter" aria-hidden="true">
+        {label}
+      </span>
       <input
         type="range"
         data-tt-role="slider"
@@ -239,14 +242,14 @@ export function TintDialog({
           </fieldset>
           {(offsets.mode === 'rgb'
             ? ([
-                ['red', 'R'],
-                ['green', 'G'],
-                ['blue', 'B'],
+                ['red', 'Red'],
+                ['green', 'Green'],
+                ['blue', 'Blue'],
               ] as const)
             : ([
-                ['hue', 'H'],
-                ['saturation', 'S'],
-                ['brightness', 'B'],
+                ['hue', 'Hue'],
+                ['saturation', 'Saturation'],
+                ['brightness', 'Brightness'],
               ] as const)
           ).map(([k, label]) => (
             <SliderField
@@ -275,12 +278,9 @@ export function TintDialog({
         </>
       ) : (
         <>
-          <span
-            data-tt-role="image"
-            data-tt-id="colour.tintBlend.chip"
-            title={`Blend colour ${toHex(blendColour)}`}
-            style={chipStyle(`linear-gradient(${css(blendColour)}, ${css(blendColour)})`)}
-          />
+          <div className="colour-editor-chips">
+            <ColourChip id="colour.tintBlend.chip" name="Blend" colour={blendColour} />
+          </div>
           <ColourPickers
             idPrefix="colour.tintBlend.colour"
             colour={blendColour}

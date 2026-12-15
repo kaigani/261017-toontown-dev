@@ -182,8 +182,8 @@ pub(crate) struct SkinPlacement {
     /// The element's fields → the skeleton's (W_skeleton^-1 · W_element).
     to_skeleton: Mat4,
     pose: Arc<SkinPose>,
-    /// The colours' key: the palette stamp and the scene's palette styles (the paints a render resolves, the gradient
-    /// stops a payload carries).
+    /// The colours' key: the palette stamp, the scene's styles in it (the paints a render resolves, the gradient stops a
+    /// payload carries).
     palette: u64,
 }
 
@@ -243,18 +243,11 @@ impl<'a> Skins<'a> {
         }
     }
 
-    /// The palette stamp and the scene's palette styles, hashed.
+    /// The palette stamp in the scene's styles.
     fn palette(&mut self) -> u64 {
-        use std::hash::{Hash, Hasher};
         let (doc, scene) = (self.doc, self.scene);
         *self.palette.get_or_insert_with(|| {
-            let mut h = std::collections::hash_map::DefaultHasher::new();
-            crate::canvas::palette_stamp(doc).hash(&mut h);
-            for (p, st) in scene.palette_styles() {
-                p.as_str().hash(&mut h);
-                st.as_str().hash(&mut h);
-            }
-            h.finish()
+            crate::canvas::palette_stamp(doc, &super::colour_model::styles_in(doc, Some(scene.id())))
         })
     }
 
@@ -561,14 +554,15 @@ impl SkinPlacement {
     /// The skin's records (TTSK 1.0, `docs/canvas-format.md` §18.2) from its drawing's walk items (drawing units) and
     /// their colour slots: fills as their sampled rings cut by the skin's fill grid ([`Self::grid_cell`]), strokes as
     /// their outline pieces (the stroke flag), bitmaps as one grid mesh in their slot, all in the skeleton's rest space,
-    /// each item tessellated on its own (painter order kept).
-    pub(crate) fn records(&self, items: Vec<(Item, u16)>) -> Vec<tt_render::canvas::Record> {
+    /// each item tessellated on its own (painter order kept). With them, each record's object tag, from the items' `tags`.
+    pub(crate) fn records(&self, items: Vec<(Item, u16)>, tags: &[u16]) -> (Vec<tt_render::canvas::Record>, Vec<u16>) {
         let cell = self.grid_cell(items.iter().map(|(i, _)| i));
-        let mut out = Vec::new();
-        for (item, slot) in items {
+        let (mut out, mut own) = (Vec::new(), Vec::new());
+        for (i, (item, slot)) in items.into_iter().enumerate() {
             self.item_records(item, slot, &Affine::IDENTITY, cell, &mut out);
+            own.resize(out.len(), tags.get(i).copied().unwrap_or(0));
         }
-        out
+        (out, own)
     }
 
     /// The side of the skin's fill grid in its rest space (the skeleton's drawing units; ruling F-138 item 1, design

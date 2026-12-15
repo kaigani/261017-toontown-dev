@@ -291,7 +291,7 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       expect(s.fillMapping?.objectId).toMatch(/^zn_/);
     }
     expect(parseSceneAnswer(load('valid', 'drawing-1.10-texture.json')).scene.fillMapping?.matrix).toEqual([
-      64, 0, 0, -64, 700, 360,
+      100, 0, 0, -60, 700, 360,
     ]);
     // Absent or null: no manipulator.
     expect(parseSceneAnswer(load('valid', 'drawing-1.1.json')).scene.fillMapping).toBeNull();

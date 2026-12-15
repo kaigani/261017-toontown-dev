@@ -1,0 +1,15 @@
+{
+ "kind": "toontown.c71b.fill-hold",
+ "platform": "win32",
+ "backends": [
+  "webgpu"
+ ],
+ "seconds": 82.0,
+ "rows": 9,
+ "failures": [],
+ "bounds": {
+  "heldLevels": 2,
+  "renderLevels": 6,
+  "movedShare": 0.3
+ }
+}

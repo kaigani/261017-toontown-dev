@@ -149,6 +149,37 @@ describe('the colour flows (D-44)', () => {
     expect(sent(h, 'colour.palette.create')).toEqual([{ name: 'Main' }, { name: 'Props' }]);
   });
 
+  it('New Palette suggests a name no palette has, hidden ones counted, selected for typing (G-25 items 7, 8)', async () => {
+    const asked: unknown[] = [];
+    const one = (id: string, name: string, hidden: boolean) => ({
+      id,
+      name,
+      hidden,
+      styles: [{ id: `sty_${id}`, name: 'Default' }],
+      swatchCount: 1,
+    });
+    const h = mount({});
+    const list = h.handlers['colour.palette.list'];
+    h.handlers['colour.palette.list'] = (p, s) => {
+      if (p['includeHidden'] !== true) return list?.(p, s);
+      asked.push(p);
+      return ok({
+        palettes: [
+          one('pal_1', 'Palette 1', false),
+          one('pal_2', 'Palette 2', true),
+          one('pal_4', 'Main', false),
+        ],
+        currentPaletteId: 'pal_1',
+      });
+    };
+    await menuItem('newPalette');
+    await waitFor(() => el('colour.newPalette'));
+    const field = el('colour.newPalette.value') as HTMLInputElement;
+    expect(asked).toHaveLength(1);
+    expect(field.value).toBe('Palette 3');
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Palette 3'.length]);
+  });
+
   it("Delete Palette asks with the kernel's summary; Cancel sends no confirmed delete, Delete sends one", async () => {
     const answer = (p: Record<string, unknown>) =>
       p['confirm'] === true

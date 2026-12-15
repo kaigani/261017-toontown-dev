@@ -3,6 +3,7 @@
 // `drawFrame`'s layer order, and reports what it holds.
 
 import type { PreviewMap } from './envelope';
+import type { HeldFill, TexturePixels } from './fillPaint';
 import type { Affine, AnchorTris, ViewTris } from './geometry';
 import type { ResidentSink } from './model';
 import type { Scene } from './scene';
@@ -83,6 +84,16 @@ export interface Renderer extends ResidentSink {
   setGradientStops(
     stops: ReadonlyMap<string, readonly (readonly [number, [number, number, number, number]])[]>,
   ): void;
+  /** The longest side of an image the device takes, in pixels. */
+  readonly maxImageSide: number;
+  /** A texture image's pixels (§23), drawn by the texture meshes that name it; `null` drops them. Without pixels a
+   *  texture mesh draws its slot's mean colour. */
+  setImage(id: string, image: TexturePixels | null): void;
+  /** `display.smoothBitmaps` (06 §6.6; live): textures sampled between their pixels' centres, or at the nearest. */
+  setSmoothImages(on: boolean): void;
+  /** The Edit Texture tool's drag (M7 design note 3 §6.1): its object's fill drawn through the held mapping, until
+   *  `null`. */
+  setHeldFill(held: HeldFill | null): void;
   /** Draws one frame. */
   frame(input: FrameInput): void;
   /** `display.antiAliasing` (01 §7.2, 06 §6.9; live): multisampled drawing layers on or off. */

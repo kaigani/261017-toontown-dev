@@ -1109,6 +1109,12 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
       }
     },
+    "dialog:New Palette": {
+      "description": "the New Palette dialog (03 §3.1; M7 C7.1b): every palette's name, hidden ones included, for a first name none has",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
     "dialog:Rename Palette": {
       "description": "the Rename Palette dialog (03 §3.3; M7 C7.1b), from the Colour panel's menu: the palette list for the current name",
       "reads": {

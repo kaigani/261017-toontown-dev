@@ -26,6 +26,10 @@ function fakeRenderer(
     },
     setColours: () => undefined,
     setGradientStops: () => undefined,
+    maxImageSide: 4096,
+    setImage: () => undefined,
+    setSmoothImages: () => undefined,
+    setHeldFill: () => undefined,
     setAntialias: () => undefined,
     setSmoothOverlays: () => undefined,
     frame() {

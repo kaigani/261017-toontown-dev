@@ -2,7 +2,7 @@
 // and its slider with the axis selector, the RGB and HSV fields and Alpha. Typed components outside a range are
 // clamped. The controls hold the hue of a grey while its saturation is 0. Each change hands the new colour to
 // `onChange`; what it changes (a pending value, a draft) is the caller's.
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 import { NumericField } from '../shell/NumericField';
 import { parseNumber, type Parsed } from '../shell/numeric';
@@ -20,11 +20,12 @@ import {
   type Rgba,
 } from './editorModel';
 
-const AXES: readonly { axis: Axis; label: string }[] = [
-  { axis: 'h', label: 'H' },
+/** The components in two columns; the first of each carries its colour model's heading. */
+const AXES: readonly { axis: Axis; label: string; model?: string }[] = [
+  { axis: 'h', label: 'H', model: 'HSV' },
   { axis: 's', label: 'S' },
   { axis: 'v', label: 'V' },
-  { axis: 'r', label: 'R' },
+  { axis: 'r', label: 'R', model: 'RGB' },
   { axis: 'g', label: 'G' },
   { axis: 'b', label: 'B' },
 ];
@@ -47,7 +48,7 @@ export function ColourPickers({
   disabled,
   onChange,
 }: {
-  /** The controls' ids: `<idPrefix>.area`, `.slider`, `.axis.<a>`, `.field.<a>`. */
+  /** The controls' ids: `<idPrefix>.area`, `.slider`, `.axis.<a>`, `.field.<a>`, `.alphaSlider`. */
   idPrefix: string;
   colour: Rgba | null;
   disabled: boolean;
@@ -94,54 +95,84 @@ export function ColourPickers({
             setColour(p.rgba, p.hsv ?? undefined);
           }}
         />
-        <input
-          type="range"
-          className="colour-editor-slider"
-          data-tt-role="slider"
-          data-tt-id={`${idPrefix}.slider`}
-          data-tt-gui-only="typing"
-          aria-label={`${axis.toUpperCase()} slider`}
-          min={0}
-          max={RANGES[axis][1]}
-          step={1}
-          value={clampTo(axis, slider)}
-          disabled={disabled}
-          onChange={(e) => {
-            setAxisValue(axis, Number(e.target.value));
-          }}
-        />
+        <div className="colour-editor-component">
+          <span className="colour-editor-letter" aria-hidden="true">
+            {axis.toUpperCase()}
+          </span>
+          <input
+            type="range"
+            className="colour-editor-slider"
+            data-tt-role="slider"
+            data-tt-id={`${idPrefix}.slider`}
+            data-tt-gui-only="typing"
+            aria-label={`${axis.toUpperCase()} slider`}
+            min={0}
+            max={RANGES[axis][1]}
+            step={1}
+            value={clampTo(axis, slider)}
+            disabled={disabled}
+            onChange={(e) => {
+              setAxisValue(axis, Number(e.target.value));
+            }}
+          />
+        </div>
       </div>
       <div className="colour-editor-model" data-tt-role="group" data-tt-id={`${idPrefix}.model`}>
-        {AXES.map(({ axis: a, label }) => (
-          <div key={a} className="colour-editor-component">
-            <input
-              type="radio"
-              name={`${idPrefix}.axis`}
-              data-tt-role="radioButton"
-              data-tt-id={`${idPrefix}.axis.${a}`}
-              data-tt-gui-only="typing"
-              aria-label={`${label} on the slider`}
-              checked={axis === a}
-              onChange={() => {
-                setAxis(a);
-              }}
-            />
-            <NumericField
-              id={`${idPrefix}.field.${a}`}
-              label={label}
-              value={colour && hsv ? clampTo(a, component(colour, a, hsv)) : 0}
-              range={{ min: 0, max: RANGES[a][1], integer: true }}
-              guiOnly="typing"
-              disabled={disabled}
-              parse={clampingParse(a)}
-              onCommit={(v) => {
-                setAxisValue(a, v);
-              }}
-            />
-          </div>
+        {AXES.map(({ axis: a, label, model }) => (
+          <Fragment key={a}>
+            {model !== undefined && <span className="colour-editor-model-name">{model}</span>}
+            <div className="colour-editor-component">
+              <input
+                type="radio"
+                name={`${idPrefix}.axis`}
+                data-tt-role="radioButton"
+                data-tt-id={`${idPrefix}.axis.${a}`}
+                data-tt-gui-only="typing"
+                aria-label={`${label} on the slider`}
+                checked={axis === a}
+                onChange={() => {
+                  setAxis(a);
+                }}
+              />
+              <span className="colour-editor-letter" aria-hidden="true">
+                {label}
+              </span>
+              <NumericField
+                id={`${idPrefix}.field.${a}`}
+                label={label}
+                value={colour && hsv ? clampTo(a, component(colour, a, hsv)) : 0}
+                range={{ min: 0, max: RANGES[a][1], integer: true }}
+                guiOnly="typing"
+                disabled={disabled}
+                parse={clampingParse(a)}
+                onCommit={(v) => {
+                  setAxisValue(a, v);
+                }}
+              />
+            </div>
+          </Fragment>
         ))}
         {alpha && (
-          <div className="colour-editor-component">
+          <div className="colour-editor-component colour-editor-alpha">
+            <span className="colour-editor-letter" aria-hidden="true">
+              Alpha
+            </span>
+            <input
+              type="range"
+              className="colour-editor-alpha-slider"
+              data-tt-role="slider"
+              data-tt-id={`${idPrefix}.alphaSlider`}
+              data-tt-gui-only="typing"
+              aria-label="Alpha slider"
+              min={0}
+              max={RANGES.a[1]}
+              step={1}
+              value={colour?.a ?? 255}
+              disabled={disabled}
+              onChange={(e) => {
+                setAxisValue('a', Number(e.target.value));
+              }}
+            />
             <NumericField
               id={`${idPrefix}.field.a`}
               label="Alpha"

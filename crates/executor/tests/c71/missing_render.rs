@@ -115,7 +115,7 @@ fn with_a_copy_the_renderer_and_the_canvas_draw_its_value_in_the_walks_style() {
         let scene = serde_json::to_value(h.canvas_scene("drawingView").unwrap()).unwrap();
         let shown = scene["entries"].as_array().unwrap().iter().any(|e| e["drawingId"] == json!(d));
         assert!(shown, "the fixture's Drawing view shows the drawing that uses Ink: {}", scene["entries"]);
-        assert_eq!(scene["colours"][&ink], json!([0, 255, 0, 255]), "the Drawing view takes the first style");
+        assert_eq!(scene["colours"][&ink], json!([0, 0, 255, 255]), "the Drawing view takes the scene's style, Night");
     }
 }
 

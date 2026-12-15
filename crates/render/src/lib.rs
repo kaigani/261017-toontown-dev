@@ -18,6 +18,7 @@
 
 mod bounds;
 pub mod canvas;
+pub mod canvas_image;
 pub mod paint;
 pub mod scope;
 pub mod skin;

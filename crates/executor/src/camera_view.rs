@@ -89,12 +89,13 @@ pub(crate) struct Chain {
 /// `no.project`; `render.noScene`.
 pub(crate) fn current_scene(cx: &Cx) -> Result<Id, CommandError> {
     let doc = cx.document()?;
-    cx.app()
-        .scene
-        .clone()
-        .filter(|s| doc.scene(s).is_some())
-        .or_else(|| doc.scenes().next().map(|s| s.id().clone()))
+    shown_scene(cx.app(), doc)
         .ok_or_else(|| CommandError::with_details("render.noScene", "the project has no scene", json!({})))
+}
+
+/// The scene every view shows: the current one, else the project's first.
+pub(crate) fn shown_scene(app: &crate::app::AppContext, doc: &tt_model::document::Document) -> Option<Id> {
+    app.scene.clone().filter(|s| doc.scene(s).is_some()).or_else(|| doc.scenes().next().map(|s| s.id().clone()))
 }
 
 /// Output pixels → camera space for a camera at depth `depth` (its height above the table plane) and horizontal field

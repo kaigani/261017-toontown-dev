@@ -52,6 +52,8 @@ export interface PreviewSource {
   readonly version: number;
   /** The previews that apply now: colour id → value. */
   applying(): ReadonlyMap<string, PreviewValue>;
+  /** The previews made in this style, whatever the scene shows: colour id → value (the Colour panel's chips). */
+  inStyle(styleId: string): ReadonlyMap<string, PreviewValue>;
   /** Fed by the relay (exposed for tests). */
   relay(p: ColourPreview): void;
   /** Fed by the engine events (exposed for tests). */
@@ -74,6 +76,11 @@ export function createPreviewSource(readStyles: () => Promise<Record<string, str
       const out = new Map<string, PreviewValue>();
       if (!styles) return out;
       for (const [colourId, p] of previews) if (styles.has(p.styleId)) out.set(colourId, p.value);
+      return out;
+    },
+    inStyle(styleId: string): ReadonlyMap<string, PreviewValue> {
+      const out = new Map<string, PreviewValue>();
+      for (const [colourId, p] of previews) if (p.styleId === styleId) out.set(colourId, p.value);
       return out;
     },
     relay(p: ColourPreview) {

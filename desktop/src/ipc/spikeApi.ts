@@ -43,6 +43,13 @@ export interface BenchApi {
   timingCheckReset(): Promise<void>;
   /** Hands the check's report to the host, which writes it and exits. */
   timingCheckReport(report: unknown): Promise<void>;
+  /** M7 C7.1b: the colour surfaces' layout check requested on the command line (`--layout-check`), or null. */
+  layoutCheckPlan(): Promise<{ image: string | null } | null>;
+  /** The colour editor window's answer, left for the main window (`put`) and read by it (`get`). */
+  layoutCheckPut(answer: unknown): Promise<void>;
+  layoutCheckGet(): Promise<unknown>;
+  /** The main window's zoom; the editor's window at its least size. */
+  layoutCheckView(view: { zoom?: number; editor?: 'least' }): Promise<void>;
 }
 
 /** The three-way check's plan: the gestures are made by real input from outside (`external`), or by the window. */
@@ -133,6 +140,26 @@ export function createBenchApi(transport: HostTransport): BenchApi {
     },
     timingCheckReport: async (report) => {
       await checked(transport.invoke('timing_check_report', { report }), 'timing_check_report', isNull);
+    },
+    layoutCheckPlan: () =>
+      checked(
+        transport.invoke('layout_check_plan'),
+        'layout_check_plan',
+        (v: unknown): v is { image: string | null } | null =>
+          v === null ||
+          (typeof v === 'object' && 'image' in v && (v.image === null || typeof v.image === 'string')),
+      ),
+    layoutCheckPut: async (answer) => {
+      await checked(transport.invoke('layout_check_put', { answer }), 'layout_check_put', isNull);
+    },
+    layoutCheckGet: () =>
+      checked(
+        transport.invoke('layout_check_get'),
+        'layout_check_get',
+        (v: unknown): v is unknown => v !== undefined,
+      ),
+    layoutCheckView: async (view) => {
+      await checked(transport.invoke('layout_check_view', { ...view }), 'layout_check_view', isNull);
     },
   };
 }

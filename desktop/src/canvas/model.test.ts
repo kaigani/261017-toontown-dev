@@ -377,6 +377,34 @@ describe('the canvas pull loop', () => {
     expect(sink.uploads.map((u) => u.id)).toEqual([0, 1, 2, 3, 4].map(id));
   });
 
+  // Ruling G-27 item 1: the scene takes another style while a gradient drawing's payload is on its way. The payload was
+  // built in the old style, whatever the answer it arrives after says, so it is asked for again.
+  it('a payload asked for before a style change is loaded again after it', async () => {
+    const { host, model } = setup();
+    model.frame();
+    host.scenes[0]?.resolve(scene(1, [[0, 1]], 7));
+    await flush();
+    model.frame();
+    expect(host.loads).toHaveLength(1);
+    model.markDirty();
+    model.frame();
+    host.scenes[1]?.resolve(scene(1, [[0, 1]], 8));
+    await flush();
+    model.frame();
+    expect(host.loads, 'one load in flight for the drawing').toHaveLength(1);
+    host.loads[0]?.resolve(payload(ULIDS[0] ?? '', 1, 1));
+    await flush();
+    model.frame();
+    model.frame();
+    expect(host.loads, 'asked again in the new style').toHaveLength(2);
+    host.loads[1]?.resolve(payload(ULIDS[0] ?? '', 1, 1));
+    await flush();
+    model.frame();
+    model.frame();
+    expect(host.loads, 'and settled').toHaveLength(2);
+    expect(model.resident.get(id(0))?.stamp).toBe(8);
+  });
+
   it('a palette change reloads drawings with gradient or texture slots, not solid-only ones', async () => {
     const { host, model } = setup();
     model.frame();

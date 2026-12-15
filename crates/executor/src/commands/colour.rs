@@ -24,6 +24,7 @@ use tt_vector::planar::fill::Fill;
 use tt_vector::planar::gap;
 use tt_vector::work::Work;
 
+use super::colour_model::{Styles, shown_styles, styles_in};
 use super::draw::{Changed, Point, check_editable, committed_rev, err, op, target};
 use crate::cx::Cx;
 use crate::planar::{LayerZones, drawing_zones};
@@ -155,9 +156,9 @@ fn point(p: Point, pointer: &str) -> Result<P, CommandError> {
     Ok(P::new(p.x, p.y))
 }
 
-/// The native pixel size of a tile-on texture (its first style's value, as `colour.pick` reads it, SI-065), by colour ID.
-pub(crate) fn tile_size(doc: &Document, colour: &str) -> Option<(f64, f64)> {
-    match first_style_value(doc, colour)?.2 {
+/// The native pixel size of a tile-on texture (its value in `styles`, as `colour.pick` reads it), by colour ID.
+pub(crate) fn tile_size(doc: &Document, styles: &Styles, colour: &str) -> Option<(f64, f64)> {
+    match value_in(doc, styles, colour)? {
         tt_model::entities::palette::SwatchValue::Texture(t) if t.tile => {
             Some((f64::from(t.width?), f64::from(t.height?)))
         }
@@ -165,33 +166,35 @@ pub(crate) fn tile_size(doc: &Document, colour: &str) -> Option<(f64, f64)> {
     }
 }
 
-/// A colour's palette, swatch and value for the palette's first style: the interim style of every read-back made
-/// before scenes and views choose one (SI-065). `colour.pick` and the tile-on click mapping both use it (C22-R3-02).
-fn first_style_value<'a>(
+/// A colour's value in `styles` (`colour_model::styles_in`). `colour.pick` and the tile-on click mapping read it in the
+/// styles the views show, so both agree with the picture clicked (ruling G-27 item 2; C22-R3-02).
+fn value_in<'a>(
     doc: &'a Document,
+    styles: &Styles,
     colour: &str,
-) -> Option<(
-    &'a tt_model::entities::palette::Palette,
-    &'a tt_model::entities::palette::Swatch,
-    &'a tt_model::entities::palette::SwatchValue,
-)> {
-    let (pal, s) = doc
-        .palettes()
-        .find_map(|pal| pal.swatches().iter().find(|s| s.colour_id().as_str() == colour).map(|s| (pal, s)))?;
-    let value = s.values().get(pal.styles().first()?.id())?;
-    Some((pal, s, value))
+) -> Option<&'a tt_model::entities::palette::SwatchValue> {
+    doc.palettes().find_map(|pal| {
+        let s = pal.swatches().iter().find(|s| s.colour_id().as_str() == colour)?;
+        s.values().get(styles.get(pal.id())?)
+    })
 }
 
-/// Whether a colour paints fully opaque in the interim style (SI-065): a solid colour or a gradient all of whose
-/// stops have alpha 255. Textures (whose images may carry alpha) and unknown colours count as not opaque, so merges
-/// that depend on opacity decline them (02 §8.1, §8.2).
+/// Whether a colour paints fully opaque in every style of its palette: a solid colour or a gradient all of whose stops
+/// have alpha 255. Merges that depend on opacity (02 §8.1, §8.2) decline every other colour: a drawing's geometry does
+/// not depend on which scene is shown (ruling G-27 item 2). Textures (whose images may carry alpha) and unknown colours
+/// count as not opaque.
 pub(crate) fn opaque(doc: &Document, colour: &str) -> bool {
     use tt_model::entities::palette::SwatchValue;
-    match first_style_value(doc, colour).map(|v| v.2) {
-        Some(SwatchValue::Solid(s)) => s.rgba.channels()[3] == 255,
-        Some(SwatchValue::Gradient(g)) => g.stops.iter().all(|st| st.rgba.channels()[3] == 255),
-        _ => false,
-    }
+    let found = doc.palettes().find_map(|pal| {
+        pal.swatches().iter().find(|s| s.colour_id().as_str() == colour).map(|s| (pal.styles(), s.values()))
+    });
+    let Some((styles, values)) = found else { return false };
+    !styles.is_empty()
+        && styles.iter().all(|st| match values.get(st.id()) {
+            Some(SwatchValue::Solid(s)) => s.rgba.channels()[3] == 255,
+            Some(SwatchValue::Gradient(g)) => g.stops.iter().all(|st| st.rgba.channels()[3] == 255),
+            _ => false,
+        })
 }
 
 /// A swatch's kind and whether it is protected (SI-061), by colour ID.
@@ -1068,12 +1071,22 @@ pub(crate) fn resolve_colour(cx: &Cx, given: Option<&str>) -> Result<(Option<Str
     Ok((Some(c), kind))
 }
 
+/// The styles of the scene a call names, else of the one the views show.
+pub(crate) fn styles_for(cx: &Cx, scene: Option<&str>) -> Result<Styles, CommandError> {
+    match scene {
+        Some(_) => Ok(styles_in(cx.document()?, super::colour_swatch::scene_param(cx, scene, "/sceneId")?.as_ref())),
+        None => shown_styles(cx),
+    }
+}
+
 /// One painting call.
 struct Call<'a> {
     drawing_id: Option<&'a str>,
     element_id: Option<&'a str>,
     /// With `element_id` (default: the current element), the frame whose cell is painted (02 §13.1 item 4).
     frame: Option<u32>,
+    /// The scene whose styles the paint reads (default: the one shown).
+    scene_id: Option<&'a str>,
     frame_ref: Frame,
     targets: Targets<'a>,
     mode: Mode,
@@ -1082,7 +1095,9 @@ struct Call<'a> {
 }
 
 fn paint_common(cx: &mut Cx, call: Call<'_>) -> Result<PaintResult, CommandError> {
-    let Call { drawing_id, element_id, frame: cell, frame_ref: frame, targets, mode, colour, gap_choice } = call;
+    let Call { drawing_id, element_id, frame: cell, scene_id, frame_ref: frame, targets, mode, colour, gap_choice } =
+        call;
+    let styles = styles_for(cx, scene_id)?;
     let mut none = Vec::new();
     let t = target(cx, drawing_id, element_id, cell, false, &mut none)?;
     let before = cx.document()?.clone();
@@ -1173,7 +1188,7 @@ fn paint_common(cx: &mut Cx, call: Call<'_>) -> Result<PaintResult, CommandError
         colour: colour.0.clone(),
         kind: colour.1,
         mapping: targets.mapping,
-        tile: colour.0.as_deref().and_then(|c| tile_size(&before, c)),
+        tile: colour.0.as_deref().and_then(|c| tile_size(&before, &styles, c)),
         respect_protected: targets.respect_protected,
         mode,
         doc: &before,
@@ -1287,7 +1302,6 @@ pub(crate) fn colour_paint_apply(cx: &mut Cx, p: PaintParams) -> Result<PaintRes
         respect_protected: p.respect_protected,
         expect_rev: p.expect_rev,
     };
-    let _ = (&p.scene_id, p.frame);
     cx.set_label("Paint");
     let frame = frame(cx, p.space, p.view.as_deref())?;
     paint_common(
@@ -1297,6 +1311,7 @@ pub(crate) fn colour_paint_apply(cx: &mut Cx, p: PaintParams) -> Result<PaintRes
             element_id: p.element_id.as_deref(),
             frame_ref: frame,
             frame: p.frame,
+            scene_id: p.scene_id.as_deref(),
             targets,
             mode: Mode::Paint { only_unpainted: p.only_unpainted, only_painted: p.only_painted },
             colour,
@@ -1393,7 +1408,6 @@ pub(crate) fn colour_paint_unpainted_apply(
     p: PaintUnpaintedParams,
 ) -> Result<PaintUnpaintedResult, CommandError> {
     let colour = resolve_colour(cx, p.colour_id.as_deref())?;
-    let _ = (&p.scene_id, p.frame);
     let targets = Targets {
         object_ids: p.object_ids.as_ref(),
         points: p.points.as_ref(),
@@ -1415,6 +1429,7 @@ pub(crate) fn colour_paint_unpainted_apply(
             element_id: p.element_id.as_deref(),
             frame_ref: frame,
             frame: p.frame,
+            scene_id: p.scene_id.as_deref(),
             targets,
             mode: Mode::Paint { only_unpainted: true, only_painted: false },
             colour,
@@ -1535,7 +1550,6 @@ pub(crate) struct UnpaintResult {
     gui = "Drawing and Camera views: Unpaint tool (M4 C4.2)",
 )]
 pub(crate) fn colour_paint_remove(cx: &mut Cx, p: UnpaintParams) -> Result<UnpaintResult, CommandError> {
-    let _ = (&p.scene_id, p.frame);
     let targets = Targets {
         object_ids: p.object_ids.as_ref(),
         points: p.points.as_ref(),
@@ -1557,6 +1571,7 @@ pub(crate) fn colour_paint_remove(cx: &mut Cx, p: UnpaintParams) -> Result<Unpai
             element_id: p.element_id.as_deref(),
             frame_ref: frame,
             frame: p.frame,
+            scene_id: p.scene_id.as_deref(),
             targets,
             mode: Mode::Remove,
             colour: (None, SwatchKind::Solid),
@@ -1644,8 +1659,8 @@ pub(crate) struct PickResult {
     palette_id: Option<String>,
     /// Its swatch name.
     swatch_name: Option<String>,
-    /// The swatch's value for the scene's style as `#RRGGBBAA` (first stop of a gradient; `#00000000` for textures,
-    /// unpainted and empty canvas) until the renderer composites (SI-065).
+    /// The swatch's value in the style of the scene (the one named, else the current one) as `#RRGGBBAA` (first stop of a
+    /// gradient; `#00000000` for textures, unpainted and empty canvas; SI-065).
     rgba: String,
     /// The fill mapping of a gradient or texture fill.
     matrix: Option<[f64; 6]>,
@@ -1667,7 +1682,7 @@ pub(crate) struct PickResult {
 )]
 pub(crate) fn colour_pick(cx: &mut Cx, p: PickParams) -> Result<PickResult, CommandError> {
     let f = frame(cx, p.space, p.view.as_deref())?;
-    let _ = (&p.scene_id, p.frame);
+    let styles = styles_for(cx, p.scene_id.as_deref())?;
     let at = f.point(p.point, "/point")?;
     let mut none = Vec::new();
     let t = target(cx, p.drawing_id.as_deref(), p.element_id.as_deref(), p.frame, false, &mut none)?;
@@ -1694,7 +1709,7 @@ pub(crate) fn colour_pick(cx: &mut Cx, p: PickParams) -> Result<PickResult, Comm
     let swatch = h.colour.as_ref().and_then(|c| {
         doc.palettes().find_map(|pal| pal.swatches().iter().find(|s| s.colour_id().as_str() == c).map(|s| (pal, s)))
     });
-    let rgba = h.colour.as_ref().and_then(|c| first_style_value(&doc, c)).and_then(|(_, _, value)| match value {
+    let rgba = h.colour.as_ref().and_then(|c| value_in(&doc, &styles, c)).and_then(|value| match value {
         tt_model::entities::palette::SwatchValue::Solid(v) => Some(v.rgba.to_string()),
         tt_model::entities::palette::SwatchValue::Gradient(g) => g.stops.first().map(|s| s.rgba.to_string()),
         tt_model::entities::palette::SwatchValue::Texture(_) => None,

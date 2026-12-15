@@ -664,6 +664,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (`space: "drawing"`; `scene`/`view` are `arg.invalid` with a hint, in every paint command), and `rgba` is the swatch's
   value for the palette's first style (first stop of a gradient; `#00000000` for textures, unpainted and empty canvas).
 - **Question:** none; M4 C4.2 and C2.3 complete the view space and the composited pixel.
+- **Ended (M7, ruling G-27 item 2):** `rgba` is the value in the style of the scene the call names, else of the scene
+  the views show (03 lines 116 to 118), no longer of the palette's first style. `draw.drawing.render` without a style
+  keeps the first style: it renders a drawing outside a scene (03 lines 118 to 119).
 
 ## SI-066 — zone reporting (found in M2 C2.2; decided)
 
@@ -1604,7 +1607,8 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   two of the zoom table), and crossing a bucket reloads the visible drawings; the resident set is the Drawing view's
   composition (a drawing leaving it is dropped and reloaded when it returns), so no byte cap or off-screen eviction is
   needed for this view (`display.cacheMemoryPercent` bounds nothing here yet); a texture-filled zone and a bitmap node
-  are drawn with their image's mean colour until bitmap pixels are transported, and `display.smoothBitmaps` and
+  are drawn with their image's mean colour until bitmap pixels are transported (M7 C7.1b: a texture fill's are,
+  `docs/canvas-format.md` §4.5 and §23; a bitmap node and a skin's texture fill keep the mean colour), and `display.smoothBitmaps` and
   `display.bitmapPreviewMaxSize` act from then on (exported pixels come only from the final renderer).
 - **Question:** confirm or state these values.
 
@@ -3375,10 +3379,6 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   proposed `skippedLocked`/`skippedProtected` members in the M7 table of spec A additions below. If the user adds those members, the warning becomes redundant.
 - **Question:** should 03 §15.1 list these codes, or name the existing ones each case should answer instead?
 
-## Spec A additions proposed by M4, for the user
-
-Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
-below is written as it would appear in spec A, with what the window does without it. None is built.
 ## SI-265 — Effect parameters, presets, renderer options and the render list where 06 and A leave a choice (M7 C7.2a; interim)
 
 - **Sections:** 06 §2.6 (spans and repeats), §3.4 to §3.7 (presets among them), §6.8, §6.9 (renderer options), §8; spec A rows
@@ -3405,6 +3405,10 @@ below is written as it would appear in spec A, with what the window does without
     stand in the order found.
 - **Question:** does any of these need another rule?
 
+## Spec A additions proposed by M4, for the user
+
+Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
+below is written as it would appear in spec A, with what the window does without it. None is built.
 
 | Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
 |---|---|---|

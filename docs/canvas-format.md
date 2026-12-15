@@ -1,10 +1,15 @@
-# TTRD 1.0: the interactive canvas's render-list format
+# TTRD 1.1: the interactive canvas's render-list format
 
 Status: normative (ruling D-18, M4 C4.2b). This document is the single source for the byte layout, the validation
 rules, the version rule and the numeric rules. The encoder (`crates/render/src/canvas.rs`, `encode`), the decoders
 (`desktop/src/canvas/format.ts`, `decodeDrawing`; `crates/render/src/canvas.rs`, `decode`, used by the tests) and the
 transport note (`reviews/M4-design-render-transport.md` §2, §8) cite it; where they differ from it, this document holds
 and the difference is a defect.
+
+**1.1 (M7 C7.1b fix round, ruling G-28 item 3)** gives two reserved fields a meaning, under §7's rule for a minor
+version: a gradient record may name an image and is then a texture mesh (§4.5), and a gradient or texture record's flags
+carry its object's tag (§4.6). The encoder writes minor 1 only for a payload that uses either; every other payload is
+1.0's, byte for byte.
 
 One payload is one drawing at one revision, tessellated for one zoom bucket of one view (ADR-0007 decisions 1, 2 and
 4). It travels as the binary answer of the host command `canvas_load` (transport note §9).
@@ -30,7 +35,7 @@ One payload is one drawing at one revision, tessellated for one zoom bucket of o
 |---|---|---|---|---|
 | 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTRD` (`54 54 52 44`) |
 | 4 | 2 | `u16` | major | 1 |
-| 6 | 2 | `u16` | minor | 0 (§7: any minor is read by a 1.x reader) |
+| 6 | 2 | `u16` | minor | 0, or 1 when a record is a texture mesh or carries an object tag (§4.5, §4.6; §7: any minor is read by a 1.x reader) |
 | 8 | 2 | `u16` | header length | 80 |
 | 10 | 2 | `i16` | zoom bucket | log2 of the bucket's top zoom (§8.4); the host asks for buckets -8 to 8 |
 | 12 | 4 | `u32` | colour slot count | the number of colour-table entries (§3) |
@@ -68,7 +73,7 @@ top (06 §6.1, the final renderer's walk). Each record starts with an 8-byte rec
 | Offset in record | Size | Type | Field | Meaning |
 |---|---|---|---|---|
 | 0 | 2 | `u16` | kind | 1 solid mesh, 2 gradient mesh, 3 bitmap reference; any other value is refused (V8) |
-| 2 | 2 | `u16` | record flags | reserved |
+| 2 | 2 | `u16` | record flags | bits 1-15 of a gradient or texture mesh: its object's tag (1.1, §4.6); every other bit reserved |
 | 4 | 4 | `u32` | record length | the whole record's length in bytes, its header included (at least 8) |
 
 The record body follows at offset 8. The next record starts at the record's first byte plus its record length.
@@ -101,7 +106,7 @@ Record length = 8 + 8 + 12 `V` + 4 `I`.
 |---|---|---|---|---|
 | 8 | 1 | `u8` | gradient kind | 0 linear, 1 radial; any other value is refused (V8) |
 | 9 | 1 | `u8` | stop count `S` | 0 to 255 |
-| 10 | 2 | `u16` | reserved | |
+| 10 | 2 | `u16` | image slot | 0, or (1.1) 1 + the slot of the image a texture mesh draws (§4.5); reserved in 1.0 |
 | 12 | 24 | 6 × `f32` | drawing → unit space `a, b, c, d, e, f` | a point `(x, y)` in drawing units maps to `u = a x + c y + e`, `v = b x + d y + f` |
 | 36 | 8 × `S` | | stops, each: position (`f32`), RGBA (4 × `u8`, straight) | |
 | 36 + 8 `S` | | | mesh body (§4.1) | the area the gradient fills |
@@ -131,6 +136,42 @@ preview limit; 06 §6.10).
 Record length = 52 + pad4(`L`), exactly (V4). Until bitmap pixels are transported, the quad is drawn with its slot's
 colour (SI-137).
 
+### 4.5 Texture mesh (1.1; M7 design note 3 §6.1)
+
+A texture fill is a kind 2 record (§4.3) whose *image slot* names an entry of the colour table. It is a texture mesh
+when all of these hold, and the gradient §4.3 describes otherwise:
+
+- the image slot is not 0, and entry `image slot − 1` exists and has kind 2; its id is the image entry's id;
+- the stop count is 2, and both stop positions are whole numbers from 1 to 65,535.
+
+| Field of the record | Meaning in a texture mesh |
+|---|---|
+| gradient kind | 0 the image once, over the unit square; 1 tiled |
+| drawing → unit space | a point in drawing units to the image's unit space: `(0, 0)` to `(1, 1)` is the image, `v` rising from its first row to its last |
+| stop 0, stop 1 | the image's width and its height in pixels, as the positions; both colours are the image's mean colour |
+| mesh body | the area filled; its vertices keep the fill's own colour slot |
+
+- **A 1.0 reader** ignores the image slot and draws a gradient of one colour: the mean colour, which is what 1.0 drew
+  for the fill (SI-137). Nothing 1.0 accepts is refused by 1.1, and nothing 1.0 refuses is accepted.
+- **The pixels** travel apart (§23). Until they are there, and when they are refused, the mesh is drawn in the mean
+  colour.
+- **Sampling**, as the final renderer samples a texture: premultiplied; linear between texel centres, or the nearest
+  texel with `display.smoothBitmaps` off; tiled, the image repeats in both directions; once, the part of the mesh inside
+  the unit square alone is drawn, its edge antialiased over a pixel.
+- **Tolerance**: with the image at its full size, each channel within 6 of 255 of the final renderer's picture, more
+  than a pixel from an edge, on both back ends.
+
+### 4.6 The object tag (1.1)
+
+Bits 1-15 of the flags of a gradient or texture mesh hold the *tag* of the object the fill belongs to: with `h` the
+32-bit FNV-1a hash of the object's local id (UTF-8), `((h >> 16) xor h) and 0x7fff`, and 1 where that is 0. A tag of 0
+(1.0's) says nothing.
+
+The window reads it for one thing: while a drag of the Edit Texture tool is held, the records whose tag is the
+manipulated object's (§20.2) are drawn through the held mapping. Two objects of one drawing may share a tag (1 in 32,767
+for a pair); both then follow the drag until its release, and the released picture is right. `object-tags.json` of the
+corpus holds ids and their tags for both sides.
+
 ## 5. Payload length
 
 The payload is exactly the header, the colour table and the records: nothing may follow the last record (V5).
@@ -157,7 +198,9 @@ The payload is exactly the header, the colour table and the records: nothing may
   of a field's size, offset, type or meaning, of the header length, or of a validation rule is a new major version.
 - **Minor** (offset 6): a 1.x reader accepts every minor version and reads the payload as 1.0. A later minor version
   may only give a meaning to what 1.0 reserves (reserved fields, header flag bits 2-15, vertex flag bits 1-15, record
-  flags), each with a value of zero meaning 1.0's behaviour; a 1.0 reader ignores them and draws the 1.0 picture.
+  flags), each with a value of zero meaning 1.0's behaviour; a 1.0 reader ignores them and draws the 1.0 picture. Minor
+  1 gives one to a gradient's reserved field (§4.5) and to its record flags (§4.6). A reader tells them by their
+  values, not by the minor.
 - **Trailing fields:** there are none in 1.x. The header length is 80 in every 1.x payload (V3), a record's length is
   its kind's exact length (V4 for meshes and bitmap references), and nothing follows the last record (V5); so a reader
   never meets unknown trailing bytes it should skip: any it meets are refused under those rules.
@@ -201,6 +244,9 @@ breaks, in the order below (the order fixes which rule a payload that breaks sev
 | V9 | a non-finite float |
 | V10 | a drawing id that is not 26 Crockford base-32 characters |
 
+**1.1 adds no rule and changes none.** An image slot that names no image, or stops that are no size, make an ordinary
+gradient (§4.5), as a reader of 1.0 reads them.
+
 ## 9. Meaning for a renderer
 
 - Coordinates are drawing units; the view's drawing → view mapping (`draw.viewMapping.get`, `shell.view`) places them.
@@ -220,11 +266,12 @@ breaks, in the order below (the order fixes which rule a payload that breaks sev
 `desktop/src/canvas/testdata/`: valid payloads with the JSON of what they decode to, payloads that vary every header
 field, and one corrupt payload per rule V1-V10 (`corrupt.json` lists each file and the rule it must be refused
 under). `cargo test -p tt-render --test c42_canvas` encodes the valid ones byte for byte and refuses the corrupt ones;
-`desktop/src/canvas/format.test.ts` decodes the same files.
+`desktop/src/canvas/format.test.ts` decodes the same files. `paints.ttrd` with `paints.json` is 1.1's: a linear fill and
+two textures with their tags, whose gradient reading is checked too; `object-tags.json` lists ids with their tags.
 
 ## 11. The scene answer (`canvas_scene`), form 1.2 (M4 C4.3, C4.4b; ruling D-24)
 
-TTRD (§1-§10) is the format of one drawing's geometry and stays at 1.0: the Camera view draws the same payloads. What
+TTRD (§1-§10) is the format of one drawing's geometry, with versions of its own: the Camera view draws the same payloads. What
 the Camera view adds is in the **scene answer**, the JSON the canvas pulls with `canvas_scene` (render-transport note
 §9): which drawings to draw, how, and where. This section is that answer's normative definition. The C4.2b answer of
 the Drawing view is form 1.0; form 1.1 adds the Camera view and the `sceneForm` member. Ruling D-24 asked for "TTRD
@@ -251,8 +298,8 @@ The answer is `{generation, scene}`; `scene` has:
 | `background` | RGBA8 | 1.0 | 02 §10.7. |
 | `grid` | `{visible: bool, type: "normal"\|"field12"\|"field16", overlay: bool}` | 1.0 | 02 §10.1. |
 | `entries` | array, back to front | 1.0 | The drawings to draw (§11.3). |
-| `colours` | object: colour id → RGBA8 | 1.0 | Every solid colour slot's value. A key `<drawingId>/<colourId>` is that drawing's own value of a colour no palette defines, read first (§21). |
-| `paletteStamp` | number | 1.0 | Changes when a palette, style or swatch changes. |
+| `colours` | object: colour id → RGBA8 | 1.0 | Every solid colour slot's value, in the style the scene shown uses (§22). A key `<drawingId>/<colourId>` is that drawing's own value of a colour no palette defines, read first (§21). |
+| `paletteStamp` | number | 1.0 | Changes when a palette, style or swatch changes, and when the scene shown uses another style of a palette (§22). |
 | `drawingPivot` | point or null | 1.0 | Drawing view: the current drawing's pivot (drawing units). Camera view: null. |
 | `selection` | object or null | 1.0 | Drawing view: the current drawing's selection (frame-loop note §7.1). Camera view: null. |
 | `frame` | integer ≥ 1 | 1.1 | Camera view: the scene frame shown. |
@@ -691,7 +738,10 @@ rest-space drawing units (y up). TTSK holds no bitmap reference (kind 3, refused
   before the plane). Clear (1.0's meaning, §7): the matrix applies to the rest-space point, and the fill warps with the
   skin (the swatch's flag on). Only gradient records (kind 2) carry it; a solid record's bit 0 is written 0. A texture
   slot is drawn in its mean colour until pixel transport (SI-137), so the flag changes nothing for it yet. The kernel's
-  renders follow the same flag (design note 11 §4.3). Bits 1-15 stay reserved.
+  renders follow the same flag (design note 11 §4.3).
+- **The object tag** (M7 C7.1b): bits 1-15 of a gradient record's flags, as §4.6, so a drag of the Edit Texture tool in a
+  Camera view holds a skin's fill too. A TTSK record is never a texture mesh: §4.5's image slot is written 0 and, as
+  2.0 reserves it, ignored by a reader. A skin's texture fill stays in its mean colour.
 - **Strokes** are their round-capped, round-joined outline pieces (the pieces the kernel's render deforms), unioned
   in rest space, then triangulated (kind 1, vertex flag 1).
 - **Bitmaps** are cut on the quality's grid and carried as one solid mesh (kind 1): the grid's vertices row by row from
@@ -942,7 +992,11 @@ its matrix; this form carries both, so the window draws the handles from the ker
 - **The preview.** `fill_preview {grabId, x, y, samples?}` answers `{commandId, matrix}`: the command a release at the
   point would send (null for none) and the object's matrix after it, from a dry run of that command. The window draws
   the handles of that matrix while the pointer is down; the released matrix is the last previewed one.
-- **Unchanged.** The fill itself is drawn by the gradient and texture slots (§3), with their stated tolerance.
+- **The fill follows the handles** (ruling G-28 item 3). With `M` the matrix of the scene answer and `H` the previewed
+  one, every gradient or texture record of `drawingId`, at the revision shown when the pointer went down, whose tag is
+  `objectId`'s (§4.6) is drawn through `inverse(H) · M · D`, `D` its own drawing → unit matrix. A payload of another
+  revision draws its own matrices, so the held picture gives way to the committed one in the frame that draws it.
+- **Tolerance.** The fill is drawn as §4.3 and §4.5 say, each with its tolerance.
 
 ### 20.3 Validation (the window's `parseSceneAnswer`, C7.1b)
 
@@ -966,3 +1020,49 @@ drawings may hold different copies of one colour, and the final renderer draws e
   keys are valid colour-table entries (RGBA8), so no answer is refused.
 - **Tests.** `c71_colour` `missing_render::two_drawings_with_different_copies_each_draw_their_own` (two drawings, the
   canvas entries and the final renderer's pictures per drawing); Vitest `gradientStops.test.ts` (the lookup order).
+
+## 22. The scene's styles (M7 C7.1b fix round; ruling G-27 item 1; no new form)
+
+A colour is drawn in the style the scene shown selects for its palette (03 §1.5, lines 116-119), else in the palette's
+first style. One kernel function resolves it (`colour_model::styles_in`) for the final renderer, every view's scene
+answer (`colours`), a drawing's payload (its gradient stops and mean colours, onion skin and light table drawings
+included) and a skin's payload. The current scene is the scene shown in every view.
+
+- **`paletteStamp`** covers every palette's styles and swatches by their revisions, and the style each palette is drawn
+  in. So another style chosen for the scene, its undo and redo, and a change to a scene with other styles each give
+  another stamp, though a change of scene changes nothing in the document. The same styles give the same stamp again.
+  A style chosen for a scene not shown leaves the stamp. It stays under 2^53.
+- **Reader.** A payload holding a gradient or texture slot is current only while the scene answer's stamp is the stamp
+  of the answer it was asked for. A payload that was on its way while the stamp changed is asked for again.
+- **A skin's `stamp`** (§18, §19.1) hashes the same palette stamp, so it changes with the scene's style too.
+- **Tests.** `c71_colour` `scene_styles` (a solid, a linear, a radial and a texture fill and a skin, in the Drawing and
+  Camera views, against the export); `model.test.ts` (the payload on its way).
+
+## 23. An image's pixels: TTIM 1 and `canvas_image` (M7 C7.1b fix round; ruling G-28 item 3)
+
+A texture mesh names its image (§4.5). The window asks the host for the pixels once, with the host command
+`canvas_image {image, maxSide}`: the image entry's id, and the longest side in pixels the canvas takes. The answer is
+binary:
+
+| Offset | Size | Type | Field | Meaning |
+|---|---|---|---|---|
+| 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTIM` |
+| 4 | 2 | `u16` | version | 1; a reader refuses any other |
+| 6 | 2 | `u16` | reserved | |
+| 8 | 4 | `u32` | width `W` | at least 1 |
+| 12 | 4 | `u32` | height `H` | at least 1 |
+| 16 | 4 × `W` × `H` | `u8` | pixels | red, green, blue, alpha, premultiplied; rows from the image's first |
+
+- **Size.** The image's own when its longer side is at most `maxSide` (0 counts as 1), else both sides reduced by one
+  factor to that side, each at least 1. A pixel of a reduced image is the premultiplied mean of the image's pixels it
+  covers. A reduced image has no pixel tolerance against the final renderer.
+- **Refusals.** `no.project`; `ref.notFound` with `details.ref` for an id the project holds no readable image of, the
+  bounds of the final renderer's texture reads included. The document thread hands out the project's blob store only;
+  reading, decoding and reducing run on the host's worker.
+- **The canvas's cache.** One GPU texture for each image a resident drawing uses, dropped with the last of them. The
+  side asked for is the least of the device's largest, `display.bitmapPreviewMaxSize` when it is set, and the side at
+  which all images of the view stay within 256 MiB (halved until it fits).
+- **Not sent.** A bitmap node (§4.4) and a skin's texture fill and bitmaps (§18.2) are still drawn in their mean colour
+  (SI-137).
+- **Tests.** `c71_colour` `view_paints` (payloads against `colour.fillMapping.get`, sizes at and past the bound, unknown
+  images); `canvas_image.rs`'s own; Vitest `textureCache.test.ts`; on pixels, `scripts/c71b-fill-hold.py`.

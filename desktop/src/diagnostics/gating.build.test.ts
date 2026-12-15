@@ -70,6 +70,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'restart_engine',
       'canvas_scene',
       'canvas_load',
+      'canvas_image',
       'canvas_skin',
       'gesture_commit',
       'gesture_abort',
@@ -110,8 +111,10 @@ describe('M0 diagnostics gating (C0.4)', () => {
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');
-    // 12 until M5 C5.1b, which added the Timeline three-way check's four (timing_check.rs).
-    expect(DIAGNOSTIC.length).toBe(16);
+    // 12 until M5 C5.1b, which added the Timeline three-way check's four (timing_check.rs);
+    // 16 until M7 C7.1b, which added the layout check's four (layout_check.rs, ruling G-28 item 4).
+    expect(DIAGNOSTIC.filter((name) => name.startsWith('layout_check'))).toHaveLength(4);
+    expect(DIAGNOSTIC.length).toBe(20);
   });
 
   it(

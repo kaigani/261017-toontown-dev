@@ -293,6 +293,8 @@ pub(crate) struct Observed {
     /// The current colour's palette as the document shared it before the call (no copy): the successor of a removed
     /// current colour is read from its list as it was (ruling G-17 item 2).
     colour_palette: Option<std::sync::Arc<tt_model::entities::palette::Palette>>,
+    /// The open colour editor's target and the current colour, so the editor follows a newly selected swatch (03 §6.3).
+    colour_editor: crate::commands::colour_ui::EditorSeen,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -329,6 +331,7 @@ pub(crate) fn observe(s: &Session) -> Observed {
             (Some(p), Some((_, palette))) => p.doc.palette_shared(palette).cloned(),
             _ => None,
         },
+        colour_editor: crate::commands::colour_ui::editor_seen(s),
     }
 }
 
@@ -736,9 +739,22 @@ fn commit(
                 // A keystroke of the Text tool's input path extends the open typing run (design note 5 §3).
                 TxnKind::Step if t.typing.as_deref().is_some_and(|k| p.history.extends_run(k, &origin.label())) => {
                     p.history.extend_top(t.edit, t.touched, t.structural, crate::time::now_iso());
-                    let top = p.history.top().map(|s| (s.id.clone(), s.label.clone())).unwrap_or_default();
-                    undo_ref = Some(UndoRef { step_id: top.0.clone(), label: top.1 });
-                    top.0
+                    // A colour editor's session: its step names the widest of its edits, and one that came back to
+                    // where it began is no step (Cancel; design note 3 §4.2).
+                    let colour = t.typing.as_deref().and_then(crate::history::editor_run_colour);
+                    if let Some(c) = colour {
+                        p.history.widen_top_label(&t.label);
+                        if p.history.run_start() == crate::commands::colour_model::swatch_state(&t.after, c).as_ref() {
+                            p.history.drop_top();
+                        }
+                    }
+                    match p.history.top().filter(|_| p.history.run_is_open()) {
+                        Some(top) => {
+                            undo_ref = Some(UndoRef { step_id: top.id.clone(), label: top.label.clone() });
+                            top.id.clone()
+                        }
+                        None => String::new(),
+                    }
                 }
                 TxnKind::Step => {
                     let id = p.history.next_step_id();
@@ -754,7 +770,9 @@ fn commit(
                     });
                     undo_ref = Some(UndoRef { step_id: id.clone(), label: t.label.clone() });
                     if let Some(k) = &t.typing {
-                        p.history.open_run(k, &origin.label());
+                        let start = crate::history::editor_run_colour(k)
+                            .and_then(|c| crate::commands::colour_model::swatch_state(&t.before, c));
+                        p.history.open_run(k, &origin.label(), start);
                     }
                     id
                 }
@@ -773,7 +791,7 @@ fn commit(
                 TxnKind::System => String::new(),
             };
             p.doc = t.after;
-            let step_value = if t.kind == TxnKind::System { Value::Null } else { Value::String(step_id) };
+            let step_value = if step_id.is_empty() { Value::Null } else { Value::String(step_id) };
             let origin_label = if t.kind == TxnKind::System { "system".to_owned() } else { origin.label() };
             events.push((
                 "doc.changed",
@@ -1324,6 +1342,10 @@ impl Core {
         Ok(crate::canvas::CanvasSource {
             doc: p.doc.clone(),
             drawing: id,
+            styles: crate::commands::colour_model::styles_in(
+                &p.doc,
+                crate::camera_view::shown_scene(&s.app, &p.doc).as_ref(),
+            ),
             selection,
             cache: s.planar.clone(),
             blobs: Some(p.store.blobs.clone()),
@@ -1405,6 +1427,7 @@ impl Core {
         }
         // The function editor's selected frames follow its selection and, with Sync on, the current frame (F-67).
         crate::commands::function_editor::follow(s, before.cells.3, before.editor_selection.as_ref());
+        crate::commands::colour_ui::follow(s, &before.colour_editor);
         let after = observe(s);
         let mut changed = changed_fields(&before.state, &after.state);
         if after.selection != before.selection && !changed.iter().any(|c| c == "selection") {
@@ -1659,9 +1682,10 @@ impl Core {
             if let Some(t) = cx.finish_staged(label)? {
                 txns.push(t);
             }
+            let run = typing.or_else(|| cx.take_run());
             for t in &mut txns {
                 if t.kind == TxnKind::Step {
-                    t.typing.clone_from(&typing);
+                    t.typing.clone_from(&run);
                 }
             }
             Ok((result, txns))

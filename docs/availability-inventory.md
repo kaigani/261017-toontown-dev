@@ -537,6 +537,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paint.apply` | `render.noScene` | parameter | only when the caller names a Camera view: the project has no scene |  |
 | `colour.paint.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `colour.paint.remove` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
+| `colour.paint.remove` | `colour.notFound` | parameter | the `sceneId` the caller names is no scene of the project (its styles are read: M7 ruling G-27) |  |
 | `colour.paint.remove` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
 | `colour.paint.remove` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paint.remove` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
@@ -601,6 +602,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.palette.select` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
 | `colour.palette.select` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
 | `colour.pick` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.pick` | `colour.notFound` | parameter | the `sceneId` the caller names is no scene of the project (its styles are read: M7 ruling G-27) |  |
 | `colour.pick` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} · pass: drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} |
 | `colour.pick` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
 | `colour.pick` | `anim.notFound` | parameter | only for points the caller gives in scene space or a Camera view's pixels (`space`, `view`; M4 C4.3a): the transform evaluation of the element or the camera they pass through |  |

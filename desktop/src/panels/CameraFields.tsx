@@ -84,7 +84,8 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
   const availability = useAvailability(refs);
 
   if (!camera) return null;
-  const enabled = enabledIn(availability({ commandId: COMMAND, params: set({ roll: camera.roll }) }));
+  const facts = availability({ commandId: COMMAND, params: set({ roll: camera.roll }) });
+  const enabled = enabledIn(facts);
   const field = (
     id: string,
     label: string,
@@ -135,6 +136,7 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
           aria-label="FOV mode"
           value={camera.fovMode}
           disabled={!enabled}
+          {...(facts?.reason ? { title: facts.reason } : {})}
           data-tt-role="field"
           data-tt-id={`${PREFIX}.fovMode`}
           data-tt-command={COMMAND}

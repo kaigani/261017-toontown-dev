@@ -328,7 +328,7 @@ pub(crate) fn colour_palette_get(cx: &mut Cx, p: PaletteGetParams) -> Result<Pal
     }
     let mut v = m::palette_json(pal);
     let usage = if p.include_usage { Some(sw::usage_counts(cx, &doc)?) } else { None };
-    let style = scene_style(&doc, cx.app().scene.as_ref(), pal);
+    let style = m::shown_style(cx, pal)?;
     if let Some(list) = v.get_mut("swatches").and_then(Value::as_array_mut) {
         for (s, j) in pal.swatches().iter().zip(list.iter_mut()) {
             let Some(o) = j.as_object_mut() else { continue };

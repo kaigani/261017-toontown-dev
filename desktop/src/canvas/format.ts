@@ -1,4 +1,4 @@
-// The interactive canvas's render-list product format, TTRD 1.0: the decoder (M4 C4.2b; ADR-0007 decision 4). The
+// The interactive canvas's render-list product format, TTRD 1.1: the decoder (M4 C4.2b; ADR-0007 decision 4). The
 // layout, the validation rules V1-V10 and the order they are applied in, the version rule and the numeric rules are
 // `docs/canvas-format.md` (ruling D-18), the single source this decoder and Rust's `tt_render::canvas` follow.
 // Both are held to one golden corpus (`testdata/`): `cargo test` encodes it byte for byte and `format.test.ts` decodes
@@ -54,6 +54,19 @@ export type DecodedRecord =
       /** Drawing → unit space, `[a, b, c, d, e, f]`. */
       drawingToUnit: number[];
       stops: [number, Rgba][];
+      /** Its object's tag (1.1, §4.6; `objectTag`), when it carries one. */
+      tag?: number;
+    } & Mesh)
+  | ({
+      kind: 'texture';
+      /** Repeated, or the unit square alone. */
+      tile: boolean;
+      /** The image's size in pixels and its entry id. */
+      width: number;
+      height: number;
+      imageId: string;
+      drawingToUnit: number[];
+      tag?: number;
     } & Mesh)
   | {
       kind: 'bitmap';
@@ -177,7 +190,7 @@ export function decodeDrawing(payload: ArrayBuffer | Uint8Array): DecodedDrawing
     r.f32('bounds'),
     r.f32('bounds'),
   ];
-  const body = decodeBody(bytes, r, slotCount, recordCount);
+  const body = decodeBody(bytes, r, slotCount, recordCount, true);
   if (r.at !== len) throw new FormatError('V5', `${len - r.at} bytes after the last record`);
   return {
     generation,
@@ -192,6 +205,10 @@ export function decodeDrawing(payload: ArrayBuffer | Uint8Array): DecodedDrawing
   };
 }
 
+/** Whether a stop position is the width or height of an image (§4.5). */
+const wholeSide = (v: number | undefined): v is number =>
+  v !== undefined && Number.isInteger(v) && v >= 1 && v <= 65_535;
+
 /** The colour table and the records (§3, §4) under §8 steps 6 and 7, read from `r` on (TTRD, and TTSK §18.2). Each
  *  record's flags word comes back in `recordFlags`. */
 function decodeBody(
@@ -199,6 +216,8 @@ function decodeBody(
   r: Reader,
   slotCount: number,
   recordCount: number,
+  /** Texture meshes are read (TTRD 1.1): a skin holds none (§18.2). */
+  textures: boolean,
 ): { slots: Slot[]; records: DecodedRecord[]; recordFlags: number[] } {
   const view = r.view;
   const len = r.end;
@@ -222,7 +241,9 @@ function decodeBody(
   for (let n = 0; n < recordCount; n++) {
     const start = r.at;
     const kind = r.u16('record kind');
-    recordFlags.push(r.u16('record flags'));
+    const flags = r.u16('record flags');
+    recordFlags.push(flags);
+    const tagged = flags >> 1 === 0 ? {} : { tag: flags >> 1 };
     const recLen = r.u32('record length');
     if (recLen < 8 || start + recLen > len)
       throw new FormatError('V5', `record ${n} of ${recLen} bytes overruns the payload`);
@@ -265,12 +286,27 @@ function decodeBody(
       if (gradientKind > 1) throw new FormatError('V8', `record ${n}: unknown gradient kind ${gradientKind}`);
       const radial = gradientKind === 1;
       const stopCount = rr.u8('stop count');
-      rr.u16('reserved');
+      const imageSlot = rr.u16('image slot');
       const drawingToUnit: number[] = [];
       for (let i = 0; i < 6; i++) drawingToUnit.push(rr.f32('gradient matrix'));
       const stops: [number, Rgba][] = [];
       for (let i = 0; i < stopCount; i++) stops.push([rr.f32('stop position'), rr.rgba('stop RGBA')]);
-      records.push({ kind: 'gradient', radial, drawingToUnit, stops, ...mesh() });
+      // 1.1, §4.5: a gradient of one colour that names an image is a texture mesh; its stops' positions are the image's
+      // size. A reserved field that names none is ignored, as 1.0 ignores it.
+      const image = textures && imageSlot > 0 ? slots[imageSlot - 1] : undefined;
+      const [width, height] = stops.map((s) => s[0]);
+      if (image?.kind === 'texture' && stops.length === 2 && wholeSide(width) && wholeSide(height))
+        records.push({
+          kind: 'texture',
+          tile: radial,
+          width,
+          height,
+          imageId: image.id,
+          drawingToUnit,
+          ...tagged,
+          ...mesh(),
+        });
+      else records.push({ kind: 'gradient', radial, drawingToUnit, stops, ...tagged, ...mesh() });
     } else if (kind === KIND_BITMAP) {
       const width = rr.u16('bitmap width');
       const height = rr.u16('bitmap height');
@@ -302,7 +338,7 @@ export function decodeRecords(
 ): { slots: Slot[]; records: DecodedRecord[]; recordFlags: number[]; end: number } {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const r = new Reader(view, at, bytes.byteLength, 'V5');
-  const body = decodeBody(bytes, r, slotCount, recordCount);
+  const body = decodeBody(bytes, r, slotCount, recordCount, false);
   return { ...body, end: r.at };
 }
 

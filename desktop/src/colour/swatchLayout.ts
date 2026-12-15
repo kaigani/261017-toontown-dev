@@ -2,6 +2,8 @@
 // shows, and a chip's picture over its checker.
 import type { CSSProperties } from 'react';
 
+import { css, type Rgba } from './editorModel';
+
 /** A row's height with names shown, and a grid cell's side with names hidden (pixels). */
 export const ROW_HEIGHT = 24;
 export const CELL_SIZE = 28;
@@ -30,4 +32,9 @@ export function chipStyle(background: string | null): CSSProperties {
   const checker =
     'repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px';
   return { background: background ? `${background}, ${checker}` : checker };
+}
+
+/** A chip of one colour, or of none (the checker alone). */
+export function colourChipStyle(c: Rgba | null): CSSProperties {
+  return chipStyle(c ? `linear-gradient(${css(c)}, ${css(c)})` : null);
 }

@@ -123,7 +123,8 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
   if (!bone || !shown) return null;
   const [valueRef, influenceRef, editorRef] = refs;
   const enabled = valueRef ? enabledIn(availability(valueRef)) : false;
-  const influenceEnabled = influenceRef ? enabledIn(availability(influenceRef)) : false;
+  const influenceFacts = influenceRef ? availability(influenceRef) : undefined;
+  const influenceEnabled = enabledIn(influenceFacts);
   const editorFacts = editorRef ? availability(editorRef) : undefined;
   const prefix = 'properties.bone';
   const field = (
@@ -185,6 +186,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
             aria-label="Influence type"
             value={bone.influence.type}
             disabled={!influenceEnabled}
+            {...(influenceFacts?.reason ? { title: influenceFacts.reason } : {})}
             data-tt-role="field"
             data-tt-id={`${prefix}.influenceType`}
             data-tt-command="anim.bone.influence.set"
@@ -318,7 +320,8 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
   const availability = useAvailability(refs);
   if (!skeleton) return null;
   const [setRef, frameRef, allRef] = refs;
-  const enabled = setRef ? enabledIn(availability(setRef)) : false;
+  const setFacts = setRef ? availability(setRef) : undefined;
+  const enabled = enabledIn(setFacts);
   const prefix = 'properties.skeleton';
   const toggle = (
     id: 'showTrack' | 'showRoot' | 'showBones' | 'showInfluence' | 'deformationEnabled',
@@ -385,6 +388,7 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
           aria-label="Vector quality"
           value={skeleton.vectorQuality}
           disabled={!enabled}
+          {...(setFacts?.reason ? { title: setFacts.reason } : {})}
           data-tt-role="field"
           data-tt-id={`${prefix}.vectorQuality`}
           data-tt-command={SET}

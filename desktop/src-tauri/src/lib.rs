@@ -29,6 +29,8 @@ pub mod shell;
 pub mod token_reveal;
 pub mod watchdog;
 // Spike code is compiled into a build only with the feature; unit tests always compile it so its tests keep running.
+#[cfg(feature = "m0-diagnostics")]
+pub mod layout_check;
 #[cfg(any(test, feature = "m0-diagnostics"))]
 pub mod spikes;
 #[cfg(feature = "m0-diagnostics")]
@@ -69,6 +71,7 @@ command_registry![
     ipc::restart_engine,
     ipc::canvas_scene,
     ipc::canvas_load,
+    ipc::canvas_image,
     ipc::canvas_skin,
     ipc::gesture_commit,
     ipc::gesture_abort,
@@ -111,6 +114,7 @@ command_registry![
     ipc::restart_engine,
     ipc::canvas_scene,
     ipc::canvas_load,
+    ipc::canvas_image,
     ipc::canvas_skin,
     ipc::gesture_commit,
     ipc::gesture_abort,
@@ -143,6 +147,10 @@ command_registry![
     timing_check::timing_replay,
     timing_check::timing_check_reset,
     timing_check::timing_check_report,
+    layout_check::layout_check_plan,
+    layout_check::layout_check_put,
+    layout_check::layout_check_get,
+    layout_check::layout_check_view,
     spikes::tablet::spike_mode,
     spikes::tablet::spike_tablet_native_start,
     spikes::tablet::spike_tablet_native_stop,
@@ -348,6 +356,8 @@ mod tests {
                 "restart_engine",
                 "canvas_scene",
                 "canvas_load",
+                // M7 ruling G-28 item 3: a texture image's pixels for the canvas.
+                "canvas_image",
                 "canvas_skin",
                 "gesture_commit",
                 "gesture_abort",
@@ -415,6 +425,8 @@ mod tests {
             "restart_engine",
             "canvas_scene",
             "canvas_load",
+            // M7 ruling G-28 item 3: a texture image's pixels for the canvas.
+            "canvas_image",
             "canvas_skin",
             "gesture_commit",
             "gesture_abort",

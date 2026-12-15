@@ -42,7 +42,7 @@ function asJson(d: DecodedSkin): unknown {
     bounds: d.bounds,
     slots: d.slots,
     records: d.records.map((r) => {
-      if (r.kind === 'bitmap') return { kind: 'bitmap' };
+      if (r.kind === 'bitmap' || r.kind === 'texture') return { kind: r.kind };
       const vertices = Array.from({ length: r.vertexCount }, (_, i) => vertexAt(r, i));
       const indices = Array.from(r.indices);
       return r.kind === 'solid'

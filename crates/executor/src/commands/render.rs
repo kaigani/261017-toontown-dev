@@ -816,7 +816,14 @@ fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resu
             show_strokes: false,
             show_selection: false,
         };
-        let (px, w) = super::draw_render::rasterise(cx, doc, d, None, raster, std::time::Instant::now())?;
+        let (px, w) = super::draw_render::rasterise(
+            cx,
+            doc,
+            d,
+            super::colour_model::styles_in(doc, Some(&scene)),
+            raster,
+            std::time::Instant::now(),
+        )?;
         warnings = w;
         px
     };
@@ -945,8 +952,7 @@ fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Re
     let d2p = [s, 0.0, 0.0, -s, -b.min_x * s, b.max_y * s];
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let bg = background(doc, &scene, &p.background)?;
-    let styles: Option<std::collections::BTreeMap<Id, Id>> =
-        doc.scene(&scene).map(|sc| sc.palette_styles().iter().map(|(a, b)| (a.clone(), b.clone())).collect());
+    let styles = super::colour_model::styles_in(doc, Some(&scene));
     let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
     let cache = cx.planar_cache();
     let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
@@ -990,8 +996,7 @@ pub(crate) fn xsheet_pixels(
     let sc = doc.scene(scene).ok_or_else(|| invalid("/sceneId", "no such scene"))?;
     let s = f64::from(w) / 1200.0;
     let d2p = [s, 0.0, 0.0, -s, f64::from(w) / 2.0, f64::from(h) / 2.0];
-    let styles: Option<std::collections::BTreeMap<Id, Id>> =
-        Some(sc.palette_styles().iter().map(|(a, b)| (a.clone(), b.clone())).collect());
+    let styles = super::colour_model::styles_in(doc, Some(scene));
     let mut builder =
         super::draw_render::Builder::in_drawing_units(doc, blobs, styles, u64::from(w) * u64::from(h) / 1024);
     for col in sc.column_order() {

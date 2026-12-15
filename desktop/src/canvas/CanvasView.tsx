@@ -43,6 +43,8 @@ import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
 import { fillHandles, fillOverlay, fillPreviewOf } from './fillMapping';
+import { objectTag } from './fillPaint';
+import { TextureCache } from './textureCache';
 import { isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import {
   BoneFeed,
@@ -229,6 +231,7 @@ export function CanvasView({
     if (!el || !canvas) return undefined;
     let renderer: Renderer | null = null;
     let model: CanvasModel | null = null;
+    let textures: TextureCache | null = null;
     let d2v: Affine = IDENTITY;
     let size = { width: 0, height: 0 };
     let dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
@@ -251,7 +254,10 @@ export function CanvasView({
     // the release's own command as a dry run, one read in flight, the newest point wins. The held matrix is drawn until
     // the committed answer is (Escape restores the answer's); the release asks once more at its own point, so the held
     // manipulator is the released one.
+    // The object's fill is drawn through the held matrix too, in this view (§6.1): `fillHeldShown` is what the renderer
+    // was last told.
     let fillHeld: Matrix | null = null;
+    let fillHeldShown: Matrix | null = null;
     let fillAsk: LatestAsk<{ x: number; y: number; samples: [number, number][] }, unknown> | null = null;
     // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
     // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
@@ -474,9 +480,9 @@ export function CanvasView({
       order.report(on ? { kind: 'gesture', title: actingTool() } : null);
     };
     const dropParts = () => {
-      if (parts && renderer) {
-        renderer.drop(parts.rest);
-        renderer.drop(parts.selection);
+      if (parts && textures) {
+        textures.drop(parts.rest);
+        textures.drop(parts.selection);
       }
       parts = null;
     };
@@ -544,10 +550,10 @@ export function CanvasView({
           .canvasLoad(e.drawingId, m.currentBucket, false, m.fastPencil, part)
           .then((bytes) => {
             // Only for the drag that asked, at the revision and generation shown (T1, T6).
-            if (parts !== mine || !renderer) return;
+            if (parts !== mine || !textures) return;
             const d = decodeDrawing(bytes);
             if (d.rev !== e.rev || d.generation !== generation) return;
-            renderer.upload(key, d);
+            textures.upload(key, d);
             mine.ready++;
             viewVersion++;
           })
@@ -625,7 +631,12 @@ export function CanvasView({
 
     // The display preferences the canvas honours (01 §7.2, 06 §6.9): `display.antiAliasing` and
     // `display.smoothToolOverlays` live; `display.fastPencilRendering` at the next start (its "restart").
-    const DISPLAY_PREFS = ['display.antiAliasing', 'display.smoothToolOverlays'];
+    const DISPLAY_PREFS = [
+      'display.antiAliasing',
+      'display.smoothToolOverlays',
+      'display.smoothBitmaps',
+      'display.bitmapPreviewMaxSize',
+    ];
     const refreshDisplayPrefs = () => {
       void engine
         .run('prefs.get', { keys: DISPLAY_PREFS })
@@ -636,6 +647,10 @@ export function CanvasView({
           if (!renderer) return;
           if (typeof aa === 'boolean') renderer.setAntialias(aa);
           if (typeof smooth === 'boolean') renderer.setSmoothOverlays(smooth);
+          const smoothImages = values['display.smoothBitmaps'];
+          if (typeof smoothImages === 'boolean') renderer.setSmoothImages(smoothImages);
+          const side = values['display.bitmapPreviewMaxSize'];
+          if (typeof side === 'number') textures?.setPreferred(side);
           viewVersion++;
         })
         .catch(() => undefined);
@@ -721,7 +736,16 @@ export function CanvasView({
         }
         renderer = started.renderer;
         fallback = started.fallback;
-        model = new CanvasModel(viewId, engine, started.renderer, { now: () => performance.now() });
+        // The drawings' textures come and go with them (M7 design note 3 §6.1).
+        textures = new TextureCache(
+          started.renderer,
+          (image, side) =>
+            engine.canvasImage?.(image, side) ?? Promise.reject(new Error('no canvas_image in this host')),
+          () => {
+            viewVersion++;
+          },
+        );
+        model = new CanvasModel(viewId, engine, textures, { now: () => performance.now() });
         model.setGeneration(engine.generation());
         {
           // F-75 (design note 4 §8.5): the window's commit, undo and redo bring this view's scene back in their trip.
@@ -1060,6 +1084,26 @@ export function CanvasView({
             anchoredStill = null;
           }
         }
+      }
+      // The Edit Texture tool's held mapping (M7 design note 3 §6.1): its object's fill follows the handles, from the
+      // revision the drag started on, until the preview ends.
+      const heldNow = here ? fillHeld : null;
+      if (heldNow !== fillHeldShown) {
+        fillHeldShown = heldNow;
+        const from = scene?.fillMapping ?? null;
+        const entry = from ? scene?.entries.find((x) => x.drawingId === from.drawingId) : undefined;
+        renderer.setHeldFill(
+          heldNow && from && entry
+            ? {
+                drawingId: from.drawingId,
+                rev: entry.rev,
+                tag: objectTag(from.objectId),
+                from: from.matrix,
+                to: heldNow,
+              }
+            : null,
+        );
+        previewRedraw = true;
       }
       const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView || previewRedraw;
       previewRedraw = false;

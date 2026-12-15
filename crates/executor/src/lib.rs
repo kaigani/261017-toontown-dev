@@ -1135,6 +1135,26 @@ impl ExecutorHandle {
         canvas::payload(&src, generation, bucket, opts)
     }
 
+    /// A texture image's pixels for the interactive canvas (`docs/canvas-format.md` §23; M7 ruling G-28 item 3), reduced
+    /// to at most `max_side` pixels a side. The document thread only hands out the blob store; the image is read and
+    /// decoded on the calling thread.
+    ///
+    /// # Errors
+    /// `no.project`, `ref.notFound` for an image the project does not hold or that cannot be read, `command.timeout`.
+    pub fn canvas_image(&self, image: &str, max_side: u32) -> Result<Vec<u8>, CommandError> {
+        let blobs = self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let _ = r.send(
+                    core.session()
+                        .and_then(|s| s.project.as_ref())
+                        .map(|p| p.store.blobs.clone())
+                        .ok_or_else(cx::no_project),
+                );
+            }))
+        })??;
+        canvas::image_payload(&blobs, image, max_side)
+    }
+
     /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the TTRD outline payload at
     /// `bucket` in the skeleton's drawing units, when the element's outline key is still `pose`, or `pose` is one a bone
     /// drag's preview kept for it at its current stamp (design note 13 §12; ruling F-145 item 1).

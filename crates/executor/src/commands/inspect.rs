@@ -1735,6 +1735,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
         ortho,
         doc,
         drawing_id: drawing_id.clone(),
+        styles: if cx.document().is_ok() { super::colour_model::shown_styles(cx)? } else { Default::default() },
         cache: cx.planar_cache(),
         blobs: cx.project().ok().map(|pr| pr.store.blobs.clone()),
         raster: super::draw_render::Raster {
@@ -1811,6 +1812,8 @@ struct Capture {
     ortho: Option<Vec<tt_render::Item>>,
     doc: Option<tt_model::document::Document>,
     drawing_id: Option<tt_model::Id>,
+    /// The styles the Drawing view shows (the current scene's).
+    styles: super::colour_model::Styles,
     cache: crate::planar::SharedCache,
     blobs: Option<tt_persist::container::Blobs>,
     raster: super::draw_render::Raster,
@@ -1843,7 +1846,7 @@ impl Capture {
                     selection: None,
                     stop,
                 };
-                super::draw_render::rasterise_with(&src, doc, d, None, r, std::time::Instant::now())?.0
+                super::draw_render::rasterise_with(&src, doc, d, self.styles.clone(), r, std::time::Instant::now())?.0
             }
             None => r.background.repeat(r.width as usize * r.height as usize),
         };

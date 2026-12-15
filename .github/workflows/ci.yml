@@ -1392,6 +1392,17 @@ jobs:
             app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; PY=python3
           fi
           PYTHONIOENCODING=utf-8 $PY -I scripts/c51b-timing-three-way.py "$app" timing-gui/three-way
+      # M7 C7.1b (ruling G-28 item 4): every control of C7.1's windows, dialogs and choosers has a size, a visible name and
+      # a place wholly inside its window with nothing over it; a control case with the first build's defects must fail.
+      - name: The layout of the colour windows and dialogs (diagnostics build)
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/toontown.exe; PY=python
+          else
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; PY=python3
+          fi
+          PYTHONIOENCODING=utf-8 $PY -I scripts/c71b-layout-check.py "$app" timing-gui/layout
       - uses: actions/upload-artifact@v7
         if: always()
         with:

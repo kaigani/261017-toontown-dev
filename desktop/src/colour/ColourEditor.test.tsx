@@ -2,13 +2,20 @@
 // pending value and relays it, writing nothing to the kernel; OK closes through the kernel, whose notice commits what is
 // shown and relays null (condition 2); Cancel relays null and sends nothing; a re-target commits first; a change
 // elsewhere that changes the edited value drops the edit with a line, and one that leaves it (a rename) keeps it
-// (condition 3); a typed component outside its range is clamped.
+// (condition 3); a typed component outside its range is clamped. The name and the Deformable flag are pending with the
+// value, so a session is one command (live review C71B-R1B-03).
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
-import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
+import {
+  createScriptedHost,
+  fail,
+  NO_PROJECT_STATE,
+  ok,
+  type ScriptedHost,
+} from '../test-support/scriptedHost';
 
 afterEach(cleanup);
 
@@ -34,12 +41,25 @@ const TARGET = { paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day' };
 function mount() {
   const values: Record<string, string> = { col_skin: '#F2D3B4FF', col_sky: '#87CEEBFF' };
   const names: Record<string, string> = { col_skin: 'Skin', col_sky: 'Sky' };
+  const flags: Record<string, boolean> = {};
+  const kinds: Record<string, string> = {};
+  const valueOf = (c: string) => {
+    const rgba = values[c] ?? '#000000FF';
+    return (kinds[c] ?? 'solid') === 'solid'
+      ? { rgba }
+      : {
+          stops: [
+            { position: 0, rgba },
+            { position: 1, rgba },
+          ],
+        };
+  };
   const swatch = (c: string) => ({
     colourId: c,
     name: names[c] ?? c,
-    kind: 'solid',
-    deformable: false,
-    values: { sty_day: { rgba: values[c] ?? '#000000FF' } },
+    kind: kinds[c] ?? 'solid',
+    deformable: flags[c] ?? false,
+    values: { sty_day: valueOf(c) },
   });
   const h: ScriptedHost = createScriptedHost({
     'app.state.get': () => ok(STATE),
@@ -47,9 +67,15 @@ function mount() {
       const c = String(p['colourId']);
       return ok({ paletteId: 'pal_1', index: 0, swatch: swatch(c), resolved: { rgba: values[c] } });
     },
-    'colour.swatch.set': (p) => {
+    'colour.swatch.set': (p, call) => {
       const c = String(p['colourId']);
+      if (p['name'] === '') return fail('arg.invalid', 'a name cannot be empty');
+      if (call.dryRun) return ok({ swatch: swatch(c) });
+      if (typeof p['deformable'] === 'boolean') flags[c] = p['deformable'];
+      if (typeof p['kind'] === 'string') kinds[c] = p['kind'];
       if (typeof p['rgba'] === 'string') values[c] = p['rgba'];
+      const given = p['values'] as Record<string, { rgba?: string }> | undefined;
+      if (typeof given?.['sty_day']?.rgba === 'string') values[c] = given['sty_day'].rgba;
       if (typeof p['name'] === 'string') names[c] = p['name'];
       queueMicrotask(() => {
         h.event('colour.swatch.changed', {
@@ -93,7 +119,14 @@ function mount() {
       h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: c, change: 'edited' });
     });
   };
-  return { h, values, elsewhere, renamed };
+  /** Undo of a kind switch: the swatch is solid again. */
+  const undoKind = (c: string) => {
+    kinds[c] = 'solid';
+    act(() => {
+      h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: c, change: 'edited' });
+    });
+  };
+  return { h, values, elsewhere, renamed, undoKind };
 }
 
 const el = (id: string) => {
@@ -196,6 +229,68 @@ describe('the colour editor (G-5, the reduced form)', () => {
     expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
   });
 
+  it('the previous chip goes back to the colour the editor opened with and leaves no edit (G-25 item 6)', async () => {
+    const { h, elsewhere } = mount();
+    await loaded();
+    const chip = () => el('colourEditor.previousChip');
+    expect(chip().tagName).toBe('BUTTON');
+    expect(chip().style.background).toContain('rgba(242, 211, 180');
+    typeIn('colourEditor.field.r', '0');
+    await waitFor(() => {
+      expect(relays(h).at(-1)?.value).toEqual({ rgba: '#00D3B4FF' });
+    });
+    act(() => {
+      chip().click();
+    });
+    expect(input('colourEditor.field.r').value).toBe('242');
+    await waitFor(() => {
+      expect(relays(h).at(-1)?.value).toBeNull();
+    });
+    expect(sent(h, 'colour.swatch.set')).toEqual([]);
+    // Changed and committed elsewhere since: the chip still shows the colour at the open, and going back to it is a
+    // change of its own, committed at once (no edit is left for OK).
+    elsewhere('col_skin', '#112233FF');
+    await waitFor(() => {
+      expect(input('colourEditor.field.r').value).toBe('17');
+    });
+    expect(chip().style.background).toContain('rgba(242, 211, 180');
+    act(() => {
+      chip().click();
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.set')).toEqual([
+        { colourId: 'col_skin', styleId: 'sty_day', rgba: '#F2D3B4FF' },
+      ]);
+    });
+    act(() => {
+      el('colourEditor.ok').click();
+    });
+    await waitFor(() => {
+      expect(h.editorDone).toBe(1);
+    });
+    expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+  });
+
+  it('Alpha has a slider beside its field (G-25 item 9): both show and set one value', async () => {
+    const { h } = mount();
+    await loaded();
+    const slider = () => el('colourEditor.alphaSlider') as HTMLInputElement;
+    expect([slider().min, slider().max, slider().value]).toEqual(['0', '255', '255']);
+    act(() => {
+      fireEvent.change(slider(), { target: { value: '64' } });
+    });
+    expect(input('colourEditor.field.a').value).toBe('64');
+    await waitFor(() => {
+      expect(relays(h).at(-1)?.value).toEqual({ rgba: '#F2D3B440' });
+    });
+    typeIn('colourEditor.field.a', '300');
+    expect(slider().value).toBe('255');
+    // The components are named where a person sees them, not only to a reader; the slider's own letter comes first.
+    expect(
+      [...document.querySelectorAll('.colour-editor-letter')].slice(1).map((e) => e.textContent),
+    ).toEqual(['H', 'S', 'V', 'R', 'G', 'B', 'Alpha']);
+  });
+
   it('a change elsewhere to the edited value drops the edit with a line; a rename keeps it', async () => {
     const { h, elsewhere, renamed } = mount();
     await loaded();
@@ -227,13 +322,210 @@ describe('the colour editor (G-5, the reduced form)', () => {
     expect(sent(h, 'colour.swatch.set')).toEqual([]);
   });
 
+  const typeName = (text: string) => {
+    act(() => {
+      fireEvent.change(el('colourEditor.name'), { target: { value: text } });
+    });
+    act(() => {
+      fireEvent.blur(el('colourEditor.name'));
+    });
+  };
+  const close = async (h: ScriptedHost, button: 'ok' | 'cancel') => {
+    act(() => {
+      el(`colourEditor.${button}`).click();
+    });
+    await waitFor(() => {
+      expect(h.editorDone).toBe(1);
+    });
+  };
+
+  it('name, Deformable and colour of one session are one command at OK, and none at Cancel (C71B-R1B-03)', async () => {
+    for (const button of ['ok', 'cancel'] as const) {
+      const { h } = mount();
+      await loaded();
+      typeName('Crimson');
+      act(() => {
+        el('colourEditor.deformable').click();
+      });
+      expect((el('colourEditor.deformable') as HTMLInputElement).checked).toBe(true);
+      typeIn('colourEditor.field.r', '220');
+      await waitFor(() => {
+        expect(relays(h).at(-1)?.value).toEqual({ rgba: '#DCD3B4FF' });
+      });
+      expect(sent(h, 'colour.swatch.set')).toEqual([]);
+      await close(h, button);
+      expect(sent(h, 'colour.swatch.set')).toEqual(
+        button === 'ok'
+          ? [
+              {
+                colourId: 'col_skin',
+                styleId: 'sty_day',
+                rgba: '#DCD3B4FF',
+                name: 'Crimson',
+                deformable: true,
+              },
+            ]
+          : [],
+      );
+      expect(relays(h).at(-1)?.value).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('the flag alone is sent alone, and put back is no change', async () => {
+    const { h } = mount();
+    await loaded();
+    const flag = () => el('colourEditor.deformable') as HTMLInputElement;
+    for (const on of [true, false, true]) {
+      act(() => {
+        flag().click();
+      });
+      expect(flag().checked).toBe(on);
+    }
+    await close(h, 'ok');
+    // No style and no value: the kernel names this step for the flag (03 §15.2).
+    expect(sent(h, 'colour.swatch.set')).toEqual([{ colourId: 'col_skin', deformable: true }]);
+  });
+
+  it('a name the kernel refuses is told while the editor is open and never takes the colour with it', async () => {
+    const { h } = mount();
+    await loaded();
+    typeIn('colourEditor.field.r', '0');
+    typeName('');
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('a name cannot be empty');
+    });
+    // OK keeps the editor open with the reason (ruling G-28 item 2).
+    act(() => {
+      el('colourEditor.ok').click();
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(sent(h, 'colour.editor.close')).toEqual([]);
+    expect(document.body.textContent).toContain('a name cannot be empty');
+    // The window's own close has no one to ask: the colour is committed, the name is not.
+    act(() => {
+      h.event('shell.colourEditor', { open: false, commit: true });
+    });
+    await waitFor(() => {
+      expect(h.editorDone).toBe(1);
+    });
+    expect(sent(h, 'colour.swatch.set')).toEqual([
+      { colourId: 'col_skin', styleId: 'sty_day', rgba: '#00D3B4FF' },
+    ]);
+  });
+
+  it('a name still being typed is committed by a close that never leaves the field', async () => {
+    const { h } = mount();
+    await loaded();
+    act(() => {
+      fireEvent.change(el('colourEditor.name'), { target: { value: 'Crimson' } });
+    });
+    act(() => {
+      h.event('shell.colourEditor', { open: false, commit: true });
+    });
+    await waitFor(() => {
+      expect(h.editorDone).toBe(1);
+    });
+    expect(sent(h, 'colour.swatch.set')).toEqual([{ colourId: 'col_skin', name: 'Crimson' }]);
+  });
+
+  it('a rename elsewhere drops a pending name, and the rest of the edit with it', async () => {
+    const { h, renamed } = mount();
+    await loaded();
+    typeIn('colourEditor.field.r', '0');
+    typeName('Crimson');
+    renamed('col_skin', 'Skin tone');
+    await waitFor(() => {
+      expect(el('colourEditor.line').textContent).toContain('changed elsewhere');
+    });
+    expect((el('colourEditor.name') as HTMLInputElement).value).toBe('Skin tone');
+    expect(input('colourEditor.field.r').value).toBe('242');
+    await close(h, 'ok');
+    expect(sent(h, 'colour.swatch.set')).toEqual([]);
+  });
+
+  const switchKind = async (h: ScriptedHost, value: string) => {
+    act(() => {
+      fireEvent.change(el('colourEditor.kind'), { target: { value } });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.set').some((p) => 'kind' in p)).toBe(true);
+      expect((el('colourEditor.kind') as HTMLSelectElement).value).toBe(value);
+    });
+  };
+
+  it('Shape and the gradient bar are shown for a solid, disabled with the reason; a gradient enables them (G-28)', async () => {
+    const { h } = mount();
+    await loaded();
+    const shape = () => el('colourEditor.shape') as HTMLSelectElement;
+    expect(shape().disabled).toBe(true);
+    expect(shape().title).toContain('Choose Gradient in Kind');
+    expect(el('colourEditor.gradientBar').getAttribute('aria-disabled')).toBe('true');
+    await switchKind(h, 'gradient');
+    expect(shape().disabled).toBe(false);
+    expect(el('colourEditor.gradientBar').getAttribute('aria-disabled')).toBe('false');
+    act(() => {
+      fireEvent.change(shape(), { target: { value: 'radialGradient' } });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.set').map((p) => p['kind'])).toEqual([
+        'linearGradient',
+        'radialGradient',
+      ]);
+    });
+  });
+
+  it('Cancel after a kind switch puts the swatch back as the session found it (G-28 item 2)', async () => {
+    const { h, values } = mount();
+    await loaded();
+    typeIn('colourEditor.field.r', '0');
+    await switchKind(h, 'gradient');
+    expect(values['col_skin']).toBe('#00D3B4FF');
+    await close(h, 'cancel');
+    expect(sent(h, 'colour.swatch.set')).toEqual([
+      { colourId: 'col_skin', styleId: 'sty_day', rgba: '#00D3B4FF' },
+      { colourId: 'col_skin', kind: 'linearGradient' },
+      {
+        colourId: 'col_skin',
+        name: 'Skin',
+        kind: 'solid',
+        deformable: false,
+        values: { sty_day: { rgba: '#F2D3B4FF' } },
+      },
+    ]);
+    expect(values['col_skin']).toBe('#F2D3B4FF');
+  });
+
+  it('a swatch changed by someone else after the kind switch is left as they made it at Cancel', async () => {
+    const { h, elsewhere } = mount();
+    await loaded();
+    await switchKind(h, 'gradient');
+    elsewhere('col_skin', '#112233FF');
+    await close(h, 'cancel');
+    expect(sent(h, 'colour.swatch.set')).toEqual([{ colourId: 'col_skin', kind: 'linearGradient' }]);
+  });
+
+  it('undo during an open session takes the committed kind back, and Cancel then sends nothing', async () => {
+    const { h, undoKind } = mount();
+    await loaded();
+    await switchKind(h, 'gradient');
+    undoKind('col_skin');
+    await waitFor(() => {
+      expect((el('colourEditor.kind') as HTMLSelectElement).value).toBe('solid');
+    });
+    await close(h, 'cancel');
+    expect(sent(h, 'colour.swatch.set')).toEqual([{ colourId: 'col_skin', kind: 'linearGradient' }]);
+  });
+
   it("the editor's own commit does not drop an edit made while it was in flight", async () => {
     const { h } = mount();
     // The commit's answer is held until released; its change event arrives meanwhile.
     let release: () => void = () => undefined;
     const set = h.handlers['colour.swatch.set'];
     h.handlers['colour.swatch.set'] = (p, sentSoFar) =>
-      typeof p['rgba'] === 'string'
+      p['rgba'] === '#00D3B4FF'
         ? new Promise((resolve) => {
             release = () => {
               resolve(set?.(p, sentSoFar));
@@ -247,7 +539,7 @@ describe('the colour editor (G-5, the reduced form)', () => {
     });
     // A kind switch commits the pending value first (design note 3 §4.3).
     act(() => {
-      fireEvent.change(el('colourEditor.kind'), { target: { value: 'linearGradient' } });
+      fireEvent.change(el('colourEditor.kind'), { target: { value: 'gradient' } });
     });
     await waitFor(() => {
       expect(sent(h, 'colour.swatch.set')).toEqual([
@@ -262,15 +554,18 @@ describe('the colour editor (G-5, the reduced form)', () => {
     act(() => {
       release();
     });
+    // The newer edit is committed before the switch: none is dropped, no line.
     await waitFor(() => {
-      expect(sent(h, 'colour.swatch.set')).toContainEqual({ colourId: 'col_skin', kind: 'linearGradient' });
+      expect(sent(h, 'colour.swatch.set')).toEqual([
+        { colourId: 'col_skin', styleId: 'sty_day', rgba: '#00D3B4FF' },
+        { colourId: 'col_skin', styleId: 'sty_day', rgba: '#0001B4FF' },
+        { colourId: 'col_skin', kind: 'linearGradient' },
+      ]);
     });
-    // The commit's own change event and the re-reads find the committed value: the newer edit stays, no line.
     await act(async () => {
       await new Promise((r) => setTimeout(r, 50));
     });
     expect(input('colourEditor.field.g').value).toBe('1');
     expect(document.querySelector('[data-tt-id="colourEditor.line"]')).toBeNull();
-    expect(relays(h).at(-1)?.value).toEqual({ rgba: '#0001B4FF' });
   });
 });

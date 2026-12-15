@@ -1,4 +1,4 @@
-//! The interactive canvas's render-list product format, TTRD 1.0 (M4 C4.2b; design note 1 §2 and §8; ADR-0007
+//! The interactive canvas's render-list product format, TTRD 1.1 (M4 C4.2b; design note 1 §2 and §8; ADR-0007
 //! decisions 1, 2 and 4).
 //!
 //! One drawing at one revision and zoom bucket, tessellated here so the webview only decodes and uploads (ADR-0007
@@ -28,8 +28,10 @@ use crate::{El, Item, Paint, Rgba, Rule};
 pub const MAGIC: [u8; 4] = *b"TTRD";
 /// The major version this crate writes and reads.
 pub const MAJOR: u16 = 1;
-/// The minor version this crate writes.
+/// The minor version of a payload without texture meshes and object tags: 1.0, byte for byte.
 pub const MINOR: u16 = 0;
+/// The minor version of a payload with a texture mesh or an object tag (M7 C7.1b; `docs/canvas-format.md` §4.5, §4.6).
+pub const MINOR_PAINTS: u16 = 1;
 /// The header's length.
 pub const HEADER_LEN: usize = 80;
 /// The record kind of a solid mesh.
@@ -159,6 +161,43 @@ pub enum Record {
         /// The slot holding its mean colour.
         slot: u16,
     },
+}
+
+/// What a texture mesh adds to its geometry (1.1, `docs/canvas-format.md` §4.5). Its record is a [`Record::Solid`] whose
+/// slot holds the image's mean colour. On the wire it is a gradient of that one colour whose reserved field names the
+/// image's entry in the colour table, so a 1.0 reader draws the mean colour, as 1.0 did.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextureFill {
+    /// The record's place in the payload.
+    pub record: usize,
+    /// Repeated (Tile on), or the unit square alone.
+    pub tile: bool,
+    /// The image's width in pixels.
+    pub width: u16,
+    /// The image's height in pixels.
+    pub height: u16,
+    /// The image entry id: the id of a texture slot of the colour table.
+    pub image_id: String,
+    /// Drawing → unit space; the image covers the unit square, its first row at v = 0.
+    pub drawing_to_unit: [f32; 6],
+}
+
+/// What records carry beside their geometry (1.1): their flags words in record order (missing: 0) and the texture
+/// meshes in record order.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Paints {
+    /// Each record's flags word: bits 1 to 15 an object's tag ([`object_tag`]), bit 0 the skin's rigid fill (§18.2).
+    pub flags: Vec<u16>,
+    /// The texture meshes.
+    pub textures: Vec<TextureFill>,
+}
+
+/// The tag of a drawing's object in its gradient and texture records' flags (1.1, §4.6): 15 bits of its local id's
+/// FNV-1a hash, never 0, so the window finds the records of the Edit Texture tool's object.
+#[must_use]
+pub fn object_tag(id: &str) -> u16 {
+    let h = id.bytes().fold(0x811c_9dc5_u32, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193));
+    (((h >> 16) ^ h) & 0x7fff).max(1) as u16
 }
 
 /// One drawing in the canvas format.
@@ -443,8 +482,31 @@ pub fn tessellate(items: &[CanvasItem], bucket: i16) -> Vec<Record> {
 /// [`tessellate`], with stroke joins round (`joins`) or not (approximate pencil strokes: only the caps are round).
 #[must_use]
 pub fn tessellate_with(items: &[CanvasItem], bucket: i16, joins: bool) -> Vec<Record> {
+    tessellate_painted(items, &[], bucket, joins).0
+}
+
+/// What the canvas knows of an item's paint beside the item: the object's tag and, for a texture fill, its image.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ItemPaint {
+    /// [`object_tag`] of the object the item draws (0: none).
+    pub tag: u16,
+    /// The image entry of a texture fill: its mesh becomes a texture mesh; without one it is drawn in its slot's colour.
+    pub image: Option<String>,
+}
+
+/// [`tessellate_with`] with each item's [`ItemPaint`] (a missing one: none): the gradient and texture records carry their
+/// object's tag, the texture records their image and mapping.
+#[must_use]
+pub fn tessellate_painted(
+    items: &[CanvasItem],
+    item_paints: &[ItemPaint],
+    bucket: i16,
+    joins: bool,
+) -> (Vec<Record>, Paints) {
+    let none = ItemPaint::default();
     let tol = tolerance(bucket);
     let mut records = Vec::new();
+    let mut paints = Paints::default();
     let mut solid = Mesh::default();
     let mut flush = |solid: &mut Mesh, records: &mut Vec<Record>| {
         if !solid.is_empty() {
@@ -452,7 +514,12 @@ pub fn tessellate_with(items: &[CanvasItem], bucket: i16, joins: bool) -> Vec<Re
             records.push(Record::Solid { vertices: m.vertices, indices: m.indices });
         }
     };
-    let mut stack: Vec<([f64; 6], &CanvasItem, &Item)> = items.iter().rev().map(|c| (IDENTITY, c, &c.item)).collect();
+    let mut stack: Vec<([f64; 6], (&CanvasItem, &ItemPaint), &Item)> = items
+        .iter()
+        .enumerate()
+        .rev()
+        .map(|(i, c)| (IDENTITY, (c, item_paints.get(i).unwrap_or(&none)), &c.item))
+        .collect();
     while let Some((m, ci, item)) = stack.pop() {
         match item {
             Item::Layer { transform, items: inner } => {
@@ -474,8 +541,8 @@ pub fn tessellate_with(items: &[CanvasItem], bucket: i16, joins: bool) -> Vec<Re
                     .into_iter()
                     .map(|(l, _)| l.into_iter().map(|p| apply(&m, p)).collect())
                     .collect();
-                emit(&mut records, &mut solid, &mut flush, ci, paint, &m, |mesh| {
-                    fill_rings(&rings, *rule, tol, ci.slot, 0, mesh)
+                emit((&mut records, &mut paints), &mut solid, &mut flush, ci, paint, &m, |mesh| {
+                    fill_rings(&rings, *rule, tol, ci.0.slot, 0, mesh)
                 });
             }
             Item::Stroke { path, width, paint } => {
@@ -492,14 +559,14 @@ pub fn tessellate_with(items: &[CanvasItem], bucket: i16, joins: bool) -> Vec<Re
                         pieces.push(piece.into_iter().map(|p| apply(&m, p)).collect());
                     }
                 }
-                emit(&mut records, &mut solid, &mut flush, ci, paint, &m, |mesh| {
-                    fill_rings(&pieces, Rule::NonZero, tol, ci.slot, VERTEX_STROKE, mesh)
+                emit((&mut records, &mut paints), &mut solid, &mut flush, ci, paint, &m, |mesh| {
+                    fill_rings(&pieces, Rule::NonZero, tol, ci.0.slot, VERTEX_STROKE, mesh)
                 });
             }
         }
     }
     flush(&mut solid, &mut records);
-    records
+    (records, paints)
 }
 
 const IDENTITY: [f64; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
@@ -518,14 +585,23 @@ fn local_tolerance(m: &[f64; 6], tol: f64) -> Option<f64> {
 
 /// Adds one item's triangles to the right record.
 fn emit(
-    records: &mut Vec<Record>,
+    (records, paints): (&mut Vec<Record>, &mut Paints),
     solid: &mut Mesh,
     flush: &mut impl FnMut(&mut Mesh, &mut Vec<Record>),
-    ci: &CanvasItem,
+    (ci, own): (&CanvasItem, &ItemPaint),
     paint: &Paint,
     m: &[f64; 6],
     build: impl FnOnce(&mut Mesh) -> bool,
 ) {
+    // The record just pushed carries the object's tag.
+    let tag = |records: &[Record], paints: &mut Paints| {
+        if own.tag != 0 {
+            paints.flags.resize(records.len(), 0);
+            if let Some(f) = paints.flags.last_mut() {
+                *f = own.tag << 1;
+            }
+        }
+    };
     match (paint, &ci.bitmap) {
         (Paint::Image { width, height, unit_to_pixel, .. }, Some(image)) => {
             let u2d = compose(m, unit_to_pixel);
@@ -563,9 +639,31 @@ fn emit(
                     vertices: mesh.vertices,
                     indices: mesh.indices,
                 });
+                tag(records, paints);
             }
         }
-        // Solid colours, and texture fills drawn with their mean colour (SI-137).
+        (Paint::Image { width, height, unit_to_pixel, repeat, .. }, None) if own.image.is_some() => {
+            let (Some(image), Some(d2u)) = (&own.image, invert(&compose(m, unit_to_pixel))) else {
+                // A degenerate mapping: the mean colour, as a solid.
+                build(solid);
+                return;
+            };
+            let mut mesh = Mesh::default();
+            if build(&mut mesh) {
+                flush(solid, records);
+                paints.textures.push(TextureFill {
+                    record: records.len(),
+                    tile: *repeat,
+                    width: *width,
+                    height: *height,
+                    image_id: image.clone(),
+                    drawing_to_unit: f32x6(&d2u),
+                });
+                records.push(Record::Solid { vertices: mesh.vertices, indices: mesh.indices });
+                tag(records, paints);
+            }
+        }
+        // Solid colours, and a texture whose image is not named, in its mean colour (SI-137).
         _ => {
             build(solid);
         }
@@ -607,14 +705,15 @@ fn padded(n: usize) -> usize {
     n.div_ceil(4) * 4
 }
 
-/// The byte length of a record.
-fn record_len(r: &Record) -> usize {
+/// The byte length of a record, a texture mesh's when it has a `texture`: a gradient's of two stops.
+fn record_len(r: &Record, texture: Option<&TextureFill>) -> usize {
     let mesh = |v: &[Vertex], i: &[u32]| 8 + v.len() * VERTEX_LEN + i.len() * 4;
-    8 + match r {
-        Record::Solid { vertices, indices } => mesh(vertices, indices),
-        Record::Gradient { stops, vertices, indices, .. } => 4 + 24 + stops.len() * 8 + mesh(vertices, indices),
-        Record::Bitmap { image_id, .. } => 4 + 32 + 4 + padded(image_id.len()) + 4,
-    }
+    8 + texture.map_or(0, |_| 4 + 24 + 2 * 8)
+        + match r {
+            Record::Solid { vertices, indices } => mesh(vertices, indices),
+            Record::Gradient { stops, vertices, indices, .. } => 4 + 24 + stops.len() * 8 + mesh(vertices, indices),
+            Record::Bitmap { image_id, .. } => 4 + 32 + 4 + padded(image_id.len()) + 4,
+        }
 }
 
 /// A refusal of the encoder: the drawing does not fit the format's fields.
@@ -627,15 +726,25 @@ pub struct EncodeError(pub String);
 /// # Errors
 /// [`EncodeError`] when a field does not fit.
 pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
+    encode_painted(d, &Paints::default())
+}
+
+/// [`encode`] with the records' object tags and texture meshes (1.1). Without any the bytes are 1.0's.
+///
+/// # Errors
+/// [`EncodeError`] when a field does not fit, a texture names a record that is not a solid mesh, or its image has no
+/// texture slot.
+pub fn encode_painted(d: &CanvasDrawing, paints: &Paints) -> Result<Vec<u8>, EncodeError> {
     let id = d.identity.drawing_id.as_bytes();
     if id.len() != 26 {
         return Err(EncodeError(format!("drawing id of {} bytes", id.len())));
     }
     let fit = |n: usize, what: &str| u32::try_from(n).map_err(|_| EncodeError(format!("{what}: {n}")));
-    let mut out = Vec::with_capacity(HEADER_LEN + d.records.iter().map(record_len).sum::<usize>());
+    let mut out = Vec::with_capacity(HEADER_LEN + d.records.iter().map(|r| record_len(r, None)).sum::<usize>());
+    let plain = paints.textures.is_empty() && paints.flags.iter().all(|f| *f == 0);
     out.extend_from_slice(&MAGIC);
     out.extend_from_slice(&MAJOR.to_le_bytes());
-    out.extend_from_slice(&MINOR.to_le_bytes());
+    out.extend_from_slice(&(if plain { MINOR } else { MINOR_PAINTS }).to_le_bytes());
     out.extend_from_slice(&(HEADER_LEN as u16).to_le_bytes());
     out.extend_from_slice(&d.identity.bucket.to_le_bytes());
     out.extend_from_slice(&fit(d.slots.len(), "colour slots")?.to_le_bytes());
@@ -647,17 +756,18 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
     for v in d.bounds {
         out.extend_from_slice(&v.to_le_bytes());
     }
-    write_body(&mut out, &d.slots, &d.records, &[])?;
+    write_body(&mut out, &d.slots, &d.records, paints)?;
     Ok(out)
 }
 
-/// The colour table and the records (§3, §4), shared by TTRD and TTSK (§18). `flags` are the records' flags in order
-/// (TTSK 1.1's rigid-fill bit, §18.2); a record past its end is written with 0, as TTRD 1.0 writes every record.
+/// The colour table and the records (§3, §4), shared by TTRD and TTSK (§18). `paints.flags` are the records' flags in
+/// order (TTSK 1.1's rigid-fill bit, §18.2; an object's tag, §4.6); a record past its end is written with 0, as TTRD 1.0
+/// writes every record.
 pub(crate) fn write_body(
     out: &mut Vec<u8>,
     slots: &[Slot],
     records: &[Record],
-    flags: &[u16],
+    paints: &Paints,
 ) -> Result<(), EncodeError> {
     let fit = |n: usize, what: &str| u32::try_from(n).map_err(|_| EncodeError(format!("{what}: {n}")));
     for s in slots {
@@ -683,16 +793,44 @@ pub(crate) fn write_body(
         }
         Ok(())
     };
+    let textures: std::collections::BTreeMap<usize, &TextureFill> =
+        paints.textures.iter().map(|t| (t.record, t)).collect();
+    if textures.len() != paints.textures.len()
+        || textures.keys().any(|i| !matches!(records.get(*i), Some(Record::Solid { .. })))
+    {
+        return Err(EncodeError("a texture that names no solid mesh of its own".into()));
+    }
     for (i, r) in records.iter().enumerate() {
         let start = out.len();
-        let (kind, len) = match r {
-            Record::Solid { .. } => (KIND_SOLID, record_len(r)),
-            Record::Gradient { .. } => (KIND_GRADIENT, record_len(r)),
-            Record::Bitmap { .. } => (KIND_BITMAP, record_len(r)),
+        let texture = textures.get(&i).copied();
+        let len = record_len(r, texture);
+        let kind = match r {
+            Record::Solid { .. } if texture.is_some() => KIND_GRADIENT,
+            Record::Solid { .. } => KIND_SOLID,
+            Record::Gradient { .. } => KIND_GRADIENT,
+            Record::Bitmap { .. } => KIND_BITMAP,
         };
         out.extend_from_slice(&kind.to_le_bytes());
-        out.extend_from_slice(&flags.get(i).copied().unwrap_or(0).to_le_bytes());
+        out.extend_from_slice(&paints.flags.get(i).copied().unwrap_or(0).to_le_bytes());
         out.extend_from_slice(&fit(len, "record length")?.to_le_bytes());
+        if let (Some(t), Record::Solid { vertices, .. }) = (texture, r) {
+            let image = slots
+                .iter()
+                .position(|s| s.kind == SlotKind::Texture && s.id == t.image_id)
+                .and_then(|i| u16::try_from(i + 1).ok())
+                .ok_or_else(|| EncodeError(format!("no colour slot holds the image `{}`", t.image_id)))?;
+            let mean = vertices.first().and_then(|v| slots.get(usize::from(v.slot))).map_or([0, 0, 0, 0], |s| s.rgba);
+            out.push(u8::from(t.tile));
+            out.push(2);
+            out.extend_from_slice(&image.to_le_bytes());
+            for v in t.drawing_to_unit {
+                out.extend_from_slice(&v.to_le_bytes());
+            }
+            for side in [t.width, t.height] {
+                out.extend_from_slice(&f32::from(side).to_le_bytes());
+                out.extend_from_slice(&mean);
+            }
+        }
         match r {
             Record::Solid { vertices, indices } => mesh(out, vertices, indices)?,
             Record::Gradient { radial, drawing_to_unit, stops, vertices, indices } => {
@@ -778,12 +916,23 @@ impl<'a> Reader<'a> {
     }
 }
 
-/// Reads the colour table and the records (§3, §4) under V4-V9, shared by TTRD and TTSK (§18).
-/// A payload body: the colour table, the records and each record's flags.
-pub(crate) type Body = (Vec<Slot>, Vec<Record>, Vec<u16>);
+/// Whether a stop position is the width or height of an image (§4.5).
+fn whole_side(v: f32) -> bool {
+    v.fract() == 0.0 && (1.0..=65_535.0).contains(&v)
+}
 
-/// The colour table, the records and the records' flags (read as given: reserved bits are ignored, never refused).
-pub(crate) fn read_body(r: &mut Reader<'_>, slot_count: u32, record_count: u32) -> Result<Body, FormatError> {
+/// A payload body: the colour table, the records, and each record's flags with the texture meshes.
+pub(crate) type Body = (Vec<Slot>, Vec<Record>, Paints);
+
+/// Reads the colour table and the records (§3, §4) under V4-V9, shared by TTRD and TTSK (§18). The records' flags are
+/// read as given: reserved bits are ignored, never refused. With `textures` (TTRD 1.1) a gradient record that names an
+/// image is a texture mesh; a reserved field that names none is ignored.
+pub(crate) fn read_body(
+    r: &mut Reader<'_>,
+    slot_count: u32,
+    record_count: u32,
+    textures: bool,
+) -> Result<Body, FormatError> {
     let b = r.b;
     let mut slots = Vec::new();
     for _ in 0..slot_count {
@@ -799,11 +948,11 @@ pub(crate) fn read_body(r: &mut Reader<'_>, slot_count: u32, record_count: u32) 
         if u32::from(s) < slot_count { Ok(s) } else { Err(bad("V7", format!("colour slot {s} of {slot_count}"))) }
     };
     let mut records = Vec::new();
-    let mut flags = Vec::new();
+    let mut paints = Paints::default();
     for n in 0..record_count {
         let start = r.at;
         let kind = r.u16("record kind")?;
-        flags.push(r.u16("record flags")?);
+        paints.flags.push(r.u16("record flags")?);
         let len = r.u32("record length")? as usize;
         if len < 8 || start.checked_add(len).is_none_or(|e| e > b.len()) {
             return Err(bad("V5", format!("record {n} of {len} bytes overruns the payload")));
@@ -849,7 +998,7 @@ pub(crate) fn read_body(r: &mut Reader<'_>, slot_count: u32, record_count: u32) 
                     other => return Err(bad("V8", format!("record {n}: unknown gradient kind {other}"))),
                 };
                 let stop_count = usize::from(rr.u8("stop count")?);
-                let _ = rr.u16("reserved")?;
+                let image = rr.u16("image slot")?;
                 let mut m = [0f32; 6];
                 for v in &mut m {
                     *v = rr.f32("gradient matrix")?;
@@ -861,7 +1010,21 @@ pub(crate) fn read_body(r: &mut Reader<'_>, slot_count: u32, record_count: u32) 
                     stops.push((p, [c[0], c[1], c[2], c[3]]));
                 }
                 let (vertices, indices) = mesh(&mut rr)?;
-                Record::Gradient { radial, drawing_to_unit: m, stops, vertices, indices }
+                let image = image.checked_sub(1).and_then(|i| slots.get(usize::from(i)));
+                match (image.filter(|s| textures && s.kind == SlotKind::Texture), stops.as_slice()) {
+                    (Some(s), [(w, _), (h, _)]) if whole_side(*w) && whole_side(*h) => {
+                        paints.textures.push(TextureFill {
+                            record: records.len(),
+                            tile: radial,
+                            width: *w as u16,
+                            height: *h as u16,
+                            image_id: s.id.clone(),
+                            drawing_to_unit: m,
+                        });
+                        Record::Solid { vertices, indices }
+                    }
+                    _ => Record::Gradient { radial, drawing_to_unit: m, stops, vertices, indices },
+                }
             }
             KIND_BITMAP => {
                 let width = rr.u16("bitmap width")?;
@@ -885,7 +1048,7 @@ pub(crate) fn read_body(r: &mut Reader<'_>, slot_count: u32, record_count: u32) 
         r.at = start + len;
         records.push(rec);
     }
-    Ok((slots, records, flags))
+    Ok((slots, records, paints))
 }
 
 pub(crate) fn is_ulid(id: &[u8]) -> bool {
@@ -901,6 +1064,14 @@ pub(crate) fn is_ulid(id: &[u8]) -> bool {
 /// # Errors
 /// [`FormatError`] naming the first rule the payload breaks.
 pub fn decode(b: &[u8]) -> Result<CanvasDrawing, FormatError> {
+    decode_painted(b).map(|(d, _)| d)
+}
+
+/// [`decode`] with the records' flags and texture meshes (1.1).
+///
+/// # Errors
+/// As [`decode`].
+pub fn decode_painted(b: &[u8]) -> Result<(CanvasDrawing, Paints), FormatError> {
     if b.len() < 4 || b[..4] != MAGIC {
         return Err(bad("V1", "not a TTRD payload (magic)"));
     }
@@ -934,9 +1105,10 @@ pub fn decode(b: &[u8]) -> Result<CanvasDrawing, FormatError> {
     for v in &mut bounds {
         *v = r.f32("bounds")?;
     }
-    let (slots, records, _) = read_body(&mut r, slot_count, record_count)?;
+    let (slots, records, paints) = read_body(&mut r, slot_count, record_count, true)?;
     if r.at != b.len() {
         return Err(bad("V5", format!("{} bytes after the last record", b.len() - r.at)));
     }
-    Ok(CanvasDrawing { identity: Identity { generation, rev, drawing_id, bucket }, flags, slots, records, bounds })
+    let identity = Identity { generation, rev, drawing_id, bucket };
+    Ok((CanvasDrawing { identity, flags, slots, records, bounds }, paints))
 }

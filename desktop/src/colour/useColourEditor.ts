@@ -12,11 +12,19 @@
 // - Condition 3: a change event naming the target re-reads it; when the target style's value is no longer the base
 //   value, the pending edit is dropped with a line. A change that leaves the value as it was (a rename, this window's
 //   own commit) keeps it.
+// - One step (ruling C71B-R1B-03; 03 lines 424-425): the name and the Deformable flag are pending with the value, so one
+//   session is one `colour.swatch.set`, and Cancel leaves all three as they were. A name is checked with a dry run as it
+//   is left; a refused one is never sent, and OK keeps the editor open on it.
+// - A kind switch is committed at once, so the artwork shows it (every style is converted, and a gradient needs its
+//   mappings). The kernel joins the person's commits of one session into one step. Cancel sends the swatch as the
+//   session found it, which takes that step away again; a swatch changed by others meanwhile is left as they made it
+//   (ruling G-28 item 2; design note 3 §4.2).
+// - The editor follows the swatch selected in the panel or a view (C71B-R1B-02): the kernel moves the target and says so
+//   in `shell.colourEditor`, as for any re-target.
 // - Condition 4: undo and redo are document changes and reach the editor only through condition 3.
-// - The scene's style for the target's palette changing (another scene, or `colour.sceneStyle.changed`): the pending
-//   value is committed to its own style, then the kernel is asked to open the editor again, so it follows the style the
-//   scene now uses (design note 3 §4.2).
-import { useCallback, useEffect, useRef, useState } from 'react';
+// - The scene's style for the target's palette changing (another scene, or another style) is a re-target too: the pending
+//   value is committed to its own style, then the editor shows the one the scene now uses (design note 3 §4.2).
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
 import { colourEditorTargetOf, type ColourEditorTarget } from '../ipc';
 import { useActions } from '../shell/actionsApi';
@@ -35,8 +43,17 @@ export interface ColourEditorState {
   readonly swatch: EditedSwatch | null;
   /** The target style's value at the last read or commit. */
   readonly base: EditValue | null;
+  /** The value the swatch had when the editor last targeted it: what the previous chip shows and goes back to (03
+   *  lines 474 and 488-489). A change of the swatch's kind starts it anew: the old kind's value no longer fits. */
+  readonly opened: EditValue | null;
   /** The edit not yet committed, or `null`. */
   readonly pending: EditValue | null;
+  /** The name being typed, or `null`: the swatch's own. */
+  readonly name: string | null;
+  /** Why the kernel does not take that name, or `null`. */
+  readonly nameRefusal: string | null;
+  /** The Deformable flag not yet committed, or `null`. */
+  readonly deformable: boolean | null;
   /** The line the editor shows (an edit dropped, the colour deleted), or `null`. */
   readonly line: string | null;
 }
@@ -44,9 +61,45 @@ export interface ColourEditorState {
 export const DROPPED_LINE = 'The colour was changed elsewhere; your edit was dropped.';
 export const DELETED_LINE = 'The colour was deleted.';
 
-const EMPTY: ColourEditorState = { target: null, swatch: null, base: null, pending: null, line: null };
+/** The one edit of a session: the value, the name and the flag (03 lines 424-425). */
+const NO_EDIT = { pending: null, name: null, nameRefusal: null, deformable: null } as const;
 
-function swatchOf(v: unknown): (EditedSwatch & { values: Record<string, unknown> }) | null {
+const EMPTY: ColourEditorState = {
+  target: null,
+  swatch: null,
+  base: null,
+  opened: null,
+  pending: null,
+  name: null,
+  nameRefusal: null,
+  deformable: null,
+  line: null,
+};
+
+type WholeSwatch = EditedSwatch & { values: Record<string, unknown> };
+
+/** Everything a session can change, as text: two reads of one swatch compare equal. */
+function stateOf(s: WholeSwatch): string {
+  const values = Object.keys(s.values)
+    .sort()
+    .map((k) => {
+      const v = editValueOf(s.values[k]);
+      return [k, v === null ? null : wireValue(v)];
+    });
+  return JSON.stringify([s.name, s.kind, s.deformable, values]);
+}
+
+/** The `colour.swatch.set` that puts a swatch back as it was: its kind, then every style's value. */
+function asItWas(s: WholeSwatch): Record<string, unknown> {
+  const values: Record<string, unknown> = {};
+  for (const [k, raw] of Object.entries(s.values)) {
+    const v = editValueOf(raw);
+    if (v) values[k] = wireValue(v);
+  }
+  return { colourId: s.colourId, name: s.name, kind: s.kind, deformable: s.deformable, values };
+}
+
+function swatchOf(v: unknown): WholeSwatch | null {
   if (typeof v !== 'object' || v === null) return null;
   const s = (v as Record<string, unknown>)['swatch'];
   if (typeof s !== 'object' || s === null) return null;
@@ -76,8 +129,20 @@ const sameTarget = (a: ColourEditorTarget | null, b: ColourEditorTarget | null) 
 export interface ColourEditorApi extends ColourEditorState {
   /** A control changed the value: it becomes the pending value and is relayed. */
   edit(v: EditValue): void;
-  /** Runs `work` on the chain after committing the pending value (a kind switch changes every style at once). */
-  afterCommit(work: () => Promise<unknown>): void;
+  /** Goes back to the value the swatch had when the editor last targeted it, and leaves no edit pending (the previous
+   *  chip; ruling G-25 item 6). */
+  revert(): void;
+  /** Switches the swatch's kind, for every style at once: the pending edit is committed first. */
+  switchKind(kind: EditedSwatch['kind']): void;
+  /** Whether the editor may close with its edit: false while the typed name is refused. */
+  mayAccept(): Promise<boolean>;
+  /** The name as typed; `null` goes back to the swatch's. */
+  typeName(text: string | null): void;
+  /** The name was left or entered: the kernel says whether it takes it. */
+  checkName(): void;
+  setDeformable(on: boolean): void;
+  /** The texture page's own commit: its form is this editor's pending edit while it is shown. */
+  readonly formCommitRef: RefObject<(() => Promise<unknown>) | null>;
 }
 
 export function useColourEditor(): ColourEditorApi {
@@ -113,6 +178,26 @@ export function useColourEditor(): ColourEditorApi {
     [engine],
   );
 
+  // The swatch as last read or committed, and what this session has committed of it: as the session found it, and as it
+  // left it (`stateOf`).
+  const whole = useRef<WholeSwatch | null>(null);
+  const session = useRef<{ was: WholeSwatch; left: string } | null>(null);
+
+  /** One `colour.swatch.set` of the session. */
+  const send = useCallback(
+    async (params: Record<string, unknown>) => {
+      const before = whole.current;
+      const env = await actions.run('colour.swatch.set', params);
+      const s = env.status === 'ok' ? swatchOf(env.result) : null;
+      if (s && before) {
+        whole.current = s;
+        session.current = { was: session.current?.was ?? before, left: stateOf(s) };
+      }
+      return s;
+    },
+    [actions],
+  );
+
   const read = useCallback(async () => {
     const t = st.current.target;
     if (!t) return;
@@ -120,6 +205,9 @@ export function useColourEditor(): ColourEditorApi {
     if (!sameTarget(t, st.current.target) || env.status !== 'ok') return;
     const s = swatchOf(env.result);
     if (!s) return;
+    whole.current = s;
+    // Changed by someone else, or undone: what the session committed is no longer there to take back.
+    if (session.current !== null && session.current.left !== stateOf(s)) session.current = null;
     const value = keepIndices(editValueOf(s.values[t.styleId]), st.current.base);
     const swatch: EditedSwatch = {
       colourId: s.colourId,
@@ -127,40 +215,83 @@ export function useColourEditor(): ColourEditorApi {
       kind: s.kind,
       deformable: s.deformable,
     };
-    if (st.current.base !== null && !sameValue(value, st.current.base) && st.current.pending !== null) {
-      set({ swatch, base: value, pending: null, line: DROPPED_LINE });
+    const opened =
+      st.current.opened === null || st.current.swatch?.kind !== s.kind ? value : st.current.opened;
+    const was = st.current;
+    const dropped =
+      (was.pending !== null && was.base !== null && !sameValue(value, was.base)) ||
+      (was.name !== null && was.swatch !== null && was.swatch.name !== s.name) ||
+      (was.deformable !== null && was.swatch !== null && was.swatch.deformable !== s.deformable);
+    if (dropped) {
+      set({ swatch, base: value, opened, ...NO_EDIT, line: DROPPED_LINE });
       await relayNow(null);
       return;
     }
-    set({ swatch, base: value });
+    set({ swatch, base: value, opened });
   }, [engine, relayNow, set]);
 
+  /** The typed name as the kernel judges it: a dry run, so a name the editor cannot keep is told while it is open. */
+  const judgeName = useCallback(async () => {
+    const { target: t, name, swatch } = st.current;
+    if (!t || name === null || name === swatch?.name) return;
+    const env = await engine.run('colour.swatch.set', { colourId: t.colourId, name }, { dryRun: true }).done;
+    if (st.current.name !== name || !sameTarget(t, st.current.target)) return;
+    set({ nameRefusal: env.status === 'ok' ? null : (env.error?.message ?? 'The name was not accepted.') });
+  }, [engine, set]);
+
+  const formCommitRef = useRef<(() => Promise<unknown>) | null>(null);
+
   const commit = useCallback(async () => {
-    const t = st.current.target;
-    const sent = st.current.pending;
-    if (!t || sent === null) return;
-    const env = await actions.run('colour.swatch.set', {
-      colourId: t.colourId,
-      styleId: t.styleId,
-      ...wireValue(sent),
-    });
-    const still = st.current.pending === sent;
-    if (env.status === 'ok') {
-      const s = swatchOf(env.result);
-      const base = s ? keepIndices(editValueOf(s.values[t.styleId]), sent) : st.current.base;
-      set(still ? { base, pending: null } : { base });
-    } else if (still) {
-      // Refused (the message is shown by `run`): the committed value is drawn again.
-      set({ pending: null });
+    await formCommitRef.current?.();
+    await judgeName();
+    const { target: t, pending: sent, name: typed, deformable: flag, swatch, nameRefusal } = st.current;
+    if (!t) return;
+    const name = typed !== null && typed !== swatch?.name && nameRefusal === null ? typed : null;
+    if (sent === null && name === null && flag === null) {
+      // A refused name, or one typed back: the swatch keeps its own.
+      if (typed !== null) set({ name: null, nameRefusal: null });
+      return;
     }
-    if (still) await relayNow(null);
-  }, [actions, relayNow, set]);
+    const s = await send({
+      colourId: t.colourId,
+      ...(sent === null ? {} : { styleId: t.styleId, ...wireValue(sent) }),
+      ...(name === null ? {} : { name }),
+      ...(flag === null ? {} : { deformable: flag }),
+    });
+    // What was changed again while the answer was on its way is a newer edit and stays.
+    const still = st.current.pending === sent;
+    const patch: { -readonly [K in keyof ColourEditorState]?: ColourEditorState[K] } = {};
+    if (still) patch.pending = null;
+    if (st.current.name === typed) Object.assign(patch, { name: null, nameRefusal: null });
+    if (st.current.deformable === flag) patch.deformable = null;
+    if (s) {
+      patch.swatch = { colourId: s.colourId, name: s.name, kind: s.kind, deformable: s.deformable };
+      patch.base = keepIndices(editValueOf(s.values[t.styleId]), sent ?? st.current.base);
+    }
+    // Refused (the message is shown by `run`): the committed value is drawn again.
+    set(patch);
+    if (still && sent !== null) await relayNow(null);
+  }, [judgeName, relayNow, send, set]);
+
+  /** Cancel: the pending edit goes, and what the session committed is taken back (03 lines 488-489). */
+  const cancel = useCallback(async () => {
+    set(NO_EDIT);
+    const found = () => session.current?.was ?? null;
+    if (found() === null) return;
+    // The swatch as it is now: a change by others whose event is still on its way is not overwritten.
+    await read();
+    const was = found();
+    if (was !== null) await send(asItWas(was));
+    session.current = null;
+  }, [read, send, set]);
 
   const retarget = useCallback(
     async (t: ColourEditorTarget) => {
       if (sameTarget(t, st.current.target)) return;
       await commit();
       await relayNow(null);
+      whole.current = null;
+      session.current = null;
       set({ ...EMPTY, target: t });
       await read();
     },
@@ -186,8 +317,11 @@ export function useColourEditor(): ColourEditorApi {
             }
             enqueue(async () => {
               if (p['commit'] === true) await commit();
-              else if (st.current.pending !== null) set({ pending: null });
+              else if (typeof p['deleted'] === 'string') set(NO_EDIT);
+              else await cancel();
               await relayNow(null);
+              whole.current = null;
+              session.current = null;
               set({ ...EMPTY, line: typeof p['deleted'] === 'string' ? DELETED_LINE : null });
               await engine.colourEditorDone?.();
             });
@@ -200,14 +334,6 @@ export function useColourEditor(): ColourEditorApi {
           case 'colour.palette.changed':
             if (t && p['paletteId'] === t.paletteId) enqueue(read);
             return;
-          case 'colour.sceneStyle.changed':
-            if (t && p['paletteId'] === t.paletteId) enqueue(() => follow(t));
-            return;
-          case 'app.state.changed': {
-            const changed = Array.isArray(p['changed']) ? (p['changed'] as unknown[]) : [];
-            if (t && changed.includes('scene')) enqueue(() => follow(t));
-            return;
-          }
           default:
             return;
         }
@@ -224,17 +350,11 @@ export function useColourEditor(): ColourEditorApi {
           if (t) await retarget(t);
         });
       });
-    /** The scene's style for the palette may have changed: commit to the style the edit was made in, then let the
-     *  kernel re-target the editor (its notice is a no-op when the style is the same). */
-    async function follow(t: ColourEditorTarget) {
-      await commit();
-      if (sameTarget(t, st.current.target)) await actions.run('colour.editor.open', { colourId: t.colourId });
-    }
     return () => {
       stopped = true;
       off?.();
     };
-  }, [actions, commit, engine, enqueue, read, relayNow, retarget, set]);
+  }, [cancel, commit, engine, enqueue, read, relayNow, retarget, set]);
 
   const edit = useCallback(
     (v: EditValue) => {
@@ -258,16 +378,61 @@ export function useColourEditor(): ColourEditorApi {
     [relayNow, set],
   );
 
-  const afterCommit = useCallback(
-    (work: () => Promise<unknown>) => {
+  const revert = useCallback(() => {
+    const was = st.current.opened;
+    if (was === null) return;
+    edit(was);
+    // The swatch was changed and committed meanwhile (by an agent, or by an edit this window committed): going back is
+    // then a change of its own, committed at once.
+    if (st.current.pending !== null) enqueue(commit);
+  }, [commit, edit, enqueue]);
+
+  const switchKind = useCallback(
+    (kind: EditedSwatch['kind']) => {
       enqueue(async () => {
         await commit();
-        await work();
+        // An edit made while that commit was out is committed too: the old kind's value does not fit the new one.
+        if (st.current.pending !== null) await commit();
+        const t = st.current.target;
+        if (t) await send({ colourId: t.colourId, kind });
         await read();
       });
     },
-    [commit, enqueue, read],
+    [commit, enqueue, read, send],
   );
 
-  return { ...state, edit, afterCommit };
+  const mayAccept = useCallback(async () => {
+    enqueue(judgeName);
+    await chain.current;
+    return st.current.nameRefusal === null;
+  }, [enqueue, judgeName]);
+
+  const typeName = useCallback(
+    (text: string | null) => {
+      if (st.current.target) set({ name: text, nameRefusal: null, line: null });
+    },
+    [set],
+  );
+  const checkName = useCallback(() => {
+    enqueue(judgeName);
+  }, [enqueue, judgeName]);
+  const setDeformable = useCallback(
+    (on: boolean) => {
+      const { target, swatch } = st.current;
+      if (target && swatch) set({ deformable: on === swatch.deformable ? null : on, line: null });
+    },
+    [set],
+  );
+
+  return {
+    ...state,
+    edit,
+    revert,
+    switchKind,
+    mayAccept,
+    typeName,
+    checkName,
+    setDeformable,
+    formCommitRef,
+  };
 }

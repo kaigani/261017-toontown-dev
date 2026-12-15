@@ -293,6 +293,167 @@ describe('the Colour panel (03 §2)', () => {
     });
   });
 
+  it('two moves in one revision, the first one’s read already out, end in the kernel’s order (G-25 item 1)', async () => {
+    // Four swatches a, b, c, d: an atomic batch moves a to 2 and then b to 2, and the kernel tells both at once, at
+    // one revision: c, a, b, d. Each one-swatch answer is of that revision and names a final place.
+    const ids = ['col_0', 'col_1', 'col_2', 'col_3'];
+    const after = ['col_2', 'col_0', 'col_1', 'col_3'];
+    let now = ids;
+    swatchCount = 4;
+    state = STATE;
+    const h = mount();
+    h.handlers['colour.swatch.list'] = () => {
+      const l = swatchList(4);
+      return ok({ ...l, swatches: now.map((id) => l.swatches.find((s) => s.colourId === id)) });
+    };
+    h.handlers['colour.swatch.get'] = async (p) => {
+      await new Promise((r) => setTimeout(r, 15));
+      const id = String(p['colourId']);
+      return {
+        ...(ok({
+          paletteId: 'pal_1',
+          index: now.indexOf(id),
+          swatch: palette(4).swatches.find((s) => s.colourId === id),
+        }) as Record<string, unknown>),
+        documentRev: 7,
+      };
+    };
+    await waitFor(() => swatchEl('col_3'));
+    await new Promise((r) => setTimeout(r, 30));
+    const order = () =>
+      [...document.querySelectorAll('[data-tt-id^="colour.swatch.col_"]')].map((e) =>
+        (e.getAttribute('data-tt-id') ?? '').replace('colour.swatch.', ''),
+      );
+    expect(order()).toEqual(ids);
+    now = after;
+    const moved = (id: string) => {
+      h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: id, change: 'moved' });
+    };
+    act(() => {
+      h.event('doc.changed', { documentRev: 7 });
+      moved('col_0');
+    });
+    // The first event's read is out before the second event arrives: they are in two reads.
+    await waitFor(() => {
+      expect(reads(h, 'colour.swatch.get')).toBe(1);
+    });
+    act(() => {
+      moved('col_1');
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 120));
+    });
+    expect(order()).toEqual(after);
+  });
+
+  it('a call that never reached the kernel is as a refused one: the palette is read whole (G-25 item 13)', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const h = mount();
+    await waitFor(() => swatchEl('col_2'));
+    await new Promise((r) => setTimeout(r, 20));
+    const whole = reads(h, 'colour.swatch.list');
+    h.handlers['colour.swatch.get'] = () => Promise.reject(new Error('the channel closed'));
+    act(() => {
+      h.event('doc.changed', { documentRev: 5 });
+      h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: 'col_1', change: 'edited' });
+    });
+    await waitFor(() => {
+      expect(reads(h, 'colour.swatch.list')).toBe(whole + 1);
+    });
+    // The whole read fails the same way: the panel shows no palette rather than one it could not read.
+    h.handlers['colour.swatch.list'] = () => Promise.reject(new Error('the channel closed'));
+    act(() => {
+      h.event('colour.palette.changed', { paletteId: 'pal_1' });
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="colour.swatches"]')).toBeNull();
+    });
+  });
+
+  it('a chip follows the editor’s pending value in the style shown, and lets go at the clear (G-25 item 10)', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const h = mount();
+    await waitFor(() => swatchEl('col_1'));
+    await new Promise((r) => setTimeout(r, 30));
+    const chip = () => swatchEl('col_1').querySelector<HTMLElement>('.chip')?.style.background ?? '';
+    const relay = (styleId: string, rgba: string | null) => {
+      act(() => {
+        h.emit(
+          'colour-preview',
+          JSON.stringify({ colourId: 'col_1', styleId, value: rgba === null ? null : { rgba } }),
+        );
+      });
+    };
+    expect(chip()).toContain('rgba(255, 0, 0');
+    const asked = h.sent.length;
+    relay('sty_day', '#00FF00FF');
+    await waitFor(() => {
+      expect(chip()).toContain('rgba(0, 255, 0');
+    });
+    // A clear with the palette up to date (a cancel) is the committed colour at once.
+    relay('sty_day', null);
+    expect(chip()).toContain('rgba(255, 0, 0');
+    // An edit in a style the panel does not show leaves the chip.
+    relay('sty_night', '#0000FFFF');
+    expect(chip()).toContain('rgba(255, 0, 0');
+    relay('sty_night', null);
+    // Nothing was written or read again for it, but the scene's style map the canvases use.
+    expect(h.sent.slice(asked).filter((s) => s.command !== 'colour.sceneStyles.get')).toEqual([]);
+
+    // A commit: the swatch's event, then the clear while the panel's read of it is still out. The chip does not go back
+    // to the old colour between the two.
+    relay('sty_day', '#00FF00FF');
+    let answer: () => void = () => undefined;
+    h.handlers['colour.swatch.get'] = () =>
+      new Promise((resolve) => {
+        answer = () => {
+          resolve({
+            ...(ok({
+              paletteId: 'pal_1',
+              index: 1,
+              swatch: solid('col_1', 'Ink', '#00FF00FF'),
+            }) as Record<string, unknown>),
+            documentRev: 9,
+          });
+        };
+      });
+    act(() => {
+      h.event('doc.changed', { documentRev: 9 });
+      h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: 'col_1', change: 'edited' });
+    });
+    await waitFor(() => {
+      expect(reads(h, 'colour.swatch.get')).toBeGreaterThan(0);
+    });
+    relay('sty_day', null);
+    expect(chip()).toContain('rgba(0, 255, 0');
+    await act(async () => {
+      answer();
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(chip()).toContain('rgba(0, 255, 0');
+  });
+
+  it('Delete on the focused list sends the button’s call, and nothing while the button is disabled (G-25 item 5)', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const h = mount();
+    await waitFor(() => swatchEl('col_0'));
+    const button = () => document.querySelector<HTMLButtonElement>('[data-tt-id="colour.deleteColour"]');
+    await waitFor(() => {
+      expect(button()?.disabled).toBe(false);
+    });
+    const list = document.querySelector('[data-tt-id="colour.swatches"]');
+    if (!list) throw new Error('no list');
+    act(() => {
+      fireEvent.keyDown(list, { key: 'Delete' });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.delete')).toEqual([{ colourId: 'col_0' }]);
+    });
+  });
+
   it('draws the style the swatch list answers, not one the window joins itself (design note 3 §3.6)', async () => {
     swatchCount = 3;
     state = STATE;

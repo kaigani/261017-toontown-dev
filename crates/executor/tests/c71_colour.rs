@@ -33,6 +33,11 @@ mod c71a_palettes;
 mod c71a_patches;
 #[path = "c71/prechecks.rs"]
 mod c71a_prechecks;
+// The scene, square and picture helpers.
+#[path = "c33_support/mod.rs"]
+mod c33_support;
+#[path = "c71/scene_styles.rs"]
+mod c71a_scene_styles;
 #[path = "c71/styles.rs"]
 mod c71a_styles;
 #[path = "c71/successor.rs"]
@@ -43,3 +48,5 @@ mod c71a_swatches;
 mod c71a_tint;
 #[path = "c71/usage.rs"]
 mod c71a_usage;
+#[path = "c71/view_paints.rs"]
+mod c71b_view_paints;

@@ -504,6 +504,31 @@ pub async fn canvas_load(app: AppHandle, json: String) -> Result<Response, Strin
     answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
+/// `canvas_image` request (`docs/canvas-format.md` §23).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CanvasImageRequest {
+    /// The image entry id, as a texture mesh names it (§4.5).
+    image: String,
+    /// The longest side the canvas takes, in pixels.
+    max_side: u32,
+}
+
+/// A texture image's premultiplied pixels for the interactive canvas (M7 ruling G-28 item 3), binary (TTIM, §23), read
+/// and decoded off the main thread and off the document thread.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request, or of the kernel's refusal (`ref.notFound`, ...).
+#[tauri::command]
+pub async fn canvas_image(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: CanvasImageRequest = parse(&json)?;
+    let answer =
+        tauri::async_runtime::spawn_blocking(move || app.state::<Host>().exec().canvas_image(&req.image, req.max_side))
+            .await
+            .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
 /// `canvas_skin` request (`docs/canvas-format.md` §19.4; design note 13 §1.2).
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

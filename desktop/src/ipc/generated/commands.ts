@@ -29459,7 +29459,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         ],
       },
       rgba: {
-        description: "The swatch's value for the scene's style as `#RRGGBBAA` (first stop of a gradient; `#00000000` for textures,\nunpainted and empty canvas) until the renderer composites (SI-065).",
+        description: "The swatch's value in the style of the scene (the one named, else the current one) as `#RRGGBBAA` (first stop of a\ngradient; `#00000000` for textures, unpainted and empty canvas; SI-065).",
         type: "string",
       },
       matrix: {
@@ -91471,7 +91471,7 @@ export interface colour_pick_result {
   paletteId?: string | null;
   /** Its swatch name. */
   swatchName?: string | null;
-  /** The swatch's value for the scene's style as `#RRGGBBAA` (first stop of a gradient; `#00000000` for textures, unpainted and empty canvas) until the renderer composites (SI-065). */
+  /** The swatch's value in the style of the scene (the one named, else the current one) as `#RRGGBBAA` (first stop of a gradient; `#00000000` for textures, unpainted and empty canvas; SI-065). */
   rgba: string;
   /** The fill mapping of a gradient or texture fill. */
   matrix?: number[] | null;

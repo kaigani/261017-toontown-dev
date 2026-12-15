@@ -20,6 +20,7 @@ use tt_vector::drawing::{self as vd, ObjectKind};
 use tt_vector::geom::{Affine, P, Rect};
 use tt_vector::planar::fill::Fill;
 
+use super::colour_model::{Styles, shown_styles};
 use super::draw::{Point, check_editable, committed_rev, err, nothing_to_do, op, target};
 use crate::cx::Cx;
 
@@ -96,7 +97,7 @@ fn protected(doc: &Document, colour: &str) -> bool {
 pub(crate) fn mapped_object(cx: &Cx, d: &Drawing, id: &str) -> Option<(String, String, SwatchKind, [f64; 6])> {
     let doc = cx.document().ok()?;
     let (local, t) = find(cx, d, id, "").ok()?;
-    let (colour, kind, m) = mapping_of(doc, &t, false).ok()?;
+    let (colour, kind, m) = mapping_of(doc, &shown_styles(cx).ok()?, &t, false).ok()?;
     Some((local, colour, kind, m.map(|v| v + 0.0)))
 }
 
@@ -114,8 +115,8 @@ fn mappable(k: SwatchKind) -> bool {
 }
 
 /// The default mapping of a colour over a box, as painting computes it (03 §7.2; tile-on textures at native size).
-fn default_mapping(doc: &Document, colour: &str, kind: SwatchKind, b: &Rect) -> Option<[f64; 6]> {
-    super::colour::paint_matrix(kind, None, None, Some(b), super::colour::tile_size(doc, colour))
+fn default_mapping(doc: &Document, styles: &Styles, colour: &str, kind: SwatchKind, b: &Rect) -> Option<[f64; 6]> {
+    super::colour::paint_matrix(kind, None, None, Some(b), super::colour::tile_size(doc, styles, colour))
 }
 
 fn pt(p: P) -> Value {
@@ -167,7 +168,12 @@ fn not_mappable(id: &str, reason: &str) -> CommandError {
 
 /// The colour and stored matrix of a target, or why it has no mapping. `solid_too`: a solid colour reports its kept
 /// matrix (03 §1.6), or the box mapping of the object when none is stored (SI-075).
-fn mapping_of(doc: &Document, t: &Target, solid_too: bool) -> Result<(String, SwatchKind, [f64; 6]), &'static str> {
+fn mapping_of(
+    doc: &Document,
+    styles: &Styles,
+    t: &Target,
+    solid_too: bool,
+) -> Result<(String, SwatchKind, [f64; 6]), &'static str> {
     let (colour, matrix, bounds) = match t {
         Target::Zone { fill: Some(f), bounds, .. } => (f.colour_id.clone(), f.matrix, Some(*bounds)),
         Target::Zone { fill: None, .. } => return Err("unpainted"),
@@ -186,7 +192,8 @@ fn mapping_of(doc: &Document, t: &Target, solid_too: bool) -> Result<(String, Sw
         let boxed = [b.max_x - b.min_x, 0.0, 0.0, b.max_y - b.min_y, b.min_x, b.min_y];
         return Ok((colour, kind, matrix.unwrap_or(boxed)));
     }
-    let m = matrix.or_else(|| bounds.and_then(|b| default_mapping(doc, &colour, kind, &b))).ok_or("noBounds")?;
+    let m =
+        matrix.or_else(|| bounds.and_then(|b| default_mapping(doc, styles, &colour, kind, &b))).ok_or("noBounds")?;
     Ok((colour, kind, m))
 }
 
@@ -206,7 +213,8 @@ pub(crate) fn colour_fill_mapping_get(cx: &mut Cx, p: FillMappingGetParams) -> R
     let doc = cx.document()?.clone();
     let d = t.drawing(&doc)?.into_owned();
     let (id, tg) = find(cx, &d, &p.object_id, "/objectId")?;
-    let (colour, kind, m) = mapping_of(&doc, &tg, true).map_err(|r| not_mappable(&id, r))?;
+    let styles = shown_styles(cx)?;
+    let (colour, kind, m) = mapping_of(&doc, &styles, &tg, true).map_err(|r| not_mappable(&id, r))?;
     let a = Affine(m);
     let (mut linear, mut radial, mut texture) = (None, None, None);
     match kind {
@@ -223,7 +231,7 @@ pub(crate) fn colour_fill_mapping_get(cx: &mut Cx, p: FillMappingGetParams) -> R
             let o = a.apply(P::new(0.0, 0.0));
             texture = Some(json!({
                 "origin": pt(o), "xAxis": pt(a.apply(P::new(1.0, 0.0)) - o), "yAxis": pt(a.apply(P::new(0.0, 1.0)) - o),
-                "tile": super::colour::tile_size(&doc, &colour).is_some(),
+                "tile": super::colour::tile_size(&doc, &styles, &colour).is_some(),
             }));
         }
         SwatchKind::Solid => {}
@@ -430,9 +438,10 @@ pub(crate) fn colour_fill_mapping_set(
     let mut skipped = Vec::new();
     let mut ops = Vec::new();
     let mut zone_fills: BTreeMap<String, BTreeMap<String, Option<Fill>>> = BTreeMap::new();
+    let styles = shown_styles(cx)?;
     for (i, id) in p.object_ids.iter().enumerate() {
         let (local, tg) = find(cx, &d, id, &format!("/objectIds/{i}"))?;
-        let (colour, kind, current) = match mapping_of(&doc, &tg, false) {
+        let (colour, kind, current) = match mapping_of(&doc, &styles, &tg, false) {
             Ok(v) => v,
             Err(reason) => {
                 skipped.push(SkippedObject { object_id: local, reason: reason.into() });
@@ -446,7 +455,7 @@ pub(crate) fn colour_fill_mapping_set(
         };
         let m = match (&p.mapping, &clipboard) {
             (MappingIn::Named(MappingName::Default), _) => {
-                bounds.and_then(|b| default_mapping(&doc, &colour, kind, &b)).ok_or("noBounds")
+                bounds.and_then(|b| default_mapping(&doc, &styles, &colour, kind, &b)).ok_or("noBounds")
             }
             (MappingIn::Named(MappingName::Clipboard), Some((k, m))) => {
                 if k == kind_name(kind) {
@@ -577,6 +586,7 @@ pub(crate) fn colour_selection_apply(
     if ids.is_empty() {
         return Err(nothing_to_do("recolour"));
     }
+    let tile = super::colour::tile_size(&doc, &shown_styles(cx)?, &colour);
     let dj = doc.entry_raw_json(&EntryKey::Drawing(t.id.clone()))?;
     let mut changed = Vec::new();
     let mut ops = Vec::new();
@@ -611,13 +621,7 @@ pub(crate) fn colour_selection_apply(
         }
         match tg {
             Target::Zone { layer, zone, fill: Some(f), bounds } => {
-                let matrix = super::colour::paint_matrix(
-                    kind,
-                    None,
-                    f.matrix,
-                    Some(&bounds),
-                    super::colour::tile_size(&doc, &colour),
-                );
+                let matrix = super::colour::paint_matrix(kind, None, f.matrix, Some(&bounds), tile);
                 zone_fills
                     .entry(layer)
                     .or_default()
@@ -629,13 +633,7 @@ pub(crate) fn colour_selection_apply(
                 selected_strokes.insert(local.clone());
                 if let Some(mut v) = dj.pointer(&pointer).cloned() {
                     v["colourId"] = json!(colour);
-                    let m = super::colour::paint_matrix(
-                        kind,
-                        None,
-                        matrix,
-                        bounds.as_ref(),
-                        super::colour::tile_size(&doc, &colour),
-                    );
+                    let m = super::colour::paint_matrix(kind, None, matrix, bounds.as_ref(), tile);
                     v["fillMatrix"] = json!(m);
                     ops.push(op("replace", &pointer, Some(v)));
                     changed.push(local);
@@ -670,13 +668,7 @@ pub(crate) fn colour_selection_apply(
                     skipped.push(SkippedObject { object_id: zone.id.clone(), reason: "colour.protected".into() });
                     continue;
                 }
-                let matrix = super::colour::paint_matrix(
-                    kind,
-                    None,
-                    f.matrix,
-                    Some(&zone.bounds),
-                    super::colour::tile_size(&doc, &colour),
-                );
+                let matrix = super::colour::paint_matrix(kind, None, f.matrix, Some(&zone.bounds), tile);
                 zone_fills
                     .entry(lz.layer.id.clone())
                     .or_default()
@@ -938,6 +930,7 @@ pub(crate) fn colour_recolour_apply(cx: &mut Cx, p: RecolourParams) -> Result<Re
     }
     drawings.sort();
     drawings.dedup();
+    let styles = super::colour::styles_for(cx, p.scene_id.as_deref())?;
     let want = |t: RecolourTarget| p.targets.contains(&t);
     // A protected colour counts as skipped only where it is used in scope by the chosen targets (C23-R1-13).
     if !skipped_protected.is_empty() {
@@ -992,7 +985,7 @@ pub(crate) fn colour_recolour_apply(cx: &mut Cx, p: RecolourParams) -> Result<Re
             if mappable(from_k) && mappable(to_k) {
                 old
             } else if mappable(to_k) {
-                b.and_then(|b| default_mapping(&doc, to, to_k, b))
+                b.and_then(|b| default_mapping(&doc, &styles, to, to_k, b))
             } else {
                 old
             }
