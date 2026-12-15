@@ -98,6 +98,7 @@ async def run_step(t,n):
         await opened(t);t.typefield('colourEditor.name','');t.click('colourEditor.ok');await asyncio.sleep(1)
         t.rec('emptyNameState',await get(t));t.rec('emptyNameWindow',bool(D.u32.FindWindowW(None,'Colour Editor')))
         if t.rec('stillOpen',bool(D.u32.FindWindowW(None,'Colour Editor'))):editor(t);t.rec('refusal',t.tree('colourEditor'));await capture(t,'empty-name');await close(t)
+        main(t);t.rec('afterEmptyNameUI',t.js('document.body.innerText.slice(-1400)'));await t.shot('empty-name-result',None)
     elif n==11:
         await opened(t);colourdrag(t);await c('colour.swatch.set',{'colourId':i['Red'],'rgba':'#112233FF'});await asyncio.sleep(1);t.rec('externalSet',t.tree('colourEditor'));await capture(t,'dropped');await artwork(t,'dropped-artwork');await hist(t,'externalHistory');await close(t,True);await hist(t,'closeHistory')
         await opened(t);colourdrag(t);await c('colour.swatch.delete',{'colourId':i['Red']});await asyncio.sleep(1);t.rec('windowAfterDelete',bool(D.u32.FindWindowW(None,'Colour Editor')));main(t);t.rec('responsive',await c('app.context.get',{}));await artwork(t,'deleted')

@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
 set -eu
-rg -n -A30 -B4 'def window_handle' scripts/c43-d39-bindings.py
-cat desktop/src/colour/useColourEditor.ts
+sed -n '199,212p' '/c/Users/kaiga/Documents/SYNC/261017 toontown/spec/03_colour.md'

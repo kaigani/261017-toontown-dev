@@ -7,7 +7,7 @@
  "7":"Known defect: alpha has no slider; used numeric field as instructed. Captured pending alpha 0, 255 and 128 and committed Green alpha 128.",
  "8":"Known defect: previous-chip activation omitted. Pending and previous style values captured; both chip elements have zero size (C71B-R1B-01), so visible differing chips cannot be captured. Cancel leaves no step.",
  "9":"A real, verified-main-window Green click selects Green but leaves the editor on Red and makes no commit (C71B-R1B-02). Explicit Edit Colour then retargets/commits Red; a Green edit and native title-bar Close commit Green as the next Edit Colour step.",
- "10":"Renamed Crimson, ticked Deformable, changed the colour and clicked OK. Each intermediate history and final fields recorded. Empty name tested by clearing and OK; resulting refusal/window and swatch state recorded.",
+ "10":"Name, Deformable and value change as three undo steps instead of one (C71B-R1B-03). Clearing the name and OK closes the editor, retains Crimson and makes no further step; the main-window result is captured.",
  "11":"An agent set drops pending Red, refreshes fields/artwork and shows the specified dropped-edit line. Closing adds no step. Agent deletion with a new pending edit removes preview and leaves the application responsive.",
  "12":"Agent close(commit:true) commits held pending colour in one Edit Colour step; close(commit:false) discards. Captured document, artwork and history around both closes.",
  "14":"Real Kind changes convert every style to two same-colour endpoints then back to Solid. Gradient controls and history recorded; two immediate kind switches make two steps. Separate disabled Shape control is absent.",
