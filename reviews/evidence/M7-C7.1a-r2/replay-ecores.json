@@ -1,0 +1,487 @@
+{
+  "tool": "c71_budgets",
+  "profile": "release",
+  "cores": "ecores",
+  "replay": {
+    "120": {
+      "swatchEdit": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 3.148,
+          "p95Ms": 3.5546,
+          "maxMs": 3.6774,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 3.2472,
+          "p95Ms": 3.5431999999999997,
+          "maxMs": 3.6180000000000003,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 3.2862999999999998,
+          "p95Ms": 3.4522,
+          "maxMs": 3.4802,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "swatchMove": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 3.6517,
+          "p95Ms": 4.5142999999999995,
+          "maxMs": 4.6855,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 4.4866,
+          "p95Ms": 4.827299999999999,
+          "maxMs": 4.8848,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 4.5706999999999995,
+          "p95Ms": 4.956300000000001,
+          "maxMs": 6.0569999999999995,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 5.3614,
+          "p95Ms": 5.5952,
+          "maxMs": 5.6488,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 5.4074,
+          "p95Ms": 5.6352,
+          "maxMs": 5.8388,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 5.4232000000000005,
+          "p95Ms": 6.6094,
+          "maxMs": 8.3752,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      }
+    },
+    "1000": {
+      "swatchEdit": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 22.3085,
+          "p95Ms": 24.546599999999998,
+          "maxMs": 24.7501,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 23.8373,
+          "p95Ms": 26.49,
+          "maxMs": 27.1869,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 23.879,
+          "p95Ms": 25.848599999999998,
+          "maxMs": 25.913,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "swatchMove": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 27.3885,
+          "p95Ms": 31.7541,
+          "maxMs": 33.3517,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 34.7021,
+          "p95Ms": 39.6987,
+          "maxMs": 41.3557,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 35.0398,
+          "p95Ms": 41.556000000000004,
+          "maxMs": 41.9897,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 42.4098,
+          "p95Ms": 46.0912,
+          "maxMs": 48.83,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 42.238499999999995,
+          "p95Ms": 43.6882,
+          "maxMs": 45.725500000000004,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 42.4098,
+          "p95Ms": 43.47,
+          "maxMs": 44.2008,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      }
+    },
+    "2000": {
+      "swatchEdit": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 45.177,
+          "p95Ms": 57.33860000000001,
+          "maxMs": 60.299,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 48.804100000000005,
+          "p95Ms": 51.859700000000004,
+          "maxMs": 52.3746,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 48.5792,
+          "p95Ms": 52.687,
+          "maxMs": 56.1404,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "swatchMove": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 56.687000000000005,
+          "p95Ms": 58.664500000000004,
+          "maxMs": 59.9914,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 70.9339,
+          "p95Ms": 74.42070000000001,
+          "maxMs": 74.48589999999999,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 72.17020000000001,
+          "p95Ms": 74.9001,
+          "maxMs": 86.38510000000001,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 91.26950000000001,
+          "p95Ms": 104.0162,
+          "maxMs": 105.98100000000001,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 89.781,
+          "p95Ms": 94.6596,
+          "maxMs": 95.6328,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 90.3527,
+          "p95Ms": 97.0272,
+          "maxMs": 102.7903,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      }
+    },
+    "3000": {
+      "swatchEdit": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 70.13220000000001,
+          "p95Ms": 77.12049999999999,
+          "maxMs": 81.9956,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 75.1322,
+          "p95Ms": 83.75359999999999,
+          "maxMs": 93.4656,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 75.4925,
+          "p95Ms": 85.503,
+          "maxMs": 86.214,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "swatchMove": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 89.9423,
+          "p95Ms": 92.57260000000001,
+          "maxMs": 101.5207,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 112.7821,
+          "p95Ms": 115.0895,
+          "maxMs": 119.30839999999999,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 115.2355,
+          "p95Ms": 119.949,
+          "maxMs": 121.49419999999999,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      },
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 143.01510000000002,
+          "p95Ms": 171.01549999999997,
+          "maxMs": 182.9072,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 141.71980000000002,
+          "p95Ms": 168.898,
+          "maxMs": 173.7414,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 143.87120000000002,
+          "p95Ms": 170.8171,
+          "maxMs": 174.31,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      }
+    },
+    "4000": {
+      "swatchEdit": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 115.0561,
+          "p95Ms": 122.1503,
+          "maxMs": 126.7122,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 123.6884,
+          "p95Ms": 127.12490000000001,
+          "maxMs": 127.3465,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 122.39110000000001,
+          "p95Ms": 126.44130000000001,
+          "maxMs": 127.6699,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      },
+      "swatchMove": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 127.0232,
+          "p95Ms": 150.8158,
+          "maxMs": 154.16170000000002,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 161.98940000000002,
+          "p95Ms": 186.8877,
+          "maxMs": 187.4487,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 160.6428,
+          "p95Ms": 192.32940000000002,
+          "maxMs": 195.54579999999999,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      },
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 197.35410000000002,
+          "p95Ms": 204.0323,
+          "maxMs": 206.8799,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 193.47390000000001,
+          "p95Ms": 196.6748,
+          "maxMs": 197.02929999999998,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 196.2975,
+          "p95Ms": 201.2287,
+          "maxMs": 202.35719999999998,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      }
+    },
+    "10000": {
+      "swatchEdit": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 292.40119999999996,
+          "p95Ms": 316.3298,
+          "maxMs": 317.5272,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 313.9181,
+          "p95Ms": 334.6546,
+          "maxMs": 347.6492,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 314.0278,
+          "p95Ms": 338.3295,
+          "maxMs": 338.4574,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      },
+      "swatchMove": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 355.73159999999996,
+          "p95Ms": 369.1995,
+          "maxMs": 378.7068,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 443.60690000000005,
+          "p95Ms": 458.0418,
+          "maxMs": 462.9056,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 448.3286,
+          "p95Ms": 454.72790000000003,
+          "maxMs": 480.64639999999997,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      },
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 556.4957,
+          "p95Ms": 584.5979,
+          "maxMs": 605.2357000000001,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "undo": {
+          "samples": 30,
+          "p50Ms": 548.6188,
+          "p95Ms": 582.7452,
+          "maxMs": 583.3979,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "redo": {
+          "samples": 30,
+          "p50Ms": 553.4067,
+          "p95Ms": 579.1084,
+          "maxMs": 590.1598,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      }
+    }
+  }
+}
