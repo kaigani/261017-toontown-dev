@@ -38,6 +38,9 @@ pub(crate) const MAX_MANIFEST_BYTES: u64 = 64 << 20;
 pub(crate) const MAX_ENTRIES: usize = 70_000;
 /// The most bytes an archive's entries may declare in all (a decompression bound).
 pub(crate) const MAX_TOTAL_BYTES: u64 = 4 << 30;
+/// The largest central directory read, in bytes (finding SB-01, ruling G-16 item 1): 70,000 records of 480 bytes, far
+/// above the export's names (`textures/` and a 64-character hash), and checked before the directory is allocated.
+pub(crate) const MAX_DIRECTORY_BYTES: u64 = 32 << 20;
 /// The value given a texture the file names but lacks (03 §3.6 item 3: "Deleted texture", mid-grey).
 pub(crate) const PLACEHOLDER_GREY: [u8; 4] = [0x80, 0x80, 0x80, 0xFF];
 
@@ -296,7 +299,8 @@ fn read_source(path: &Path) -> Result<Source, CommandError> {
         let bytes = std::fs::read(path).map_err(|e| invalid_file(e.to_string(), json!({})))?;
         return Ok(Source { manifest: parse(&bytes)?, archive: None });
     }
-    let limits = pz::Limits { max_entries: MAX_ENTRIES, max_total: MAX_TOTAL_BYTES };
+    let limits =
+        pz::Limits { max_entries: MAX_ENTRIES, max_total: MAX_TOTAL_BYTES, max_directory: MAX_DIRECTORY_BYTES };
     let z = pz::ZipArchive::open(path, Some(MIMETYPE), limits).map_err(|e| container_error(path, &e))?;
     if z.entry("palettes.json").is_none() {
         return Err(invalid_file("the archive has no palettes.json", json!({ "path": path.to_string_lossy() })));

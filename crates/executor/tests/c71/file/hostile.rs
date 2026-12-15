@@ -363,3 +363,49 @@ fn truncated_and_corrupted_archives_never_stop_the_engine() {
     ok(&h, "colour.palette.list", json!({}));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Pads the central directory of a small archive (no comment, no ZIP64) with `extra` zero bytes and raises the size
+/// its end record declares by as much.
+fn pad_directory(bytes: &[u8], extra: usize) -> Vec<u8> {
+    let eocd = bytes.len() - 22;
+    assert_eq!(bytes[eocd..eocd + 4], 0x0605_4b50u32.to_le_bytes(), "an end record without a comment");
+    let size = u32::from_le_bytes(bytes[eocd + 12..eocd + 16].try_into().unwrap());
+    let mut out = bytes[..eocd].to_vec();
+    out.resize(eocd + extra, 0);
+    out.extend_from_slice(&bytes[eocd..]);
+    let at = eocd + extra + 12;
+    out[at..at + 4].copy_from_slice(&(size + extra as u32).to_le_bytes());
+    out
+}
+
+/// Finding C71A-R1SB-01 (ruling G-16 item 1): the palette file's central directory is bounded before it is allocated,
+/// by its records' largest size and by the palette reader's ceiling of 32 MiB, each at the bound and one past.
+#[test]
+fn the_central_directory_is_bounded_before_it_is_read() {
+    let d = dir();
+    let h = fixture();
+    let manifest = main_manifest().to_string();
+    // Enough records that the ceiling, not the records' bound, is the one reached: 200 x 196,651 bytes > 32 MiB.
+    let mut entries = vec![raw("mimetype", MIME), raw("palettes.json", manifest.as_bytes())];
+    for i in 0..200 {
+        entries.push(raw(&format!("extra/{i}.bin"), b"x"));
+    }
+    let bytes = raw_zip(&entries);
+    let eocd = bytes.len() - 22;
+    let size = u32::from_le_bytes(bytes[eocd + 12..eocd + 16].try_into().unwrap()) as usize;
+    let ceiling = 32usize << 20;
+    let at = file(&d, "at.animpal", &pad_directory(&bytes, ceiling - size));
+    let names = |h: &ExecutorHandle| ok(h, "colour.palette.list", json!({}))["palettes"].as_array().unwrap().len();
+    let before = names(&h);
+    ok(&h, "colour.palette.import", json!({ "path": s(&at) }));
+    assert_eq!(names(&h), before + 1, "a directory of exactly the ceiling is read");
+    let past = file(&d, "past.animpal", &pad_directory(&bytes, ceiling - size + 1));
+    assert_eq!(reason(&h, &past), "sizeLimit");
+    // Two records: a directory one byte larger than two of the largest records is refused as corrupt.
+    let small = raw_zip(&[raw("mimetype", MIME), raw("palettes.json", manifest.as_bytes())]);
+    let eocd = small.len() - 22;
+    let size = u32::from_le_bytes(small[eocd + 12..eocd + 16].try_into().unwrap()) as usize;
+    let lying = file(&d, "lying.animpal", &pad_directory(&small, 2 * (46 + 3 * 65_535) - size + 1));
+    assert_eq!(reason(&h, &lying), "corrupt");
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -432,11 +432,19 @@ pub struct Limits {
     pub max_entries: usize,
     /// Maximum total of declared uncompressed sizes.
     pub max_total: u64,
+    /// Maximum size of the central directory in bytes, checked before it is read into memory.
+    pub max_directory: u64,
 }
+
+/// The default ceiling on the central directory: 256 MiB, a million entries of about 270 bytes each.
+pub const MAX_DIRECTORY_BYTES: u64 = 256 << 20;
+
+/// The largest central-directory record: its 46 fixed bytes and three lengths (name, extra, comment) of at most 65,535.
+pub const MAX_RECORD_BYTES: u64 = 46 + 3 * 65_535;
 
 impl Default for Limits {
     fn default() -> Self {
-        Self { max_entries: 1_000_000, max_total: 1 << 40 }
+        Self { max_entries: 1_000_000, max_total: 1 << 40, max_directory: MAX_DIRECTORY_BYTES }
     }
 }
 
@@ -491,7 +499,10 @@ fn corrupt(message: impl Into<String>) -> ModelError {
 }
 
 fn read_at(f: &mut File, at: u64, len: usize) -> Result<Vec<u8>, ModelError> {
-    let mut buf = vec![0u8; len];
+    // Every caller bounds `len` first; the reservation is still fallible, so a failed one is a refusal, not an abort.
+    let mut buf = Vec::new();
+    buf.try_reserve_exact(len).map_err(|_| invalid("sizeLimit", format!("cannot hold {len} bytes"), None))?;
+    buf.resize(len, 0);
     f.seek(SeekFrom::Start(at)).map_err(|e| corrupt(format!("cannot seek: {e}")))?;
     f.read_exact(&mut buf).map_err(|_| corrupt("the archive is truncated"))?;
     Ok(buf)
@@ -583,8 +594,24 @@ impl ZipArchive {
         {
             return Err(corrupt("the central directory is out of bounds"));
         }
+        // The directory's storage is bounded before it is allocated, independently of any declared data size: it can
+        // hold no more than its records' largest size, and no more than the stated ceiling.
+        if end.cd_size > end.count.saturating_mul(MAX_RECORD_BYTES) {
+            return Err(corrupt(format!(
+                "the central directory declares {} bytes for {} entries (at most {} each)",
+                end.cd_size, end.count, MAX_RECORD_BYTES
+            )));
+        }
+        if end.cd_size > limits.max_directory {
+            return Err(invalid(
+                "sizeLimit",
+                format!("the central directory is {} bytes (limit {})", end.cd_size, limits.max_directory),
+                None,
+            ));
+        }
         let cd = read_at(&mut f, end.cd_offset, usize::try_from(end.cd_size).map_err(|_| corrupt("huge directory"))?)?;
-        let mut entries: Vec<ZipEntry> = Vec::with_capacity(usize::try_from(end.count).unwrap_or(0));
+        // The records are read one by one; the list grows as they are, from a small first reservation.
+        let mut entries: Vec<ZipEntry> = Vec::with_capacity(usize::try_from(end.count.min(4096)).unwrap_or(0));
         let mut by_name: HashMap<String, usize> = HashMap::new();
         let mut at = 0usize;
         let mut total: u64 = 0;
