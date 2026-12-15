@@ -79,6 +79,10 @@
     "20": {
       "status": "DONE",
       "note": "Double-click Tex opens texture properties. Size 64 by 32 is text, not an editable field. Renaming Cloth and unticking Tile commits both in one Edit Texture step. A later name edit and Cancel leave the committed values intact."
+    },
+    "21": {
+      "status": "DONE",
+      "note": "Replaced only Day image with a 48 by 24 cyan PNG. Artwork, reopened dimensions, and both style image records captured. A text file named .png is refused on the form and leaves document/history unchanged."
     }
   },
   "findings": [
