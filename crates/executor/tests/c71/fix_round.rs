@@ -288,3 +288,31 @@ fn stops_and_names_are_bounded_at_the_bound_and_one_past() {
     assert_eq!(e.code, "arg.invalid");
     assert_eq!(e.details["rule"], json!("tooLong"), "{e:?}");
 }
+
+/// Ruling G-18 (stated): a texture swatch round-trips through `colour.palette.set`. A value that omits `image` keeps
+/// the stored one, so an agent changes a texture's tile flag without naming its image; and the object as read sets
+/// back unchanged (the `get / set / get` above).
+#[test]
+fn a_texture_value_without_its_image_keeps_the_stored_one() {
+    let h = fixture();
+    let read = palette(&h, MAIN);
+    let fabric = read["swatches"].as_array().unwrap().iter().position(|s| s["name"] == "Fabric").unwrap();
+    let mut object = read.clone();
+    let values = object["swatches"][fabric]["values"].as_object_mut().unwrap();
+    let styles: Vec<String> = values.keys().cloned().collect();
+    for v in values.values_mut() {
+        let o = v.as_object_mut().unwrap();
+        o.remove("image");
+        o.remove("width");
+        o.remove("height");
+        o.insert("tile".to_owned(), json!(false));
+    }
+    ok(&h, "colour.palette.set", json!({ "paletteId": MAIN, "palette": object, "mode": "merge" }));
+    let got = palette(&h, MAIN);
+    for st in &styles {
+        let (was, now) = (&read["swatches"][fabric]["values"][st], &got["swatches"][fabric]["values"][st]);
+        assert_eq!(now["image"], was["image"], "{st}: the stored image is kept");
+        assert_eq!(now["width"], was["width"], "{st}");
+        assert_eq!(now["tile"], false, "{st}: the flag is set");
+    }
+}

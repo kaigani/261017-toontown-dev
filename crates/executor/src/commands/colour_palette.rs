@@ -142,6 +142,43 @@ fn len_u32(n: usize) -> u32 {
 /// palette already references (as `colour.palette.get` answers it, even when its bytes are missing and it draws grey),
 /// is kept as it is, so a palette read can be set back unchanged (03 §16.3, the round trip; ruling G-18). Any other
 /// `image` is a file to import.
+/// The palette object with each texture value that omits `image` given the stored one: a value of a texture swatch the
+/// palette holds, for a style it holds, keeps that style's image (its size too, unless given). So an agent sets a
+/// texture swatch's tile or deformable flag without naming its image, and the read object sets back unchanged as well
+/// (03 line 1082's round trip; ruling G-18). Anything else is left for the value reader to judge.
+fn with_stored_images(object: &Value, pal: &Palette) -> Value {
+    let mut out = object.clone();
+    let Some(swatches) = out.get_mut("swatches").and_then(Value::as_array_mut) else { return out };
+    for s in swatches {
+        let Some(stored) = s
+            .get("colourId")
+            .and_then(Value::as_str)
+            .and_then(|c| pal.swatches().iter().find(|x| x.colour_id().as_str() == c))
+        else {
+            continue;
+        };
+        let Some(values) = s.get_mut("values").and_then(Value::as_object_mut) else { continue };
+        for (style, v) in values.iter_mut() {
+            let Some(o) = v.as_object_mut() else { continue };
+            if o.contains_key("image") {
+                continue;
+            }
+            let Some(SwatchValue::Texture(t)) =
+                stored.values().iter().find(|(k, _)| k.as_str() == style).map(|(_, v)| v)
+            else {
+                continue;
+            };
+            o.insert("image".to_owned(), json!(t.image));
+            for (key, side) in [("width", t.width), ("height", t.height)] {
+                if let Some(n) = side {
+                    o.entry(key).or_insert(json!(n));
+                }
+            }
+        }
+    }
+    out
+}
+
 fn intake_value(
     cx: &mut Cx,
     v: &mut SwatchValue,
@@ -633,7 +670,8 @@ pub(crate) fn colour_palette_set(cx: &mut Cx, p: PaletteSetParams) -> Result<Pal
     let pid = palette_ref(cx, &p.palette_id, "/paletteId")?;
     let doc = cx.document()?.clone();
     let pal = editable(&doc, &pid, "/paletteId")?;
-    let input = cv::palette(&p.palette, "").map_err(|e| invalid_value(&e, "/palette"))?;
+    let object = with_stored_images(&p.palette, pal);
+    let input = cv::palette(&object, "").map_err(|e| invalid_value(&e, "/palette"))?;
     if let Some(given) = &input.id
         && given != pid.as_str()
     {
