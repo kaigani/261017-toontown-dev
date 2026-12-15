@@ -3354,6 +3354,24 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** keep it a query, or add a job form (for example `colour.usage.list` with `async: true`) to spec A?
 - **Ruled (G-12):** a query; no background warming; the first call's time goes to the M11 list with its fixture.
 
+## SI-263 — Two codes for one bad colour value, and the empty export path (M7 C7.1a; interim)
+
+- **Sections:** spec A rows `colour.swatch.create`, `colour.swatch.set`, `colour.palette.create`, `colour.palette.set`
+  (parameters `value`, `values`, `palette`, `swatches`); 03 §15.1 (`colour.invalidValue`, `colour.invalidPath`);
+  11's argument layer (`arg.invalid`); ruling G-18 items 2 and 6.
+- **Problem:** a parameter A declares with a type (`rgba: colour`, `stops: [GradientStop]`) is refused by the argument
+  layer with `arg.invalid` before any handler runs, while the same colour inside an `object` parameter (`value`,
+  `values`, `palette`, `swatches`) reaches 03's validator and is `colour.invalidValue`. One bad colour therefore has
+  two codes, by the parameter that carries it. Likewise A declares `path: path`, so an empty export path is
+  `arg.invalid`, while 03 §15.1 gives `colour.invalidPath` for an empty or malformed path.
+- **Interim decision (ruling G-18, as built):** both stand. The argument layer refuses declared types with
+  `arg.invalid`; the contents of `value`, `values`, `palette` and `swatches` are judged only by note 1 §5's validator
+  (`colour.invalidValue`), their schemas declare only `object` or `array`. The empty export path is `arg.invalid`
+  (ruling G-18 item 6); a relative or malformed one that passes the argument layer is `colour.invalidPath`
+  (ruling G-16 item 11).
+- **Question:** should A declare the colour members of `value`/`values` as `object` too (one code,
+  `colour.invalidValue`), or should 03 §15.1 say that a declared parameter's type error is `arg.invalid`?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

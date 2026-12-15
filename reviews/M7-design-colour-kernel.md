@@ -106,6 +106,9 @@ undo label, and emits its 03 §16.3 event once, after the patch.
     - texture: the image scaled to fit.
     Every thumbnail is drawn over the checker of §2.3 by the final renderer (`tt-render`), so it is the export's
     pixels.
+  - The thumbnails one read renders are bounded before any is drawn (ruling G-17 item 8, finding SA-09): at most
+    65,536 x 32 x 32 pixels (swatches x side x side); past it `limit.exceeded` with `pointer`, `limit:
+    "thumbnailPixels"`, `maximum` and `actual`. Tested at the bound and one past through a test hook.
   - A hidden palette is readable by id (§1.2: "Agent queries list them only when explicitly requested").
 - **`colour.palette.create {name?, preset, styles?, swatches?, makeCurrent}`.**
   - `preset: "default"` builds the §1.8 palette (`tt_model::defaults`, unchanged).
@@ -126,6 +129,10 @@ undo label, and emits its 03 §16.3 event once, after the patch.
   - An order change alone is a change: one step "Edit Palette", event `edited`, with `created`, `updated` and
     `removed` empty.
   - The object's `name` is ignored: `colour.palette.rename` renames (ruling G-17).
+  - A texture swatch round-trips (03 line 1082; ruling G-18, stated). A value whose `image` is an entry the palette
+    already references is kept as it is (not taken as a file path), so the object as read sets back unchanged. A value
+    that omits `image`, for a texture swatch and a style the palette holds, keeps that style's stored image and size:
+    an agent changes a texture's `tile` without naming its image. Any other `image` is a file path for the intake.
   - The result is `{paletteId, created, updated, removed}`.
   - A colour id used by another palette is refused with `colour.invalidValue` (an id is never shared, §3.6 item 4).
   - Label "Edit Palette" (03 §15.2 names none for this command; recorded as SI-253); event `edited`.
@@ -143,6 +150,7 @@ undo label, and emits its 03 §16.3 event once, after the patch.
     Palette"). `orphanedReferences` is the number of uses left pointing at its colours.
   - Refused for the last visible palette (`colour.lastPalette`) and for a hidden palette (`colour.paletteHidden`).
   - Event `deleted`.
+  - Each drawing using one of its colours keeps the colour's definition as it was (§8, "Copies at removal").
 - **Import and export:** §6.
 
 ### 4.2 Styles
@@ -165,6 +173,9 @@ undo label, and emits its 03 §16.3 event once, after the patch.
 - **`colour.style.select {paletteId, styleId, sceneId?}`.**
   - Sets the scene's map entry (§1.5) for the current scene by default.
   - Refused with `render.noScene` when there is no scene (the existing code for "no scene").
+  - A hidden palette's style may be selected for a scene: every scene's map holds one entry per palette, hidden ones
+    included (§4.3), and selecting one changes what its artwork shows (ruling G-18, stated). Only the unknown
+    palette or style is refused (§7).
   - Label "Style Change"; event `colour.sceneStyle.changed`.
 - **`colour.sceneStyles.get {sceneId?}`.** `{sceneId, styles: {paletteId: styleId}}` in palette order, hidden
   palettes included only when the map holds them.
@@ -202,13 +213,15 @@ whole (§3.4 "undo restores … per-scene styles").
     - linear ↔ radial: the stops are kept;
     - texture ↔ colour: refused with `colour.kindChangeNotAllowed`.
   - `image` and `tile` apply to texture swatches only. `image` is a path, imported as in create.
-  - `values` is `{styleId: value}`.
+  - `values` is `{styleId: value}`: it sets the styles it names and leaves the others as they are; it need not
+    name every style (ruling G-18 item 4, H-02 not a defect).
   - Omitted fields keep their values (§16.1 item 3).
   - Label: "Change Deformable Attribute" when only `deformable` changes; "Edit Texture" for a texture swatch;
     otherwise "Edit Colour".
   - Event `colour.swatch.changed {change: "edited", styleId?}`; `styleId` is present when exactly one style changed.
 - **`colour.swatch.delete {colourId, replaceWith?}`.**
   - Removes the swatch from every style. Label "Remove Colour".
+  - Each drawing using it keeps the swatch's definition as it was, in the same step (§8, "Copies at removal").
   - `replaceWith` recolours every use through the existing `colour.recolour.apply` planner, in the same step (§5.4,
     §9.3). The result is `{orphanedReferences, replaced}`.
   - Both counts are uses in artwork (zones, lines, brush strokes, texts), as `colour.usage.list` counts them without
@@ -338,6 +351,12 @@ with `created` and `deleted` swapped on undo. A control with the call removed fa
 
 ## 5. Values and their validation
 
+- **Two layers, two codes (ruling G-18 item 2, finding H-01; SI-263).** A parameter spec A declares with a type
+  (`rgba: colour`, `stops`) is refused by the argument layer with `arg.invalid` before the handler runs. The contents
+  of `value`, `values`, `palette` and `swatches` are declared only as `object` or `array` and are judged by the
+  validator below alone (`colour.invalidValue`). A bound is checked before the value is cloned or normalised (ruling
+  G-17 item 11).
+
 Every value entering the kernel (`swatch.create`, `swatch.set`, `palette.set`, `palette.create`, import) passes one
 validator in `tt-colour::palette_json`. It refuses with `colour.invalidValue`, whose details carry `pointer`, `rule`
 and, for a bound, `limit`, `maximum` and `actual`:
@@ -347,7 +366,10 @@ and, for a bound, `limit`, `maximum` and `actual`:
 - `values` missing a style of the palette or naming one it lacks;
 - a texture image past the bound (§6.3).
 - **Sorting.** Stops are stored sorted by position. The sort is stable, so equal positions keep their given order:
-  one stored form for one input.
+  one stored form for one input. A position of `-0.0` is stored as `0.0` (ruling G-17 item 7).
+- **Ties in tint offset.** A channel is snapped to a multiple of 1e-9 before it is rounded (ruling G-17 item 6), so a
+  value whose exact form is a tie rounds away from zero whatever the floating-point error, while 0.4999999 is not a
+  tie and rounds down (`tt_colour::hsb::channel`).
 - **Bounds (F-127).** Each is tested at the bound and one past it:
   - 256 stops;
   - 65,536 swatches in one call or one imported palette;
@@ -364,8 +386,10 @@ and, for a bound, `limit`, `maximum` and `actual`:
 - **Export (`colour.palette.export {paletteIds, path, overwrite}`).**
   - `path` goes through the existing file-path policy of 11 §6.2 (the helper the project save and the render output
     use: scopes, absolute paths, the agent's roots); `.animpal` is appended when no extension is given.
-  - Codes: an empty list gives `colour.nothingToExport`; a missing folder gives `colour.invalidPath`; an existing
-    file without `overwrite` gives `colour.fileExists`; any write error gives `colour.writeFailed`.
+  - Codes: an empty list gives `colour.nothingToExport`; a missing folder, a relative or a malformed path gives
+    `colour.invalidPath` (ruling G-16 item 11); a path outside an agent's roots keeps `fs.outsideRoots`; the empty
+    string is refused by the argument layer as `arg.invalid` (ruling G-18 item 6; SI-263); an existing file without
+    `overwrite` gives `colour.fileExists`; any write error gives `colour.writeFailed`.
   - The file is written to a temporary name in the same folder and renamed, so a failed export leaves no partial
     file.
   - Hidden palettes are refused (`colour.paletteHidden`).
@@ -379,11 +403,20 @@ and, for a bound, `limit`, `maximum` and `actual`:
   written). Author and copyright come from the user's preferences (01 `general.author` and `general.copyright` if
   declared, else empty).
 - **Import (`colour.palette.import {path, onIdConflict, paletteNames?}`).**
-  - Both forms are read: the archive and bare JSON (the first non-space byte `{`).
+  - Both forms are read. The form is told by the zip signature (ruling G-16 item 4): a file starting with a local
+    header or an empty archive's end record is the archive; any other is the bare manifest, read through a bounded
+    reader (64 MiB, tested at the bound and one past), with an optional UTF-8 byte-order mark and any JSON white
+    space before its `{`. Neither form gives `colour.invalidFile` (`reason: "notZip"`).
   - Codes: wrong `format` or no `palettes.json` gives `colour.invalidFile`; a newer `formatVersion` gives
     `colour.unsupportedVersion`.
-  - The archive reader is the project container's, with its limits: entry count, sizes, compression ratio, ZIP64,
-    path rules. An entry path that leaves the root, or a texture path outside `textures/`, is `colour.invalidFile`.
+  - The archive reader is the project container's, with its limits: entry count (70,000); the central directory, bounded
+    before it is read (at most 46 + 3 x 65,535 bytes per record and 32 MiB in all; finding SB-01); ZIP64; path rules.
+    There is no compression-ratio bound as such (ruling G-16 item 14 corrects this note): what stands for one is the
+    declared uncompressed total (4 GiB) and each entry read only to its declared size and to its own limit (the
+    manifest 64 MiB, a texture 256 MiB), so a deflate stream past its declared size is refused, never inflated
+    further. An entry path that leaves the root, or a texture path outside `textures/`, is `colour.invalidFile`.
+  - Entry names are exact: two entries whose names differ only in case are two entries, each read for the manifest
+    path that names it (ruling G-16 item 14; test).
   - Unknown fields are ignored (§12.3).
   - `paletteNames` filters by name.
   - Names are made unique.
@@ -391,8 +424,11 @@ and, for a bound, `limit`, `maximum` and `actual`:
     - `copy`: new ids, as Duplicate Palette;
     - `replace`: the palette is replaced in place, as `colour.palette.set {mode: "replace"}`;
     - `skip`: the palette is left out.
-    A colour id already used by another palette gets a new id. `reIdentified` lists the colour ids changed, and
-    `renamed` lists `{from, to}`.
+    An id of the file valid for the model and unused is kept whatever its text (03 line 893: ids are opaque; ruling
+    G-16 item 3). An id in use, or one the model cannot hold, gets a new id. `reIdentified` lists every id of the file
+    not kept, in file order: the palette's, its styles', its colours'. `renamed` lists `{from, to}`.
+  - Known limit: the bundle export's and the lint's colour walks (M2) still find colour ids in drawings by their
+    `col_` text; a colour kept with another text is not found there (M11 hardening list).
   - Textures go through the intake below. A missing one gets the `Deleted texture` placeholder value (a 1 x 1
     mid-grey PNG) and is listed in `missingTextures`, with warning `colour.textureMissing`.
   - One step ("Import Palette"); the first imported palette becomes current; event `imported` per palette.
@@ -408,12 +444,29 @@ and, for a bound, `limit`, `maximum` and `actual`:
   - a texture entry that is not an image (`colour.imageLoadFailed`);
   - a JSON number out of range for each numeric member: `formatVersion`, stop `position`, `width`, `height`;
   - swatch ids colliding inside the file;
-  - and §8.1's: a newer version, a path outside `textures/`, a compression ratio past the container's bound, a
-    corrupt archive.
+  - and §8.1's: a newer version, a path outside `textures/`, a declared total past 4 GiB or an entry past its own
+    limit (the bound standing for a compression ratio), a central directory past its bound, a corrupt archive.
+- **Nothing is kept from a refused or rolled-back call (ruling G-16 item 2, finding SB-02).** A texture's PNG is staged
+  with the call (`Effect::Blob`) and enters the project's store only when the call is accepted: a refusal decided after
+  an earlier texture was encoded, a dry run and a batch whose later step fails leave the store as it was. An undone
+  import keeps its entries in the store for the redo (MED-04), and a save writes only the entries the document
+  references. The refusal tests' snapshot includes the store's entry names (finding SB-10).
+- **Prepared imports are bounded (ruling G-16 item 13).** The file prepared on the caller's thread (ruling G-11) is
+  kept at most eight at a time and at most 512 MiB in all (their manifests' and encoded textures' bytes). A
+  preparation stops once it passes 512 MiB and is not kept; the call's handler then prepares the file on the document
+  thread, with the same result. The largest memory at the bounds: 512 MiB kept, plus per caller preparing now at most
+  512 MiB and one texture in hand (a 4,096-square texture decoded and premultiplied, 2 x 64 MiB, and its PNG), plus
+  the parsed manifest (at most 64 MiB of JSON).
 - **Texture intake.** One function serves Add Texture, `swatch.set {image}`, import and vectorization's texture:
   - decode with `tt-io`'s bounded decoder (PNG, JPEG, BMP, GIF, TIFF, TGA and flattened PSD: every format 03 §5.2
     lists; SI-255 withdrawn);
-  - check the 4,096-side bound;
+  - the texture bound is the decoder's own limit (ruling G-16 item 7, finding SB-08): the declared size is checked
+    from the header, before any pixel is allocated, at 4,096 a side and 4,096 x 4,096 pixels; a refusal is
+    `colour.invalidValue` with `limit` (`textureSide`, `texturePixels`, `imageBytes`), `maximum` and the real
+    `actual` (ruling G-18 item 3); `colour.imageLoadFailed` stays for unreadable data;
+  - a PSD keeps its merged transparency by the format's rule (ruling G-16 item 5, finding SB-05): the composite has an
+    alpha channel when the colour mode's channels are followed by one more and the layer section's count is negative;
+    otherwise it is opaque;
   - premultiply, then encode as PNG (`tt_render::encode_png`, straight alpha in the file);
   - store under `textures/<sha256 prefix>.png` in the project's blob store, content-addressed, as vectorization
     already does;
@@ -456,6 +509,13 @@ c41 availability matrix gains the C7.1 rows:
 - an empty palette (Edit and Delete Colour disabled for want of a selected swatch).
 `docs/availability-inventory.md` gains the rows.
 
+The target refusals are shared prechecks (ruling G-17 item 9, finding SA-10): an unknown palette, style or colour, and
+a hidden palette, answer the same code as the handler for `colour.editor.open`, `colour.swatch.set`, `create`,
+`delete` and `move`, both tints, `colour.style.duplicate`, `rename` and `select`, and `colour.palette.rename`, `set`,
+`duplicate` and `select` (`prechecks::colour_colour_target`, `colour_palette_or_current_target`,
+`colour_palette_target`, `colour_style_select`). `colour.style.select` refuses only the unknown target (§4.2). The
+matrix (`c71_colour::prechecks`) has a hidden-palette row and a no-project row for each.
+
 ## 8. Deleted colours in pictures (03 §5.4, §1.7): an earlier rule changes
 
 - **Today.** The final renderer's `draw_render::Builder::paint` and the canvas colour table leave an object whose
@@ -477,6 +537,18 @@ c41 availability matrix gains the C7.1 rows:
   with a reload of a drawing whose solid slots the table no longer holds: today only drawings with gradient or
   texture slots reload when the palette stamp changes, and a swatch converted from solid to a gradient would
   otherwise show grey until the drawing changes.
+- **Copies at removal (ruling G-18 item 1, finding H-04).** Every command that removes a swatch from the palettes
+  (delete, palette delete, `palette.set` replace, an import with `replace`, an undo or redo that removes one) leaves
+  each drawing using it holding the swatch's definition as it was, in its recovery list, in the same step. One pass
+  does it for all of them: `colour_recovery::keep_removed`, run in `Cx::settle` before every preview and commit, compares
+  the palettes before and after. It writes whatever the drawing's lock: a recovery copy is not a change to the
+  artwork, which is drawn as before. Undo restores the list with the swatch. A drawing whose skin job is busy refuses
+  the call (`Cx::stage`), as any change of that drawing does. Tests: `c71_colour::fix_round` (paint, edit, delete keeps
+  the edited value; delete, save, reopen and recovery bring back id and value; a palette delete with artwork in two
+  drawings, one locked).
+- **The canvas per drawing (ruling G-16 item 6, finding SB-07).** Two drawings may hold different copies of one
+  missing colour. The canvas table carries each shown drawing's own solid copy under `<drawingId>/<colourId>`, read
+  first by both back ends (`docs/canvas-format.md` §21), so the window agrees with the final renderer per drawing.
 - **The search rule.** Before the change, every reviewer test naming `render.colourMissing`, `colourMissing` or the
   missing-colour fixtures is run. Any golden that changes is named with its reason and changed-pixel count in the
   handoff. The canvas corpus is checked for missing colours (none expected).

@@ -90,7 +90,7 @@ nothing is sent (built in C7.1a; the table's "to `p`" reads "by `p − q`").
 | Radial | centre `C = M(0.5, 0.5)` | move | `O' = O + (p − q)` |
 | Radial | radius `R = M(1, 0.5)` | resize and rotate about `C` | the rotation and scale taking `R − C` to `p − C` are applied to `X` and `Y`; `O'` keeps `C` fixed |
 | Radial | second axis `T = M(0.5, 1)` | scale along `Y` only (elliptical) | `Y'` = `Y` scaled by `((p − C)·Ŷ) / |T − C|`, at least `MIN_SCALE` long; `X` is unchanged; `O'` keeps `C` fixed |
-| Texture | corner `M(0,0)`, `M(1,0)`, `M(0,1)`, `M(1,1)` | scale about the opposite corner | each axis is scaled by the drag's component along it; with constrain, one factor (the larger) for both |
+| Texture | corner `M(0,0)`, `M(1,0)`, `M(0,1)`, `M(1,1)` | scale about the opposite corner | each axis is scaled by the drag's component along it; with constrain, one factor (the larger) for both, and at least the factor that keeps the shorter axis `MIN_SCALE` long, with its sign (ruling G-16 item 10) |
 | Texture | side midpoint `M(0.5,0)`, `M(0.5,1)`, `M(0,0.5)`, `M(1,0.5)` | stretch the axis across the side, about the opposite side | that axis only; with alternate, skew instead: the other axis gains the drag's component along the side |
 | Texture | rotation zone outside a corner | rotate about the frame's centre `M(0.5,0.5)` | both axes are turned by the angle from `q − centre` to `p − centre`; with constrain, the angle snaps to 15° steps |
 | Texture | inside the frame | move | `O' = O + (p − q)` |
