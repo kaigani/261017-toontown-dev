@@ -65,9 +65,14 @@ class Test:
         return rows
     def tree(self,prefix='colour'):
         return self.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith('+json.dumps(prefix)+')).map(e=>({id:e.dataset.ttId,text:e.dataset.ttLabel||e.textContent,value:e.value,title:e.title,disabled:e.disabled,selected:e.getAttribute("aria-selected"),pressed:e.getAttribute("aria-pressed"),background:e.querySelector(".chip")?.style.background,rect:e.getBoundingClientRect().toJSON()}))')
-    async def shot(self,label,id='colour'):
+    async def shot(self,label,id='colour',native=False):
         r=self.rect(id) if id else {'x':0,'y':0,'width':self.js('innerWidth'),'height':self.js('innerHeight')}
-        data=base64.b64decode(self.page.call('Page.captureScreenshot',{'format':'png','clip':{**{k:r[k] for k in ('x','y','width','height')},'scale':1}})['result']['data'])
+        if native:
+            import io
+            from PIL import ImageGrab
+            h=front(self.handle);o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o));ratio=self.js('devicePixelRatio');buf=io.BytesIO()
+            ImageGrab.grab(bbox=(round(o.x+r['x']*ratio),round(o.y+r['y']*ratio),round(o.x+(r['x']+r['width'])*ratio),round(o.y+(r['y']+r['height'])*ratio))).save(buf,format='PNG');data=buf.getvalue()
+        else:data=base64.b64decode(self.page.call('Page.captureScreenshot',{'format':'png','clip':{**{k:r[k] for k in ('x','y','width','height')},'scale':1}})['result']['data'])
         if len(data)>=300000:raise RuntimeError('capture exceeds limit')
         p=OUT/f'step{self.n:02}-{label}.png';p.write_bytes(data);self.out.setdefault('captures',[]).append(p.name)
         from PIL import Image
@@ -101,6 +106,15 @@ class Test:
             expected=ss.get('swatches',[])
             self.check(label+' all row ids/names',[(r['id'].removeprefix('colour.swatch.'),r['text']) for r in rows]==[(s['colourId'],s['name']) for s in expected])
             self.check(label+' current mark',[r['id'].removeprefix('colour.swatch.') for r in rows if r['selected']=='true']==([cur['colourId']] if cur.get('colourId') else []))
+            import re
+            values=[]
+            for row,s in zip(rows,expected):
+                got=re.findall(r'rgba\((\d+), (\d+), (\d+), ([0-9.]+)\)',row.get('background') or '')
+                value=s['value'];hexes=[value['rgba']]*2 if 'rgba' in value else [stop['rgba'] for stop in value.get('stops',[])]
+                wanted=[tuple([int(v[1:3],16),int(v[3:5],16),int(v[5:7],16),round(int(v[7:9],16)/255,3)]) for v in hexes]
+                actual=[(int(r),int(g),int(b),float(a)) for r,g,b,a in got]
+                if hexes:values.append({'name':s['name'],'expected':wanted,'actual':actual,'pass':actual==wanted})
+            self.check(label+' every row value',all(v['pass'] for v in values),values)
         return st
     async def fixture(self):
         c=self.c

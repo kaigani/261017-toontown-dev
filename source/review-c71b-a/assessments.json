@@ -7,6 +7,10 @@
     "2": {
       "status": "DONE",
       "note": "Captured and sampled chips: Red (255,0,0); Fade left (223,0,31) to right (19,0,235); Glass alternates (204,204,204) and white, unlike opaque white. Solid, gradient and transparency behavior match."
+    },
+    "3": {
+      "status": "DONE",
+      "note": "Names switch to a wrapping compact grid; desktop capture includes the Green tooltip. Checked states are true/false as appropriate. Saved, quit, relaunched with the same user directory and opened the project: names remain hidden (step303.json)."
     }
   },
   "findings": []

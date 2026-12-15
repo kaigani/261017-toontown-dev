@@ -18,7 +18,7 @@ async def run_step(t,n):
     elif n==3:
         t.click('colour.showNames');t.rec('hidden',t.tree())
         for x in range(18):await c('colour.swatch.create',{'paletteId':i['pal'],'name':'Wrap '+str(x),'kind':'solid'})
-        await asyncio.sleep(.8);t.move(*t.centre(t.sw('Green')));await asyncio.sleep(1.2);await t.shot('grid-tooltip');t.rec('grid',t.tree())
+        await asyncio.sleep(.8);t.move(*t.centre(t.sw('Green')));await asyncio.sleep(1.2);await t.shot('grid-tooltip',native=True);t.rec('grid',t.tree())
         await c('project.saveAs',{'path':str(FILES/'names.animpkg'),'onExists':'overwrite'})
         t.rec('persistProject',str(FILES/'names.animpkg'))
         t.check('hidden checked false',next(r for r in t.tree() if r['id']=='colour.showNames')['pressed']=='false')
