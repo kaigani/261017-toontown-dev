@@ -50,7 +50,11 @@
     },
     "13": {
       "status": "DONE",
-      "note": "Question names Rev Colours and its two styles; Cancel has default focus, so plain Enter takes Cancel. Escape keeps the palette. Confirm removes it in one Remove Palette step; sampled artwork stays red/green; Ctrl+Z restores its old list position."
+      "note": "Question names Rev Colours and all its styles; Cancel has default focus, so plain Enter takes Cancel. Escape keeps the palette. Confirm removes it in one Remove Palette step; sampled artwork stays red/green; Ctrl+Z restores its old list position."
+    },
+    "14": {
+      "status": "DONE",
+      "note": "Deleted other palettes through their GUI questions. With one left, Delete Palette remains visible, is aria-disabled, and hovering shows the reason that the last visible palette cannot be deleted (desktop capture)."
     }
   },
   "findings": [

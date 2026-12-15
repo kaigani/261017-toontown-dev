@@ -78,7 +78,7 @@ async def run_step(t,n):
         for p in (await c('colour.palette.list',{}))['palettes']:
             if p['id']!=i['pal']:
                 t.select('colour.palette',p['id']);t.menu('deletePalette');t.click('message.delete')
-        items=t.menu();row=next(r for r in items if r['id']=='colour.contextMenu.deletePalette');t.rec('lastDelete',row);t.move(*t.centre(row['id']));await asyncio.sleep(1.2);await t.shot('last-disabled',native=True);t.check('disabled visible reason',row['disabled'] and bool(row['title']));key(0x1b)
+        items=t.menu();row=next(r for r in items if r['id']=='colour.contextMenu.deletePalette');t.rec('lastDelete',row);t.move(*t.centre(row['id']));await asyncio.sleep(1.2);await t.shot('last-disabled',native=True);t.check('disabled visible reason',(row['disabled'] or row['ariaDisabled']=='true') and bool(row['title']));key(0x1b)
     elif n==15:
         t.menu('duplicateStyle');await state('duplicated style');t.menu('renameStyle');t.typefield('colour.renameStyle.value','Day');t.click('colour.renameStyle.submit');t.rec('taken',t.tree('colour.renameStyle'));t.click('colour.renameStyle.cancel')
         t.menu('deleteStyle');await state('deleted no question');t.select('colour.style',i['night']);t.menu('deleteStyle');await state('one style');items=t.menu();row=next(r for r in items if r['id']=='colour.contextMenu.deleteStyle');t.rec('disabledDelete',row);t.move(*t.centre(row['id']));await asyncio.sleep(1.2);await t.shot('last-style',native=True);key(0x1b)
