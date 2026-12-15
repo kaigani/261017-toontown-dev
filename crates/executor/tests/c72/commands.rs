@@ -414,6 +414,12 @@ fn renderer_options_are_one_state_with_the_preferences() {
     ok(&h, "fx.renderer.options.set", json!({ "values": { "previewCacheMB": 50, "finalTextureCacheMB": 64 } }));
     let caps = ok(&h, "fx.renderer.capabilities.get", json!({}));
     assert_eq!(caps["gpuAccelerated"], false, "no window");
-    assert!(caps["systemMemoryMB"].as_u64().is_some_and(|mb| mb >= 1024), "{caps}");
-    assert!((256..=2048).contains(&caps["recommendedTextureCacheMB"].as_u64().unwrap()), "{caps}");
+    // No host told the kernel the computer's memory (the headless form): it says so, and the fixed default stands.
+    assert_eq!((&caps["systemMemoryMB"], &caps["recommendedTextureCacheMB"]), (&json!(null), &json!(512)), "{caps}");
+    // Told once, at a host's start; a second word changes nothing.
+    tt_executor::set_machine_memory_mb(0);
+    tt_executor::set_machine_memory_mb(8_192);
+    tt_executor::set_machine_memory_mb(1);
+    let caps = ok(&h, "fx.renderer.capabilities.get", json!({}));
+    assert_eq!((&caps["systemMemoryMB"], &caps["recommendedTextureCacheMB"]), (&json!(8_192), &json!(1_024)), "{caps}");
 }

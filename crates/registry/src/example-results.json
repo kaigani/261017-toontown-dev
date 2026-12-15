@@ -11322,7 +11322,7 @@
         "gpuAccelerated": false,
         "maxTextureSize": 4096,
         "interactiveAntialiasingSupported": false,
-        "systemMemoryMB": 65311,
+        "systemMemoryMB": 16384,
         "recommendedTextureCacheMB": 2048
       },
       "varies": []
