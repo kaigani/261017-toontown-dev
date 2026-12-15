@@ -352,6 +352,7 @@ fn palette_thumbnails_are_bounded_before_they_render() {
     let past = run(&h, "colour.palette.get", json!({ "paletteId": MAIN, "thumbnails": true, "thumbnailSize": 17 }));
     tt_executor::hooks::set_thumbnail_pixel_bound(0);
     let at = at.result.unwrap_or_else(|| panic!("at the bound"));
+    assert_eq!(at["swatches"].as_array().unwrap().len() as u64, n);
     assert!(
         at["swatches"].as_array().unwrap().iter().all(|s| s["thumbnail"].is_string()),
         "every thumbnail at the bound"

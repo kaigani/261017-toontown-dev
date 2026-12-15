@@ -45,21 +45,33 @@ fn usage_and_the_missing_list_read_the_same_walk() {
 #[test]
 fn filters_narrow_the_uses_and_pens_are_listed_on_request() {
     let h = fixture();
+    // The fixture's artwork uses Main only: paint one zone with Effects' White so the palette filter has a use to keep.
+    ok(&h, "app.context.set", json!({ "elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 1 }));
+    let r = ok(&h, "draw.rectangle.add", json!({ "from": {"x": 0, "y": 0}, "to": {"x": 50, "y": 50}, "layer": "new" }));
+    let white_ref = "palette:\"Effects\"/swatch:\"White\"";
+    ok(&h, "colour.paint.apply", json!({ "objectIds": [r["zoneIds"][0]], "colourId": colour_id(&h, white_ref) }));
     let all = ok(&h, "colour.usage.list", json!({}));
     let ink = colour_id(&h, &sw("Ink"));
     let one = ok(&h, "colour.usage.list", json!({ "colourId": ink }));
     let expect: Vec<&Value> = all["uses"].as_array().unwrap().iter().filter(|u| u["colourId"] == json!(ink)).collect();
+    assert!(!expect.is_empty(), "Ink is used");
     assert_eq!(one["uses"].as_array().unwrap().iter().collect::<Vec<_>>(), expect);
     let effects = ok(&h, "colour.usage.list", json!({ "paletteId": EFFECTS }));
-    let white = colour_id(&h, "palette:\"Effects\"/swatch:\"White\"");
-    assert!(effects["uses"].as_array().unwrap().iter().all(|u| u["colourId"] == json!(white)));
+    let white = colour_id(&h, white_ref);
+    let effects = effects["uses"].as_array().unwrap();
+    assert!(!effects.is_empty(), "White is used");
+    assert!(effects.iter().all(|u| u["colourId"] == json!(white)));
     let scene = ok(&h, "colour.usage.list", json!({ "scope": "scene" }));
     let sid = ok(&h, "colour.sceneStyles.get", json!({}))["sceneId"].clone();
-    assert!(scene["uses"].as_array().unwrap().iter().all(|u| u["sceneIds"].as_array().unwrap().contains(&sid)));
+    let scene = scene["uses"].as_array().unwrap();
+    assert!(!scene.is_empty(), "the current scene uses colours");
+    assert!(scene.iter().all(|u| u["sceneIds"].as_array().unwrap().contains(&sid)));
     let pens = ok(&h, "colour.usage.list", json!({ "includePens": true }));
     assert!(!pens["pens"].as_array().unwrap().is_empty(), "{pens}");
     let ids = ok(&h, "colour.usage.list", json!({ "colourId": ink, "includeObjectIds": true }));
-    for u in ids["uses"].as_array().unwrap() {
+    let ids = ids["uses"].as_array().unwrap();
+    assert!(!ids.is_empty());
+    for u in ids {
         assert_eq!(u["objectIds"].as_array().unwrap().len() as u64, total(u), "{u}");
     }
 }

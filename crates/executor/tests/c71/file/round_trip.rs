@@ -174,6 +174,7 @@ fn the_archive_has_the_exchange_layout() {
     let e = entries_of(&path);
     assert_eq!(e[0], ("mimetype".to_owned(), MIME.to_vec()), "mimetype first");
     assert_eq!(e[1].0, "palettes.json");
+    assert!(e.len() > 2, "Main's texture is written: {:?}", e.iter().map(|(n, _)| n).collect::<Vec<_>>());
     assert!(e[2..].iter().all(|(n, _)| n.starts_with("textures/") && n.ends_with(".png")));
     let z = tt_persist::zip::ZipArchive::open(&path, Some("application/x-animpal+zip"), Default::default()).unwrap();
     assert_eq!(z.entry("mimetype").unwrap().method, tt_persist::zip::Method::Stored);

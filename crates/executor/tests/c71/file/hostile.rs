@@ -146,6 +146,7 @@ fn a_texture_the_file_lacks_is_the_placeholder_not_a_refusal() {
     let b64 = thumb["thumbnail"].as_str().or_else(|| thumb["swatch"]["thumbnail"].as_str()).unwrap();
     let bytes = tt_persist::b64::decode(b64).unwrap();
     let (_, _, px) = tt_render::decode_png(&bytes, 64).unwrap();
+    assert_eq!(px.len(), 8 * 8 * 4, "an 8-square thumbnail");
     assert!(px.chunks(4).all(|c| c == [0x80, 0x80, 0x80, 0xFF]), "the placeholder is #808080FF");
     let _ = std::fs::remove_dir_all(&d);
 }

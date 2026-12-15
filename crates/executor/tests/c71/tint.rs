@@ -97,7 +97,9 @@ fn dry_run_answers_the_commits_changes_and_changes_nothing() {
     assert_eq!(ch, [&json!({ "paletteId": palette_id(&h, MAIN), "styleId": night, "change": "tinted" })]);
     // Textures are left as they are.
     let fabric = colour_id(&h, &sw("Fabric"));
-    assert!(preview["changed"].as_array().unwrap().iter().all(|c| c["colourId"] != json!(fabric)));
+    let changed = preview["changed"].as_array().unwrap();
+    assert!(!changed.is_empty(), "{preview}");
+    assert!(changed.iter().all(|c| c["colourId"] != json!(fabric)));
     let after = palette(&h, MAIN);
     let was = &before.0["palettes"][0];
     assert_eq!(after["swatches"][3]["values"], was["swatches"][3]["values"], "Fabric untouched");

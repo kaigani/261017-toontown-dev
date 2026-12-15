@@ -205,7 +205,17 @@ fn list_and_get_answer_the_style_asked_for() {
     assert_eq!(d["swatches"][0]["value"], skin["values"][&day]);
     assert_eq!(l["swatches"][0]["value"], skin["values"][&night]);
     let g = ok(&h, "colour.swatch.list", json!({ "paletteId": MAIN, "kind": "linearGradient" }));
-    assert!(g["swatches"].as_array().unwrap().iter().all(|s| s["kind"] == "linearGradient"), "{g}");
+    // The filter answers exactly the palette's linear gradients (an empty answer would fail).
+    let want: Vec<Value> = palette(&h, MAIN)["swatches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["kind"] == "linearGradient")
+        .map(|s| s["colourId"].clone())
+        .collect();
+    assert!(!want.is_empty(), "the fixture has a linear gradient");
+    let got: Vec<Value> = g["swatches"].as_array().unwrap().iter().map(|s| s["colourId"].clone()).collect();
+    assert_eq!(got, want, "{g}");
     let one = ok(&h, "colour.swatch.get", json!({ "colourId": sw("Sky"), "thumbnail": true, "thumbnailSize": 16 }));
     assert_eq!(one["resolved"], one["swatch"]["values"][&night]);
     let png = one["thumbnail"].as_str().unwrap();

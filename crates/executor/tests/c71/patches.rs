@@ -46,7 +46,9 @@ fn a_swatch_kind_and_values_follow_swatch_set() {
     assert!(patch(&h, &ink, json!([{ "op": "replace", "path": "/kind", "value": "linearGradient" }])).is_ok());
     let s = ok(&h, "colour.swatch.get", json!({ "colourId": ink }))["swatch"].clone();
     assert_eq!(s["kind"], "linearGradient");
-    assert!(s["values"].as_object().unwrap().values().all(|v| v["stops"].as_array().unwrap().len() == 2), "{s}");
+    let values = s["values"].as_object().unwrap();
+    assert_eq!(values.len(), 2, "both styles: {s}");
+    assert!(values.values().all(|v| v["stops"].as_array().unwrap().len() == 2), "{s}");
     let skin = colour_id(&h, &sw("Skin"));
     let (day, night) = (style_id(&h, MAIN, "Day"), style_id(&h, MAIN, "Night"));
     let before = ok(&h, "colour.swatch.get", json!({ "colourId": skin }))["swatch"]["values"][&day].clone();

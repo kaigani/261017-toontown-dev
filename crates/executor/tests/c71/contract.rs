@@ -144,6 +144,19 @@ fn export_and_swatch_names_change_no_document() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The implemented colour actions that are not palette mutations, each with the contract that covers it (finding
+/// C71A-R1SA-11 / ruling G-17 item 10: the list check must see a command missing from both lists).
+const OTHER_COLOUR_ACTIONS: &[(&str, &str)] = &[
+    ("colour.fillMapping.set", "changes a drawing's zones: the drawing contract of c23_contracts"),
+    ("colour.gap.close", "changes a drawing: the drawing contract of c23_contracts"),
+    ("colour.paint.apply", "changes a drawing: the drawing contract of c23_contracts"),
+    ("colour.paint.remove", "changes a drawing: the drawing contract of c23_contracts"),
+    ("colour.paintUnpainted.apply", "changes a drawing: the drawing contract of c23_contracts"),
+    ("colour.recolour.apply", "changes drawings: the drawing contract of c23_contracts"),
+    ("colour.recovery.run", "recreates swatches from drawings' copies: c23_contracts, and c71 missing_render"),
+    ("colour.selection.apply", "changes a drawing: the drawing contract of c23_contracts"),
+];
+
 #[test]
 fn the_list_equals_the_implemented_palette_actions() {
     let registry = tt_executor::registry().unwrap();
@@ -153,8 +166,14 @@ fn the_list_equals_the_implemented_palette_actions() {
         .filter(|e| e.status() == tt_registry::Status::Implemented)
         .filter(|e| matches!(e.spec.kind, tt_registry::Kind::Action | tt_registry::Kind::Toggle))
         .map(|e| e.id())
-        .filter(|id| PALETTE_MUTATIONS.contains(id))
+        .filter(|id| !OTHER_COLOUR_ACTIONS.iter().any(|(o, _)| o == id))
         .collect();
     actions.sort_unstable();
-    assert_eq!(actions, PALETTE_MUTATIONS, "every listed command is an implemented colour action");
+    assert_eq!(actions, PALETTE_MUTATIONS, "every implemented colour action is listed here or in OTHER_COLOUR_ACTIONS");
+    // Each named exception is itself an implemented colour action, so the second list cannot go stale.
+    for (id, _) in OTHER_COLOUR_ACTIONS {
+        let e = registry.entries().find(|e| e.id() == *id).unwrap_or_else(|| panic!("{id} is declared"));
+        assert_eq!(e.status(), tt_registry::Status::Implemented, "{id}");
+        assert!(matches!(e.spec.kind, tt_registry::Kind::Action | tt_registry::Kind::Toggle), "{id} is an action");
+    }
 }
