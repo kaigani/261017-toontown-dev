@@ -59,6 +59,18 @@ design note 3 (`M7-design-colour-window.md`). The Edit Texture tool is design no
   - when the current palette is gone, the first visible palette becomes current with its first swatch.
   This one rule serves Delete Colour, Delete Palette, the undo of Add Colour and an agent's `colour.palette.set
   {mode: "replace"}` alike.
+- **The successor over a transaction (ruling G-17 item 2; findings SA-02, SA-03).** The remembered index alone picks
+  the wrong swatch when one transaction removes several swatches, or when the palette itself goes. So after every call
+  (a batch counts as one) the repair first reads the current colour's palette as it was before the call. The document
+  shares that palette, so nothing is copied (`Observed::colour_palette`). When the current colour no longer exists:
+  - the first swatch that followed it before the call and still exists in that palette becomes current;
+  - else the nearest one before it that still exists;
+  - else none. Built on the proposal, not a stop: when the palette then holds only new swatches (a replace that kept
+    no id), its first is current, since a palette with swatches always has a current one;
+  - when its palette is gone or hidden, the first visible palette becomes current with its first swatch.
+  The index rule above remains for a context with no earlier list (a project opened, a session restored), and then a
+  palette other than the remembered one starts at its first swatch. Both are linear in the palette's length. Tests:
+  `c71_colour::successor`.
   - A repair that changes the current colour emits `colour.current.changed`, as `colour.current.set` does.
   - A hidden palette never becomes current.
 - **`colour.current.changed` with no colour.** When the current palette is empty, the event's `colourId` is `null`
@@ -108,13 +120,20 @@ undo label, and emits its 03 §16.3 event once, after the patch.
   - `merge`: styles matched by id are renamed, unknown style ids are added (each swatch then needs a value for them),
     swatches matched by `colourId` are updated, new ones are created.
   - `replace`: also removes styles and swatches absent from the object. Scenes using a removed style get the first
-    remaining style.
+    remaining style. The object's lists are the palette's, in the object's order (ruling G-17 item 3, finding SA-04).
+  - `merge` keeps the palette's order: matched styles and swatches stay in place, new ones are appended in the
+    object's order.
+  - An order change alone is a change: one step "Edit Palette", event `edited`, with `created`, `updated` and
+    `removed` empty.
+  - The object's `name` is ignored: `colour.palette.rename` renames (ruling G-17).
   - The result is `{paletteId, created, updated, removed}`.
   - A colour id used by another palette is refused with `colour.invalidValue` (an id is never shared, §3.6 item 4).
   - Label "Edit Palette" (03 §15.2 names none for this command; recorded as SI-253); event `edited`.
 - **`colour.palette.duplicate {paletteId, name?}`.** New palette, style and colour ids, inserted after the source,
   becomes current.
   - `idMap` is `{oldId: newId}` for the palette, every style and every swatch, replacing SI-025's placeholder.
+  - Every scene shows the copy's first style, as for any palette added later (03 §1.2; ruling G-17 item 4, finding
+    SA-05).
   - Label "Duplicate Palette"; event `created`.
 - **`colour.palette.rename {paletteId, name}`.** Label "Rename Palette"; event `renamed`.
 - **`colour.palette.delete {paletteId, confirm}`.**
@@ -278,6 +297,40 @@ through the `shell.colourEditor` notice only in the window's own host, never ove
 `colour.editor.close {commit: true}` with no window commits nothing and answers `{}`: there is nothing pending to
 commit.
 
+### 4.9 Undo and redo announce what they changed (ruling G-17 item 1, finding SA-01)
+
+An undo or a redo emits the colour events of what it changed, as the forward call did. The events are derived from the
+palettes and scene style maps that differ between the document before the step and after it, never from the command
+that made the step, so the undo or redo of one command, of a batch and of an import go through one function
+(`colour_model::replay_events`, called by `commit` for undo and redo transactions). `doc.changed` is still emitted
+first, and the window keeps re-reading on it. A forward call keeps its handler's events (§4.1 to §4.6), unchanged.
+
+| What differs | Event and payload |
+|---|---|
+| A palette only after / only before | `colour.palette.changed {paletteId, change: "created" / "deleted"}` |
+| A palette's name | `colour.palette.changed {paletteId, change: "renamed"}` |
+| A style only after / only before; a style's name | `colour.style.changed {paletteId, styleId, change: "created" / "deleted" / "renamed"}` |
+| A swatch only after / only before | `colour.swatch.changed {paletteId, colourId, change: "created" / "deleted"}` |
+| The same swatches in another order | `colour.swatch.changed {..., change: "moved"}` for the one swatch whose move explains the new order; when no single move does, for each swatch whose place changed |
+| Values only, in one style, of two swatches or more | `colour.style.changed {paletteId, styleId, change: "tinted"}` |
+| Any other change of a swatch present on both sides | `colour.swatch.changed {..., change: "edited"}`, with `styleId` when only one style's value of it changed |
+| The styles' order, or a palette change none of the above names | `colour.palette.changed {paletteId, change: "edited"}` |
+| A scene maps a palette (present on both sides) to another style | `colour.sceneStyle.changed {sceneId, paletteId, styleId}`, naming the style chosen after the step |
+
+Events come in project order of the palettes (those only after last), then the scenes. A value is compared only for
+styles present on both sides: a created or deleted style brings or removes a value of every swatch, and its own event
+names that. A scene style entry added or removed with its palette has no event of its own: the palette's event covers
+it.
+
+Known limits, built on the proposal, not a stop:
+- A tint that changed one swatch is announced on undo and redo as that swatch's `edited` with its `styleId`. Several
+  swatch edits in one style in one batch are announced as one `tinted`. Both name the same changed values.
+- The redo of an import announces each palette as `created`, not `imported`.
+
+Tests: `c71_colour::history_events`: undo and redo of a swatch edit, a tint, a style select, a palette rename, a palette
+delete, a batch of three, a move and a create. Each is compared with the forward call's events: the same kinds and ids,
+with `created` and `deleted` swapped on undo. A control with the call removed fails all six tests.
+
 ## 5. Values and their validation
 
 Every value entering the kernel (`swatch.create`, `swatch.set`, `palette.set`, `palette.create`, import) passes one
@@ -438,9 +491,11 @@ c41 availability matrix gains the C7.1 rows:
 | | `swatches` | Create (each kind, copyFrom, index, the §5.1 initial values), set (each field, `"all"`, kind conversions, the three labels), delete (with `replaceWith`), move (bounds). |
 | | `tint` | §4.5 and §4.6 against hand-computed tables at the range ends. `dryRun` equals the commit's `changed`. Textures untouched. A seeded property (256 cases): identity at zero, range kept. |
 | | `current` | The index rule over delete, undo, replace and palette deletion. `colour.current.get` against every reader of §3. The event's null colour. |
+| | `successor` | §3's successor over a transaction: both traces of SA-02 and SA-03, the last two deleted in one batch, every swatch deleted, the undo of an addition, and undo of each. |
 | | `usage` | `usage.list` against `missing.list` and the drawings' zones. Pens. Scope filters. |
 | | `editor` | G-5 condition 1 in the kernel. The window commands' state. Their `shell.*` notices, none reaching an MCP client. |
 | | `prechecks` | Enablement equals handler over the §7 states. |
+| | `history_events` | §4.9: undo and redo announce what they changed, compared with the forward call's events. |
 | | `missing_render` | §8: the recovery copy, then grey, in the final renderer and in the canvas table; the two agree. |
 | `c71_palette_file` | `round_trip`, `policy`, `refusals`, `hostile`, `textures`, `measure` | Export → import byte-stable and id-keeping. Each id policy. Bare JSON. Every refusal of §6 and G-9 with nothing imported. Texture intake of each format at the bound and one past it. The decoded-texture bound of §6.1. `measure` (ignored; by hand on a release build) gives the durations of SI-256: the commands stay actions under spec A until Q4 is ruled, so there is no job to cancel yet. |
 | `c71_gesture` | (design note 2) | The Edit Texture tool's three-way, kernel side. |

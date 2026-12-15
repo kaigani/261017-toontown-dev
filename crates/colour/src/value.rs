@@ -128,6 +128,8 @@ pub fn stops(v: &Value, ptr: &str) -> Result<Vec<GradientStop>, Invalid> {
                 .filter(|x| x.is_finite() && (0.0..=1.0).contains(x))
                 .ok_or_else(|| Invalid::new(&format!("{p}/position"), "position", "a stop's position is 0 to 1"))?;
         let rgba = colour(o.get("rgba").unwrap_or(&Value::Null), &format!("{p}/rgba"))?;
+        // -0.0 is stored as 0.0 (ruling G-17 item 7): equal positions keep their given order in the stable sort.
+        let position = if position == 0.0 { 0.0 } else { position };
         out.push(GradientStop { position, rgba });
     }
     gradient::sort(&mut out);

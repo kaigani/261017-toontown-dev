@@ -290,6 +290,9 @@ pub(crate) struct Observed {
     editor: Value,
     /// The `functionEditor` edit context's selection (shared list): the editor's selected frames follow it (F-67).
     editor_selection: Option<crate::app::Ids>,
+    /// The current colour's palette as the document shared it before the call (no copy): the successor of a removed
+    /// current colour is read from its list as it was (ruling G-17 item 2).
+    colour_palette: Option<std::sync::Arc<tt_model::entities::palette::Palette>>,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -322,6 +325,10 @@ pub(crate) fn observe(s: &Session) -> Observed {
         view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
         editor: crate::commands::function_editor::notice(s),
         editor_selection: s.app.selections.get(crate::commands::common::EditContext::FunctionEditor.as_str()).cloned(),
+        colour_palette: match (&s.project, &s.app.colour) {
+            (Some(p), Some((_, palette))) => p.doc.palette_shared(palette).cloned(),
+            _ => None,
+        },
     }
 }
 
@@ -717,6 +724,11 @@ fn commit(
         let p = s.project.as_mut().ok_or_else(no_project)?;
         for t in txns {
             let drawing = drawing_events(&t.changes, t.rev, command, &t.before, &t.after, &cache);
+            let colour_replay = if matches!(t.kind, TxnKind::Undo(_) | TxnKind::Redo(_)) {
+                crate::commands::colour_model::replay_events(&t.before, &t.after)
+            } else {
+                Vec::new()
+            };
             p.log_commit(t.rev, back_of(&t), t.before.clone(), &t.after, earlier_revs(&t));
             let mut replayed_anim = None;
             let step_id = match t.kind {
@@ -773,6 +785,8 @@ fn commit(
                 }),
             ));
             events.extend(drawing.into_iter().map(|e| ("draw.drawing.changed", e)));
+            // An undo or redo announces the colour model it changed, as the forward call did (ruling G-17 item 1).
+            events.extend(colour_replay);
             if let Some(a) = replayed_anim {
                 events.push(("anim.changed", a));
             }
@@ -1374,6 +1388,7 @@ impl Core {
                     && before.iter().zip(&now).all(|(a, b)| std::sync::Arc::ptr_eq(a, b))
             });
             let colour_before = (s.app.colour.clone(), s.app.palette.clone());
+            s.app.follow_removed_colour(before.colour_palette.as_deref(), &doc);
             s.app.repair_checked(&doc, Some(&zones), !unchanged);
             s.selection_checked = Some((key.0, key.1, lists(&s.app)));
             // 03 §2.4 (M7 design note 1 §3): a current colour or palette the document moved is announced like one

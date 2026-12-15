@@ -27,31 +27,14 @@ type Changes = Vec<(EntryKey, Vec<PatchOp>)>;
 
 /// The schema of a palette object (03 §12.3) as a parameter: a swatch's `colourId`, `name` and `deformable` may be
 /// left out (a new swatch, the default name, not deformable).
-fn palette_schema(g: &mut SchemaGenerator) -> Schema {
-    let values = sw::values_schema(g);
-    let s = json_schema!({
-        "type": "object",
-        "required": ["kind", "values"],
-        "properties": {
-            "colourId": { "type": "string" },
-            "name": { "type": "string" },
-            "kind": { "enum": ["solid", "linearGradient", "radialGradient", "texture"] },
-            "deformable": { "type": "boolean" },
-            "values": values
-        }
-    });
+/// A palette object given as an argument (ruling G-18 item 2): spec A declares it only as an object, so its contents are
+/// judged by the value reader of design note 1 §5 (`colour.invalidValue`); the schema refuses nothing inside it.
+fn palette_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({
         "type": "object",
-        "description": "A palette object (03 §12.3): styles in order and swatches with one value per style.",
-        "required": ["styles"],
-        "properties": {
-            "id": { "type": "string" },
-            "name": { "type": "string" },
-            "styles": { "type": "array", "minItems": 1, "maxItems": 1024, "items": {
-                "type": "object", "required": ["name"],
-                "properties": { "id": { "type": "string" }, "name": { "type": "string" } } } },
-            "swatches": { "type": "array", "maxItems": 65536, "items": s }
-        }
+        "description": "A palette object (03 §12.3): {id?, styles: [{id?, name}] (1 to 1,024), swatches: [{colourId?, \
+                        name?, kind, deformable?, values}] (at most 65,536)}. Checked by the value reader \
+                        (colour.invalidValue)."
     })
 }
 
@@ -74,20 +57,13 @@ fn palette_answer_schema(g: &mut SchemaGenerator) -> Schema {
 }
 
 /// The schema of a SwatchSpec list (03 §16.3).
-fn swatch_specs_schema(g: &mut SchemaGenerator) -> Schema {
-    let v = sw::value_schema(g);
-    let vs = sw::values_schema(g);
+/// SwatchSpecs given as an argument (ruling G-18 item 2): their contents are judged by the value reader of design note
+/// 1 §5 (`colour.invalidValue`, the 65,536 bound included), so the schema refuses nothing inside the list.
+fn swatch_specs_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({
         "type": "array",
-        "maxItems": 65536,
-        "description": "SwatchSpecs (03 §16.3): {name?, kind?, deformable?, value?, values?}; values are keyed by style name or id.",
-        "items": { "type": "object", "properties": {
-            "name": { "type": "string" },
-            "kind": { "enum": ["solid", "linearGradient", "radialGradient", "texture"] },
-            "deformable": { "type": "boolean" },
-            "value": v,
-            "values": vs
-        } }
+        "description": "SwatchSpecs (03 §16.3): {name?, kind?, deformable?, value?, values?}, at most 65,536; values are \
+                        keyed by style name or id. Checked by the value reader (colour.invalidValue)."
     })
 }
 
@@ -772,41 +748,55 @@ pub(crate) fn colour_palette_set(cx: &mut Cx, p: PaletteSetParams) -> Result<Pal
         named.push(id);
         out.push(j);
     }
-    // Swatches the object does not name: kept (merge, in place before the new ones) or removed (replace).
+    // Replace (ruling G-17 item 3): the object's list is the palette's, in the object's order; swatches it does not
+    // name are removed. Merge keeps the palette's order, updates in place, keeps what the object does not name and
+    // appends the new ones in the object's order.
     let named_at: BTreeMap<&Id, usize> = named.iter().enumerate().map(|(i, id)| (id, i)).collect();
     let mut swatches: Vec<Value> = Vec::new();
-    for s in pal.swatches() {
-        if let Some(pos) = named_at.get(s.colour_id()) {
-            swatches.push(out[*pos].clone());
-        } else if p.mode == SetMode::Merge {
-            let mut j = m::swatch_json(s);
-            let mut touched = !gone_styles.is_empty();
-            let first = s.values().values().next().cloned();
-            if let Some(o) = j.get_mut("values").and_then(Value::as_object_mut) {
-                for g in &gone_styles {
-                    o.remove(g.as_str());
-                }
-                for (sid, _) in &styles {
-                    if !o.contains_key(sid.as_str())
-                        && let Some(v) = &first
-                    {
-                        o.insert(sid.as_str().to_owned(), cv::value_json(v));
-                        touched = true;
+    let mut order: Vec<&Id> = Vec::new();
+    if p.mode == SetMode::Replace {
+        removed.extend(
+            pal.swatches()
+                .iter()
+                .filter(|s| !named_at.contains_key(s.colour_id()))
+                .map(|s| s.colour_id().as_str().to_owned()),
+        );
+        order.extend(named.iter());
+        swatches = out;
+    } else {
+        for s in pal.swatches() {
+            if let Some(pos) = named_at.get(s.colour_id()) {
+                swatches.push(out[*pos].clone());
+            } else {
+                let mut j = m::swatch_json(s);
+                let mut touched = !gone_styles.is_empty();
+                let first = s.values().values().next().cloned();
+                if let Some(o) = j.get_mut("values").and_then(Value::as_object_mut) {
+                    for g in &gone_styles {
+                        o.remove(g.as_str());
+                    }
+                    for (sid, _) in &styles {
+                        if !o.contains_key(sid.as_str())
+                            && let Some(v) = &first
+                        {
+                            o.insert(sid.as_str().to_owned(), cv::value_json(v));
+                            touched = true;
+                        }
                     }
                 }
+                if touched {
+                    updated.push(s.colour_id().as_str().to_owned());
+                }
+                swatches.push(j);
             }
-            if touched {
-                updated.push(s.colour_id().as_str().to_owned());
+        }
+        for (id, j) in named.iter().zip(out) {
+            if !by_id.contains_key(id.as_str()) {
+                swatches.push(j);
             }
-            swatches.push(j);
-        } else {
-            removed.push(s.colour_id().as_str().to_owned());
         }
-    }
-    for (id, j) in named.iter().zip(out) {
-        if !by_id.contains_key(id.as_str()) {
-            swatches.push(j);
-        }
+        order.extend(pal.swatches().iter().map(|s| s.colour_id()));
+        order.extend(named.iter().filter(|id| !by_id.contains_key(id.as_str())));
     }
     if swatches.len() > cv::MAX_SWATCHES {
         let e = tt_colour::value::Invalid::bound("", "swatches", cv::MAX_SWATCHES as u64, swatches.len() as u64);
@@ -817,7 +807,10 @@ pub(crate) fn colour_palette_set(cx: &mut Cx, p: PaletteSetParams) -> Result<Pal
         o.insert("styles".into(), Value::Array(styles.iter().map(|(id, n)| style_json(id, n)).collect()));
         o.insert("swatches".into(), Value::Array(swatches));
     }
-    if created.is_empty() && updated.is_empty() && removed.is_empty() {
+    // An order change alone is a change: one step, event `edited` (ruling G-17 item 3).
+    let reordered = !styles.iter().map(|(id, _)| id).eq(pal.styles().iter().map(|s| s.id()))
+        || !order.iter().copied().eq(pal.swatches().iter().map(|s| s.colour_id()));
+    if created.is_empty() && updated.is_empty() && removed.is_empty() && !reordered {
         return Ok(PaletteSetResult { palette_id: pid.as_str().to_owned(), created, updated, removed });
     }
     let mut changes: Changes = vec![m::replace(&pid, pj)];
@@ -926,10 +919,10 @@ pub(crate) fn colour_palette_duplicate(
         ),
         (EntryKey::Palette(new.clone()), vec![op("add", "", Some(palette_obj(&new, &name, styles, swatches)))]),
     ];
-    // Every scene selects the copy's counterpart of the style it selects for the source.
-    changes.extend(m::scene_maps(&doc, |s| {
-        let st = s.palette_styles().get(&pid).and_then(|st| style_ids.get(st)).or_else(|| style_ids.values().next());
-        st.map(|st| vec![op("add", &m::map_pointer(&new), Some(json!(st.as_str())))]).unwrap_or_default()
+    // A palette added later shows its first style in every scene (03 §1.2), a copy too (ruling G-17 item 4).
+    let first = pal.styles().first().and_then(|s| style_ids.get(s.id())).cloned();
+    changes.extend(m::scene_maps(&doc, |_| {
+        first.as_ref().map(|st| vec![op("add", &m::map_pointer(&new), Some(json!(st.as_str())))]).unwrap_or_default()
     }));
     cx.patch_entries(changes)?;
     cx.set_label("Duplicate Palette");

@@ -117,6 +117,32 @@ fn psd(w: u32, h: u32) -> Vec<u8> {
     out
 }
 
+/// A 2 x 1 RGB PSD whose composite has a fourth channel: alpha 0 then 255. `negative_count` writes a layer info whose
+/// layer count is -1 (the format's mark that the first extra channel is the merged image's transparency).
+fn psd_with_alpha(negative_count: bool) -> Vec<u8> {
+    let mut out = b"8BPS".to_vec();
+    out.extend(1u16.to_be_bytes());
+    out.extend([0; 6]);
+    out.extend(4u16.to_be_bytes());
+    out.extend(1u32.to_be_bytes());
+    out.extend(2u32.to_be_bytes());
+    out.extend(8u16.to_be_bytes());
+    out.extend(3u16.to_be_bytes());
+    out.extend(0u32.to_be_bytes()); // colour mode data
+    out.extend(0u32.to_be_bytes()); // image resources
+    let count: i16 = if negative_count { -1 } else { 1 };
+    let mut layers = 2u32.to_be_bytes().to_vec();
+    layers.extend(count.to_be_bytes());
+    out.extend((layers.len() as u32).to_be_bytes());
+    out.extend(layers);
+    out.extend(0u16.to_be_bytes()); // raw
+    out.extend([255, 255]); // red
+    out.extend([0, 0]); // green
+    out.extend([0, 0]); // blue
+    out.extend([0, 255]); // alpha: transparent, then opaque
+    out
+}
+
 /// Creates a texture swatch in Main from a file.
 fn add(h: &ExecutorHandle, path: &std::path::Path) -> tt_executor::Envelope {
     run(h, "colour.swatch.create", json!({ "paletteId": MAIN, "kind": "texture", "value": { "image": s(path) } }))
@@ -135,11 +161,13 @@ fn every_format_is_taken_at_the_side_bound_and_refused_one_past() {
             let swatch = ok(&h, "colour.swatch.get", json!({ "colourId": r["colourId"] }));
             assert_eq!((swatch["width"].clone(), swatch["height"].clone()), (json!(w), json!(hh)), "{format}");
         }
-        for (w, hh, limit) in [(4097, 1, "textureWidth"), (1, 4097, "textureHeight")] {
+        // The decoder refuses from the header (ruling G-16 item 7), naming the larger side (G-18 item 3).
+        for (w, hh) in [(4097, 1), (1, 4097)] {
             let p = d.join(format!("past-{w}x{hh}.{format}"));
             std::fs::write(&p, encode(format, w, hh)).unwrap();
             let e = refused(&h, "colour.invalidValue", || add(&h, &p));
-            assert!(e.details.to_string().contains(limit), "{format} {w}x{hh}: {e:?}");
+            assert_eq!(e.details["limit"], json!("textureSide"), "{format} {w}x{hh}: {e:?}");
+            assert_eq!((e.details["maximum"].clone(), e.details["actual"].clone()), (json!(4096), json!(4097)));
         }
     }
     let _ = std::fs::remove_dir_all(&d);
@@ -173,14 +201,16 @@ fn the_file_size_and_path_length_are_bounded() {
     // The image path: 1,024 bytes at most.
     let base = s(&d);
     let pad = |n: usize| format!("{base}/{}", "a".repeat(n - base.len() - 1));
-    // One past is refused by the declared schema (maxLength 1,024) before the handler.
-    refused(&h, "arg.invalid", || {
+    // One past is refused by the value reader (ruling G-18 item 2: `value` is an object argument, so its contents
+    // answer colour.invalidValue, not the argument layer's code).
+    let e = refused(&h, "colour.invalidValue", || {
         run(
             &h,
             "colour.swatch.create",
             json!({ "paletteId": MAIN, "kind": "texture", "value": { "image": pad(1025) } }),
         )
     });
+    assert_eq!((e.details["limit"].clone(), e.details["actual"].clone()), (json!("image"), json!(1025)), "{e:?}");
     let at_bound = run(
         &h,
         "colour.swatch.create",
@@ -280,5 +310,32 @@ fn one_render_holds_at_most_the_bound_of_decoded_textures() {
     );
     bound.set(0);
     assert_eq!(render(&h).result.unwrap()["pixelsSha256"], full_sha, "the default bound draws it");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn a_psd_keeps_its_merged_transparency_by_the_formats_rule() {
+    let d = dir();
+    let h = fixture();
+    let mut shas = Vec::new();
+    for negative_count in [true, false] {
+        let p = d.join(format!("alpha-{negative_count}.psd"));
+        std::fs::write(&p, psd_with_alpha(negative_count)).unwrap();
+        let r = ok(
+            &h,
+            "colour.swatch.create",
+            json!({ "paletteId": MAIN, "kind": "texture", "value": { "image": s(&p) } }),
+        );
+        let thumb =
+            ok(&h, "colour.swatch.get", json!({ "colourId": r["colourId"], "thumbnail": true, "thumbnailSize": 8 }));
+        shas.push(thumb["thumbnail"].clone());
+    }
+    // The texture is drawn over the checker: a transparent half shows the checker, an opaque red one hides it.
+    assert_ne!(shas[0], shas[1], "the merged alpha changes the picture: {shas:?}");
+    // Decoded directly: the first pixel is transparent with the mark, opaque without it (the control).
+    let with = tt_io::image::decode(&psd_with_alpha(true), Some("psd"), &tt_io::image::LIMITS).unwrap();
+    let without = tt_io::image::decode(&psd_with_alpha(false), Some("psd"), &tt_io::image::LIMITS).unwrap();
+    assert_eq!(with.pixels, [255, 0, 0, 0, 255, 0, 0, 255]);
+    assert_eq!(without.pixels, [255, 0, 0, 255, 255, 0, 0, 255]);
     let _ = std::fs::remove_dir_all(&d);
 }

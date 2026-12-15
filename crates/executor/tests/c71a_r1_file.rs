@@ -544,7 +544,8 @@ fn case22_empty_export_path_code() {
         &h,
         "colour.palette.export",
         json!({"path":"","paletteIds":["palette:\"Effects\""]}),
-        &["colour.invalidPath"],
+        // Ruling G-18 item 6 (authorised edit): the argument layer refuses the empty string first.
+        &["arg.invalid"],
     );
 }
 #[test]

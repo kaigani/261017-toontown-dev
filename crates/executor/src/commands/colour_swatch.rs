@@ -73,6 +73,26 @@ pub(crate) fn value_schema(_: &mut SchemaGenerator) -> Schema {
     })
 }
 
+/// The JSON schema of a swatch value given as an argument (`value`; ruling G-18 item 2). Spec A declares it only as an
+/// object, so its contents are judged by the one value reader of design note 1 §5 and answer `colour.invalidValue`:
+/// the schema describes the form and refuses nothing inside it.
+pub(crate) fn value_arg_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({
+        "type": "object",
+        "description": "A swatch value (03 §12.3): {rgba}, {stops: [{position, rgba}]} (2 to 256 stops, positions 0 to 1) \
+                        or {image, tile?}. Its contents are checked by the value reader (colour.invalidValue)."
+    })
+}
+
+/// The JSON schema of `values` given as an argument: a value per style, its contents judged as [`value_arg_schema`]'s.
+pub(crate) fn values_arg_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({
+        "type": "object",
+        "description": "A value per style id (03 §16.3 SwatchSpec `values`), each a swatch value (03 §12.3). Its \
+                        contents are checked by the value reader (colour.invalidValue)."
+    })
+}
+
 /// The JSON schema of `values`: a value per style id.
 pub(crate) fn values_schema(g: &mut SchemaGenerator) -> Schema {
     let v = value_schema(g);
@@ -84,9 +104,9 @@ pub(crate) fn values_schema(g: &mut SchemaGenerator) -> Schema {
     })
 }
 
-/// The same, optional.
+/// The same as an argument, optional.
 fn opt_value_schema(g: &mut SchemaGenerator) -> Schema {
-    value_schema(g)
+    value_arg_schema(g)
 }
 
 /// The JSON schema of a swatch object (03 §12.3), as `colour.palette.get` answers it.
@@ -391,7 +411,7 @@ pub(crate) struct SwatchCreateParams {
     value: Option<Value>,
     /// A value per style id.
     #[serde(default)]
-    #[schemars(schema_with = "values_schema")]
+    #[schemars(schema_with = "values_arg_schema")]
     values: Option<Map<String, Value>>,
     /// Copy kind, values and the deformable flag from this colour.
     #[serde(default)]
@@ -640,7 +660,7 @@ pub(crate) struct SwatchSetParams {
     deformable: Option<bool>,
     /// A value per style id.
     #[serde(default)]
-    #[schemars(schema_with = "values_schema")]
+    #[schemars(schema_with = "values_arg_schema")]
     values: Option<Map<String, Value>>,
 }
 
@@ -735,6 +755,11 @@ pub(crate) fn colour_swatch_set(cx: &mut Cx, p: SwatchSetParams) -> Result<Swatc
                 "stops set a gradient; this swatch is solid (give rgba, or kind with stops)",
                 json!({ "pointer": "/stops", "rule": "kind" }),
             ));
+        }
+        // The bound before the list is copied (ruling G-17 item 11).
+        if stops.len() > cv::MAX_STOPS {
+            let e = tt_colour::value::Invalid::bound("", "stops", cv::MAX_STOPS as u64, stops.len() as u64);
+            return Err(invalid_value(&e, "/stops"));
         }
         let s = cv::stops(&Value::Array(stops.clone()), "").map_err(|e| invalid_value(&e, "/stops"))?;
         for st in &targets {

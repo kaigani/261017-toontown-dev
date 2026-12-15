@@ -158,12 +158,20 @@ fn delete_with_replacement_skips_a_locked_drawing_and_leaves_its_uses_orphaned()
     let r = ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink"), "replaceWith": sw("Skin") }));
     assert_eq!(r["replaced"], 0, "{r}");
     assert!(r["orphanedReferences"].as_u64().unwrap() > 0, "{r}");
-    assert_eq!(
-        ok(&h, "draw.drawing.get", json!({ "drawingId": drawing })),
-        before,
-        "a locked drawing is not recoloured"
-    );
-    assert!(ok(&h, "colour.missing.list", json!({})).to_string().contains(&ink), "its uses are orphaned");
+    // Its artwork is unchanged; its recovery list (not artwork) gains Ink's copy in the same step, so its revision
+    // moves (ruling G-18 item 1).
+    let mut after = ok(&h, "draw.drawing.get", json!({ "drawingId": drawing }));
+    let mut before = before;
+    for v in [&mut after, &mut before] {
+        if let Some(m) = v.as_object_mut() {
+            m.remove("rev");
+        }
+    }
+    assert_eq!(after, before, "a locked drawing is not recoloured");
+    let missing = ok(&h, "colour.missing.list", json!({}))["missing"].clone();
+    let entry = missing.as_array().unwrap().iter().find(|m| m["colourId"] == json!(ink)).cloned();
+    let entry = entry.unwrap_or_else(|| panic!("its uses are orphaned: {missing}"));
+    assert_eq!(entry["recoverable"], json!(true), "the locked drawing keeps Ink's definition: {entry}");
 }
 
 #[test]

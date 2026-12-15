@@ -925,6 +925,11 @@ impl Cx {
         // Ruling F-123: a bone a generic move gave a new parent keeps its rest place and direction (the conversion
         // `anim.bone.parent.set` makes), whichever command moved it.
         crate::commands::anim_bone::settle_moved_bones(self, &before)?;
+        // Ruling G-18 item 1: a drawing using a swatch this step removed keeps its definition (recovery copy).
+        let kept = crate::commands::colour_recovery::keep_removed(&before, &self.staging_doc()?);
+        if !kept.is_empty() {
+            self.stage(&kept, Vec::new(), true)?;
+        }
         if let Some(st) = self.staged.as_mut() {
             st.settled = true;
         }

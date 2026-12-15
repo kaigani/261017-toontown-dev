@@ -65,9 +65,10 @@ fn without_a_copy_the_renderer_draws_grey_and_warns() {
     let h = fixture();
     let d = ink_drawing(&h);
     let ink = colour_id(&h, &sw("Ink"));
-    ok(&h, "doc.object.patch", json!({ "targets": [d], "props": { "colourRecovery": [] } }));
     let original = render(&h, &d, None);
     ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink") }));
+    // The deletion leaves the drawing a copy (ruling G-18 item 1): a copy cleared afterwards is the no-copy state.
+    ok(&h, "doc.object.patch", json!({ "targets": [d], "props": { "colourRecovery": [] } }));
     let deleted = render(&h, &d, None);
     let warned = deleted["warnings"]
         .as_array()
@@ -92,8 +93,9 @@ fn with_a_copy_the_renderer_and_the_canvas_draw_its_value_in_the_walks_style() {
         let d = ink_drawing(&h);
         let ink = colour_id(&h, &sw("Ink"));
         let copy = copy_of_ink(&h, "#00FF00FF", "#0000FFFF", fake_styles);
-        ok(&h, "doc.object.patch", json!({ "targets": [d], "props": { "colourRecovery": [copy] } }));
+        // The deletion writes Ink's own definition as the copy (ruling G-18 item 1); this copy replaces it after.
         ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink") }));
+        ok(&h, "doc.object.patch", json!({ "targets": [d], "props": { "colourRecovery": [copy] } }));
         let expected = fixture();
         ink_as(&expected, "#00FF00FF", "#0000FFFF");
         let night = style_id(&h, MAIN, "Night");
@@ -107,11 +109,13 @@ fn with_a_copy_the_renderer_and_the_canvas_draw_its_value_in_the_walks_style() {
             sha(&render(&h, &d, Some(&night))),
             "control: the two styles' copies differ in the picture"
         );
+        // The Drawing view shows the drawing: its element current at the frame that exposes it.
+        let el = ok(&h, "draw.drawing.get", json!({ "drawingId": d }))["elementId"].clone();
+        ok(&h, "app.context.set", json!({ "elementId": el, "frame": 1 }));
         let scene = serde_json::to_value(h.canvas_scene("drawingView").unwrap()).unwrap();
         let shown = scene["entries"].as_array().unwrap().iter().any(|e| e["drawingId"] == json!(d));
-        if shown {
-            assert_eq!(scene["colours"][&ink], json!([0, 255, 0, 255]), "the Drawing view takes the first style");
-        }
+        assert!(shown, "the fixture's Drawing view shows the drawing that uses Ink: {}", scene["entries"]);
+        assert_eq!(scene["colours"][&ink], json!([0, 255, 0, 255]), "the Drawing view takes the first style");
     }
 }
 
@@ -125,12 +129,10 @@ fn a_recovered_texture_whose_image_is_gone_is_grey() {
     for k in values {
         copy["swatch"]["values"][&k] = json!({ "image": "textures/gone.png", "tile": true });
     }
-    let patched = run(&h, "doc.object.patch", json!({ "targets": [d], "props": { "colourRecovery": [copy] } }));
-    if patched.error.is_some() {
-        // A texture copy's value form is validated by the model; nothing else to check here.
-        return;
-    }
     ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink") }));
+    // The copy is set after the deletion (which writes Ink's own definition, ruling G-18 item 1). A refused setup
+    // fails the test (ruling G-17 item 10).
+    ok(&h, "doc.object.patch", json!({ "targets": [d], "props": { "colourRecovery": [copy] } }));
     let got = render(&h, &d, None);
     let grey = fixture();
     ink_as(&grey, "#808080FF", "#808080FF");

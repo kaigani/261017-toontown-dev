@@ -19,6 +19,8 @@ mod c71a_contract;
 mod c71a_current;
 #[path = "c71/editor.rs"]
 mod c71a_editor;
+#[path = "c71/history_events.rs"]
+mod c71a_history_events;
 #[path = "c71/missing_render.rs"]
 mod c71a_missing_render;
 #[path = "c71/palettes.rs"]
@@ -29,6 +31,8 @@ mod c71a_patches;
 mod c71a_prechecks;
 #[path = "c71/styles.rs"]
 mod c71a_styles;
+#[path = "c71/successor.rs"]
+mod c71a_successor;
 #[path = "c71/swatches.rs"]
 mod c71a_swatches;
 #[path = "c71/tint.rs"]

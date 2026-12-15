@@ -298,5 +298,9 @@ fn case31_solid_fill_mapping_refusal() {
     let s = serde_json::to_value(h.canvas_scene("drawingView").unwrap()).unwrap();
     assert!(s["fillMapping"].is_null());
     let e = h.invoke(Invocation::user("colour.fillMapping.get", json!({"drawingId":d,"objectId":solid})));
-    assert_eq!(e.error.as_ref().map(|e| e.code.as_str()), Some("colour.notMappable"), "{e:?}");
+    // Ruling G-18 item 5 (authorised edit): SI-075, `get` reports for a solid colour the matrix it keeps.
+    assert!(e.error.is_none(), "{e:?}");
+    let r = e.result.clone().unwrap_or_default();
+    assert_eq!(r["kind"], json!("solid"), "{r}");
+    assert_eq!(r["matrix"].as_array().map(Vec::len), Some(6), "{r}");
 }

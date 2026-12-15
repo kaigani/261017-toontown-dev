@@ -457,19 +457,41 @@ invalid_tests!(
     "linearGradient",
     json!({"stops":[{"position":2,"rgba":"#000000FF"},{"position":1,"rgba":"#FFFFFFFF"}]})
 );
-invalid_tests!(case07_rgba_create, case07_rgba_set, case07_rgba_palette, "solid", json!({"rgba":"#GG000000"}));
+// Ruling G-18 item 2 (authorised edit): `rgba` of colour.swatch.set is an argument spec A types as a colour, so the
+// argument layer refuses it with arg.invalid; create and palette keep the colour.invalidValue route.
+#[test]
+fn case07_rgba_create() {
+    invalid_value_route(0, "solid", json!({"rgba":"#GG000000"}));
+}
+#[test]
+fn case07_rgba_set() {
+    let h = fixture();
+    let p = pal(&h, &json!(MAIN));
+    refusal(
+        &h,
+        "colour.swatch.set",
+        json!({"colourId":p["swatches"][0]["colourId"],"rgba":"#GG000000"}),
+        "arg.invalid",
+    );
+}
+#[test]
+fn case07_rgba_palette() {
+    invalid_value_route(2, "solid", json!({"rgba":"#GG000000"}));
+}
 fn missing_style(route: usize) {
     let h = fixture();
     let p = pal(&h, &json!(MAIN));
     let values = json!({p["styles"][0]["id"].as_str().unwrap():{"rgba":"#123456FF"}});
     match route {
         0 => refusal(&h, "colour.swatch.create", json!({"paletteId":p["id"],"values":values}), "colour.invalidValue"),
-        1 => refusal(
-            &h,
-            "colour.swatch.set",
-            json!({"colourId":p["swatches"][0]["colourId"],"values":values}),
-            "colour.invalidValue",
-        ),
+        // Ruling G-18 item 4 (authorised edit): only the named style changes.
+        1 => {
+            ok(&h, "colour.swatch.set", json!({"colourId":p["swatches"][0]["colourId"],"values":values}));
+            let after = pal(&h, &p["id"]);
+            let (day, night) = (p["styles"][0]["id"].as_str().unwrap(), p["styles"][1]["id"].as_str().unwrap());
+            assert_eq!(after["swatches"][0]["values"][day], json!({"rgba":"#123456FF"}));
+            assert_eq!(after["swatches"][0]["values"][night], p["swatches"][0]["values"][night]);
+        }
         _ => {
             let mut bad = p.clone();
             bad["swatches"][0]["values"] = values;

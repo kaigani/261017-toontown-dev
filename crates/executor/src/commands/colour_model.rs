@@ -144,17 +144,25 @@ pub(crate) fn style_or_current(
 /// # Errors
 /// `colour.nameEmpty`, `arg.invalid`.
 pub(crate) fn name(input: &str, ty: ObjectType, pointer: &str) -> Result<String, CommandError> {
-    let n = tt_model::name::normalize(input);
-    if n.is_empty() {
-        return Err(err("colour.nameEmpty", "the name is empty", json!({ "pointer": pointer, "name": input })));
-    }
-    tt_model::name::check(&tt_model::name::NameRule::for_type(ty), &n).map_err(|e| {
+    let rule = tt_model::name::NameRule::for_type(ty);
+    let refused = |e: tt_model::ModelError| {
         let mut d = e.details().clone();
         if let Some(m) = d.as_object_mut() {
             m.insert("pointer".into(), json!(pointer));
         }
         err(codes::ARG_INVALID, e.message(), d)
-    })?;
+    };
+    // The length before anything is allocated (ruling G-17 item 11): trimming borrows, and composition at most
+    // triples a name's length, so a name past three times the bound is too long whatever its normal form.
+    let bare = input.trim();
+    if bare.chars().count() > rule.max_len.saturating_mul(3) {
+        tt_model::name::check(&rule, bare).map_err(refused)?;
+    }
+    let n = tt_model::name::normalize(bare);
+    if n.is_empty() {
+        return Err(err("colour.nameEmpty", "the name is empty", json!({ "pointer": pointer, "name": input })));
+    }
+    tt_model::name::check(&rule, &n).map_err(refused)?;
     Ok(n)
 }
 
@@ -259,6 +267,154 @@ pub(crate) fn scene_style_changed(cx: &mut Cx, scene: &Id, palette: &Id, style: 
         "colour.sceneStyle.changed",
         json!({ "sceneId": scene.as_str(), "paletteId": palette.as_str(), "styleId": style.as_str() }),
     );
+}
+
+/// The colour events of a replayed step, an undo or a redo (ruling G-17 item 1; design note 1 §4.9): derived from the
+/// palette and scene style-map entries that differ between `before` and `after`, never from the command that made the
+/// step, so the undo or redo of a single command, a batch and an import take one path. In order:
+/// - a palette only after: `colour.palette.changed` `created`; only before: `deleted`; a new name: `renamed`;
+/// - per palette in both: a style only after or only before: `colour.style.changed` `created` / `deleted`; a style's
+///   new name: `renamed`;
+/// - a swatch only after or only before: `colour.swatch.changed` `created` / `deleted`; the same swatches in another
+///   order: `moved`, for the one swatch whose move explains it (else for each swatch whose place changed);
+/// - values changed only, in one style, for two swatches or more: `colour.style.changed` `tinted` for that style;
+///   otherwise each changed swatch: `edited`, with `styleId` when only one style's value of it changed;
+/// - styles in another order, or a change no event above names: `colour.palette.changed` `edited`;
+/// - per scene in both, a palette in both of its maps with another style: `colour.sceneStyle.changed`.
+pub(crate) fn replay_events(before: &Document, after: &Document) -> Vec<(&'static str, Value)> {
+    let mut out: Vec<(&'static str, Value)> = Vec::new();
+    let pal = |id: &Id, change: &str| ("colour.palette.changed", json!({ "paletteId": id.as_str(), "change": change }));
+    for b in before.palettes() {
+        match after.palette(b.id()) {
+            None => out.push(pal(b.id(), "deleted")),
+            Some(a) if std::ptr::eq(a, b) || a == b => {}
+            Some(a) => palette_events(b, a, &mut out),
+        }
+    }
+    for a in after.palettes() {
+        if before.palette(a.id()).is_none() {
+            out.push(pal(a.id(), "created"));
+        }
+    }
+    for sb in before.scenes() {
+        let Some(sa) = after.scenes().find(|x| x.id() == sb.id()) else { continue };
+        for (palette, style) in sa.palette_styles() {
+            if sb.palette_styles().get(palette).is_some_and(|was| was != style) {
+                out.push((
+                    "colour.sceneStyle.changed",
+                    json!({ "sceneId": sa.id().as_str(), "paletteId": palette.as_str(), "styleId": style.as_str() }),
+                ));
+            }
+        }
+    }
+    out
+}
+
+/// The events of one palette present before and after a replayed step ([`replay_events`]).
+fn palette_events(b: &Palette, a: &Palette, out: &mut Vec<(&'static str, Value)>) {
+    let pid = a.id().as_str();
+    let start = out.len();
+    if a.name() != b.name() {
+        out.push(("colour.palette.changed", json!({ "paletteId": pid, "change": "renamed" })));
+    }
+    let style = |id: &Id, change: &str| {
+        ("colour.style.changed", json!({ "paletteId": pid, "styleId": id.as_str(), "change": change }))
+    };
+    for sb in b.styles() {
+        match a.styles().iter().find(|x| x.id() == sb.id()) {
+            None => out.push(style(sb.id(), "deleted")),
+            Some(sa) if sa.name() != sb.name() => out.push(style(sa.id(), "renamed")),
+            Some(_) => {}
+        }
+    }
+    for sa in a.styles() {
+        if !b.styles().iter().any(|x| x.id() == sa.id()) {
+            out.push(style(sa.id(), "created"));
+        }
+    }
+    let common_styles: Vec<&Id> =
+        a.styles().iter().map(|x| x.id()).filter(|id| b.styles().iter().any(|y| y.id() == *id)).collect();
+    let styles_reordered = {
+        let order_b: Vec<&Id> = b.styles().iter().map(|x| x.id()).filter(|id| common_styles.contains(id)).collect();
+        order_b != common_styles
+    };
+    let swatch = |id: &Id, st: Option<&Id>, change: &str| {
+        let mut v = json!({ "paletteId": pid, "colourId": id.as_str(), "change": change });
+        if let (Some(st), Some(m)) = (st, v.as_object_mut()) {
+            m.insert("styleId".into(), json!(st.as_str()));
+        }
+        ("colour.swatch.changed", v)
+    };
+    for wb in b.swatches() {
+        if !a.swatches().iter().any(|x| x.colour_id() == wb.colour_id()) {
+            out.push(swatch(wb.colour_id(), None, "deleted"));
+        }
+    }
+    for wa in a.swatches() {
+        if !b.swatches().iter().any(|x| x.colour_id() == wa.colour_id()) {
+            out.push(swatch(wa.colour_id(), None, "created"));
+        }
+    }
+    // Order among the swatches present on both sides.
+    let order_b: Vec<&Id> = b
+        .swatches()
+        .iter()
+        .map(|x| x.colour_id())
+        .filter(|id| a.swatches().iter().any(|y| y.colour_id() == *id))
+        .collect();
+    let order_a: Vec<&Id> = a
+        .swatches()
+        .iter()
+        .map(|x| x.colour_id())
+        .filter(|id| b.swatches().iter().any(|y| y.colour_id() == *id))
+        .collect();
+    if order_a != order_b {
+        fn without<'a>(v: &[&'a Id], x: &Id) -> Vec<&'a Id> {
+            v.iter().copied().filter(|y| *y != x).collect()
+        }
+        let one = order_a.iter().copied().find(|x| without(&order_a, x) == without(&order_b, x));
+        match one {
+            Some(x) => out.push(swatch(x, None, "moved")),
+            None => {
+                for (i, x) in order_a.iter().enumerate() {
+                    if order_b.get(i) != Some(x) {
+                        out.push(swatch(x, None, "moved"));
+                    }
+                }
+            }
+        }
+    }
+    // Value and member changes of the swatches on both sides (values of styles on both sides only: a created or
+    // deleted style brings or takes a value of every swatch, which its own event names).
+    let mut edits: Vec<(&Id, Vec<&Id>, bool)> = Vec::new();
+    for wa in a.swatches() {
+        let Some(wb) = b.swatches().iter().find(|x| x.colour_id() == wa.colour_id()) else { continue };
+        if std::ptr::eq(wa, wb) || wa == wb {
+            continue;
+        }
+        let members = wa.name() != wb.name() || wa.kind() != wb.kind() || wa.deformable() != wb.deformable();
+        let styles: Vec<&Id> =
+            common_styles.iter().copied().filter(|st| wa.values().get(*st) != wb.values().get(*st)).collect();
+        if members || !styles.is_empty() {
+            edits.push((wa.colour_id(), styles, members));
+        }
+    }
+    let tinted = edits.len() >= 2
+        && edits.iter().all(|(_, st, members)| !members && st.len() == 1)
+        && edits.windows(2).all(|w| w[0].1 == w[1].1);
+    if tinted {
+        if let Some(st) = edits.first().and_then(|e| e.1.first()) {
+            out.push(style(st, "tinted"));
+        }
+    } else {
+        for (id, st, members) in &edits {
+            let one = (!members && st.len() == 1).then(|| st[0]);
+            out.push(swatch(id, one, "edited"));
+        }
+    }
+    if styles_reordered || out.len() == start {
+        out.push(("colour.palette.changed", json!({ "paletteId": pid, "change": "edited" })));
+    }
 }
 
 /// A fresh id of a type.

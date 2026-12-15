@@ -25,6 +25,36 @@ const CHECKER: u32 = 4;
 const CHECKER_LIGHT: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
 const CHECKER_DARK: [u8; 4] = [0xCC, 0xCC, 0xCC, 0xFF];
 
+/// The decoder's limits for a texture (ruling G-16 item 7, G-18 item 3): the texture bound itself, so an image past it
+/// is refused from its header before its pixels are allocated.
+const TEXTURE_LIMITS: tt_io::image::Limits = tt_io::image::Limits {
+    max_bytes: MAX_FILE_BYTES,
+    max_side: cv::MAX_TEXTURE_SIDE,
+    max_pixels: (cv::MAX_TEXTURE_SIDE as u64) * (cv::MAX_TEXTURE_SIDE as u64),
+};
+
+/// Decodes a texture within [`TEXTURE_LIMITS`]. An image past the bound answers `colour.invalidValue` with `limit`,
+/// `maximum` and the declared `actual` (ruling G-18 item 3); data that is not a readable image answers
+/// `colour.imageLoadFailed`.
+fn decode_texture(
+    bytes: &[u8],
+    ext: Option<&str>,
+    name: &str,
+    pointer: &str,
+) -> Result<tt_io::image::Rgba, CommandError> {
+    tt_io::image::decode(bytes, ext, &TEXTURE_LIMITS).map_err(|e| match e {
+        tt_io::image::DecodeError::TooLarge { limit, maximum, actual } => {
+            let limit = match limit {
+                "side" => "textureSide",
+                "pixels" => "texturePixels",
+                _ => "imageBytes",
+            };
+            invalid_value(&Invalid::bound("", limit, maximum, actual), pointer)
+        }
+        other => load_failed(name, pointer, &other.message()),
+    })
+}
+
 /// `colour.imageLoadFailed`.
 fn load_failed(path: &str, pointer: &str, why: &str) -> CommandError {
     err(
@@ -94,8 +124,7 @@ pub(crate) fn keep(cx: &mut Cx, e: Encoded) -> (String, u32, u32) {
 /// `colour.imageLoadFailed`; `colour.invalidValue` past the side bound.
 pub(crate) fn encode_bytes(bytes: &[u8], name: &str, pointer: &str) -> Result<Encoded, CommandError> {
     let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_owned);
-    let img = tt_io::image::decode(bytes, ext.as_deref(), &tt_io::image::LIMITS)
-        .map_err(|e| load_failed(name, pointer, &e.message()))?;
+    let img = decode_texture(bytes, ext.as_deref(), name, pointer)?;
     encoded(&img, pointer)
 }
 
@@ -132,8 +161,7 @@ pub(crate) fn intake(cx: &mut Cx, path: &str, pointer: &str) -> Result<(String, 
     }
     let bytes = std::fs::read(&p).map_err(|e| load_failed(path, pointer, &e.to_string()))?;
     let ext = p.extension().and_then(|e| e.to_str()).map(str::to_owned);
-    let img = tt_io::image::decode(&bytes, ext.as_deref(), &tt_io::image::LIMITS)
-        .map_err(|e| load_failed(path, pointer, &e.message()))?;
+    let img = decode_texture(&bytes, ext.as_deref(), path, pointer)?;
     store(cx, &img, pointer)
 }
 

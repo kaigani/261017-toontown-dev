@@ -77,11 +77,13 @@ pub fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
 }
 
 /// A real channel value rounded to the nearest integer (ties away from zero) and clamped to 0–255. The value is
-/// first snapped to a multiple of 1e-6, so a value whose exact form is a tie is not decided by floating-point error:
-/// grey 128 at brightness −50 is exactly 0.5 and gives 1, whichever way the last bit of `0.49999…` fell.
+/// first snapped to a multiple of 1e-9 (the tie tolerance, ruling G-17 item 6), so a value whose exact form is a tie
+/// is not decided by floating-point error (about 1e-13 here): grey 128 at brightness −50 is exactly 0.5 and gives 1,
+/// whichever way the last bit of `0.49999…` fell, while 0.4999999 (blending 49.99999 % of one step) is not a tie and
+/// gives 0.
 #[must_use]
 pub fn channel(v: f64) -> u8 {
-    let snapped = (clamp(v, 0.0, 255.0) * 1e6).round() / 1e6;
+    let snapped = (clamp(v, 0.0, 255.0) * 1e9).round() / 1e9;
     // In 0..=255 after the clamp and integral after the rounding, so the conversion is exact (and `as` saturates).
     snapped.round() as u8
 }

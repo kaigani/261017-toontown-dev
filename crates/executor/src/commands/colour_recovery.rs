@@ -6,7 +6,9 @@
 //! of that name, or `Recovered` when no name is recorded. Without a recovery copy a placeholder `Deleted colour`
 //! (opaque mid-grey, the fallback of 03 §1.7) is created in `Recovered`. One transaction ("Colour Recovery"; with
 //! paste, the paste's own transaction), reported by `colour.recovery.performed`. A drawing's recovery list holds one
-//! entry for every colour ID its strokes, sides, brush exterior records and text use (10 §4.11), refreshed on save.
+//! entry for every colour ID its strokes, sides, brush exterior records and text use (10 §4.11), refreshed on save,
+//! and for a swatch removed from the palettes, set to its definition at the removal in the same step
+//! ([`keep_removed`]; ruling G-18 item 1).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -170,6 +172,64 @@ pub(crate) fn refreshed(doc: &Document, d: &Drawing, placeholder: Option<&Placeh
     sorted_current
         .sort_by(|a, b| a.get("colourId").map(Value::to_string).cmp(&b.get("colourId").map(Value::to_string)));
     (sorted_current != list).then_some(Value::Array(list))
+}
+
+/// The recovery copies a step that removes swatches leaves (03 §1.6 line 133, §11.2; ruling G-18 item 1, finding
+/// H-04): every drawing of `after` that uses a colour some palette of `before` defined and no palette of `after`
+/// defines holds that swatch's definition as it was in `before`. Derived from the two documents, so a delete, a
+/// palette delete, a `palette.set` replace, an import with `replace` and a batch take one path; called by
+/// [`Cx::settle`](crate::cx::Cx::settle), so the copies join the removing step and its undo restores the lists with
+/// the swatch. A drawing's lock does not apply: the list is not artwork. Palettes the step did not touch are skipped
+/// by their shared allocation; the drawings are read only when a swatch was removed.
+pub(crate) fn keep_removed(before: &Document, after: &Document) -> Changes {
+    let mut gone: BTreeMap<String, Value> = BTreeMap::new();
+    for b in before.palettes() {
+        let a = after.palette(b.id());
+        if a.is_some_and(|a| std::ptr::eq(a, b)) {
+            continue;
+        }
+        let kept: BTreeSet<&Id> = a.map(|a| a.swatches().iter().map(|s| s.colour_id()).collect()).unwrap_or_default();
+        let mut pal: Option<Value> = None;
+        for s in b.swatches().iter().filter(|s| !kept.contains(s.colour_id())) {
+            let pj = pal.get_or_insert_with(|| serde_json::to_value(b).unwrap_or(Value::Null));
+            let Ok(sj) = serde_json::to_value(s) else { continue };
+            gone.insert(s.colour_id().as_str().to_owned(), entry_of(pj, &sj));
+        }
+    }
+    if gone.is_empty() {
+        return Vec::new();
+    }
+    // A colour another palette of `after` defines is not removed (an id is never shared; this keeps the rule exact).
+    for p in after.palettes() {
+        for s in p.swatches() {
+            gone.remove(s.colour_id().as_str());
+        }
+    }
+    let mut changes: Changes = Vec::new();
+    for d in after.drawings() {
+        let hits: Vec<String> = used_colours(d).into_iter().filter(|c| gone.contains_key(c)).collect();
+        if hits.is_empty() {
+            continue;
+        }
+        let mut list: BTreeMap<String, Value> = d
+            .colour_recovery()
+            .iter()
+            .filter_map(|e| serde_json::to_value(e).ok().map(|v| (e.colour_id.as_str().to_owned(), v)))
+            .collect();
+        let mut changed = false;
+        for c in hits {
+            let entry = &gone[&c];
+            if list.get(&c) != Some(entry) {
+                list.insert(c, entry.clone());
+                changed = true;
+            }
+        }
+        if changed {
+            let list = Value::Array(list.into_values().collect());
+            changes.push((EntryKey::Drawing(d.id().clone()), vec![op("replace", "/colourRecovery", Some(list))]));
+        }
+    }
+    changes
 }
 
 /// What a recovery did.

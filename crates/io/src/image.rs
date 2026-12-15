@@ -193,28 +193,38 @@ fn decode_with_image(bytes: &[u8], format: Format, limits: &Limits) -> Result<Rg
     };
     let name = format.name();
     let mut l = image::Limits::default();
-    l.max_image_width = Some(limits.max_side);
-    l.max_image_height = Some(limits.max_side);
+    // The sides are checked below against the declared size, so a refusal names it (`actual`); the library's own side
+    // limit stays as a backstop one past ours, and its allocation limit holds while the header is read.
+    l.max_image_width = Some(limits.max_side.saturating_add(1));
+    l.max_image_height = Some(limits.max_side.saturating_add(1));
     // Room for the decoded image in its own layout (up to 16-bit RGBA) plus the RGBA8 conversion.
     l.max_alloc = Some(limits.max_pixels.saturating_mul(12));
     let mut reader = image::ImageReader::with_format(Cursor::new(bytes), fmt);
     reader.limits(l);
-    let decoder = reader.into_decoder().map_err(|e| image_error(name, &e))?;
+    let decoder = reader.into_decoder().map_err(|e| image_error(name, &e, limits))?;
     let (w, h) = image::ImageDecoder::dimensions(&decoder);
     check_size(u64::from(w), u64::from(h), limits)?;
-    let img = image::DynamicImage::from_decoder(decoder).map_err(|e| image_error(name, &e))?;
+    let img = image::DynamicImage::from_decoder(decoder).map_err(|e| image_error(name, &e, limits))?;
     let rgba = img.into_rgba8();
     let (width, height) = rgba.dimensions();
     Ok(Rgba { width, height, pixels: rgba.into_raw() })
 }
 
-fn image_error(format: &'static str, e: &image::ImageError) -> DecodeError {
+/// A library error as a [`DecodeError`]. A limit the library meets before the size is known (its header reader) has
+/// no declared size to report: `actual` is then one past the maximum, the least it can be.
+fn image_error(format: &'static str, e: &image::ImageError, limits: &Limits) -> DecodeError {
     match e {
         image::ImageError::Limits(l) => match l.kind() {
-            image::error::LimitErrorKind::DimensionError => {
-                DecodeError::TooLarge { limit: "side", maximum: u64::from(LIMITS.max_side), actual: 0 }
-            }
-            _ => DecodeError::TooLarge { limit: "pixels", maximum: LIMITS.max_pixels, actual: 0 },
+            image::error::LimitErrorKind::DimensionError => DecodeError::TooLarge {
+                limit: "side",
+                maximum: u64::from(limits.max_side),
+                actual: u64::from(limits.max_side) + 1,
+            },
+            _ => DecodeError::TooLarge {
+                limit: "pixels",
+                maximum: limits.max_pixels,
+                actual: limits.max_pixels.saturating_add(1),
+            },
         },
         image::ImageError::Unsupported(u) => corrupt(format, format!("unsupported feature: {u}")),
         other => corrupt(format, other.to_string()),
@@ -325,7 +335,15 @@ mod psd {
             return Err(corrupt(F, "an indexed image needs a 768-byte palette"));
         }
         r.section()?; // image resources
-        r.section()?; // layers and masks
+        let layers = r.section()?; // layers and masks
+        // The format's rule for the merged image's transparency (ruling G-16 item 5): when the layer info's layer count
+        // is negative, the first channel after the colour mode's is the merged result's alpha. Any other extra channel
+        // (a saved selection, a spot colour) is not transparency and is ignored. Bitmap mode has none.
+        let head = layers.get(..6).and_then(|b| <[u8; 6]>::try_from(b).ok());
+        let negative_count = head
+            .is_some_and(|[a, b, c, d, e, f]| u32::from_be_bytes([a, b, c, d]) >= 2 && i16::from_be_bytes([e, f]) < 0);
+        let merged_alpha = mode != 0 && channels > base && negative_count;
+        let used = base + usize::from(merged_alpha);
         let compression = r.u16()?;
         let (w, h) = (
             usize::try_from(width).map_err(|_| corrupt(F, "width"))?,
@@ -337,8 +355,8 @@ mod psd {
             _ => w * 2,
         };
         // Each channel the colour mode uses is decoded row by row straight into its slot of the RGBA output (C, M,
-        // Y into R, G, B and K into A for CMYK; grey, indexed and bitmap into R), so memory is the output alone.
-        // Extra (alpha, spot) channels are ignored.
+        // Y into R, G, B and K into A for CMYK; grey, indexed and bitmap into R), so memory is the output alone, plus
+        // one byte a pixel for the merged alpha when there is one. Other extra channels are ignored.
         let counts: Vec<usize> = if compression == 1 {
             let mut c = Vec::with_capacity(channels * h);
             for _ in 0..channels * h {
@@ -353,21 +371,22 @@ mod psd {
         // The channel data must be present before the output is allocated: raw rows in full, and PackBits rows whose
         // byte counts can expand to a whole row (at most 64 output bytes per input byte).
         let remaining = bytes.len().saturating_sub(r.at);
-        if compression == 0 && remaining < base.saturating_mul(row_bytes).saturating_mul(h) {
+        if compression == 0 && remaining < used.saturating_mul(row_bytes).saturating_mul(h) {
             return Err(corrupt(F, "the file is truncated"));
         }
         if compression == 1 {
-            let used = counts.get(..base * h).ok_or_else(|| corrupt(F, "row counts"))?;
-            if used.iter().any(|&n| n.saturating_mul(64) < row_bytes) {
+            let rows = counts.get(..used * h).ok_or_else(|| corrupt(F, "row counts"))?;
+            if rows.iter().any(|&n| n.saturating_mul(64) < row_bytes) {
                 return Err(corrupt(F, "a compressed row is too short for the image width"));
             }
-            if used.iter().sum::<usize>() > remaining {
+            if rows.iter().sum::<usize>() > remaining {
                 return Err(corrupt(F, "the file is truncated"));
             }
         }
         let mut pixels = vec![0u8; w * h * 4];
+        let mut alpha = if merged_alpha { vec![255u8; w * h] } else { Vec::new() };
         let mut row = vec![0u8; row_bytes];
-        for c in 0..base {
+        for c in 0..used {
             for y in 0..h {
                 if compression == 1 {
                     let n = counts.get(c * h + y).copied().ok_or_else(|| corrupt(F, "row counts"))?;
@@ -389,13 +408,14 @@ mod psd {
                         8 => row.get(x).copied().unwrap_or(0),
                         _ => row.get(x * 2).copied().unwrap_or(0),
                     };
-                    if let Some(slot) = out.get_mut(x * 4 + c) {
+                    let slot = if c == base { alpha.get_mut(y * w + x) } else { out.get_mut(x * 4 + c) };
+                    if let Some(slot) = slot {
                         *slot = v;
                     }
                 }
             }
         }
-        for px in pixels.as_chunks_mut::<4>().0 {
+        for (i, px) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             let rgb = match mode {
                 2 => {
                     let i = usize::from(px[0]);
@@ -410,7 +430,7 @@ mod psd {
                 }
                 _ => [px[0], px[0], px[0]],
             };
-            *px = [rgb[0], rgb[1], rgb[2], 255];
+            *px = [rgb[0], rgb[1], rgb[2], alpha.get(i).copied().unwrap_or(255)];
         }
         Ok(Rgba { width, height, pixels })
     }
