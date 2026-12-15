@@ -1,0 +1,39 @@
+[
+  {
+    "check": "held document unchanged",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "start fixed",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "released end at chosen pointer <= .5px",
+    "pass": true,
+    "detail": {
+      "expected": [
+        532.078125,
+        397.5
+      ],
+      "actual": [
+        532.078125,
+        397.5
+      ]
+    }
+  },
+  {
+    "check": "axis drag 30 by 10 view pixels",
+    "pass": true,
+    "detail": [
+      30.0,
+      -10.0
+    ]
+  },
+  {
+    "check": "one Edit Fill Mapping at release",
+    "pass": true,
+    "detail": null
+  }
+]

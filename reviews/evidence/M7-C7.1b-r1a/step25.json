@@ -1,0 +1,1559 @@
+{
+  "step": 25,
+  "checks": [
+    {
+      "label": "initial",
+      "current": {
+        "paletteId": "pal_01K7JJN800F84GYYX5VV0B5G8Z",
+        "colourId": "col_01K7JJN803PZ4MSX6FMGY9ETBW",
+        "styleId": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+        "swatch": {
+          "colourId": "col_01K7JJN803PZ4MSX6FMGY9ETBW",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN801WJA65Q9DSPX0AVCX": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802GN1RV8MFQBA4A4QF": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X4PCB4BKCDNS69KSK3THTB",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X4PCB4BKCDNS69KSK3THTC",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800F84GYYX5VV0B5G8Z",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802GN1RV8MFQBA4A4QF",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN8003XTQ777QTX92RK23",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8013E7NFMT5AG2BRDQ2",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800F84GYYX5VV0B5G8Z"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800F84GYYX5VV0B5G8Z",
+        "styleId": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN803PZ4MSX6FMGY9ETBW",
+            "name": "Red",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN804QMV1Q516PP1MJ4BZ",
+            "name": "Green",
+            "kind": "solid",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN80550KSG0YERGVGTN1R",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN806EMC6D54VHRHR96K7",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN807PBWYKZERYHEVZM8E",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X4PCB5ZQMG4J2DRSS8Q76M",
+        "styles": {
+          "pal_01M9X4PCB4BKCDNS69KSK3THTB": "sty_01M9X4PCB4BKCDNS69KSK3THTC",
+          "pal_01K7JJN800F84GYYX5VV0B5G8Z": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+          "pal_01K7JJN8003XTQ777QTX92RK23": "sty_01K7JJN8013E7NFMT5AG2BRDQ2"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.190Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.245Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.295Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.333Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.390Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.475Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.514Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.520Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-f7d942",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:21:18.570Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800F84GYYX5VV0B5G8Z",
+          "title": "",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X4PCB4BKCDNS69KSK3THTB",
+          "text": "Default",
+          "value": "pal_01M9X4PCB4BKCDNS69KSK3THTB",
+          "title": "",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800F84GYYX5VV0B5G8Z",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800F84GYYX5VV0B5G8Z",
+          "title": "",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN8003XTQ777QTX92RK23",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN8003XTQ777QTX92RK23",
+          "title": "",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+          "title": "",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN801WJA65Q9DSPX0AVCX",
+          "text": "Day",
+          "value": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802GN1RV8MFQBA4A4QF",
+          "text": "Night",
+          "value": "sty_01K7JJN802GN1RV8MFQBA4A4QF",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "RedGreenBlueGlassFade",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643.40625,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747.40625,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN803PZ4MSX6FMGY9ETBW",
+          "text": "Red",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804QMV1Q516PP1MJ4BZ",
+          "text": "Green",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 129,
+            "width": 482,
+            "height": 24,
+            "top": 129,
+            "right": 1275.078125,
+            "bottom": 153,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80550KSG0YERGVGTN1R",
+          "text": "Blue",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 153,
+            "width": 482,
+            "height": 24,
+            "top": 153,
+            "right": 1275.078125,
+            "bottom": 177,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN806EMC6D54VHRHR96K7",
+          "text": "Glass",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 177,
+            "width": 482,
+            "height": 24,
+            "top": 177,
+            "right": 1275.078125,
+            "bottom": 201,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807PBWYKZERYHEVZM8E",
+          "text": "Fade",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 201,
+            "width": 482,
+            "height": 24,
+            "top": 201,
+            "right": 1275.078125,
+            "bottom": 225,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "",
+          "title": "",
+          "ariaDisabled": null,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751.40625,
+            "width": 484,
+            "height": 15.59375,
+            "top": 751.40625,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "disabled Add Colour click unchanged",
+      "pass": true
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800F84GYYX5VV0B5G8Z",
+    "day": "sty_01K7JJN801WJA65Q9DSPX0AVCX",
+    "night": "sty_01K7JJN802GN1RV8MFQBA4A4QF",
+    "Red": "col_01K7JJN803PZ4MSX6FMGY9ETBW",
+    "Green": "col_01K7JJN804QMV1Q516PP1MJ4BZ",
+    "Blue": "col_01K7JJN80550KSG0YERGVGTN1R",
+    "Glass": "col_01K7JJN806EMC6D54VHRHR96K7",
+    "Fade": "col_01K7JJN807PBWYKZERYHEVZM8E",
+    "pal2": "pal_01K7JJN8003XTQ777QTX92RK23",
+    "second": "col_01K7JJN802AQD8Q9C11ND8Z993",
+    "el": "el_01K7JJN800VY7T7PZSHVKGCVAW",
+    "drawing": "dr_01K7JJN8009HS8MAGSA0D2R2JQ",
+    "RedZone": "zn_4688GRHW6YMQWBQRV5AVRETAFX",
+    "GreenZone": "zn_HDCKRBG4RGH5N86GP73P7DR3P8"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "startScreenCovered": true,
+  "noProject": [
+    {
+      "id": "colour",
+      "text": "Colour",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 756,
+        "y": 44,
+        "width": 524,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 756
+      }
+    },
+    {
+      "id": "colour.palette",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 760,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 798,
+        "bottom": 120,
+        "left": 760
+      }
+    },
+    {
+      "id": "colour.style",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 802,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 840,
+        "bottom": 120,
+        "left": 802
+      }
+    },
+    {
+      "id": "colour.menuButton",
+      "text": "\u22ef",
+      "value": "",
+      "title": "Colour menu",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 844,
+        "y": 95,
+        "width": 29,
+        "height": 25,
+        "top": 95,
+        "right": 873,
+        "bottom": 120,
+        "left": 844
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 760,
+        "y": 124,
+        "width": 83.578125,
+        "height": 23,
+        "top": 124,
+        "right": 843.578125,
+        "bottom": 147,
+        "left": 760
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 847.578125,
+        "y": 124,
+        "width": 96.171875,
+        "height": 23,
+        "top": 124,
+        "right": 943.75,
+        "bottom": 147,
+        "left": 847.578125
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 947.75,
+        "y": 124,
+        "width": 91.1875,
+        "height": 23,
+        "top": 124,
+        "right": 1038.9375,
+        "bottom": 147,
+        "left": 947.75
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1042.9375,
+        "y": 124,
+        "width": 96.9375,
+        "height": 23,
+        "top": 124,
+        "right": 1139.875,
+        "bottom": 147,
+        "left": 1042.9375
+      }
+    },
+    {
+      "id": "colour.showNames",
+      "text": "Hide Names",
+      "value": "",
+      "title": "Hide Names",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "true",
+      "rect": {
+        "x": 1143.875,
+        "y": 124,
+        "width": 88.25,
+        "height": 23,
+        "top": 124,
+        "right": 1232.125,
+        "bottom": 147,
+        "left": 1143.875
+      }
+    },
+    {
+      "id": "colour.usage",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 760,
+        "y": 151,
+        "width": 516,
+        "height": 15.59375,
+        "top": 151,
+        "right": 1276,
+        "bottom": 166.59375,
+        "left": 760
+      }
+    }
+  ],
+  "afterClick": [
+    {
+      "id": "colour",
+      "text": "Colour",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 756,
+        "y": 44,
+        "width": 524,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 756
+      }
+    },
+    {
+      "id": "colour.palette",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 760,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 798,
+        "bottom": 120,
+        "left": 760
+      }
+    },
+    {
+      "id": "colour.style",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 802,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 840,
+        "bottom": 120,
+        "left": 802
+      }
+    },
+    {
+      "id": "colour.menuButton",
+      "text": "\u22ef",
+      "value": "",
+      "title": "Colour menu",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 844,
+        "y": 95,
+        "width": 29,
+        "height": 25,
+        "top": 95,
+        "right": 873,
+        "bottom": 120,
+        "left": 844
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 760,
+        "y": 124,
+        "width": 83.578125,
+        "height": 23,
+        "top": 124,
+        "right": 843.578125,
+        "bottom": 147,
+        "left": 760
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 847.578125,
+        "y": 124,
+        "width": 96.171875,
+        "height": 23,
+        "top": 124,
+        "right": 943.75,
+        "bottom": 147,
+        "left": 847.578125
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 947.75,
+        "y": 124,
+        "width": 91.1875,
+        "height": 23,
+        "top": 124,
+        "right": 1038.9375,
+        "bottom": 147,
+        "left": 947.75
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1042.9375,
+        "y": 124,
+        "width": 96.9375,
+        "height": 23,
+        "top": 124,
+        "right": 1139.875,
+        "bottom": 147,
+        "left": 1042.9375
+      }
+    },
+    {
+      "id": "colour.showNames",
+      "text": "Hide Names",
+      "value": "",
+      "title": "Hide Names",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "true",
+      "rect": {
+        "x": 1143.875,
+        "y": 124,
+        "width": 88.25,
+        "height": 23,
+        "top": 124,
+        "right": 1232.125,
+        "bottom": 147,
+        "left": 1143.875
+      }
+    },
+    {
+      "id": "colour.usage",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 760,
+        "y": 151,
+        "width": 516,
+        "height": 15.59375,
+        "top": 151,
+        "right": 1276,
+        "bottom": 166.59375,
+        "left": 760
+      }
+    }
+  ],
+  "body": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp",
+  "menu": [
+    {
+      "id": "colour.contextMenu.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "Add Colour \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 132,
+        "width": 204.875,
+        "height": 23,
+        "top": 132,
+        "right": 1067.875,
+        "bottom": 155,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "Add Texture\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 155,
+        "width": 217.46875,
+        "height": 23,
+        "top": 155,
+        "right": 1080.46875,
+        "bottom": 178,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "Edit Colour\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 178,
+        "width": 212.484375,
+        "height": 23,
+        "top": 178,
+        "right": 1075.484375,
+        "bottom": 201,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "Delete Colour \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 201,
+        "width": 218.234375,
+        "height": 23,
+        "top": 201,
+        "right": 1081.234375,
+        "bottom": 224,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.replaceUses",
+      "text": "Replace Uses of This Colour With\u2026",
+      "value": "",
+      "title": "Replace Uses of This Colour With\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 224,
+        "width": 337.6875,
+        "height": 23,
+        "top": 224,
+        "right": 1200.6875,
+        "bottom": 247,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.showNames",
+      "text": "Show Colour Names",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 247,
+        "width": 149.5625,
+        "height": 23,
+        "top": 247,
+        "right": 1012.5625,
+        "bottom": 270,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.newPalette",
+      "text": "New Palette\u2026",
+      "value": "",
+      "title": "New Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 299,
+        "width": 217.3125,
+        "height": 23,
+        "top": 299,
+        "right": 1080.3125,
+        "bottom": 322,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.duplicatePalette",
+      "text": "Duplicate Palette",
+      "value": "",
+      "title": "Duplicate Palette \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 322,
+        "width": 236.109375,
+        "height": 23,
+        "top": 322,
+        "right": 1099.109375,
+        "bottom": 345,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.renamePalette",
+      "text": "Rename Palette\u2026",
+      "value": "",
+      "title": "Rename Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 345,
+        "width": 237.5625,
+        "height": 23,
+        "top": 345,
+        "right": 1100.5625,
+        "bottom": 368,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.deletePalette",
+      "text": "Delete Palette\u2026",
+      "value": "",
+      "title": "Delete Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 368,
+        "width": 228.46875,
+        "height": 23,
+        "top": 368,
+        "right": 1091.46875,
+        "bottom": 391,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.importPalette",
+      "text": "Import Palette\u2026",
+      "value": "",
+      "title": "Import Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 391,
+        "width": 230.234375,
+        "height": 23,
+        "top": 391,
+        "right": 1093.234375,
+        "bottom": 414,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.exportPalette",
+      "text": "Export Palette\u2026",
+      "value": "",
+      "title": "Export Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 414,
+        "width": 228.125,
+        "height": 23,
+        "top": 414,
+        "right": 1091.125,
+        "bottom": 437,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.autoUpdate",
+      "text": "Auto Colour Update",
+      "value": "",
+      "title": "Auto Colour Update \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 437,
+        "width": 254.546875,
+        "height": 23,
+        "top": 437,
+        "right": 1117.546875,
+        "bottom": 460,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.duplicateStyle",
+      "text": "Duplicate Style",
+      "value": "",
+      "title": "Duplicate Style \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 489,
+        "width": 224.234375,
+        "height": 23,
+        "top": 489,
+        "right": 1087.234375,
+        "bottom": 512,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.renameStyle",
+      "text": "Rename Style\u2026",
+      "value": "",
+      "title": "Rename Style\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 512,
+        "width": 225.6875,
+        "height": 23,
+        "top": 512,
+        "right": 1088.6875,
+        "bottom": 535,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.deleteStyle",
+      "text": "Delete Style",
+      "value": "",
+      "title": "Delete Style \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 535,
+        "width": 207.0625,
+        "height": 23,
+        "top": 535,
+        "right": 1070.0625,
+        "bottom": 558,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.tintOffset",
+      "text": "Tint Offset\u2026",
+      "value": "",
+      "title": "Tint Offset\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 558,
+        "width": 208.765625,
+        "height": 23,
+        "top": 558,
+        "right": 1071.765625,
+        "bottom": 581,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.tintBlend",
+      "text": "Tint Blend\u2026",
+      "value": "",
+      "title": "Tint Blend\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 581,
+        "width": 206.53125,
+        "height": 23,
+        "top": 581,
+        "right": 1069.53125,
+        "bottom": 604,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.missing",
+      "text": "List Missing Colours",
+      "value": "",
+      "title": "List Missing Colours \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 633,
+        "width": 253.453125,
+        "height": 23,
+        "top": 633,
+        "right": 1116.453125,
+        "bottom": 656,
+        "left": 863
+      }
+    },
+    {
+      "id": "colour.contextMenu.recover",
+      "text": "Recover Colours",
+      "value": "",
+      "title": "Recover Colours \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 863,
+        "y": 656,
+        "width": 232.046875,
+        "height": 23,
+        "top": 656,
+        "right": 1095.046875,
+        "bottom": 679,
+        "left": 863
+      }
+    }
+  ],
+  "captures": [
+    "step25-disabled.png",
+    "step25-hover-palette.png",
+    "step25-hover-style.png",
+    "step25-hover-addColour.png"
+  ],
+  "pixelSamples": {
+    "disabled": {
+      "chips": {},
+      "size": [
+        524,
+        727
+      ],
+      "clip": {
+        "x": 756,
+        "y": 44,
+        "width": 524,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 756
+      }
+    },
+    "hover-palette": {
+      "chips": {},
+      "size": [
+        524,
+        727
+      ],
+      "clip": {
+        "x": 756,
+        "y": 44,
+        "width": 524,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 756
+      }
+    },
+    "hover-style": {
+      "chips": {},
+      "size": [
+        524,
+        727
+      ],
+      "clip": {
+        "x": 756,
+        "y": 44,
+        "width": 524,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 756
+      }
+    },
+    "hover-addColour": {
+      "chips": {},
+      "size": [
+        524,
+        727
+      ],
+      "clip": {
+        "x": 756,
+        "y": 44,
+        "width": 524,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 756
+      }
+    }
+  },
+  "messages": []
+}
