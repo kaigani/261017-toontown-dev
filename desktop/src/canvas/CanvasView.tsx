@@ -42,7 +42,7 @@ import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
-import { fillOverlay, fillPreviewOf } from './fillMapping';
+import { fillHandles, fillOverlay, fillPreviewOf } from './fillMapping';
 import { isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import {
   BoneFeed,
@@ -279,6 +279,8 @@ export function CanvasView({
     // ones; a change of the previews redraws the static layer once.
     const colourPreviews = previewSourceOf(engine);
     let lastPreviews = -1;
+    // Frames that applied new colours or colour previews (M7 C7.1b; the window measure's "drawn" marker).
+    let coloursDrawn = 0;
     let previewRedraw = false;
     // The Camera view (camera-view note §6): the scene tool and family (SI-148, SI-152: a new session runs the scene
     // tools, Select), the active view for click-to-activate (V9), the drawing mapping asked again per scene revision.
@@ -313,6 +315,8 @@ export function CanvasView({
     let toolPress: (ToolPress & { d2v: Affine; locked: boolean }) | null = null;
     let toolMap: PreviewMap | null = null;
     let toolShown: { tool: string; locked: boolean; handles: number } | null = null;
+    // The Edit Texture manipulator's handles as drawn, in view pixels (where the window measure presses one).
+    let fillShown: [number, number][] | null = null;
     let hoverAt: [number, number] | null = null;
     // The Contour Editor (design note 3 §4, §6): its overlay from the scene answer's `contours`, the press's target and
     // mapping, and the last preview's changed anchors in view pixels (for the e2e, PV2) and recomputed segments.
@@ -925,6 +929,7 @@ export function CanvasView({
           previewRedraw = true;
         }
         renderer.setColours(withSolidPreviews(scene.colours, applying));
+        coloursDrawn += 1;
         lastColours = scene.colours;
         lastPreviews = colourPreviews.version;
       }
@@ -1008,6 +1013,7 @@ export function CanvasView({
         // The Edit Texture tool's manipulator (design note 3 §6), from the kernel's matrix; during a drag, the matrix
         // the release's dry run answered.
         const fm = editTextureActive() ? (scene?.fillMapping ?? null) : null;
+        fillShown = fm ? fillHandles(fm.kind, fm.matrix).map((p) => apply(d2v, p[0], p[1])) : null;
         if (fm) {
           const handles = fillOverlay(fm, d2v, here ? fillHeld : null);
           selection = { ...selection, tris: combine(selection.tris, handles) };
@@ -1182,6 +1188,8 @@ export function CanvasView({
         cameraShown,
         toolShown,
         toolMap,
+        coloursDrawn,
+        fillShown,
         contourShown,
         contourDrawn,
         stats.drawn,
@@ -1275,6 +1283,8 @@ export function CanvasView({
         ...(contourShown ? { contours: contourShown } : {}),
         // Perspective and Reposition All: the box's handles, and during a drag the preview's map (drawing units).
         ...(toolShown ? { toolBox: toolShown } : {}),
+        coloursDrawn,
+        ...(fillShown ? { fillHandles: fillShown } : {}),
         ...(toolMap && here ? { toolPreview: toolMap } : {}),
         ...(contourDrawn && here ? { contourPreview: contourDrawn } : {}),
         ...(({ drawn, residentDrawings, residentBytes, lastError }) => ({
