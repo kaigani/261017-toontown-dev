@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
 set -eu
-sed -n '284,290p' spec/A_command_registry.md
-rg -n 'mode_set|fn.*mode|app.mode.set' crates/executor/src --glob '*.rs' | head -20
+rg -n -i '100.*drawing|drawing.*100|drawing.*scene.*unit|units.*field' docs/canvas-format.md reviews/M7-design-edit-texture.md spec/02_drawing.md crates/executor/src/scene* crates/executor/src/drawing* | head -30

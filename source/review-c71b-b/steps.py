@@ -207,6 +207,9 @@ async def run_step(t,n):
             await asyncio.sleep(.8);t.rec('element',await c('element.get',{'elementId':i['el']}));t.rec('cameraMapping',await c('draw.viewMapping.get',{'view':'cameraView'}));t.rec('cameraTool',await c('tool.active.get',{}))
             if summary(t,'cameraView')['viewType']!='camera':raise RuntimeError('requested Camera view is not camera type')
             await pick(t,'Fade','cameraView');await viewshot(t,'camera-handles','cameraView');t.rec('beforeMapping',await mapping(t,'Fade'));a=handles(t,'cameraView')[1];b=[a[0]+35,a[1]-20];t.rec('chosenEnd',b);drag(t,a,b);await asyncio.sleep(.8);t.rec('releasedMapping',await mapping(t,'Fade'));t.rec('releasedHandles',handles(t,'cameraView'));await viewshot(t,'camera-released','cameraView')
-            before=await mapping(t,'Fade');r=t.rect('cameraView.canvas');hs=handles(t,'cameraView');a=[min(hs[0][0],hs[1][0])-15,min(hs[0][1],hs[1][1])-35];b=[max(hs[0][0],hs[1][0])+15,max(hs[0][1],hs[1][1])+35];holdkey(t,0x11,True);drag(t,a,b);holdkey(t,0x11,False);await asyncio.sleep(.5);t.rec('temporarySelection',await c('draw.selection.get',{}));t.rec('temporaryTool',await c('tool.active.get',{}));t.rec('temporaryMapping',await mapping(t,'Fade'));await viewshot(t,'temporary-select','cameraView')
+            before=await mapping(t,'Fade');r=t.rect('cameraView.canvas');vm=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView']
+            corners=[D.c42.apply(vm,x,y) for x,y in [(-60,-40),(40,-40),(40,40),(-60,40)]]
+            a=[r['x']+min(p[0] for p in corners)-15,r['y']+min(p[1] for p in corners)-15];b=[r['x']+max(p[0] for p in corners)+15,r['y']+max(p[1] for p in corners)+15];t.rec('temporaryRectangle',{'from':a,'to':b,'objectViewCorners':corners})
+            holdkey(t,0x11,True);drag(t,a,b);holdkey(t,0x11,False);await asyncio.sleep(.5);t.rec('temporarySelection',await c('draw.selection.get',{}));t.rec('temporaryTool',await c('tool.active.get',{}));t.rec('temporaryMapping',await mapping(t,'Fade'));await viewshot(t,'temporary-select','cameraView')
     else:raise RuntimeError('step implementation pending')
     main(t);await hist(t,'afterHistory')
