@@ -262,6 +262,8 @@ pub(crate) struct ImportResult {
 /// The file's content: the manifest and, for an archive, the archive.
 struct Source {
     manifest: Value,
+    /// The manifest's size in bytes, as read.
+    manifest_bytes: u64,
     archive: Option<pz::ZipArchive>,
 }
 
@@ -322,7 +324,7 @@ fn read_source(path: &Path) -> Result<Source, CommandError> {
                 json!({ "path": path.to_string_lossy(), "reason": "notZip" }),
             ));
         }
-        return Ok(Source { manifest: parse(body)?, archive: None });
+        return Ok(Source { manifest: parse(body)?, manifest_bytes: body.len() as u64, archive: None });
     }
     let limits =
         pz::Limits { max_entries: MAX_ENTRIES, max_total: MAX_TOTAL_BYTES, max_directory: MAX_DIRECTORY_BYTES };
@@ -331,7 +333,7 @@ fn read_source(path: &Path) -> Result<Source, CommandError> {
         return Err(invalid_file("the archive has no palettes.json", json!({ "path": path.to_string_lossy() })));
     }
     let bytes = z.read("palettes.json", MAX_MANIFEST_BYTES).map_err(|e| container_error(path, &e))?;
-    Ok(Source { manifest: parse(&bytes)?, archive: Some(z) })
+    Ok(Source { manifest: parse(&bytes)?, manifest_bytes: bytes.len() as u64, archive: Some(z) })
 }
 
 /// The manifest's palettes, read and checked (format, version, bounds, ids unique in the file).
@@ -413,21 +415,43 @@ fn read_manifest(v: &Value) -> Result<Vec<PaletteIn>, CommandError> {
 pub(crate) struct Prepared {
     palettes: Vec<PaletteIn>,
     textures: BTreeMap<String, Result<super::colour_texture::Encoded, CommandError>>,
+    /// The manifest's size in bytes: the measure of the parsed palettes in [`Prepared::bytes`].
+    manifest_bytes: u64,
+    /// The preparation stopped at its byte bound (the caller's thread, [`PREPARED_BYTES`]): never kept; the handler
+    /// prepares the file itself.
+    stopped: bool,
 }
 
-/// Prepares the palette file at `path` (already resolved and allowed).
+impl Prepared {
+    /// What a kept preparation counts against [`PREPARED_BYTES`]: its manifest's bytes and its encoded textures' bytes.
+    fn bytes(&self) -> u64 {
+        let textures: u64 = self.textures.values().filter_map(|t| t.as_ref().ok()).map(|e| e.png.len() as u64).sum();
+        self.manifest_bytes.saturating_add(textures)
+    }
+}
+
+/// What a kept preparation counts (a refused one: nothing; a stopped one: more than any bound).
+fn kept_bytes(p: &Result<Prepared, CommandError>) -> u64 {
+    p.as_ref().map_or(0, |x| if x.stopped { u64::MAX } else { x.bytes() })
+}
+
+/// Prepares the palette file at `path` (already resolved and allowed). With `bound`, the preparation stops once its
+/// bytes pass it (marked stopped, never kept: ruling G-16 item 13), so a caller's thread holds at most the bound and one
+/// texture more.
 ///
 /// # Errors
 /// The file's refusals: `colour.invalidPath`, `colour.invalidFile`, `colour.unsupportedVersion`,
 /// `colour.invalidValue`.
-pub(crate) fn prepare(path: &Path) -> Result<Prepared, CommandError> {
+pub(crate) fn prepare(path: &Path, bound: Option<u64>) -> Result<Prepared, CommandError> {
     #[cfg(feature = "test-hooks")]
     crate::hooks::import_gate(path);
     let src = read_source(path)?;
     let palettes = read_manifest(&src.manifest)?;
     let mut textures = BTreeMap::new();
+    let mut held = src.manifest_bytes;
+    let mut stopped = false;
     if let Some(z) = &src.archive {
-        for pal in &palettes {
+        'palettes: for pal in &palettes {
             for s in &pal.swatches {
                 for v in s.values.values() {
                     let SwatchValue::Texture(t) = v else { continue };
@@ -438,12 +462,17 @@ pub(crate) fn prepare(path: &Path) -> Result<Prepared, CommandError> {
                         .read(&t.image, super::colour_texture::MAX_FILE_BYTES)
                         .map_err(|e| container_error(path, &e))
                         .and_then(|bytes| super::colour_texture::encode_bytes(&bytes, &t.image, "/path"));
+                    held = held.saturating_add(encoded.as_ref().map_or(0, |e| e.png.len() as u64));
                     textures.insert(t.image.clone(), encoded);
+                    if bound.is_some_and(|b| held > b) {
+                        stopped = true;
+                        break 'palettes;
+                    }
                 }
             }
         }
     }
-    Ok(Prepared { palettes, textures })
+    Ok(Prepared { palettes, textures, manifest_bytes: src.manifest_bytes, stopped })
 }
 
 /// One prepared file: its number, its path and the preparation's outcome.
@@ -468,13 +497,24 @@ pub struct PreparedImports {
 /// is never refused for this bound (ruling G-13 item 4).
 pub(crate) const PREPARED_KEPT: usize = 8;
 
+/// Most bytes of prepared files kept at once (ruling G-16 item 13): their manifests and encoded textures. A file past
+/// it alone is not kept, and one that would pass it with the others evicts the oldest; either call's handler then
+/// prepares its file on the document thread, with the same result.
+pub(crate) const PREPARED_BYTES: u64 = 512 << 20;
+
 impl PreparedImports {
     /// Keeps a prepared file; answers its number, which the call's request carries to the document thread and which
     /// [`PreparedImports::discard`] takes when the call returns.
     pub(crate) fn put(&self, path: PathBuf, prepared: Result<Prepared, CommandError>) -> u64 {
         let id = self.next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let size = kept_bytes(&prepared);
+        if size > PREPARED_BYTES {
+            // Not kept: the call's handler prepares the file itself.
+            return id;
+        }
         let mut all = self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        if all.len() >= PREPARED_KEPT {
+        let held = |all: &Vec<PreparedEntry>| all.iter().map(|(_, _, p)| kept_bytes(p)).sum::<u64>();
+        while !all.is_empty() && (all.len() >= PREPARED_KEPT || held(&all).saturating_add(size) > PREPARED_BYTES) {
             drop(all.remove(0));
         }
         all.push((id, path, prepared));
@@ -545,7 +585,7 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
     // (ruling G-11: a query is answered meanwhile), else here.
     let prepared = match cx.session().imports.take(&path) {
         Some(done) => done,
-        None => prepare(&path),
+        None => prepare(&path, None),
     }?;
     let mut textures = prepared.textures;
     let mut palettes = prepared.palettes;
@@ -789,7 +829,13 @@ mod tests {
 
     fn file(n: usize) -> Result<Prepared, CommandError> {
         let palettes = (0..n).map(|_| PaletteIn { id: None, name: None, styles: Vec::new(), swatches: Vec::new() });
-        Ok(Prepared { palettes: palettes.collect(), textures: BTreeMap::new() })
+        Ok(Prepared { palettes: palettes.collect(), textures: BTreeMap::new(), manifest_bytes: 0, stopped: false })
+    }
+
+    /// A prepared file of one palette counting `bytes` (its manifest's size).
+    fn sized(bytes: u64) -> Result<Prepared, CommandError> {
+        let palettes = vec![PaletteIn { id: None, name: None, styles: Vec::new(), swatches: Vec::new() }];
+        Ok(Prepared { palettes, textures: BTreeMap::new(), manifest_bytes: bytes, stopped: false })
     }
 
     fn count(p: Option<Result<Prepared, CommandError>>) -> Option<usize> {
@@ -840,6 +886,43 @@ mod tests {
             kept.select(Some(*id));
             assert_eq!(count(kept.take(&PathBuf::from(format!("/p/{i}.animpal")))), Some(i), "kept: {i}");
         }
+        assert_eq!(kept.held(), 0);
+    }
+
+    /// Ruling G-16 item 13: the kept files' bytes are bounded. A file of exactly PREPARED_BYTES is kept; one byte more
+    /// is not (its call prepares on the document thread); a file that would pass the bound with the kept ones evicts
+    /// the oldest first.
+    #[test]
+    fn the_kept_bytes_are_bounded_at_the_bound_and_one_past() {
+        let kept = PreparedImports::default();
+        let at = kept.put(PathBuf::from("/p/at.animpal"), sized(PREPARED_BYTES));
+        assert_eq!(kept.held(), 1, "at the bound: kept");
+        kept.select(Some(at));
+        assert_eq!(count(kept.take(Path::new("/p/at.animpal"))), Some(1));
+        kept.select(None);
+        let past = kept.put(PathBuf::from("/p/past.animpal"), sized(PREPARED_BYTES + 1));
+        assert_eq!(kept.held(), 0, "one past: not kept");
+        kept.select(Some(past));
+        assert_eq!(count(kept.take(Path::new("/p/past.animpal"))), None, "its handler prepares it");
+        kept.select(None);
+        // Two halves fill the bound; a third file of one byte evicts the oldest half.
+        let half = PREPARED_BYTES / 2;
+        let a = kept.put(PathBuf::from("/p/a.animpal"), sized(half));
+        let b = kept.put(PathBuf::from("/p/b.animpal"), sized(PREPARED_BYTES - half));
+        assert_eq!(kept.held(), 2);
+        let c = kept.put(PathBuf::from("/p/c.animpal"), sized(1));
+        assert_eq!(kept.held(), 2, "the oldest was evicted");
+        for (id, path, want) in [(a, "/p/a.animpal", None), (b, "/p/b.animpal", Some(1)), (c, "/p/c.animpal", Some(1))]
+        {
+            kept.select(Some(id));
+            assert_eq!(count(kept.take(Path::new(path))), want, "{path}");
+        }
+        // A preparation stopped at its bound is never kept, however small what it holds.
+        let mut stopped = sized(1);
+        if let Ok(p) = stopped.as_mut() {
+            p.stopped = true;
+        }
+        kept.put(PathBuf::from("/p/stopped.animpal"), stopped);
         assert_eq!(kept.held(), 0);
     }
 }

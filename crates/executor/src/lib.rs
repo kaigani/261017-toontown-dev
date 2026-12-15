@@ -801,7 +801,7 @@ impl ExecutorHandle {
                 Some(p)
             })
             .ok()??;
-        let prepared = commands::colour_file::prepare(&path);
+        let prepared = commands::colour_file::prepare(&path, Some(commands::colour_file::PREPARED_BYTES));
         Some(self.imports.put(path, prepared))
     }
 
