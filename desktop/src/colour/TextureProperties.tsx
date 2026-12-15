@@ -198,6 +198,7 @@ export function TextureProperties({ target, version }: { target: ColourEditorTar
           data-tt-role="button"
           data-tt-id="textureProperties.cancel"
           data-tt-command="colour.editor.close"
+          data-tt-params={JSON.stringify({ commit: false })}
           onClick={() => void actions.run('colour.editor.close', { commit: false })}
         >
           Cancel

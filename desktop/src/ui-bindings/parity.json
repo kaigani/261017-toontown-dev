@@ -353,14 +353,21 @@
       "surface": "colourEditor",
       "commands": [
         "colour.editor.close"
-      ]
+      ],
+      "params": {
+        "commit": false
+      }
     },
     {
       "id": "colourEditor.deformable",
       "surface": "colourEditor",
       "commands": [
         "colour.swatch.set"
-      ]
+      ],
+      "params": {
+        "colourId": "col_skin",
+        "deformable": true
+      }
     },
     {
       "id": "colourEditor.kind",
@@ -414,21 +421,31 @@
       "surface": "colourEditor",
       "commands": [
         "colour.editor.close"
-      ]
+      ],
+      "params": {
+        "commit": true
+      }
     },
     {
       "id": "colourEditor.cancel",
       "surface": "colourEditor:gradient",
       "commands": [
         "colour.editor.close"
-      ]
+      ],
+      "params": {
+        "commit": false
+      }
     },
     {
       "id": "colourEditor.deformable",
       "surface": "colourEditor:gradient",
       "commands": [
         "colour.swatch.set"
-      ]
+      ],
+      "params": {
+        "colourId": "col_sky",
+        "deformable": true
+      }
     },
     {
       "id": "colourEditor.kind",
@@ -482,14 +499,20 @@
       "surface": "colourEditor:gradient",
       "commands": [
         "colour.editor.close"
-      ]
+      ],
+      "params": {
+        "commit": true
+      }
     },
     {
       "id": "textureProperties.cancel",
       "surface": "colourEditor:texture",
       "commands": [
         "colour.editor.close"
-      ]
+      ],
+      "params": {
+        "commit": false
+      }
     },
     {
       "id": "textureProperties.ok",

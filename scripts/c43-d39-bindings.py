@@ -1,8 +1,8 @@
 """M4 C4.3b ruling D-39: every GUI binding added in C4.3b exercised once through the real window (Windows).
 
 Usage: python scripts/c43-d39-bindings.py <toontown binary> <out dir> [--mode os|mcp] [--only NAME[,NAME...]]
-       [--share all|xsheet|scene|rest]  (M5 ruling E-81, M6 ruling F-8: CI runs the sheet's rows and the scene
-       views' rows, by their family, each in their own job)
+       [--share all|xsheet|scene|colour|rest]  (M5 ruling E-81, M6 ruling F-8, M7 ruling G-4: CI runs the sheet's
+       rows, the scene views' rows and the colour rows, by their family, each in their own job)
 
 Two forms of the same table (rulings D-39, D-40). `--mode os` (Windows workstation): real OS input, the page's IPC
 requests observed through the webview's debugging port. `--mode mcp` (CI, both OSes): the attached MCP interface, see
@@ -185,13 +185,16 @@ class Cdp:
     callers; a pause at the breakpoint on the page's `invoke` (the recorder) is answered at once, recording the call and
     resuming, so the page never waits for the script."""
 
-    def __init__(self, port: int):
+    def __init__(self, port: int, surface: str | None = None):
+        """`surface`: the page of that window (`?surface=<surface>`, M7 C7.1b's colour editor) instead of the main
+        window's."""
         import threading
         pages = []
         for _ in range(120):
             try:
                 pages = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=5))
-                if any(p.get("type") == "page" for p in pages):
+                if any(p.get("type") == "page" and (surface is None or f"surface={surface}" in (p.get("url") or ""))
+                       for p in pages):
                     break
             except OSError:
                 pass
@@ -204,7 +207,14 @@ class Cdp:
         self.bodies: set = set()
         self.ws = None
         for p in pages:
-            if p.get("type") != "page" or "float" in (p.get("url") or ""):
+            if surface is not None:
+                if p.get("type") != "page" or f"surface={surface}" not in (p.get("url") or ""):
+                    continue
+                self.ws = WebSocket(p["webSocketDebuggerUrl"])
+                self.reader = threading.Thread(target=self._read, daemon=True)
+                self.reader.start()
+                return
+            if p.get("type") != "page" or "float" in (p.get("url") or "") or "surface=" in (p.get("url") or ""):
                 continue
             self.ws = WebSocket(p["webSocketDebuggerUrl"])
             self.reader = threading.Thread(target=self._read, daemon=True)
@@ -308,6 +318,7 @@ u32 = ctypes.windll.user32 if sys.platform == "win32" else None
 if u32:
     u32.GetMenu.restype = wintypes.HMENU
     u32.GetSubMenu.restype = wintypes.HMENU
+    u32.FindWindowW.restype = wintypes.HWND
 
 
 def window_handle() -> int:
@@ -508,10 +519,58 @@ class Table:
         action sends it)."""
         time.sleep(0.2)
         own = lambda c: c.get("command") == "prefs.set" and set((c.get("params") or {}).get("values") or {}) == {"display.canvasBackendMeasured"}  # noqa: E731
-        return [c for c in self.cdp.calls if not own(c)]
+        editor = self.editor.calls if self.editor is not None else []
+        return [c for c in [*self.cdp.calls, *editor] if not own(c)]
 
     def clear(self) -> None:
         self.cdp.calls.clear()
+        if self.editor is not None:
+            self.editor.calls.clear()
+
+    #: The colour editor's page (M7 C7.1b), connected when a row first acts in it; a new window is a new page.
+    editor = None
+
+    def editor_page(self) -> "Cdp":
+        """The colour editor window's page, recording its calls; connected again when the window was opened anew."""
+        alive = False
+        if self.editor is not None:
+            with contextlib.suppress(Exception):
+                alive = bool(self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditor\"]')"))
+        if not alive:
+            self.editor = Cdp(CDP_PORT, surface="colourEditor")
+            self.editor.record()
+            start = time.monotonic()
+            while not self.editor.js("!!document.querySelector('[data-tt-id=\"colourEditor\"]')"):
+                if time.monotonic() - start > 20.0:
+                    raise RuntimeError("the colour editor's page shows no editor")
+                time.sleep(0.2)
+        return self.editor
+
+    def editor_click(self, ident: str) -> str:
+        """A real click on a control of the colour editor's window, after a hit test at its centre (F-132)."""
+        page = self.editor_page()
+        r = page.js(
+            "(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']'); if (!e) return null;"
+            " e.scrollIntoView({block: 'center', inline: 'center'}); const b = e.getBoundingClientRect();"
+            " if (!b.width) return {hidden: true}; const x = b.x + b.width / 2, y = b.y + b.height / 2;"
+            " const top = document.elementFromPoint(x, y);"
+            " return {x, y, dpr: window.devicePixelRatio || 1, reachable: !!top && (top === e || e.contains(top))}; })()"
+            % json.dumps(ident))
+        if not r or r.get("hidden"):
+            raise RuntimeError(f"control absent or hidden in the colour editor: {ident}")
+        if not r["reachable"]:
+            raise RuntimeError(f"control covered at its centre in the colour editor: {ident}")
+        h = u32.FindWindowW(None, "Colour Editor")
+        if not h:
+            raise RuntimeError("the colour editor's window is not open")
+        u32.ShowWindow(h, 9)
+        if not c42.ensure_foreground(h):
+            raise RuntimeError("the colour editor's window is not in the foreground: no input is sent (D-49 item 5)")
+        time.sleep(0.15)
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
+        return "real OS click in the colour editor's window"
 
     def rect(self, ident: str):
         """The control's centre in screen pixels, scrolled into view, and whether it is enabled; None when absent."""
@@ -548,6 +607,21 @@ class Table:
         kind = action[0]
         if kind == "dom":
             return self.click(action[1])
+        if kind == "editor":
+            # M7 C7.1b: a control of the colour editor's own window.
+            return self.editor_click(action[1])
+        if kind == "editorSelect":
+            # A list of the colour editor: the option by its value, with the real keyboard after a real click.
+            moves = self.editor_page().js(
+                "(() => { const s = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                " return [...s.options].findIndex(o => o.value === %s) - s.selectedIndex; })()"
+                % (json.dumps(action[1]), json.dumps(action[2])))
+            self.editor_click(action[1])
+            await asyncio.sleep(0.3)
+            for _ in range(abs(moves)):
+                key(0x28 if moves > 0 else 0x26)
+            key(0x0D)
+            return f"real click in the colour editor, {abs(moves)} arrow keys and Enter"
         if kind == "menu":
             key(0x1B)
             key(0x1B)
@@ -1186,6 +1260,25 @@ class McpTable(Table):
             self.declared = {"command": ref.get("commandId"), "params": ref.get("params") or {}}
             # The harness's own calls (the current cell set and put back, the key) are not the row's: the record of
             # what the row sends starts after them.
+            await self.mark()
+        elif kind == "context" and action[2].startswith("colour.contextMenu."):
+            # M7 C7.1b: the Colour panel's menu through the keyboard path an agent has (E-48), the `key` tool's
+            # Shift+F10 on the panel; the menu acts on the current colour, palette and style, so nothing is set first.
+            # The item's live reference is read from the window's tree once its availability has answered.
+            pressed = await e2e.call(self.s, "key", {"keys": "shift+F10", "view": action[1]})
+            n = self.node(await self.tree(), action[2])
+            start = time.monotonic()
+            while not (n and n.get("enabled") is not False) and time.monotonic() - start < 20.0:
+                await asyncio.sleep(0.25)
+                n = self.node(await self.tree(), action[2])
+            if not n:
+                err = pressed.get("error") or {}
+                raise RuntimeError(f"menu item absent from the window's tree after Shift+F10 "
+                                   f"({pressed.get('status')} {err.get('code')}): {action[2]}")
+            if n.get("enabled") is False:
+                raise RuntimeError(f"menu item disabled in the window's tree: {action[2]}")
+            ref = n.get("command") or {}
+            self.declared = {"command": ref.get("commandId"), "params": ref.get("params") or {}}
             await self.mark()
         elif kind == "context":
             # An agent has no secondary click: the item is exercised through the reference the rendered menu declares
@@ -5078,6 +5171,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.extend(await timeline_rows(t, bob))
     # M5 C5.2b: the Exposure Sheet, the static light table panel and the Element page.
     rows.extend(await xsheet_rows(t, bob))
+    # M7 C7.1b: the Colour panel (the colour family, ruling G-4).
+    rows.extend(await colour_rows(t, bob))
 
     # The undo step each command makes, for the rows defined here that name it (`undoOf`; M6 C6.3b's bone tool and
     # Animation menu rows): its label as the kernel declares it (`describe_command`'s `undoLabel`).
@@ -5138,7 +5233,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # M5 ruling E-81: the rows outside the table's list (the menus' bounds, the layout, the browser chrome, the jobs, the
     # recent hint, the load report) are the rest's; the sheet's job (and the scene's, M6 ruling F-8) closes the project
     # and judges its own rows' disabled states as the rest's does.
-    rest_share = share not in ("xsheet", "scene")
+    rest_share = share not in ("xsheet", "scene", "colour")
     if rest_share and (not only or any("context menus" in o for o in only)):
         await menu_bounds_row(t, bob)
     if rest_share and (not only or any("Timeline" in o for o in only)):
@@ -9113,10 +9208,300 @@ async def menu_description_row(t: Table) -> None:
     t.run.save("rows.json", t.rows)
 
 
+# ----- M7 C7.1b: the Colour panel (03 §2; reviews/M7-design-colour-window.md §3, §7; ruling G-4) ------------------------
+
+async def colour_rows(t: Table, bob: str) -> list:
+    """Every commanded control of the Colour panel (M7 C7.1b): its buttons, its palette and style lists, a swatch, and
+    the items of its context menu that send their command at once. The menu opens as the other panels' do: the OS form a
+    real secondary click on the panel, the MCP form the `key` tool's Shift+F10 on it (E-48); the item's live reference is
+    read from the rendered menu. The items that open a dialog or a question are the D-44 rows' (scripts/c43-d44-flows.py
+    `colour_rows`). Every row is the colour family's (`--share colour`, the `colour gui` job, ruling G-4) and starts from
+    the fixture: the palette "D39 Colours" (styles Day and Night; Red, Green and Spare) current, Red the current colour,
+    and "D39 Second" beside it."""
+    rows: list = []
+    cmd = t.cmd
+    ctx: dict = {}
+
+    async def run(n, p):  # a step tolerated when it has nothing to do
+        return await e2e.run_cmd(t.s, n, p)
+
+    async def tree() -> dict:
+        answer = await e2e.call(t.s, "inspect_ui", {"target": "window", "depth": 32})
+        return (answer.get("result") or answer).get("root") or {}
+
+    async def shown(ident, timeout=20.0):
+        start = time.monotonic()
+        while time.monotonic() - start < timeout:
+            if McpTable.node(await tree(), ident) is not None:
+                return True
+            await asyncio.sleep(0.2)
+        raise RuntimeError(f"the Colour panel does not show {ident}")
+
+    async def palettes():
+        return (await cmd("colour.palette.list", {"includeHidden": True})).get("palettes") or []
+
+    async def swatches(pid):
+        return (await cmd("colour.swatch.list", {"paletteId": pid})).get("swatches") or []
+
+    async def fixture():
+        if "before" not in ctx:
+            ctx["before"] = {p["id"] for p in await palettes()}
+        await run("colour.editor.close", {"commit": False})
+        for p in await palettes():
+            if p["id"] not in ctx["before"]:
+                await run("colour.palette.delete", {"paletteId": p["id"]})
+        await run("colour.swatchNames.set", {"visible": True})
+        made = await cmd("colour.palette.create", {
+            "name": "D39 Colours", "styles": ["Day", "Night"], "makeCurrent": True, "swatches": [
+                {"name": "Red", "values": {"Day": {"rgba": "#FF0000FF"}, "Night": {"rgba": "#800000FF"}}},
+                {"name": "Green", "value": {"rgba": "#00FF00FF"}},
+                {"name": "Spare", "value": {"rgba": "#808080FF"}}]})
+        ctx["pal"] = made.get("paletteId")
+        ctx["day"], ctx["night"] = (made.get("styleIds") or [None, None])[:2]
+        ctx["red"], ctx["green"], ctx["spare"] = (made.get("colourIds") or [None, None, None])[:3]
+        second = await cmd("colour.palette.create", {"name": "D39 Second", "makeCurrent": False,
+                                                     "swatches": [{"name": "Blue", "value": {"rgba": "#0000FFFF"}}]})
+        ctx["pal2"] = second.get("paletteId")
+        await cmd("colour.palette.select", {"paletteId": ctx["pal"]})
+        await cmd("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["day"]})
+        await cmd("colour.current.set", {"colourId": ctx["red"]})
+        await cmd("window.panel.set", {"panelId": "colour", "visible": True, "floating": False, "focus": True})
+        await shown(f"colour.swatch.{ctx['red']}")
+        await asyncio.sleep(0.5)
+
+    def setup(*steps):
+        async def go():
+            await fixture()
+            for st in steps:
+                await st()
+            await asyncio.sleep(0.4)
+        return go
+
+    async def state():
+        tr = await tree()
+        names = McpTable.node(tr, "colour.showNames") or {}
+        styles = (await run("colour.style.list", {"paletteId": ctx["pal"]})).get("result") or {}
+        cur = await cmd("colour.current.get", {})
+        hist = (await run("edit.history.get", {})).get("result") or {}
+        return {"palettes": sorted((p["id"], p.get("name")) for p in await palettes()),
+                "current": [cur.get("paletteId"), cur.get("colourId"), cur.get("styleId")],
+                "swatches": [(s.get("colourId"), s.get("name"), s.get("kind"), s.get("deformable"))
+                             for s in await swatches(ctx["pal"])],
+                "styles": [(s.get("id") or s.get("styleId"), s.get("name")) for s in styles.get("styles") or []],
+                "names": names.get("checked"),
+                "editor": McpTable.node(tr, "colourEditor.ok") is not None,
+                "history": [hist.get("position"), hist.get("total")]}
+
+    def new_swatch(kind):
+        return lambda b, a, k: (len(a["swatches"]) == len(b["swatches"]) + 1
+                                and a["swatches"][-1][2] == kind)
+
+    async def editor_closed():
+        await run("colour.editor.close", {"commit": False})
+
+    base = {"setup": setup(), "state": state, "family": "colour"}
+    pal = lambda: {"paletteId": ctx["pal"]}  # noqa: E731
+
+    # ----- the panel's buttons (03 §2.2; design note 3 §3.1) -----------------------------------------------------------
+    rows.append({**base, "name": "Colour panel › Add Colour",
+                 "spec": f"{spec_line('colour.swatch.create')}; 03 §2.2, §3.1",
+                 "action": ("dom", "colour.addColour"),
+                 "expect": lambda b: ("colour.swatch.create", {**pal(), "kind": "solid"}),
+                 "undoOf": "colour.swatch.create", "effect": new_swatch("solid"),
+                 "disabled": ("dom", "colour.addColour")})
+    rows.append({**base, "name": "Colour panel › Edit Colour…",
+                 "spec": f"{spec_line('colour.editor.open')}; 03 §2.2, §6.3",
+                 "action": ("dom", "colour.editColour"),
+                 "expect": lambda b: ("colour.editor.open", {"colourId": ctx["red"]}),
+                 "label": None, "effect": lambda b, a, k: a["editor"] and not b["editor"],
+                 "after": editor_closed, "disabled": ("dom", "colour.editColour")})
+    rows.append({**base, "name": "Colour panel › Delete Colour",
+                 "spec": f"{spec_line('colour.swatch.delete')}; 03 §2.2, §3.4",
+                 "action": ("dom", "colour.deleteColour"),
+                 "setup": setup(lambda: cmd("colour.current.set", {"colourId": ctx["spare"]})),
+                 "expect": lambda b: ("colour.swatch.delete", {"colourId": ctx["spare"]}),
+                 "undoOf": "colour.swatch.delete",
+                 "effect": lambda b, a, k: ctx["spare"] not in [s[0] for s in a["swatches"]],
+                 "disabled": ("dom", "colour.deleteColour")})
+    rows.append({**base, "name": "Colour panel › Show Colour Names",
+                 "spec": f"{spec_line('colour.swatchNames.set')}; 03 §2.3",
+                 "action": ("dom", "colour.showNames"),
+                 "expect": lambda b: ("colour.swatchNames.set", {"visible": not b["names"]}),
+                 "label": None, "toggle": True, "effect": lambda b, a, k: a["names"] == (not b["names"]),
+                 "disabled": ("dom", "colour.showNames")})
+
+    # ----- the lists and a swatch (03 §2.1, §2.4, §5.2) ----------------------------------------------------------------
+    rows.append({**base, "name": "Colour panel › palette list",
+                 "spec": f"{spec_line('colour.palette.select')}; 03 §2.1",
+                 "action": lambda: ("select", "colour.palette", ctx["pal2"]),
+                 "expect": lambda b: ("colour.palette.select", {"paletteId": ctx["pal2"]}),
+                 "label": None, "effect": lambda b, a, k: a["current"][0] == ctx["pal2"],
+                 "disabled": ("dom", "colour.palette")})
+    rows.append({**base, "name": "Colour panel › style list",
+                 "spec": f"{spec_line('colour.style.select')}; 03 §5.2",
+                 "action": lambda: ("select", "colour.style", ctx["night"]),
+                 "expect": lambda b: ("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["night"]}),
+                 "label": None, "effect": lambda b, a, k: a["current"][2] == ctx["night"],
+                 "disabled": ("dom", "colour.style")})
+    rows.append({**base, "name": "Colour panel › a swatch (click)",
+                 "spec": f"{spec_line('colour.current.set')}; 03 §2.4",
+                 "action": lambda: ("dom", f"colour.swatch.{ctx['green']}"),
+                 "expect": lambda b: ("colour.current.set", {"colourId": ctx["green"]}),
+                 "label": None, "effect": lambda b, a, k: a["current"][1] == ctx["green"],
+                 "disabled": None})
+
+    # ----- the context menu's items that send at once (03 §2.2; design note 3 §3.5) -----------------------------------
+    def menu_row(item, label, command, params, effect, *steps, undo=True, after=None, spec="03 §2.2"):
+        rows.append({**base, "name": f"Colour panel context menu › {label}", "spec": f"{spec_line(command)}; {spec}",
+                     "action": ("context", "colour", f"colour.contextMenu.{item}"),
+                     "expect": lambda b: (command, params() if callable(params) else params),
+                     **({"undoOf": command} if undo else {"label": None}),
+                     "setup": setup(*steps), "effect": effect, "disabled": None,
+                     **({"after": after} if after else {})})
+
+    menu_row("addColour", "Add Colour", "colour.swatch.create", lambda: {**pal(), "kind": "solid"},
+             new_swatch("solid"))
+    menu_row("editColour", "Edit Colour…", "colour.editor.open", lambda: {"colourId": ctx["red"]},
+             lambda b, a, k: a["editor"] and not b["editor"], undo=False, after=editor_closed, spec="03 §2.2, §6.3")
+    menu_row("deleteColour", "Delete Colour", "colour.swatch.delete", lambda: {"colourId": ctx["spare"]},
+             lambda b, a, k: ctx["spare"] not in [s[0] for s in a["swatches"]],
+             lambda: cmd("colour.current.set", {"colourId": ctx["spare"]}))
+    menu_row("showNames", "Show Colour Names", "colour.swatchNames.set", {"visible": False},
+             lambda b, a, k: a["names"] is False and b["names"] is True, undo=False, spec="03 §2.3")
+    menu_row("duplicatePalette", "Duplicate Palette", "colour.palette.duplicate", pal,
+             lambda b, a, k: len(a["palettes"]) == len(b["palettes"]) + 1, spec="03 §2.2, §11")
+    menu_row("duplicateStyle", "Duplicate Style", "colour.style.duplicate",
+             lambda: {**pal(), "styleId": ctx["day"]},
+             lambda b, a, k: len(a["styles"]) == len(b["styles"]) + 1, spec="03 §2.2, §5.3")
+    menu_row("deleteStyle", "Delete Style", "colour.style.delete", lambda: {**pal(), "styleId": ctx["night"]},
+             lambda b, a, k: ctx["night"] not in [s[0] for s in a["styles"]],
+             lambda: cmd("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["night"]}), spec="03 §2.2, §5.3")
+    menu_row("autoUpdate", "Auto Colour Update", "colour.autoColourUpdate.set", {"enabled": True},
+             lambda b, a, k: a["history"] != b["history"],
+             lambda: run("colour.autoColourUpdate.set", {"enabled": False}), spec="03 §2.2, §12")
+    async def spare_missing():
+        # A zone of Bob's drawing painted Spare, then Spare deleted: its colour is missing (03 §15).
+        r = await cmd("draw.rectangle.add", {"from": {"x": -20, "y": -20}, "to": {"x": 20, "y": 20}, "layer": "new"})
+        await cmd("colour.paint.apply", {"objectIds": (r.get("zoneIds") or [None])[:1], "colourId": ctx["spare"]})
+        await cmd("colour.swatch.delete", {"colourId": ctx["spare"]})
+
+    async def unmade():
+        # The rectangle, its paint, the deletion and the recovery undone: Bob's drawing as the fixture left it.
+        await run("edit.undo", {"steps": 4})
+    menu_row("recover", "Recover Colours", "colour.recovery.run", {"all": True},
+             lambda b, a, k: len(a["palettes"]) >= len(b["palettes"]) and a["history"] != b["history"],
+             spare_missing, after=unmade, spec="03 §2.2, §15")
+
+    # ----- the colour editor's own window (03 §6; design note 3 §4): the OS form clicks in that window, the MCP form
+    # runs what the control declares in the window's tree (the host nests the editor's tree in the main window's) -----
+    def ed(ident, value=None):
+        if isinstance(t, McpTable):
+            return lambda: ("dom", ident) if value is None else ("select", ident, value)
+        return lambda: ("editor", ident) if value is None else ("editorSelect", ident, value)
+
+    def editing(key):
+        async def go():
+            await cmd("colour.editor.open", {"colourId": ctx[key]})
+            await shown("colourEditor.ok")
+            await asyncio.sleep(0.5)
+        return go
+
+    async def green_gradient():
+        await cmd("colour.swatch.set", {"colourId": ctx["green"], "kind": "linearGradient"})
+
+    def kind_of(key, s):
+        return next((w[2] for w in s["swatches"] if w[0] == ctx[key]), None)
+
+    def deformable_of(key, s):
+        return next((w[3] for w in s["swatches"] if w[0] == ctx[key]), None)
+
+    rows.append({**base, "name": "Colour editor › Kind (list)", "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2",
+                 "action": ed("colourEditor.kind", "linearGradient"), "setup": setup(editing("green")),
+                 "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["green"], "kind": "linearGradient"}),
+                 "undoOf": "colour.swatch.set",
+                 "effect": lambda b, a, k: kind_of("green", a) == "linearGradient" != kind_of("green", b),
+                 "after": editor_closed, "disabled": None})
+    rows.append({**base, "name": "Colour editor › Deformable by bones",
+                 "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2, §8.5",
+                 "action": ed("colourEditor.deformable"), "setup": setup(green_gradient, editing("green")),
+                 "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["green"], "deformable": True}),
+                 "undoOf": "colour.swatch.set",
+                 "effect": lambda b, a, k: deformable_of("green", a) is True and deformable_of("green", b) is False,
+                 "after": editor_closed, "disabled": None})
+    for button, label, commit in (("ok", "OK", True), ("cancel", "Cancel", False)):
+        rows.append({**base, "name": f"Colour editor › {label}", "spec": f"{spec_line('colour.editor.close')}; 03 §6.3",
+                     "action": ed(f"colourEditor.{button}"), "setup": setup(editing("red")),
+                     "expect": (lambda c: lambda b: ("colour.editor.close", {"commit": c}))(commit),
+                     "label": None, "effect": lambda b, a, k: b["editor"] and not a["editor"],
+                     "after": editor_closed, "disabled": None})
+
+    async def name_typed():
+        t.editor_click("colourEditor.name")
+        await asyncio.sleep(0.2)
+        key(0x41, 0x11)  # Ctrl+A: the field's text selected
+        type_text("Crimson")
+        key(0x0D)
+        return "a real click in the editor's name field, Ctrl+A, the typed name and Enter"
+    rows.append({**base, "name": "Colour editor › Name (typed)", "spec": f"{spec_line('colour.swatch.set')}; 03 §6.2",
+                 "action": ("none",), "custom": name_typed, "setup": setup(editing("red")),
+                 "expect": lambda b: ("colour.swatch.set", {"colourId": ctx["red"], "name": "Crimson"}),
+                 "undoOf": "colour.swatch.set",
+                 "effect": lambda b, a, k: any(w[0] == ctx["red"] and w[1] == "Crimson" for w in a["swatches"]),
+                 "after": editor_closed, "disabled": None, "osOnly": True,
+                 "mcpReason": "a typed name is the person's keyboard in the editor's field; an agent sets the name "
+                              "with the command the field sends (colour.swatch.set {name})"})
+
+    # ----- texture properties (03 §8.2; design note 3 §4.5): the editor's page for a texture swatch -------------------
+    async def cloth():
+        png = t.work / "d39-cloth.png"
+        if not png.exists():
+            import struct
+            import zlib
+
+            def chunk(kind, data):
+                body = kind + data
+                return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+            rows_px = b"".join(b"\x00" + bytes([200, 60, 40, 255] * 8) for _ in range(8))
+            png.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 8, 8, 8, 6, 0, 0, 0))
+                            + chunk(b"IDAT", zlib.compress(rows_px)) + chunk(b"IEND", b""))
+        made = await cmd("colour.swatch.create", {"paletteId": ctx["pal"], "name": "Cloth", "kind": "texture",
+                                                  "value": {"image": str(png)}, "makeCurrent": False})
+        ctx["cloth"] = made.get("colourId")
+        await cmd("colour.editor.open", {"colourId": ctx["cloth"]})
+        await shown("textureProperties.ok")
+        await asyncio.sleep(0.5)
+
+    async def tile_then_ok():
+        t.editor_click("textureProperties.tile")
+        await asyncio.sleep(0.3)
+        return t.editor_click("textureProperties.ok") + " (after a real click on Tile)"
+
+    def cloth_set(sent, before):
+        return (len(sent) == 2 and sent[0].get("command") == "colour.swatch.set"
+                and (sent[0].get("params") or {}).get("colourId") == ctx["cloth"]
+                and (sent[0].get("params") or {}).get("tile") is False
+                and sent[1] == {"command": "colour.editor.close", "params": {"commit": False}})
+    rows.append({**base, "name": "Texture properties › OK (after a change)",
+                 "spec": f"{spec_line('colour.swatch.set')}; 03 §8.2",
+                 "action": ("none",), "custom": tile_then_ok, "setup": setup(cloth),
+                 "expect": lambda b: ("colour.swatch.set", {}), "sentMatch": cloth_set,
+                 "undoOf": "colour.swatch.set", "effect": lambda b, a, k: b["editor"] and not a["editor"],
+                 "after": editor_closed, "disabled": None, "osOnly": True,
+                 "mcpReason": "OK sends what the person changed in the page first (a click on Tile); an agent sets "
+                              "the texture with colour.swatch.set {tile}"})
+    rows.append({**base, "name": "Texture properties › Cancel", "spec": f"{spec_line('colour.editor.close')}; 03 §8.2",
+                 "action": ed("textureProperties.cancel"), "setup": setup(cloth),
+                 "expect": lambda b: ("colour.editor.close", {"commit": False}),
+                 "label": None, "effect": lambda b, a, k: b["editor"] and not a["editor"],
+                 "after": editor_closed, "disabled": None})
+    return rows
+
+
 def share_of(r: dict) -> str:
-    """The CI job a row runs in (M5 ruling E-81; M6 ruling F-8): its family's (`xsheet`, `scene`), else `rest`."""
+    """The CI job a row runs in (M5 ruling E-81; M6 ruling F-8; M7 ruling G-4): its family's (`xsheet`, `scene`,
+    `colour`), else `rest`."""
     family = r.get("family")
-    return family if family in ("xsheet", "scene") else "rest"
+    return family if family in ("xsheet", "scene", "colour") else "rest"
 
 
 async def share_check(t: Table, rows: list, share: str, only: set) -> None:
@@ -9127,12 +9512,13 @@ async def share_check(t: Table, rows: list, share: str, only: set) -> None:
     if only:
         return
     cov39 = _load("c43d39coverage", "c43_d39_coverage.py")
-    shares = {k: {r["name"] for r in rows if share_of(r) == k and not r.get("skip")} for k in ("xsheet", "scene", "rest")}
-    both = sorted((shares["xsheet"] & shares["scene"]) | (shares["xsheet"] & shares["rest"])
-                  | (shares["scene"] & shares["rest"]))
+    keys = (*("xsheet", "scene", "colour"), "rest")
+    shares = {k: {r["name"] for r in rows if share_of(r) == k and not r.get("skip")} for k in keys}
+    both = sorted(set().union(*(shares[a] & shares[b] for i, a in enumerate(keys) for b in keys[i + 1:])))
     named = cov39.named_rows()
     others = set().union(*(v for k, v in shares.items() if k != share)) if share != "all" else set()
-    mine = named if share == "all" else (named & shares[share] if share != "rest" else named - shares["xsheet"] - shares["scene"])
+    families = set().union(*(shares[k] for k in keys if k != "rest"))
+    mine = named if share == "all" else (named & shares[share] if share != "rest" else named - families)
     ran = {r.get("name") for r in t.rows}
     missing = sorted(mine - ran)
     strays = sorted(ran & others) if share != "all" else []
@@ -9183,9 +9569,10 @@ def main() -> int:
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--only", default="")
-    ap.add_argument("--share", choices=["all", "xsheet", "scene", "rest"], default="all",
+    ap.add_argument("--share", choices=["all", "xsheet", "scene", "colour", "rest"], default="all",
                     help="M5 ruling E-81, M6 ruling F-8: one CI job's share of the table: the rows whose family is the "
-                         "Exposure Sheet's (xsheet), the scene views' (scene), or every other row (rest); all (default) "
+                         "Exposure Sheet's (xsheet), the scene views' (scene), the colour surfaces' (colour, G-4), or "
+                         "every other row (rest); all (default) "
                          "runs the whole table")
     ap.add_argument("--mode", choices=["os", "mcp"], default="os",
                     help="os: real Windows input, the page's IPC observed (workstation); mcp: the attached MCP interface (CI)")

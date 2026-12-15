@@ -171,6 +171,10 @@ export function ColourEditor() {
           data-tt-role="checkbox"
           data-tt-id="colourEditor.deformable"
           data-tt-command="colour.swatch.set"
+          data-tt-params={JSON.stringify({
+            colourId: ed.target.colourId,
+            deformable: !(ed.swatch?.deformable ?? false),
+          })}
           checked={ed.swatch?.deformable ?? false}
           disabled={!ed.swatch}
           onChange={(e) => {
@@ -192,6 +196,7 @@ export function ColourEditor() {
           data-tt-role="button"
           data-tt-id="colourEditor.ok"
           data-tt-command="colour.editor.close"
+          data-tt-params={JSON.stringify({ commit: true })}
           onClick={() => void actions.run('colour.editor.close', { commit: true })}
         >
           OK
@@ -201,6 +206,7 @@ export function ColourEditor() {
           data-tt-role="button"
           data-tt-id="colourEditor.cancel"
           data-tt-command="colour.editor.close"
+          data-tt-params={JSON.stringify({ commit: false })}
           onClick={() => void actions.run('colour.editor.close', { commit: false })}
         >
           Cancel
