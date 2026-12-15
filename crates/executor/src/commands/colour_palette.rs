@@ -138,8 +138,18 @@ fn len_u32(n: usize) -> u32 {
 }
 
 /// Brings in a texture value given by file path (a value from a palette object may also name a project texture).
-fn intake_value(cx: &mut Cx, v: &mut SwatchValue, pointer: &str) -> Result<(), CommandError> {
+/// Takes in a value of a `palette.set` object: a texture's `image` that names an entry of the package, or one the
+/// palette already references (as `colour.palette.get` answers it, even when its bytes are missing and it draws grey),
+/// is kept as it is, so a palette read can be set back unchanged (03 §16.3, the round trip; ruling G-18). Any other
+/// `image` is a file to import.
+fn intake_value(
+    cx: &mut Cx,
+    v: &mut SwatchValue,
+    pointer: &str,
+    referenced: &std::collections::BTreeSet<String>,
+) -> Result<(), CommandError> {
     if let SwatchValue::Texture(t) = v
+        && !referenced.contains(&t.image)
         && !super::colour_texture::is_project_texture(cx, &t.image)
     {
         let path = t.image.clone();
@@ -676,6 +686,16 @@ pub(crate) fn colour_palette_set(cx: &mut Cx, p: PaletteSetParams) -> Result<Pal
     let mut out: Vec<Value> = Vec::new();
     let mut named: Vec<Id> = Vec::new();
     let mut new_names = NewNames::default();
+    // The texture entries the palette references now (kept as they are when given back).
+    let referenced: std::collections::BTreeSet<String> = pal
+        .swatches()
+        .iter()
+        .flat_map(|s| s.values().values())
+        .filter_map(|v| match v {
+            SwatchValue::Texture(t) => Some(t.image.clone()),
+            _ => None,
+        })
+        .collect();
     // Indexes, so a 65,536-swatch object is not matched quadratically (SI-251).
     let by_id: BTreeMap<&str, usize> =
         pal.swatches().iter().enumerate().map(|(i, s)| (s.colour_id().as_str(), i)).collect();
@@ -707,7 +727,7 @@ pub(crate) fn colour_palette_set(cx: &mut Cx, p: PaletteSetParams) -> Result<Pal
         for (k, v) in values {
             let Some(id) = key_of.get(k) else { continue };
             let mut v = v.clone();
-            intake_value(cx, &mut v, &format!("{ptr}/values/{}", tt_model::pointer::escape(k)))?;
+            intake_value(cx, &mut v, &format!("{ptr}/values/{}", tt_model::pointer::escape(k)), &referenced)?;
             vals.insert(id.clone(), v);
         }
         // Styles the object does not name keep the swatch's value, else take its first given one.

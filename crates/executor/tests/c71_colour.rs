@@ -19,6 +19,8 @@ mod c71a_contract;
 mod c71a_current;
 #[path = "c71/editor.rs"]
 mod c71a_editor;
+#[path = "c71/fix_round.rs"]
+mod c71a_fix_round;
 #[path = "c71/history_events.rs"]
 mod c71a_history_events;
 #[path = "c71/missing_render.rs"]
