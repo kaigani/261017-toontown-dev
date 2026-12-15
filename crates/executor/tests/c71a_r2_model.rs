@@ -692,6 +692,13 @@ fn case10_seeded_walk_600() {
         let missing = ok(&h, "colour.missing.list", json!({}));
         for m in missing["missing"].as_array().unwrap() {
             assert_eq!(m["recoverable"], true, "seed 0xA27C step {i}: {m}");
+            for d in m["drawingIds"].as_array().unwrap() {
+                assert!(
+                    object(&h, d)["colourRecovery"].as_array().unwrap().iter().any(|r| r["colourId"] == m["colourId"]),
+                    "seed 0xA27C step {i}: {d} lacks its own copy of {}",
+                    m["colourId"]
+                );
+            }
         }
     }
     let end = state(&h);
