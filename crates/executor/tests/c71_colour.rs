@@ -25,6 +25,8 @@ mod c71a_fix_round;
 mod c71a_history_events;
 #[path = "c71/missing_render.rs"]
 mod c71a_missing_render;
+#[path = "c71/one_move.rs"]
+mod c71a_one_move;
 #[path = "c71/palettes.rs"]
 mod c71a_palettes;
 #[path = "c71/patches.rs"]

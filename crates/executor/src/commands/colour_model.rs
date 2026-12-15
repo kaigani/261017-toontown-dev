@@ -411,26 +411,9 @@ fn palette_events(b: &Palette, a: &Palette, out: &mut Vec<(&'static str, Value)>
 }
 
 /// The one entry of `after` whose move alone turns `before` into `after` (two orders of the same ids), if one does:
-/// the first such entry in `after`'s order. Linear (ruling G-20 item 1): a single move changes only the stretch between
-/// the first and the last place where the orders differ, and the moved entry is that stretch's first entry in `after`
-/// (it moved earlier) or its last (it moved later); no other entry's removal makes the orders equal.
+/// the first such entry in `after`'s order. Linear (ruling G-20 item 1): the model's one-move rule (ruling G-22).
 fn single_move<'a>(after: &[&'a Id], before: &[&'a Id]) -> Option<&'a Id> {
-    if after.len() != before.len() {
-        return None;
-    }
-    let first = after.iter().zip(before).position(|(x, y)| x != y)?;
-    let last = after.len() - 1 - after.iter().rev().zip(before.iter().rev()).position(|(x, y)| x != y)?;
-    // Moved earlier: after = [.. x, w ..] where before = [.. w, x ..].
-    let earlier = after[first] == before[last] && after[first + 1..=last] == before[first..last];
-    // Moved later: after = [.. w, x ..] where before = [.. x, w ..].
-    let later = after[last] == before[first] && after[first..last] == before[first + 1..=last];
-    if earlier {
-        Some(after[first])
-    } else if later {
-        Some(after[last])
-    } else {
-        None
-    }
+    tt_model::change::one_move(before, after).and_then(|(_, to)| after.get(to).copied())
 }
 
 /// A fresh id of a type.

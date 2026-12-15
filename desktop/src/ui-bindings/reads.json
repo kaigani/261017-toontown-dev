@@ -1236,6 +1236,10 @@
       "files": ["desktop/src/canvas/colourPreview.ts"],
       "reason": "each window's canvases read the current scene's style map while the colour editor relays a preview, so a preview applies only where its style is the scene's (M7 design note 3 §4.2); sent when a preview arrives, not when a surface opens"
     },
+    "colour.swatch.get": {
+      "files": ["desktop/src/colour/useColourPanel.ts"],
+      "reason": "the Colour panel reads the one swatch a colour.swatch.changed event names, in place of the whole palette (ruling G-21 item 4); sent after such a change, not when the panel opens"
+    },
     "element.get": {
       "files": ["desktop/src/shell/makeActions.tsx"],
       "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"

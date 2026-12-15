@@ -1,8 +1,9 @@
 """Print the C7.1a round 2 timing tables (ruling G-20 items 1 and 3b) from the pinned receipts.
 
 Usage: python scripts/c71-r2-timings-table.py [evidence dir]
-Reads replay-{pcores,ecores}.json and removal-walk-{pcores,ecores}.json (`c71_budgets replay` and `removalWalk`
-through scripts/pinned-receipt.ps1) and prints markdown: p95 on each core type, the worse compared with the bound.
+Reads replay-*, replay-before-g22-*, removal-walk-* and reversal-{pcores,ecores}.json (`c71_budgets replay`,
+`removalWalk` and `reversal` through scripts/pinned-receipt.ps1) and prints markdown: p95 on each core type, the worse
+compared with the bound; a step's figures before ruling G-22 beside those after it.
 """
 
 import json
@@ -28,16 +29,26 @@ def row(label: str, p: dict, e: dict) -> str:
 
 
 def main() -> None:
-    rp, re_ = load("replay", "pcores")["replay"], load("replay", "ecores")["replay"]
+    cores = ("pcores", "ecores")
+    was_p, was_e = (load("replay-before-g22", c)["replay"] for c in cores)
+    now_p, now_e = (load("replay", c)["replay"] for c in cores)
     print("One step's commit, undo and redo by palette size (`c71_budgets replay`, release, p95 ms):\n")
-    print("| Swatches | Step | | P-cores | E-cores | Worse | Bound | |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Swatches | Step | | P before | E before | P-cores | E-cores | Worse | Bound | |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     names = {"swatchEdit": "one swatch edit", "swatchMove": "a move", "tintOffset": "a tint"}
-    for n in sorted(rp, key=int):
+    for n in sorted(now_p, key=int):
         for key, label in names.items():
             for way in ("commit", "undo", "redo"):
-                print(f"| {int(n):,} | {label} " + row(way, rp[n][key][way], re_[n][key][way]))
-    wp, we = load("removal-walk", "pcores")["removalWalk"], load("removal-walk", "ecores")["removalWalk"]
+                before = f"{ms(was_p[n][key][way]['p95Ms'])} | {ms(was_e[n][key][way]['p95Ms'])}"
+                print(f"| {int(n):,} | {label} " + row(f"{way} | {before}", now_p[n][key][way], now_e[n][key][way]))
+    rp, re_ = (load("reversal", c)["reversal"] for c in cores)
+    print("\nA palette put in the reverse order (`c71_budgets reversal`, three samples, p95 ms):\n")
+    print("| Swatches | | P-cores | E-cores | Worse | Bound | |")
+    print("|---|---|---|---|---|---|---|")
+    for n in sorted(rp, key=int):
+        for way in ("commit", "undo", "redo"):
+            print(f"| {int(n):,} " + row(way, rp[n][way], re_[n][way]))
+    wp, we = (load("removal-walk", c)["removalWalk"] for c in cores)
     print("\nA swatch delete (one step, `keep_removed` walking every drawing; `c71_budgets removalWalk`, p95 ms):\n")
     print("| Drawings | P-cores | E-cores | Worse | Bound | |")
     print("|---|---|---|---|---|---|")

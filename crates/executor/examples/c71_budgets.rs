@@ -13,7 +13,10 @@
 //! - **undo and redo** of one swatch edit, a swatch move and a tint offset in a 10,000-swatch palette (ruling G-20 item
 //!   1, bound p95 <= 100 ms; `replay`);
 //! - **a swatch's delete** with 0, 1,000 and 10,000 drawings, whose recovery walk reads every drawing (ruling G-20 item
-//!   3 (b); `removalWalk`).
+//!   3 (b); `removalWalk`);
+//! - **a palette's order reversed** (`colour.palette.set`, replace) with 1,000 and 10,000 swatches: a reorder that one
+//!   move does not explain, which keeps the model's quadratic walk (ruling G-22 item 7; a known limit, few samples;
+//!   `reversal`).
 //!
 //! The palette file's import and export are measured by `c71_palette_file::c71a_file::measure` (SI-256).
 //!
@@ -177,6 +180,36 @@ fn replay() -> Value {
     Value::Object(out)
 }
 
+/// Ruling G-22 item 7: the commit, undo and redo of a palette whose swatches are put in the reverse order.
+fn reversal() -> Value {
+    let mut out = serde_json::Map::new();
+    for n in [1_000, 10_000] {
+        let h = session();
+        let (pid, _) = palette(&h, n);
+        let mut object = ok(&h, "colour.palette.get", json!({ "paletteId": pid }));
+        object["swatches"].as_array_mut().unwrap().reverse();
+        let params = json!({ "paletteId": pid, "palette": object, "mode": "replace" });
+        let (mut commit, mut undo, mut redo) = (Vec::new(), Vec::new(), Vec::new());
+        for _ in 0..3 {
+            commit.push(time(|| {
+                ok(&h, "colour.palette.set", params.clone());
+            }));
+            undo.push(time(|| {
+                ok(&h, "edit.undo", json!({}));
+            }));
+            redo.push(time(|| {
+                ok(&h, "edit.redo", json!({}));
+            }));
+            ok(&h, "edit.undo", json!({}));
+        }
+        out.insert(
+            n.to_string(),
+            json!({ "commit": summary(commit, 100.0), "undo": summary(undo, 100.0), "redo": summary(redo, 100.0) }),
+        );
+    }
+    Value::Object(out)
+}
+
 /// Ruling G-20 item 3 (b): a swatch's delete walks every drawing of the project for its recovery copies
 /// (`colour_recovery::keep_removed`). The delete's commit (each undone before the next) with `n` drawings, each one
 /// painted rectangle, one of them using the deleted swatch; beside it the same delete with no drawing.
@@ -252,8 +285,9 @@ fn main() {
             "swatchSet" => swatch_set(),
             "replay" => replay(),
             "removalWalk" => removal_walk(),
+            "reversal" => reversal(),
             other => {
-                eprintln!("unknown part {other}: swatchSet, replay or removalWalk");
+                eprintln!("unknown part {other}: swatchSet, replay, removalWalk or reversal");
                 return;
             }
         };
@@ -310,6 +344,7 @@ fn main() {
         "swatchSet": swatch_set(),
         "replay": replay(),
         "removalWalk": removal_walk(),
+        "reversal": reversal(),
         "usage": {
             "scene": { "elements": ELEMENTS, "paintedZones": ELEMENTS * RECTS, "colours": COLOURS,
                        "buildSeconds": build_s, "results": scene },

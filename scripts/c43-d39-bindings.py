@@ -6910,10 +6910,13 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     # M7 C7.1b: the skeleton page's bone colour (05 §13.6; M7 design note 3 §4.4): a real click on its chip opens the
     # colour chooser; R typed 255 and Tab, then a real click on the chooser's OK sends one anim.skeleton.set. The
     # colour family's row (ruling G-4).
+    def chooser_shows(ident):
+        return bool(t.cdp.js("!!document.querySelector('[data-tt-id=%s]')" % json.dumps(ident)))
+
     async def bone_colour_flow():
         t.click("properties.skeleton.boneColour")
         await asyncio.sleep(0.5)
-        if not t.exists("colourChooser.field.r"):
+        if not chooser_shows("colourChooser.field.r"):
             raise RuntimeError("the colour chooser did not open")
         t.click("colourChooser.field.r")
         key(0x24)
@@ -6927,7 +6930,7 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     async def bone_colour_state():
         s_ = await cmd("anim.skeleton.get", {"skeletonId": ctx["sk"], "frame": 5})
         return {"boneColour": (s_.get("boneColour") or "").upper() or None,
-                "chooser": t.exists("colourChooser")}
+                "chooser": chooser_shows("colourChooser.ok")}
 
     rows.append({"name": "Properties › Skeleton page Bone colour",
                  "spec": f"{spec_line('anim.skeleton.set')}; 05 §13.6; M7 design note 3 §4.4",
@@ -9336,8 +9339,13 @@ async def colour_rows(t: Table, bob: str) -> list:
                 "history": [hist.get("position"), hist.get("total")]}
 
     def new_swatch(kind):
-        return lambda b, a, k: (len(a["swatches"]) == len(b["swatches"]) + 1
-                                and a["swatches"][-1][2] == kind)
+        """One more swatch, of this kind, right after the swatch that was current (03 §5.1), and now current."""
+        def effect(b, a, _k):
+            had = [s[0] for s in b["swatches"]]
+            new = [(i, s) for i, s in enumerate(a["swatches"]) if s[0] not in had]
+            return (len(new) == 1 and new[0][1][2] == kind and [s[0] for s in a["swatches"] if s[0] in had] == had
+                    and new[0][0] == had.index(b["current"][1]) + 1 and a["current"][1] == new[0][1][0])
+        return effect
 
     async def editor_closed():
         await run("colour.editor.close", {"commit": False})
@@ -9479,7 +9487,7 @@ async def colour_rows(t: Table, bob: str) -> list:
     texture = {**base, "spec": f"{spec_line('colour.swatch.create')}; 03 §2.2, §8.1",
                "post_click": typed_file(cloth_png),
                "expect": lambda b: ("colour.swatch.create", {}), "sentMatch": texture_sent,
-               "undoOf": "colour.swatch.create", "effect": new_swatch("texture"),
+               "label": "Add Texture", "effect": new_swatch("texture"),
                "disabled": None, "osOnly": True, "mcpReason": picker}
     rows.append({**texture, "name": "Colour panel › Add Texture…", "action": ("dom", "colour.addTexture")})
     rows.append({**texture, "name": "Colour panel context menu › Add Texture…",

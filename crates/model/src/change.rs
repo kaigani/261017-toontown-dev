@@ -693,8 +693,32 @@ fn stub_key(v: &Value) -> String {
     v.get("id").or_else(|| v.get("colourId")).map(Value::to_string).unwrap_or_default()
 }
 
+/// The one move that turns `before` into `after`, as `(from, to)`: remove the item at `from`, then insert it at `to`
+/// (what a patch's `move` does). `None` when the lists are equal, or no single move explains the new order. Linear: a
+/// single move changes only the stretch between the first and the last place where the orders differ, and the moved item
+/// is the last of that stretch in `before` (it moved earlier) or its first (it moved later). For a swap of two
+/// neighbours both hold, and the one that moved earlier is named.
+pub fn one_move<T: PartialEq>(before: &[T], after: &[T]) -> Option<(usize, usize)> {
+    if before.len() != after.len() {
+        return None;
+    }
+    let first = before.iter().zip(after).position(|(x, y)| x != y)?;
+    let last = before.len() - 1 - before.iter().rev().zip(after.iter().rev()).position(|(x, y)| x != y)?;
+    let (b, a) = (before.get(first..=last)?, after.get(first..=last)?);
+    let ((b_first, b_rest), (b_last, b_start)) = (b.split_first()?, b.split_last()?);
+    let ((a_first, a_rest), (a_last, a_start)) = (a.split_first()?, a.split_last()?);
+    if a_first == b_last && a_rest == b_start {
+        Some((last, first))
+    } else if a_last == b_first && a_start == b_rest {
+        Some((first, last))
+    } else {
+        None
+    }
+}
+
 /// Minimal sequence edit between two child-stub lists: removes, then adds and moves (10 §2.6 uses `move` for
-/// re-ordering).
+/// re-ordering). A reorder that one move explains is that one `move` (ruling G-22); any other takes one `move` for each
+/// item the walk finds out of its place.
 fn diff_collection(a: &[Value], b: &[Value], path: &str, out: &mut Vec<PatchOp>) {
     let in_b: std::collections::HashSet<String> = b.iter().map(stub_key).collect();
     // Removals from the end first, so each index is the item's original index (linear, M2 C2.3: lists of 100 000
@@ -722,6 +746,12 @@ fn diff_collection(a: &[Value], b: &[Value], path: &str, out: &mut Vec<PatchOp>)
                 out.push(PatchOp::add(format!("{path}/{i}"), want.clone()));
             }
         }
+        return;
+    }
+    // The same items, one of them moved (ruling G-22): an item that moved later would be one `move` for every item it
+    // passed in the walk below, each with a search of the list.
+    if let Some((from, to)) = one_move(&cur_keys, &b_keys) {
+        out.push(PatchOp::mv(format!("{path}/{from}"), format!("{path}/{to}")));
         return;
     }
     for (i, want) in b.iter().enumerate() {
@@ -1601,5 +1631,135 @@ mod tests {
         assert_eq!(inverse[0].path, "/o/x");
         assert!(inverse.iter().all(|o| !o.path.ends_with("/-")), "{inverse:?}");
         assert_eq!(apply(&after, &inverse).unwrap(), doc);
+    }
+
+    /// The list comparison as it was before ruling G-22 (the oracle): one `move` for each item the walk finds out of
+    /// its place.
+    fn walked(a: &[Value], b: &[Value], path: &str) -> Vec<PatchOp> {
+        let mut out = Vec::new();
+        let in_b: std::collections::HashSet<String> = b.iter().map(stub_key).collect();
+        let mut cur: Vec<Value> = Vec::new();
+        let mut removed: Vec<(usize, &Value)> = Vec::new();
+        for (i, v) in a.iter().enumerate() {
+            if in_b.contains(&stub_key(v)) { cur.push(v.clone()) } else { removed.push((i, v)) }
+        }
+        for (i, v) in removed.into_iter().rev() {
+            out.push(PatchOp::remove(format!("{path}/{i}"), v.clone()));
+        }
+        let cur_keys: Vec<String> = cur.iter().map(stub_key).collect();
+        let in_cur: std::collections::HashSet<&str> = cur_keys.iter().map(String::as_str).collect();
+        let b_keys: Vec<String> = b.iter().map(stub_key).collect();
+        if b_keys.iter().filter(|k| in_cur.contains(k.as_str())).eq(cur_keys.iter()) {
+            for (i, (want, k)) in b.iter().zip(&b_keys).enumerate() {
+                if !in_cur.contains(k.as_str()) {
+                    out.push(PatchOp::add(format!("{path}/{i}"), want.clone()));
+                }
+            }
+            return out;
+        }
+        for (i, want) in b.iter().enumerate() {
+            let k = stub_key(want);
+            if cur.get(i).map(stub_key).as_deref() == Some(k.as_str()) {
+                continue;
+            }
+            match cur.iter().position(|v| stub_key(v) == k) {
+                Some(j) => {
+                    let item = cur.remove(j);
+                    cur.insert(i, item);
+                    out.push(PatchOp::mv(format!("{path}/{j}"), format!("{path}/{i}")));
+                }
+                None => {
+                    cur.insert(i, want.clone());
+                    out.push(PatchOp::add(format!("{path}/{i}"), want.clone()));
+                }
+            }
+        }
+        out
+    }
+
+    /// Whether moving one item of `x` gives `y`, by trying every move.
+    fn some_move(x: &[String], y: &[String]) -> bool {
+        (0..x.len()).any(|i| {
+            (0..x.len()).any(|j| {
+                let mut v = x.to_vec();
+                let item = v.remove(i);
+                v.insert(j, item);
+                i != j && v == y
+            })
+        })
+    }
+
+    /// Ruling G-22 item 2: the one-move path writes one `move` and nothing else changes. Random lists of 0 to 12 stubs
+    /// with removals, additions, one move, several moves, a swap or a reversal, the kept items in any of these orders.
+    /// Control (tried): the fast path taking an order two moves make fails the first application.
+    #[test]
+    fn one_moved_item_is_one_move_and_every_other_list_diff_is_unchanged() {
+        let mut seed: u64 = 0x1234_5678_9ABC_DEF1;
+        let mut next = |n: usize| {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            usize::try_from(seed >> 33).unwrap() % n.max(1)
+        };
+        let stub = |i: usize| json!({ "id": format!("it_{i}"), "type": "element" });
+        let (mut fast, mut shorter, mut others, mut both_ways) = (0, 0, 0, [0, 0]);
+        for case in 0..6_000 {
+            let a: Vec<Value> = (0..next(13)).map(stub).collect();
+            let mut b = a.clone();
+            let moves = match case % 6 {
+                0 => 0,
+                1 | 2 => 1,
+                3 => 2 + next(3),
+                _ => 0,
+            };
+            for _ in 0..moves {
+                if !b.is_empty() {
+                    let item = b.remove(next(b.len()));
+                    b.insert(next(b.len() + 1), item);
+                }
+            }
+            if case % 6 == 4 && b.len() > 1 {
+                let (i, j) = (next(b.len()), next(b.len()));
+                b.swap(i, j);
+            }
+            if case % 6 == 5 {
+                b.reverse();
+            }
+            if case % 4 == 1 || case % 12 == 0 {
+                for _ in 0..next(4) {
+                    if !b.is_empty() {
+                        b.remove(next(b.len()));
+                    }
+                }
+            }
+            if case % 4 == 2 || case % 12 == 0 {
+                for n in 0..next(4) {
+                    b.insert(next(b.len() + 1), stub(100 + n));
+                }
+            }
+            let mut new = Vec::new();
+            diff_collection(&a, &b, "/l", &mut new);
+            let old = walked(&a, &b, "/l");
+            for patch in [&new, &old] {
+                let got = apply(&json!({ "l": a }), patch).unwrap();
+                assert_eq!(got, json!({ "l": b }), "case {case}: {patch:?} on {a:?}");
+            }
+            let keys = |v: &[Value]| v.iter().map(stub_key).collect::<Vec<_>>();
+            let (ka, kb) = (keys(&a), keys(&b));
+            let kept: Vec<String> = ka.iter().filter(|k| kb.contains(k)).cloned().collect();
+            if kept.len() == kb.len() && kept != kb && some_move(&kept, &kb) {
+                let (moved, removes) = new.split_last().unwrap();
+                assert_eq!(moved.op, "move", "case {case}: {new:?}");
+                assert!(removes.iter().all(|o| o.op == "remove"), "case {case}: {new:?}");
+                assert_eq!(removes.len(), a.len() - kept.len(), "case {case}: {new:?}");
+                fast += 1;
+                shorter += usize::from(new.len() < old.len());
+                let (from, to) = one_move(&kept, &kb).unwrap();
+                both_ways[usize::from(to > from)] += 1;
+            } else {
+                assert_eq!(new, old, "case {case}: an input that is not the fast path's, {a:?} to {b:?}");
+                others += 1;
+            }
+        }
+        assert!(fast > 1_000 && shorter > 300 && others > 1_000, "{fast} {shorter} {others}");
+        assert!(both_ways.iter().all(|n| *n > 300), "earlier and later: {both_ways:?}");
     }
 }

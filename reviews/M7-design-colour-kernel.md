@@ -350,7 +350,8 @@ In both cases the events name the same changed values.
 The comparison is linear in the palette (ruling G-20 item 1). Each palette's swatches are indexed by colour id once.
 The single move is found by comparing the two orders from both ends: the first and the last place where they differ
 bound the one stretch a single move can explain. `the_linear_single_move_answers_as_the_quadratic_rule` checks this
-against the earlier per-candidate rule on 4,000 random orders. The pinned undo and redo times at 10,000 swatches are
+against the earlier per-candidate rule on 4,000 random orders. The rule is the model's (`change::one_move`, ruling
+G-22), which also writes such a reorder of any child list as one `move` in the change record. The pinned undo and redo times at 10,000 swatches are
 in handoff r2 of C7.1a.
 
 Known limits, built on the proposal, not a stop:
