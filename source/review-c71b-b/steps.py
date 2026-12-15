@@ -53,7 +53,7 @@ async def viewshot(t,label,view='drawingView'):
     for name in ('Red','Green','Fade','Glow','Tex'):
         x,y=D.c42.apply(m,*t.ids[name+'Point']);x,y=round(x),round(y)
         samples[name]={'pixel':[x,y],'rgb':im.getpixel((x,y)) if 0<=x<im.width and 0<=y<im.height else None}
-    t.rec(label,{'view':view,'mapping':m,'samples':samples,'summary':summary(t,view),'capture':p.name,'sampleSource':sampleSource});return samples
+    t.rec(label,{'view':view,'mapping':m,'canvasOrigin':[r['x'],r['y']],'samples':samples,'summary':summary(t,view),'capture':p.name,'sampleSource':sampleSource});return samples
 async def close(t,ok=False):
     t.click('colourEditor.ok' if ok else 'colourEditor.cancel');await asyncio.sleep(.8);main(t)
 async def mapping(t,name):return await t.c('colour.fillMapping.get',{'drawingId':t.ids['drawing'],'objectId':t.ids[name+'Zone']})
