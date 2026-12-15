@@ -114,7 +114,7 @@ fn case13_opaque_ids_and_conflicts() {
 #[test]
 fn case14_bare_forms() {
     let d = Dir::new();
-    for prefix in [vec![b' '; 100000], vec![0xef, 0xbb, 0xbf]] {
+    for prefix in [b" \n".repeat(50000), vec![0xef, 0xbb, 0xbf]] {
         let h = fixture();
         let mut bytes = prefix;
         bytes.extend(manifest(14).to_string().as_bytes());
