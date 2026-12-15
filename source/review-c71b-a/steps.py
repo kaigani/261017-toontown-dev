@@ -92,7 +92,7 @@ async def run_step(t,n):
         image=Image.new('RGBA',(16,16),(200,60,40,255))
         for x in range(8):
             for y in range(16):image.putpixel((x,y),(20,180,220,255))
-        image.save(FILES/'cloth.png');(FILES/'bad.png').write_text('not an image\n',encoding='utf-8')
+        image.save(FILES/'cloth.png');(FILES/'bad.png').write_text('not an image\n',encoding='utf-8',newline='\n')
         h=await history();t.click('colour.addTexture');await t.file();t.check('cancel unchanged',await history()==h)
         t.click('colour.addTexture');await t.file(FILES/'cloth.png');await state('texture');await t.shot('texture')
         t.click('colour.addTexture');await asyncio.sleep(1.6)
@@ -107,7 +107,7 @@ async def run_step(t,n):
         t.click('colour.export.all');t.click('colour.export.submit');await t.file(FILES/'exported');t.check('extension appended',(FILES/'exported.animpal').exists());t.check('no undo',await history()==h)
     elif n==20:
         h=await history();t.menu('importPalette');await t.file(FILES/'exported.animpal');s=await state('imported');t.check('one Import Palette',await history()==h+1);await undo();await state('undone')
-        (FILES/'bad.animpal').write_text('invalid palette\n',encoding='utf-8');h=await history();t.menu('importPalette');await t.file(FILES/'bad.animpal')
+        (FILES/'bad.animpal').write_text('invalid palette\n',encoding='utf-8',newline='\n');h=await history();t.menu('importPalette');await t.file(FILES/'bad.animpal')
         t.rec('refusalBeforeReads',t.js('document.body.innerText'));t.rec('refusal',t.tree('message'));await t.shot('refused-before-reads',None)
         await state('refused');t.check('invalid no undo',await history()==h)
         if t.js('!!'+t.q('message.ok')):t.click('message.ok')
@@ -140,7 +140,7 @@ async def run_step(t,n):
         t.rec('noProject',t.tree());t.click('colour.addColour');t.rec('afterClick',t.tree());t.rec('body',t.js('document.body.innerText'));t.menu();t.rec('menu',t.tree('colour.contextMenu.'));await t.shot('disabled');key(0x1b)
         for id in ('colour.palette','colour.style','colour.addColour'):
             t.move(*t.centre(id));await asyncio.sleep(1.2);await t.shot('hover-'+id.split('.')[-1],native=True)
-        t.rec('messages',t.tree('message'));return
+        t.rec('messages',t.tree('message'));t.check('disabled Add Colour click unchanged',t.out['noProject']==t.out['afterClick']);return
     elif n==26:
         for name in ('Green','Glass'):
             t.move(*t.centre(t.sw(name)));await asyncio.sleep(1.3);t.rec(name+'Usage',t.js(t.q('colour.usage')+'.textContent'));await t.shot(name+'-usage')
