@@ -28502,174 +28502,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       swatches: {
         description: "Swatches (03 §16.3 SwatchSpec).",
         type: "array",
-        maxItems: 65536,
-        items: {
-          type: "object",
-          properties: {
-            name: {
-              type: "string",
-            },
-            kind: {
-              enum: [
-                "solid",
-                "linearGradient",
-                "radialGradient",
-                "texture",
-              ],
-            },
-            deformable: {
-              type: "boolean",
-            },
-            value: {
-              description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
-              oneOf: [
-                {
-                  type: "object",
-                  properties: {
-                    rgba: {
-                      type: "string",
-                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                    },
-                  },
-                  required: [
-                    "rgba",
-                  ],
-                },
-                {
-                  type: "object",
-                  properties: {
-                    stops: {
-                      type: "array",
-                      minItems: 2,
-                      maxItems: 100000,
-                      items: {
-                        type: "object",
-                        properties: {
-                          position: {
-                            type: "number",
-                            minimum: 0,
-                            maximum: 1,
-                          },
-                          rgba: {
-                            type: "string",
-                            pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                          },
-                        },
-                        required: [
-                          "position",
-                          "rgba",
-                        ],
-                      },
-                    },
-                  },
-                  required: [
-                    "stops",
-                  ],
-                },
-                {
-                  type: "object",
-                  properties: {
-                    image: {
-                      type: "string",
-                      minLength: 1,
-                      maxLength: 1024,
-                    },
-                    tile: {
-                      type: "boolean",
-                    },
-                    width: {
-                      type: "integer",
-                      minimum: 1,
-                    },
-                    height: {
-                      type: "integer",
-                      minimum: 1,
-                    },
-                  },
-                  required: [
-                    "image",
-                  ],
-                },
-              ],
-            },
-            values: {
-              description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
-              type: "object",
-              additionalProperties: {
-                description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
-                oneOf: [
-                  {
-                    type: "object",
-                    properties: {
-                      rgba: {
-                        type: "string",
-                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                      },
-                    },
-                    required: [
-                      "rgba",
-                    ],
-                  },
-                  {
-                    type: "object",
-                    properties: {
-                      stops: {
-                        type: "array",
-                        minItems: 2,
-                        maxItems: 100000,
-                        items: {
-                          type: "object",
-                          properties: {
-                            position: {
-                              type: "number",
-                              minimum: 0,
-                              maximum: 1,
-                            },
-                            rgba: {
-                              type: "string",
-                              pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                            },
-                          },
-                          required: [
-                            "position",
-                            "rgba",
-                          ],
-                        },
-                      },
-                    },
-                    required: [
-                      "stops",
-                    ],
-                  },
-                  {
-                    type: "object",
-                    properties: {
-                      image: {
-                        type: "string",
-                        minLength: 1,
-                        maxLength: 1024,
-                      },
-                      tile: {
-                        type: "boolean",
-                      },
-                      width: {
-                        type: "integer",
-                        minimum: 1,
-                      },
-                      height: {
-                        type: "integer",
-                        minimum: 1,
-                      },
-                    },
-                    required: [
-                      "image",
-                    ],
-                  },
-                ],
-              },
-            },
-          },
-        },
         default: null,
       },
       makeCurrent: {
@@ -29127,7 +28959,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         },
       },
       reIdentified: {
-        description: "Colour ids of the file given new ids.",
+        description: "The file's ids given new ids (palette, style and colour ids, in file order; ruling G-16 item 3).",
         type: "array",
         items: {
           type: "string",
@@ -29343,142 +29175,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       palette: {
         description: "A palette object (03 §12.3); its `id`, when given, is the palette's.",
         type: "object",
-        properties: {
-          id: {
-            type: "string",
-          },
-          name: {
-            type: "string",
-          },
-          styles: {
-            type: "array",
-            minItems: 1,
-            maxItems: 1024,
-            items: {
-              type: "object",
-              properties: {
-                id: {
-                  type: "string",
-                },
-                name: {
-                  type: "string",
-                },
-              },
-              required: [
-                "name",
-              ],
-            },
-          },
-          swatches: {
-            type: "array",
-            maxItems: 65536,
-            items: {
-              type: "object",
-              properties: {
-                colourId: {
-                  type: "string",
-                },
-                name: {
-                  type: "string",
-                },
-                kind: {
-                  enum: [
-                    "solid",
-                    "linearGradient",
-                    "radialGradient",
-                    "texture",
-                  ],
-                },
-                deformable: {
-                  type: "boolean",
-                },
-                values: {
-                  description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
-                  type: "object",
-                  additionalProperties: {
-                    description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
-                    oneOf: [
-                      {
-                        type: "object",
-                        properties: {
-                          rgba: {
-                            type: "string",
-                            pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                          },
-                        },
-                        required: [
-                          "rgba",
-                        ],
-                      },
-                      {
-                        type: "object",
-                        properties: {
-                          stops: {
-                            type: "array",
-                            minItems: 2,
-                            maxItems: 100000,
-                            items: {
-                              type: "object",
-                              properties: {
-                                position: {
-                                  type: "number",
-                                  minimum: 0,
-                                  maximum: 1,
-                                },
-                                rgba: {
-                                  type: "string",
-                                  pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                                },
-                              },
-                              required: [
-                                "position",
-                                "rgba",
-                              ],
-                            },
-                          },
-                        },
-                        required: [
-                          "stops",
-                        ],
-                      },
-                      {
-                        type: "object",
-                        properties: {
-                          image: {
-                            type: "string",
-                            minLength: 1,
-                            maxLength: 1024,
-                          },
-                          tile: {
-                            type: "boolean",
-                          },
-                          width: {
-                            type: "integer",
-                            minimum: 1,
-                          },
-                          height: {
-                            type: "integer",
-                            minimum: 1,
-                          },
-                        },
-                        required: [
-                          "image",
-                        ],
-                      },
-                    ],
-                  },
-                },
-              },
-              required: [
-                "kind",
-                "values",
-              ],
-            },
-          },
-        },
-        required: [
-          "styles",
-        ],
       },
       mode: {
         description: "Merge or replace.",
@@ -30590,152 +30286,12 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       },
       value: {
         description: "One value for every style.",
-        oneOf: [
-          {
-            type: "object",
-            properties: {
-              rgba: {
-                type: "string",
-                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-              },
-            },
-            required: [
-              "rgba",
-            ],
-          },
-          {
-            type: "object",
-            properties: {
-              stops: {
-                type: "array",
-                minItems: 2,
-                maxItems: 100000,
-                items: {
-                  type: "object",
-                  properties: {
-                    position: {
-                      type: "number",
-                      minimum: 0,
-                      maximum: 1,
-                    },
-                    rgba: {
-                      type: "string",
-                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                    },
-                  },
-                  required: [
-                    "position",
-                    "rgba",
-                  ],
-                },
-              },
-            },
-            required: [
-              "stops",
-            ],
-          },
-          {
-            type: "object",
-            properties: {
-              image: {
-                type: "string",
-                minLength: 1,
-                maxLength: 1024,
-              },
-              tile: {
-                type: "boolean",
-              },
-              width: {
-                type: "integer",
-                minimum: 1,
-              },
-              height: {
-                type: "integer",
-                minimum: 1,
-              },
-            },
-            required: [
-              "image",
-            ],
-          },
-        ],
+        type: "object",
         default: null,
       },
       values: {
         description: "A value per style id.",
         type: "object",
-        additionalProperties: {
-          description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
-          oneOf: [
-            {
-              type: "object",
-              properties: {
-                rgba: {
-                  type: "string",
-                  pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                },
-              },
-              required: [
-                "rgba",
-              ],
-            },
-            {
-              type: "object",
-              properties: {
-                stops: {
-                  type: "array",
-                  minItems: 2,
-                  maxItems: 100000,
-                  items: {
-                    type: "object",
-                    properties: {
-                      position: {
-                        type: "number",
-                        minimum: 0,
-                        maximum: 1,
-                      },
-                      rgba: {
-                        type: "string",
-                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                      },
-                    },
-                    required: [
-                      "position",
-                      "rgba",
-                    ],
-                  },
-                },
-              },
-              required: [
-                "stops",
-              ],
-            },
-            {
-              type: "object",
-              properties: {
-                image: {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 1024,
-                },
-                tile: {
-                  type: "boolean",
-                },
-                width: {
-                  type: "integer",
-                  minimum: 1,
-                },
-                height: {
-                  type: "integer",
-                  minimum: 1,
-                },
-              },
-              required: [
-                "image",
-              ],
-            },
-          ],
-        },
         default: null,
       },
       copyFrom: {
@@ -31484,78 +31040,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       values: {
         description: "A value per style id.",
         type: "object",
-        additionalProperties: {
-          description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
-          oneOf: [
-            {
-              type: "object",
-              properties: {
-                rgba: {
-                  type: "string",
-                  pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                },
-              },
-              required: [
-                "rgba",
-              ],
-            },
-            {
-              type: "object",
-              properties: {
-                stops: {
-                  type: "array",
-                  minItems: 2,
-                  maxItems: 100000,
-                  items: {
-                    type: "object",
-                    properties: {
-                      position: {
-                        type: "number",
-                        minimum: 0,
-                        maximum: 1,
-                      },
-                      rgba: {
-                        type: "string",
-                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                      },
-                    },
-                    required: [
-                      "position",
-                      "rgba",
-                    ],
-                  },
-                },
-              },
-              required: [
-                "stops",
-              ],
-            },
-            {
-              type: "object",
-              properties: {
-                image: {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 1024,
-                },
-                tile: {
-                  type: "boolean",
-                },
-                width: {
-                  type: "integer",
-                  minimum: 1,
-                },
-                height: {
-                  type: "integer",
-                  minimum: 1,
-                },
-              },
-              required: [
-                "image",
-              ],
-            },
-          ],
-        },
         default: null,
       },
     },
@@ -94485,39 +93969,7 @@ export interface colour_palette_create_params {
   /** Style names in order (default `["Default"]`). */
   styles?: string[] | null;
   /** Swatches (03 §16.3 SwatchSpec). */
-  swatches?: ({
-    name?: string;
-    kind?: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
-    deformable?: boolean;
-    /** A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}. */
-    value?: {
-      rgba: string;
-    } | {
-      stops: ({
-        position: number;
-        rgba: string;
-      })[];
-    } | {
-      image: string;
-      tile?: boolean;
-      width?: number | bigint;
-      height?: number | bigint;
-    };
-    /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
-    values?: Record<string, {
-      rgba: string;
-    } | {
-      stops: ({
-        position: number;
-        rgba: string;
-      })[];
-    } | {
-      image: string;
-      tile?: boolean;
-      width?: number | bigint;
-      height?: number | bigint;
-    }>;
-  })[];
+  swatches?: unknown[];
   /** Make it the current palette. */
   makeCurrent?: boolean;
 }
@@ -94654,7 +94106,7 @@ export interface colour_palette_import_result {
   paletteIds: string[];
   /** Palettes renamed to stay unique. */
   renamed: colour_palette_import_Renamed[];
-  /** Colour ids of the file given new ids. */
+  /** The file's ids given new ids (palette, style and colour ids, in file order; ruling G-16 item 3). */
   reIdentified: string[];
   /** Texture paths the file names but lacks (each drawn with the placeholder). */
   missingTextures: string[];
@@ -94734,34 +94186,7 @@ export interface colour_palette_set_params {
   /** The palette. */
   paletteId: string;
   /** A palette object (03 §12.3); its `id`, when given, is the palette's. */
-  palette: {
-    id?: string;
-    name?: string;
-    styles: ({
-      id?: string;
-      name: string;
-    })[];
-    swatches?: ({
-      colourId?: string;
-      name?: string;
-      kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
-      deformable?: boolean;
-      /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
-      values: Record<string, {
-        rgba: string;
-      } | {
-        stops: ({
-          position: number;
-          rgba: string;
-        })[];
-      } | {
-        image: string;
-        tile?: boolean;
-        width?: number | bigint;
-        height?: number | bigint;
-      }>;
-    })[];
-  };
+  palette: Record<string, unknown>;
   /** Merge or replace. */
   mode?: colour_palette_set_SetMode;
 }
@@ -95129,33 +94554,9 @@ export interface colour_swatch_create_params {
   /** Kind. */
   kind?: colour_swatch_create_KindParam;
   /** One value for every style. */
-  value?: {
-    rgba: string;
-  } | {
-    stops: ({
-      position: number;
-      rgba: string;
-    })[];
-  } | {
-    image: string;
-    tile?: boolean;
-    width?: number | bigint;
-    height?: number | bigint;
-  };
+  value?: Record<string, unknown>;
   /** A value per style id. */
-  values?: Record<string, {
-    rgba: string;
-  } | {
-    stops: ({
-      position: number;
-      rgba: string;
-    })[];
-  } | {
-    image: string;
-    tile?: boolean;
-    width?: number | bigint;
-    height?: number | bigint;
-  }>;
+  values?: Record<string, unknown>;
   /** Copy kind, values and the deformable flag from this colour. */
   copyFrom?: string | null;
   /** Gradient or texture follows bone deformation. */
@@ -95353,19 +94754,7 @@ export interface colour_swatch_set_params {
   /** Deformable flag (every style). */
   deformable?: boolean | null;
   /** A value per style id. */
-  values?: Record<string, {
-    rgba: string;
-  } | {
-    stops: ({
-      position: number;
-      rgba: string;
-    })[];
-  } | {
-    image: string;
-    tile?: boolean;
-    width?: number | bigint;
-    height?: number | bigint;
-  }>;
+  values?: Record<string, unknown>;
 }
 
 /** `{swatch}`. */
