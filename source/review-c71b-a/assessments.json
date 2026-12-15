@@ -71,6 +71,10 @@
     "18": {
       "status": "DONE",
       "note": "Cancel is unchanged. Own 16x16 PNG creates Texture, tile true/deformable false, with its two-colour image in the chip. The next native chooser address is the PNG folder. Renamed text image is refused by filename with no document/history change; error is closed."
+    },
+    "19": {
+      "status": "DONE",
+      "note": "Chooser lists all three visible palettes, with only Rev Colours prechecked. Clear All disables Export; Select All and a native filename without extension write exported.animpal. Export adds no undo step."
     }
   },
   "findings": [
