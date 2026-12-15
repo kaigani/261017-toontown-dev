@@ -1,7 +1,8 @@
 # M7 design note 5: effects in the window (C7.2b)
 
-Status: **for approval before code** (ruling G-24). It builds on the render pipeline note (`M7-design-render-pipeline.md`
-§9, approved in principle by G-10 condition 9) and on the C7.2a kernel. §11 has one question and the spec issues.
+Status: **approved for C7.2b code by ruling G-30, with ten conditions, amended here before any code.** It builds on the render
+pipeline note (`M7-design-render-pipeline.md` §9, approved in principle by G-10 condition 9) and on the C7.2a kernel. §12
+lists each G-30 condition, the section that meets it and its test.
 
 ## 1. What the spec asks, and where it goes
 
@@ -33,9 +34,20 @@ Particles (their page, their live picture) and the Effect preview panel are C7.3
 **Why the preview is in the kernel.** One compositor decides what an effect does to a frame: a clip's or a shadow's place in
 the order, a flatten's image, a shake's depth. The preview replaces the effect's values where the compositor reads them
 (`render_tree::look`), and the view asks for its scene answer as it does after a commit. So the held picture is the
-released one by construction, at the same frame. The preview is cleared by the commit's own step, by a refusal, by Escape,
-and when the drag's surface goes. An agent's change of the same effect during a drag clears it too; the release is then
-compared with what the press saw and refused with a visible line when it differs (the gesture rule, E-23).
+released one by construction, at the same frame.
+
+**Who reads it** (G-30 condition 1). `look` also serves every other answer, so the preview is an argument of the list's
+request and not something `look` finds by itself. Two requests pass it: the window's own scene answer (`canvas_scene`) and
+its fallback picture (`canvas_picture`, §7.4). Every other one passes none: `fx.params.get` with its `derived`,
+`fx.renderList.get`, `render.frame.run`, `inspect.hitTest`, `fx.hitTest.run`, `inspect.frame.describe`, `inspect.screenshot`. The
+preview is part of the key of a kept list (`render_list::shared`), so a list made with one is never given to a reader
+without it.
+
+**What clears it** (G-30 condition 2): the commit's own step; a refusal; Escape; the drag's surface going; a change of the
+same effect by anyone; undo and redo; a change of the current frame or the current scene; the effect's deletion; the
+project's close. It names its frame and scene, and a list of another frame or scene does not take it. After a change by
+someone else the release is compared with what the press saw, and refused with a visible line when it differs (the
+gesture rule, E-23).
 
 ## 3. Creating effects
 
@@ -87,6 +99,12 @@ parameter can be animated come from `fx.types.get`, so a field and the kernel's 
 | Shake | Axis; Wave Time; Half-life; Amplitude |
 | All that loop | Loops |
 
+- **The width** (G-30 condition 9). Every row is: the label, the slider, the field, the function editor's control, in one line at
+  the panel's default width, 340 pixels. The eight of a Colour Transform are two groups, Multiply and Add, of four rows
+  each, Red, Green, Blue and Alpha, so a label is one word and the slider keeps at least 120 pixels. A narrower panel puts the slider
+  on a line of its own; nothing is cut and nothing scrolls sideways.
+- **A slider's move** (G-30 condition 8): the newest value only. One preview is on its way at a time and the next one sent is
+  the last move's. Escape during the drag gives the thumb and the view the committed value back and sends nothing.
 - **A number** is a slider and the shared numeric field. The field commits on Enter or on leaving it, as everywhere. The
   slider previews while it moves and commits once at the release; a slider moved by keys commits when the key is
   released. A field whose bounds are far apart for a slider (Wave Time and Half-life, to 999) has a slider to 60 and the
@@ -143,13 +161,18 @@ active. The kernel gives the furniture in the scene answer, as it gives the tran
 
 - **Constrain** keeps a move or a skew on one axis, and a corner's scale on one factor for both. Escape or a secondary click
   cancels; nothing is sent.
-- The release sends one `fx.dropShadow.transform.set {effectId, matrix}`. A click moves nothing and sends nothing
-  (`gesture::is_click_path`).
-- **The drag's picture** needs no trip to the kernel: the window multiplies the drag's map onto each silhouette copy (§7.2
-  `through`), and the silhouette, or the blur around it, is drawn again. Its three-way test compares the plan, the matrix
-  and the pixels with the command's.
+- The release sends one `fx.dropShadow.transform.set {effectId, matrix}`.
+- **A click inside the box** (G-30 condition 4) is a press and release that `gesture::is_click_path` calls a click. It picks what is under
+  it, as a click inside the transform box does: M4's rule, "a click picks content, also inside the selection's box"
+  (`scene_gesture.rs`, the pick at a press). A silhouette is not pickable, so the click reaches the element or the empty
+  scene behind it.
+- **The drag is one map in the effect's own space, in fields** (G-30 condition 3). The box is the silhouette's bounds in that
+  space, drawn at the depth of the effect's origin, and the pointer is read at that depth. Children at different depths have
+  different pixel scales, so one map in pixels would be right for one of them only. The answer gives each copy its own plane
+  (§7.2), and the window makes each copy's pixel map from the new matrix and that plane. No trip to the kernel is needed while the
+  pointer moves. The three-way test compares the plan, the matrix and the pixels with the command's; a pixel test holds two
+  children at clearly different Z, held against released, and its control, one shared map, must fail.
 - A map that would flatten the shadow to a line stops at a scale of 0.01, and the status line says so.
-- A press on the shadow where no handle is picks what is under it: a silhouette is not pickable (pipeline note §7).
 
 ## 7. The effects' picture in the views
 
@@ -168,23 +191,31 @@ Today's `entries` stay: each element once, so selection, hit tests, outlines and
 picture's tree, back to front:
 
 ```
-draw  = { entry, through?, colour? }                        an entry; `through`: a shadow copy's map, in output pixels,
-                                                            after the entry's own matrix; `colour`: {mult[4], add[4]}
+draw  = { entry, copy?, colour? }                           an entry; `colour`: {mult[4], add[4]};
+                                                            `copy`: [{effectId, plane}] for a shadow's copy, inner to outer
       | { scope: "clip", effectId, inverted, mask: [draw], draws: [draw] }
       | { scope: "flatten", effectId, colour, draws }
       | { scope: "blur", effectId, radius, angle?, draws }   radius in output pixels
-      | { scope: "shadowPass", effectId, rgb, opacity, draws }
+      | { scope: "shadowPass", effectId, matrix, rgb, opacity, draws }
+      | { particles: { effectId, blockId, stamp }, colour? }  reserved for C7.3b
 ```
+
+- **A shadow's copy** is drawn through `plane x matrix x plane^-1` after the entry's own matrix, for each shadow around it.
+  `matrix` is the shadow's transform in fields, and `plane` maps the effect's own space to output pixels at that element's
+  depth.
+- **Particles** (G-30 condition 10): the last form is fixed now and has the meaning it will have, one block's batch at its place
+  in the order. C7.2b's kernel never sends it, and its reader skips it as it skips a drawing that is not resident.
 
 - Absent when the scene has no effect acting: the window draws `entries` as today, at today's cost, and a scene without effects keeps
   every M4 to M6 view picture.
 - The kernel writes it from the same `RenderList` the renderer draws, pruned the same way. With effects off it has no scope
   and the masks are content.
 - **"Current on top"** (02 §10.5) moves the outermost part that holds the current drawing to the end, whole: a drawing in a
-  clip comes forward with its clip. The kernel does it, so the window and `view.screenshot` agree.
+  clip comes forward with its clip. The kernel does it, so the window and `inspect.screenshot` agree.
 - **Validation:** an entry index in range, every entry not faded out used at least once or declared hidden, matrices finite with a
   non-zero determinant, `mult` in 0 to 1 and `add` in -255 to 255, radius 0 to 100, nesting at most 32, at most 65,536
-  draws. A refused answer keeps the last picture (§11.5 of the format). Each bound is tested at it and one past it. Corpus files for each scope.
+  draws; a copy names only shadows around it. A refused answer keeps the last picture (§11.5 of the format). Each bound is
+  tested at it and one past it. Corpus files for each scope.
 - A skin in a shadow is the same deformed payload through the copy's map. No second payload is asked for.
 
 ### 7.3 Drawing it (both back ends)
@@ -202,29 +233,64 @@ draw  = { entry, through?, colour? }                        an entry; `through`:
 - **The display's fade** of unselected elements and the selection's outlines keep their place: the fade on each drawable, the
   outlines after the tree.
 
-**Tolerance,** as approved in principle, inside shapes (a view's edges are not smoothed by default, 06 line 884):
+**Tolerance,** against the final renderer, each channel, both back ends:
 
-| Part | Against the final renderer, each channel, both back ends |
-|---|---|
-| Colour without flatten, shake, clip | the drawing tolerance of M4, plus 1 |
-| Flatten, shadow | plus 2 |
-| Blur, at every radius and zoom | 2 of 255, edges included, because a blurred picture has none |
+| Part | Judged | Bound |
+|---|---|---|
+| Colour without flatten, shake, clip | inside shapes: a view's edges are not smoothed by default (06 line 884) | the drawing tolerance of M4, plus 1 |
+| Flatten, shadow | inside shapes | plus 2 |
+| Blur, all pixels, edges included, interactive antialiasing on | every radius | by radius: the table of measured figures that step 2 adds here |
+| Blur, all pixels, antialiasing off, as the view is by default | radius 8 and more | by radius, as above |
+| Blur, antialiasing off | radius below 8 | inside shapes only, and what the edges differ by is stated |
 
-If the reduced blur misses 2 of 255 at some radius, that radius uses the full kernel; if a back end cannot, §7.4.
+**Why a blur needs its figures by radius** (G-30 condition 6). A view's shapes have hard edges by default, up to 255 levels away from the
+renderer's smoothed edge in one pixel. A blur spreads that error over about its radius, so it falls as the radius grows: at 1
+to 3 it is plain to see, at 30 it is under one level. One number would have to be as wide as the worst. The target is 2 of 255
+wherever the radius hides the edge, and the table names the radius where that begins. A radius that misses its figure because of the reduction
+uses the full kernel.
 
 ### 7.4 When a view cannot draw it
 
-The scope targets of one canvas take at most 256 MiB. Past it, or when a target cannot be made, or when the context is a software one that
-misses the frame budget three times running, the view shows **the final renderer's picture**: the kernel draws this view's list at the
-view's size, as `view.screenshot` does. The canvas puts its overlays over it. A label is **in the view**, at its lower edge: "Effects shown from the final
-render". It is asked for when the view rests, off the document thread, the newest request only. During a drag or playback
-the last one stays with the label "…, updating when you stop". The label's text says the reason (memory or speed).
+The view then shows **the final renderer's picture**: the kernel draws this view's list at the view's size, as `inspect.screenshot`
+does (with the held preview, §2). The canvas puts its overlays over it. A label is **in the view**, at its lower edge:
+"Effects shown from the final render", and the reason. The picture is asked for when the view rests, off the document thread, the
+newest request only. During a drag or playback the last one stays, and the label says "not updated while you drag" or "... while
+it plays".
 
 It is the whole view's picture and not one scope's, because a scope stands between others in depth, and a picture laid over
-the canvas would be in the wrong order. G-10 condition 9 asked for the label at the scope; a whole picture has one place
-for it. I ask you to confirm this reading with the approval.
+the canvas would be in the wrong order. G-30 confirms this reading of G-10 condition 9.
 
-### 7.5 Budgets (measured with the code, then stated; F-39, G-21 item 2)
+**When it starts and when it ends** (G-30 condition 5):
+
+| Cause | Context | Starts | Ends |
+|---|---|---|---|
+| Memory: the targets this answer needs at this view size pass 256 MiB, or the device refuses one | any | before the frame is drawn: the need is computed from the answer and the size | with the first answer or size whose need fits. The same scene and size always give the same verdict |
+| Speed | a **software** context only, told by its own report when the canvas is made | after three redraws in a row over 100 ms, of a picture with a scope | when the scene shown has no scope, or the view's size changes. Then it counts from zero. It does not end because a later frame was fast, so it cannot go back and forth |
+
+A hardware context is never measured for this: a busy machine makes it slow, not different. Both edges of both rows are tested
+through the hooks that lower the byte bound and name the context software.
+
+**If the final renderer refuses the picture too** (`limit.exceeded`), the view draws the scene without its effects, the masks left out, and the label
+says "Effects not shown" with the refusal's line. An empty picture, or one of an earlier revision without its label, is never shown.
+
+### 7.5 Working on an element that stands under an effect (G-30 condition 7)
+
+| Work in the Camera view | While the button is down | At the release |
+|---|---|---|
+| Drawing a stroke or a shape under a Colour Transform, a Clipping, a Blur or a Flatten | The line is drawn in its element's place, through the same colour, clip and blur. Where a mask hides it, a thin line on the overlay shows where the pen is | The thin line goes. The shape stays in its place until the frame that has the commit, and that frame replaces it |
+| Painting a fill | Nothing until the click is done, as today | The frame that has the commit, through the effects |
+| Moving, scaling, turning an element or a peg | The moved entries through the drag's map, in their scopes; a mask's elements too, so the clip moves with them; a shadow's copies follow through their planes | The same picture, then the commit's frame |
+| Selecting and moving a part of a drawing | The part and the rest, both inside the entry's scopes | The same |
+| Dragging a shadow's handle, a slider | §6, §5.1 | The same |
+
+- **The rule at the release** is E-84's and F-138's: what is held stays until a frame draws the scene at the commit's revision, both change in one frame, and the held picture is
+  compared with the released one on pixels. A held stroke keeps its existing difference, the smoothing at the release.
+- **The cost:** a held line under an effect makes every move a redraw of the picture and not only of the overlay (06's overlay buffering). The
+  budget below for a frame that redraws is the bound for it. An element under no effect keeps today's path.
+- In the fallback of §7.4 the line is drawn over the picture, unaffected, and the label says so.
+- The Drawing view shows no effects, so nothing changes there.
+
+### 7.6 Budgets (measured with the code, then stated; F-39, G-21 item 2)
 
 | Measure | Proposed bound |
 |---|---|
@@ -239,7 +305,7 @@ for it. I ask you to confirm this reading with the approval.
 All 21 deferred entries of `M7 C7.2` are bound: §3 (`fx.create`, `fx.types.list`), §4 and §5.2 (`fx.keyframe.add`, `.remove`,
 `fx.paramElement.add`, `.remove`), §5 (`fx.get`, `fx.params.get`, `fx.params.set`, the eight `fx.preset.*`), §5.4 (the three
 `fx.renderer.*`), §6 (`fx.dropShadow.transform.set`). The host commands `fx_preview` and `canvas_picture` are the window's
-alone; an agent has `render.frame.run` and `view.screenshot`. No new command, event or parameter of spec A is needed, except as §11
+alone; an agent has `render.frame.run` and `inspect.screenshot`. No new command, event or parameter of spec A is needed, except as §11
 lists.
 
 ## 9. Tests
@@ -247,13 +313,14 @@ lists.
 | What | How |
 |---|---|
 | The answer's tree | `c72b_window` (one new builder binary, `check properties`): every scope, spans, loops, effects off, current on top, skins in a shadow, bounds; the same list as `fx.renderList.get {quality: draft}` |
-| The preview | the picture with a preview equals the picture after the commit, byte for byte, for every parameter; cleared by each of §2's causes; absent from every MCP answer |
+| The preview | the window's answer with a preview equals the one after the commit, for every parameter; cleared by each of §2's causes, one test each; with a preview held, each other answer of §2 equals the one before it, byte for byte |
 | Shadow handles | kernel gesture tests for each handle, constrained and not; three-way rows (D-32); the argument sweep's gesture cases |
 | The walk | Vitest with the recording back end; format corpus, valid and invalid |
 | **The pixels** | `scripts/c72b-effect-views.py`, both back ends with no fallback: each scope alone, every scope nested, at three zooms, over fills, strokes and translucent areas, against the final renderer, at §7.3's tolerances. Controls that must fail: the effect off, the blur at half its radius, the silhouette without its opacity. A slider's held picture against the released one |
-| The fallback | the target bound lowered by the test hook: the label is in the view, the picture is the final renderer's, the overlays are over it |
+| The fallback | both causes, started and ended through the hooks; the label is in the view, the picture is the final renderer's, the overlays are over it; a refusal of the final renderer |
+| Working under an effect | pixel rows for a stroke under each scope, held against released, and a move of a mask's element |
 | Pages, palette, presets | Vitest for each field, refusal and reason; D-39 rows for each control in a new `effects` share of `colour gui` (G-4), OS and MCP forms; D-44 flows for Save as Preset and its conflict, Rename, Delete, Import, Export |
-| Layout | the pages and dialogs join `--layout-check` |
+| Layout | every page, the palette, the preset grid and the dialogs join `--layout-check` at 100 and 150 percent, at the panel's default width; captures of each, looked at, in the handoff |
 | Playback | `playbackRenders.test.tsx`; the answer's budget with effects |
 
 ## 10. Order of work
@@ -268,19 +335,33 @@ lists.
 
 Each step is pushed on its own.
 
-## 11. Question and spec issues
+While a live session runs the window is held. Then come the parts of steps 1 and 3 that need none: the answer's tree and its corpus,
+the walk with the recording back end, the preview in the kernel (G-30).
 
-**Q13 (not a stop): a Timeline row for each parameter's value, scrubbed by dragging on it.** The brief's conventions want it
-where the spec has the command and the behaviour. The command is there (`fx.params.set`). The rows are not: in 04 §2.9 and 06
-§2.8 a "parameter row" is a parameter *element* (a mask, sprites). A row for a value would need a place in the row list that
-agents read (`timeline.rows.get`), a shown or hidden state, and keys drawn per parameter, where 06 line 222 makes one
-keyframe hold them all.
-- **Proposal:** not built. The scrub is the slider on the effect's page, one step per drag, with the value drawn in the view
-  while it moves. The rows go on the list for the user as SI-266.
-- The alternative, window-only rows under an expanded effect, would show an agent a different Timeline from the person's.
+## 11. Question answered and spec issues
+
+**Q13 (answered by G-30: as proposed): a Timeline row for each parameter's value, scrubbed by dragging on it.** Not built, in the kernel's
+list or in the window alone. In 04 §2.9 and 06 §2.8 a "parameter row" is a parameter *element* (a mask, sprites). A row for a
+value would need a place in the row list that agents read, a shown or hidden state, and keys drawn per parameter, where 06
+line 222 makes one keyframe hold them all. The scrub is the slider on the effect's page.
 
 **SI-266** (new, for the user): the rows of Q13.
 
 **SI-267** (new, for the user): 06 §3.4 gives the shadow handles that "scale or skew", not which handle does which. Interim: §6's table.
 
-Open and used as interims: SI-257 to SI-261, SI-265.
+Open and used as interims: SI-257 to SI-261, SI-265. G-30 accepts SI-265 to SI-267 as interims.
+
+## 12. Ruling G-30: each condition, where it is met, its test
+
+| Condition | Section | Test |
+|---|---|---|
+| 1. Only the window's answer and its fallback read the preview; it is in a kept list's key | §2 | `c72b_window`: with a preview held, every other answer equals the one before |
+| 2. More causes that clear it; never at another frame | §2 | `c72b_window`, one test a cause |
+| 3. The shadow drag's map for each copy, from its own plane | §6, §7.2 | two children at different Z, held against released, on pixels; one shared map fails |
+| 4. A click in the shadow's box picks what is under it | §6 | gesture test; a D-39 row |
+| 5. The fallback's causes and both edges; a refusal of the final renderer | §7.4 | the hooks, Vitest and a pixel row |
+| 6. The blur's tolerance by radius, measured, with its cause | §7.3 | `scripts/c72b-effect-views.py`; the table goes into §7.3 |
+| 7. Working under an effect | §7.5 | pixel rows, held against released |
+| 8. The slider sends the newest move only; Escape restores | §5.1 | Vitest; a D-39 row |
+| 9. Layout | §5.1 | `--layout-check`; captures in the handoff |
+| 10. Room for particles in form 1.11 | §7.2 | a corpus file with a `particles` draw, which the reader skips |

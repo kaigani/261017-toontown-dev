@@ -3423,6 +3423,26 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Interim:** a corner scales about the opposite corner, the middle of a side along one axis, and a round handle beyond the top
   and the right side skews along that side. Constrain keeps a move or a skew on one axis, and a corner's two factors equal
   (`reviews/M7-design-effects-window.md` §6).
+
+## SI-268 — A particle block's seed depends on its index (M7 C7.3; interim)
+
+- **Spec:** 06 §4.6 seeds a block's generator from (seed, block index within the effect, particle-group index).
+- **Ambiguity:** removing or adding an earlier block changes the index, and so the picture, of every later block, though
+  nothing of the later block was edited.
+- **Interim:** as the spec says; `fx.block.remove` and `.add` warn when later blocks change.
+
+## SI-269 — The particles' place in depth against other elements (M7 C7.3; interim)
+
+- **Spec:** 06 §3.8.1 draws the particles in front of the effect's ordinary children; 05 §2.8 sorts every visible node by Z.
+- **Ambiguity:** where the batch stands against elements outside the effect.
+- **Interim:** in front of the frontmost of the effect's own children, at that child's depth; without children, at the effect's
+  own place (`reviews/M7-design-particles.md` §8).
+
+## SI-270 — The particle types' physical constants (M7 C7.3; interim)
+
+- **Spec:** 06 §3.8.5 and §4.4 name gravity, terminal speeds, sway, friction and drag, without values.
+- **Ambiguity:** whether a person or an agent may read or change them.
+- **Interim:** constants of the type, readable in its descriptor (`fx.types.get`), not parameters.
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
