@@ -207,7 +207,14 @@ It belongs to the main window: it stays above it when the person clicks a swatch
   Attribute" when the flag alone changed (03 §15.2).
   - The name is judged by the kernel when the field is left or Enter is pressed (a dry run of the same command). A
     refused name shows its reason under the field. It is never sent, so the swatch keeps its name and the colour is
-    still committed.
+    still committed. When the editor closes another way or moves to another swatch, the main window says that the name
+    was not kept.
+  - **A commit refused on the way out** (ruling G-34 item 3). When the kernel refuses the commit of a close or a
+    re-target, the edit is dropped and the main window shows a notice (`colour.editRefused`) with the swatch's name and
+    the kernel's message, sent through the host (`colour_editor_refused`). The same holds for a refused name, and for the
+    commit a Cancel sends to put the swatch back. A message in the editor's own window would go with the window, or
+    stand beside another swatch. A commit refused while the editor stays on its swatch (a kind switch) is shown in the
+    editor, as before.
     OK with a refused name keeps the editor open, with the focus in the field.
   - **Kind and Shape** (ruling G-28 item 2) send their `colour.swatch.set {kind}` at once, after committing what is
     pending: the kernel converts the value of every style, and a solid drawn as a gradient needs mappings the canvases do
@@ -353,7 +360,10 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
   the editor for any swatch (`colour.editor.open`), so a person and an agent take one path, and 03 §5.3's "texture
   properties for a texture swatch" holds.
 - OK sends the changed fields only, then closes the editor with `commit: false`. With nothing changed, OK only closes.
-- A refusal, such as `colour.imageLoadFailed`, stays on the form with its message.
+- A refusal of OK, such as `colour.imageLoadFailed`, stays on the form with its message. A refusal when the editor
+  closes another way or moves to another swatch drops the form, and the main window says so with the swatch's name and
+  the kernel's message (ruling G-34 item 3; section 4.2). A draft dropped at that moment because of a change elsewhere
+  is told there too.
 - The title bar's close, an agent's `colour.editor.close {commit: true}` and selecting another swatch commit the form's
   changes in one step, as they do a colour's edit (03 lines 477 and 488). The first build dropped them.
 - A change elsewhere follows condition 3 of section 4.2 (ruling G-34 item 2). When a field the draft touches was changed

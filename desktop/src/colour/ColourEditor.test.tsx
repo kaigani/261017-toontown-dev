@@ -457,6 +457,50 @@ describe('the colour editor (G-5, the reduced form)', () => {
     expect(sent(h, 'colour.swatch.set')).toEqual([
       { colourId: 'col_skin', styleId: 'sty_day', rgba: '#00D3B4FF' },
     ]);
+    // The main window says what became of the name (ruling G-34 item 3).
+    expect(h.editorRefused).toEqual([{ name: 'Skin', part: 'name', message: 'a name cannot be empty' }]);
+  });
+
+  it('a colour refused as the editor closes or moves on is told in the main window (G-34 item 3)', async () => {
+    for (const notice of [
+      { open: false, commit: true },
+      { open: true, ...TARGET, colourId: 'col_sky', session: 2 },
+    ]) {
+      const { h } = mount();
+      await loaded();
+      typeIn('colourEditor.field.r', '0');
+      h.handlers['colour.swatch.set'] = () => fail('colour.paletteHidden', 'the palette is hidden');
+      act(() => {
+        h.event('shell.colourEditor', notice);
+      });
+      await waitFor(() => {
+        expect(h.editorRefused).toEqual([{ name: 'Skin', part: 'edit', message: 'the palette is hidden' }]);
+      });
+      // Nothing of it is shown in the window that is going, and the edit does not move to the next swatch.
+      expect(document.body.textContent).not.toContain('the palette is hidden');
+      if (notice.open) {
+        await waitFor(() => {
+          expect((el('colourEditor.name') as HTMLInputElement).value).toBe('Sky');
+        });
+        expect(input('colourEditor.field.r').value).toBe('135');
+      }
+      expect(relays(h).at(-1)?.value).toBeNull();
+      expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+      cleanup();
+    }
+  });
+
+  it('a kind switch refused while the editor stays open is shown in its own window', async () => {
+    const { h } = mount();
+    await loaded();
+    h.handlers['colour.swatch.set'] = () => fail('colour.paletteHidden', 'the palette is hidden');
+    act(() => {
+      fireEvent.change(el('colourEditor.kind'), { target: { value: 'gradient' } });
+    });
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('the palette is hidden');
+    });
+    expect(h.editorRefused).toEqual([]);
   });
 
   it('a name still being typed is committed by a close that never leaves the field', async () => {

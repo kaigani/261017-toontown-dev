@@ -16,7 +16,7 @@ import { FieldRefusal } from '../shell/FieldRefusal';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { chooseImage } from './colourFlows';
-import { DROPPED_LINE } from './useColourEditor';
+import { DROPPED_LINE, type FormCommit } from './useColourEditor';
 
 interface Facts {
   name: string;
@@ -77,7 +77,7 @@ export function TextureProperties({
 }: {
   target: ColourEditorTarget;
   version: unknown;
-  formCommitRef: RefObject<(() => Promise<unknown>) | null>;
+  formCommitRef: RefObject<FormCommit | null>;
 }) {
   const { engine } = useShell();
   const actions = useActions();
@@ -131,33 +131,45 @@ export function TextureProperties({
     void read();
   }, [read, version]);
 
-  /** Sends what the draft changes, if anything: the refusal's line, or null. */
+  // OK's commit while it is out, and whether the editor began to close or move on meanwhile.
+  const inFlight = useRef<Promise<string | null> | null>(null);
+  const leaving = useRef(false);
+
+  /** Sends what the draft changes, if anything: the refusal's line, or null. A form the editor is leaving shows
+   *  nothing: the caller tells the main window. */
   const send = async (): Promise<string | null> => {
     const changed = changesOf(now.current.draft, now.current.facts);
     if (Object.keys(changed).length === 0) return null;
     sent.current = true;
-    const r = await actions.submitTyped(
-      'colour.swatch.set',
-      { colourId: target.colourId, styleId: target.styleId, ...changed },
-      target.session,
-    );
+    const params = { colourId: target.colourId, styleId: target.styleId, ...changed };
+    let r: string | null;
+    if (leaving.current) {
+      const env = await actions.run('colour.swatch.set', params, () => true, target.session);
+      r = env.status === 'ok' ? null : (env.error?.message ?? 'the engine gave no reason');
+    } else r = await actions.submitTyped('colour.swatch.set', params, target.session);
     sent.current = r === null;
     return r;
   };
+  /** Reads the swatch once more, then sends: why the form was not kept, or null. */
+  const commit = async () => ((await read()) ? send() : DROPPED_LINE);
   const ok = async () => {
-    if (busy) return;
+    if (inFlight.current) return;
     setBusy(true);
-    const stands = await read();
-    const r = stands ? await send() : null;
+    inFlight.current = commit();
+    const r = await inFlight.current;
+    inFlight.current = null;
+    // The editor closed or took another swatch while the answer was out: it tells what was refused, and there is
+    // nothing here to close.
+    if (leaving.current) return;
     setBusy(false);
-    setRefusal(r);
-    if (!stands || r !== null) return;
-    await actions.run('colour.editor.close', { commit: false });
+    setRefusal(r === DROPPED_LINE ? null : r);
+    if (r === null) await actions.run('colour.editor.close', { commit: false });
   };
-  // Sent by OK already (`busy`): nothing is left to commit.
+  // What OK has sent already is waited for, not sent again.
   useEffect(() => {
-    formCommitRef.current = async () => {
-      if (!busy && (await read())) await send();
+    formCommitRef.current = () => {
+      leaving.current = true;
+      return inFlight.current ?? commit();
     };
     return () => {
       formCommitRef.current = null;

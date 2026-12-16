@@ -105,6 +105,7 @@ command_registry![
     ipc::colour_preview,
     ipc::colour_editor_target,
     ipc::colour_editor_done,
+    ipc::colour_editor_refused,
     ipc::fill_press,
     ipc::fill_preview,
 ];
@@ -148,6 +149,7 @@ command_registry![
     ipc::colour_preview,
     ipc::colour_editor_target,
     ipc::colour_editor_done,
+    ipc::colour_editor_refused,
     ipc::fill_press,
     ipc::fill_preview,
     diagnostics::bench_plan,
@@ -405,6 +407,7 @@ mod tests {
                 // M7 C7.1b (design note 3 §4.1): the colour editor window's target and its close.
                 "colour_editor_target",
                 "colour_editor_done",
+                "colour_editor_refused",
                 // M7 C7.1b (design note 3 §6): the Edit Texture tool's press and drag preview.
                 "fill_press",
                 "fill_preview"
@@ -472,6 +475,7 @@ mod tests {
             "colour_preview",
             "colour_editor_target",
             "colour_editor_done",
+            "colour_editor_refused",
             "fill_press",
             "fill_preview",
         ];

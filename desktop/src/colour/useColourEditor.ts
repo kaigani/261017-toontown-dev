@@ -9,6 +9,8 @@
 //
 // - Condition 2: `{open: false, commit: true}` commits what is shown, then relays `null`; `commit: false` relays `null`
 //   only; either way the window tells the host it is done. A re-target commits first, as closing does.
+// - Refused on the way out (ruling G-34 item 3): a commit the kernel refuses while the editor closes or moves on is
+//   dropped, and the main window says so with the swatch's name: what this window shows then is not seen.
 // - Condition 3: a change event naming the target re-reads it; when the target style's value is no longer the base
 //   value, the pending edit is dropped with a line. A change that leaves the value as it was (a rename, this window's
 //   own commit) keeps it.
@@ -26,7 +28,7 @@
 //   value is committed to its own style, then the editor shows the one the scene now uses (design note 3 §4.2).
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
-import { colourEditorTargetOf, type ColourEditorTarget } from '../ipc';
+import { colourEditorTargetOf, type ColourEditorTarget, type RefusedPart } from '../ipc';
 import { useActions } from '../shell/actionsApi';
 import { useShell } from '../state/context';
 import { editValueOf, keepIndices, sameValue, wireValue, type EditValue } from './editorModel';
@@ -129,6 +131,8 @@ const sameTarget = (a: ColourEditorTarget | null, b: ColourEditorTarget | null) 
   a?.styleId === b?.styleId &&
   a?.session === b?.session;
 
+export type FormCommit = () => Promise<string | null>;
+
 export interface ColourEditorApi extends ColourEditorState {
   /** A control changed the value: it becomes the pending value and is relayed. */
   edit(v: EditValue): void;
@@ -144,8 +148,9 @@ export interface ColourEditorApi extends ColourEditorState {
   /** The name was left or entered: the kernel says whether it takes it. */
   checkName(): void;
   setDeformable(on: boolean): void;
-  /** The texture page's own commit: its form is this editor's pending edit while it is shown. */
-  readonly formCommitRef: RefObject<(() => Promise<unknown>) | null>;
+  /** The texture page's own commit, sent when the editor closes or moves on: its form is this editor's pending edit
+   *  while it is shown. Answers why the form was not kept, or `null`. */
+  readonly formCommitRef: RefObject<FormCommit | null>;
 }
 
 export function useColourEditor(): ColourEditorApi {
@@ -189,9 +194,15 @@ export function useColourEditor(): ColourEditorApi {
   /** One `colour.swatch.set` of the session, whose number goes with it: the kernel joins it to that session's step and
    *  to no other, however late it comes (ruling G-34 item 1). */
   const send = useCallback(
-    async (params: Record<string, unknown>) => {
+    async (params: Record<string, unknown>, refused?: (message: string) => Promise<void>) => {
       const before = whole.current;
-      const env = await actions.run('colour.swatch.set', params, [], st.current.target?.session);
+      const env = await actions.run(
+        'colour.swatch.set',
+        params,
+        () => refused !== undefined,
+        st.current.target?.session,
+      );
+      if (env.status !== 'ok') await refused?.(env.error?.message ?? 'the engine gave no reason');
       const s = env.status === 'ok' ? swatchOf(env.result) : null;
       if (s && before) {
         whole.current = s;
@@ -200,6 +211,15 @@ export function useColourEditor(): ColourEditorApi {
       return s;
     },
     [actions],
+  );
+
+  /** Tells the main window what was not kept of the edit of the swatch being left. */
+  const tell = useCallback(
+    (part: RefusedPart) => async (message: string) => {
+      const name = st.current.swatch?.name ?? '';
+      await engine.colourEditorRefused?.({ name, part, message }).catch(() => undefined);
+    },
+    [engine],
   );
 
   const read = useCallback(async () => {
@@ -243,39 +263,50 @@ export function useColourEditor(): ColourEditorApi {
     set({ nameRefusal: env.status === 'ok' ? null : (env.error?.message ?? 'The name was not accepted.') });
   }, [engine, set]);
 
-  const formCommitRef = useRef<(() => Promise<unknown>) | null>(null);
+  const formCommitRef = useRef<FormCommit | null>(null);
 
-  const commit = useCallback(async () => {
-    await formCommitRef.current?.();
-    await judgeName();
-    const { target: t, pending: sent, name: typed, deformable: flag, swatch, nameRefusal } = st.current;
-    if (!t) return;
-    const name = typed !== null && typed !== swatch?.name && nameRefusal === null ? typed : null;
-    if (sent === null && name === null && flag === null) {
-      // A refused name, or one typed back: the swatch keeps its own.
-      if (typed !== null) set({ name: null, nameRefusal: null });
-      return;
-    }
-    const s = await send({
-      colourId: t.colourId,
-      ...(sent === null ? {} : { styleId: t.styleId, ...wireValue(sent) }),
-      ...(name === null ? {} : { name }),
-      ...(flag === null ? {} : { deformable: flag }),
-    });
-    // What was changed again while the answer was on its way is a newer edit and stays.
-    const still = st.current.pending === sent;
-    const patch: { -readonly [K in keyof ColourEditorState]?: ColourEditorState[K] } = {};
-    if (still) patch.pending = null;
-    if (st.current.name === typed) Object.assign(patch, { name: null, nameRefusal: null });
-    if (st.current.deformable === flag) patch.deformable = null;
-    if (s) {
-      patch.swatch = { colourId: s.colourId, name: s.name, kind: s.kind, deformable: s.deformable };
-      patch.base = keepIndices(editValueOf(s.values[t.styleId]), sent ?? st.current.base);
-    }
-    // Refused (the message is shown by `run`): the committed value is drawn again.
-    set(patch);
-    if (still && sent !== null) await relayNow(null);
-  }, [judgeName, relayNow, send, set]);
+  /** Commits what is pending; `leaving`: the editor is closing or moving on, so a refusal is the main window's to show. */
+  const commit = useCallback(
+    async (leaving = false) => {
+      if (leaving) {
+        const form = (await formCommitRef.current?.()) ?? null;
+        if (form !== null) await tell('edit')(form);
+      }
+      await judgeName();
+      const { target: t, pending: sent, name: typed, deformable: flag, swatch, nameRefusal } = st.current;
+      if (!t) return;
+      if (leaving && typed !== null && nameRefusal !== null) await tell('name')(nameRefusal);
+      const name = typed !== null && typed !== swatch?.name && nameRefusal === null ? typed : null;
+      if (sent === null && name === null && flag === null) {
+        // A refused name, or one typed back: the swatch keeps its own.
+        if (typed !== null) set({ name: null, nameRefusal: null });
+        return;
+      }
+      const s = await send(
+        {
+          colourId: t.colourId,
+          ...(sent === null ? {} : { styleId: t.styleId, ...wireValue(sent) }),
+          ...(name === null ? {} : { name }),
+          ...(flag === null ? {} : { deformable: flag }),
+        },
+        leaving ? tell('edit') : undefined,
+      );
+      // What was changed again while the answer was on its way is a newer edit and stays.
+      const still = st.current.pending === sent;
+      const patch: { -readonly [K in keyof ColourEditorState]?: ColourEditorState[K] } = {};
+      if (still) patch.pending = null;
+      if (st.current.name === typed) Object.assign(patch, { name: null, nameRefusal: null });
+      if (st.current.deformable === flag) patch.deformable = null;
+      if (s) {
+        patch.swatch = { colourId: s.colourId, name: s.name, kind: s.kind, deformable: s.deformable };
+        patch.base = keepIndices(editValueOf(s.values[t.styleId]), sent ?? st.current.base);
+      }
+      // Refused (the message is shown by `run`, or by the main window when leaving): the committed value is drawn again.
+      set(patch);
+      if (still && sent !== null) await relayNow(null);
+    },
+    [judgeName, relayNow, send, set, tell],
+  );
 
   /** Cancel: the pending edit goes, and what the session committed is taken back (03 lines 488-489). */
   const cancel = useCallback(async () => {
@@ -285,14 +316,14 @@ export function useColourEditor(): ColourEditorApi {
     // The swatch as it is now: a change by others whose event is still on its way is not overwritten.
     await read();
     const was = found();
-    if (was !== null) await send(asItWas(was));
+    if (was !== null) await send(asItWas(was), tell('cancel'));
     session.current = null;
-  }, [read, send, set]);
+  }, [read, send, set, tell]);
 
   const retarget = useCallback(
     async (t: ColourEditorTarget) => {
       if (sameTarget(t, st.current.target)) return;
-      await commit();
+      await commit(true);
       await relayNow(null);
       whole.current = null;
       session.current = null;
@@ -320,7 +351,7 @@ export function useColourEditor(): ColourEditorApi {
               return;
             }
             enqueue(async () => {
-              if (p['commit'] === true) await commit();
+              if (p['commit'] === true) await commit(true);
               else if (typeof p['deleted'] === 'string') set(NO_EDIT);
               else await cancel();
               await relayNow(null);
@@ -388,7 +419,7 @@ export function useColourEditor(): ColourEditorApi {
     edit(was);
     // The swatch was changed and committed meanwhile (by an agent, or by an edit this window committed): going back is
     // then a change of its own, committed at once.
-    if (st.current.pending !== null) enqueue(commit);
+    if (st.current.pending !== null) enqueue(() => commit());
   }, [commit, edit, enqueue]);
 
   const switchKind = useCallback(

@@ -248,6 +248,10 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
         "Deleting a palette removes it, its styles and its colours' uses; Cancel keeps everything.",
     ),
     ("colour.editorFailed", "The colour editor's window could not be opened; the edit is closed and nothing changed."),
+    (
+        "colour.editRefused",
+        "The colour editor closed or took another swatch and its last edit was refused; the message gives the reason.",
+    ),
     // Effects (06 §9.4; M7 C7.2).
     ("fx.notFound", "The element is not an effect."),
     ("fx.wrongType", "The command is for another type of effect; details give the types."),

@@ -165,6 +165,9 @@ export interface EngineApi {
   /** The editor window committed or dropped its value after `{open: false}` and relayed `null`: the host closes it
    *  (`colour_editor_done`), unless the editor was opened again meanwhile. */
   colourEditorDone?(): Promise<void>;
+  /** The kernel refused a commit the editor made while it closed or moved on: the main window says what of the swatch
+   *  called `name` was not kept, and why (`colour_editor_refused`; ruling G-34 item 3). */
+  colourEditorRefused?(refused: { name: string; part: RefusedPart; message: string }): Promise<void>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -385,6 +388,9 @@ export interface ColourEditorTarget {
   session: number | null;
 }
 
+/** What was not kept: the edit (a value, or a texture's form), the name alone, or the swatch as a Cancel puts it back. */
+export type RefusedPart = 'edit' | 'name' | 'cancel';
+
 /** A target from the host's answer or a notice's payload, or `null`. */
 export function colourEditorTargetOf(v: unknown): ColourEditorTarget | null {
   if (typeof v !== 'object' || v === null) return null;
@@ -589,6 +595,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async colourEditorDone() {
       await invoke('colour_editor_done', {});
+    },
+    async colourEditorRefused(refused) {
+      await invoke('colour_editor_refused', { ...refused });
     },
     registerSceneView(viewId, view) {
       sceneViews.set(viewId, view);

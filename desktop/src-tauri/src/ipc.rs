@@ -1019,6 +1019,51 @@ pub fn colour_editor_done(app: AppHandle) -> Result<Response, String> {
     respond(&json!({}))
 }
 
+/// The longest swatch name and reason a [`colour_editor_refused`] request carries, in characters.
+const REFUSED_TEXT_MAX: usize = 1500;
+
+/// `colour_editor_refused` request.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EditorRefused {
+    name: String,
+    part: RefusedPart,
+    message: String,
+}
+
+/// What of an edit was not kept.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum RefusedPart {
+    Edit,
+    Name,
+    Cancel,
+}
+
+/// The main window's line for a refused commit: the swatch's name and the kernel's reason, each cut to
+/// [`REFUSED_TEXT_MAX`] characters.
+fn refused_line(json: &str) -> Result<String, String> {
+    let r: EditorRefused = parse(json)?;
+    let cut = |t: &str| t.chars().take(REFUSED_TEXT_MAX).collect::<String>();
+    let (name, message) = (cut(&r.name), cut(&r.message));
+    Ok(match r.part {
+        RefusedPart::Edit => format!("The edit of the colour \"{name}\" was not kept: {message}"),
+        RefusedPart::Name => format!("The new name of the colour \"{name}\" was not kept: {message}"),
+        RefusedPart::Cancel => format!("The colour \"{name}\" was not put back as it was: {message}"),
+    })
+}
+
+/// The kernel refused a commit the editor's window made while it closed or moved to another swatch (ruling G-34 item 3):
+/// the main window says so, since a message in a window that is closing is not seen.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request.
+#[tauri::command]
+pub fn colour_editor_refused(app: AppHandle, json: String) -> Result<Response, String> {
+    crate::shell::notice(&app, "colour.editRefused", "warning", &refused_line(&json)?);
+    respond(&json!({}))
+}
+
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
 /// `reason: "userInput"`; nothing is committed.
 ///
@@ -1293,6 +1338,25 @@ mod tests {
     /// The relay's checked text: the request as it is sent on, or `arg.invalid`.
     fn colour_preview_text(json: &str) -> Result<String, String> {
         colour_preview_checked(json).map(|(text, _)| text)
+    }
+
+    /// Ruling G-34 item 3: the main window's line names the swatch, what was not kept and the kernel's reason; a long name
+    /// or reason is cut, so the notice stays within the front end's bound (4,096 characters).
+    #[test]
+    fn a_refused_commit_is_told_with_the_swatch_and_the_reason() {
+        let line = |part: &str, name: &str, message: &str| {
+            refused_line(&json!({ "name": name, "part": part, "message": message }).to_string())
+        };
+        let told = line("edit", "Skin", "the palette is locked").unwrap();
+        assert_eq!(told, "The edit of the colour \"Skin\" was not kept: the palette is locked");
+        assert!(line("name", "Skin", "x").unwrap().starts_with("The new name of the colour \"Skin\""));
+        assert!(line("cancel", "Skin", "x").unwrap().contains("not put back"));
+        let long = "\u{e9}".repeat(REFUSED_TEXT_MAX + 1);
+        let told = line("cancel", &long, &long).unwrap();
+        assert!(told.chars().count() < 4096 && told.matches('\u{e9}').count() == 2 * REFUSED_TEXT_MAX);
+        for bad in [json!({ "name": "S", "part": "all", "message": "x" }), json!({ "name": "S", "part": "edit" })] {
+            assert!(refused_line(&bad.to_string()).is_err(), "{bad}");
+        }
     }
 
     /// M7 design note 3 §2: the colour preview relay sends a well-formed request on unchanged, and refuses a malformed

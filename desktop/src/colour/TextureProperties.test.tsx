@@ -257,6 +257,83 @@ describe('texture properties (design note 3 §4.5)', () => {
     expect([sent(h, 'colour.swatch.set'), sent(h, 'colour.editor.close')]).toEqual([[], []]);
   });
 
+  it('a form refused as the editor closes or moves on is dropped and told in the main window (G-34 item 3)', async () => {
+    for (const notice of [
+      { open: false, commit: true },
+      { open: true, follow: true, paletteId: 'pal_1', colourId: 'col_other', styleId: 'sty_day', session: 2 },
+    ]) {
+      const h = mount(true);
+      await loaded();
+      typeName('Oak');
+      act(() => {
+        h.event('shell.colourEditor', notice);
+      });
+      await waitFor(() => {
+        expect(h.editorRefused).toEqual([
+          { name: 'Wood', part: 'edit', message: 'the image could not be read' },
+        ]);
+      });
+      expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+      expect(document.body.textContent).not.toContain('the image could not be read');
+      cleanup();
+    }
+  });
+
+  it('a change elsewhere found as the editor closes is told there too, and nothing is written over', async () => {
+    const h = mount();
+    await loaded();
+    typeName('Oak');
+    h.elsewhere({ name: 'Beech' }, false);
+    act(() => {
+      h.event('shell.colourEditor', { open: false, commit: true });
+    });
+    await waitFor(() => {
+      expect(h.editorDone).toBe(1);
+    });
+    expect(sent(h, 'colour.swatch.set')).toEqual([]);
+    expect(h.editorRefused).toHaveLength(1);
+    expect(h.editorRefused[0]?.['message']).toContain('changed elsewhere');
+  });
+
+  it("OK's refusal that comes after the editor moved on is told in the main window, and the editor stays", async () => {
+    const h = mount(true);
+    await loaded();
+    typeName('Oak');
+    let release: () => void = () => undefined;
+    const set = h.handlers['colour.swatch.set'];
+    h.handlers['colour.swatch.set'] = (p, s) =>
+      new Promise((resolve) => {
+        release = () => {
+          resolve(set?.(p, s));
+        };
+      });
+    act(() => {
+      field('ok').click();
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+    });
+    act(() => {
+      h.event('shell.colourEditor', {
+        open: true,
+        paletteId: 'pal_1',
+        colourId: 'col_other',
+        styleId: 'sty_day',
+        session: 2,
+      });
+    });
+    act(() => {
+      release();
+    });
+    await waitFor(() => {
+      expect(h.editorRefused).toEqual([
+        { name: 'Wood', part: 'edit', message: 'the image could not be read' },
+      ]);
+    });
+    expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+    expect(sent(h, 'colour.editor.close')).toEqual([]);
+  });
+
   it('a refusal keeps the form open with its message; Cancel then sends nothing more', async () => {
     const h = mount(true);
     await loaded();

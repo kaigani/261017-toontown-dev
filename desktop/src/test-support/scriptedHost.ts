@@ -105,6 +105,8 @@ export interface ScriptedHost extends HostTransport {
   /** The colour editor's target the host answers (`colour_editor_target`), and how many times the window said done. */
   editorTarget: unknown;
   editorDone: number;
+  /** What the editor told the main window was refused (`colour_editor_refused`). */
+  editorRefused: Record<string, unknown>[];
   /** `canvas_scene` answers by view id (a missing view refuses, as a host without that canvas would). */
   scenes: Record<string, unknown>;
   /** `agent_acting`'s answer (D-86 item 2): the agents' running requests and the notice number they reflect. */
@@ -160,6 +162,7 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
     picked: null,
     editorTarget: null,
     editorDone: 0,
+    editorRefused: [],
     scenes: {},
     acting: { seq: 0, acting: [] },
     token: '0123456789abcdef0123456789abcdef0123456789abcdef',
@@ -400,6 +403,9 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         }
         case 'colour_editor_target':
           return Promise.resolve(host.editorTarget);
+        case 'colour_editor_refused':
+          host.editorRefused.push(json);
+          return Promise.resolve({});
         case 'colour_editor_done':
           host.editorDone += 1;
           return Promise.resolve({});

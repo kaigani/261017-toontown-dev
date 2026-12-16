@@ -23,6 +23,7 @@ export {
   type Envelope,
   type KeyOutcome,
   type PickRequest,
+  type RefusedPart,
   type RunOptions,
   type Running,
   type ShellReport,

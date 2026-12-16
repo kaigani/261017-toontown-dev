@@ -34669,6 +34669,7 @@
     {
       "command": "colour.current.get",
       "files": [
+        "desktop/src-tauri/src/host.rs",
         "desktop/src/colour/useColourPanel.ts"
       ]
     },
@@ -34709,6 +34710,7 @@
     {
       "command": "colour.editor.open",
       "files": [
+        "desktop/src-tauri/src/host.rs",
         "desktop/src/colour/ColourPanel.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
@@ -34717,6 +34719,12 @@
       "command": "colour.editorFailed",
       "files": [
         "desktop/src-tauri/src/colour_editor.rs"
+      ]
+    },
+    {
+      "command": "colour.editRefused",
+      "files": [
+        "desktop/src-tauri/src/ipc.rs"
       ]
     },
     {
@@ -35048,6 +35056,7 @@
     {
       "command": "colour.swatch.set",
       "files": [
+        "desktop/src-tauri/src/host.rs",
         "desktop/src/colour/ColourEditor.tsx",
         "desktop/src/colour/TextureProperties.tsx",
         "desktop/src/colour/useColourEditor.ts"
@@ -35786,6 +35795,7 @@
     {
       "command": "edit.history.get",
       "files": [
+        "desktop/src-tauri/src/host.rs",
         "desktop/src/state/store.ts"
       ]
     },
@@ -37853,6 +37863,12 @@
     },
     {
       "command": "textureProperties.deformable",
+      "files": [
+        "desktop/src/colour/TextureProperties.tsx"
+      ]
+    },
+    {
+      "command": "textureProperties.line",
       "files": [
         "desktop/src/colour/TextureProperties.tsx"
       ]
