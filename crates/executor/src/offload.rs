@@ -12,7 +12,9 @@
 //!    both go through a [`CancelState`] of the thread that works.
 //! 3. **Answer**, on the document thread: the handler runs again as the call itself (its scopes, its `requestId`, its
 //!    activity entry), [`crate::cx::Cx::picture`] hands it the finished picture, and it checks the paths and the inline
-//!    limits and writes the file as it always did. The answer carries the revision the picture was made from.
+//!    limits and writes the file as it always did. The answer carries the revision the picture was made from. When
+//!    another project was opened meanwhile the call goes back to its plan, within the same budget (ruling G-46 item 4):
+//!    this part makes no picture.
 //!
 //! A step of a batch and a call made without a handle (unit tests) do all of it in place: a batch holds the document
 //! thread whole.
@@ -119,7 +121,7 @@ impl Offload {
         }
     }
 
-    /// The next call takes `finished` (`None`: it makes its picture in place).
+    /// The next call takes `finished` (`None`: it makes its picture in place, as one with no picture to make).
     pub(crate) fn finish(&self, finished: Option<Finished>) {
         self.swap(finished.map_or(Stage::InPlace, Stage::Finished));
     }
@@ -144,7 +146,8 @@ impl Offload {
                 // Never answered: the handle sees the plan and goes on with it.
                 Err(CommandError::internal("the picture is planned"))
             }
-            // A picture of a project closed meanwhile is not this one's: the call is as one made now.
+            // Never reached: the document thread gives a call only a picture of the open project.
+            Stage::Finished(_) => Err(CommandError::internal("a finished picture is another project's")),
             _ => plan()?(),
         }
     }
@@ -218,6 +221,11 @@ impl Planned {
 }
 
 impl Finished {
+    /// Whether it was made from the project opened as `generation`.
+    pub(crate) fn is_of(&self, generation: u64) -> bool {
+        self.generation == generation
+    }
+
     /// The picture, of the type its plan makes.
     ///
     /// # Errors
@@ -322,6 +330,8 @@ pub(crate) mod gate {
     struct State {
         hold: bool,
         held: usize,
+        /// How many may pass although the gate holds.
+        free: usize,
         panic: bool,
     }
 
@@ -336,6 +346,13 @@ pub(crate) mod gate {
 
         pub(crate) fn hold(&self, hold: bool) {
             self.change(|s| s.hold = hold);
+        }
+
+        /// Lets one held picture go, and answers when it has.
+        pub(crate) fn let_one(&self) {
+            self.change(|s| s.free += 1);
+            let s = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+            drop(self.1.wait_timeout_while(s, Duration::from_secs(60), |s| s.free > 0));
         }
 
         pub(crate) fn panic_next(&self) {
@@ -353,9 +370,11 @@ pub(crate) mod gate {
             let s = self.0.lock().unwrap_or_else(PoisonError::into_inner);
             let (mut s, _) = self
                 .1
-                .wait_timeout_while(s, Duration::from_secs(60), |s| s.hold)
+                .wait_timeout_while(s, Duration::from_secs(60), |s| s.hold && s.free == 0)
                 .unwrap_or_else(PoisonError::into_inner);
             s.held -= 1;
+            s.free = s.free.saturating_sub(1);
+            self.1.notify_all();
             let panics = std::mem::take(&mut s.panic);
             drop(s);
             assert!(!panics, "a test's panic in a picture");

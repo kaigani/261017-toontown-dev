@@ -181,8 +181,9 @@ struct Prepared {
 }
 
 enum Request {
-    /// A call, with what its caller prepared.
-    Invoke(Invocation, Prepared, Sender<(Envelope, bool)>),
+    /// A call, with what its caller prepared. `None`: the picture its caller made is of a project closed meanwhile, and
+    /// the call has not run.
+    Invoke(Invocation, Prepared, Sender<Option<(Envelope, bool)>>),
     /// The first part of a call whose picture is made off the document thread (ruling G-31, Q15).
     Plan(Invocation, Sender<run::Plan>),
     Batch(BatchRequest, Origin, Sender<Envelope>),
@@ -357,6 +358,12 @@ impl ExecutorHandle {
     /// other callers are answered meanwhile).
     pub fn hold_pictures(&self, hold: bool) {
         self.pictures.gate.hold(hold);
+    }
+
+    /// Lets one held picture go while the gate holds the others.
+    #[cfg(feature = "test-hooks")]
+    pub fn let_one_picture(&self) {
+        self.pictures.gate.let_one();
     }
 
     /// Waits until `n` pictures are held; false after `timeout`.
@@ -814,17 +821,30 @@ impl ExecutorHandle {
         let import = self.prepare_import(&inv);
         let from = std::time::Instant::now();
         // Ruling G-31 (Q15): the pixels of a picture are made on this caller's side, the document thread serving others.
-        let picture = match self.make_picture(&inv, cancelled, probe.is_some(), from) {
-            Ok(p) => p,
-            Err(env) => return (*env, false),
-        };
-        let prepared = Prepared { import, picture };
-        let called = match probe {
-            None => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), &not_cancelled, Link::None, from),
-            Some(_) if query => {
-                self.call_with(&what, |r| Request::Invoke(inv, prepared, r), cancelled, Link::Notify, from)
+        // Made again when another project was opened meanwhile (ruling G-46 item 4), until the call's budget is over.
+        let mut inv = inv;
+        let called = loop {
+            let picture = match self.make_picture(&inv, cancelled, probe.is_some(), from) {
+                Ok(p) => p,
+                Err(env) => return (*env, false),
+            };
+            let again = picture.is_some().then(|| inv.clone());
+            let prepared = Prepared { import, picture };
+            let called = match probe {
+                None => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), &not_cancelled, Link::None, from),
+                Some(_) if query => {
+                    self.call_with(&what, |r| Request::Invoke(inv, prepared, r), cancelled, Link::Notify, from)
+                }
+                Some(c) => self.call_until(&what, |r| Request::Invoke(inv, prepared, r), c),
+            };
+            match called {
+                Ok(Some(answer)) => break Ok(answer),
+                Err(e) => break Err(e),
+                Ok(None) => match again {
+                    Some(call) => inv = call,
+                    None => break Err(CommandError::internal("a call without a picture was not answered")),
+                },
             }
-            Some(c) => self.call_until(&what, |r| Request::Invoke(inv, prepared, r), c),
         };
         if let Some(id) = import {
             self.imports.discard(id);
@@ -1456,6 +1476,11 @@ fn document_thread(
         // raises the host-only notice once, stops serving (every later call answers `stopped()`, which names the way
         // out) and writes no snapshot of that session.
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match req {
+            Request::Invoke(_, Prepared { picture: Some(p), .. }, reply)
+                if !p.is_of(core.session().and_then(|s| s.project.as_ref()).map_or(0, |p| p.generation)) =>
+            {
+                let _ = reply.send(None);
+            }
             Request::Invoke(inv, prepared, reply) => {
                 host::acting(subscribers, &inv.origin, &inv.command, true);
                 // Ruling G-13 item 4: the handler takes the file this call prepared, never another call's.
@@ -1471,7 +1496,7 @@ fn document_thread(
                 let cached = core.take_served_from_cache();
                 flush(&mut core);
                 host::acting(subscribers, &inv.origin, &inv.command, false);
-                let _ = reply.send((env, cached));
+                let _ = reply.send(Some((env, cached)));
             }
             Request::Plan(inv, reply) => {
                 let plan = core.plan_picture(&inv);
