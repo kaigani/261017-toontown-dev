@@ -59,6 +59,10 @@
     "15": {
       "status": "DONE",
       "note": "Texture quarters sampled in both views at fit, 400 and 25 percent. Small tiled and untiled mappings and the final rendered frame captured."
+    },
+    "16": {
+      "status": "DONE",
+      "note": "WebGL2 and WebGPU: all five held drags (linear end, radial radius, texture corner, side and outside-corner rotation zone) retain the committed mapping until release, then change it. All held/released whole-view captures differ by at most 2/255. Additional evidence: step316.json."
     }
   },
   "findings": [

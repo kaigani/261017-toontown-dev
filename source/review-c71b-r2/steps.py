@@ -61,7 +61,11 @@ async def held_case(t,name,handle,label,view='drawingView',cancel=False,external
     import numpy as np
     await t.c('view.active.set',{'viewId':view});await t.c('tool.active.set',{'toolId':'editTexture'});await pick(t,name,view)
     before=await mapping(t,name);history=await t.c('edit.history.get',{})
-    _,im0=await pixels(t,label+'-before',view);a=handles(t,view)[handle];b=[a[0]+24,a[1]-17];drag(t,a,b,True)
+    _,im0=await pixels(t,label+'-before',view);hs=handles(t,view)
+    if handle==-1:
+        centre=[(hs[0][j]+hs[2][j])/2 for j in (0,1)];vx,vy=hs[0][0]-centre[0],hs[0][1]-centre[1];length=math.hypot(vx,vy);a=[hs[0][0]+12*vx/length,hs[0][1]+12*vy/length]
+    else:a=hs[handle]
+    b=[a[0]+24,a[1]-17];drag(t,a,b,True)
     _,held=await pixels(t,label+'-held',view);t.rec(label+'HeldMapping',await mapping(t,name));t.check(label+' pending mapping unchanged',(await mapping(t,name))==before)
     if cancel:key(0x1b,h=t.handle)
     if external:
@@ -72,7 +76,8 @@ async def held_case(t,name,handle,label,view='drawingView',cancel=False,external
     await asyncio.sleep(.7);after=await mapping(t,name);_,released=await pixels(t,label+'-released',view)
     aa=np.asarray(held,dtype=int);bb=np.asarray(released,dtype=int);delta=np.abs(aa-bb)
     t.rec(label+'Comparison',{'maxChannelDifference':int(delta.max()),'changedPixels':int(np.any(np.asarray(im0)!=np.asarray(held),axis=2).sum()),'beforeMapping':before,'afterMapping':after,'historyBefore':history,'historyAfter':await t.c('edit.history.get',{}),'notice':t.js('document.body.innerText.slice(-1800)')})
-    if not cancel and not external:t.check(label+' held equals released',delta.max()<=2)
+    if not cancel and not external:
+        t.check(label+' released mapping changed',after!=before);t.check(label+' held equals released',delta.max()<=2)
     if cancel:
         t.check(label+' Escape mapping',before==after);t.check(label+' Escape no step',(await t.c('edit.history.get',{}))['position']==history['position'])
 
@@ -258,12 +263,13 @@ async def run_step(t,n):
                     await expected(t,{k:ss[k] for k in ('Tex0','Tex1','Tex2','Tex3')},i['day']);outside={k:v for k,v in ss.items() if k not in ('Tex0','Tex1','Tex2','Tex3','Empty')};t.check(view+' tile off outside one copy empty',all(v['rgb']==ss['Empty']['rgb'] for v in outside.values()),{'outside':outside,'empty':ss['Empty']})
         t.rec('render',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step15-render.png'),'onConflict':'overwrite'}))
     elif n==16:
-        for name,index,label in [('Fade',1,'linear'),('Glow',1,'radial'),('Tex',2,'corner'),('Tex',5,'side'),('Tex',8,'rotation')]:await held_case(t,name,index,label)
+        for name,index,label in [('Fade',1,'linear'),('Glow',1,'radial'),('Tex',2,'corner'),('Tex',5,'side'),('Tex',-1,'rotation')]:await held_case(t,name,index,label)
     elif n==17:
         await held_case(t,'Fade',1,'escape',cancel=True);await held_case(t,'Fade',1,'external',external=True)
     elif n==18:
         await layout(t,'cameraView');peg=(await c('element.create',{'type':'peg','name':'Rotating peg'}))['elementIds'][0]
-        await c('element.parent.set',{'elementIds':[i['el']],'parentId':peg});await c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':23});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'peg','cameraView')
+        await c('element.parent.set',{'elementIds':[i['el']],'parentId':peg});await c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':23});await c('app.context.set',{'elementId':i['el'],'frame':1})
+        for name,index,label in [('Fade',1,'linear'),('Glow',1,'radial'),('Tex',2,'corner'),('Tex',5,'side'),('Tex',-1,'rotation')]:await held_case(t,name,index,'peg-'+label,'cameraView')
         await c('element.parent.remove',{'elementIds':[i['el']]});await c('colour.swatch.set',{'colourId':i['Fade'],'deformable':True});sk=(await c('anim.skeleton.create',{'skinIds':[i['el']]}))['skeletonId']
         b1=(await c('anim.bone.create',{'skeletonId':sk,'root':{'x':-.6,'y':0},'tip':{'x':0,'y':0}}))['boneId'];b2=(await c('anim.bone.create',{'skeletonId':sk,'parentBoneId':b1,'tip':{'x':.6,'y':0}}))['boneId'];await c('anim.bone.pose.set',{'bones':[{'boneId':b2,'rotation':25}],'frame':1});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'skin','cameraView')
     elif n==19:
@@ -334,7 +340,7 @@ async def run_step(t,n):
         await c('project.open',{'path':str(FILES/'geometry.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step24.json').read_text())['ids']);await asyncio.sleep(.8);await opened(t);rr=D.wintypes.RECT();D.u32.GetWindowRect(t.handle,ctypes.byref(rr));old=json.loads((OUT/'step24.json').read_text())['rememberBounds'];bounds=[rr.left,rr.top,rr.right,rr.bottom];t.rec('reopenedBounds',bounds);t.check('geometry persists',bounds==old,{'before':old,'after':bounds});await capture(t,'remembered');await close(t)
     elif n==25:
         await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(.6)
-        if t.js('!!'+t.q('startScreen.name')):t.click('startScreen.name');key(0x1b,h=t.handle)
+        if t.js('!!'+t.q('startScreen')):t.click('start.name');key(0x1b,h=t.handle)
         for label in ('no-project','empty-palette'):
             if label=='empty-palette':
                 await t.fixture()
@@ -356,7 +362,10 @@ async def run_step(t,n):
         for _ in range(10):key(0x5a,0x11,h=t.handle)
         await hist(t,'strokesUndone');await layout(t,'cameraView');await c('xsheet.exposures.set',{'columns':[{'elementId':i['el'],'from':1,'to':48,'exposures':[{'drawingId':i['drawing'],'from':1,'to':48}]}]});await c('anim.transform.set',{'nodeIds':[i['el']],'target':'key','frame':1,'position':{'x':-1,'y':0,'z':0}});await c('anim.transform.set',{'nodeIds':[i['el']],'target':'key','frame':48,'position':{'x':1,'y':0,'z':0}});await c('playback.range.set',{'start':1,'end':48});await c('playback.loop.set',{'enabled':False});await c('playback.start',{'fromFrame':1});await asyncio.sleep(.6);await pixels(t,'playing','cameraView');await asyncio.sleep(2);t.rec('playbackEnd',await c('playback.state.get',{}));await c('playback.stop',{})
         workspaces=await c('workspace.list',{});t.rec('workspaces',workspaces)
-        for name in ('Default','Drawing'):await c('workspace.select',{'name':name});await asyncio.sleep(.4)
+        rows=workspaces if isinstance(workspaces,list) else workspaces.get('workspaces',[])
+        if len(rows)<2:await c('workspace.create',{'name':'Rev Alternate'});rows=(await c('workspace.list',{}));rows=rows if isinstance(rows,list) else rows.get('workspaces',[])
+        for name in [r['name'] for r in rows[:2]]:await c('workspace.select',{'name':name});await asyncio.sleep(.4)
+        await c('element.select',{'elementIds':[i['el']]})
         for path in (['File','Project Properties'],['File','Preferences'],['Element','Rename Element']):native_menu(t,path);await asyncio.sleep(.4);t.rec('dialog-'+path[-1],t.js('document.body.innerText.slice(-1200)'));key(0x1b,h=t.handle)
         await c('keymap.export',{'path':str(FILES/'shortcuts.json'),'onExists':'overwrite'});await c('ui.preferences.open',{'category':'keyboard'});await asyncio.sleep(.5)
         for k in range(5):

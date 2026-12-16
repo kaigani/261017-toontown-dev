@@ -7,3 +7,4 @@ for k,v in d.items():
  elif k.endswith('Target') and isinstance(v,list):print(k,[(r['id'],r.get('value')) for r in v if r['id'].endswith('.name')])
  elif k=='assertions':print(k,[(a['check'],a['pass']) for a in v])
  elif k=='trace':print(v[-1300:])
+ elif k.endswith('Comparison'):print(k,{a:v[a] for a in ('maxChannelDifference','changedPixels') if a in v})
