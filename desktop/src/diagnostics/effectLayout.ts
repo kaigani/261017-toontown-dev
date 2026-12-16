@@ -42,11 +42,16 @@ export async function layoutEffects(t: EffectLayoutTools): Promise<{ ids: string
   return { ids, presetId: String(saved['presetId']) };
 }
 
-/** Types `text` in a field and presses Enter. */
-function enter(field: HTMLInputElement, text: string) {
+/** Types `text` in a field. */
+function write(field: HTMLInputElement, text: string) {
   field.focus();
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, text);
   field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** Types `text` in a numeric field and presses Enter. */
+function enter(field: HTMLInputElement, text: string) {
+  write(field, text);
   field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 }
 
@@ -101,7 +106,9 @@ export async function effectLayoutRows(
     ask('fx.preset.create', { effectId });
     const field = await t.settled('fx.savePreset.value');
     if (!(field instanceof HTMLInputElement)) throw new Error('the name is no field');
-    enter(field, 'Layout preset');
+    write(field, 'Layout preset');
+    // A made-up Enter submits no form.
+    await t.click('fx.savePreset.submit');
     const r = t.layoutProblems(await t.settled('message.fx.presetExists'));
     await t.click('message.cancel');
     await t.gone('message.fx.presetExists');
