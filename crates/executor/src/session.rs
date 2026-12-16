@@ -363,6 +363,8 @@ pub(crate) struct Session {
     /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2). Read only by the
     /// window's Camera view answer.
     pub fx_hold: Option<crate::effect_preview::Hold>,
+    /// The press of that drag, by the number its release names (ruling G-46 item 1).
+    pub fx_press: crate::effect_preview::Presses,
 }
 
 impl Session {

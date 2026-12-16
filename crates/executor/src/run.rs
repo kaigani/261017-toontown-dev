@@ -1717,6 +1717,8 @@ impl Core {
         let fingerprint = crate::agents::fingerprint(entry.id(), &inv.params);
         let (token, confirm) = (inv.options.confirm_token.clone(), inv.options.confirm);
         let (params, opts) = (inv.params.clone(), inv.options.clone());
+        // Ruling G-46 item 1: a person's release of an effect's slider names its press.
+        let release = opts.effect_press.filter(|_| inv.origin == Origin::User);
         let env = self.run_staged(&inv.origin, &inv.command, entry.id(), &label, dry, |cx| {
             cx.set_confirmation(token, confirm, fingerprint);
             cx.set_editor_session(opts.editor_session);
@@ -1725,8 +1727,14 @@ impl Core {
             if opts.person {
                 crate::person::person_rule(cx, entry.id(), &params)?;
             }
+            if let Some(press) = release {
+                crate::effect_preview::release_rule(cx, entry.id(), &params, press)?;
+            }
             run_step(cx, &entry, params, &opts)
         });
+        if !dry && let (Some(press), Some(s)) = (release, self.session.as_mut()) {
+            s.fx_press.end(press);
+        }
         // A drag's release ends its held value, also a refused one and one that changed nothing (M7 design note 5 §2).
         if !dry
             && inv.origin == Origin::User

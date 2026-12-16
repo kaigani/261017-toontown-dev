@@ -239,6 +239,8 @@ fn every_session_field_is_classified_against_the_rollback() {
         // Written only by the window's `fx_preview`, outside any call; a call drops it at most, and a failed one that
         // did leaves the view on the document, which is what the call left.
         fx_hold: _,
+        // Written only by the window's `fx_preview` and ended by the release that names it, both outside a call's stage.
+        fx_press: _,
     } = Session::default();
 }
 
