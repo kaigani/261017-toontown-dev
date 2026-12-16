@@ -17,9 +17,11 @@ use super::element::{
     MAX_EFFECT_NAME, NewEffects, create_effects, creation_names, default_place, extent, not_parentable, scene_len,
 };
 use super::fx::{check_timing, slots_out};
+use super::fx_block::{self, BlockSpec};
+use super::fx_block_values as block;
 use super::fx_params::FxType;
 use super::fx_preset::{self, Preset};
-use super::fx_values::{At, Frames, Fx, Reading, blocks_later, given, own_parameters, write, wrong_type};
+use super::fx_values::{At, Frames, Fx, Reading, given, own_parameters, write, wrong_type};
 use super::timing::{Budget, element, element_id, err, internal, parentable, scene_id, scene_names};
 use crate::app::Mode;
 use crate::cx::Cx;
@@ -69,9 +71,10 @@ pub(crate) struct CreateParams {
     /// A preset to start from.
     #[serde(default)]
     preset_id: Option<String>,
-    /// The blocks of a particle effect.
+    /// The blocks of a particle effect, one after the other from its first frame (default: one block of the type's first
+    /// particle type over the whole bar, which `params` then sets).
     #[serde(default)]
-    blocks: Option<Vec<Value>>,
+    blocks: Option<Vec<BlockSpec>>,
 }
 
 /// `{effectIds, paramElementIds, warnings}`.
@@ -136,12 +139,13 @@ fn plan(cx: &Cx, p: &CreateParams) -> Result<Plan, CommandError> {
         ));
     }
     check_timing(p.ty, p.start_frame, p.duration, p.loops)?;
-    if p.blocks.is_some() {
-        let later = || blocks_later(p.ty, "/blocks");
-        let none = || wrong_type(p.ty, "/blocks", "only particle effects have blocks");
-        return Err(if p.ty.is_particles() { later() } else { none() });
+    if p.blocks.is_some() && !p.ty.is_particles() {
+        return Err(wrong_type(p.ty, "/blocks", "only particle effects have blocks"));
     }
-    if !p.params.is_empty() {
+    if p.blocks.is_some() && !p.params.is_empty() {
+        return Err(bad("/params", "with `blocks` each block has its own values"));
+    }
+    if !p.params.is_empty() && !p.ty.is_particles() {
         own_parameters(p.ty, None).map_err(|mut e| {
             e.details["pointer"] = json!("/params");
             e
@@ -190,7 +194,10 @@ fn plan(cx: &Cx, p: &CreateParams) -> Result<Plan, CommandError> {
     };
     let taken = scene_names(doc, sc);
     let names = creation_names(p.name.as_deref(), p.ty.element_type(), &taken, p.count as usize, MAX_EFFECT_NAME)?;
-    let (start, run, loops) = span(doc, &scene, &children, p)?;
+    let (start, mut run, loops) = span(doc, &scene, &children, p)?;
+    if let Some(specs) = &p.blocks {
+        run = fx_block::laid_out(specs, p.ty, start, p.duration.is_some().then_some(run))?.1;
+    }
     Ok(Plan { scene, parent, index, children, names, start, run, loops, preset })
 }
 
@@ -266,6 +273,9 @@ pub(crate) fn fx_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResult, Co
     let ids = create_effects(cx, &new, &mut budget)?;
     let first = ids.first().cloned().ok_or_else(|| internal("no effect created"))?;
     attach(cx, p.ty, &first, &plan.children)?;
+    for id in ids.iter().filter(|_| p.ty.is_particles()) {
+        set_blocks(cx, &p, id, plan.start, &mut budget)?;
+    }
     for id in ids.iter().filter(|_| !p.ty.params().is_empty()) {
         if plan.preset.is_none() && p.params.is_empty() {
             continue;
@@ -299,6 +309,27 @@ pub(crate) fn fx_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResult, Co
     }
     let warnings = cx.peek_warnings().into_iter().map(|w| w.code).collect();
     Ok(CreateResult { effect_ids, param_element_ids, warnings })
+}
+
+/// Gives a new particle effect the blocks of the call, or its one block the call's values.
+fn set_blocks(
+    cx: &mut Cx,
+    p: &CreateParams,
+    effect: &Id,
+    start: u32,
+    budget: &mut Budget,
+) -> Result<(), CommandError> {
+    if let Some(specs) = &p.blocks {
+        let blocks = fx_block::from_specs(cx, specs, p.ty, start, budget)?;
+        return fx_block::store(cx, effect, &blocks);
+    }
+    if p.params.is_empty() {
+        return Ok(());
+    }
+    let mut at = block::At::find(cx, effect.as_str(), None, Some(i64::from(start)))?;
+    let how = block::Where::Frame(start);
+    let g = block::given(at.open.block()?, p.ty, &p.params, "/params", false, &mut Vec::new(), budget)?;
+    block::set(cx, &mut at, &g, how, false, &mut Vec::new()).map(|_| ())
 }
 
 /// Attaches the children to the new effect; a skeleton's drawing and image elements go into its skin, as

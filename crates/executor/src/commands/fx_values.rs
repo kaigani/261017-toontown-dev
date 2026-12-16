@@ -72,10 +72,10 @@ pub(crate) fn blocks_later(ty: FxType, pointer: &str) -> CommandError {
 /// Refuses an effect with no parameters of its own (06 §3.1, §3.8), and a block of one that has none.
 ///
 /// # Errors
-/// `fx.wrongType`; `command.notImplemented` for a particle effect.
+/// `fx.wrongType`.
 pub(crate) fn own_parameters(ty: FxType, block: Option<&str>) -> Result<(), CommandError> {
     if ty.is_particles() {
-        return Err(blocks_later(ty, if block.is_some() { "/blockId" } else { "/effectId" }));
+        return Err(wrong_type(ty, "/effectId", "a particle effect's parameters are its blocks'"));
     }
     if ty == FxType::Skeleton {
         return Err(wrong_type(ty, "/effectId", "a skeleton's settings are read and set with the anim.* commands"));

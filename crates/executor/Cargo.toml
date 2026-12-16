@@ -25,6 +25,8 @@ indexmap.workspace = true
 tt-io.workspace = true
 # Exposure algebra and the scene hierarchy (M3 C3.1).
 tt-anim.workspace = true
+# Particle types and their simulation (M7 C7.3).
+tt-fx.workspace = true
 # Geometry keys of the derived planar-map cache (M2 C2.2).
 sha2.workspace = true
 serde.workspace = true

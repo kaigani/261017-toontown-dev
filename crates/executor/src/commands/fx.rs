@@ -18,8 +18,10 @@ use tt_model::entities::scene::TreeNode;
 use tt_model::value::Point2;
 use tt_registry::{CommandError, codes, command};
 
+use super::fx_block::BlockOut;
 use super::anim_common::{ChannelEdit, eval_error, evaluator, frame_of};
-use super::fx_params::{FxType, Param, check_axes};
+use super::fx_block_values as block;
+use super::fx_params::{BLOCK_VALUES, FxType, Param, check_axes};
 use super::fx_values::{At, Frames, Fx, Given, Reading, effect_id, given, own_parameters, store, write, wrong_type};
 use super::render_tree::{Look, in_span, look, shadow_map, shift_above};
 use super::timing::{Budget, element, element_id, err, internal, scene_id, scene_of};
@@ -133,7 +135,8 @@ pub(crate) fn fx_list(cx: &mut Cx, p: ListParams) -> Result<ListResult, CommandE
             start_frame: e.start().unwrap_or(1),
             duration: run_length(e),
             loops: (*e.loops()).max(1),
-            animated: e.channels().as_ref().is_some_and(|c| !c.is_empty()),
+            animated: e.channels().as_ref().is_some_and(|c| !c.is_empty())
+                || super::fx_blocks::Blocks::read(e.blocks().as_ref())?.list.iter().any(|b| !b.keyed().is_empty()),
             param_element_ids: slot_nodes(&doc, n).iter().map(|(_, c)| c.id.as_str().to_owned()).collect(),
         });
     }
@@ -231,7 +234,7 @@ pub(crate) struct EffectOut {
     /// Its parameter elements.
     slots: Vec<SlotOut>,
     /// A particle effect's blocks; `null` for every other type.
-    blocks: Option<Vec<Value>>,
+    blocks: Option<Vec<BlockOut>>,
     /// With `includeCurves`: the stored channel of each animated parameter, its keys in local frames.
     #[serde(skip_serializing_if = "Option::is_none")]
     curves: Option<Map<String, Value>>,
@@ -291,11 +294,14 @@ pub(crate) fn fx_get(cx: &mut Cx, p: GetParams) -> Result<EffectOut, CommandErro
     let curves = p
         .include_curves
         .then(|| edit.names().into_iter().filter_map(|n| edit.channel_json(&n).map(|c| (n, c))).collect::<Map<_, _>>());
-    let blocks = e
-        .blocks()
-        .as_ref()
-        .map(|list| list.iter().map(tt_model::object::to_json).collect::<Result<Vec<_>, _>>().map_err(internal))
-        .transpose()?;
+    let blocks = match e.blocks() {
+        Some(_) => {
+            let b = super::fx_blocks::Blocks::read(e.blocks().as_ref())?;
+            Some(b.list.iter().enumerate().map(|(i, b)| BlockOut::of(b, i)).collect::<Result<Vec<_>, _>>()?)
+        }
+        None => None,
+    };
+    let in_blocks = blocks.iter().flatten().any(BlockOut::animated);
     Ok(EffectOut {
         id: fx.id.as_str().to_owned(),
         name: e.name().clone(),
@@ -308,7 +314,7 @@ pub(crate) fn fx_get(cx: &mut Cx, p: GetParams) -> Result<EffectOut, CommandErro
         visible: *e.visible_in_scene(),
         locked: *e.locked(),
         collapsed: *e.collapsed(),
-        animated: !fx.keyed().is_empty(),
+        animated: in_blocks || !fx.keyed().is_empty(),
         compositing: matches!(fx.ty, FxType::Clipping | FxType::Blur)
             || fx.constants.get("flatten") == Some(&Value::Bool(true)),
         fixed: fx
@@ -349,15 +355,27 @@ pub(crate) fn precheck_effect(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     named(cx, v).map(|_| ())
 }
 
-/// The commands on an effect's parameters: it exists and has some of its own.
+/// The commands on an effect's parameters: it exists and has some of its own, or a block that has.
 pub(crate) fn precheck_parameters(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    named(cx, v)?.map_or(Ok(()), |ty| own_parameters(ty, v.get("blockId").and_then(Value::as_str)))
+    let text = |k: &str| v.get(k).and_then(Value::as_str);
+    match (named(cx, v)?, text("effectId")) {
+        (Some(ty), Some(effect)) if ty.is_particles() => {
+            block::At::find(cx, effect, text("blockId"), v.get("frame").and_then(Value::as_i64)).map(|_| ())
+        }
+        (Some(ty), _) => own_parameters(ty, text("blockId")),
+        _ => Ok(()),
+    }
+}
+
+/// The type of the effect a call names, when it is a particle effect: its values are its blocks'.
+fn in_blocks(cx: &Cx, effect: &str) -> Result<bool, CommandError> {
+    Ok(effect_id(cx, effect, "/effectId")?.1.is_particles())
 }
 
 /// The keyframe commands: it has parameters that take keyframes.
 pub(crate) fn precheck_keyframes(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     precheck_parameters(cx, v)?;
-    named(cx, v)?.map_or(Ok(()), takes_keyframes)
+    named(cx, v)?.filter(|ty| !ty.is_particles()).map_or(Ok(()), takes_keyframes)
 }
 
 /// `fx.dropShadow.transform.set`: a Drop Shadow.
@@ -392,7 +410,7 @@ pub(crate) struct ParamsGetParams {
     /// Scene frame (default: the current one). Outside the effect's frames, the nearest of them is read.
     #[serde(default)]
     frame: Option<i64>,
-    /// A block of a particle effect.
+    /// A block of a particle effect (default: the one that shows the frame).
     #[serde(default)]
     block_id: Option<String>,
 }
@@ -408,7 +426,8 @@ pub(crate) struct ParamsOut {
     /// `active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha;
     /// `add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's
     /// space, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow
-    /// and its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields.
+    /// and its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields. Particles:
+    /// `blockId`.
     derived: Value,
 }
 
@@ -492,9 +511,19 @@ fn read_frame(cx: &Cx, given: Option<i64>) -> Result<f64, CommandError> {
 )]
 pub(crate) fn fx_params_get(cx: &mut Cx, p: ParamsGetParams) -> Result<ParamsOut, CommandError> {
     let mut budget = Budget::new("reading an effect's values");
+    let frame = read_frame(cx, p.frame)?;
+    if in_blocks(cx, &p.effect_id)? {
+        let at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), Some(frame as i64))?;
+        let b = at.open.block()?;
+        let active = b.shows(frame as i64);
+        return Ok(ParamsOut {
+            values: block::values(b, at.frame)?,
+            is_keyframe: active && b.keyed().contains(&at.frame),
+            derived: json!({ "active": active, "blockId": b.id.as_str() }),
+        });
+    }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
-    let frame = read_frame(cx, p.frame)?;
     let t = fx.shown(frame) as u32;
     Ok(ParamsOut {
         values: fx.values(t),
@@ -555,13 +584,13 @@ pub(crate) struct ParamsSetResult {
 }
 
 /// A call that would discard keyframes asks first (06 §8.1 items 5 and 6).
-fn confirm_loss(what: &str, fx: &Fx, frames: &[i64]) -> CommandError {
+fn confirm_loss(what: &str, effect: &Id, frames: &[i64]) -> CommandError {
     err(
         "fx.needsConfirmation",
         format!("{what} removes {} keyframe(s)", frames.len()),
         json!({
             "x-needsConfirmation": true,
-            "consequences": { "effectId": fx.id.as_str(), "removedKeyframes": frames },
+            "consequences": { "effectId": effect.as_str(), "removedKeyframes": frames },
             "retryWith": { "confirm": true },
         }),
     )
@@ -581,6 +610,9 @@ fn confirm_loss(what: &str, fx: &Fx, frames: &[i64]) -> CommandError {
 )]
 pub(crate) fn fx_params_set(cx: &mut Cx, p: ParamsSetParams) -> Result<ParamsSetResult, CommandError> {
     let mut budget = Budget::new("changing effect parameters");
+    if in_blocks(cx, &p.effect_id)? {
+        return block_params_set(cx, &p, &mut budget);
+    }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
     let mut clamped = Vec::new();
@@ -600,15 +632,11 @@ pub(crate) fn fx_params_set(cx: &mut Cx, p: ParamsSetParams) -> Result<ParamsSet
         KeyMode::Auto => At::Frame(t),
         KeyMode::Static => {
             if let Some((q, _)) = g.iter().find(|(_, v)| matches!(v, Given::Keys(_))) {
-                return Err(err(
-                    codes::ARG_INVALID,
-                    "keyMode static takes constant values",
-                    json!({ "pointer": format!("/values/{}", q.name), "param": q.name }),
-                ));
+                return Err(static_takes_constants(q.name));
             }
             if !keyed.is_empty() && !p.confirm {
                 let frames: Vec<i64> = keyed.iter().map(|f| fx.scene_frame(*f)).collect();
-                return Err(confirm_loss("making the effect static", &fx, &frames));
+                return Err(confirm_loss("making the effect static", &fx.id, &frames));
             }
             At::Everywhere(t)
         }
@@ -616,6 +644,40 @@ pub(crate) fn fx_params_set(cx: &mut Cx, p: ParamsSetParams) -> Result<ParamsSet
     let keyframe_created = write(cx, &fx, &g, at)?;
     let after = Fx::of(cx, fx.id.clone(), fx.ty, &mut budget)?;
     Ok(ParamsSetResult { values: after.values(t), keyframe_created, clamped })
+}
+
+/// `keyMode: static` gives constants only.
+fn static_takes_constants(name: &str) -> CommandError {
+    err(
+        codes::ARG_INVALID,
+        "keyMode static takes constant values",
+        json!({ "pointer": format!("/values/{name}"), "param": name }),
+    )
+}
+
+/// `fx.params.set` on a block of a particle effect.
+fn block_params_set(cx: &mut Cx, p: &ParamsSetParams, budget: &mut Budget) -> Result<ParamsSetResult, CommandError> {
+    let mut at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), p.frame)?;
+    let mut clamped = Vec::new();
+    let b = at.open.block()?;
+    let g = block::given(b, at.open.ty, &p.values, "/values", p.clamp, &mut clamped, budget)?;
+    let how = match p.key_mode {
+        KeyMode::Auto if block::writes_key(b, &g) => block::Where::Frame(at.key(true)?),
+        KeyMode::Auto => block::Where::Frame(at.frame),
+        KeyMode::Static => {
+            if let Some(name) = block::first_animation(&g) {
+                return Err(static_takes_constants(name));
+            }
+            let keyed: Vec<i64> = b.keyed().into_iter().map(i64::from).collect();
+            if !keyed.is_empty() && !p.confirm {
+                return Err(confirm_loss("making the block static", &at.open.effect, &keyed));
+            }
+            block::Where::Everywhere(at.key(true)?)
+        }
+    };
+    let keyframe_created = block::set(cx, &mut at, &g, how, p.clamp, &mut clamped)?;
+    let b = at.open.block()?;
+    Ok(ParamsSetResult { values: block::values(b, at.frame.clamp(b.first(), b.last()))?, keyframe_created, clamped })
 }
 
 // ----- fx.keyframe.add / .remove / .list ----------------------------------------------------------------------------
@@ -659,6 +721,19 @@ pub(crate) struct KeyAdded {
 )]
 pub(crate) fn fx_keyframe_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAdded, CommandError> {
     let mut budget = Budget::new("adding an effect keyframe");
+    if in_blocks(cx, &p.effect_id)? {
+        let mut at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), p.frame)?;
+        let t = at.key(false)?;
+        let g = block::given(at.open.block()?, at.open.ty, &p.values, "/values", false, &mut Vec::new(), &mut budget)?;
+        if let Some((name, code)) = block::first_animation(&g)
+            .map(|n| (n, codes::ARG_INVALID))
+            .or_else(|| block::first_fixed(&g).map(|n| (n, "fx.notAnimatable")))
+        {
+            return Err(not_a_key_value(name, code));
+        }
+        let created = block::set(cx, &mut at, &g, block::Where::Key(t), false, &mut Vec::new())?;
+        return Ok(KeyAdded { frame: i64::from(t), created });
+    }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
     takes_keyframes(fx.ty)?;
@@ -666,14 +741,18 @@ pub(crate) fn fx_keyframe_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAdded, 
     let how = Reading { frames: Frames::Scene, clamp: false, pointer: "/values" };
     let g = given(&fx, &p.values, &how, &mut Vec::new(), &mut budget)?;
     if let Some((q, _)) = g.iter().find(|(_, v)| !matches!(v, Given::Number(_))) {
-        return Err(err(
-            if q.animatable { codes::ARG_INVALID } else { "fx.notAnimatable" },
-            format!("a keyframe holds one value of each parameter that takes keyframes; `{}` is not one", q.name),
-            json!({ "pointer": format!("/values/{}", q.name), "param": q.name }),
-        ));
+        return Err(not_a_key_value(q.name, if q.animatable { codes::ARG_INVALID } else { "fx.notAnimatable" }));
     }
     let created = write(cx, &fx, &g, At::Key(t))?;
     Ok(KeyAdded { frame: fx.scene_frame(t), created })
+}
+
+fn not_a_key_value(name: &str, code: &str) -> CommandError {
+    err(
+        code,
+        format!("a keyframe holds one value of each parameter that takes keyframes; `{name}` is not one"),
+        json!({ "pointer": format!("/values/{name}"), "param": name }),
+    )
 }
 
 /// `fx.keyframe.remove` parameters.
@@ -712,6 +791,13 @@ pub(crate) struct KeyRemoved {
 )]
 pub(crate) fn fx_keyframe_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemoved, CommandError> {
     let mut budget = Budget::new("removing an effect keyframe");
+    if in_blocks(cx, &p.effect_id)? {
+        let mut at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), Some(p.frame))?;
+        let t = at.key(false)?;
+        let (removed, now_static) = block::remove_key(at.open.block_mut()?, t);
+        super::fx_block::store(cx, &at.open.effect, &at.open.blocks)?;
+        return Ok(KeyRemoved { removed, now_static });
+    }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
     takes_keyframes(fx.ty)?;
@@ -772,6 +858,14 @@ pub(crate) struct KeyListResult {
 )]
 pub(crate) fn fx_keyframe_list(cx: &mut Cx, p: KeyListParams) -> Result<KeyListResult, CommandError> {
     let mut budget = Budget::new("listing effect keyframes");
+    if in_blocks(cx, &p.effect_id)? {
+        let at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), None)?;
+        let b = at.open.block()?;
+        let keyed = b.keyed();
+        budget.spend(keyed.len().saturating_mul(8))?;
+        let key = |t: u32| FxKey { frame: i64::from(t), values: block::keyed_values(b, t) };
+        return Ok(KeyListResult { keyframes: keyed.into_iter().map(key).collect() });
+    }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
     let keyed = fx.keyed();
@@ -803,7 +897,8 @@ pub(crate) struct CurveGetParams {
 pub(crate) struct CurveOut {
     /// The parameter: also the `channel` the `anim.function.*` commands take, with the effect as `nodeId`.
     param: String,
-    /// The stored curve (`null` while the parameter is constant).
+    /// The stored curve (`null` while the parameter is constant, and for every value of a particle block: its
+    /// keyframes are the fx.keyframe commands').
     function_id: Option<String>,
 }
 
@@ -826,6 +921,17 @@ pub(crate) struct CurvesResult {
 )]
 pub(crate) fn fx_curve_get(cx: &mut Cx, p: CurveGetParams) -> Result<CurvesResult, CommandError> {
     let mut budget = Budget::new("finding an effect's curves");
+    if in_blocks(cx, &p.effect_id)? {
+        // A block's values are no curves of the function editor (SI-275).
+        block::At::find(cx, &p.effect_id, p.block_id.as_deref(), None)?;
+        if let Some(name) = &p.param {
+            super::fx_block::takes_keyframes(name)?;
+        }
+        let wanted = BLOCK_VALUES.iter().filter(|q| p.param.as_ref().is_none_or(|n| n == q.name));
+        return Ok(CurvesResult {
+            curves: wanted.map(|q| CurveOut { param: q.name.to_owned(), function_id: None }).collect(),
+        });
+    }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
     if let Some(name) = &p.param
@@ -948,8 +1054,14 @@ pub(crate) fn fx_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingOut, C
     let mut removed = Vec::new();
     if new_run < run && !p.scale_keys {
         removed.extend(fx.keyed().into_iter().filter(|f| i64::from(*f) > new_run).map(|f| fx.scene_frame(f)));
+        if fx.ty.is_particles() {
+            let start = u32::try_from(p.start_frame.unwrap_or_else(|| e.start().map_or(1, i64::from))).map_err(internal)?;
+            let length = u32::try_from(new_run).map_err(internal)?;
+            let cut = super::fx_block::retimed(e, (start, length), false, false)?;
+            removed.extend(cut.dropped.iter().flat_map(|d| d.frames.iter().map(|f| i64::from(*f))));
+        }
         if !removed.is_empty() && !p.confirm {
-            return Err(confirm_loss("the shorter duration", &fx, &removed));
+            return Err(confirm_loss("the shorter duration", &fx.id, &removed));
         }
     }
     let resized = p.duration.is_some() || p.loops.is_some();

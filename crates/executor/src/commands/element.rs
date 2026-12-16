@@ -179,6 +179,12 @@ fn build(
         bar,
         slot: None,
     });
+    let mut record = to_json(&el)?;
+    if let Some(ty) = super::fx_params::FxType::of(t).filter(|ty| ty.is_particles()) {
+        // A particle effect starts with one block over its bar (06 §3.8.2).
+        let first = super::fx_block::first_block(cx, ty, bar.0, bar.1)?;
+        record["blocks"] = json!([first.record()?]);
+    }
     let mut node = TreeNode { id: id.clone(), children: Vec::new() };
     let params: &[(ParamSlot, &str)] = match t {
         ElementType::Clipping => &[(ParamSlot::Mask, "mask")],
@@ -210,7 +216,7 @@ fn build(
         node.children.push(pnode);
         extra.push(NewElement { id: pid, json: to_json(&p)?, column: false });
     }
-    Ok((NewElement { id, json: to_json(&el)?, column: t.is_cell_based() }, node))
+    Ok((NewElement { id, json: record, column: t.is_cell_based() }, node))
 }
 
 /// Where new elements go: the Timeline level (`parent`) and position (`index`), and the Exposure Sheet column they
@@ -2299,6 +2305,7 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
     let mut changes = Changes::default();
     let mut bars = Vec::new();
     let mut changed = Vec::new();
+    let mut blocks = Vec::new();
     for id in &ids {
         let e = element(&doc, id)?;
         let t = *e.element_type();
@@ -2402,6 +2409,13 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
                 ops.push(op("replace", "/channels", Some(next)));
             }
         }
+        if super::fx_params::FxType::of(t).is_some_and(super::fx_params::FxType::is_particles) {
+            // The blocks of a particle effect are its bar (06 §3.8.2).
+            let left = p.anchor == Anchor::End && ns != as_u32(usize::try_from(s).unwrap_or(1));
+            let b = super::fx_block::retimed(e, (ns, nd), left, p.keyframes == KeyMode::Scale)?;
+            ops.extend(super::fx_block::record_ops(e, &b)?);
+            blocks.push(b);
+        }
         if i64::from(nl) != loops {
             ops.push(op("replace", "/loops", Some(json!(nl))));
             // One state with `anim.loop.set` and the same events (ruling E-3).
@@ -2415,6 +2429,9 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
     }
     changes.stage(cx)?;
     state_by_scene(cx, &doc, &changed, "timing");
+    for b in &blocks {
+        super::fx_block::announce(cx, b);
+    }
     Ok(TimingResult { elements: bars })
 }
 

@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 use tt_anim::node::NodeData;
 use tt_anim::num::tidy;
 use tt_model::entities::effect::{
-    AxesTransform, BlurParams, ClippingParams, ColourTransformParams, DropShadowParams, ShakeParams,
+    AxesTransform, BlurParams, ClippingParams, ColourTransformParams, DropShadowParams, ParticleType, ShakeParams,
 };
 use tt_model::entities::element::{Element, ElementType, ParamSlot};
 use tt_model::value::Colour;
@@ -161,6 +161,16 @@ impl FxType {
         })
     }
 
+    /// The particle types it offers, its default first (06 §3.8.1); empty for every other type.
+    pub(crate) const fn particle_types(self) -> &'static [ParticleType] {
+        use ParticleType as P;
+        match self {
+            Self::NatureParticles => &[P::Rain, P::Snow, P::Hail, P::Fog, P::Cloud, P::Eruption],
+            Self::ActionParticles => &[P::Shatter, P::Magic, P::Explosion, P::Splash, P::Fire, P::Celestial],
+            _ => &[],
+        }
+    }
+
     /// The default value of every parameter: what a new element of the type stores.
     pub(crate) fn defaults(self) -> Map<String, Value> {
         let of = |v: Result<Value, serde_json::Error>| v.ok().and_then(|v| v.as_object().cloned()).unwrap_or_default();
@@ -260,6 +270,47 @@ const SHAKE: &[Param] = &[
         Some("fields"),
         "Widest displacement; each keyframe is a new jolt.",
     ),
+];
+
+/// The settings of a particle block that are the same at every frame (06 §3.8.3). `maxParticles` is held to its type's
+/// greatest, and the frames to what the block's neighbours leave (`fx_block`).
+pub(crate) const BLOCK_FIXED: &[Param] = &[
+    param(
+        "background",
+        Domain::Choice(&["transparent", "darkSkyGradient", "lightSkyGradient"]),
+        None,
+        "A sky over the whole frame behind the particles.",
+    ),
+    param(
+        "simulationStart",
+        Domain::Int(-998, 100_000),
+        Some("frames"),
+        "First frame simulated: up to 999 before the first one shown.",
+    ),
+    param("firstFrame", Domain::Int(1, 100_000), Some("frames"), "First frame shown."),
+    param("duration", Domain::Int(1, 100_000), Some("frames"), "Frames shown; the blocks after it move."),
+    param("maxParticles", Domain::Int(0, 3000), None, "The most particles alive at once; births beyond it are lost."),
+    param("lifetimeFrames", Domain::Int(-1, 512), Some("frames"), "The age a particle may reach; -1: any."),
+    param("fade", Domain::Bool, None, "Particles fade as they near that age and after landing."),
+    param("areaWidth", AREA, Some("particleUnits"), "Width of the region."),
+    param("areaHeight", AREA, Some("particleUnits"), "Height of the region, from the effect's origin up."),
+    param("areaDepth", AREA, Some("particleUnits"), "Depth of the region."),
+    param("floorLevel", AREA, Some("particleUnits"), "Height of the floor above the region's bottom."),
+];
+
+const AREA: Domain = Domain::Number(0.0, 1999.0);
+const DIRECTION: Domain = Domain::Number(-1000.0, 1000.0);
+
+/// The values of a particle block that take keyframes (06 §3.8.4), in the model's order.
+pub(crate) const BLOCK_VALUES: &[Param] = &[
+    animated("intensity", Domain::Number(0.0, 999.0), None, "Particles born a frame."),
+    animated("scale", Domain::Number(0.0, 199.0), Some("percent"), "Sprite size."),
+    animated("bounciness", Domain::Number(0.0, 99.0), Some("percent"), "The part of the speed a bounce keeps."),
+    animated("speedMin", Domain::Number(0.0, 199.0), Some("particleUnitsPerFrame"), "Least speed at birth."),
+    animated("speedMax", Domain::Number(0.0, 199.0), Some("particleUnitsPerFrame"), "Greatest speed at birth."),
+    animated("directionEW", DIRECTION, None, "Direction of emission and wind: east."),
+    animated("directionNS", DIRECTION, None, "Direction of emission and wind: up."),
+    animated("directionFB", DIRECTION, None, "Direction of emission and wind: towards the camera."),
 ];
 
 /// The range of an animatable effect parameter by channel name: the names differ between the types, so the function
@@ -546,20 +597,79 @@ pub(crate) struct TypeDescriptor {
 pub(crate) struct ParticleTypeInfo {
     /// The type.
     #[serde(rename = "type")]
-    ty: tt_model::entities::effect::ParticleType,
+    ty: ParticleType,
     /// The most particles one block may hold.
     max_particles: u32,
+    /// Its variants, the default first; empty for a type without.
+    variants: Vec<&'static str>,
+    /// A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit`
+    /// beside the usual members. The frames have no default.
+    params_schema: Value,
+    /// The numbers of its behaviour that no command changes.
+    constants: Vec<TypeConstant>,
 }
 
-fn particle_types(ty: FxType) -> Option<Vec<ParticleTypeInfo>> {
-    use tt_model::entities::effect::ParticleType as P;
-    let list: &[P] = match ty {
-        FxType::NatureParticles => &[P::Rain, P::Snow, P::Hail, P::Fog, P::Cloud, P::Eruption],
-        FxType::ActionParticles => &[P::Shatter, P::Magic, P::Explosion, P::Splash, P::Fire, P::Celestial],
-        _ => return None,
+/// A number of a particle type's own.
+#[derive(Debug, Serialize, JsonSchema)]
+pub(crate) struct TypeConstant {
+    /// Its name.
+    name: &'static str,
+    /// Its value.
+    value: f64,
+    /// What it is.
+    about: &'static str,
+}
+
+/// What a new block of a type has, by parameter name; the frames depend on where it goes.
+fn block_defaults(ty: ParticleType) -> Map<String, Value> {
+    let Some(kind) = tt_fx::types::Kind::new(ty, None) else { return Map::new() };
+    let d = kind.defaults();
+    let ([width, height, depth], [ew, ns, fb]) = (d.area, d.values.direction);
+    [
+        ("background", json!("transparent")),
+        ("maxParticles", json!(d.max_particles)),
+        ("lifetimeFrames", json!(d.lifetime)),
+        ("fade", json!(d.fade)),
+        ("areaWidth", json!(width)),
+        ("areaHeight", json!(height)),
+        ("areaDepth", json!(depth)),
+        ("floorLevel", json!(d.floor)),
+        ("intensity", json!(d.values.intensity)),
+        ("scale", json!(d.values.scale)),
+        ("bounciness", json!(d.values.bounciness)),
+        ("speedMin", json!(d.values.speed_min)),
+        ("speedMax", json!(d.values.speed_max)),
+        ("directionEW", json!(ew)),
+        ("directionNS", json!(ns)),
+        ("directionFB", json!(fb)),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_owned(), v))
+    .collect()
+}
+
+fn particle_type(ty: ParticleType, defaults: bool) -> ParticleTypeInfo {
+    use tt_fx::types::{Kind, cap, variants};
+    let values = if defaults { block_defaults(ty) } else { Map::new() };
+    let of = |p: &Param| {
+        let most = Param { domain: Domain::Int(0, i32::try_from(cap(ty)).unwrap_or(i32::MAX)), ..*p };
+        let p = if p.name == "maxParticles" { &most } else { p };
+        (p.name.to_owned(), p.schema(values.get(p.name)))
     };
-    let of = |t: &P| ParticleTypeInfo { ty: *t, max_particles: if matches!(t, P::Fog | P::Cloud) { 50 } else { 3000 } };
-    Some(list.iter().map(of).collect())
+    let properties: Map<String, Value> = BLOCK_FIXED.iter().chain(BLOCK_VALUES).map(of).collect();
+    let constants = Kind::new(ty, None).map_or(&[][..], |k| k.constants());
+    ParticleTypeInfo {
+        ty,
+        max_particles: cap(ty),
+        variants: variants(ty).to_vec(),
+        params_schema: json!({ "type": "object", "additionalProperties": false, "properties": properties }),
+        constants: constants.iter().map(|c| TypeConstant { name: c.name, value: c.value, about: c.about }).collect(),
+    }
+}
+
+fn particle_types(ty: FxType, defaults: bool) -> Option<Vec<ParticleTypeInfo>> {
+    let list = ty.particle_types();
+    (!list.is_empty()).then(|| list.iter().map(|t| particle_type(*t, defaults)).collect())
 }
 
 fn descriptor(ty: FxType, defaults: bool) -> TypeDescriptor {
@@ -578,7 +688,7 @@ fn descriptor(ty: FxType, defaults: bool) -> TypeDescriptor {
         },
         slots: ty.slots().to_vec(),
         params_schema: json!({ "type": "object", "additionalProperties": false, "properties": properties }),
-        particle_types: particle_types(ty),
+        particle_types: particle_types(ty, defaults),
     }
 }
 
@@ -661,6 +771,7 @@ pub(crate) fn fx_types_get(_cx: &mut Cx, p: TypesGetParams) -> Result<TypeDescri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tt_model::entities::effect::DYNAMIC_PARAMS;
 
     /// The table names exactly the stored members, marks exactly the model's channels as animatable, and every default
     /// passes its own check unchanged.
@@ -683,6 +794,27 @@ mod tests {
                 let v = p.check(&defaults[p.name], false, &mut clamped, "/x").unwrap();
                 assert_eq!((&v, clamped.len()), (&defaults[p.name], 0), "{ty:?} {}", p.name);
             }
+        }
+    }
+
+    /// A block's table is the model's: the fixed settings are its stored members, the keyframed values its names and
+    /// ranges, and the defaults of every type pass their own check.
+    #[test]
+    fn the_block_table_is_the_models() {
+        let stored: Vec<(&str, f64, f64)> = DYNAMIC_PARAMS.to_vec();
+        let own: Vec<(&str, f64, f64)> =
+            BLOCK_VALUES.iter().map(|p| p.range().map(|(a, b)| (p.name, a, b)).unwrap()).collect();
+        assert_eq!(own, stored);
+        for ty in FxType::ALL.into_iter().flat_map(|t| t.particle_types()) {
+            let defaults = block_defaults(*ty);
+            for p in BLOCK_FIXED.iter().chain(BLOCK_VALUES) {
+                let Some(v) = defaults.get(p.name) else {
+                    assert!(["simulationStart", "firstFrame", "duration"].contains(&p.name), "{}", p.name);
+                    continue;
+                };
+                assert_eq!(p.check(v, false, &mut Vec::new(), "/x").unwrap(), *v, "{ty:?} {}", p.name);
+            }
+            assert!(defaults["maxParticles"].as_u64().unwrap() <= u64::from(tt_fx::types::cap(*ty)));
         }
     }
 
