@@ -39,7 +39,17 @@
     "10": {
       "status": "DONE",
       "note": "External deletion and external set with pending edits exercised; preview clearing, notices and responsiveness captured."
+    },
+    "11": {
+      "status": "DONE",
+      "note": "Captured Red, Fade and Tex, then physically resized to the minimum. Enabled controls were reached by real Tab and their visible positions recorded; layout judged from this run's captures."
     }
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "P3",
+      "title": "The target-deletion notice disappears with the editor",
+      "body": "Requirement: design note 3 section 4.2 says, \"A deletion closes the editor with \\\"The colour was deleted\\\".\"\n\nReproduce: open Red in the editor, drag a pending colour, then delete Red through colour.swatch.delete. The preview clears and the editor closes, but the main window still says \"Colour opened\" and shows no deletion notice. Expected the specified deletion message to reach the person. The editor sets its own line before colourEditorDone closes its OS window; no surviving window displays it. Evidence: reviews/evidence/M7-C7.1b-r2-live/step10.json (deletenotice and deleteresponsive), step10-deletecleared-drawingView.png."
+    }
+  ]
 }

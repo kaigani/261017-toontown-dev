@@ -190,7 +190,7 @@ async def run_step(t,n):
             for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)
             button(False,h=h);await asyncio.sleep(.6);t.rec(name+'MinViewport',t.js('({w:innerWidth,h:innerHeight})'));await t.shot(name+'-minimum',None)
             # Read all field positions after real Tabs scroll each control into sight.
-            ids=t.js('[...document.querySelectorAll("input,select,button")].filter(e=>e.dataset.ttId&&!e.disabled).map(e=>e.dataset.ttId)')
+            ids=t.js('[...document.querySelectorAll("input,select,button")].filter(e=>e.dataset.ttId&&!e.disabled&&(e.type!=="radio"||e.checked)).map(e=>e.dataset.ttId)')
             reached=[]
             for ident in ids:tabto(t,ident);reached.append({'id':ident,'rect':t.rect(ident)})
             t.rec(name+'Reachable',reached)
@@ -234,9 +234,9 @@ async def run_step(t,n):
                 await c('view.zoom.set',{'viewId':view,'zoom':zoom});await c('view.pan.set',{'viewId':view,'centre':{'x':230 if view=='drawingView' else 2.3,'y':0}})
                 ss,_=await pixels(t,label,view,pts);await expected(t,ss,i['day'])
         await c('colour.swatch.set',{'colourId':i['Tex'],'tile':True});await c('colour.paint.apply',{'objectIds':[i['TexZone']],'colourId':i['Tex']});mp=await mapping(t,'Tex');t.rec('tileMapping',mp)
-        mat=list(mp['matrix']);mat[0]=50;mat[3]=-40;await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat,'tile':True}})
+        mat=list(mp['matrix']);mat[0]=50;mat[3]=-40;await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat}})
         for tile in (True,False):
-            await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat,'tile':tile}})
+            await c('colour.swatch.set',{'colourId':i['Tex'],'tile':tile});await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat}})
             for view in ('drawingView','cameraView'):await c('view.zoom.set',{'viewId':view,'zoom':1});await pixels(t,'tile'+str(tile),view,pts)
         t.rec('render',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step15-render.png'),'onConflict':'overwrite'}))
     elif n==16:

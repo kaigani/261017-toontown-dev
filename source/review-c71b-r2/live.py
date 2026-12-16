@@ -98,7 +98,7 @@ class Test:
                     if 0<=x<im.width and 0<=y<im.height:pts.append({'fraction':[fx,fy],'rgb':im.getpixel((x,y))})
             samples[row['text']]=pts
         self.out.setdefault('pixelSamples',{})[label]={'chips':samples,'size':list(im.size),'clip':r}
-        if id is None:
+        if id is None and self.js('!!'+self.q('drawingView.canvas')):
             m=(await self.c('draw.viewMapping.get',{'view':'drawingView'})).get('drawingToView')
             if m:
                 cv=self.rect('drawingView.canvas');rects={}
