@@ -45,10 +45,11 @@ async def shadow_drag(t,part,click=None):
         cs=[h['at'] for h in handles if h['kind']=='corner'];at=[sum(p[k] for p in cs)/len(cs) for k in (0,1)]
     else:at=next(h['at'] for h in handles if h['kind']==part and h['index']==1)
     canvas=t.rect('cameraView.canvas');a=[canvas['x']+at[0],canvas['y']+at[1]];b=[a[0]+36,a[1]+20]
-    t.move(*a);L.button(True,h=t.handle)
+    before=await pic(t);t.move(*a);L.button(True,h=t.handle)
     for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h=t.handle)
     await asyncio.sleep(.7);aa=await pic(t);L.button(False,h=t.handle);await asyncio.sleep(.7);bb=await pic(t)
     await image_check(t,'shadow-'+part,aa,bb)
+    t.check('shadow '+part+' picture actually moved',before!=aa)
 
 async def place(t,width):
     await t.c('view.transform.reset',{'viewId':'cameraView'});zoom=1
@@ -266,8 +267,13 @@ async def run_case(t,n):
             param=SLIDERS[ty];reach(t,'properties.effect.'+param+'.function');t.click('properties.effect.'+param+'.function');await asyncio.sleep(.7);t.rec(ty+'function',t.js('document.body.innerText'));t.rec(ty+'functionCommands',[x for x in t.page.calls if x.get('command')=='anim.functionEditor.open'])
     elif n==8:
         for part in ['side','corner','inside']:
-            await reopened(t);await effect(t,'dropShadow',{'opacity':100});await shadow_drag(t,part)
-        t.rec('clicksPending','click picking to be exercised separately')
+            await reopened(t);fx=await effect(t,'dropShadow',{'opacity':100,'colour':'#203050FF'});await shadow_drag(t,part)
+        await reopened(t);fx=await effect(t,'dropShadow',{'opacity':100,'colour':'#203050FF'});await c('anim.tool.set',{'tool':'transform'})
+        await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});m=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView']
+        points={'Bob':D.c42.apply(m,-220,-70),'empty':D.c42.apply(m,20,-70)}
+        for name,pt in points.items():
+            await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.5);r=t.rect('cameraView.canvas');t.move(r['x']+pt[0],r['y']+pt[1]);L.button(True,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5)
+            st=await c('app.state.get',{});t.rec(name+'Pick',st);selection=st['selection']['ids'];t.check(name+' click picks content',t.ids['Bob'] in selection if name=='Bob' else len(selection)==0)
     elif n==9:await working(t)
     elif n==40:
         for ty in ['colourTransform','dropShadow','blur','shake']:
@@ -285,4 +291,10 @@ async def run_case(t,n):
         await remount_view(t);await asyncio.sleep(2)
         fresh=await pic(t);t.rec('afterRemount',summary(t));await image_check(t,'reopen-remount',stale,fresh)
         t.check('remount changes stale picture without document edit',stale!=fresh)
+    elif n==55:
+        await reopened(t);fx=await effect(t,'blur',{'radius':4});before=await pic(t);v=await c('fx.params.get',{'effectId':fx,'frame':4})
+        held(t,'properties.effect.radius.slider',.65);during=await pic(t);t.rec('heldParams',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec('committedBefore',v)
+        L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5);after=await pic(t)
+        t.check('camera screenshot includes held preview',before!=during);t.check('escape camera equals committed before',before==after)
+        await image_check(t,'committed-vs-agent-held',before,during)
     else:raise RuntimeError('case not implemented')
