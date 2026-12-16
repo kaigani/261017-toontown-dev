@@ -164,11 +164,13 @@ pub(crate) struct Library {
     presets: Vec<Preset>,
 }
 
-/// The library of the settings file; an entry that is not a preset is left out, as a stale binding is.
-pub(crate) fn from_stored(d: &Value) -> Library {
+/// The library of the settings file, and how many of its entries are not in it: one that is not a preset, or is past the
+/// library's bound, is left out.
+pub(crate) fn from_stored(d: &Value) -> (Library, usize) {
     let mut lib = Library { next: d.get("next").and_then(Value::as_u64).unwrap_or(0), presets: Vec::new() };
     let mut seen = BTreeSet::new();
-    for v in d.get("presets").and_then(Value::as_array).into_iter().flatten().take(MAX_PRESETS) {
+    let stored = d.get("presets").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    for v in stored.iter().take(MAX_PRESETS) {
         let Ok(mut p) = serde_json::from_value::<Preset>(v.clone()) else { continue };
         let Some(n) = p.id.strip_prefix("user.").and_then(|n| n.parse::<u64>().ok()) else { continue };
         if check(&mut p, "").is_err() || !seen.insert(p.id.clone()) || lib.clash(&p, &p.name).is_some() {
@@ -177,7 +179,10 @@ pub(crate) fn from_stored(d: &Value) -> Library {
         lib.next = lib.next.max(n.saturating_add(1));
         lib.presets.push(p);
     }
-    lib
+    // A file whose list is not one holds something too.
+    let other = d.get("presets").is_some_and(|p| !p.is_array());
+    let left_out = stored.len().saturating_sub(lib.presets.len()).saturating_add(usize::from(other));
+    (lib, left_out)
 }
 
 impl Library {
@@ -1412,12 +1417,12 @@ mod tests {
         }
         lib.presets.remove(0);
         let mut v = serde_json::to_value(&lib).unwrap();
-        assert_eq!(from_stored(&v), lib);
+        assert_eq!(from_stored(&v).0, lib);
         v["presets"].as_array_mut().unwrap().extend([
             json!({ "id": "user.9", "name": "Bad", "effectType": "blur", "dynamic": { "radius": { "value": 101 } } }),
             json!({ "id": "other", "name": "Bad", "effectType": "blur" }),
             json!(7),
         ]);
-        assert_eq!(from_stored(&v), lib);
+        assert_eq!(from_stored(&v).0, lib);
     }
 }

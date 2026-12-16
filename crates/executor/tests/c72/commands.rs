@@ -506,3 +506,79 @@ fn no_generated_name_of_an_effect_passes_twenty_characters() {
     let name = element(&h, r["createdIds"][0].as_str().unwrap())["name"].clone();
     assert_eq!(name, format!("{}-2", "m".repeat(18)));
 }
+
+/// Ruling G-35 item 10: a preset file with entries that do not read is kept aside, whole, before it is written again, and
+/// the person is told where; a file that all reads is written in place. Where the file cannot be moved it is left as it
+/// is and that is said once.
+#[test]
+fn a_preset_file_that_does_not_all_read_is_kept_before_it_is_written() {
+    use crate::c13_support::{spawn as fresh, tmp};
+    let spawn = |d: &std::path::Path| {
+        let h = fresh(d);
+        assert!(h.open_document(tt_model::fixture::sample_document(1).unwrap(), None, false).is_ok());
+        h
+    };
+    let d = tmp();
+    let dir = tt_executor::UserDirs::under(&d).settings;
+    let path = dir.join("effectPresets.json");
+    let body = |name: &str| json!({ "name": name, "effectType": "blur", "static": {}, "dynamic": {} });
+    let names = |h: &tt_executor::ExecutorHandle| -> Vec<String> {
+        let r = ok(h, "fx.preset.list", json!({ "effectType": "blur" }));
+        let user = r["presets"].as_array().unwrap().iter().filter(|p| p["source"] == "user");
+        user.map(|p| p["name"].as_str().unwrap().to_owned()).collect()
+    };
+    let make = |h: &tt_executor::ExecutorHandle, name: &str| -> Vec<Value> {
+        let e = events(h, || {
+            ok(h, "fx.preset.create", json!({ "name": name, "body": body(name) }));
+            ok(h, "app.state.get", json!({}));
+        });
+        named(&e, "ui.message.shown").into_iter().filter(|m| m["messageId"] == "prefs.corrupt").collect()
+    };
+    let aside = || -> Vec<std::path::PathBuf> {
+        let all = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path());
+        all.filter(|p| p.file_name().unwrap().to_string_lossy().starts_with("effectPresets.corrupt-")).collect()
+    };
+    let h = spawn(&d);
+    assert_eq!((make(&h, "One"), make(&h, "Two")), (vec![], vec![]));
+    drop(h);
+    // Another version's preset, of an effect this one does not have.
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    v["data"]["presets"][0]["effectType"] = json!("glimmer");
+    let damaged = v.to_string();
+    std::fs::write(&path, &damaged).unwrap();
+    let h = spawn(&d);
+    assert_eq!(names(&h), ["Two"]);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), damaged, "reading changes nothing");
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Held by another program that lets it be read, not moved.
+        let held = std::fs::OpenOptions::new().read(true).share_mode(1).open(&path).unwrap();
+        let told = make(&h, "Three");
+        assert_eq!(told.len(), 1, "{told:?}");
+        assert!(told[0]["details"]["notKept"].is_string(), "{told:?}");
+        assert_eq!(make(&h, "Four").len(), 0, "said once");
+        assert_eq!((names(&h).len(), aside().len()), (3, 1), "a copy is made, once");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), damaged, "left as it is");
+        drop((held, h));
+    }
+    #[cfg(not(windows))]
+    drop(h);
+    let before = aside();
+    let h = spawn(&d);
+    assert_eq!(names(&h), ["Two"]);
+    let told = make(&h, "Five");
+    assert_eq!(told.len(), 1, "{told:?}");
+    assert_eq!((&told[0]["details"]["reason"], &told[0]["details"]["unread"]), (&json!("entries"), &json!(1)));
+    let kept: Vec<_> = aside().into_iter().filter(|p| !before.contains(p)).collect();
+    assert_eq!(told[0]["details"]["keptAt"], json!(kept[0].to_string_lossy()));
+    assert_eq!((kept.len(), std::fs::read_to_string(&kept[0]).unwrap()), (1, damaged));
+    assert_eq!(make(&h, "Six").len(), 0);
+    let all = names(&h);
+    drop(h);
+    let h = spawn(&d);
+    assert_eq!(names(&h), all, "what could be read and what was added");
+    assert_eq!((make(&h, "Seven").len(), aside().len()), (0, before.len() + 1));
+    drop(h);
+    let _ = std::fs::remove_dir_all(d);
+}

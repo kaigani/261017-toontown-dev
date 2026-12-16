@@ -88,6 +88,9 @@ pub(crate) struct Settings {
     pub keymap: crate::keymap::Overrides,
     /// The user's effect presets (06 §3.7; `effectPresets.json`, M7 C7.2a).
     pub effect_presets: std::sync::Arc<crate::commands::fx_preset::Library>,
+    /// Entries of that file the library left out: the file is kept aside before it is written again (ruling G-35
+    /// item 10).
+    pub presets_left_out: usize,
     /// Suppressed message ids (01 §9.4) and first-run flags (01 §11), kept in `state.json`.
     pub suppressed: std::collections::BTreeSet<String>,
     /// First-run flags (01 §1.1, §11).
@@ -295,7 +298,9 @@ impl Env {
                     "workspaces" => self.settings.workspaces = Some(d),
                     "drawing" => self.settings.drawing = Some(d),
                     "effectPresets" => {
-                        self.settings.effect_presets = crate::commands::fx_preset::from_stored(&d).into();
+                        let (library, left_out) = crate::commands::fx_preset::from_stored(&d);
+                        self.settings.effect_presets = library.into();
+                        self.settings.presets_left_out = left_out;
                     }
                     _ => {}
                 },
@@ -352,6 +357,46 @@ impl Env {
         if let Err(e) = settings::write(&self.dirs.settings, "workspaces", data) {
             self.save_failed("workspaces", &e);
         }
+    }
+
+    /// Before the first write over a preset file some entries of which could not be read, keeps the file aside and says
+    /// so. Whether the file may be written: not when it could not be kept.
+    fn keep_unread_presets(&mut self) -> bool {
+        let n = self.settings.presets_left_out;
+        if n == 0 {
+            return true;
+        }
+        // Tried once in a run: the attempt can leave a copy although the file itself stays.
+        if self.settings.save_failed.contains("effectPresets") {
+            return false;
+        }
+        let path = self.dirs.settings.join("effectPresets.json");
+        if !path.exists() {
+            return true;
+        }
+        let (text, details, kept) = match settings::set_aside(&path) {
+            Ok(at) => (
+                format!("{n} of the stored effect presets could not be read; the file that holds them was kept aside."),
+                json!({ "kind": "effectPresets", "reason": "entries", "unread": n, "keptAt": at.to_string_lossy() }),
+                true,
+            ),
+            Err(why) => (
+                format!(
+                    "{n} of the stored effect presets could not be read, and the file that holds them could not be kept aside ({why}). It is left as it is: changes to the presets apply until the application quits."
+                ),
+                json!({ "kind": "effectPresets", "reason": "entries", "unread": n, "notKept": why }),
+                false,
+            ),
+        };
+        if kept {
+            self.settings.presets_left_out = 0;
+        }
+        if !kept {
+            self.settings.save_failed.insert("effectPresets".to_owned());
+        }
+        self.settings.notices.push(json!({ "messageId": "prefs.corrupt", "severity": "warning", "text": text,
+            "details": details, "source": "user", "suppressed": false }));
+        kept
     }
 
     fn save_failed(&mut self, kind: &str, e: &tt_model::ModelError) {
@@ -416,7 +461,9 @@ impl Env {
             }
             crate::cx::SettingsChange::EffectPresets(p) => {
                 self.settings.effect_presets = p;
-                self.save("effectPresets");
+                if self.keep_unread_presets() {
+                    self.save("effectPresets");
+                }
             }
             crate::cx::SettingsChange::Suppressed(s) => {
                 self.settings.suppressed = s;
