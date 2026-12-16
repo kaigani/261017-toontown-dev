@@ -596,9 +596,9 @@ pub(crate) fn hits_in(
     let cache = cx.planar_cache();
     let mut hits = Vec::new();
     let shown = |v: Verdict| v == Verdict::Drawn || (around && v == Verdict::OutOfFrame);
-    // Whether each clip lets the point through (06 §6.8), asked once and only when something under it is hit.
+    // What the effects above leave to be seen at the point (06 §6.8), asked only when something under them is hit.
     let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let mut open: std::collections::BTreeMap<usize, bool> = std::collections::BTreeMap::new();
+    let mut sight = render_list::Sight::new(doc, blobs, &cache, list, pixel);
     for en in list.entries.iter().rev().filter(|en| shown(en.verdict)) {
         let (Some(m), Some(did)) = (en.to_pixel, en.drawing.as_ref()) else { continue };
         let Some(d) = doc.drawing(did) else { continue };
@@ -629,25 +629,12 @@ pub(crate) fn hits_in(
         }
         let zones = crate::planar::drawing_zones(&cache, d)?;
         let found = super::colour::hits(d, &zones, q, 0.0, false)?;
-        let mut through = true;
-        for at in en.clips.iter().filter(|_| !found.is_empty()) {
-            through = through
-                && match (open.get(at), list.clips.get(*at)) {
-                    (Some(o), _) => *o,
-                    (None, Some(clip)) => {
-                        let o = render_list::lets_through(doc, blobs, &cache, list, clip, pixel)?;
-                        open.insert(*at, o);
-                        o
-                    }
-                    (None, None) => true,
-                };
-        }
-        if !through {
+        if found.is_empty() || !sight.through(en)? {
             continue;
         }
         for hit in found {
             let kind = hit.kind.as_str();
-            if kind == "bitmap" && !bitmap_opaque(cx, d, &hit.id, q) {
+            if kind == "bitmap" && !bitmap_opaque(cx, d, &hit.id, q) || sight.faded(en, d, &zones, &hit.id, q)? {
                 continue;
             }
             hits.push(HitOut {

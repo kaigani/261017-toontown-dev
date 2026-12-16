@@ -60,6 +60,18 @@ impl ColourTransform {
         if a > 0.0 { self.channel(3, a) } else { 0.0 }
     }
 
+    /// Whether it makes something that is seen, of one level of alpha or more, fully transparent.
+    #[must_use]
+    pub fn fades(&self) -> bool {
+        self.alpha(1.0) < 0.5
+    }
+
+    /// Whether `alpha`, on the 0-255 scale, is seen before it and fully transparent after it.
+    #[must_use]
+    pub fn fades_out(&self, alpha: f64) -> bool {
+        alpha >= 0.5 && self.alpha(alpha) < 0.5
+    }
+
     /// A straight-alpha colour transformed; one with alpha 0 is unchanged (06 §3.2).
     #[must_use]
     pub fn apply(&self, colour: [u8; 4]) -> [u8; 4] {

@@ -169,3 +169,47 @@ fn places(c0: &Rgba, c1: &Rgba, t: &ColourTransform) -> Vec<f64> {
     at.sort_by(f64::total_cmp);
     at
 }
+
+impl Paint {
+    /// The paint's alpha at a point of the space its mapping leads to, on the 0-255 scale and before any blending: a
+    /// solid's own, a gradient's between its stops, and the alpha of the texel at the point (0 beside an image that
+    /// does not repeat).
+    #[must_use]
+    pub fn alpha_at(&self, x: f64, y: f64) -> f64 {
+        let unit = |m: &[f64; 6]| {
+            let det = m[0] * m[3] - m[1] * m[2];
+            let (dx, dy) = (x - m[4], y - m[5]);
+            (det != 0.0 && det.is_finite()).then(|| ((m[3] * dx - m[2] * dy) / det, (m[0] * dy - m[1] * dx) / det))
+        };
+        match self {
+            Self::Solid(c) => f64::from(c[3]),
+            Self::Linear { stops, unit_to_pixel } => unit(unit_to_pixel).map_or(0.0, |(u, _)| stop_alpha(stops, u)),
+            Self::Radial { stops, unit_to_pixel } => unit(unit_to_pixel)
+                .map_or(0.0, |(u, v)| stop_alpha(stops, 2.0 * ((u - 0.5).powi(2) + (v - 0.5).powi(2)).sqrt())),
+            Self::Image { rgba, width, height, unit_to_pixel, repeat } => {
+                let Some((u, v)) = unit(unit_to_pixel) else { return 0.0 };
+                let (u, v) = if *repeat { (u - u.floor(), v - v.floor()) } else { (u, v) };
+                if !((0.0..=1.0).contains(&u) && (0.0..=1.0).contains(&v)) {
+                    return 0.0;
+                }
+                let at = |t: f64, n: u16| ((t * f64::from(n)) as usize).min(usize::from(n).saturating_sub(1));
+                let texel = at(v, *height) * usize::from(*width) + at(u, *width);
+                rgba.get(texel * 4 + 3).copied().map_or(0.0, f64::from)
+            }
+        }
+    }
+}
+
+/// The alpha of a gradient's stops at `t`, held before the first and after the last.
+fn stop_alpha(stops: &[(f32, Rgba)], t: f64) -> f64 {
+    let after = stops.iter().position(|(at, _)| f64::from(*at) > t).unwrap_or(stops.len());
+    let (before, next) = (after.checked_sub(1).and_then(|i| stops.get(i)), stops.get(after));
+    match (before, next) {
+        (Some((a, c)), Some((b, d))) => {
+            let (a, b) = (f64::from(*a), f64::from(*b));
+            f64::from(c[3]) + (f64::from(d[3]) - f64::from(c[3])) * (t - a) / (b - a)
+        }
+        (Some((_, c)), None) | (None, Some((_, c))) => f64::from(c[3]),
+        (None, None) => 0.0,
+    }
+}

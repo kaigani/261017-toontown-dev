@@ -334,7 +334,8 @@ Where the code settles or differs from §4.1 to §4.6; the rest is as written th
 **Shadow and hit tests (§6, §7)**
 - `fx.shadowDegenerate {effectId}` is in `result.warnings` of the render and of `fx.renderList.get`'s build. No
   silhouette is drawn; the elements are.
-- An element whose colour transforms leave it an opacity of 0 is missed as a whole.
+- An element whose colour transforms leave it an opacity of 0 is missed as a whole; any other by the alpha at the
+  point (§7).
 
 **The 8-bit worst case (§10, G-10 condition 5).** Against the same formula in f64: an alpha multiplier of 4 differs by at
 most 3.44 levels, and no pixel of 256 by more than 4. An *added* alpha is the worse case, since a nearly clear pixel
@@ -439,7 +440,11 @@ Hit results match the visible picture:
 - Blur does not change what is hit: the unblurred geometry decides (a blurred edge has no edge to click).
 - Shake: the displaced geometry is hit, as drawn.
 - A colour transform whose result has alpha 0 at the point makes that point miss, as a transparent bitmap pixel does
-  (line 873).
+  (line 873; ruling G-35 item 3). The alpha is the one at the point: of the object's own paint (a solid, a gradient
+  between its stops, the texel of a texture or a bitmap under the point, as for a transparent bitmap pixel: the
+  picture's smoothing can show a trace up to half a texel beside it) under the transforms without a flatten, and of the one
+  flattened picture of the pixel under a transform with it, so two thin squares over each other are hit where they are
+  seen together. An object whose paint was clear before any transform is hit as without effects.
 - With the all-effects switch off (the window), the draft list decides.
 
 ## 8. Draft, final and the all-effects switch

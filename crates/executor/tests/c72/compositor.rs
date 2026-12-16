@@ -671,3 +671,71 @@ fn edges(h: &ExecutorHandle) {
     let p = json!({ "nodeIds": [corner], "target": "static", "position": { "x": 5.8, "y": 3.2 }, "rotation": 33, "skew": 20 });
     ok(h, "anim.transform.set", p);
 }
+
+/// 06 §6.8 line 874 (ruling G-35 item 3): what a colour transform makes clear is not picked, by the alpha the paint has
+/// at the point. Each square is asked along a line, and a click finds it exactly where the picture shows it.
+#[test]
+fn what_a_colour_transform_makes_clear_is_not_picked() {
+    let dir = crate::c13_support::tmp();
+    let file = dir.join("ramp.png");
+    // The alpha falls from 255 by 4 a column; a column is narrower than a pixel of the picture, so its smoothing between
+    // two columns shows nothing the texel under the point does not.
+    let ramp: Vec<u8> = (0..64 * 64).flat_map(|i| [40, 120, 200, 255 - 4 * u8::try_from(i % 64).unwrap()]).collect();
+    std::fs::write(&file, tt_render::encode_png(&ramp, 64, 64).unwrap()).unwrap();
+    let stops = json!([{ "position": 0, "rgba": "#2060A0FF" }, { "position": 1, "rgba": "#2060A000" }]);
+    let paints = [
+        ("solid", json!({ "rgba": "#20406040" }), -128, 0),
+        ("solid", json!({ "rgba": "#20406040" }), -63, 16),
+        ("solid", json!({ "rgba": "#20406040" }), -64, 0),
+        ("linearGradient", json!({ "stops": stops }), -128, 8),
+        // Its end reaches the corners (SI-064): half of it is 0.71 of the half side.
+        ("radialGradient", json!({ "stops": stops }), -128, 12),
+        ("texture", json!({ "image": file.to_string_lossy(), "tile": false }), -130, 8),
+    ];
+    for (kind, value, add, seen) in paints {
+        let h = fixture();
+        clear(&h);
+        let c = json!({ "kind": kind, "value": value, "makeCurrent": false });
+        let c = ok(&h, "colour.swatch.create", c)["colourId"].as_str().unwrap().to_owned();
+        square(&h, "Low", 150.0, &c);
+        over(&h, "colourTransform", "Thin", &["Low"], json!({ "addAlpha": add, "flatten": false }));
+        let img = picture(&h, 1);
+        let mut found = 0;
+        for i in 0..16 {
+            // More than a pixel from each place an alpha reaches zero at, and from the square's sides.
+            let x = -1.35 + 0.18 * f64::from(i);
+            let shown = at(&img, x, 0.1)[3] > 0;
+            assert_eq!(!hits(&h, 1, x, 0.1).is_empty(), shown, "{kind}, alpha {add}, at {x}");
+            found += usize::from(shown);
+        }
+        assert_eq!(found, seen, "{kind}, alpha {add}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The same for a pencil line, and under a flattening transform, where the picture of all the elements counts: two thin
+/// ones over each other are seen where one alone is not.
+#[test]
+fn a_flattened_picture_is_picked_where_it_is_seen() {
+    let h = fixture();
+    clear(&h);
+    let c = json!({ "kind": "solid", "value": { "rgba": "#20406040" }, "makeCurrent": false });
+    let c = ok(&h, "colour.swatch.create", c)["colourId"].as_str().unwrap().to_owned();
+    square(&h, "Low", 150.0, &c);
+    square(&h, "Top", 50.0, &c);
+    let fx = over(&h, "colourTransform", "Thin", &["Top", "Low"], json!({ "addAlpha": -80, "flatten": true }));
+    let img = picture(&h, 1);
+    assert!(at(&img, 0.1, 0.1)[3] > 0 && at(&img, 1.1, 0.1)[3] == 0);
+    assert_eq!((hits(&h, 1, 0.1, 0.1), hits(&h, 1, 1.1, 0.1)), (vec!["Top".to_owned(), "Low".to_owned()], vec![]));
+    ok(&h, "fx.params.set", json!({ "effectId": fx, "values": { "flatten": false } }));
+    assert_eq!(hits(&h, 1, 0.1, 0.1), Vec::<String>::new(), "each by itself is clear");
+    ok(&h, "fx.params.set", json!({ "effectId": fx, "values": { "addAlpha": 0 } }));
+    assert_eq!(hits(&h, 1, 1.1, 0.1), ["Low"]);
+
+    let line = json!({ "elementId": el("Low"), "frame": 1, "kind": "pencil", "fit": false, "layer": "new",
+        "thickness": 20, "colourId": c, "points": [{ "x": -250, "y": 200 }, { "x": 250, "y": 200 }] });
+    ok(&h, "draw.stroke.add", line);
+    assert_eq!(hits(&h, 1, 2.1, 2.0), ["Low"], "a line");
+    ok(&h, "fx.params.set", json!({ "effectId": fx, "values": { "addAlpha": -64 } }));
+    assert_eq!((at(&picture(&h, 1), 2.1, 2.0)[3], hits(&h, 1, 2.1, 2.0).len()), (0, 0), "a clear one");
+}

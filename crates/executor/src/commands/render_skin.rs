@@ -318,6 +318,13 @@ impl SkinPlacement {
         P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
     }
 
+    /// The point of the element's drawing (drawing units) that output pixel `pixel` shows undeformed: where a paint that
+    /// does not follow the bones is read (03 §7.5).
+    pub(crate) fn fixed_of_pixel(&self, pixel: P) -> P {
+        let invert = crate::commands::render::invert;
+        Affine(invert(self.rest_affine().0)).apply(Affine(invert(self.to_pixel.0)).apply(pixel))
+    }
+
     /// The point of the element's drawing (drawing units) whose deformed place is output pixel `pixel`, for a hit test
     /// on the deformed skin (one answer with the render): from the undeformed placement, Newton steps until the residual
     /// is under 1e-6 drawing unit (at most 32). `None` when it does not settle (a fold where the map is singular).

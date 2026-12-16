@@ -113,8 +113,20 @@ pub(crate) struct Entry {
     pub skin: Option<super::render_skin::SkinPlacement>,
     /// The opacity an opaque part of it keeps under the colour transforms above it, 0 to 1.
     pub opacity: f64,
+    /// The colour transforms of its own paints.
+    pub colour: ColourTransform,
+    /// The flattened pictures it is in whose colour transform can make a part of them clear, innermost first
+    /// ([`RenderList::fades`]).
+    pub fades: Vec<usize>,
     /// The clips above it, innermost first ([`RenderList::clips`]).
     pub clips: Vec<usize>,
+}
+
+/// A flattened picture a colour transform can make a part of clear.
+#[derive(Debug, Clone)]
+pub(crate) struct Fade {
+    pub by: ColourTransform,
+    pub draws: Vec<Draw>,
 }
 
 /// A clip of a render list.
@@ -140,6 +152,8 @@ pub(crate) struct RenderList {
     pub draws: Vec<Draw>,
     /// The clips, for a hit test: an element outside the frame has its own too.
     pub clips: Vec<Clip>,
+    /// The flattened pictures that fade, for a hit test alike.
+    pub fades: Vec<Fade>,
     /// Output pixels of this list for each pixel of the scene's output size: a blur's radius follows it (06 §3.5).
     pub scale: f64,
     /// The effects that act at the frame.
@@ -394,7 +408,7 @@ pub(crate) fn build(
     render_tree::back_to_front(&mut draws);
     let Walk { mut entries, effects, warnings, view, .. } = walk;
     let scale = f64::from(req.width) / f64::from((*doc.project().camera_width()).max(1));
-    let clips = settle(&mut entries, &mut draws, &view, req, scale);
+    let Marks { clips, fades, .. } = settle(&mut entries, &mut draws, &view, req, scale);
     Ok(RenderList {
         scene: req.scene.clone(),
         frame: req.frame,
@@ -405,6 +419,7 @@ pub(crate) fn build(
         entries,
         draws,
         clips,
+        fades,
         scale,
         effects,
         warnings,
@@ -413,13 +428,7 @@ pub(crate) fn build(
 
 /// Puts the entries in the order they are drawn in, drops from `draws` what cannot be seen, and completes the verdicts:
 /// an element outside the frame whose blur comes into it is drawn.
-fn settle(
-    entries: &mut Vec<Entry>,
-    draws: &mut Vec<Draw>,
-    view: &CameraView,
-    req: &Request<'_>,
-    scale: f64,
-) -> Vec<Clip> {
+fn settle(entries: &mut Vec<Entry>, draws: &mut Vec<Draw>, view: &CameraView, req: &Request<'_>, scale: f64) -> Marks {
     let mut order = Vec::with_capacity(entries.len());
     listed(draws, &mut order);
     let mut place = vec![0; entries.len()];
@@ -439,8 +448,8 @@ fn settle(
         p.skin = en.skin.as_ref().and_then(|s| s.moved(view, &map));
         p.to_pixel = plane_to_pixel(view, &map.mul(&en.world));
     });
-    let mut clips = Vec::new();
-    annotate(draws, entries, &mut clips, &mut Vec::new(), &mut Vec::new());
+    let mut marks = Marks::default();
+    marks.annotate(draws, entries);
     let frame = Rect { min_x: 0.0, min_y: 0.0, max_x: f64::from(req.width), max_y: f64::from(req.height) };
     render_tree::cull(draws, frame, scale, &mut |p| {
         let en = entries.get(p.entry)?;
@@ -454,43 +463,59 @@ fn settle(
             en.verdict = Verdict::Drawn;
         }
     });
-    clips
+    marks
 }
 
-/// Notes on each entry its opacity and its clips. `above` are the transforms of the flatten scopes around, outermost
-/// first, and `cut` the clips.
-fn annotate(
-    draws: &[Draw],
-    entries: &mut [Entry],
-    clips: &mut Vec<Clip>,
-    above: &mut Vec<ColourTransform>,
-    cut: &mut Vec<usize>,
-) {
-    for d in draws {
-        let g = match d {
-            Draw::One(p) => {
-                if let Some(en) = entries.get_mut(p.entry) {
-                    let opaque = p.colour.alpha(255.0);
-                    en.opacity = above.iter().rev().fold(opaque, |a, t| t.alpha(a)) / 255.0;
-                    en.clips = cut.iter().rev().copied().collect();
+/// What is noted on each entry of the scopes above it, for `describe_frame` and the hit tests.
+#[derive(Default)]
+struct Marks {
+    clips: Vec<Clip>,
+    fades: Vec<Fade>,
+    /// The transforms of the flatten scopes around, outermost first.
+    above: Vec<ColourTransform>,
+    /// The clips around.
+    cut: Vec<usize>,
+    /// The flattened pictures around that fade.
+    faded: Vec<usize>,
+}
+
+impl Marks {
+    fn annotate(&mut self, draws: &[Draw], entries: &mut [Entry]) {
+        for d in draws {
+            let g = match d {
+                Draw::One(p) => {
+                    if let Some(en) = entries.get_mut(p.entry) {
+                        let opaque = p.colour.alpha(255.0);
+                        en.opacity = self.above.iter().rev().fold(opaque, |a, t| t.alpha(a)) / 255.0;
+                        en.colour = p.colour;
+                        en.clips = self.cut.iter().rev().copied().collect();
+                        en.fades = self.faded.iter().rev().copied().collect();
+                    }
+                    continue;
                 }
-                continue;
-            }
-            Draw::Scope(g) => g,
-        };
-        match &g.kind {
-            Kind::Shadow { .. } => {}
-            Kind::Blur { .. } => annotate(&g.draws, entries, clips, above, cut),
-            Kind::Flatten(t) => {
-                above.push(*t);
-                annotate(&g.draws, entries, clips, above, cut);
-                above.pop();
-            }
-            Kind::Clip { mask, inverted } => {
-                cut.push(clips.len());
-                clips.push(Clip { mask: mask.clone(), inverted: *inverted });
-                annotate(&g.draws, entries, clips, above, cut);
-                cut.pop();
+                Draw::Scope(g) => g,
+            };
+            match &g.kind {
+                Kind::Shadow { .. } => {}
+                Kind::Blur { .. } => self.annotate(&g.draws, entries),
+                Kind::Flatten(t) => {
+                    self.above.push(*t);
+                    if t.fades() {
+                        self.faded.push(self.fades.len());
+                        self.fades.push(Fade { by: *t, draws: g.draws.clone() });
+                    }
+                    self.annotate(&g.draws, entries);
+                    if t.fades() {
+                        self.faded.pop();
+                    }
+                    self.above.pop();
+                }
+                Kind::Clip { mask, inverted } => {
+                    self.cut.push(self.clips.len());
+                    self.clips.push(Clip { mask: mask.clone(), inverted: *inverted });
+                    self.annotate(&g.draws, entries);
+                    self.cut.pop();
+                }
             }
         }
     }
@@ -722,6 +747,8 @@ impl Walk<'_, '_, '_> {
             verdict,
             skin,
             opacity: 1.0,
+            colour: ColourTransform::IDENTITY,
+            fades: Vec::new(),
             clips: Vec::new(),
         });
         Ok(Draw::One(Box::new(placed)))
@@ -837,30 +864,126 @@ fn nodes_of<'p>(
     Ok((nodes, painter))
 }
 
-/// Whether a clip lets output pixel `at` through: where its mask covers the pixel at all, or (inverted) does not cover
-/// it whole (06 §6.8: a hit matches the visible picture).
-///
-/// # Errors
-/// As [`picture`].
-pub(crate) fn lets_through(
-    doc: &Document,
-    blobs: Option<&tt_persist::container::Blobs>,
-    cache: &crate::planar::SharedCache,
-    list: &RenderList,
-    clip: &Clip,
-    at: P,
-) -> Result<bool, CommandError> {
-    if !(at.x.abs() < 1e6 && at.y.abs() < 1e6) {
-        return Ok(clip.inverted);
+/// What a hit test asks of a render list at one output pixel (06 §6.8: a hit matches the visible picture). What it finds
+/// out about a scope is kept, since what is under the point shares it.
+pub(crate) struct Sight<'a> {
+    pub doc: &'a Document,
+    pub blobs: Option<&'a tt_persist::container::Blobs>,
+    pub cache: &'a crate::planar::SharedCache,
+    pub list: &'a RenderList,
+    pub at: P,
+    clips: BTreeMap<usize, bool>,
+    fades: BTreeMap<usize, bool>,
+}
+
+impl<'a> Sight<'a> {
+    pub(crate) fn new(
+        doc: &'a Document,
+        blobs: Option<&'a tt_persist::container::Blobs>,
+        cache: &'a crate::planar::SharedCache,
+        list: &'a RenderList,
+        at: P,
+    ) -> Self {
+        Self { doc, blobs, cache, list, at, clips: BTreeMap::new(), fades: BTreeMap::new() }
     }
-    let (x, y) = (at.x.floor() as i32, at.y.floor() as i32);
-    let mut nodes = nodes_of(doc, blobs, cache, list, &clip.mask, 0)?.0;
-    let bounds = [x, y, x + 1, y + 1];
-    tt_render::scope::fit(&mut nodes, bounds);
-    let one = Scope { kind: ScopeKind::Flatten(ColourTransform::IDENTITY), bounds, nodes, tag: 0 };
-    let pixel = tt_render::scope_image(&one).map_err(|e| err("render.failed", e.to_string(), serde_json::json!({})))?;
-    let covered = pixel.get(3).copied().unwrap_or(0);
-    Ok(if clip.inverted { covered < u8::MAX } else { covered > 0 })
+
+    /// The alpha of `draws` at the pixel, `None` far outside the picture.
+    ///
+    /// # Errors
+    /// As [`picture`].
+    fn alpha(&self, draws: &[Draw]) -> Result<Option<u8>, CommandError> {
+        if !(self.at.x.abs() < 1e6 && self.at.y.abs() < 1e6) {
+            return Ok(None);
+        }
+        let (x, y) = (self.at.x.floor() as i32, self.at.y.floor() as i32);
+        let mut nodes = nodes_of(self.doc, self.blobs, self.cache, self.list, draws, 0)?.0;
+        let bounds = [x, y, x + 1, y + 1];
+        tt_render::scope::fit(&mut nodes, bounds);
+        let one = Scope { kind: ScopeKind::Flatten(ColourTransform::IDENTITY), bounds, nodes, tag: 0 };
+        let pixel =
+            tt_render::scope_image(&one).map_err(|e| err("render.failed", e.to_string(), serde_json::json!({})))?;
+        Ok(Some(pixel.get(3).copied().unwrap_or(0)))
+    }
+
+    /// Whether the scopes above `en` leave the pixel to be seen: each clip where its mask covers the pixel at all, or
+    /// (inverted) does not cover it whole; each flattened picture where its colour transform does not make it clear.
+    ///
+    /// # Errors
+    /// As [`picture`].
+    pub(crate) fn through(&mut self, en: &Entry) -> Result<bool, CommandError> {
+        for at in &en.clips {
+            let Some(clip) = self.list.clips.get(*at) else { continue };
+            let open = match self.clips.get(at) {
+                Some(o) => *o,
+                None => match self.alpha(&clip.mask)? {
+                    Some(covered) if clip.inverted => covered < u8::MAX,
+                    Some(covered) => covered > 0,
+                    None => clip.inverted,
+                },
+            };
+            self.clips.insert(*at, open);
+            if !open {
+                return Ok(false);
+            }
+        }
+        for at in &en.fades {
+            let Some(fade) = self.list.fades.get(*at) else { continue };
+            let gone = match self.fades.get(at) {
+                Some(g) => *g,
+                None => self.alpha(&fade.draws)?.is_some_and(|a| fade.by.fades_out(f64::from(a))),
+            };
+            self.fades.insert(*at, gone);
+            if gone {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Whether the colour transform of `en`'s own paints makes object `object` of its drawing clear at the pixel, whose
+    /// place in the drawing is `q`. A text is clear where all its colours are: it is hit by its box.
+    ///
+    /// # Errors
+    /// As [`picture`].
+    pub(crate) fn faded(
+        &self,
+        en: &Entry,
+        d: &tt_model::entities::drawing::Drawing,
+        zones: &[crate::planar::LayerZones],
+        object: &str,
+        q: P,
+    ) -> Result<bool, CommandError> {
+        if !en.colour.fades() {
+            return Ok(false);
+        }
+        let styles = super::colour_model::styles_in(self.doc, Some(&self.list.scene));
+        let mut b = Builder::in_drawing_units(self.doc, self.blobs, styles, 0);
+        b.only = Some((BTreeSet::from([object.to_owned()]), true));
+        b.tags = Some(Vec::new());
+        b.drawing(d, &zones.iter().map(|lz| (lz.layer.id.clone(), lz.clone())).collect())?;
+        let tags = b.tags.take().unwrap_or_default();
+        let mut alpha: Option<f64> = None;
+        for (i, item) in b.take_items().iter().enumerate() {
+            let (paint, fill) = match item {
+                Item::Fill { paint, .. } => (paint, true),
+                Item::Stroke { paint, .. } => (paint, false),
+                Item::Layer { .. } | Item::Mosaic { .. } => continue,
+            };
+            // On a skin a fill whose swatch follows the bones is read where the drawing is, any other paint where the
+            // undeformed drawing would be (03 §7.5).
+            let follows = fill
+                && match tags.get(i) {
+                    Some(super::draw_render::Tag::Colour(c)) => super::render_skin::swatch_deformable(self.doc, c),
+                    _ => true,
+                };
+            let p = match &en.skin {
+                Some(s) if !follows => s.fixed_of_pixel(self.at),
+                _ => q,
+            };
+            alpha = Some(alpha.unwrap_or(0.0).max(paint.alpha_at(p.x, p.y)));
+        }
+        Ok(alpha.is_some_and(|a| en.colour.fades_out(a)))
+    }
 }
 
 /// How often each entry is drawn: once, and once for each shadow of it.
