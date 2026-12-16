@@ -147,6 +147,39 @@ fn a_skins_gradient_carries_its_objects_tag_and_its_texture_stays_the_mean_colou
     }
 }
 
+/// Ruling G-41 item 2: images asked for while the project closes are answered, each with its pixels or with a refusal.
+#[test]
+fn an_image_asked_for_while_the_project_closes_is_answered() {
+    let h = fixture();
+    texture(&h, "Once", false);
+    let image = image_of(&h, "Once");
+    let asks: Vec<_> = (0..4)
+        .map(|_| {
+            let (h, image) = (h.clone(), image.clone());
+            std::thread::spawn(move || {
+                let mut pictures = 0;
+                // Ends with the first refusal, which comes when the project is gone.
+                loop {
+                    match h.canvas_image(&image, 64) {
+                        Ok(b) => {
+                            assert_eq!(&b[..4], b"TTIM");
+                            pictures += 1;
+                        }
+                        Err(e) => return (pictures, e.code),
+                    }
+                }
+            })
+        })
+        .collect();
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    ok(&h, "project.close", json!({ "onUnsaved": "discard" }));
+    for a in asks {
+        let (pictures, code) = a.join().unwrap();
+        assert!(pictures > 0, "asked before the project closed");
+        assert!(code == "project.none" || code == "ref.notFound", "{code}");
+    }
+}
+
 #[test]
 fn the_canvas_reads_a_textures_pixels_at_the_side_it_asks_for() {
     let h = fixture();

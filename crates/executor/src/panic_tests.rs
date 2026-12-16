@@ -21,6 +21,58 @@ fn why<E: std::fmt::Debug>(e: E) -> String {
     format!("{e:?}")
 }
 
+/// Ruling G-41 item 2: an image the canvas asked for is answered whatever becomes of the engine meanwhile. Eight
+/// requests stand in the queue behind a busy document thread, which then panics, ends, or closes the project; each has
+/// its answer, and so has one made afterwards.
+#[test]
+fn an_image_request_is_answered_when_the_engine_or_the_project_goes() -> Outcome {
+    for end in ["panic", "shutdown", "close"] {
+        let h = crate::ExecutorHandle::spawn(Default::default()).map_err(why)?;
+        assert!(h.open_document(tt_model::fixture::sample_document(1).map_err(why)?, None, false).is_ok());
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let _ = h.tx.send(crate::Request::Run(Box::new(move |core| {
+            let _ = wait.recv_timeout(Duration::from_secs(30));
+            match end {
+                "panic" => std::panic::panic_any("test: the engine dies with requests out".to_owned()),
+                "close" => {
+                    let closed = core.invoke(&Invocation::user("project.close", json!({ "onUnsaved": "discard" })));
+                    assert!(closed.is_ok(), "{closed:?}");
+                }
+                _ => {}
+            }
+        })));
+        if end == "shutdown" {
+            let _ = h.tx.send(crate::Request::Shutdown);
+        }
+        let asks: Vec<_> = (0..8)
+            .map(|_| {
+                let h = h.clone();
+                std::thread::spawn(move || h.canvas_image("textures/none.png", 64))
+            })
+            .collect();
+        std::thread::sleep(Duration::from_millis(100));
+        go.send(()).map_err(why)?;
+        let mut answers = Vec::new();
+        for a in asks {
+            answers.push(a.join().map_err(|_| "a caller panicked")?);
+        }
+        answers.push(h.canvas_image("textures/none.png", 64));
+        for a in answers {
+            let e = a.err().ok_or(format!("{end}: an image came"))?;
+            if end == "close" {
+                assert_eq!(e.code, "project.none", "{end}: {e:?}");
+            } else {
+                assert_eq!(
+                    (e.code.as_str(), &e.details["reason"]),
+                    ("internal", &json!(crate::ENGINE_STOPPED)),
+                    "{end}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
 /// The test handler's parameters: where it panics.
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]

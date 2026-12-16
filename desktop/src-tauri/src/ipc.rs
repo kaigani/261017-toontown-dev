@@ -509,6 +509,13 @@ pub async fn canvas_load(app: AppHandle, json: String) -> Result<Response, Strin
     answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
+/// Answers a request for binary data from a blocking task, the reading of the request included, so that every one ends
+/// in an answer or an error: work that panics fails its task, and the failure is the `internal` error (ruling G-41 item
+/// 2). What the work asks of the engine has its own bound and its own refusals (`command.timeout`, a stopped engine).
+async fn answered(work: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static) -> Result<Response, String> {
+    tauri::async_runtime::spawn_blocking(work).await.map_err(|e| internal(e.to_string()))?.map(Response::new)
+}
+
 /// `canvas_image` request (`docs/canvas-format.md` §23).
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -526,12 +533,12 @@ struct CanvasImageRequest {
 /// The JSON text of `arg.invalid` for a malformed request, or of the kernel's refusal (`ref.notFound`, ...).
 #[tauri::command]
 pub async fn canvas_image(app: AppHandle, json: String) -> Result<Response, String> {
-    let req: CanvasImageRequest = parse(&json)?;
-    let answer =
-        tauri::async_runtime::spawn_blocking(move || app.state::<Host>().exec().canvas_image(&req.image, req.max_side))
-            .await
-            .map_err(|e| internal(e.to_string()))?;
-    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+    answered(move || {
+        let req: CanvasImageRequest = parse(&json)?;
+        let exec = app.state::<Host>().exec();
+        exec.canvas_image(&req.image, req.max_side).map_err(|e| error_json(&engine_error(&e)))
+    })
+    .await
 }
 
 /// `canvas_skin` request (`docs/canvas-format.md` §19.4; design note 13 §1.2).
@@ -1338,6 +1345,22 @@ mod tests {
     /// The relay's checked text: the request as it is sent on, or `arg.invalid`.
     fn colour_preview_text(json: &str) -> Result<String, String> {
         colour_preview_checked(json).map(|(text, _)| text)
+    }
+
+    /// Ruling G-41 item 2: a request for binary data ends in its bytes, in the refusal, or, when the work behind it
+    /// panics, in an error; it never stays unanswered.
+    #[test]
+    fn a_binary_request_is_answered_whatever_its_work_does() {
+        let ask = |work: fn() -> Result<Vec<u8>, String>| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || tx.send(tauri::async_runtime::block_on(answered(work)).map(|_| ())));
+            rx.recv_timeout(std::time::Duration::from_secs(30)).unwrap()
+        };
+        assert_eq!(ask(|| Ok(vec![1, 2, 3])), Ok(()));
+        assert_eq!(code(&ask(|| parse::<CanvasImageRequest>("{").map(|_| Vec::new()))).as_deref(), Some("arg.invalid"));
+        assert_eq!(code(&ask(|| Err(internal("refused")))).as_deref(), Some("internal"));
+        let died = ask(|| std::panic::panic_any("test: the decoder panics"));
+        assert_eq!(code(&died).as_deref(), Some("internal"), "{died:?}");
     }
 
     /// Ruling G-34 item 3: the main window's line names the swatch, what was not kept and the kernel's reason; a long name
