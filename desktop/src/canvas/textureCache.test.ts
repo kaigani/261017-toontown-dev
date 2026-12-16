@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeImage, objectTag, showHeld, type HeldFill, type MappedMesh } from './fillPaint';
 import { decodeDrawing, type DecodedDrawing } from './format';
 import { apply, compose, invert, type Affine } from './geometry';
-import { TextureCache } from './textureCache';
+import { TEXTURE_BOUND, TextureCache } from './textureCache';
 
 const bytes = (name: string) => {
   const b = readFileSync(new URL(`./testdata/${name}`, import.meta.url));
@@ -203,6 +203,45 @@ describe('the texture cache', () => {
     expect(s.sides()).toEqual({ three: 64, four: 64, five: 64 });
     expect(s.log.filter((l) => l.startsWith('free'))).toEqual(['free one', 'free two']);
     expect(s.peak()).toBeLessThanOrEqual(4 * K);
+  });
+
+  it('40 images of 4,096 in 256 MiB are all shown at 1,024 or more, and none stays (G-37 item 2)', async () => {
+    const names = Array.from({ length: 40 }, (_, i) => `t${String(i)}`);
+    const four: [number, number] = [4096, 4096];
+    const well = (s: ReturnType<typeof world>) => {
+      const sides = Object.values(s.sides());
+      expect(sides).toHaveLength(40);
+      expect(Math.min(...sides)).toBeGreaterThanOrEqual(1024);
+      expect(s.cache.bytes).toBeLessThanOrEqual(TEXTURE_BOUND);
+      expect(s.peak()).toBeLessThanOrEqual(TEXTURE_BOUND);
+    };
+    // A drawing for each, as the review's scene has them, and the answers as they come.
+    const s = world(TEXTURE_BOUND);
+    for (const [i, id] of names.entries()) {
+      s.cache.upload(id, drawing({ [id]: four }));
+      if (i % 3 === 0) await s.answerOne(false, i);
+    }
+    await s.finish();
+    well(s);
+    // The views' tiers keep it so.
+    s.cache.setPreferred(2048);
+    await s.finish();
+    well(s);
+    // Half of them leave: the others get their detail. All of them leave, two while an answer is on its way.
+    for (const id of names.slice(0, 20)) s.cache.drop(id);
+    s.cache.setPreferred(0);
+    await s.answerOne(false, 0);
+    expect(Object.keys(s.sides())).toHaveLength(20);
+    for (const id of names.slice(20)) s.cache.drop(id);
+    await settle();
+    expect([s.cache.bytes, s.sides()]).toEqual([0, {}]);
+    // One drawing that uses all of them.
+    const one = world(TEXTURE_BOUND);
+    one.cache.upload('all', drawing(Object.fromEntries(names.map((n) => [n, four]))));
+    await one.finish();
+    well(one);
+    one.cache.drop('all');
+    expect([one.cache.bytes, one.sides()]).toEqual([0, {}]);
   });
 
   it('counts an old texture until its replacement is in', async () => {
