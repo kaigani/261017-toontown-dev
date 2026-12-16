@@ -342,7 +342,11 @@ pub async fn pick_path(app: AppHandle, window: tauri::WebviewWindow, json: Strin
 pub fn startup(host: State<'_, Host>) -> Result<Response, String> {
     let open: Vec<String> = host.take_pending_open().iter().map(|p| p.to_string_lossy().into_owned()).collect();
     // The canvas's launch options (M4 C4.2b measurements): metrics published, a forced back end.
-    let canvas = json!({ "metrics": host.options.canvas_metrics, "backend": host.options.canvas_backend });
+    let canvas = json!({
+        "metrics": host.options.canvas_metrics,
+        "backend": host.options.canvas_backend,
+        "effectBytes": host.options.canvas_effect_bytes,
+    });
     respond(&json!({ "open": open, "canvas": canvas }))
 }
 
@@ -571,6 +575,25 @@ pub async fn canvas_skin(app: AppHandle, json: String) -> Result<Response, Strin
             }
             bytes
         })
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
+/// The final renderer's picture of a Camera view (TTPX, `docs/canvas-format.md` §24.6; M7 design note 5 §7.4), for a
+/// canvas that cannot draw the scene's effects itself: `{viewId, width, height, scale}`, the canvas in device pixels. A
+/// newer request of the view ends an older one.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `view.notFound`, `canvas.stale`, the renderer's `limit.exceeded`, `command.timeout`.
+#[tauri::command]
+pub async fn canvas_picture(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: tt_executor::PictureRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        let generation = host.generation();
+        host.exec().canvas_picture(req).map(|p| p.to_bytes(generation))
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
@@ -919,6 +942,25 @@ pub async fn fill_preview(app: AppHandle, json: String) -> Result<Response, Stri
 #[tauri::command]
 pub async fn scene_bone_preview(app: AppHandle, json: String) -> Result<Response, String> {
     window_read(app, json, |h, r| h.scene_bone_preview(r)).await
+}
+
+/// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2): `{generation, value}`,
+/// `value` `{effectId, frame, values}`, `{effectId, frame, matrix}` or `null` to drop it. The Camera view's next scene
+/// answers show it. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the held command's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn fx_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| match r.get("value") {
+        Some(v) => h.fx_preview(v.clone()),
+        None => Err(tt_executor::CommandError::with_details(
+            "arg.invalid",
+            "`value` is required: the value to hold, or null",
+            json!({ "pointer": "/value" }),
+        )),
+    })
+    .await
 }
 
 /// The motion recording's dots while dragging (ruling F-34; design note 7 §4): the samples so far with the window's

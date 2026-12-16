@@ -310,6 +310,11 @@ impl SkinPlacement {
         Some(Self { to_pixel: plane_to_pixel(view, &plane)?, plane, ..self.clone() })
     }
 
+    /// Where the plane it is drawn in has its origin, scene fields.
+    pub(crate) fn origin(&self) -> [f64; 3] {
+        self.plane.translation()
+    }
+
     /// A point of the element's drawing (drawing units) deformed, in the skeleton's drawing units.
     fn point(&self, p: P) -> P {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);

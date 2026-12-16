@@ -116,7 +116,8 @@ Record length = 36 + 8 `S` + 8 + 12 `V` + 4 `I`.
 Each fragment of the mesh is coloured per fragment from its unit-space point `(u, v)`: `t = u` for a linear gradient,
 `t = 2 · sqrt((u − 0.5)² + (v − 0.5)²)` for a radial one; `t` is clamped to 0-1 and the stops are interpolated
 linearly between neighbours in their stored order (before the first stop: the first stop's colour; after the last:
-the last's). The vertices' slots name the gradient's colour slot (kind 1). The stored positions are not required to be
+the last's). Alpha is interpolated linearly, and a colour weighted by its alpha (premultiplied), as the final renderer
+does (SI-271; until M7 C7.2b the views weighted the colours alike, which differs where two stops' alphas do). The vertices' slots name the gradient's colour slot (kind 1). The stored positions are not required to be
 sorted or in 0-1; the product writes them as the palette stores them. The back ends evaluate the first 16 stops (a
 preview limit; 06 §6.10).
 
@@ -1066,3 +1067,113 @@ binary:
   (SI-137).
 - **Tests.** `c71_colour` `view_paints` (payloads against `colour.fillMapping.get`, sizes at and past the bound, unknown
   images); `canvas_image.rs`'s own; Vitest `textureCache.test.ts`; on pixels, `scripts/c71b-fill-hold.py`.
+
+## 24. Form 1.11: the picture with its effects (M7 C7.2b; design note M7-design-effects-window §7; ruling G-30)
+
+`sceneForm` is `"1.11"` from M7 C7.2b. The Camera view's answer gains the tree of what is drawn, written from the same
+list the final renderer draws, before anything outside the camera's frame is dropped (the view shows the table around
+the frame).
+
+### 24.1 Members added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `draws` | array of draws | Camera view: the whole picture, back to front. Absent when no effect changes it: the window then draws `entries` as before. |
+| `drawsLimit` | `"effectNesting"` \| `"draws"` | Effects act and the answer cannot hold their tree: scopes nested deeper than 32, or more than 65,536 draws. Never beside `draws`. |
+| `entries[].effectOnly` | `true`, else absent | The entry shapes a clip, or only its shadow is shown. It is drawn where `draws` says so, and not at all without `draws`. |
+
+A draw is one of:
+
+| Form | Members |
+|---|---|
+| an entry | `entry`: an index of `entries`; `copy`, for a shadow's copy: `[{effectId, plane}]`, the shadows around it, the innermost first; `colour`, when it changes something: `{mult: [4], add: [4]}`, red, green, blue, alpha |
+| `scope: "clip"` | `effectId`, `inverted`, `mask: [draw]`, `draws: [draw]` |
+| `scope: "flatten"` | `effectId`, `colour`, `draws` |
+| `scope: "blur"` | `effectId`, `radius` in camera output pixels, `angle?` in degrees (0 = east, counter-clockwise; absent: in all directions), `draws` |
+| `scope: "shadowPass"` | `effectId`, `matrix` (the shadow's transform in the effect's own space, fields), `rgb: [3]`, `opacity` 0 to 1, `draws` |
+| `particles` | reserved for M7 C7.3b: `{particles: {effectId, blockId, stamp}, colour?}`, one block's batch at its place. No kernel sends it yet; a reader passes over it, as over a drawing that is not resident |
+
+### 24.2 Meaning for the window
+
+- **The order is `draws`'s.** The kernel has already brought the current drawing forward when `overlays.currentOnTop` is
+  set: the outermost part that holds it moves to the end, whole. Entries with `outline` are not in `draws`; they are
+  drawn after it, as before.
+- **A colour:** `c × mult + add` on the straight colour, 0 to 255, after a gradient or a texture gave it, and nothing
+  at alpha 0. Then the entry's own `opacity`, which is the display's. Inside a `mask` the entry's `opacity` counts as 1.
+- **A copy** is drawn through `P × M × P⁻¹` after the entry's own matrix, for each item of `copy` in turn: `P` its
+  `plane`, which maps the effect's own space in fields, at the copied element's depth, to camera output pixels, and `M` the
+  `matrix` of the `shadowPass` it names. A skin's copy is the same deformed payload through the same map.
+- **A scope** is drawn as the final renderer draws it (`crates/render/src/scope.rs`): the parts into an image of their
+  own, the operation on that image, the image over what is below it.
+- **Without `draws`, with `drawsLimit`,** the final renderer refuses the scene too. The view draws the entries that are not
+  `effectOnly` and says that effects are not shown.
+
+### 24.3 Validation (the window's `parseSceneAnswer`)
+
+- **R30** `draws`, `drawsLimit` and `effectOnly` only in a Camera view answer of form 1.11 or later, never `draws` with
+  `drawsLimit`; `drawsLimit` one of its two values.
+- **R31** An entry's draw: `entry` an index of `entries` whose item is no outline; `copy` names exactly the shadows
+  around the draw, the innermost first, each `plane` six finite numbers with a non-zero determinant; `colour` with `mult` in 0
+  to 1 and `add` in -255 to 255.
+- **R32** A scope: a known `scope`, a non-empty `effectId`, a boolean `inverted`, `radius` in 0 to 100, a finite `angle`, `rgb`
+  three integers in 0 to 255, `opacity` in 0 to 1, `matrix` six finite numbers with a non-zero determinant; nested at
+  most 32 deep; at most 65,536 draws in all, scopes included.
+- **R33** Every entry that is no outline and not `effectOnly` is drawn in place once; one that is `effectOnly` is never
+  drawn outside a mask or a shadow.
+
+### 24.4 Golden corpus
+
+In `desktop/src/canvas/testdata/scene/`. The kernel writes `valid/camera-1.11-effects.json` (a clip under a shadow, a blur and a
+flatten, a drawing with a colour of its own beside them), `camera-1.11-blur-line.json` and `camera-1.11-skin-shadow.json`
+(`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-particles.json` and
+`camera-1.11-limit.json` are the first one with a particle draw put in, and with `drawsLimit` for `draws`. The files
+`corrupt/R30-*` to `R33-*` each break one part of those rules; `scene.test.ts` names the field each is refused for.
+
+### 24.5 When the view does not draw the tree itself
+
+A view whose scopes need more than 256 MiB of images, or more than its device gives, or that a software context draws too
+slowly, draws the final renderer's picture in place of the entries and the tree, over the background and a grid under the
+drawings, under the outline entries, a grid over them and the overlays. The kernel sends the same scene answer; the window decides
+(design note M7-design-effects-window §7.4) and says so in the view.
+
+### 24.6 `canvas_picture`: the final renderer's picture of a Camera view (TTPX)
+
+Request, the host command's `json`: `{viewId, width, height, scale}`. `width` and `height` are the canvas in device pixels, 1 to
+8,192 each; `scale` the device pixels of one view unit, 0.05 to 16. The picture is what `inspect.screenshot` draws of the view without its window:
+the scene answer's frame through its camera, effects as the view has them, a drag's held value (`fx_preview`) in it.
+
+Binary, little-endian:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | `TTPX` |
+| 4 | u32 | version, 1 |
+| 8 | u64 | engine generation, as in the scene answer |
+| 16 | u64 | `documentRev` the picture was made from |
+| 24 | u32 | the frame shown |
+| 28 | u32 | width |
+| 32 | u32 | height |
+| 36 | u32 | 0 |
+| 40 | width × height × 4 bytes | RGBA, 8 bits a channel, premultiplied, on nothing; the first row on top |
+
+Refusals: `arg.invalid` (a member out of its range, or a view that is no Camera view), `view.notFound`, `canvas.stale` (the view has asked for
+a newer picture: one request of a view is made at a time, the newest), `limit.exceeded` (the renderer's own), `command.timeout`.
+
+### 24.7 `staging.shadow`: a Drop Shadow's handles
+
+Present in a Camera view's answer when the Transform tool acts and the current element is an unlocked Drop Shadow that acts at the
+frame; `staging.furniture` is then `null`, because the shadow's box stands in the selection's place. Absent otherwise.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `effectId` | string | the Drop Shadow |
+| `matrix` | 6 numbers | its transform in the effect's own space, in fields: the `matrix` of its `shadowPass` |
+| `plane` | 6 numbers | the effect's own space at the depth of its origin → camera output pixels |
+| `bounds` | 4 numbers | the elements' box in that space before the transform: left, bottom, right, top |
+| `corners` | 4 points | the box's corners in view pixels: top-left, top-right, bottom-right, bottom-left |
+| `handles` | array | `{kind, index, at}` in view pixels: `corner` 0 to 3 as `corners`, `side` 0 to 3 from the top clockwise, `skew` 0 (the top) and 1 (the right). Those of an axis without length are left out |
+
+A press answers `{kind: "shadow", effectId, handle, index}`, `handle` also `inside`. A drag is one map in the effect's own space: the
+pointer's way through the inverse of `plane`, then `shadow_gesture::dragged`. The window's `shadowDrag.ts` is the same map, and
+draws the held shadow by putting the new matrix in the `shadowPass` of the same `effectId`, so each copy keeps its own `plane`.
+An axis stops at a length of 0.01.

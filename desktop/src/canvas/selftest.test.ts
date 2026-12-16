@@ -32,6 +32,9 @@ function fakeRenderer(
     setHeldFill: () => undefined,
     setAntialias: () => undefined,
     setSmoothOverlays: () => undefined,
+    software: false,
+    scopesFit: () => 'none',
+    setEffectPicture: () => undefined,
     frame() {
       clock.t += typeof frameMs === 'function' ? frameMs() : frameMs;
     },

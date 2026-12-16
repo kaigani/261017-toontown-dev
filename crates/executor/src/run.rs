@@ -362,6 +362,16 @@ pub(crate) enum WaitStart {
     },
 }
 
+/// The first part of a call whose picture is made off the document thread ([`crate::offload`]).
+pub(crate) enum Plan {
+    /// The work left, and the document's revision.
+    Work(crate::offload::Planned, Option<u64>),
+    /// The call has no picture to make: it is refused, or its `requestId` is answered from memory.
+    None,
+    /// The call is answered: its handler panicked while it planned.
+    Answer(Box<Envelope>),
+}
+
 /// The core on the document thread.
 #[derive(Debug)]
 pub(crate) struct Core {
@@ -494,7 +504,7 @@ pub(crate) fn run_step(cx: &mut Cx, entry: &Entry, params: Value, opts: &InvokeO
 pub(crate) const HANDLER_PANICKED: &str = "handlerPanicked";
 
 /// The failure a contained panic of `id`'s handler answers (ruling E-29): `internal`, naming the command.
-fn caught_panic(id: &str, payload: &(dyn std::any::Any + Send)) -> CommandError {
+pub(crate) fn caught_panic(id: &str, payload: &(dyn std::any::Any + Send)) -> CommandError {
     let message = payload
         .downcast_ref::<&str>()
         .map(|m| (*m).to_owned())
@@ -1134,6 +1144,20 @@ pub(crate) fn unsaved_changes(p: &OpenProject) -> CommandError {
     .hint("pass onUnsaved: \"save\" or \"discard\"")
 }
 
+/// A Camera view's scene answer from `cx`.
+fn camera_answer(cx: &Cx, view: &str) -> Result<crate::canvas::Scene, CommandError> {
+    let mut scene = crate::canvas::camera_scene(cx, view)?;
+    // Ruling D-79 (finding C44B-R1-03): the drawing tools' overlays and hit targets follow the visibility the ink
+    // follows; an element the view does not draw shows none.
+    if crate::canvas::shows_current(&scene) {
+        scene.contours = crate::contour_gesture::scene_contours(cx);
+        scene.fill_mapping = crate::fill_gesture::scene_fill_mapping(cx);
+        scene.tool_box = crate::envelope_gesture::scene_tool_box(cx);
+        (scene.text_edit, scene.text_boxes) = crate::text_edit::scene_text(cx);
+    }
+    Ok(scene)
+}
+
 impl Core {
     /// Sets (or clears) the label the next staged invocation takes ([`Core::label_override`]'s field).
     pub(crate) fn set_label_override(&mut self, label: Option<&'static str>) {
@@ -1286,19 +1310,15 @@ impl Core {
         match ty {
             Ok((crate::shell::ViewType::Camera, _)) => {
                 let view = view_id.to_owned();
+                // A drag's held value (M7 design note 5 §2): the scene as its release would leave it, at the revision
+                // the document has, since nothing is committed.
+                let rev = self.rev();
+                if let Some(mut scene) = self.with_hold(|cx| camera_answer(cx, &view)) {
+                    scene.document_rev = rev.unwrap_or(scene.document_rev);
+                    return Ok(scene);
+                }
                 return self
-                    .with_lent_session(move |cx| {
-                        let mut scene = crate::canvas::camera_scene(cx, &view)?;
-                        // Ruling D-79 (finding C44B-R1-03): the drawing tools' overlays and hit targets follow the
-                        // visibility the ink follows; an element the view does not draw shows none.
-                        if crate::canvas::shows_current(&scene) {
-                            scene.contours = crate::contour_gesture::scene_contours(cx);
-                            scene.fill_mapping = crate::fill_gesture::scene_fill_mapping(cx);
-                            scene.tool_box = crate::envelope_gesture::scene_tool_box(cx);
-                            (scene.text_edit, scene.text_boxes) = crate::text_edit::scene_text(cx);
-                        }
-                        Ok(scene)
-                    })
+                    .with_lent_session(move |cx| camera_answer(cx, &view))
                     .unwrap_or_else(|| Err(crate::cx::no_project()));
             }
             Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, _)) => {
@@ -1320,6 +1340,23 @@ impl Core {
             (scene.text_edit, scene.text_boxes) = (edit, boxes);
         }
         Ok(scene)
+    }
+
+    /// What the picture of a Camera view needs ([`crate::effect_picture`]), a drag's held value in it.
+    pub(crate) fn plan_view_picture(
+        &mut self,
+        r: &crate::effect_picture::PictureRequest,
+    ) -> Result<crate::offload::Planned, CommandError> {
+        let p = self.session().and_then(|s| s.project.as_ref()).ok_or_else(crate::cx::no_project)?;
+        let (rev, generation) = (p.doc.document_rev(), p.generation);
+        let held = self.with_hold(|cx| crate::effect_picture::plan(cx, r, rev));
+        let work = match held {
+            Some(work) => work,
+            None => self
+                .with_lent_session(|cx| crate::effect_picture::plan(cx, r, rev))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?,
+        };
+        Ok(crate::offload::Planned::new(generation, work))
     }
 
     /// The snapshot an interactive canvas payload is built from (M4 C4.2b; design note 1 §6): the document by
@@ -1398,6 +1435,7 @@ impl Core {
 
     /// Repairs the context after a change and emits the state events.
     pub(crate) fn settle(s: &mut Session, before: &Observed) {
+        crate::effect_preview::settle(s);
         if let Some(p) = &s.project {
             let doc = p.doc.clone();
             let cache = s.planar.clone();
@@ -1529,6 +1567,42 @@ impl Core {
         self.registry.get(command).is_some_and(|e| e.spec.kind == tt_registry::Kind::Job)
     }
 
+    /// Runs `inv` up to its picture ([`crate::cx::Cx::picture`]) as a dry run: nothing it did stays, and the call
+    /// itself checks everything again when it delivers the picture.
+    pub(crate) fn plan_picture(&mut self, inv: &Invocation) -> Plan {
+        if let Some(id) = &inv.options.request_id {
+            let again = match self.requests.lookup(&inv.origin.session_key(), id, fingerprint(inv)) {
+                Lookup::Miss => true,
+                // A remembered question answered with its token runs the command (see `invoke_inner`).
+                Lookup::Hit(env) => {
+                    env.status == crate::types::Status::NeedsConfirmation && inv.options.confirm_token.is_some()
+                }
+                _ => false,
+            };
+            if !again {
+                return Plan::None;
+            }
+        }
+        let origin = self.effective_origin(&inv.origin);
+        let Some(entry) = self.registry.get(&inv.command).copied() else { return Plan::None };
+        let Some(offload) = self.session.as_ref().map(|s| s.offload.clone()) else { return Plan::None };
+        offload.plan();
+        let (params, opts) = (inv.params.clone(), inv.options.clone());
+        let mut caught = false;
+        let env = self.run_staged(&origin, &inv.command, entry.id(), "", true, |cx| {
+            if opts.person {
+                crate::person::person_rule(cx, entry.id(), &params)?;
+            }
+            run_step(cx, &entry, params, &opts).inspect_err(|e| caught = is_caught_panic(e))
+        });
+        let rev = env.document_rev;
+        match offload.planned() {
+            Some(p) => Plan::Work(p, rev),
+            None if caught => Plan::Answer(Box::new(env)),
+            None => Plan::None,
+        }
+    }
+
     pub(crate) fn invoke(&mut self, inv: &Invocation) -> Envelope {
         let mut env = self.invoke_inner(inv);
         crate::label_cancellation(&mut env);
@@ -1643,7 +1717,7 @@ impl Core {
         let fingerprint = crate::agents::fingerprint(entry.id(), &inv.params);
         let (token, confirm) = (inv.options.confirm_token.clone(), inv.options.confirm);
         let (params, opts) = (inv.params.clone(), inv.options.clone());
-        self.run_staged(&inv.origin, &inv.command, entry.id(), &label, dry, |cx| {
+        let env = self.run_staged(&inv.origin, &inv.command, entry.id(), &label, dry, |cx| {
             cx.set_confirmation(token, confirm, fingerprint);
             cx.set_editor_session(opts.editor_session);
             // Ruling D-83 item 3: the person's contextual edit of the current target, whatever the input (a key, a Tool
@@ -1652,7 +1726,16 @@ impl Core {
                 crate::person::person_rule(cx, entry.id(), &params)?;
             }
             run_step(cx, &entry, params, &opts)
-        })
+        });
+        // A drag's release ends its held value, also a refused one and one that changed nothing (M7 design note 5 §2).
+        if !dry
+            && inv.origin == Origin::User
+            && let Some(s) = self.session.as_mut()
+            && s.fx_hold.as_ref().is_some_and(|h| h.is_of(entry.id()))
+        {
+            s.fx_hold = None;
+        }
+        env
     }
 
     /// One invocation's staging and acceptance: `step` runs on the invocation's working session (in a fresh [`Cx`]),

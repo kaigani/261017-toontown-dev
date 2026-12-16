@@ -27,6 +27,8 @@ pub struct HostOptions {
     pub canvas_metrics: bool,
     /// `--canvas-backend` (M4 C4.2b measurements).
     pub canvas_backend: Option<String>,
+    /// `--canvas-effect-bytes` (M7 C7.2b).
+    pub canvas_effect_bytes: Option<u32>,
 }
 
 /// The engine connection, managed Tauri state.
@@ -851,6 +853,7 @@ mod tests {
             open: Vec::new(),
             canvas_metrics: false,
             canvas_backend: None,
+            canvas_effect_bytes: None,
         };
         match Host::start(options) {
             Ok(h) => (h, dir),

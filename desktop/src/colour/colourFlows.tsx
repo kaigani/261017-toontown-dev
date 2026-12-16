@@ -61,7 +61,7 @@ export async function chooseImage(engine: EngineApi, title: string): Promise<str
 
 /** A query's answer, or undefined when it is refused or fails (the caller shows what it has). Each caller names its
  * query as a literal `engine.run('id', ...)`, the call site the parity gate reads (D-35). */
-async function answerOf(call: { readonly done: Promise<Envelope> }): Promise<unknown> {
+export async function answerOf(call: { readonly done: Promise<Envelope> }): Promise<unknown> {
   try {
     const env = await call.done;
     return env.status === 'ok' ? env.result : undefined;
@@ -72,13 +72,15 @@ async function answerOf(call: { readonly done: Promise<Envelope> }): Promise<unk
 
 /** A name prompt whose OK sends the command while it stays open: a refused name (`colour.nameEmpty`,
  *  `colour.nameExists`) keeps it open with the text and the reason under the field (E-53). */
-async function named(
+export async function named(
   cx: ColourFlowContext,
   id: string,
   title: string,
   initial: string,
   command: string,
   params: Params,
+  /** Filled with the name that was sent, for a question that goes back to it. */
+  typed?: { name: string },
 ): Promise<Envelope | null> {
   let sent: Envelope | null = null;
   const name = await cx.dialogs.open<string>(title, (close) => (
@@ -89,6 +91,7 @@ async function named(
       initial={initial}
       command={command}
       submit={async (n) => {
+        if (typed) typed.name = n;
         const answer = await cx.sendTyped(command, { ...params, name: n });
         sent = answer.env;
         return answer.refusal;

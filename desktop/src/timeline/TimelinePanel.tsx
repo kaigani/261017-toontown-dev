@@ -6,6 +6,9 @@
 // (`timing_gesture`), which commits or cancels; the window draws only a local preview in between.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { EffectIcon } from '../effects/effectIcons';
+import { whyInactive } from '../effects/effectRow';
+import { hasEffectIcon } from '../effects/effectTools';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { useActions } from '../shell/actionsApi';
@@ -895,6 +898,8 @@ export function TimelinePanel() {
     .map((r) => r.elementId)
     .join('|');
   const pathAvailability = usePathAvailability(onScreen);
+  // Effects in Views (06 §2.9), as the kernel marks its toggle; until it has answered, on (the kernel's default).
+  const effectsShown = useAvailability(EFFECTS_SWITCH)(EFFECTS_REF)?.checked !== false;
 
   return (
     <div
@@ -1111,6 +1116,9 @@ export function TimelinePanel() {
                       visible: !r.visibleInScene,
                     })
                   }
+                  {...(hasEffectIcon(r.type)
+                    ? { effect: { idle: whyInactive(r, rows?.rows ?? [], currentFrame, effectsShown) } }
+                    : {})}
                   {...(TRANSFORMABLE.has(r.type)
                     ? {
                         path: {
@@ -1262,6 +1270,9 @@ function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number,
 }
 
 /** A row's motion-path switch reference: the state left open for the kernel to complete (O-10). */
+const EFFECTS_REF: CommandRef = { commandId: 'fx.allEffects.set', params: {} };
+const EFFECTS_SWITCH: readonly CommandRef[] = [EFFECTS_REF];
+
 const pathRef = (elementId: string): CommandRef => ({
   commandId: 'anim.node.pathDisplay.set',
   params: { nodeIds: [elementId] },
@@ -1303,6 +1314,8 @@ function LayerRow(props: {
   /** The motion-path switch (transformable rows): the kernel's answer for `anim.node.pathDisplay.set {nodeIds: [row]}`
    *  (its check mark, the state it completes; O-10), and the click. */
   path?: { facts: Availability | undefined; onToggle: () => void };
+  /** An effect's row: why it does nothing at the shown frame, or null when it acts (06 §2.7). */
+  effect?: { idle: string | null };
 }) {
   const { row: r } = props;
   const parent = props.parent || r.collapsed;
@@ -1389,6 +1402,17 @@ function LayerRow(props: {
         >
           {props.path.facts?.checked === true ? 'p' : '.'}
         </button>
+      )}
+      {props.effect && (
+        <span
+          className="timeline-effect"
+          title={props.effect.idle ?? 'The effect acts at this frame.'}
+          data-tt-role="text"
+          data-tt-id={`timeline.row.${r.elementId}.effect`}
+          data-tt-label={props.effect.idle === null ? 'active' : `inactive: ${props.effect.idle}`}
+        >
+          <EffectIcon type={r.type} dim={props.effect.idle !== null} />
+        </span>
       )}
       {props.renaming !== null ? (
         <input

@@ -779,6 +779,9 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
             if let Some(p) = skeleton_drop(doc, &moving, Some(&r.id)) {
                 return p;
             }
+            if let Some(p) = slot_drop(doc, &moving, Some(&r.id), None, false) {
+                return p;
+            }
             return one("element.parent.set", json!({ "elementIds": ids_json(&moving), "parentId": r.id.as_str() }));
         }
         let before = frac < 0.5;
@@ -826,6 +829,11 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
         return one("element.order.set", params);
     }
     if let Some(p) = skeleton_drop(doc, &moving, level.as_ref()) {
+        return p;
+    }
+    let next = order.get(at + moving.len());
+    let above_its_effect = next.is_some() && next == slot_effect(doc, &moving).as_ref().map(|(_, e, _)| e);
+    if let Some(p) = slot_drop(doc, &moving, level.as_ref(), Some(at), above_its_effect) {
         return p;
     }
     match &level {
@@ -917,6 +925,53 @@ fn skeleton_drop(doc: &Document, moving: &[Id], target: Option<&Id>) -> Option<P
         ));
     }
     None
+}
+
+/// The mask or the sprites that hold every moving element: the parameter element, its effect and its slot.
+fn slot_effect(doc: &Document, moving: &[Id]) -> Option<(Id, Id, tt_model::entities::element::ParamSlot)> {
+    use crate::commands::anim_bone::parent_of;
+    let from = parent_of(doc, moving.first()?)?;
+    let slot = filled_slot(doc, &from)?;
+    let all = moving.iter().all(|m| parent_of(doc, m).as_ref() == Some(&from));
+    all.then(|| Some((from.clone(), parent_of(doc, &from)?, slot))).flatten()
+}
+
+/// The slot of a parameter element that rows are dropped into: a mask or sprites (a skeleton's have their own rules,
+/// [`skeleton_drop`]).
+fn filled_slot(doc: &Document, id: &Id) -> Option<tt_model::entities::element::ParamSlot> {
+    use tt_model::entities::element::ParamSlot;
+    (*doc.element(id)?.slot()).filter(|s| matches!(s, ParamSlot::Mask | ParamSlot::Sprites))
+}
+
+/// A drop into or out of an effect's mask or sprites (06 §8.1 item 4; design note `reviews/M7-design-effects-window.md`
+/// §4). Into one: `fx.paramElement.add`, at the place dropped, whose refusal says what does not go in. Out of one:
+/// `fx.paramElement.remove` where it says the whole drop, onto a row or directly above the effect; `None` elsewhere,
+/// where `element.parent.set` places the rows.
+fn slot_drop(
+    doc: &Document,
+    moving: &[Id],
+    target: Option<&Id>,
+    index: Option<usize>,
+    above_its_effect: bool,
+) -> Option<Plan> {
+    use crate::commands::anim_bone::parent_of;
+    use crate::commands::fx_slots::slot_name;
+    if let Some((t, slot)) = target.and_then(|t| Some((t, filled_slot(doc, t)?))) {
+        let effect = parent_of(doc, t)?;
+        let mut p = json!({ "effectId": effect.as_str(), "slot": slot_name(slot), "elementIds": ids_json(moving) });
+        if let Some(i) = index {
+            p["index"] = json!(i);
+        }
+        return Some(one("fx.paramElement.add", p));
+    }
+    let (_, effect, slot) = slot_effect(doc, moving)?;
+    let mut p = json!({ "effectId": effect.as_str(), "slot": slot_name(slot), "elementIds": ids_json(moving) });
+    match (index, target) {
+        (None, Some(t)) => p["newParentId"] = json!(t.as_str()),
+        _ if above_its_effect => {}
+        _ => return None,
+    }
+    Some(one("fx.paramElement.remove", p))
 }
 
 // ----- the window's path ---------------------------------------------------------------------------------------------------

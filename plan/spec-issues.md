@@ -3444,6 +3444,32 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Ambiguity:** whether a person or an agent may read or change them.
 - **Interim:** constants of the type, readable in its descriptor (`fx.types.get`), not parameters.
 
+## SI-271 — A gradient between stops of different alpha (M7 C7.2b; interim)
+
+- **Spec:** 03 line 502: "Interpolation between stops is linear per channel including alpha".
+- **Ambiguity:** per channel of the straight colour, or of the colour weighted by its alpha (premultiplied). They differ
+  only where two neighbouring stops have different alphas: from opaque yellow to clear blue, the straight form passes
+  through half-clear grey, the premultiplied one through half-clear yellow.
+- **Interim:** premultiplied, what the final renderer has drawn since M2, with every golden of a gradient. The views drew the
+  straight form until C7.2b (up to 31 of 255 apart between alphas of 100 and 38 percent), and so did the colour the editor
+  gives a new stop; both now follow the renderer. The swatches' own previews were premultiplied already.
+
+## SI-272 — Intensity where a particle type fills or breaks (M7 C7.3; interim)
+
+- **Spec:** 06 line 520 makes intensity the particles born a frame; lines 549-555 have fog and cloud fill their region and shatter break
+  its image at the first frame; line 600 says intensity 0 at all frames gives no particles.
+- **Ambiguity:** what intensity does for those three types.
+- **Interim:** fog and cloud bear 24 frames' worth at the first step, up to the cap, then `intensity` a frame. Shatter bears every
+  piece at the first simulated frame if the intensity there is above 0, and none otherwise.
+
+## SI-273 — An effect's keyframes in the Timeline's rows (M7 C7.2b; interim)
+
+- **Spec:** 04 line 209 shows an effect's keyframes on its track; 06 line 222 makes one keyframe hold every parameter; 04 §17.5
+  gives a row's keyframe its `channels`, of which it names four, all of a transform.
+- **Ambiguity:** which channel an effect's keyframe names.
+- **Interim:** none: the row's keyframe has its frame and its segment, and `channels` is empty. The window draws it as a cross. Until
+  C7.2b an effect's keyframes were missing from its row. `anim.key.move` moves every parameter of one, as dragging it does.
+
 ## SI-274 — A keyframe of all parameters on another parameter's eased segment (M7 C7.2a; interim, ruling G-38)
 
 - **Spec:** 06 §2.10 lines 218 to 220: a keyframe holds a value of every animatable parameter.
@@ -3451,8 +3477,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   ease is not an ease, so the value at the new frame, the values between and the kind of the segment cannot all stay.
 - **Interim:** what `anim.function.key.add` does: the value stays at the new frame and at the old keys, the new key starts
   a segment of the kind new keys get, and the values between change. The curve type and the presets shown are the
-  person's choice; a completion does not change them. The answer names the function. SI-271 to SI-273 are C7.2b's and
-  C7.3's, on their branch.
+  person's choice; a completion does not change them. The answer names the function.
 
 ## Spec A additions proposed by M4, for the user
 
@@ -3503,3 +3528,4 @@ Ruling D-57 as above: none is built.
 | `colour.swatch.delete` result members `skippedLocked: [drawingId]`, `skippedProtected: [colourId]` | a delete with `replaceWith` leaves the uses in locked drawings and of protected colours orphaned, and A's result `{orphanedReferences, replaced}` cannot say where (ruling G-17 item 5; design note 1 §4.4) | the warning `colour.recolourSkipped` names them, once for locked drawings and once for protected colours |
 | `alsoChanged?: [channel]` in the results of `anim.function.set`, `.key.add`, `.key.set`, `.key.remove`, `.key.duplicate`, `anim.key.move`, `.key.remove`, `anim.channel.cut` and `.paste` (**built**, by ruling G-36: "the answer and the events name every function changed") | an effect's keyframe holds every animatable parameter (06 §2.10), so a command on one of its functions changes the others; A's results name only the one given | an agent would learn it from `anim.changed` and the change records alone |
 | `fx.params.get` result member `parentColourTransformModeApplies: bool` (Drop Shadow) | the parent mode cannot apply under a flattening parent (SI-258) | the mode is ignored there without notice |
+| `timeline.rows.list` row member `effectActive: bool` (effect rows) | 06 §2.7 dims the icon of an effect that does nothing at the current frame | the window works it out from the rows, the frame and `fx.allEffects.set`'s state; where an effect's parameter rows are not shown, a hidden one leaves the icon plain |

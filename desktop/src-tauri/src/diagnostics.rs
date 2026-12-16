@@ -114,6 +114,7 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
     let mut open = Vec::new();
     let mut canvas_metrics = false;
     let mut canvas_backend = None;
+    let mut canvas_effect_bytes = None;
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
@@ -170,6 +171,11 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
                 }
                 canvas_backend = Some(v);
             }
+            "--canvas-effect-bytes" => {
+                let v = it.next().ok_or(ArgsError::MissingValue("--canvas-effect-bytes"))?;
+                canvas_effect_bytes =
+                    Some(v.parse().map_err(|_| ArgsError::Unknown(format!("--canvas-effect-bytes {v}")))?);
+            }
             // macOS adds `-psn_…` when launched from Finder on older systems.
             other if other.starts_with("-psn_") => {}
             // A document to open (01 §1.1: command line and OS open-document requests).
@@ -206,6 +212,7 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
         open,
         canvas_metrics,
         canvas_backend,
+        canvas_effect_bytes,
     })
 }
 
@@ -247,6 +254,9 @@ pub struct LaunchOptions {
     /// `--canvas-backend webgpu|webgl2`: the canvas's back end, overriding the selection (ADR-0007 rule set step 1's
     /// user override, for measurements).
     pub canvas_backend: Option<String>,
+    /// `--canvas-effect-bytes <n>`: the most bytes of images a view's effects may take before the view shows the final
+    /// renderer's picture (M7 design note 5 §7.4: how the bound's edges are tested).
+    pub canvas_effect_bytes: Option<u32>,
 }
 
 impl LaunchOptions {
@@ -366,6 +376,9 @@ mod tests {
         assert_eq!(o.canvas_backend.as_deref(), Some("webgpu"));
         assert_eq!(o.requested_diagnostic(), None, "product flags, allowed in every build");
         assert!(parse_args(args(&["--canvas-backend", "vulkan"])).is_err());
+        let o = parse_args(args(&["--canvas-effect-bytes", "1000"])).unwrap();
+        assert_eq!(o.canvas_effect_bytes, Some(1000));
+        assert!(parse_args(args(&["--canvas-effect-bytes", "-1"])).is_err());
         assert_eq!(parse_args(args(&["--canvas-backend"])), Err(ArgsError::MissingValue("--canvas-backend")));
     }
 

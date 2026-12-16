@@ -71,6 +71,10 @@ const SESSIONS = {
 
 /** A host whose answers show every conditional part of a surface: an agent connected, history entries, a recovery
  *  entry, keymap bindings that can clash. */
+interface EffectSchema {
+  readonly properties: Readonly<Record<string, { readonly default: unknown }>>;
+}
+
 const COLOUR_LIST = {
   palettes: [
     {
@@ -134,8 +138,14 @@ const COLOUR_PALETTE = {
 function host(project: boolean): ScriptedHost {
   return createScriptedHost({
     'app.state.get': () => ok(project ? PROJECT_STATE : NO_PROJECT_STATE),
+    // The rail with the Effect tools palette beside the drawing tools (M7 C7.2b, design note 5 §3).
     'workspace.get': () =>
-      ok({ ...DEFAULT_LAYOUT, mainToolbar: { visible: true, items: TOOLBAR }, fullScreen: DEFAULT_LAYOUT }),
+      ok({
+        ...DEFAULT_LAYOUT,
+        toolPalettes: [...DEFAULT_LAYOUT.toolPalettes, { id: 'effectTools', visible: true, floating: false }],
+        mainToolbar: { visible: true, items: TOOLBAR },
+        fullScreen: DEFAULT_LAYOUT,
+      }),
     'tool.list': () => ok({ tools: TOOLS.map((toolId) => ({ toolId })), activeToolId: 'brush' }),
     'view.list': () => ok([{ viewId: 'cameraView', type: 'camera' }]),
     'agent.server.status': () => ok(SESSIONS),
@@ -276,6 +286,18 @@ function host(project: boolean): ScriptedHost {
     'tool.settings.get': () =>
       ok({ placeBehind: false, drawTopLayer: false, snapToContour: false, symmetry: { mode: 'none' } }),
     'colour.gapClosing.get': () => ok({ mode: 'off', tolerancesPx: { small: 3, medium: 8, large: 16 } }),
+    // Preferences › Display, "Final pictures" (M7 C7.2b, design note 5 §5.4).
+    'fx.renderer.options.get': () =>
+      ok({
+        values: {
+          interactiveAntialiasing: false,
+          overlayBuffering: true,
+          finalHighQualityTextures: true,
+          finalTextureCacheMB: 2048,
+          previewCacheMB: 300,
+        },
+      }),
+    'fx.renderer.capabilities.get': () => ok({ recommendedTextureCacheMB: 1024 }),
     // The Timeline (M5 C5.1b): a parent peg with a child, a collapsed parent, a clipping effect, a cell selection.
     'timeline.view.set': () => ok({ zoomLevel: 6, firstFrame: 1, lastFrame: 60 }),
     'timeline.rows.list': () => ok(TIMELINE_ROWS),
@@ -344,6 +366,7 @@ const TIMELINE_ROWS = (() => {
       row({ elementId: 'el_clip', name: 'Clip', type: 'clipping', locked: true }),
       row({ elementId: 'el_rig', name: 'Rig', type: 'skeleton' }),
       row({ elementId: 'el_bone', name: 'Bone 1', type: 'bone', depth: 1, parentId: 'el_rig' }),
+      row({ elementId: 'el_blur', name: 'Blur 1', type: 'blur' }),
     ],
   };
 })();
@@ -567,16 +590,18 @@ async function surfaces(): Promise<Surface[]> {
       },
       [],
     ],
-    ...(['skeleton:el_rig', 'bone:el_bone'] as const).map((k): [string, string, () => void, string[]] => [
-      `row:${k.split(':')[0]}`,
-      'timeline.rowMenu',
-      () => {
-        const r = document.querySelector(`[data-tt-id="timeline.row.${k.split(':')[1]}"]`);
-        if (!r) throw new Error('no Timeline row rendered');
-        fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
-      },
-      [],
-    ]),
+    ...(['skeleton:el_rig', 'bone:el_bone', 'blur:el_blur'] as const).map(
+      (k): [string, string, () => void, string[]] => [
+        `row:${k.split(':')[0]}`,
+        'timeline.rowMenu',
+        () => {
+          const r = document.querySelector(`[data-tt-id="timeline.row.${k.split(':')[1]}"]`);
+          if (!r) throw new Error('no Timeline row rendered');
+          fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
+        },
+        [],
+      ],
+    ),
     [
       'cells',
       'timeline.cellMenu',
@@ -1665,6 +1690,130 @@ async function surfaces(): Promise<Surface[]> {
   });
   out.push(await settled('float:motionRecording', document.body));
   cleanup();
+
+  // M7 C7.2b (design note 5 §5): an effect's page for each type, with the kernel's own facts of the type, and under Shake
+  // the presets with their two menus and the dialogs that ask for a name.
+  const effectTypes = (
+    readJson('crates/registry/src/example-results.json') as {
+      'fx.types.list': [{ result: { types: { type: string; paramsSchema: EffectSchema }[] } }];
+    }
+  )['fx.types.list'][0].result.types;
+  for (const type of ['colourTransform', 'clipping', 'dropShadow', 'blur', 'shake']) {
+    const facts = effectTypes.find((t) => t.type === type);
+    if (!facts) throw new Error(`no facts of ${type}`);
+    const values = Object.fromEntries(
+      Object.entries(facts.paramsSchema.properties).map(([name, p]) => [name, p.default]),
+    );
+    const fx = host(true);
+    fx.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_fx', currentFrame: 1 });
+    fx.handlers['element.get'] = () =>
+      ok({ ...BONE_ELEMENT, id: 'el_fx', name: 'Fx', elementType: type, start: 1, duration: 24, loops: 1 });
+    fx.handlers['playback.state.get'] = () => ok({ playing: false });
+    fx.handlers['fx.types.get'] = () => ok(facts);
+    fx.handlers['fx.get'] = () =>
+      ok({
+        id: 'el_fx',
+        type,
+        startFrame: 1,
+        duration: 24,
+        loops: 1,
+        animated: false,
+        dynamic: {},
+        slots: type === 'clipping' ? [{ slot: 'mask', elementId: 'el_m', childIds: ['el_bob'] }] : [],
+      });
+    const transform = { xAxis: { x: 1, y: 0 }, yAxis: { x: 0, y: 1 }, origin: { x: 0, y: 0 } };
+    fx.handlers['fx.params.get'] = () =>
+      ok({
+        values: { ...values, ...(type === 'dropShadow' ? { transform } : {}) },
+        isKeyframe: false,
+        derived: {},
+      });
+    fx.handlers['fx.preset.list'] = () =>
+      ok({
+        presets: [
+          {
+            id: 'user.1',
+            name: 'Mine',
+            effectType: type,
+            source: 'user',
+            particleType: null,
+            variant: null,
+            tags: [],
+          },
+        ],
+      });
+    fx.handlers['fx.preset.get'] = () => ok({ thumbnail: 'iVBORw0KGgo=' });
+    mount(fx, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(fx);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await waitFor(() => {
+      if (!document.querySelector('[data-tt-id="properties.effect"]')) throw new Error(`no ${type} page yet`);
+    });
+    if (type === 'shake')
+      await waitFor(() => {
+        if (!document.querySelector('[data-tt-id="properties.effect.presets.user.1"] img'))
+          throw new Error('no preset picture yet');
+      });
+    out.push(await settled(`float:properties:${type}`, document.body));
+    if (type === 'shake') {
+      const menuOf = async (open: () => void) => {
+        mark(fx);
+        act(open);
+        return screen.findByRole('menu');
+      };
+      const presetMenuOpen = () =>
+        menuOf(() => {
+          const b = document.querySelector('[data-tt-id="properties.effect.presets.user.1"]');
+          if (b) fireEvent.contextMenu(b);
+        });
+      out.push(await settled('presetContextMenu', await presetMenuOpen()));
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+      const gridMenuOpen = () =>
+        menuOf(() => {
+          document.querySelector<HTMLElement>('[data-tt-id="properties.effect.presets.menu"]')?.click();
+        });
+      out.push(await settled('presetsContextMenu', await gridMenuOpen()));
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+      const dialogs = [
+        [
+          'Save as Preset',
+          () => document.querySelector<HTMLElement>('[data-tt-id="properties.effect.presets.save"]')?.click(),
+        ],
+        [
+          'Rename Preset',
+          () => {
+            screen.getByRole('menuitem', { name: 'Rename…' }).click();
+          },
+        ],
+      ] as const;
+      for (const [title, open] of dialogs) {
+        if (title === 'Rename Preset') {
+          await presetMenuOpen();
+          await waitFor(() => {
+            if (screen.getByRole('menuitem', { name: 'Rename…' }).getAttribute('aria-disabled') === 'true')
+              throw new Error('Rename not enabled');
+          });
+        }
+        mark(fx);
+        act(() => {
+          open();
+        });
+        const dialog = await screen.findByRole('dialog', { name: title });
+        out.push(await settled(`dialog:${title}`, dialog));
+        act(() => {
+          dialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+        });
+        await waitFor(() => {
+          if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
+        });
+      }
+    }
+    cleanup();
+  }
 
   // M7 C7.1b (design note 3 §3): the Colour panel in a floating window, its context menu, and the dialogs of the
   // colour commands that collect a value first (§3.4).

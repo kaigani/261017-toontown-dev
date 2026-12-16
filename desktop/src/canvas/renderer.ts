@@ -6,7 +6,9 @@ import type { PreviewMap } from './envelope';
 import type { HeldFill, TexturePixels } from './fillPaint';
 import type { Affine, AnchorTris, ViewTris } from './geometry';
 import type { ResidentSink } from './model';
+import type { EffectPicture, ScopeVerdict } from './effectFallback';
 import type { Scene } from './scene';
+import type { SceneDraw } from './sceneDraws';
 
 export type BackendKind = 'webgpu' | 'webgl2';
 
@@ -59,6 +61,10 @@ export interface FrameInput {
   /** A scene view's gesture feedback (a drag's own line), drawn last over everything and uploaded every frame: small,
    *  kept apart so the overlay's cached triangles are not joined with it at every drag frame (F-40 step 3). */
   gesture?: ViewTris | null;
+  /** What is drawn of the scene's effects (M7 design note 5 §7.4): absent, the kernel's tree; `plain`, the scene without
+   *  them; `picture`, the final renderer's picture (`setEffectPicture`), made when camera output pixels lay in device
+   *  pixels as `made` says. */
+  effects?: { mode: 'plain' } | { mode: 'picture'; made: Affine };
 }
 
 export interface BackendStats {
@@ -94,6 +100,19 @@ export interface Renderer extends ResidentSink {
   /** The Edit Texture tool's drag (M7 design note 3 §6.1): its object's fill drawn through the held mapping, until
    *  `null`. */
   setHeldFill(held: HeldFill | null): void;
+  /** The canvas is drawn without a graphics device, by the context's own report when it was made. */
+  readonly software: boolean;
+  /** Whether the images the scopes of `draws` need in this view fit `most` bytes and the device; makes them when they
+   *  do (M7 design note 5 §7.4). */
+  scopesFit(
+    draws: readonly SceneDraw[] | null,
+    cameraToView: Affine | null,
+    width: number,
+    height: number,
+    most: number,
+  ): ScopeVerdict;
+  /** The final renderer's picture of the view, drawn while a frame's `effects` asks for it; `null` drops it. */
+  setEffectPicture(p: EffectPicture | null): void;
   /** Draws one frame. */
   frame(input: FrameInput): void;
   /** `display.antiAliasing` (01 §7.2, 06 §6.9; live): multisampled drawing layers on or off. */

@@ -34,6 +34,11 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ],
+        "fx.types.list": ["desktop/src/effects/EffectToolButtons.tsx"],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
@@ -81,8 +86,8 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
-          "desktop/src/xsheet/ExposureSheetPanel.tsx",
-          "desktop/src/xsheet/ElementListPanel.tsx"
+          "desktop/src/xsheet/ElementListPanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ]
       }
     },
@@ -111,6 +116,11 @@
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ],
+        "fx.types.list": ["desktop/src/effects/EffectToolButtons.tsx"],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "prefs.get": [
@@ -604,6 +614,10 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
         "prefs.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
@@ -801,8 +815,8 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
-          "desktop/src/xsheet/ExposureSheetPanel.tsx",
-          "desktop/src/xsheet/ElementListPanel.tsx"
+          "desktop/src/xsheet/ElementListPanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ]
       }
     },
@@ -1222,6 +1236,169 @@
       "description": "the Colour panel in a floating window with the pointer resting on a swatch (design note 3 §3.6): its uses counted for the usage line",
       "reads": {
         "colour.usage.list": ["desktop/src/colour/useSwatchUsage.ts"]
+      }
+    },
+    "float:properties:colourTransform": {
+      "description": "an effect's page in Properties (06 §2.11; M7 C7.2b, design note 5 §5): the effect, its parameters at the frame and its type's facts; a type with presets shows them with their pictures",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/PresetGrid.tsx"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:clipping": {
+      "description": "the page of a Clipping (06 §3.3; design note 5 §5.1): the effect and the names in its mask",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:dropShadow": {
+      "description": "the page of a Drop Shadow (06 §3.4; design note 5 §5.1)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:blur": {
+      "description": "the page of a Blur (06 §3.5; design note 5 §5.1)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:shake": {
+      "description": "the page of a Shake (06 §3.6; design note 5 §5.1)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "dialog:Save as Preset": {
+      "description": "Save as Preset… (06 §3.7; design note 5 §5.3): the names that are taken, for the one it proposes",
+      "reads": {
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"]
+      }
+    },
+    "dialog:Rename Preset": {
+      "description": "Rename… of a preset (06 §3.7; design note 5 §5.3): its name now",
+      "reads": {
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"]
+      }
+    },
+    "preferences:general": {
+      "description": "Preferences as it opens with a project (01 §6): the renderer's options without a preference key and what this computer recommends, for its Display page (design note 5 §5.4)",
+      "reads": {
+        "fx.renderer.capabilities.get": ["desktop/src/prefs/PreferencesDialog.tsx"],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ]
       }
     }
   },

@@ -316,6 +316,11 @@ fn runs(doc: &Document, element: &Id) -> Runs {
     gui = "Import and Vectorize dialog: Preview (M4 C4.1)",
 )]
 pub(crate) fn draw_vectorize_preview(cx: &mut Cx, p: PreviewParams) -> Result<PreviewResult, CommandError> {
+    cx.picture(|cx| plan_preview(cx, &p))
+}
+
+/// Checks a preview's parameters and takes its image; the work decodes and traces it and makes the PNG.
+fn plan_preview(cx: &mut Cx, p: &PreviewParams) -> Result<crate::offload::Work<PreviewResult>, CommandError> {
     let t = threshold(p.threshold)?;
     if !(1..=4096).contains(&p.width) {
         return Err(invalid("/width", "the preview width must be 1-4096"));
@@ -340,12 +345,14 @@ pub(crate) fn draw_vectorize_preview(cx: &mut Cx, p: PreviewParams) -> Result<Pr
         }
         _ => return Err(invalid("", "give exactly one of `file` and `imageElementId`")),
     };
-    let img = source.decode()?;
-    let mut work = Work::new(VECTORIZE_WORK_BUDGET, "vectorizing this image");
-    let paths = trace(&img, p.filter, t, &mut work)?;
-    let width = u32::try_from(p.width).unwrap_or(512);
-    let png = preview_png(&img, &paths, width, p.kind)?;
-    Ok(PreviewResult { png: tt_persist::b64::encode(&png), stroke_count: paths.len() as u64 })
+    let (filter, kind, width) = (p.filter, p.kind, u32::try_from(p.width).unwrap_or(512));
+    Ok(Box::new(move || {
+        let img = source.decode()?;
+        let mut work = Work::new(VECTORIZE_WORK_BUDGET, "vectorizing this image");
+        let paths = trace(&img, filter, t, &mut work)?;
+        let png = preview_png(&img, &paths, width, kind)?;
+        Ok(PreviewResult { png: tt_persist::b64::encode(&png), stroke_count: paths.len() as u64 })
+    }))
 }
 
 /// Renders traced outlines over white (black, or the source bitmap as their texture), the image's width at `width`

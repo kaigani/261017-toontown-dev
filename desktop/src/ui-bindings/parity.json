@@ -20,6 +20,7 @@
     "timelineContextMenu:row:drawing",
     "timelineContextMenu:row:skeleton",
     "timelineContextMenu:row:bone",
+    "timelineContextMenu:row:blur",
     "timelineContextMenu:cells",
     "dialog:Extend Children Exposure",
     "timelineContextMenu:ruler",
@@ -108,6 +109,15 @@
     "float:properties:skeleton",
     "float:properties:motionPoint",
     "float:motionRecording",
+    "float:properties:colourTransform",
+    "float:properties:clipping",
+    "float:properties:dropShadow",
+    "float:properties:blur",
+    "float:properties:shake",
+    "presetContextMenu",
+    "presetsContextMenu",
+    "dialog:Save as Preset",
+    "dialog:Rename Preset",
     "float:colour",
     "float:colour:usage",
     "colourContextMenu",
@@ -758,6 +768,13 @@
       ]
     },
     {
+      "id": "fx.renamePreset.submit",
+      "surface": "dialog:Rename Preset",
+      "commands": [
+        "fx.preset.rename"
+      ]
+    },
+    {
       "id": "colour.renameStyle.submit",
       "surface": "dialog:Rename Style",
       "commands": [
@@ -776,6 +793,13 @@
       "surface": "dialog:Replace Uses of a Colour",
       "commands": [
         "colour.recolour.apply"
+      ]
+    },
+    {
+      "id": "fx.savePreset.submit",
+      "surface": "dialog:Save as Preset",
+      "commands": [
+        "fx.preset.create"
       ]
     },
     {
@@ -2678,6 +2702,161 @@
       }
     },
     {
+      "id": "properties.effect.angle",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.angle.function",
+      "surface": "float:properties:blur",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "angle"
+      }
+    },
+    {
+      "id": "properties.effect.angle.slider",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.key",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.next",
+      "surface": "float:properties:blur",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.previous",
+      "surface": "float:properties:blur",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.loops",
+      "surface": "float:properties:blur",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "loops": 1
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.presets.user.1",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "user.1",
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.radial",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "radial": false
+        }
+      }
+    },
+    {
+      "id": "properties.effect.radius",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "radius": 4
+        }
+      }
+    },
+    {
+      "id": "properties.effect.radius.function",
+      "surface": "float:properties:blur",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "radius"
+      }
+    },
+    {
+      "id": "properties.effect.radius.slider",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "radius": 4
+        }
+      }
+    },
+    {
       "id": "properties.bone.functionEditor",
       "surface": "float:properties:bone",
       "commands": [
@@ -2979,6 +3158,441 @@
       }
     },
     {
+      "id": "properties.effect.inverted",
+      "surface": "float:properties:clipping",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "inverted": true
+        }
+      }
+    },
+    {
+      "id": "properties.effect.loops",
+      "surface": "float:properties:clipping",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "loops": 1
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:clipping",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.presets.user.1",
+      "surface": "float:properties:clipping",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "user.1",
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.addAlpha",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addAlpha": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addAlpha.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "addAlpha"
+      }
+    },
+    {
+      "id": "properties.effect.addAlpha.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addAlpha": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addBlue",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addBlue": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addBlue.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "addBlue"
+      }
+    },
+    {
+      "id": "properties.effect.addBlue.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addBlue": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addGreen",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addGreen": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addGreen.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "addGreen"
+      }
+    },
+    {
+      "id": "properties.effect.addGreen.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addGreen": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addRed",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addRed": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.addRed.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "addRed"
+      }
+    },
+    {
+      "id": "properties.effect.addRed.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "addRed": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.flatten",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "flatten": true
+        }
+      }
+    },
+    {
+      "id": "properties.effect.key",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.next",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.previous",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.loops",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "loops": 1
+      }
+    },
+    {
+      "id": "properties.effect.multAlpha",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multAlpha": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multAlpha.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "multAlpha"
+      }
+    },
+    {
+      "id": "properties.effect.multAlpha.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multAlpha": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multBlue",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multBlue": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multBlue.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "multBlue"
+      }
+    },
+    {
+      "id": "properties.effect.multBlue.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multBlue": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multGreen",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multGreen": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multGreen.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "multGreen"
+      }
+    },
+    {
+      "id": "properties.effect.multGreen.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multGreen": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multRed",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multRed": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.multRed.function",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "multRed"
+      }
+    },
+    {
+      "id": "properties.effect.multRed.slider",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "multRed": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.presets.user.1",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "user.1",
+        "effectId": "el_fx"
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:contourEditor",
       "commands": [
@@ -3049,6 +3663,214 @@
       ],
       "params": {
         "visible": false
+      }
+    },
+    {
+      "id": "properties.effect.colour",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ]
+    },
+    {
+      "id": "properties.effect.hideElements",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "hideElements": true
+        }
+      }
+    },
+    {
+      "id": "properties.effect.loops",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "loops": 1
+      }
+    },
+    {
+      "id": "properties.effect.opacity",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "opacity": 50
+        }
+      }
+    },
+    {
+      "id": "properties.effect.opacity.slider",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "opacity": 50
+        }
+      }
+    },
+    {
+      "id": "properties.effect.parentColourTransformMode",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ]
+    },
+    {
+      "id": "properties.effect.parentColourTransformMode.drawingsAndShadow",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "parentColourTransformMode": "drawingsAndShadow"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.parentColourTransformMode.drawingsOnly",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "parentColourTransformMode": "drawingsOnly"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.parentColourTransformMode.shadowOnly",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "parentColourTransformMode": "shadowOnly"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.presets.user.1",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "user.1",
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.transform.reset",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "reset": true
+      }
+    },
+    {
+      "id": "properties.effect.transform.scaleX",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.transform.scaleY",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.transform.skew",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "skew": 0
+      }
+    },
+    {
+      "id": "properties.effect.transform.x",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.transform.y",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
       }
     },
     {
@@ -4205,6 +5027,241 @@
       ],
       "params": {
         "enabled": true
+      }
+    },
+    {
+      "id": "properties.effect.amplitude",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "amplitude": 0.5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.amplitude.function",
+      "surface": "float:properties:shake",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "amplitude"
+      }
+    },
+    {
+      "id": "properties.effect.amplitude.slider",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "amplitude": 0.5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.axis",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ]
+    },
+    {
+      "id": "properties.effect.axis.x",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "axis": "x"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.axis.xy",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "axis": "xy"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.axis.xyz",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "axis": "xyz"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.axis.y",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "axis": "y"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.axis.z",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "axis": "z"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.decayHalfLifeFrames",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "decayHalfLifeFrames": 6
+        }
+      }
+    },
+    {
+      "id": "properties.effect.decayHalfLifeFrames.slider",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "decayHalfLifeFrames": 6
+        }
+      }
+    },
+    {
+      "id": "properties.effect.key",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.next",
+      "surface": "float:properties:shake",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.previous",
+      "surface": "float:properties:shake",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.loops",
+      "surface": "float:properties:shake",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "loops": 1
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.presets.user.1",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "user.1",
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.waveTime",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "waveTime": 4
+        }
+      }
+    },
+    {
+      "id": "properties.effect.waveTime.slider",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "waveTime": 4
+        }
       }
     },
     {
@@ -5776,6 +6833,73 @@
       }
     },
     {
+      "id": "effectTools.allEffects",
+      "surface": "main",
+      "commands": [
+        "fx.allEffects.set"
+      ]
+    },
+    {
+      "id": "effectTools.blur",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "blur"
+      }
+    },
+    {
+      "id": "effectTools.clipping",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "clipping"
+      }
+    },
+    {
+      "id": "effectTools.colourTransform",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "colourTransform"
+      }
+    },
+    {
+      "id": "effectTools.dropShadow",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "dropShadow"
+      }
+    },
+    {
+      "id": "effectTools.parameterRows",
+      "surface": "main",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "elementId": ""
+      }
+    },
+    {
+      "id": "effectTools.shake",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "shake"
+      }
+    },
+    {
       "id": "history.0",
       "surface": "main",
       "commands": [
@@ -6204,6 +7328,33 @@
       ],
       "params": {
         "operation": "dragDrop"
+      }
+    },
+    {
+      "id": "timeline.row.el_blur.collapsed",
+      "surface": "main",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_blur.visible",
+      "surface": "main",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "scope": "scene",
+        "visible": false
       }
     },
     {
@@ -6844,6 +7995,54 @@
       ]
     },
     {
+      "id": "preferences.renderer.finalHighQualityTextures",
+      "surface": "preferences:display",
+      "commands": [
+        "fx.renderer.options.set"
+      ],
+      "params": {
+        "values": {
+          "finalHighQualityTextures": false
+        }
+      }
+    },
+    {
+      "id": "preferences.renderer.finalTextureCacheMB",
+      "surface": "preferences:display",
+      "commands": [
+        "fx.renderer.options.set"
+      ],
+      "params": {
+        "values": {
+          "finalTextureCacheMB": 2048
+        }
+      }
+    },
+    {
+      "id": "preferences.renderer.overlayBuffering",
+      "surface": "preferences:display",
+      "commands": [
+        "fx.renderer.options.set"
+      ],
+      "params": {
+        "values": {
+          "overlayBuffering": false
+        }
+      }
+    },
+    {
+      "id": "preferences.renderer.previewCacheMB",
+      "surface": "preferences:display",
+      "commands": [
+        "fx.renderer.options.set"
+      ],
+      "params": {
+        "values": {
+          "previewCacheMB": 300
+        }
+      }
+    },
+    {
       "id": "preferences.submit",
       "surface": "preferences:display",
       "commands": [
@@ -7129,6 +8328,79 @@
       "commands": [
         "ui.tips.reset"
       ]
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.apply",
+      "surface": "presetContextMenu",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "user.1",
+        "effectId": "el_fx"
+      }
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.delete",
+      "surface": "presetContextMenu",
+      "commands": [
+        "fx.preset.delete"
+      ],
+      "params": {
+        "presetId": "user.1"
+      }
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.export",
+      "surface": "presetContextMenu",
+      "commands": [
+        "fx.preset.export"
+      ],
+      "params": {
+        "presetIds": [
+          "user.1"
+        ]
+      }
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.rename",
+      "surface": "presetContextMenu",
+      "commands": [
+        "fx.preset.rename"
+      ],
+      "params": {
+        "presetId": "user.1"
+      }
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.exportAll",
+      "surface": "presetsContextMenu",
+      "commands": [
+        "fx.preset.export"
+      ],
+      "params": {
+        "presetIds": [
+          "user.1"
+        ]
+      }
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.import",
+      "surface": "presetsContextMenu",
+      "commands": [
+        "fx.preset.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "properties.effect.presets.contextMenu.save",
+      "surface": "presetsContextMenu",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx"
+      }
     },
     {
       "id": "start.create",
@@ -8338,6 +9610,790 @@
     },
     {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.blur",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.camera",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.clipping",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.colourTransform",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.drawing",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.dropShadow",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.image",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.media",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.peg",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.shake",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.skeleton",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.sound",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_blur"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addEffectKey",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_blur",
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addParentPeg",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.parentPeg.create"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.back",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.backward",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.forward",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.front",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.backgroundColour",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeDuration",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeLoops",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeStart",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.clone",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.collapse",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.constantZ",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_blur",
+        "frame": 1,
+        "enabled": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.copy",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.cut",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.defaultColour",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "marker": "",
+        "background": ""
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.delete",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.delete"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.detach",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.parent.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.duplicate",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.editSound",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.effectParameters",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.functionEditor",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_blur",
+        "channel": "radius"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAll",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAllParameters",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAnnotations",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideOthers",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "scope": "scene",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importArtwork",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importImage",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importMovie",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importSound",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lock",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockAll",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockOthers",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "locked": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.markerColour",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.note",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.paste",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pegReset",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_blur"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeEffectKey",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "fx.keyframe.remove"
+      ],
+      "params": {
+        "effectId": "el_blur",
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeKeys",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "anim.key.remove"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_blur"
+        ],
+        "all": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.rename",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.children",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children",
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.firstChild",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild",
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.nextSibling",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling",
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.parent",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent",
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.previousSibling",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "previousSibling",
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "skeletonRoot",
+        "elementId": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAll",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAllParameters",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAnnotations",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showHide",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showOthers",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "scope": "scene",
+        "visible": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.unlockAll",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:bone",
       "commands": [
         "element.create"
@@ -8580,6 +10636,19 @@
         ],
         "to": "front",
         "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.attachNext",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.parent.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "parentId": "el_blur"
       }
     },
     {
@@ -13710,6 +15779,16 @@
       "reason": "typing"
     },
     {
+      "id": "fx.renamePreset.cancel",
+      "surface": "dialog:Rename Preset",
+      "reason": "dismiss"
+    },
+    {
+      "id": "fx.renamePreset.value",
+      "surface": "dialog:Rename Preset",
+      "reason": "typing"
+    },
+    {
       "id": "colour.renameStyle.cancel",
       "surface": "dialog:Rename Style",
       "reason": "dismiss"
@@ -13737,6 +15816,16 @@
     {
       "id": "colour.replace.to",
       "surface": "dialog:Replace Uses of a Colour",
+      "reason": "typing"
+    },
+    {
+      "id": "fx.savePreset.cancel",
+      "surface": "dialog:Save as Preset",
+      "reason": "dismiss"
+    },
+    {
+      "id": "fx.savePreset.value",
+      "surface": "dialog:Save as Preset",
       "reason": "typing"
     },
     {
@@ -14105,6 +16194,41 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.effect.presets.menu",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:blur",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.cells",
       "surface": "float:properties:bone",
       "reason": "navigate"
@@ -14192,6 +16316,76 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:camera",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.effect.presets.menu",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:clipping",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.effect.presets.menu",
+      "surface": "float:properties:colourTransform",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:colourTransform",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:colourTransform",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:colourTransform",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:colourTransform",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:colourTransform",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:colourTransform",
       "reason": "navigate"
     },
     {
@@ -14257,6 +16451,41 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:drawing",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.effect.presets.menu",
+      "surface": "float:properties:dropShadow",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:dropShadow",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:dropShadow",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:dropShadow",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:dropShadow",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:dropShadow",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:dropShadow",
       "reason": "navigate"
     },
     {
@@ -14580,6 +16809,41 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.effect.presets.menu",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:shake",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.cells",
       "surface": "float:properties:skeleton",
       "reason": "navigate"
@@ -14653,6 +16917,16 @@
       "id": "colour.menuButton",
       "surface": "main",
       "reason": "disclose"
+    },
+    {
+      "id": "effectTools.actionParticles",
+      "surface": "main",
+      "reason": "placeholder"
+    },
+    {
+      "id": "effectTools.natureParticles",
+      "surface": "main",
+      "reason": "placeholder"
     },
     {
       "id": "mainToolbar.sceneList",
@@ -26686,6 +28960,16 @@
     },
     {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
+      "surface": "timelineContextMenu:row:blur",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:blur",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:bone",
       "reason": "placeholder"
     },
@@ -29879,7 +32163,9 @@
         "element.parent.remove",
         "anim.bone.parent.set",
         "anim.skeleton.skin.add",
-        "anim.skeleton.skin.remove"
+        "anim.skeleton.skin.remove",
+        "fx.paramElement.add",
+        "fx.paramElement.remove"
       ]
     },
     {
@@ -30269,6 +32555,10 @@
     },
     {
       "command": "anim.functionEditor.open",
+      "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "anim.functionEditor.open",
       "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
@@ -30294,6 +32584,10 @@
     {
       "command": "anim.key.list",
       "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "anim.loop.set",
+      "file": "desktop/src/effects/EffectFields.tsx"
     },
     {
       "command": "anim.loop.set",
@@ -30636,6 +32930,10 @@
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
+      "command": "element.current.set",
+      "file": "desktop/src/effects/effectFlows.tsx"
+    },
+    {
       "command": "element.drawing.list",
       "file": "desktop/src/panels/CellsPage.tsx"
     },
@@ -30650,6 +32948,10 @@
     {
       "command": "element.drawing.list",
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
+      "command": "element.get",
+      "file": "desktop/src/effects/EffectFields.tsx"
     },
     {
       "command": "element.get",
@@ -30712,6 +33014,66 @@
       "file": "desktop/src/xsheet/ElementListPanel.tsx"
     },
     {
+      "command": "fx.allEffects.set",
+      "file": "desktop/src/effects/EffectToolButtons.tsx"
+    },
+    {
+      "command": "fx.create",
+      "file": "desktop/src/effects/EffectToolButtons.tsx"
+    },
+    {
+      "command": "fx.get",
+      "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "fx.params.get",
+      "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "fx.preset.apply",
+      "file": "desktop/src/effects/PresetGrid.tsx"
+    },
+    {
+      "command": "fx.preset.create",
+      "file": "desktop/src/effects/PresetGrid.tsx"
+    },
+    {
+      "command": "fx.preset.get",
+      "file": "desktop/src/effects/PresetGrid.tsx"
+    },
+    {
+      "command": "fx.preset.list",
+      "file": "desktop/src/effects/effectFlows.tsx"
+    },
+    {
+      "command": "fx.preset.list",
+      "file": "desktop/src/effects/PresetGrid.tsx"
+    },
+    {
+      "command": "fx.renderer.capabilities.get",
+      "file": "desktop/src/prefs/PreferencesDialog.tsx"
+    },
+    {
+      "command": "fx.renderer.options.get",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "fx.renderer.options.get",
+      "file": "desktop/src/prefs/PreferencesDialog.tsx"
+    },
+    {
+      "command": "fx.renderer.options.set",
+      "file": "desktop/src/prefs/PreferencesDialog.tsx"
+    },
+    {
+      "command": "fx.types.get",
+      "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "fx.types.list",
+      "file": "desktop/src/effects/EffectToolButtons.tsx"
+    },
+    {
       "command": "job.cancel",
       "file": "desktop/src/shell/projectForms.tsx"
     },
@@ -30750,6 +33112,10 @@
     {
       "command": "playback.state.get",
       "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "playback.state.get",
+      "file": "desktop/src/state/usePlaying.ts"
     },
     {
       "command": "prefs.get",
@@ -30893,7 +33259,15 @@
     },
     {
       "command": "timeline.currentFrame.set",
+      "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "timeline.currentFrame.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "timeline.effectParameterRows.set",
+      "file": "desktop/src/effects/EffectToolButtons.tsx"
     },
     {
       "command": "timeline.frameLabel.get",
@@ -31110,6 +33484,10 @@
     {
       "command": "window.panel.set",
       "file": "desktop/src/dock/DockArea.tsx"
+    },
+    {
+      "command": "window.panel.set",
+      "file": "desktop/src/effects/EffectFields.tsx"
     },
     {
       "command": "window.panel.set",
@@ -31478,6 +33856,10 @@
       "query": "colour.palette.list"
     },
     {
+      "surface": "dialog:Rename Preset",
+      "query": "fx.preset.list"
+    },
+    {
       "surface": "dialog:Rename Style",
       "query": "colour.palette.list"
     },
@@ -31488,6 +33870,10 @@
     {
       "surface": "dialog:Replace Uses of a Colour",
       "query": "colour.palette.list"
+    },
+    {
+      "surface": "dialog:Save as Preset",
+      "query": "fx.preset.list"
     },
     {
       "surface": "dialog:Update Element Note",
@@ -32158,6 +34544,34 @@
       "query": "workspace.list"
     },
     {
+      "surface": "float:properties:blur",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:blur",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:blur",
+      "query": "fx.get"
+    },
+    {
+      "surface": "float:properties:blur",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:blur",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:blur",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:blur",
+      "query": "playback.state.get"
+    },
+    {
       "surface": "float:properties:bone",
       "query": "anim.skeleton.get"
     },
@@ -32274,6 +34688,66 @@
       "query": "prefs.get"
     },
     {
+      "surface": "float:properties:clipping",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "fx.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "playback.state.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "fx.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "fx.preset.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:colourTransform",
+      "query": "playback.state.get"
+    },
+    {
       "surface": "float:properties:contourEditor",
       "query": "agent.server.status"
     },
@@ -32372,6 +34846,34 @@
     {
       "surface": "float:properties:drawing",
       "query": "prefs.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "fx.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "playback.state.get"
     },
     {
       "surface": "float:properties:element",
@@ -32830,6 +35332,34 @@
       "query": "workspace.list"
     },
     {
+      "surface": "float:properties:shake",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "fx.get"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "playback.state.get"
+    },
+    {
       "surface": "float:properties:skeleton",
       "query": "anim.evaluate"
     },
@@ -33083,6 +35613,10 @@
     },
     {
       "surface": "loadReport",
+      "query": "fx.renderer.options.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "playback.state.get"
     },
     {
@@ -33219,6 +35753,14 @@
     },
     {
       "surface": "main",
+      "query": "fx.renderer.options.get"
+    },
+    {
+      "surface": "main",
+      "query": "fx.types.list"
+    },
+    {
+      "surface": "main",
       "query": "job.list"
     },
     {
@@ -33330,6 +35872,14 @@
       "query": "prefs.get"
     },
     {
+      "surface": "preferences:general",
+      "query": "fx.renderer.capabilities.get"
+    },
+    {
+      "surface": "preferences:general",
+      "query": "fx.renderer.options.get"
+    },
+    {
       "surface": "startScreen",
       "query": "agent.server.status"
     },
@@ -33396,6 +35946,14 @@
     {
       "surface": "startScreen",
       "query": "edit.selection.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "fx.renderer.options.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "fx.types.list"
     },
     {
       "surface": "startScreen",
@@ -33888,6 +36446,7 @@
     {
       "command": "anim.changed",
       "files": [
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
@@ -34029,9 +36588,11 @@
     {
       "command": "anim.functionEditor.open",
       "files": [
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/ElementPage.tsx",
-        "desktop/src/panels/SkeletonFields.tsx"
+        "desktop/src/panels/SkeletonFields.tsx",
+        "desktop/src/timeline/menus.ts"
       ]
     },
     {
@@ -34093,6 +36654,7 @@
     {
       "command": "anim.loop.set",
       "files": [
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/panels/ElementPage.tsx"
       ]
     },
@@ -34334,6 +36896,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
@@ -34419,6 +36982,12 @@
       "command": "camera.elementId",
       "files": [
         "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "canvas.stale",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx"
       ]
     },
     {
@@ -35416,6 +37985,7 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/colour/useColourPanel.ts",
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
@@ -35874,6 +38444,18 @@
       ]
     },
     {
+      "command": "effectTools.allEffects",
+      "files": [
+        "desktop/src/effects/EffectToolButtons.tsx"
+      ]
+    },
+    {
+      "command": "effectTools.parameterRows",
+      "files": [
+        "desktop/src/effects/EffectToolButtons.tsx"
+      ]
+    },
+    {
       "command": "element.annotation.set",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -35932,6 +38514,7 @@
     {
       "command": "element.current.set",
       "files": [
+        "desktop/src/effects/effectFlows.tsx",
         "desktop/src/panels/propertiesPage.ts"
       ]
     },
@@ -35992,6 +38575,7 @@
     {
       "command": "element.get",
       "files": [
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -36129,6 +38713,7 @@
     {
       "command": "element.state.changed",
       "files": [
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -36405,7 +38990,190 @@
       "command": "fx.allEffects.set",
       "files": [
         "desktop/src-tauri/src/menu_model.rs",
-        "desktop/src/canvas/viewMenus.ts"
+        "desktop/src/canvas/viewMenus.ts",
+        "desktop/src/effects/EffectToolButtons.tsx",
+        "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.changed",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.create",
+      "files": [
+        "desktop/src/effects/EffectToolButtons.tsx",
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.deletePreset",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.dropShadow.transform.set",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.get",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.keyframe.add",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "fx.keyframe.remove",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "fx.notVisibleInDrawingMode",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.params.get",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.params.set",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.preset.apply",
+      "files": [
+        "desktop/src/effects/PresetGrid.tsx",
+        "desktop/src/effects/presetModel.ts"
+      ]
+    },
+    {
+      "command": "fx.preset.changed",
+      "files": [
+        "desktop/src/effects/PresetGrid.tsx"
+      ]
+    },
+    {
+      "command": "fx.preset.create",
+      "files": [
+        "desktop/src/effects/PresetGrid.tsx",
+        "desktop/src/effects/effectFlows.tsx",
+        "desktop/src/effects/presetModel.ts"
+      ]
+    },
+    {
+      "command": "fx.preset.delete",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx",
+        "desktop/src/effects/presetModel.ts"
+      ]
+    },
+    {
+      "command": "fx.preset.export",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx",
+        "desktop/src/effects/presetModel.ts"
+      ]
+    },
+    {
+      "command": "fx.preset.get",
+      "files": [
+        "desktop/src/effects/PresetGrid.tsx"
+      ]
+    },
+    {
+      "command": "fx.preset.import",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx",
+        "desktop/src/effects/presetModel.ts"
+      ]
+    },
+    {
+      "command": "fx.preset.list",
+      "files": [
+        "desktop/src/effects/PresetGrid.tsx",
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.preset.rename",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx",
+        "desktop/src/effects/presetModel.ts"
+      ]
+    },
+    {
+      "command": "fx.presetExists",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.renamePreset",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.renderer.capabilities.get",
+      "files": [
+        "desktop/src/prefs/PreferencesDialog.tsx"
+      ]
+    },
+    {
+      "command": "fx.renderer.options.changed",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx"
+      ]
+    },
+    {
+      "command": "fx.renderer.options.get",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/prefs/PreferencesDialog.tsx"
+      ]
+    },
+    {
+      "command": "fx.renderer.options.set",
+      "files": [
+        "desktop/src/prefs/FinalPictures.tsx",
+        "desktop/src/prefs/PreferencesDialog.tsx"
+      ]
+    },
+    {
+      "command": "fx.savePreset",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
+      "command": "fx.types.get",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.types.list",
+      "files": [
+        "desktop/src/effects/EffectToolButtons.tsx"
       ]
     },
     {
@@ -36418,6 +39186,7 @@
     {
       "command": "gesture.targetChanged",
       "files": [
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/shell/refusals.ts"
       ]
     },
@@ -36595,6 +39364,18 @@
       "command": "jobsWindow.close",
       "files": [
         "desktop/src/shell/StatusBar.tsx"
+      ]
+    },
+    {
+      "command": "key.next",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "key.previous",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
       ]
     },
     {
@@ -36984,14 +39765,16 @@
       "command": "playback.started",
       "files": [
         "desktop/src/panels/TransformFields.tsx",
-        "desktop/src/shell/Toolbars.tsx"
+        "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/state/usePlaying.ts"
       ]
     },
     {
       "command": "playback.state.get",
       "files": [
         "desktop/src/panels/TransformFields.tsx",
-        "desktop/src/shell/Toolbars.tsx"
+        "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/state/usePlaying.ts"
       ]
     },
     {
@@ -37004,7 +39787,8 @@
       "command": "playback.stopped",
       "files": [
         "desktop/src/panels/TransformFields.tsx",
-        "desktop/src/shell/Toolbars.tsx"
+        "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/state/usePlaying.ts"
       ]
     },
     {
@@ -37017,6 +39801,12 @@
       "command": "preferences.refusal",
       "files": [
         "desktop/src/prefs/PreferencesDialog.tsx"
+      ]
+    },
+    {
+      "command": "preferences.renderer",
+      "files": [
+        "desktop/src/prefs/FinalPictures.tsx"
       ]
     },
     {
@@ -37120,6 +39910,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/panels/ActivityPanel.tsx",
@@ -37195,8 +39986,10 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
@@ -37326,6 +40119,18 @@
       "command": "properties.cells",
       "files": [
         "desktop/src/panels/PropertiesPanel.tsx"
+      ]
+    },
+    {
+      "command": "properties.effect",
+      "files": [
+        "desktop/src/effects/EffectFields.tsx"
+      ]
+    },
+    {
+      "command": "properties.effect.presets",
+      "files": [
+        "desktop/src/effects/PresetGrid.tsx"
       ]
     },
     {
@@ -37493,6 +40298,12 @@
       "command": "shell.help",
       "files": [
         "desktop/src/App.tsx"
+      ]
+    },
+    {
+      "command": "shell.playbackFrame",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx"
       ]
     },
     {
@@ -38113,6 +40924,7 @@
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/state/usePlaying.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -38127,6 +40939,7 @@
       "command": "timeline.currentFrame.set",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx"
@@ -38141,6 +40954,7 @@
     {
       "command": "timeline.effectParameterRows.set",
       "files": [
+        "desktop/src/effects/EffectToolButtons.tsx",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -38184,6 +40998,12 @@
     },
     {
       "command": "timeline.row.addDefaultKey",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.row.addEffectKey",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]
@@ -38303,6 +41123,12 @@
       ]
     },
     {
+      "command": "timeline.row.functionEditor",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.row.hideAll",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -38400,6 +41226,12 @@
     },
     {
       "command": "timeline.row.pegReset",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.row.removeEffectKey",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]
@@ -39133,6 +41965,7 @@
         "desktop/src-tauri/src/floats.rs",
         "desktop/src/App.tsx",
         "desktop/src/dock/DockArea.tsx",
+        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/panels/SkeletonFields.tsx",

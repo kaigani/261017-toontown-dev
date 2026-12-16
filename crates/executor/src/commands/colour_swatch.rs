@@ -360,6 +360,14 @@ pub(crate) struct SwatchGetResult {
     gui = "Colour panel: the colour editor and the texture properties (M7 C7.1)",
 )]
 pub(crate) fn colour_swatch_get(cx: &mut Cx, p: SwatchGetParams) -> Result<SwatchGetResult, CommandError> {
+    if p.thumbnail {
+        return cx.read_off(move |cx| swatch_object(cx, &p));
+    }
+    swatch_object(cx, &p)
+}
+
+/// The swatch, with its picture when the call asks.
+fn swatch_object(cx: &mut Cx, p: &SwatchGetParams) -> Result<SwatchGetResult, CommandError> {
     if !(8..=512).contains(&p.thumbnail_size) {
         return Err(m::bad(
             "/thumbnailSize",

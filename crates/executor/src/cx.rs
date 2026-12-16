@@ -852,6 +852,38 @@ impl Cx {
     }
 
     /// The session's derived-map cache.
+    /// The call's picture: `plan` checks the parameters and takes what the work needs; the work runs off the document
+    /// thread when the call came through the handle (ruling G-31, Q15; [`crate::offload`]). The handler does nothing
+    /// before it, and afterwards only what delivers the picture.
+    pub(crate) fn picture<T: Send + 'static>(
+        &mut self,
+        plan: impl FnOnce(&mut Self) -> Result<crate::offload::Work<T>, CommandError>,
+    ) -> Result<T, CommandError> {
+        let offload = std::sync::Arc::clone(&self.session.offload);
+        let generation = self.session.project.as_ref().map_or(0, |p| p.generation);
+        offload.picture(generation, || plan(self))
+    }
+
+    /// A whole query with pictures in its answer (a list with thumbnails): `read` runs off the document thread on a copy
+    /// of the session when the call came through the handle, else here. It changes nothing but its warnings.
+    pub(crate) fn read_off<T: Send + 'static>(
+        &mut self,
+        read: impl FnOnce(&mut Self) -> Result<T, CommandError> + Send + 'static,
+    ) -> Result<T, CommandError> {
+        if self.session.offload.in_place() {
+            return read(self);
+        }
+        let (out, warnings) = self.picture(|cx| {
+            let mut copy = Self::new(cx.session.for_reading(), cx.origin.clone(), cx.command, true);
+            Ok(Box::new(move || {
+                let out = read(&mut copy)?;
+                Ok((out, copy.take_warnings()))
+            }))
+        })?;
+        self.warnings.extend(warnings);
+        Ok(out)
+    }
+
     pub(crate) fn planar_cache(&self) -> crate::planar::SharedCache {
         self.session.planar.clone()
     }

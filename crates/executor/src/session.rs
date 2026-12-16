@@ -189,6 +189,24 @@ pub(crate) struct OpenProject {
     pub generation: u64,
 }
 
+impl Session {
+    /// A copy for a query that reads off the document thread ([`crate::cx::Cx::read_off`]), without what grows with
+    /// the session's length and no such query reads: the undo history, the revision log and the agents' activity. With
+    /// those a copy took 60 ms after some 4,000 edits; without them it is a few shared handles and the view state.
+    pub fn for_reading(&mut self) -> Session {
+        use std::mem::take;
+        let activity = take(&mut self.agents.activity);
+        let long =
+            self.project.as_mut().map(|p| (std::mem::replace(&mut p.history, History::clean()), take(&mut p.log)));
+        let copy = Session { offload: Arc::default(), ..self.clone() };
+        self.agents.activity = activity;
+        if let Some((p, (history, log))) = self.project.as_mut().zip(long) {
+            (p.history, p.log) = (history, log);
+        }
+        copy
+    }
+}
+
 impl OpenProject {
     pub fn new(doc: Document, path: Option<String>, read_only: bool) -> Self {
         static GENERATIONS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -310,6 +328,8 @@ pub(crate) struct Session {
     pub skin_jobs: Arc<crate::skin_jobs::SkinJobs>,
     /// Palette files the handle prepared off the document thread (ruling G-11), taken by the import's handler.
     pub imports: Arc<crate::commands::colour_file::PreparedImports>,
+    /// What the running call does at its picture (ruling G-31, Q15): the document thread's, set around a call.
+    pub offload: Arc<crate::offload::Offload>,
     pub events: Vec<Event>,
     /// The kernel clipboard (01 §12.4 `Clipboard`), `null` when empty. Shared and replaced whole, never edited in
     /// place, so prechecks can read facts about it once per clipboard (`memo`, ruling O-24).
@@ -340,6 +360,9 @@ pub(crate) struct Session {
     /// placements of the last [`crate::canvas::OUTLINE_PREVIEWS`] poses, so the window's outline load at a previewed pose
     /// is answered while the element's stamp is unchanged. Written by `scene_bone_preview` after its dry run.
     pub outline_previews: std::collections::BTreeMap<String, std::collections::VecDeque<crate::canvas::OutlinePreview>>,
+    /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2). Read only by the
+    /// window's Camera view answer.
+    pub fx_hold: Option<crate::effect_preview::Hold>,
 }
 
 impl Session {

@@ -48,8 +48,8 @@ fn every_whole_part_carries_a_stamp_and_the_form_is_1_4() {
     let h = ready();
     let v = answer(&h, None);
     assert_eq!(
-        v["sceneForm"], "1.10",
-        "form 1.10 since M7 C7.1a (1.9 C6.3b, 1.8 the C6.2b fix round, 1.7 the build sequence)"
+        v["sceneForm"], "1.11",
+        "form 1.11 since M7 C7.2b (1.10 M7 C7.1a, 1.9 C6.3b, 1.8 the C6.2b fix round, 1.7 the build sequence)"
     );
     let paths = v["staging"]["paths"].as_array().unwrap();
     assert!(!paths.is_empty());

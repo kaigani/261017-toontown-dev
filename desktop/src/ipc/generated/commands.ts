@@ -78805,7 +78805,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       channels: {
-        description: "Keyed transform channels: `position`, `scale`, `rotation`, `skew`.",
+        description: "Keyed transform channels: `position`, `scale`, `rotation`, `skew`; none for an effect's keyframe, which holds\nits parameters together.",
         type: "array",
         items: {
           type: "string",
@@ -105060,7 +105060,7 @@ export interface timeline_rows_list_RowBar {
 export interface timeline_rows_list_RowKeyframe {
   /** Scene frame. */
   frame: number;
-  /** Keyed transform channels: `position`, `scale`, `rotation`, `skew`. */
+  /** Keyed transform channels: `position`, `scale`, `rotation`, `skew`; none for an effect's keyframe, which holds its parameters together. */
   channels: string[];
   /** `constant` when every channel keyed here starts a constant segment, else `interpolated`. */
   segmentAfter: string;

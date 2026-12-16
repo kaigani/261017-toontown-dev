@@ -35,6 +35,9 @@ pub mod commands;
 mod contour_gesture;
 mod cx;
 mod drawing;
+mod effect_picture;
+mod effect_preview;
+pub mod effect_scene;
 mod envelope_gesture;
 pub mod fill_gesture;
 mod fonts_gate;
@@ -48,6 +51,7 @@ pub mod keymap;
 mod load_repair;
 mod maintenance;
 mod memo;
+mod offload;
 mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
@@ -64,6 +68,7 @@ mod scene_mapping;
 mod scene_overlay;
 mod scene_pick;
 mod session;
+mod shadow_gesture;
 pub mod shell;
 mod skin_jobs;
 mod store;
@@ -91,6 +96,7 @@ use tt_registry::{AssemblyError, Kind, Registry, Status as DeclStatus, codes};
 pub use app::{AppState, Mode};
 pub use commands::agent::TOKEN_BYTES as AGENT_TOKEN_BYTES;
 pub use cx::Cx;
+pub use effect_picture::{PictureRequest, ViewPicture};
 pub use history::MAX_STEPS as MAX_UNDO_STEPS;
 pub use host::{AttachedIo, CapturedPng};
 pub use jobs::{JobNotifier, JobProgress, JobRecord, JobState, JobTable};
@@ -165,9 +171,20 @@ pub fn registry() -> Result<&'static Registry, AssemblyError> {
         .map_err(Clone::clone)
 }
 
+/// What a call's caller made before the call itself runs on the document thread.
+#[derive(Default)]
+struct Prepared {
+    /// The number of the palette file it read (rulings G-11, G-13 item 4).
+    import: Option<u64>,
+    /// The picture it made (ruling G-31, Q15).
+    picture: Option<offload::Finished>,
+}
+
 enum Request {
-    /// A call, with the number of the palette file it prepared on the caller's thread (ruling G-11, G-13 item 4).
-    Invoke(Invocation, Option<u64>, Sender<(Envelope, bool)>),
+    /// A call, with what its caller prepared.
+    Invoke(Invocation, Prepared, Sender<(Envelope, bool)>),
+    /// The first part of a call whose picture is made off the document thread (ruling G-31, Q15).
+    Plan(Invocation, Sender<run::Plan>),
     Batch(BatchRequest, Origin, Sender<Envelope>),
     Open(Box<Document>, OpenOptions, Origin, Sender<Envelope>),
     WaitBegin(Invocation, Sender<run::WaitStart>),
@@ -298,6 +315,8 @@ pub struct ExecutorHandle {
     skin_jobs: Arc<skin_jobs::SkinJobs>,
     /// Palette files prepared on the caller's thread (ruling G-11), shared with the import's handler.
     imports: Arc<commands::colour_file::PreparedImports>,
+    /// Pictures being made off the document thread (ruling G-31, Q15).
+    pictures: Arc<offload::Slots>,
     _guard: Arc<ShutdownGuard>,
 }
 
@@ -334,6 +353,23 @@ pub const ENGINE_STOPPED: &str = "engineStopped";
 
 #[cfg(feature = "test-hooks")]
 impl ExecutorHandle {
+    /// Every picture this engine makes off its document thread waits before its work, until `false` (ruling G-31, Q15:
+    /// other callers are answered meanwhile).
+    pub fn hold_pictures(&self, hold: bool) {
+        self.pictures.gate.hold(hold);
+    }
+
+    /// Waits until `n` pictures are held; false after `timeout`.
+    #[must_use]
+    pub fn wait_pictures_held(&self, n: usize, timeout: Duration) -> bool {
+        self.pictures.gate.wait_held(n, timeout)
+    }
+
+    /// The next picture made off the document thread panics in its work.
+    pub fn panic_next_picture(&self) {
+        self.pictures.gate.panic_next();
+    }
+
     /// The palette files prepared and kept now (ruling G-13 item 4): none once every import has returned.
     #[must_use]
     pub fn prepared_imports_held(&self) -> usize {
@@ -510,6 +546,7 @@ impl ExecutorHandle {
             thumbs,
             skin_jobs,
             imports,
+            pictures: Arc::default(),
             _guard: guard,
         })
     }
@@ -573,7 +610,7 @@ impl ExecutorHandle {
     }
 
     fn call<T>(&self, what: &str, make: impl FnOnce(Sender<T>) -> Request) -> Result<T, CommandError> {
-        self.call_with(what, make, &not_cancelled, Link::None)
+        self.call_with(what, make, &not_cancelled, Link::None, std::time::Instant::now())
     }
 
     /// [`ExecutorHandle::call`] for a caller that can cancel a request that may change something (an action, a job, a
@@ -595,17 +632,19 @@ impl ExecutorHandle {
         if cancelled() {
             return Err(request_cancelled_error(what));
         }
-        self.call_with(what, make, cancelled, Link::Direct)
+        self.call_with(what, make, cancelled, Link::Direct, std::time::Instant::now())
     }
 
     /// The caller's side of a call: enqueue with a token (and a link when `link` is direct), then wait for the reply,
-    /// answering the worker's questions, polling `cancelled` and enforcing the watchdog budget.
+    /// answering the worker's questions, polling `cancelled` and enforcing the watchdog budget, which runs from
+    /// `queued` (the call's start: its picture may have taken part of it already).
     fn call_with<T>(
         &self,
         what: &str,
         make: impl FnOnce(Sender<T>) -> Request,
         cancelled: Cancelled<'_>,
         link: Link,
+        queued: std::time::Instant,
     ) -> Result<T, CommandError> {
         let (reply, rx) = mpsc::channel();
         let (asks, questions) = mpsc::channel::<CallerMsg>();
@@ -613,7 +652,6 @@ impl ExecutorHandle {
         let link = linked.then_some(CallerLink { tx: asks, ask: matches!(link, Link::Direct) });
         // The token travels with the request: a timeout cancels exactly this request, queued or running (C23-R2-01).
         let token = self.cancel.token();
-        let queued = std::time::Instant::now();
         self.tx.send(Request::Tagged(token, link, queued, Box::new(make(reply)))).map_err(|_| stopped())?;
         let deadline = queued + self.config.budget;
         let mut marked = false;
@@ -773,13 +811,22 @@ impl ExecutorHandle {
         }
         // Ruling G-11: a palette import's file is read, parsed, checked and its textures decoded here, on the caller's
         // thread, so the document thread answers other calls meanwhile; its handler takes the result.
-        let prepared = self.prepare_import(&inv);
+        let import = self.prepare_import(&inv);
+        let from = std::time::Instant::now();
+        // Ruling G-31 (Q15): the pixels of a picture are made on this caller's side, the document thread serving others.
+        let picture = match self.make_picture(&inv, cancelled, probe.is_some(), from) {
+            Ok(p) => p,
+            Err(env) => return (*env, false),
+        };
+        let prepared = Prepared { import, picture };
         let called = match probe {
-            None => self.call(&what, |r| Request::Invoke(inv, prepared, r)),
-            Some(_) if query => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), cancelled, Link::Notify),
+            None => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), &not_cancelled, Link::None, from),
+            Some(_) if query => {
+                self.call_with(&what, |r| Request::Invoke(inv, prepared, r), cancelled, Link::Notify, from)
+            }
             Some(c) => self.call_until(&what, |r| Request::Invoke(inv, prepared, r), c),
         };
-        if let Some(id) = prepared {
+        if let Some(id) = import {
             self.imports.discard(id);
         }
         let (env, cached) = called.unwrap_or_else(|e| (Envelope::error(e, None), false));
@@ -804,6 +851,35 @@ impl ExecutorHandle {
             .ok()??;
         let prepared = commands::colour_file::prepare(&path, Some(commands::colour_file::PREPARED_BYTES));
         Some(self.imports.put(path, prepared))
+    }
+
+    /// The picture of a command that makes one ([`offload`]): planned on the document thread, made while this caller
+    /// waits. `None`: the call makes no picture, or is refused before one, and runs whole on the document thread.
+    /// `Err`: the call has its answer (its budget passed, its caller cancelled it, its handler panicked).
+    fn make_picture(
+        &self,
+        inv: &Invocation,
+        cancelled: Cancelled<'_>,
+        probed: bool,
+        from: std::time::Instant,
+    ) -> Result<Option<offload::Finished>, Box<Envelope>> {
+        let Some(command) = offload::command(inv) else { return Ok(None) };
+        let link = if probed { Link::Notify } else { Link::None };
+        let plan = self
+            .call_with(command, |r| Request::Plan(inv.clone(), r), cancelled, link, from)
+            .map_err(|e| Box::new(Envelope::error(e, None)))?;
+        let (planned, rev) = match plan {
+            run::Plan::Work(p, rev) => (p, rev),
+            run::Plan::None => return Ok(None),
+            run::Plan::Answer(env) => return Err(env),
+        };
+        let budget = self.config.budget;
+        self.pictures.work(command, planned, from + budget, &|| cancelled()).map(Some).map_err(|stopped| {
+            Box::new(match stopped {
+                offload::Stopped::Timeout => Envelope::error(timeout(command, budget), None),
+                offload::Stopped::Cancelled => Envelope::error(picture_cancelled(command), rev),
+            })
+        })
     }
 
     /// Runs a batch (11 §7.3).
@@ -1384,16 +1460,23 @@ fn document_thread(
                 host::acting(subscribers, &inv.origin, &inv.command, true);
                 // Ruling G-13 item 4: the handler takes the file this call prepared, never another call's.
                 if let Some(s) = core.session() {
-                    s.imports.select(prepared);
+                    s.imports.select(prepared.import);
+                    s.offload.finish(prepared.picture);
                 }
                 let env = core.invoke(&inv);
                 if let Some(s) = core.session() {
                     s.imports.select(None);
+                    s.offload.finish(None);
                 }
                 let cached = core.take_served_from_cache();
                 flush(&mut core);
                 host::acting(subscribers, &inv.origin, &inv.command, false);
                 let _ = reply.send((env, cached));
+            }
+            Request::Plan(inv, reply) => {
+                let plan = core.plan_picture(&inv);
+                flush(&mut core);
+                let _ = reply.send(plan);
             }
             Request::Batch(b, origin, reply) => {
                 host::acting_batch(subscribers, &origin, "batch", Some((&b.label, b.steps.len())), true);
@@ -2149,6 +2232,16 @@ fn request_cancelled_error(what: &str) -> CommandError {
         format!("`{what}` was not run: its caller cancelled the request"),
         serde_json::json!({ "commandId": what, "reason": "cancelled" }),
     )
+}
+
+/// A picture whose caller cancelled its request while it was made off the document thread.
+fn picture_cancelled(what: &str) -> CommandError {
+    CommandError::with_details(
+        tt_registry::codes::COMMAND_TIMEOUT,
+        format!("`{what}` was cancelled: its caller cancelled the request"),
+        serde_json::json!({ "commandId": what, "reason": "cancelled" }),
+    )
+    .hint(CANCELLED_HINT)
 }
 
 /// A wait its caller cancelled; the job continues (SI-111).

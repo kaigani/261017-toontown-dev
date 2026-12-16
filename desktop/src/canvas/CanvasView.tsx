@@ -10,6 +10,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 
 import { GENERATION_EVENT, type AgentInput, type EngineApi } from '../ipc';
+import { refusalOf } from '../ipc/engine';
 import { stringifyWireJson } from '../ipc/wireJson';
 import { bucketOf } from './bucket';
 import {
@@ -36,7 +37,7 @@ import {
 import { selectBackend, startingBackend, startRenderer } from './backend';
 import type { BackendKind } from './renderer';
 import { fingerprint, HEIGHT as MEASURE_H, measureBackends, WIDTH as MEASURE_W } from './selftest';
-import { createWebGL2 } from './webgl2';
+import { createWebGL2, toDevicePixels } from './webgl2';
 import { createWebGPU } from './webgpu';
 import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
@@ -119,6 +120,14 @@ import {
 import { editorPlace, textCursor, textOverlay } from './text';
 import { TextEditor, type EditorSession } from './TextEditor';
 import type { Renderer } from './renderer';
+import {
+  decodeEffectPicture,
+  EffectFallback,
+  pictureKey,
+  type FallbackShown,
+  type FallbackTick,
+} from './effectFallback';
+import { MAX_SCOPE_BYTES } from './scopes';
 import { mappingReader } from './mappingRead';
 import { gradientPreviews, previewSourceOf, withSolidPreviews } from './colourPreview';
 import { useRenderProbe } from '../state/renderProbe';
@@ -158,6 +167,11 @@ function asAffine(v: unknown): Affine | null {
  * other canvas of its view is mounted; otherwise one that is reports itself again.
  */
 const LIVE_CANVASES = new Map<string, Set<() => void>>();
+
+function changedScene(payload: unknown): boolean {
+  const changed = (payload as { changed?: unknown } | null)?.changed;
+  return Array.isArray(changed) && changed.includes('scene');
+}
 
 /** A secondary press dragged farther than this (CSS pixels) opens no menu at its release (design note 1 §9). */
 const MENU_DRAG_PX = 4;
@@ -203,6 +217,8 @@ export function CanvasView({
   // Form 1.9 (§19.2; F-93): the notice line of the view's skin entries, pending or cancelled.
   const [notice, setNotice] = useState<string | null>(null);
   const noticeRef = useRef<string | null>(null);
+  // What the view shows of the scene's effects, when it does not draw them itself (M7 design note 5 §7.4).
+  const [effectsLabel, setEffectsLabel] = useState<string | null>(null);
   const setEditorRef = useRef(setEditor);
   const editorKey = useRef('');
   // The frame loop's metrics and model version, for the editor's keystroke-to-glyph measure (design note 5 §8).
@@ -288,6 +304,23 @@ export function CanvasView({
     // Frames that applied new colours or colour previews (M7 C7.1b; the window measure's "drawn" marker).
     let coloursDrawn = 0;
     let previewRedraw = false;
+    // The view's effects: drawn from the kernel's tree, or the final renderer's picture (M7 design note 5 §7.4).
+    const effects = new EffectFallback(
+      async () => {
+        if (!engine.canvasPicture) throw new Error('this window cannot ask for it');
+        const p = decodeEffectPicture(
+          await engine.canvasPicture({ viewId, width: canvas.width, height: canvas.height, scale: dpr }),
+        );
+        if (p.generation !== BigInt(engine.generation())) throw new Error('the engine was restarted');
+        return p;
+      },
+      (e) => {
+        const r = refusalOf(e);
+        return r.code === 'canvas.stale' ? null : r.message;
+      },
+    );
+    let effectsShown: FallbackShown | null = null;
+    let timelinePlays = false;
     // The Camera view (camera-view note §6): the scene tool and family (SI-148, SI-152: a new session runs the scene
     // tools, Select), the active view for click-to-activate (V9), the drawing mapping asked again per scene revision.
     let sceneTool = 'select';
@@ -655,6 +688,19 @@ export function CanvasView({
         })
         .catch(() => undefined);
     };
+    // Overlay buffering (06 §6.9; M7 design note 5 §5.4): off, every drawn frame draws the picture under the overlay
+    // again. Not a preference key, so it has its own read and its own event.
+    let overlayBuffering = true;
+    const refreshOverlayBuffering = () => {
+      void engine
+        .run('fx.renderer.options.get', {})
+        .done.then((env) => {
+          const values = (env.result as { values?: Record<string, unknown> } | undefined)?.values;
+          if (typeof values?.['overlayBuffering'] === 'boolean')
+            overlayBuffering = values['overlayBuffering'];
+        })
+        .catch(() => undefined);
+    };
     // Reads answered out of order (the D-89 rule; macOS byte gate, run 45082297045): the mapping read at mount can answer
     // after the read that followed the canvas's size report, leaving the canvas on the old size's mapping until the next
     // view change. Only the newest read's answer applies (`mappingReader`).
@@ -778,6 +824,7 @@ export function CanvasView({
         }
         model.setBucket(bucketOf(scaleOf(d2v)));
         refreshDisplayPrefs();
+        refreshOverlayBuffering();
         // `display.fastPencilRendering` applies at the next start (01 §7.2 "restart"): read once, before any load.
         const m = model;
         void engine
@@ -834,6 +881,15 @@ export function CanvasView({
         // The arrangement changed (a workspace switch, a panel moved): the canvas may have moved without being resized,
         // which the resize observer does not see; its presence is reported again once laid out (CI run 44442647850:
         // "no window shows `drawingView`" after the Drawing workspace was selected, the view on screen).
+        if (event.name === 'shell.playbackFrame')
+          timelinePlays = (event.payload as { playing?: unknown } | null)?.playing === true;
+        // Another scene or project: its effects are not the picture's.
+        if (
+          event.name === 'project.opened' ||
+          event.name === 'project.closed' ||
+          (event.name === 'app.state.changed' && changedScene(event.payload))
+        )
+          effects.forget();
         if (event.name === 'workspace.changed') {
           requestAnimationFrame(() => {
             if (!stopped && size.width >= 1 && size.height >= 1) reportPresence(true);
@@ -845,6 +901,8 @@ export function CanvasView({
           sceneFamily = true;
           refreshSceneTool();
         }
+        if (event.name === 'fx.renderer.options.changed' || event.name === 'project.opened')
+          refreshOverlayBuffering();
         if (event.name === 'prefs.changed') {
           const keys = (event.payload as { keys?: unknown } | null)?.keys;
           if (Array.isArray(keys) && keys.some((k) => DISPLAY_PREFS.includes(String(k))))
@@ -921,6 +979,7 @@ export function CanvasView({
         refreshActiveView();
         refreshSelectedIds();
         refreshDisplayPrefs();
+        refreshOverlayBuffering();
         refreshMapping();
         model?.markDirty();
       });
@@ -1105,8 +1164,50 @@ export function CanvasView({
         );
         previewRedraw = true;
       }
+      // What is drawn of the scene's effects, and the picture asked for when the view cannot draw them (M7 design note 5
+      // §7.4). The canvas keeps its frame while the device makes room.
+      const grabbed = previewKind === 'grab' && pv ? pv : null;
+      const toView = camera?.camera?.cameraToView ?? null;
+      const shownToView = grabbed && toView ? compose(grabbed, toView) : toView;
+      let effectsTick: FallbackTick | null = null;
+      if (camera) {
+        const verdict = renderer.scopesFit(
+          camera.draws ?? null,
+          toView,
+          size.width,
+          size.height,
+          launch.effectBytes ?? MAX_SCOPE_BYTES,
+        );
+        if (verdict === 'pending') return;
+        const px = `${String(canvas.width)}x${String(canvas.height)}`;
+        const toDevice = toDevicePixels(toView, canvas.width / size.width, canvas.height / size.height);
+        effectsTick = {
+          key: verdict === 'none' ? '' : `${pictureKey(camera)}|${toDevice.join(',')}|${px}`,
+          size: px,
+          verdict,
+          limit: camera.drawsLimit ?? null,
+          software: renderer.software,
+          busy: timelinePlays
+            ? 'play'
+            : playing !== null || collector.pressed || pv !== null || colourPreviews.applying().size > 0
+              ? 'drag'
+              : null,
+          toDevice,
+          now: began,
+        };
+      }
+      const nowShown = effectsTick ? effects.frame(effectsTick) : null;
+      if (nowShown?.mode !== effectsShown?.mode || nowShown?.picture !== effectsShown?.picture) {
+        renderer.setEffectPicture(nowShown?.picture ?? null);
+        previewRedraw = true;
+      }
+      if ((nowShown?.label ?? null) !== (effectsShown?.label ?? null))
+        setEffectsLabel(nowShown?.label ?? null);
+      effectsShown = nowShown;
       const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView || previewRedraw;
       previewRedraw = false;
+      const timed =
+        staticDirty && effectsTick !== null && effects.timed(effectsTick) ? performance.now() : null;
       if (staticDirty || collector.active || playing) lastActivity = performance.now();
       if (staticDirty) {
         grid = null;
@@ -1125,8 +1226,7 @@ export function CanvasView({
       }
       // The preview (preview note §3): the Grabber pans both mappings; a scene-tool drag moves the selected
       // occurrences; the selection's overlay moves with a scene or Select drag.
-      const grab = previewKind === 'grab' && pv ? pv : null;
-      const c2v = camera?.camera?.cameraToView ?? null;
+      const grab = grabbed;
       let overlayNow = selection.tris;
       // A scene view (the Camera view with a scene tool, Top, Side) draws its overlay as two parts (ruling F-40 step
       // 3; design note 4 §8.3): the still part, and the moving part through the drag's preview, by the GPU (a drag's
@@ -1152,7 +1252,7 @@ export function CanvasView({
       renderer.frame({
         scene,
         drawingToView: grab ? compose(grab, d2v) : d2v,
-        cameraToView: grab && c2v ? compose(grab, c2v) : c2v,
+        cameraToView: shownToView,
         preview:
           previewKind === 'scene' && pv ? { transform: pv, elements: previewElements ?? selectedIds } : null,
         split:
@@ -1177,7 +1277,12 @@ export function CanvasView({
         width: size.width,
         height: size.height,
         dpr,
-        staticDirty,
+        staticDirty: staticDirty || !overlayBuffering,
+        ...(nowShown?.mode === 'plain'
+          ? { effects: { mode: 'plain' as const } }
+          : nowShown?.mode === 'picture' && nowShown.pictureToDevice
+            ? { effects: { mode: 'picture' as const, made: nowShown.pictureToDevice } }
+            : {}),
         grid,
         // The selection under the gesture in progress (the drag's own feedback on top). A scene view keeps the
         // feedback apart: joined with the overlay it would rebuild and re-upload the whole overlay at every drag frame.
@@ -1197,6 +1302,15 @@ export function CanvasView({
             }
           : {}),
       });
+      if (timed !== null && effectsTick) {
+        const { size: at, software } = effectsTick;
+        void renderer.finish().then(
+          () => {
+            effects.redrawn(performance.now() - timed, at, software);
+          },
+          () => undefined,
+        );
+      }
       if (metrics) {
         const now = performance.now();
         // The frame time is the interval between frames (the rAF timestamps); the work is this callback's.
@@ -1233,6 +1347,8 @@ export function CanvasView({
         toolShown,
         toolMap,
         coloursDrawn,
+        effectsShown?.mode ?? null,
+        effectsShown?.label ?? null,
         fillShown,
         contourShown,
         contourDrawn,
@@ -1260,6 +1376,8 @@ export function CanvasView({
         // D-50, D-53: not under another view type or mapping).
         overlay: ov !== null,
         ...(cameraShown ? { camera: cameraShown } : {}),
+        // What the view shows of the scene's effects (M7 design note 5 §7.4).
+        ...(effectsShown ? { effects: { shows: effectsShown.mode, label: effectsShown.label } } : {}),
         // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
         // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
@@ -2163,6 +2281,7 @@ export function CanvasView({
     return () => {
       stopped = true;
       unregisterTrip?.();
+      effects.forget();
       // A window closing mid-gesture commits nothing (D-7a); an agent gesture it was playing is aborted.
       cancelGesture();
       if (measureTimer) clearInterval(measureTimer);
@@ -2212,6 +2331,15 @@ export function CanvasView({
       {notice && (
         <div className="view-canvas-notice" role="status" data-tt-id={`${viewId}.skinNotice`}>
           {notice}
+        </div>
+      )}
+      {effectsLabel && (
+        <div
+          className="view-canvas-notice view-canvas-notice-low"
+          role="status"
+          data-tt-id={`${viewId}.effectsNotice`}
+        >
+          {effectsLabel}
         </div>
       )}
       <TextEditor

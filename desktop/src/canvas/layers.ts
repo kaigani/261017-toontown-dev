@@ -2,16 +2,37 @@
 // `LayerOps`; this module alone decides the order, and a recording implementation tests it.
 
 import { packMap, type PreviewMap } from './envelope';
-import { compose, type Affine } from './geometry';
+import { compose, invert, type Affine } from './geometry';
 import { entryMatrix, residentKey, type Rgba, type Scene, type SceneEntry, type SceneGrid } from './scene';
+import type { FrameInput } from './renderer';
+import type { DrawColour, DrawCopy, SceneDraw, ScopeDraw } from './sceneDraws';
+
+/** How a drawing under effects is drawn (docs/canvas-format.md §24.2). */
+export interface Drawn {
+  /** Applied to the straight colour, before the entry's own opacity. */
+  colour: DrawColour | null;
+  /** A shadow's copy: camera output pixels to camera output pixels, after the entry's own matrix. */
+  copy: Affine | null;
+  /** Part of a clip's mask: the entry's own opacity, which is the display's, does not count. */
+  mask: boolean;
+}
+
+/** A scope's image: what shapes a clip, drawn first, and what the scope holds. */
+export type ScopePart = 'mask' | 'content';
 
 export interface LayerOps {
   /** Layer 1: the background. Starts the static layers. */
   background(colour: Rgba): void;
   /** Layer 2 (`under`) or 8 (`over`): the grid. */
   grid(grid: SceneGrid, placement: 'under' | 'over'): void;
-  /** Layers 3 to 7: one resident drawing. */
-  drawing(entry: SceneEntry): void;
+  /** Layers 3 to 7: one resident drawing; `how` under effects. */
+  drawing(entry: SceneEntry, how?: Drawn): void;
+  /** Under effects: the drawings until the matching `end` go into an image of their own. */
+  begin(scope: ScopeDraw, part: ScopePart): void;
+  /** That image is complete. After `content` the scope's operation changes it, and it is drawn over what is below. */
+  end(scope: ScopeDraw, part: ScopePart): void;
+  /** The final renderer's picture of the view in place of the drawings and their effects (M7 design note 5 §7.4). */
+  picture(): void;
   /** The static layers are complete (overlay buffering: they are reused while only the overlay changes). */
   endStatic(): void;
   /** Layer 9: tool feedback. */
@@ -62,21 +83,135 @@ export function ordered(entries: readonly SceneEntry[], scene?: Scene | null): S
     .map((x) => x.e);
 }
 
+/** A copy's map (§24.2): through each shadow in turn, the innermost first, `plane × matrix × plane⁻¹`. `matrices` gives a
+ *  shadow's. */
+export function copyMap(copy: readonly DrawCopy[], matrices: ReadonlyMap<string, Affine>): Affine | null {
+  let out: Affine | null = null;
+  for (const c of copy) {
+    const m = matrices.get(c.effectId);
+    const back = invert(c.plane);
+    if (!m || !back) continue;
+    const k = compose(c.plane, compose(m, back));
+    out = out ? compose(k, out) : k;
+  }
+  return out;
+}
+
+/** One resident drawing of an entry, and how it lies in the view. */
+export interface EntryPart {
+  key: string;
+  toView: Affine;
+  /** The vertex stage's envelope (`mappedEntry`). */
+  kind: number;
+  data: Float32Array | null;
+}
+
+/** What of a frame's input says where an entry is drawn. */
+export type Placing = Pick<FrameInput, 'cameraToView' | 'drawingToView' | 'preview' | 'split' | 'moved'>;
+
+/**
+ * An entry's resident drawings, back to front. `whole`: the entry itself, at its own opacity and with a skin's records
+ * drawn once; else a preview's parts, at full opacity. A shadow's copy follows whatever preview moves the entry: its map
+ * is applied last, in the view.
+ */
+export function entryParts(
+  e: SceneEntry,
+  how: Drawn | undefined,
+  input: Placing,
+  has: (key: string) => boolean,
+): { whole: boolean; parts: EntryPart[] } | null {
+  const c = input.cameraToView;
+  const back = how?.copy && c ? invert(c) : null;
+  const copied = how?.copy && c && back ? compose(c, compose(how.copy, back)) : null;
+  const part = (key: string, toView: Affine, kind = 0, data: Float32Array | null = null): EntryPart => ({
+    key,
+    toView: copied ? compose(copied, toView) : toView,
+    kind,
+    data,
+  });
+  // The entry's own mapping: a Camera-view occurrence's (camera-view note §6), else the Drawing view's.
+  const own = entryMatrix(e) !== undefined;
+  const base = own ? entryToView(e, c, input.drawingToView, null) : input.drawingToView;
+  // The Drawing view's Select preview: the drawing as its rest and its moving selection (preview note §3).
+  const split = input.split;
+  if (split?.drawingId === e.drawingId && !e.outline && has(split.rest) && has(split.selection)) {
+    const mm = mappedEntry(base, split.map);
+    return {
+      whole: false,
+      parts: [
+        part(split.rest, base),
+        part(split.selection, compose(split.transform, mm.toView), mm.kind, mm.data),
+      ],
+    };
+  }
+  const key = residentKey(e);
+  if (!has(key)) return null;
+  // Reposition All's preview: the current drawing through the map (design note 4 §6).
+  if (input.moved?.drawingId === e.drawingId && !e.outline) {
+    const mm = mappedEntry(base, input.moved.map);
+    return { whole: false, parts: [part(key, mm.toView, mm.kind, mm.data)] };
+  }
+  const toView = own ? entryToView(e, c, input.drawingToView, input.preview) : base;
+  return { whole: true, parts: [part(key, toView)] };
+}
+
+/** The picture with its effects: the tree as it stands, each scope an image of its own. */
+function drawTree(
+  draws: readonly SceneDraw[],
+  entries: readonly SceneEntry[],
+  ops: LayerOps,
+  isResident: (key: string) => boolean,
+  matrices: Map<string, Affine>,
+  mask: boolean,
+): void {
+  for (const d of draws) {
+    if (d.kind === 'particles') continue;
+    if (d.kind === 'entry') {
+      const e = entries[d.entry];
+      if (e && isResident(residentKey(e)))
+        ops.drawing(e, { colour: d.colour, copy: copyMap(d.copy, matrices), mask });
+      continue;
+    }
+    if (d.kind === 'shadowPass') matrices.set(d.effectId, d.matrix);
+    if (d.kind === 'clip') {
+      ops.begin(d, 'mask');
+      drawTree(d.mask, entries, ops, isResident, matrices, true);
+      ops.end(d, 'mask');
+    }
+    ops.begin(d, 'content');
+    drawTree(d.draws, entries, ops, isResident, matrices, mask);
+    ops.end(d, 'content');
+  }
+}
+
 /**
  * Draws one frame. `staticLayers` false reuses the cached static layers (only the overlay changed); `isResident`
- * (by resident key) skips drawings whose geometry has not arrived yet.
+ * (by resident key) skips drawings whose geometry has not arrived yet. `effects`: what the view shows of the scene's
+ * effects, as `FrameInput.effects`.
  */
 export function drawFrame(
   scene: Scene | null,
   ops: LayerOps,
   isResident: (key: string) => boolean,
   staticLayers: boolean,
+  effects: 'tree' | 'plain' | 'picture' = 'tree',
 ): void {
   if (staticLayers) {
     ops.background(scene?.background ?? [240, 240, 240, 255]);
     if (scene) {
       if (scene.grid.visible && !scene.grid.overlay) ops.grid(scene.grid, 'under');
-      for (const e of ordered(scene.entries, scene)) if (isResident(residentKey(e))) ops.drawing(e);
+      const tree = effects === 'tree' ? scene.draws : null;
+      if (tree || effects === 'picture') {
+        // Form 1.11: the kernel's tree, the current drawing already forward, or the picture; the selection's outlines
+        // over it.
+        if (tree) drawTree(tree, scene.entries, ops, isResident, new Map(), false);
+        else ops.picture();
+        for (const e of scene.entries) if (e.outline && isResident(residentKey(e))) ops.drawing(e);
+      } else {
+        // Without effects an entry that is only an effect's (§24.2, `drawsLimit`) is left out.
+        for (const e of ordered(scene.entries, scene))
+          if (!e.effectOnly && isResident(residentKey(e))) ops.drawing(e);
+      }
       if (scene.grid.visible && scene.grid.overlay) ops.grid(scene.grid, 'over');
     }
     ops.endStatic();

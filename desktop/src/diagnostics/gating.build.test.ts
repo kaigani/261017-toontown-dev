@@ -72,6 +72,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'canvas_load',
       'canvas_image',
       'canvas_skin',
+      'canvas_picture',
       'gesture_commit',
       'gesture_abort',
       // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -100,6 +101,8 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'scene_path_preview',
       // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
       'scene_bone_preview',
+      // M7 C7.2b (design note 5 §2): the value an effect's slider or handle holds before its release.
+      'fx_preview',
       'record_dots',
       'motion_points',
       'colour_preview',

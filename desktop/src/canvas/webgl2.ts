@@ -7,7 +7,7 @@
 // - layers 1 to 8 render to a cached scene target reused while only the overlay changes (06 §6.9 overlay buffering);
 // - MSAA when `interactiveAntialiasing` is on (06 §6.9).
 
-import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
+import { drawFrame, entryParts, type LayerOps } from './layers';
 import { DRAWING_PREFIX, VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import {
   packPreviews as packPreviewsOf,
@@ -19,9 +19,13 @@ import {
   type PackedStops,
 } from './gradientStops';
 import { showHeld, type HeldFill, type MappedMesh } from './fillPaint';
-import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
+import { IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
-import { entryMatrix, residentKey, type SceneEntry } from './scene';
+import { type SceneEntry } from './scene';
+import type { DrawColour } from './sceneDraws';
+import { planScopes, ScopeStack, type Region, type ScopesPlan } from './scopes';
+import { createGlPicture, deviceToPicture } from './webgl2Picture';
+import { createGlScopes, FX_GLSL, unitColour, type ScopeImage } from './webgl2Scopes';
 
 const MESH_VS = `#version 300 es
 layout(location = 0) in vec2 a_pos;
@@ -72,7 +76,17 @@ uniform vec4 u_stopCol[16];
 uniform vec4 u_tint;
 uniform sampler2D u_img;
 uniform int u_tile;
+// A colour transform of effects (06 §3.2): on the straight colour, before the display's own tint and opacity.
+uniform int u_fx;
+uniform vec4 u_mult;
+uniform vec4 u_add;
 out vec4 o;
+${FX_GLSL}
+// Between two stops, each weighted by its alpha, as the final renderer blends them (SI-271).
+vec4 between(vec4 a, vec4 b, float t) {
+  float alpha = mix(a.a, b.a, t);
+  return alpha > 0.0 ? vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / alpha, alpha) : mix(a, b, t);
+}
 vec4 gradient(float t) {
   t = clamp(t, 0.0, 1.0);
   vec4 c = u_stopCol[0];
@@ -81,7 +95,7 @@ vec4 gradient(float t) {
     if (i >= u_stopCount) break;
     float p0 = u_stopPos[i - 1];
     float p1 = u_stopPos[i];
-    if (t <= p1) return mix(u_stopCol[i - 1], u_stopCol[i], clamp((t - p0) / max(p1 - p0, 1e-6), 0.0, 1.0));
+    if (t <= p1) return between(u_stopCol[i - 1], u_stopCol[i], clamp((t - p0) / max(p1 - p0, 1e-6), 0.0, 1.0));
     c = u_stopCol[i];
   }
   return c;
@@ -90,6 +104,10 @@ vec4 gradient(float t) {
 // pixel.
 vec4 image(vec2 q) {
   vec4 t = textureLod(u_img, q, 0.0);
+  if (u_fx == 1 && t.a > 0.0) {
+    vec4 s = fx(vec4(min(t.rgb / t.a, vec3(1.0)), t.a), u_mult, u_add);
+    t = vec4(s.rgb * s.a, s.a);
+  }
   if (u_tile == 1) return t;
   vec2 w = max(vec2(length(vec2(dFdx(q.x), dFdy(q.x))), length(vec2(dFdx(q.y), dFdy(q.y)))), vec2(1e-9));
   vec2 c = clamp(q / w + 0.5, 0.0, 1.0) * clamp((1.0 - q) / w + 0.5, 0.0, 1.0);
@@ -105,6 +123,11 @@ void main() {
   if (u_mode != 0) {
     vec2 u = (u_d2u * vec3(v_dpos, 1.0)).xy;
     c = gradient(u_mode == 1 ? u.x : length(u - vec2(0.5)) / 0.5);
+  }
+  if (u_fx == 1) {
+    c = fx(c, u_mult, u_add);
+    // A solid colour is a whole number again, as the renderer's is.
+    if (u_mode == 0) c = floor(c * 255.0 + 0.5) / 255.0;
   }
   if (u_tint.a > 0.0) c.rgb = u_tint.rgb;
   o = vec4(c.rgb * c.a, c.a);
@@ -158,6 +181,9 @@ uniform sampler2D u_tex;
 uniform float u_alpha;
 out vec4 o;
 void main() { o = texture(u_tex, v_uv) * u_alpha; }`;
+
+/** Redraws without a scope after which the scopes' images are dropped. */
+export const KEEP_SCOPES = 120;
 
 /** Shade's opacity (SI-139). */
 export const SHADE_OPACITY = 0.4;
@@ -298,7 +324,10 @@ class Target {
     gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
   bytes(): number {
-    return this.w * this.h * 4 * (1 + this.samples + (this.stencil ? Math.max(1, this.samples) : 0));
+    return this.w * this.h * this.pixelBytes();
+  }
+  pixelBytes(): number {
+    return 4 * (1 + this.samples + (this.stencil ? Math.max(1, this.samples) : 0));
   }
   sizedSamples(): number {
     return this.sized;
@@ -347,6 +376,25 @@ export interface WebGL2Options {
   antialias?: boolean;
 }
 
+/** Camera output pixels to the canvas's device pixels. */
+export const toDevicePixels = (cameraToView: Affine | null, dx: number, dy: number): Affine => {
+  const [a, b, c, d, e, f] = cameraToView ?? IDENTITY;
+  return [a * dx, b * dy, c * dx, d * dy, e * dx, f * dy];
+};
+
+let software: boolean | null = null;
+/** Whether this window's contexts draw without a graphics device: a context that must not is refused. */
+function softwareGl(): boolean {
+  if (software === null) {
+    const probe = document
+      .createElement('canvas')
+      .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    software = probe === null;
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return software;
+}
+
 export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}): Renderer {
   const antialias = opts.antialias ?? true;
   const gl = canvas.getContext('webgl2', {
@@ -376,6 +424,9 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     gradRest: u(meshProg, 'u_gradRest'),
     img: u(meshProg, 'u_img'),
     tile: u(meshProg, 'u_tile'),
+    fx: u(meshProg, 'u_fx'),
+    mult: u(meshProg, 'u_mult'),
+    add: u(meshProg, 'u_add'),
   };
   const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
   const anchorProg = program(gl, ANCHOR_VS, VIEW_FS);
@@ -714,6 +765,20 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     gl.bindVertexArray(null);
   };
 
+  // The images of the scopes of a picture with effects (M7 C7.2b).
+  let picture: [number, number] = [0, 0];
+  const bindPicture = () => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, scene.drawFb());
+    gl.viewport(0, 0, picture[0], picture[1]);
+  };
+  const scopes = createGlScopes(gl, (vs, fs) => program(gl, vs, fs), bindPicture);
+  /** Redraws since the last picture with a scope: their images go after a while without one. */
+  let plain = 0;
+  /** The least need the device has refused: that much or more is not asked of it again. */
+  let refusedBytes = Infinity;
+  let errorSeen: string | null = null;
+  const still = createGlPicture(gl, (vs, fs) => program(gl, vs, fs));
+
   const noMap = new Float32Array(12);
   const drawMeshes = (
     d: GpuDrawing,
@@ -723,8 +788,16 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     map: Float32Array | null = null,
     /** The bound target, for a skin's records drawn once per sample (F-125); null: no stencil. */
     target: Target | null = null,
+    /** An effect's colour transform. */
+    fx: DrawColour | null = null,
   ) => {
     gl.useProgram(meshProg);
+    gl.uniform1i(mu.fx, fx ? 1 : 0);
+    if (fx) {
+      const c = unitColour(fx);
+      gl.uniform4fv(mu.mult, c.mult);
+      gl.uniform4fv(mu.add, c.add);
+    }
     gl.uniformMatrix3fv(mu.d2c, false, d2c);
     gl.uniform1i(mu.mapKind, mapKind);
     gl.uniform4fv(mu.map, map ?? noMap);
@@ -826,30 +899,111 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       gl.finish();
       return Promise.resolve();
     },
+    software: softwareGl(),
+    scopesFit(draws, cameraToView, width, height, most) {
+      const [W, H] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+      if (!draws || W < 1 || H < 1 || width < 1 || height < 1) return 'none';
+      const plan = planScopes(
+        draws,
+        toDevicePixels(cameraToView, W / width, H / height),
+        W,
+        H,
+        group.pixelBytes(),
+      );
+      if (plan.images === 0) return 'none';
+      const [w, h] = plan.capacity;
+      const side = Math.min(
+        Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)),
+        Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)),
+      );
+      if (plan.bytes > most || plan.bytes >= refusedBytes || Math.max(w, h) > side) return 'refused';
+      if (group.w === w && group.h === h && scopes.holds(w, h, plan.images)) return 'fits';
+      // An error from before is not this reservation's.
+      const before = gl.getError();
+      if (before !== gl.NO_ERROR) errorSeen = `GL error 0x${before.toString(16)}`;
+      group.ensure(w, h);
+      scopes.prepare(w, h);
+      scopes.reserve(plan.images);
+      if (gl.getError() !== gl.OUT_OF_MEMORY) return 'fits';
+      refusedBytes = plan.bytes;
+      scopes.release();
+      group.ensure(W, H);
+      return 'refused';
+    },
+    setEffectPicture(p) {
+      still.set(p);
+    },
     frame(input: FrameInput) {
       const W = gl.drawingBufferWidth;
       const H = gl.drawingBufferHeight;
       if (W < 1 || H < 1 || input.width < 1 || input.height < 1) return;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const d2c = drawingToClip(input.drawingToView, input.width, input.height);
       const fresh = scene.w !== W || scene.h !== H || scene.samples !== scene.sizedSamples();
+      const redraw = input.staticDirty || fresh;
+      picture = [W, H];
       scene.ensure(W, H);
-      group.ensure(W, H);
+      // A picture with effects (form 1.11): what its scopes need, and the group as large as the widest of them.
+      const toDevice = toDevicePixels(input.cameraToView, W / input.width, H / input.height);
+      const draws = redraw && !input.effects ? (input.scene?.draws ?? null) : null;
+      const plan: ScopesPlan | null = draws ? planScopes(draws, toDevice, W, H, group.pixelBytes()) : null;
+      if (redraw) {
+        const [w, h] = plan?.capacity ?? [W, H];
+        group.ensure(w, h);
+        if (plan && plan.images > 0) {
+          scopes.prepare(w, h);
+          plain = 0;
+        } else if (++plain === KEEP_SCOPES) scopes.release();
+      }
+      const stack = plan ? new ScopeStack<ScopeImage>(scopes, plan) : null;
+      /** Where drawings go now: the innermost scope's image, or the picture. Its clip space holds the view in the
+       *  middle. */
+      const region = (): Region | null => stack?.region() ?? null;
+      const toClip = (toView: Affine): Float32Array => {
+        const m = drawingToClip(toView, input.width, input.height);
+        const r = region();
+        if (r && (r.w !== W || r.h !== H))
+          for (let i = 0; i < 9; i += 3) {
+            m[i] = ((m[i] ?? 0) * W) / r.w;
+            m[i + 1] = ((m[i + 1] ?? 0) * H) / r.h;
+          }
+        return m;
+      };
       // Consecutive drawings at the same reduced opacity (a shaded light table, SI-139) share one offscreen pass and
-      // one composite: fewer passes, and their overlaps do not darken each other.
+      // one composite: fewer passes, and their overlaps do not darken each other. Inside a scope every drawing goes
+      // through the group, which has the samples and the stencil that a scope's image has not.
       let groupAlpha: number | null = null;
+      const bindCurrent = () => {
+        if (stack) stack.bind();
+        else bindPicture();
+      };
       const flushGroup = () => {
         if (groupAlpha === null) return;
         group.resolve();
-        gl.bindFramebuffer(gl.FRAMEBUFFER, scene.drawFb());
-        composite(group.tex, groupAlpha);
+        bindCurrent();
+        scopes.plain(group.tex, groupAlpha);
         groupAlpha = null;
+      };
+      /** Binds where a drawing at `alpha` goes. */
+      const paintAt = (alpha: number): Target => {
+        const r = region();
+        if (alpha >= 1 && !r) {
+          flushGroup();
+          return scene;
+        }
+        if (groupAlpha !== alpha) {
+          flushGroup();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, group.drawFb());
+          gl.viewport(0, 0, r?.w ?? W, r?.h ?? H);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          groupAlpha = alpha;
+        }
+        return group;
       };
       const ops: LayerOps = {
         background(c) {
-          gl.bindFramebuffer(gl.FRAMEBUFFER, scene.drawFb());
-          gl.viewport(0, 0, W, H);
+          bindPicture();
           gl.clearColor(
             (c[0] / 255) * (c[3] / 255),
             (c[1] / 255) * (c[3] / 255),
@@ -862,70 +1016,41 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           flushGroup();
           viewTris(input.grid, input.width, input.height);
         },
-        drawing(e) {
-          // The Drawing view's Select preview: the drawing as its rest and its moving selection (preview note §3).
-          const split = input.split;
-          const rest = split?.drawingId === e.drawingId && !e.outline ? drawings.get(split.rest) : undefined;
-          const moving = split && rest ? drawings.get(split.selection) : undefined;
-          // The entry's own mapping: a Camera-view occurrence's, else the Drawing view's.
-          const base = entryMatrix(e)
-            ? entryToView(e, input.cameraToView, input.drawingToView, null)
-            : input.drawingToView;
-          if (split && rest && moving) {
-            counters.drawn++;
-            flushGroup();
-            drawMeshes(rest, drawingToClip(base, input.width, input.height), e.tint);
-            const mm = mappedEntry(base, split.map);
-            drawMeshes(
-              moving,
-              drawingToClip(compose(split.transform, mm.toView), input.width, input.height),
-              e.tint,
-              mm.kind,
-              mm.data,
-            );
-            return;
-          }
-          // Reposition All's preview: the current drawing through the map (design note 4 §6).
-          const moved = input.moved?.drawingId === e.drawingId && !e.outline ? input.moved : null;
-          if (moved) {
-            const d = drawings.get(residentKey(e));
-            if (d) {
-              counters.drawn++;
-              flushGroup();
-              const mm = mappedEntry(base, moved.map);
-              drawMeshes(d, drawingToClip(mm.toView, input.width, input.height), e.tint, mm.kind, mm.data);
-              return;
-            }
-          }
-          const d = drawings.get(residentKey(e));
-          if (!d) return;
+        drawing(e, how) {
+          const found = entryParts(e, how, input, (id) => drawings.has(id));
+          if (!found) return;
           counters.drawn++;
-          // A Camera-view occurrence through its own matrix (camera-view note §6); a Drawing-view entry through d2c.
-          const m = entryMatrix(e)
-            ? drawingToClip(
-                entryToView(e, input.cameraToView, input.drawingToView, input.preview),
-                input.width,
-                input.height,
-              )
-            : d2c;
-          const alpha = Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1);
-          if (alpha >= 1) {
-            flushGroup();
-            drawMeshes(d, m, e.tint, 0, null, d.def ? scene : null);
-            return;
+          const alpha =
+            found.whole && !how?.mask
+              ? Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1)
+              : 1;
+          const target = paintAt(alpha);
+          for (const p of found.parts) {
+            const d = drawings.get(p.key);
+            if (!d) continue;
+            const stencil = found.whole && d.def ? target : null;
+            drawMeshes(d, toClip(p.toView), e.tint, p.kind, p.data, stencil, how?.colour ?? null);
           }
-          if (groupAlpha !== alpha) {
-            flushGroup();
-            gl.bindFramebuffer(gl.FRAMEBUFFER, group.drawFb());
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-            groupAlpha = alpha;
-          }
-          drawMeshes(d, m, e.tint, 0, null, d.def ? group : null);
+        },
+        begin(scope) {
+          flushGroup();
+          stack?.begin(scope);
+        },
+        end(scope, part) {
+          flushGroup();
+          stack?.end(scope, part);
+        },
+        picture() {
+          flushGroup();
+          const m = input.effects?.mode === 'picture' ? deviceToPicture(toDevice, input.effects.made) : null;
+          if (!m) return;
+          bindPicture();
+          still.draw(m, H);
         },
         endStatic() {
           flushGroup();
           scene.resolve();
+          gl.viewport(0, 0, W, H);
         },
         overlay() {
           const tris = input.overlay && input.overlay.vertexCount > 0 ? input.overlay : null;
@@ -999,21 +1124,28 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           if (g) viewTris(g, input.width, input.height, IDENTITY, gestureBuf);
         },
       };
-      const redraw = input.staticDirty || fresh;
       if (redraw) {
         counters.staticRedraws++;
         counters.drawn = 0;
       } else counters.staticReuses++;
-      drawFrame(input.scene, ops, (id) => drawings.has(id), redraw);
+      drawFrame(input.scene, ops, (id) => drawings.has(id), redraw, input.effects?.mode);
     },
     stats(): BackendStats {
-      let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes() + movingTarget.bytes();
+      let residentBytes =
+        scene.bytes() +
+        group.bytes() +
+        overlayTarget.bytes() +
+        movingTarget.bytes() +
+        scopes.bytes() +
+        still.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
       for (const i of images.values()) residentBytes += i.bytes;
       // Read at most every 250 ms: each read waits for the GPU (measured in a navigation frame's profile).
       const now = performance.now();
       if (now - errorReadAt >= 250) {
         errorReadAt = now;
+        if (errorSeen) lastError = errorSeen;
+        errorSeen = null;
         const e = gl.getError();
         // A lost context answers CONTEXT_LOST_WEBGL here: the loss is the event's to tell (its text, not this code).
         if (gl.isContextLost()) lastError = 'webgl2: context lost';
@@ -1029,6 +1161,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       for (const s of samplers.flat()) gl.deleteSampler(s);
       scene.destroy();
       group.destroy();
+      scopes.destroy();
+      still.destroy();
       overlayTarget.destroy();
       movingTarget.destroy();
       gl.deleteProgram(meshProg);

@@ -227,8 +227,21 @@ export const TRANSFORMABLE = new Set([
   'camera',
 ]);
 
-/** Types that can be parents (04 §9.2; the kernel's `parentable`). */
-export const PARENTABLE = new Set(['peg', 'effect', 'skeleton', 'bone', 'camera']);
+/** Types that can be parents (04 §9.2; the kernel's `parentable`: these and every effect type). */
+export const PARENTABLE = new Set([
+  'peg',
+  'camera',
+  'skeleton',
+  'bone',
+  'effectParameter',
+  'colourTransform',
+  'clipping',
+  'dropShadow',
+  'blur',
+  'shake',
+  'particleNature',
+  'particleImpact',
+]);
 
 /** A CSS colour from the kernel's `#RRGGBBAA`. */
 export function cssColour(hex: string | null | undefined, fallback = '#808080'): string {

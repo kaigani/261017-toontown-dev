@@ -144,6 +144,9 @@ export interface EngineApi {
   /** A bone tool's drag preview (`scene_bone_preview`; ruling F-131 item 1): the bone overlay, the furniture, the skins'
    *  stamps and the skeletons' matrices as a release at the point would show them. */
   sceneBonePreview?(request: Record<string, unknown>): Promise<unknown>;
+  /** The value a drag on an effect's control holds before its release (`fx_preview`; M7 design note 5 §2), or `null` to
+   *  drop it: the Camera view's next scene answers show it, nothing is committed. Rejects with the command's refusal. */
+  fxPreview?(value: FxPreview | null): Promise<void>;
   /** The motion recording's dots for the samples so far (`record_dots`). */
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
   /** The Edit Texture tool's press (`fill_press`; M7 design note 3 §6): `{view, x, y, modifiers}` answers
@@ -202,6 +205,15 @@ export interface EngineApi {
   /** `canvas_skin` (canvas-format §19.4): a skin element's TTSK payload when its stamp is still `stamp` (validated by
    *  `canvas/skin.ts`). Rejects with the host's error value (`canvas.stale`, `canvas.pending`, `ref.notFound`). */
   canvasSkin?(elementId: string, stamp: string, viewId?: string): Promise<ArrayBuffer>;
+  /** `canvas_picture` (canvas-format §24.6): the final renderer's picture of a Camera view, TTPX (decoded by
+   *  `canvas/effectFallback.ts`), for a canvas of `width` × `height` device pixels at `scale` of them a view unit. Rejects
+   *  with the host's error value (`canvas.stale` when the view asked again, `limit.exceeded`). */
+  canvasPicture?(request: {
+    viewId: string;
+    width: number;
+    height: number;
+    scale: number;
+  }): Promise<ArrayBuffer>;
   /** `gesture_commit` (M4 C4.2b; design note 2 §6): a gesture made in a view window, as `pointer` request fields; the
    *  host runs the headless `pointer` driver with the user's origin and answers its envelope. The request names the
    *  generation the window follows; a gesture of a replaced engine is refused, nothing run (D-7b). */
@@ -379,6 +391,12 @@ export interface ColourPreview {
   value: Record<string, unknown> | null;
 }
 
+/** A held value of an effect: parameters as `fx.params.set` takes them, or a shadow's transform. `frame` is the current
+ *  one at the press. */
+export type FxPreview = { effectId: string; frame: number } & (
+  { values: Record<string, unknown> } | { matrix: Record<string, unknown> }
+);
+
 /** The swatch the colour editor edits, in the style it edits (`shell.colourEditor`, `colour_editor_target`). */
 export interface ColourEditorTarget {
   paletteId: string;
@@ -474,6 +492,12 @@ function asEnvelope(value: unknown): Envelope | undefined {
   }
 }
 
+/** The kernel's refusal in a host command's rejection: its code and its line. */
+export function refusalOf(error: unknown): { code: string; message: string } {
+  const e = failureOf(error).error;
+  return { code: e?.code ?? 'ipc.failed', message: e?.message ?? String(error) };
+}
+
 function failureOf(error: unknown): Envelope {
   try {
     const v = decode(error);
@@ -555,6 +579,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async sceneBonePreview(request) {
       return decode(await invoke('scene_bone_preview', { ...request, generation }));
+    },
+    async fxPreview(value) {
+      await invoke('fx_preview', { value, generation });
     },
     async recordDots(request) {
       return decode(await invoke('record_dots', { ...request, generation }));
@@ -877,6 +904,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     async canvasSkin(elementId, stamp, viewId = 'cameraView') {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_skin', { json: stringifyWireJson({ elementId, stamp, viewId }) });
+    },
+    async canvasPicture(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_picture', { json: stringifyWireJson(request) });
     },
     onEvent(handler) {
       return transport.listen(ENGINE_EVENT, (payload) => {

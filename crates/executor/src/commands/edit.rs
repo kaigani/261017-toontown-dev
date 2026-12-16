@@ -64,6 +64,10 @@ fn replay(cx: &mut Cx, steps: u32, undo: bool) -> Result<(Vec<String>, usize), C
         labels.push(step.label);
         position = if undo { index } else { index + 1 };
     }
+    // A drag's held value ends with an undo or a redo, whatever the step changed (M7 design note 5 §2).
+    if !cx.dry_run() {
+        cx.session_mut().fx_hold = None;
+    }
     Ok((labels, position))
 }
 

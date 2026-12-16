@@ -729,6 +729,39 @@ fn region_rect(cx: &Cx, d: &Drawing, r: RegionIn) -> Result<Rect, CommandError> 
     gui = "Drawing inspector thumbnail and agent verification (M4 C4.2)",
 )]
 pub(crate) fn draw_drawing_render(cx: &mut Cx, p: RenderParams) -> Result<RenderResult, CommandError> {
+    let Picture { png, pixels_sha256, width, height, drawing_to_pixel, rev, warnings } =
+        cx.picture(|cx| plan_drawing(cx, &p))?;
+    let (png, path) = match &p.path {
+        Some(path) => {
+            let target = crate::persistence::path_param(cx, path, "/path")?;
+            if !cx.origin().has_scope(tt_registry::Scope::FilesWrite) {
+                return Err(CommandError::with_details(
+                    tt_registry::codes::PERMISSION_DENIED,
+                    "writing the render to a file needs the scope files.write",
+                    json!({ "commandId": "draw.drawing.render", "missingScopes": ["files.write"] }),
+                ));
+            }
+            cx.defer(crate::cx::Effect::WriteFile(Box::new(crate::cx::FileWrite::new(target.clone(), png))));
+            (None, Some(target.to_string_lossy().into_owned()))
+        }
+        None => (Some(tt_persist::b64::encode(&png)), None),
+    };
+    Ok(RenderResult { png, path, width, height, drawing_to_pixel, rev, pixels_sha256, warnings })
+}
+
+/// A drawing's picture and what its answer says of it.
+struct Picture {
+    png: Vec<u8>,
+    pixels_sha256: String,
+    width: u32,
+    height: u32,
+    drawing_to_pixel: [f64; 6],
+    rev: u64,
+    warnings: Vec<Value>,
+}
+
+/// Checks a drawing render's parameters and takes what its picture needs; the work makes the pixels and the PNG.
+fn plan_drawing(cx: &mut Cx, p: &RenderParams) -> Result<crate::offload::Work<Picture>, CommandError> {
     let started = std::time::Instant::now();
     if !(1..=tt_render::MAX_SIDE).contains(&p.width) {
         return Err(invalid("/width", "the width must be 1-8192"));
@@ -774,54 +807,30 @@ pub(crate) fn draw_drawing_render(cx: &mut Cx, p: RenderParams) -> Result<Render
     let s = (f64::from(width) / rw).min(f64::from(height) / rh);
     let (cxm, cym) = ((r.min_x + r.max_x) / 2.0, (r.min_y + r.max_y) / 2.0);
     let d2p = Affine([s, 0.0, 0.0, -s, f64::from(width) / 2.0 - s * cxm, f64::from(height) / 2.0 + s * cym]);
-    let (pixels, warnings) = rasterise(
-        cx,
-        &doc,
-        &d,
-        styles,
-        Raster {
-            d2p,
-            scale: s,
-            width,
-            height,
-            background,
-            show_strokes: p.show_strokes,
-            show_selection: p.show_selection,
-        },
-        started,
-    )?;
-    let png =
-        tt_render::encode_png(&pixels, width, height).map_err(|e| err("render.failed", e.to_string(), json!({})))?;
-    let pixels_sha256 = {
-        use sha2::Digest;
-        sha2::Sha256::digest(&pixels).iter().map(|b| format!("{b:02x}")).collect()
-    };
-    let rev = *d.rev();
-    let (png_out, path_out) = match &p.path {
-        Some(path) => {
-            let target = crate::persistence::path_param(cx, path, "/path")?;
-            if !cx.origin().has_scope(tt_registry::Scope::FilesWrite) {
-                return Err(CommandError::with_details(
-                    tt_registry::codes::PERMISSION_DENIED,
-                    "writing the render to a file needs the scope files.write",
-                    json!({ "commandId": "draw.drawing.render", "missingScopes": ["files.write"] }),
-                ));
-            }
-            cx.defer(crate::cx::Effect::WriteFile(Box::new(crate::cx::FileWrite::new(target.clone(), png))));
-            (None, Some(target.to_string_lossy().into_owned()))
-        }
-        None => (Some(tt_persist::b64::encode(&png)), None),
-    };
-    Ok(RenderResult {
-        png: png_out,
-        path: path_out,
+    let raster = Raster {
+        d2p,
+        scale: s,
         width,
         height,
-        drawing_to_pixel: d2p.0,
-        rev,
-        pixels_sha256,
-        warnings,
-    })
+        background,
+        show_strokes: p.show_strokes,
+        show_selection: p.show_selection,
+    };
+    let selection = if p.show_selection {
+        let ids = super::draw::selection_ids(cx, &d);
+        super::draw_select::selection_bounds(cx, &d, &ids)?
+    } else {
+        None
+    };
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    Ok(Box::new(move || {
+        let sources = Sources { cache: &cache, blobs: blobs.as_ref(), selection, stop: &|| false };
+        let (pixels, warnings) = rasterise_with(&sources, &doc, &d, styles, raster, started)?;
+        let png = tt_render::encode_png(&pixels, width, height)
+            .map_err(|e| err("render.failed", e.to_string(), json!({})))?;
+        let pixels_sha256 = super::render::sha256_hex(&pixels);
+        Ok(Picture { png, pixels_sha256, width, height, drawing_to_pixel: d2p.0, rev: *d.rev(), warnings })
+    }))
 }
 
 /// A drawing's thumbnail as `draw.drawing.render` makes it with its defaults (the drawing's bounds, no padding, a
@@ -857,7 +866,7 @@ pub(crate) fn thumbnail_png(
     tt_render::encode_png(&pixels, side, side).map_err(|e| err("render.failed", e.to_string(), json!({})))
 }
 
-/// What [`rasterise`] draws besides the drawing.
+/// What [`rasterise_with`] draws besides the drawing.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Raster {
     /// Drawing space to pixels.
@@ -876,35 +885,8 @@ pub(crate) struct Raster {
     pub show_selection: bool,
 }
 
-/// Rasterises a drawing through `d2p` (drawing space to pixels, `scale` its linear factor) with the final software
-/// rasteriser: the one path `draw.drawing.render` and the headless `inspect.screenshot` share (design note 5, S4).
-/// Returns the RGBA pixels and the render warnings.
-///
-/// # Errors
-/// `limit.exceeded` past the time limit, `render.failed`, planar-map errors.
-pub(crate) fn rasterise(
-    cx: &Cx,
-    doc: &Document,
-    d: &Drawing,
-    styles: Styles,
-    o: Raster,
-    started: std::time::Instant,
-) -> Result<(Vec<u8>, Vec<Value>), CommandError> {
-    let selection = if o.show_selection {
-        let ids = super::draw::selection_ids(cx, d);
-        super::draw_select::selection_bounds(cx, d, &ids)?
-    } else {
-        None
-    };
-    let cache = cx.planar_cache();
-    let project = cx.project().ok();
-    let never = || false;
-    let src = Sources { cache: &cache, blobs: project.map(|p| &p.store.blobs), selection, stop: &never };
-    rasterise_with(&src, doc, d, styles, o, started)
-}
-
-/// What [`rasterise_with`] reads besides the document: owned or shared handles, so the work can run off the document
-/// thread (C42A-R1-02).
+/// What [`rasterise_with`] reads besides the document: shared handles, so the work runs off the document thread
+/// (C42A-R1-02; ruling G-31, Q15).
 pub(crate) struct Sources<'a> {
     /// The planar-map cache (shared).
     pub cache: &'a crate::planar::SharedCache,
@@ -916,10 +898,12 @@ pub(crate) struct Sources<'a> {
     pub stop: &'a dyn Fn() -> bool,
 }
 
-/// [`rasterise`] from [`Sources`]: needs no session, so it runs on a job thread.
+/// Rasterises a drawing through `d2p` (drawing space to pixels, `scale` its linear factor) with the final software
+/// rasteriser: the one path `draw.drawing.render`, the Drawing view's frame render, the headless `inspect.screenshot`
+/// and the thumbnails share (design note 5, S4). It needs no session. Returns the RGBA pixels and the render warnings.
 ///
 /// # Errors
-/// As [`rasterise`]; `job.cancelled` when `stop` holds.
+/// `limit.exceeded` past the time limit, `render.failed`, planar-map errors; `job.cancelled` when `stop` holds.
 pub(crate) fn rasterise_with(
     src: &Sources<'_>,
     doc: &Document,

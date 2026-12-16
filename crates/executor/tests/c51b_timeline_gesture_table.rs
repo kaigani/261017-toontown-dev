@@ -137,6 +137,19 @@ fn the_timeline_gesture_table_is_the_interpreters_both_ways() {
         add("layers:drag", commands_of(&rig, "layers", json!([at(index(moving), 1, 0.5, &[]), at(to, 1, 0.5, &[])])));
     }
 
+    // M7 C7.2b (design note `M7-design-effects-window.md` §4): Background into a clipping's mask, then out of it onto a peg.
+    let fx = fixture();
+    let clip = ok(&fx, "fx.create", json!({"type": "clipping"}))["effectIds"][0].as_str().unwrap().to_owned();
+    let mask = ok(&fx, "fx.get", json!({"effectId": clip}))["slots"][0]["elementId"].as_str().unwrap().to_owned();
+    let find = |id: &str| visible(&fx).iter().position(|r| r["elementId"] == id).unwrap();
+    for onto in [&mask, "Bob-P"] {
+        let (from, to) = (row_of(&fx, "Background"), if onto == "Bob-P" { row_of(&fx, onto) } else { find(onto) });
+        let drag = json!([at(from, 1, 0.5, &[]), at(to, 1, 0.5, &[])]);
+        add("layers:drag", commands_of(&fx, "layers", drag.clone()));
+        // Carried out, so the next drag starts in the mask.
+        fx.timing_replay(Origin::User, layout("layers"), drag, true).unwrap();
+    }
+
     let seen: BTreeSet<&str> = produced.keys().copied().collect();
     let listed_rows: BTreeSet<&str> = rows.keys().map(String::as_str).collect();
     assert_eq!(seen, listed_rows, "the battery covers the table's rows");

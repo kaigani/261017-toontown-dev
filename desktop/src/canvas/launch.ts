@@ -5,6 +5,9 @@
 export interface CanvasLaunch {
   metrics: boolean;
   backend: 'webgpu' | 'webgl2' | null;
+  /** `--canvas-effect-bytes`: the most bytes of images a view's effects may take, in place of the canvas's own bound
+   *  (M7 design note 5 §7.4: how its edges are tested). */
+  effectBytes?: number | null;
 }
 
 let current: CanvasLaunch = { metrics: false, backend: null };

@@ -1510,6 +1510,41 @@ impl ExecutorHandle {
         })?
     }
 
+    /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2): `{effectId, frame,
+    /// values}` for a slider, `{effectId, frame, matrix}` for a shadow's handle, or `null` to drop it. The Camera view's
+    /// scene answer shows the document as the release would leave it until the release, a change of the effect by
+    /// anyone, an undo or a redo, or another frame, scene or project; no other read sees it, and nothing is committed.
+    /// Answers `{held}`.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `gesture.targetChanged` (`reason: "frame"`) when the current frame is another; the command's own
+    /// refusals, after which nothing is held; `command.timeout`.
+    pub fn fx_preview(&self, request: Value) -> Result<Value, CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| core.hold_effect(&request))?
+    }
+
+    /// The final renderer's picture of a Camera view, for a canvas that cannot draw the effects itself (M7 design note 5
+    /// §7.4; `docs/canvas-format.md` §24.6). The list is taken on the document thread, the held value of
+    /// [`Self::fx_preview`] in it; the pixels are made while this caller waits. A newer request of the same view ends
+    /// this one.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `view.notFound`; `canvas.stale` when the view has asked again; the renderer's `limit.exceeded`;
+    /// `command.timeout`.
+    pub fn canvas_picture(&self, request: crate::PictureRequest) -> Result<crate::ViewPicture, CommandError> {
+        let deadline = Instant::now() + self.config.budget;
+        let turn = self.pictures.newest(&request.view_id);
+        let planned =
+            crate::Poster(self.tx.clone()).run(self.config.budget, move |core| core.plan_view_picture(&request))??;
+        match self.pictures.work("canvas_picture", planned, deadline, &|| turn.is_over()) {
+            Ok(made) => made.take(),
+            Err(crate::offload::Stopped::Timeout) => Err(crate::timeout("canvas_picture", self.config.budget)),
+            Err(crate::offload::Stopped::Cancelled) => {
+                Err(CommandError::with_details("canvas.stale", "the view has asked for a newer picture", json!({})))
+            }
+        }
+    }
+
     /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?,
     /// samples?}` answers `{documentRev, bones, furniture, skins, skeletons, selectionBoxes, selectionUnion, outlines}`
     /// ([`crate::canvas::bone_preview_kept`]; the last three design note 13 §12) as the

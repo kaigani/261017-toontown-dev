@@ -82,6 +82,7 @@ command_registry![
     ipc::canvas_load,
     ipc::canvas_image,
     ipc::canvas_skin,
+    ipc::canvas_picture,
     ipc::gesture_commit,
     ipc::gesture_abort,
     ipc::context_menu_answer,
@@ -100,6 +101,7 @@ command_registry![
     ipc::function_plot,
     ipc::scene_path_preview,
     ipc::scene_bone_preview,
+    ipc::fx_preview,
     ipc::record_dots,
     ipc::motion_points,
     ipc::colour_preview,
@@ -126,6 +128,7 @@ command_registry![
     ipc::canvas_load,
     ipc::canvas_image,
     ipc::canvas_skin,
+    ipc::canvas_picture,
     ipc::gesture_commit,
     ipc::gesture_abort,
     ipc::context_menu_answer,
@@ -144,6 +147,7 @@ command_registry![
     ipc::function_plot,
     ipc::scene_path_preview,
     ipc::scene_bone_preview,
+    ipc::fx_preview,
     ipc::record_dots,
     ipc::motion_points,
     ipc::colour_preview,
@@ -216,6 +220,7 @@ pub fn run() -> Result<(), DesktopError> {
         mcp_http: launch.mcp_http,
         canvas_metrics: launch.canvas_metrics,
         canvas_backend: launch.canvas_backend.clone(),
+        canvas_effect_bytes: launch.canvas_effect_bytes,
         discovery: launch.mcp_discovery.clone(),
         open: launch.open.clone(),
     };
@@ -371,6 +376,7 @@ mod tests {
                 // M7 ruling G-28 item 3: a texture image's pixels for the canvas.
                 "canvas_image",
                 "canvas_skin",
+                "canvas_picture",
                 "gesture_commit",
                 "gesture_abort",
                 // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -400,6 +406,8 @@ mod tests {
                 "scene_path_preview",
                 // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
                 "scene_bone_preview",
+                // M7 C7.2b (design note 5 §2): the value an effect's slider or handle holds before its release.
+                "fx_preview",
                 "record_dots",
                 "motion_points",
                 // M7 C7.1b (design note 3 §2): the colour editor's preview relay to every window.
@@ -441,6 +449,7 @@ mod tests {
             // M7 ruling G-28 item 3: a texture image's pixels for the canvas.
             "canvas_image",
             "canvas_skin",
+            "canvas_picture",
             "gesture_commit",
             "gesture_abort",
             // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -470,6 +479,8 @@ mod tests {
             "scene_path_preview",
             // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
             "scene_bone_preview",
+            // M7 C7.2b (design note 5 §2): the value an effect's slider or handle holds before its release.
+            "fx_preview",
             "record_dots",
             "motion_points",
             "colour_preview",

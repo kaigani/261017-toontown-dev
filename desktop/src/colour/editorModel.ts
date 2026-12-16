@@ -265,8 +265,9 @@ export function barPosition(t: number): number {
   return Math.round(Math.min(1, Math.max(0, t)) * 1000) / 1000;
 }
 
-/** The gradient's colour at `t`: the stops interpolated linearly between neighbours in position order, the first
- *  stop's colour before it and the last's after it, as the canvas draws a gradient (docs/canvas-format.md §4.3). */
+/** The gradient's colour at `t`: the stops interpolated linearly between neighbours in position order, each weighted by
+ *  its alpha, the first stop's colour before it and the last's after it, as the canvas and the final renderer draw a
+ *  gradient (docs/canvas-format.md §4.3; SI-271). */
 export function colourAt(stops: readonly Stop[], t: number): Rgba {
   const s = sortStops(stops);
   let prev = s[0];
@@ -275,9 +276,11 @@ export function colourAt(stops: readonly Stop[], t: number): Rgba {
   for (const next of s.slice(1)) {
     if (t <= next.position) {
       const k = Math.min(1, Math.max(0, (t - prev.position) / Math.max(next.position - prev.position, 1e-6)));
-      const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       const [a, b] = [prev.rgba, next.rgba];
-      return { r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: mix(a.a, b.a) };
+      const [wa, wb] = [(1 - k) * a.a, k * b.a];
+      const mix = (x: number, y: number) =>
+        Math.round(wa + wb > 0 ? (x * wa + y * wb) / (wa + wb) : x + (y - x) * k);
+      return { r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: Math.round(wa + wb) };
     }
     prev = next;
   }

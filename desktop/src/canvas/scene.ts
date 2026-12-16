@@ -22,6 +22,7 @@ import {
   type StagingOverlay,
 } from './sceneStaging';
 import type { Anchor6, SceneContours } from './contour';
+import { drawsLimitOf, drawsOf, type DrawsLimit, type SceneDraw } from './sceneDraws';
 import type { Box, Pt, SceneSelection } from './selection';
 
 export type Rgba = [number, number, number, number];
@@ -46,6 +47,9 @@ export interface SceneEntry {
   skin?: SceneSkin;
   /** Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn from its deformed outline at `pose`. */
   skinOutline?: SceneSkinOutline;
+  /** Form 1.11 (§24.1): the entry shapes a clip, or only its shadow is shown; drawn where `draws` says so, never
+   *  without it. */
+  effectOnly?: true;
   /** The canvas model's choice for a ready skin entry (never on the wire; §19.2): the resident it draws and the matrix
    *  it draws it through. The payload of the entry's stamp through the skeleton's plane; a payload of an earlier stamp
    *  still held, with its own last matrices (F-130 item 1: never deformed by another stamp's D_i); or, while the payload
@@ -160,6 +164,10 @@ export interface Scene {
   staging?: StagingOverlay | null;
   /** Form 1.9, Camera view: the skeletons with a ready skin entry (§19.1); `null` when absent. */
   skeletons?: SceneSkeleton[] | null;
+  /** Form 1.11, Camera view (§24): the picture with its effects, back to front; `null` when no effect changes it. */
+  draws?: SceneDraw[] | null;
+  /** Form 1.11 (§24.1): effects act and the answer cannot hold them; `null` otherwise. */
+  drawsLimit?: DrawsLimit | null;
   /** Form 1.5, Top and Side: the geometry as the answer gave it, in plane units (§14), the overlay's anchored
    *  triangles built from it; `segments`, `cameras` and `staging` above are the same in view pixels. */
   plane?: PlaneParts | null;
@@ -605,10 +613,14 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       matrix?: Matrix;
       skin?: SceneSkin;
       skinOutline?: SceneSkinOutline;
+      effectOnly?: true;
     } = {};
     const skin = skinOf(o['skin'], at, camera, formMinor(sceneForm), skeletons);
     const outline = bool(o['outline'], `${at}/outline`);
     const skinOutline = skinOutlineOf(o['skinOutline'], at, camera, formMinor(sceneForm), skeletons, outline);
+    // R30 (form 1.11).
+    if (o['effectOnly'] !== undefined && (o['effectOnly'] !== true || !camera || formMinor(sceneForm) < 11))
+      throw new TypeError(`${at}/effectOnly: only true, in a Camera view answer of form 1.11 or later`);
     if (camera) {
       const id = str(o['elementId'], `${at}/elementId`);
       if (id === '') throw new TypeError(`${at}/elementId: empty`);
@@ -617,6 +629,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
         matrix: matrixOf(o['matrix'], `${at}/matrix`),
         ...(skin ? { skin } : {}),
         ...(skinOutline ? { skinOutline } : {}),
+        ...(o['effectOnly'] === true ? { effectOnly: true as const } : {}),
       };
     } else if (o['matrix'] !== undefined) {
       throw new TypeError(`${at}/matrix: a Drawing view entry has no matrix`);
@@ -685,6 +698,10 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     throw new TypeError('staging/furniture/corners: only a Top or Side view answer has them');
   const plane: PlaneParts | null = ortho && segments && cameras ? { segments, cameras, staging } : null;
   const view = ortho && plane ? toViewPixels(ortho.planeToView, plane) : null;
+  // R30-R33 (form 1.11): the picture with its effects.
+  const draws = drawsOf(s['draws'], camera, formMinor(sceneForm), entries);
+  const drawsLimit = drawsLimitOf(s['drawsLimit'], camera, formMinor(sceneForm));
+  if (draws && drawsLimit) throw new TypeError('drawsLimit: beside draws');
   const coloursRaw = obj(s['colours']);
   if (!coloursRaw) throw new TypeError('colours: not an object');
   const colours: Record<string, Rgba> = {};
@@ -736,6 +753,8 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       staging: view ? view.staging : staging,
       plane,
       skeletons,
+      draws,
+      drawsLimit,
     },
   };
 }

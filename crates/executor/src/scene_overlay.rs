@@ -132,6 +132,10 @@ pub struct StagingOverlay {
     pub nudge: Option<Nudge>,
     /// The scene tool's furniture over the selection, in view pixels (design note 2 §4).
     pub furniture: Option<crate::scene_gesture::Furniture>,
+    /// Form 1.11 (`docs/canvas-format.md` §24.7): the current Drop Shadow's box and handles with the Transform tool, in
+    /// the Camera view; `furniture` is then null.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<crate::shadow_gesture::ShadowHandles>,
     /// Something was left out: a frame tick within 2 view pixels of a kept one on its path, or a list cut to
     /// [`MAX_POINTS`] (the window knows the picture is thinned).
     pub thinned: bool,

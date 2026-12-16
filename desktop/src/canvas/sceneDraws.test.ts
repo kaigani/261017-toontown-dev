@@ -1,0 +1,170 @@
+// @vitest-environment node
+/// <reference types="node" />
+// Form 1.11 (docs/canvas-format.md §24; M7 C7.2b): the picture with its effects. The kernel's own answers decode to
+// their tree (scene.test.ts refuses one corrupt answer per part of R30-R33), and the walk opens, fills and closes each
+// scope in the renderer's order (a recording back end).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+import { parseWireJson } from '../ipc/wireJson';
+import { apply, compose, type Affine } from './geometry';
+import { copyMap, drawFrame, type Drawn, type LayerOps } from './layers';
+import { parseSceneAnswer, residentKey, type Matrix, type Scene, type SceneEntry } from './scene';
+import { drawsOf, MAX_DRAWS, MAX_NESTING, type SceneDraw } from './sceneDraws';
+
+const here = fileURLToPath(new URL('./testdata/scene/', import.meta.url));
+const load = (name: string): unknown => parseWireJson(readFileSync(`${here}${name}`, 'utf8'));
+const scene = (name: string): Scene => parseSceneAnswer(load(`valid/${name}`)).scene;
+
+/** A tree in one line: `flatten{ clip( ~0 ){ 1 } }`, a copy as `1*2` with the number of its shadows. */
+const line = (draws: readonly SceneDraw[]): string =>
+  draws
+    .map((d) => {
+      switch (d.kind) {
+        case 'particles':
+          return 'particles';
+        case 'entry':
+          return `${String(d.entry)}${d.copy.length > 0 ? `*${String(d.copy.length)}` : ''}${d.colour ? '+' : ''}`;
+        case 'clip':
+          return `clip( ${line(d.mask)} ){ ${line(d.draws)} }`;
+        default:
+          return `${d.kind}{ ${line(d.draws)} }`;
+      }
+    })
+    .join(' ');
+
+describe('form 1.11: the draws', () => {
+  it("decodes the kernel's answer with every scope", () => {
+    const s = scene('camera-1.11-effects.json');
+    expect(line(s.draws ?? [])).toBe(
+      'flatten{ blur{ shadowPass{ clip( 0*1 ){ shadowPass{ 1*2 } 1*1 } } } } 2+',
+    );
+    expect(s.entries.map((e) => e.effectOnly ?? false)).toEqual([true, true, false]);
+    expect(s.drawsLimit).toBeNull();
+    const angle = scene('camera-1.11-blur-line.json').draws?.[1];
+    expect(angle).toMatchObject({ kind: 'blur', radius: 8, angle: 30 });
+    expect(line(scene('camera-1.11-skin-shadow.json').draws ?? [])).toBe('shadowPass{ 0*1 } 0');
+  });
+
+  it('passes over a particle draw, and reads why there is no tree', () => {
+    expect(line(scene('camera-1.11-particles.json').draws ?? [])).toContain('particles 2+');
+    const s = scene('camera-1.11-limit.json');
+    expect([s.draws, s.drawsLimit]).toEqual([null, 'effectNesting']);
+  });
+
+  it('takes each bound and refuses one past it', () => {
+    const entries = [{ outline: false }];
+    const nested = (n: number): unknown => {
+      let d: unknown = { entry: 0 };
+      for (let i = 0; i < n; i += 1)
+        d = { scope: 'blur', effectId: `b${String(i)}`, radius: i % 2 === 0 ? 0 : 100, draws: [d] };
+      return [d];
+    };
+    expect(drawsOf(nested(MAX_NESTING), true, 11, entries)).toHaveLength(1);
+    expect(() => drawsOf(nested(MAX_NESTING + 1), true, 11, entries)).toThrow('nested deeper');
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ entry: i }));
+    const wide = (n: number) => Array.from({ length: n }, () => ({ outline: false }));
+    expect(drawsOf(many(MAX_DRAWS), true, 11, wide(MAX_DRAWS))).toHaveLength(MAX_DRAWS);
+    expect(() => drawsOf(many(MAX_DRAWS + 1), true, 11, wide(MAX_DRAWS + 1))).toThrow('more than 65536');
+  });
+});
+
+/** A recording back end: what it is asked to do, in order. */
+function recorder(): { ops: LayerOps; calls: string[]; drawn: { e: SceneEntry; how: Drawn | undefined }[] } {
+  const calls: string[] = [];
+  const drawn: { e: SceneEntry; how: Drawn | undefined }[] = [];
+  const ops: LayerOps = {
+    background: () => calls.push('background'),
+    grid: (_g, p) => calls.push(`grid ${p}`),
+    drawing: (e, how) => {
+      drawn.push({ e, how });
+      calls.push(`${e.outline ? 'outline' : 'draw'}${how?.mask ? ' mask' : ''}`);
+    },
+    begin: (s, part) => calls.push(`${s.kind} ${part} {`),
+    end: (s, part) => calls.push(`} ${s.kind} ${part}`),
+    picture: () => calls.push('picture'),
+    endStatic: () => calls.push('static'),
+    overlay: () => calls.push('overlay'),
+  };
+  return { ops, calls, drawn };
+}
+
+describe('the walk of the tree', () => {
+  it('opens each scope, draws its mask first, and closes it', () => {
+    const s = scene('camera-1.11-effects.json');
+    const r = recorder();
+    drawFrame(s, r.ops, () => true, true);
+    expect(r.calls.filter((c) => !c.startsWith('grid'))).toEqual([
+      'background',
+      'flatten content {',
+      'blur content {',
+      'shadowPass content {',
+      'clip mask {',
+      'draw mask',
+      '} clip mask',
+      'clip content {',
+      'shadowPass content {',
+      'draw',
+      '} shadowPass content',
+      'draw',
+      '} clip content',
+      '} shadowPass content',
+      '} blur content',
+      '} flatten content',
+      'draw',
+      'static',
+      'overlay',
+    ]);
+  });
+
+  it('draws a copy through each shadow in turn, by its own plane', () => {
+    const s = scene('camera-1.11-effects.json');
+    const r = recorder();
+    drawFrame(s, r.ops, () => true, true);
+    // Both shadows move by (0.2, -0.2) field; the copy of entry 1 is at 150.588 pixels a field, the mask's at 160.
+    const [mask, twice, once, plain] = r.drawn.map((d) => d.how?.copy ?? null);
+    const at = (m: Affine | null | undefined) =>
+      m ? apply(m, 100, 100).map((v) => Math.round(v * 100) / 100) : null;
+    expect(at(mask)).toEqual([132, 132]);
+    expect(at(once)).toEqual([130.12, 130.12]);
+    expect(at(twice)).toEqual([160.24, 160.24]);
+    expect(plain).toBeNull();
+    expect(r.drawn[3]?.how?.colour?.mult[3]).toBe(0.5);
+  });
+
+  it('composes the copies the innermost first', () => {
+    const turn: Affine = [0, 1, -1, 0, 0, 0];
+    const move: Affine = [1, 0, 0, 1, 5, 0];
+    const plane: Matrix = [2, 0, 0, -2, 10, 10];
+    const of = new Map([
+      ['in', turn],
+      ['out', move],
+    ]);
+    const copy = [
+      { effectId: 'in', plane },
+      { effectId: 'out', plane },
+    ];
+    // (1, 0) in fields is turned to (0, 1), then moved to (5, 1).
+    const m = copyMap(copy, of);
+    expect(m && apply(compose(m, plane), 1, 0).map((v) => Math.round(v))).toEqual([20, 8]);
+  });
+
+  it('leaves out a drawing that has not arrived, and draws the outlines after the tree', () => {
+    const s = scene('camera-1.11-effects.json');
+    const last = s.entries[2];
+    if (!last) throw new Error('no entry');
+    const outline: SceneEntry = { ...last, outline: true };
+    const r = recorder();
+    const missing = residentKey(s.entries[0] ?? last);
+    drawFrame({ ...s, entries: [...s.entries, outline] }, r.ops, (k) => k !== missing, true);
+    expect(r.calls).not.toContain('draw mask');
+    expect(r.calls.slice(-3)).toEqual(['outline', 'static', 'overlay']);
+  });
+
+  it('without a tree an entry that is only an effect’s is not drawn', () => {
+    const r = recorder();
+    drawFrame(scene('camera-1.11-limit.json'), r.ops, () => true, true);
+    expect(r.drawn).toHaveLength(1);
+  });
+});

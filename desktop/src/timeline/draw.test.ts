@@ -119,6 +119,19 @@ describe('the Timeline drawing', () => {
     expect(middle.total()).toBeLessThanOrEqual(3 * small.total());
   });
 
+  it("an effect's keyframe is a cross, not a peg's circle (M7 design note 5 §4)", () => {
+    const draw = (type: string, keyframes: RowKeyframe[]) => {
+      const r = recorder();
+      const m = scene(2);
+      const rows = m.rows.map((x, i) => (i === 0 ? { ...x, type, keyframes } : x));
+      drawTracks(r.ctx, { ...m, rows }, geometry);
+      return { arcs: r.calls.get('arc') ?? 0, rects: r.calls.get('fillRect') ?? 0 };
+    };
+    const key: RowKeyframe = { frame: 5, channels: [], segmentAfter: 'constant' };
+    expect(draw('blur', [key])).toEqual({ arcs: 0, rects: draw('blur', []).rects + 2 });
+    expect(draw('peg', [{ ...key, channels: ['position'] }]).arcs).toBe(1);
+  });
+
   it('draws a keyframe glyph per channel, the selection and the playhead', () => {
     const r = recorder();
     const m = scene(2);

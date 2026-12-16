@@ -11,6 +11,7 @@
 import type { MenuGroup } from '../shell/contextMenuModel';
 import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
 import { pasteAsNewDrawings } from '../xsheet/menus';
+import { isEffect, KEYED_EFFECTS } from '../effects/effectRow';
 import { CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
@@ -63,16 +64,6 @@ export const ADD_TYPES: readonly { readonly type: string; readonly label: string
   { type: 'particleNature', label: 'Particle Nature' },
   { type: 'particleImpact', label: 'Particle Impact' },
 ];
-
-const EFFECT_TYPES = new Set([
-  'colourTransform',
-  'clipping',
-  'dropShadow',
-  'blur',
-  'shake',
-  'particleNature',
-  'particleImpact',
-]);
 
 /** The row context (04 line 704): the clicked row `row`, the rows the Timeline shows `rows`, the selected rows. */
 /**
@@ -296,7 +287,31 @@ export function rowMenu(
     {
       label: 'Effect parameters',
       items: [
-        ...(EFFECT_TYPES.has(row.type)
+        // An effect with parameters that can be animated (06 §4.1, M7 design note 5 §4): its keyframe at the current
+        // frame, and its first one in the function editor, whose list has the others.
+        ...(KEYED_EFFECTS.has(row.type)
+          ? [
+              {
+                id: 'timeline.row.addEffectKey',
+                label: 'Add Keyframe',
+                command: 'fx.keyframe.add',
+                params: { effectId: id, frame: currentFrame },
+              },
+              {
+                id: 'timeline.row.removeEffectKey',
+                label: 'Remove Keyframe',
+                command: 'fx.keyframe.remove',
+                params: { effectId: id, frame: currentFrame },
+              },
+              {
+                id: 'timeline.row.functionEditor',
+                label: 'Function Editor',
+                command: 'anim.functionEditor.open',
+                params: { nodeId: id, channel: KEYED_EFFECTS.get(row.type) },
+              },
+            ]
+          : []),
+        ...(isEffect(row.type)
           ? [
               {
                 // A toggle: the kernel completes `visible` to the next state and reports the current one.
@@ -617,14 +632,17 @@ export function cellMenu(
         {
           id: 'timeline.cell.addKey',
           label: 'Add Keyframe',
-          command: 'anim.key.add',
-          params: { nodeIds: [id], frame },
+          // An effect's keyframe holds its parameters together (06 §4.1; M7 design note 5 §4).
+          ...(KEYED_EFFECTS.has(row.type)
+            ? { command: 'fx.keyframe.add', params: { effectId: id, frame } }
+            : { command: 'anim.key.add', params: { nodeIds: [id], frame } }),
         },
         {
           id: 'timeline.cell.removeKey',
           label: 'Remove Keyframe',
-          command: 'anim.key.remove',
-          params: { nodeIds: [id], frame },
+          ...(KEYED_EFFECTS.has(row.type)
+            ? { command: 'fx.keyframe.remove', params: { effectId: id, frame } }
+            : { command: 'anim.key.remove', params: { nodeIds: [id], frame } }),
         },
         {
           id: 'timeline.cell.constant',

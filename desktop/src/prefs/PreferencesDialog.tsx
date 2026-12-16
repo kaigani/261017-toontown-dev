@@ -2,7 +2,7 @@
 // with the commands an agent would use — `prefs.reset` for restored categories, one `prefs.set` for the edited
 // values (atomic), then the keymap edits in order — and Cancel discards everything, keymap edits included. A value the
 // executor refuses keeps the window open and focuses the field. Theme and colour changes preview live (01 §13.8).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ColourChooserButton } from '../colour/ColourChooser';
 import { COMMAND_INDEX } from '../ipc/generated/commands';
@@ -16,6 +16,14 @@ import { applyTheme } from '../theme/theme';
 import { AgentAccessPage } from './AgentAccessPage';
 import { agentCommands, draftOf, withGroup, type AgentDraft } from './agentAccess';
 import { CATEGORIES, categoryOf, valueProblem } from './categories';
+import { FinalPictures } from './FinalPictures';
+import {
+  parseRendererOptions,
+  recommendedCache,
+  rendererChanges,
+  rendererDefaults,
+  type RendererDraft,
+} from './rendererOptions';
 
 function coerce(p: PrefEntry, raw: unknown): unknown {
   if ((p.type === 'int' || p.type === 'number') && typeof raw === 'string') return Number(raw);
@@ -71,6 +79,30 @@ export function PreferencesDialog({
   const projectOpen = Boolean(
     (services.store.getState().slices.appState as { project?: unknown } | undefined)?.project,
   );
+
+  // The renderer's options that are no preference key (M7 design note 5 §5.4): read once, staged beside the keys.
+  const [renderer, setRenderer] = useState<RendererDraft | null>(null);
+  const [recommended, setRecommended] = useState<number | null>(null);
+  const [stagedRenderer, setStagedRenderer] = useState<RendererDraft>({});
+  useEffect(() => {
+    if (!projectOpen) return;
+    let live = true;
+    void services.engine
+      .run('fx.renderer.options.get', {})
+      .done.then((env) => {
+        if (live && env.status === 'ok') setRenderer(parseRendererOptions(env.result));
+      })
+      .catch(() => undefined);
+    void services.engine
+      .run('fx.renderer.capabilities.get', {})
+      .done.then((env) => {
+        if (live && env.status === 'ok') setRecommended(recommendedCache(env.result));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [services, projectOpen]);
 
   const value = (p: PrefEntry): unknown => {
     if (Object.prototype.hasOwnProperty.call(edits, p.key)) return edits[p.key];
@@ -134,6 +166,18 @@ export function PreferencesDialog({
         }
         return;
       }
+    }
+    const options = rendererChanges(renderer, stagedRenderer);
+    if (options) {
+      const env = await services.engine.run('fx.renderer.options.set', { values: options }).done;
+      if (env.status !== 'ok') {
+        setRefusal(`${env.error?.code ?? 'error'}: ${env.error?.message ?? ''}`);
+        setCategory('display');
+        setSearch('');
+        return;
+      }
+      // Applied: a refusal further on leaves only the later settings staged.
+      setRenderer({ ...renderer, ...options });
     }
     let base = agentBase;
     for (const c of agentCommands(base, agentDraft)) {
@@ -253,6 +297,16 @@ export function PreferencesDialog({
                   }}
                 />
               ))}
+              {category === 'display' && !search && (
+                <FinalPictures
+                  values={renderer && { ...renderer, ...stagedRenderer }}
+                  recommended={recommended}
+                  projectOpen={projectOpen}
+                  onChange={(name, v) => {
+                    setStagedRenderer((s) => ({ ...s, [name]: v }));
+                  }}
+                />
+              )}
               {!search && (
                 <button
                   type="button"
@@ -261,6 +315,7 @@ export function PreferencesDialog({
                   data-tt-command="prefs.reset"
                   onClick={() => {
                     setResetCategories((r) => (r.includes(category) ? r : [...r, category]));
+                    if (category === 'display') setStagedRenderer(rendererDefaults(recommended));
                     setEdits((e) =>
                       Object.fromEntries(Object.entries(e).filter(([k]) => categoryOf(k) !== category)),
                     );

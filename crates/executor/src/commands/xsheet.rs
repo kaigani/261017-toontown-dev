@@ -189,6 +189,14 @@ fn continues(before: bool, after: bool) -> Option<String> {
     gui = "Timeline: the visible cell-based rows' exposures (M5 C5.1)",
 )]
 pub(crate) fn xsheet_exposures_get(cx: &mut Cx, p: GetParams) -> Result<Sheet, CommandError> {
+    if p.include.as_ref().is_some_and(|i| i.contains(&Include::Thumbnails)) {
+        return cx.read_off(move |cx| exposures(cx, &p));
+    }
+    exposures(cx, &p)
+}
+
+/// The columns, each with its drawings' thumbnails when the call asks.
+fn exposures(cx: &mut Cx, p: &GetParams) -> Result<Sheet, CommandError> {
     let picked = match &p.element_ids {
         Some(list) => {
             let mut out = Vec::new();

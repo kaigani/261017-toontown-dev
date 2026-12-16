@@ -14181,8 +14181,22 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 12,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [
+              1,
+              24
+            ]
           },
           {
             "elementId": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
@@ -14217,7 +14231,18 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
             "childKeyframeFrames": []
           },
           {
@@ -14595,8 +14620,22 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 12,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [
+              1,
+              24
+            ]
           },
           {
             "elementId": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
@@ -14631,7 +14670,18 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
             "childKeyframeFrames": []
           },
           {

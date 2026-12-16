@@ -40,10 +40,12 @@ fn the_corpus_answers_of_form_1_10_are_the_kernels() {
         tt_executor::canvas::cut_answer(&mut answer["scene"], None);
         answer["scene"]["buildSeq"] = json!(seq);
         let scene = answer["scene"].clone();
-        assert_eq!(scene["sceneForm"], json!("1.10"), "{name}");
+        assert_eq!(scene["sceneForm"], json!(tt_executor::canvas::SCENE_FORM), "{name}");
         let fm = &scene["fillMapping"];
         assert_eq!((fm["kind"].clone(), fm["objectId"].clone()), (json!(kind), json!(pick(&z))), "{name}");
         if update {
+            // A Drawing view answer has the same members in every form since: the files stay form 1.10's.
+            answer["scene"]["sceneForm"] = json!("1.10");
             let text = serde_json::to_string_pretty(&answer).unwrap() + "\n";
             std::fs::write(corpus(name), text).unwrap();
             continue;

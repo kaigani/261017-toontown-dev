@@ -1,6 +1,7 @@
 // The Timeline's tracks and ruler drawing (reviews/M5-design-timeline-view.md section 2): pure functions of a model and
 // a geometry, drawing only the rows and frames in view, so a Vitest recording context can count their operations (the
 // CI shape of the plan's section 6.2: the 1,000-row scene costs at most three times the 10-row scene).
+import { KEYED_EFFECTS } from '../effects/effectRow';
 import { LAYOUT, xOf, zoomOf, type ViewPosition } from './geometry';
 import {
   CELL_BASED,
@@ -85,6 +86,13 @@ export function rowsInView(g: TracksGeometry, count: number): { first: number; l
   const first = Math.max(0, Math.floor(g.scrollTop / rh));
   const last = Math.min(count - 1, Math.floor((g.scrollTop + Math.max(1, g.height) - 1) / rh));
   return { first, last };
+}
+
+/** An effect's keyframe, which holds its parameters together (06 line 222): a cross, told from a peg's by its shape. */
+function cross(ctx: Ctx2D, cx: number, cy: number, r: number): void {
+  const arm = Math.max(1, r * 0.4);
+  ctx.fillRect(cx - r, cy - arm, r * 2, arm * 2);
+  ctx.fillRect(cx - arm, cy - r, arm * 2, r * 2);
 }
 
 /** One keyframe glyph (04 line 627): position a circle, scale a square, rotation a triangle, skew a diamond; several
@@ -196,6 +204,10 @@ export function drawTracks(ctx: Ctx2D, m: TracksModel, g: TracksGeometry): void 
         ctx.stroke();
       }
       ctx.fillStyle = '#f0f0f0';
+      if (key.channels.length === 0 && KEYED_EFFECTS.has(row.type)) {
+        cross(ctx, cx, cy, r);
+        continue;
+      }
       const kinds = key.channels.length > 0 ? key.channels : (['position'] as const);
       const each = kinds.length > 1 ? r * 0.7 : r;
       for (const kind of kinds) glyph(ctx, kind, cx, cy, each);

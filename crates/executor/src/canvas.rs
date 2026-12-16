@@ -620,6 +620,9 @@ pub struct SceneEntry {
     /// Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn deformed from its outline payload.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skin_outline: Option<SceneSkinOutline>,
+    /// Form 1.11 (§24): drawn only where `draws` says so, for it shapes a clip or its shadow alone is shown.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub effect_only: bool,
 }
 
 /// A ready skin's outline entry (form 1.9, `docs/canvas-format.md` §19.7): its skeleton and its deformed outline's key.
@@ -840,6 +843,12 @@ pub struct Scene {
     /// Form 1.9 (§19.1): the Camera view's skeletons with a ready skin entry; absent when there is none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skeletons: Option<Vec<SceneSkeleton>>,
+    /// Form 1.11 (§24), the Camera view: the picture with its effects, back to front; absent when no effect changes it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draws: Option<Vec<crate::effect_scene::SceneDraw>>,
+    /// Form 1.11 (§24): effects act and the answer cannot hold them; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draws_limit: Option<crate::effect_scene::DrawsLimit>,
     /// Whether the view shows the current element (rulings D-79, D-80): always in the Drawing view; in the Camera view
     /// when the composition would draw it, ink or not (an empty drawing, or one of invisible strokes only, is still
     /// shown). The window's alone: not part of the scene answer.
@@ -905,8 +914,8 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17; 1.10: the
-/// Edit Texture tool's manipulated object, §20).
-pub const SCENE_FORM: &str = "1.10";
+/// Edit Texture tool's manipulated object, §20; 1.11: the picture with its effects, §24).
+pub const SCENE_FORM: &str = "1.11";
 
 /// The engine-wide counter of scene answers built (form 1.7, §16).
 static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -1178,6 +1187,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             matrix: None,
             skin: None,
             skin_outline: None,
+            effect_only: false,
         })
     };
     let current = s.app.current_drawing(doc);
@@ -1301,6 +1311,8 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         cameras: None,
         staging: None,
         skeletons: None,
+        draws: None,
+        draws_limit: None,
         contours: None,
         fill_mapping: None,
         tool_box: None,
@@ -1452,6 +1464,8 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         cameras: None,
         staging: None,
         skeletons: None,
+        draws: None,
+        draws_limit: None,
     };
     let chain = match crate::camera_view::chain(cx, &w) {
         Ok(c) => c,
@@ -1513,7 +1527,10 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             && (matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::Empty | Verdict::NoDrawing)
                 || (en.verdict == Verdict::Hidden && kept.contains(&en.id) && display.keep_selection_visible))
     });
-    for en in &list.entries {
+    // Form 1.11 (§24): what a clip's mask holds and what only casts a shadow is an entry too, drawn where `draws` says.
+    let used = list.shown.as_ref().map(crate::effect_scene::Shown::used).unwrap_or_default();
+    let mut places = std::collections::BTreeMap::new();
+    for (at, en) in list.entries.iter().enumerate() {
         let (Some(m), Some(d)) = (en.to_pixel, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
         let is_selected = selected.contains(&en.id);
         let shown = matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame)
@@ -1521,9 +1538,10 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         if is_selected && outlines && (shown || en.verdict == Verdict::Hidden) {
             outlined.push((d, en, m));
         }
-        if !shown {
+        if !shown && !used.contains(&at) {
             continue;
         }
+        places.insert(at, out.entries.len());
         out.entries.push(SceneEntry {
             drawing_id: d.id().as_str().to_owned(),
             rev: *d.rev(),
@@ -1536,6 +1554,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             matrix: Some(m.0),
             skin: None,
             skin_outline: None,
+            effect_only: false,
         });
         // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
         // through its skeleton, a pending, cancelled or too large one undeformed through its own `matrix`. Every skin
@@ -1551,6 +1570,33 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
                     stamp: stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
                     state: state.to_owned(),
                 });
+            }
+        }
+    }
+    if let Some(tree) = &list.shown {
+        let mut tree = std::borrow::Cow::Borrowed(tree);
+        if aids.current_on_top {
+            let is_current = |at: usize| list.entries.get(at).is_some_and(|en| current.as_ref() == Some(&en.id));
+            crate::effect_scene::bring_forward(&mut tree.to_mut().draws, &is_current);
+        }
+        match crate::effect_scene::draws(&list, &tree, &places) {
+            Ok((draws, plain)) => {
+                for (at, e) in out.entries.iter_mut().enumerate() {
+                    e.effect_only = !plain.contains(&at);
+                }
+                out.draws = Some(draws);
+            }
+            Err(limit) => {
+                for (at, e) in &places {
+                    let shown = list
+                        .entries
+                        .get(*at)
+                        .is_some_and(|en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::Hidden));
+                    if let Some(e) = out.entries.get_mut(*e) {
+                        e.effect_only = !shown;
+                    }
+                }
+                out.draws_limit = Some(limit);
             }
         }
     }
@@ -1580,6 +1626,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             matrix: Some(m.0),
             skin: None,
             skin_outline,
+            effect_only: false,
         });
     }
     if !skeletons.is_empty() {
@@ -1637,6 +1684,17 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         && let Some(f) = crate::bone_gesture::furniture(cx, chain)?
     {
         staging.furniture = Some(f);
+    }
+    // Form 1.11 (§24.7): the current Drop Shadow's handles take the selection's furniture's place.
+    if let crate::scene_mapping::SceneMapping::Camera(chain) = &mapping
+        && cx.ui().shell().scene_family
+    {
+        let tool =
+            crate::scene_gesture::acting_tool(&cx.ui().shell().scene_tool, crate::gesture::Mods::default());
+        staging.shadow = crate::shadow_gesture::shown(cx, chain, &list, tool)?.map(|s| s.answer());
+        if staging.shadow.is_some() {
+            staging.furniture = None;
+        }
     }
     out.staging = Some(staging);
     recovered_colours(doc, &out.entries, &styles, &mut out.colours);
@@ -1705,6 +1763,8 @@ pub(crate) fn ortho_composition(
         cameras: Some(Vec::new()),
         staging: None,
         skeletons: None,
+        draws: None,
+        draws_limit: None,
     };
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     let kept: Vec<Id> = ["timeline", "xsheet", "staging"]

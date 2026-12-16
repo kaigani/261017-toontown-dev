@@ -165,7 +165,11 @@ const STARTUP_SCHEMA: Schema = {
     open: { type: 'array', items: { type: 'string' } },
     canvas: {
       type: 'object',
-      properties: { metrics: { type: 'boolean' }, backend: { enum: ['webgpu', 'webgl2', null] } },
+      properties: {
+        metrics: { type: 'boolean' },
+        backend: { enum: ['webgpu', 'webgl2', null] },
+        effectBytes: { type: ['integer', 'null'], minimum: 0 },
+      },
       required: ['metrics', 'backend'],
       additionalProperties: false,
     },
@@ -177,7 +181,7 @@ const STARTUP_SCHEMA: Schema = {
 /** The host's startup answer: documents to open; the canvas's launch options (M4 C4.2b measurements). */
 export interface Startup {
   open: string[];
-  canvas?: { metrics: boolean; backend: 'webgpu' | 'webgl2' | null };
+  canvas?: { metrics: boolean; backend: 'webgpu' | 'webgl2' | null; effectBytes?: number | null };
 }
 
 /** A notice of the host: a message id with its help entry, the severity and the text. */

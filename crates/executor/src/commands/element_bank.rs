@@ -154,6 +154,14 @@ pub(crate) struct ListResult {
     gui = "Properties panel: Drawing page, the drawing inspector (M4 C4.4a)",
 )]
 pub(crate) fn element_drawing_list(cx: &mut Cx, p: ListParams) -> Result<ListResult, CommandError> {
+    if p.thumbnails.is_some() {
+        return cx.read_off(move |cx| drawings_listed(cx, &p));
+    }
+    drawings_listed(cx, &p)
+}
+
+/// The drawings, each with its thumbnail when the call asks.
+fn drawings_listed(cx: &mut Cx, p: &ListParams) -> Result<ListResult, CommandError> {
     let id = element_id(cx, &p.element_id, "/elementId")?;
     let doc = cx.document()?.clone();
     let bank = bank_of_element(&doc, &id)?;

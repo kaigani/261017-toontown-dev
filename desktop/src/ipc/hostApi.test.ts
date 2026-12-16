@@ -36,6 +36,21 @@ describe('host API over the mock transport', () => {
     expect((err as HostError).code).toBe('ipc.invalidResponse');
   });
 
+  // The answer as `startup` (desktop/src-tauri/src/ipc.rs) writes it: a member this side does not know would drop the
+  // whole answer, the documents to open with it.
+  it('takes the startup answer with every launch option of the canvas', async () => {
+    const canvas = { metrics: true, backend: 'webgpu' as const, effectBytes: 0 };
+    const answering = (value: unknown): HostTransport => ({
+      kind: 'mock',
+      invoke: () => Promise.resolve(value),
+      listen: () => Promise.resolve(() => undefined),
+    });
+    const got = await createHostApi(answering({ open: ['a.ttn'], canvas })).startup();
+    expect(got).toEqual({ open: ['a.ttn'], canvas });
+    const none = { metrics: false, backend: null, effectBytes: null };
+    expect((await createHostApi(answering({ open: [], canvas: none })).startup()).canvas).toEqual(none);
+  });
+
   it('delivers valid menu commands, drops malformed ones, and unsubscribes', async () => {
     const transport = createMockTransport();
     const api = createHostApi(transport);

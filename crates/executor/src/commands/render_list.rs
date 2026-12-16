@@ -25,6 +25,7 @@ use tt_anim::eval::Evaluator;
 use tt_anim::matrix::Mat4;
 use tt_model::Id;
 use tt_model::document::Document;
+use tt_model::entities::effect::AxesTransform;
 use tt_model::entities::element::{Element, ElementType, ParamSlot, Role};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
@@ -37,6 +38,7 @@ use super::draw_render::Builder;
 use super::render_tree::{self, Draw, Key, Kind, Look, Placed};
 use super::timing::err;
 use crate::app::AppContext;
+use crate::effect_scene::Shown;
 
 /// Drawing units per field (02).
 pub(crate) const DU_PER_FIELD: f64 = 100.0;
@@ -160,6 +162,9 @@ pub(crate) struct RenderList {
     pub effects: BTreeSet<Id>,
     /// What an effect could not do (`fx.shadowDegenerate`).
     pub warnings: Vec<serde_json::Value>,
+    /// For a view's own list (`never_wait`) with effects in its picture: the tree before anything outside the frame
+    /// left it, for the view also shows the table around the frame.
+    pub shown: Option<crate::effect_scene::Shown>,
 }
 
 /// What to build.
@@ -402,13 +407,14 @@ pub(crate) fn build(
         rank: tt_anim::hierarchy::count(scene.tree()),
         entries: Vec::new(),
         effects: BTreeSet::new(),
+        shadows: BTreeMap::new(),
         warnings: Vec::new(),
     };
     let mut draws = walk.nodes(scene.tree(), [0.0; 3])?;
     render_tree::back_to_front(&mut draws);
-    let Walk { mut entries, effects, warnings, view, .. } = walk;
+    let Walk { mut entries, effects, shadows, warnings, view, .. } = walk;
     let scale = f64::from(req.width) / f64::from((*doc.project().camera_width()).max(1));
-    let Marks { clips, fades, .. } = settle(&mut entries, &mut draws, &view, req, scale);
+    let (Marks { clips, fades, .. }, shown) = settle(&mut entries, &mut draws, shadows, &view, req, scale);
     Ok(RenderList {
         scene: req.scene.clone(),
         frame: req.frame,
@@ -423,12 +429,20 @@ pub(crate) fn build(
         scale,
         effects,
         warnings,
+        shown,
     })
 }
 
 /// Puts the entries in the order they are drawn in, drops from `draws` what cannot be seen, and completes the verdicts:
 /// an element outside the frame whose blur comes into it is drawn.
-fn settle(entries: &mut Vec<Entry>, draws: &mut Vec<Draw>, view: &CameraView, req: &Request<'_>, scale: f64) -> Marks {
+fn settle(
+    entries: &mut Vec<Entry>,
+    draws: &mut Vec<Draw>,
+    shadows: BTreeMap<Id, (Mat4, AxesTransform)>,
+    view: &CameraView,
+    req: &Request<'_>,
+    scale: f64,
+) -> (Marks, Option<Shown>) {
     let mut order = Vec::with_capacity(entries.len());
     listed(draws, &mut order);
     let mut place = vec![0; entries.len()];
@@ -441,6 +455,7 @@ fn settle(entries: &mut Vec<Entry>, draws: &mut Vec<Draw>, view: &CameraView, re
     sorted.sort_by_key(|(at, _)| *at);
     *entries = sorted.into_iter().map(|(_, e)| e).collect();
     render_tree::each(draws, &mut |p| p.entry = place.get(p.entry).copied().unwrap_or(p.entry));
+    let shown = if req.never_wait { Shown::of(draws, shadows) } else { None };
     render_tree::prune(draws);
     // A shadow's copies are placed now that every map above them is known.
     render_tree::each(draws, &mut |p| {
@@ -463,7 +478,7 @@ fn settle(entries: &mut Vec<Entry>, draws: &mut Vec<Draw>, view: &CameraView, re
             en.verdict = Verdict::Drawn;
         }
     });
-    marks
+    (marks, shown)
 }
 
 /// What is noted on each entry of the scopes above it, for `describe_frame` and the hit tests.
@@ -565,6 +580,8 @@ struct Walk<'w, 'a, 'd> {
     rank: usize,
     entries: Vec<Entry>,
     effects: BTreeSet<Id>,
+    /// Each Drop Shadow that acts: its world matrix and its transform.
+    shadows: BTreeMap<Id, (Mat4, AxesTransform)>,
     warnings: Vec<serde_json::Value>,
 }
 
@@ -672,6 +689,7 @@ impl Walk<'_, '_, '_> {
                 // Shadows under shadows double: the copies are charged before they are made.
                 self.ev.charge(render_tree::count(&inside).saturating_mul(tt_anim::eval::NODE_FRAME_COST))?;
                 let map = render_tree::shadow_map(&world, &p.transform);
+                self.shadows.insert(n.id.clone(), (world, p.transform));
                 if map.is_none() {
                     self.warnings.push(serde_json::json!({ "code": "fx.shadowDegenerate", "effectId": n.id.as_str() }));
                 }

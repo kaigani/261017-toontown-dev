@@ -540,7 +540,8 @@ pub(crate) struct RowBar {
 pub(crate) struct RowKeyframe {
     /// Scene frame.
     frame: u32,
-    /// Keyed transform channels: `position`, `scale`, `rotation`, `skew`.
+    /// Keyed transform channels: `position`, `scale`, `rotation`, `skew`; none for an effect's keyframe, which holds
+    /// its parameters together.
     channels: Vec<String>,
     /// `constant` when every channel keyed here starts a constant segment, else `interpolated`.
     segment_after: String,
@@ -615,6 +616,18 @@ fn keys_of(
         }
     };
     let Some(channels) = e.channels() else { return Ok(map) };
+    // An effect's keyframe holds all its parameters (06 line 222) and shows on its track (04 line 209): a marker without
+    // a transform channel (SI-273).
+    if super::fx_params::FxType::of(*e.element_type()).is_some_and(|t| t.animatable().next().is_some()) {
+        for key in channels.values().flat_map(|c| c.keys().iter().flatten()) {
+            budget.spend(1)?;
+            let scene = bar.scene(f64::from(*key.frame()));
+            if scene >= 1.0 && scene <= f64::from(u32::MAX) {
+                map.entry(scene as u32).or_insert((BTreeSet::new(), true)).1 &= *key.constant_segment();
+            }
+        }
+        return Ok(map);
+    }
     // The motion path's keyframes stand for `position` (its 1-D keys are not glyphs of their own).
     for q in channels.get("position").and_then(|c| c.points().as_ref()).into_iter().flatten() {
         budget.spend(1)?;

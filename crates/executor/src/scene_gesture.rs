@@ -151,6 +151,8 @@ pub(crate) enum Grab {
     Indicator { node: Id },
     /// The Motion tool: a selected node's path between its points, at the curve location picked (segment, parameter).
     PathAt { node: Id, segment: u32, s: f64 },
+    /// A Drop Shadow's handle, or inside its box (06 §3.4; `shadow_gesture`).
+    Shadow(Box<crate::shadow_gesture::Shadow>, crate::shadow_gesture::Part),
     /// A bone tool's grab (05 §13.4; `bone_gesture`).
     Bone(crate::bone_gesture::BoneGrab),
     /// Nothing a drag acts on (a rubber band).
@@ -177,6 +179,7 @@ impl Grab {
                 }
             }
             Self::Inside => json!({ "kind": "inside" }),
+            Self::Shadow(s, part) => part.to_json(&s.effect),
             Self::Bone(b) => b.to_json(),
             Self::Arm { peg } => json!({ "kind": "arm", "pegId": peg.as_str() }),
             Self::Ghost { child } => json!({ "kind": "ghost", "childId": child.as_str() }),
@@ -599,6 +602,9 @@ pub(crate) fn target_state(doc: &Document, ids: &[Id]) -> Value {
                         "parent": parent.map(|p| p.as_str().to_owned()),
                         "transform": raw.get("transform"),
                         "channels": raw.get("channels"),
+                        // An effect's own values (a shadow's transform).
+                        "params": crate::commands::fx_params::FxType::of(*e.element_type())
+                            .map(|ty| crate::commands::fx_params::constants(e, ty)),
                     })
                 }
             })
@@ -725,17 +731,31 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let ortho = matches!(m, SceneMapping::Ortho(_));
     let peg_only = crate::commands::anim_display::peg_only(cx);
     let (boxes, list, composition) = shown_boxes(cx, &m)?;
-    let sel = editable_selected(cx);
-    let bbox = union(sel.iter().filter_map(|id| node_box(doc, id, &boxes)));
+    // A Drop Shadow's handles are shown in the selection's place (`shadow_gesture`), so they are grabbed in its place.
+    let shadow = match (&m, &list) {
+        (SceneMapping::Camera(chain), Some(list)) => crate::shadow_gesture::shown(cx, chain, list, tool)?,
+        _ => None,
+    };
+    let sel = match &shadow {
+        Some(s) => vec![s.effect.clone()],
+        None => editable_selected(cx),
+    };
+    let bbox = match &shadow {
+        Some(_) => None,
+        None => union(sel.iter().filter_map(|id| node_box(doc, id, &boxes))),
+    };
     let pivot = match pivot_kind(tool) {
-        Some(k) if !ortho && !sel.is_empty() => pivot_marker(cx, &m, &sel[0], k)?,
+        Some(k) if !ortho && !sel.is_empty() && shadow.is_none() => pivot_marker(cx, &m, &sel[0], k)?,
         _ => None,
     };
     // 05 line 354: handle of the current tool > motion point of the selected node (C6.2) > frame marker > motion point
     // of another node (C6.2) > path (C6.2; a peg ghost is an element's path) > bone (C6.3) > content > camera. A drag
     // takes the furniture (its handles, the arms, the box's inside: the current tool's handle) or a ghost; a click takes
     // a frame marker, else content (design note 2 §3).
-    let mut grab = Grab::Empty;
+    let mut grab = match shadow {
+        Some(s) => s.part_at(v).map_or(Grab::Empty, |part| Grab::Shadow(Box::new(s), part)),
+        None => Grab::Empty,
+    };
     // The bone tools act in the Camera view only (05 §13.4): their own pick (`bone_gesture`); none in Top or Side.
     if SCENE_BONE_TOOLS.contains(&tool) {
         if !ortho {
@@ -1058,6 +1078,9 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
         return Ok(Vec::new());
     }
     match pr.grab.clone() {
+        Grab::Shadow(s, part) if !is_click => {
+            return Ok(s.command(part, p0, pn.v, st.mods.constrain).into_iter().collect());
+        }
         Grab::Ghost { child } if !is_click => {
             let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
             let fields = json!({ "position": position(d, ortho), "relative": true });

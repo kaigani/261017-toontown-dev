@@ -424,11 +424,16 @@ fn bitmap_opaque(cx: &Cx, d: &tt_model::entities::drawing::Drawing, node_id: &st
     agent_only = "agents locate objects by position (11 §7.5 hit_test)",
 )]
 pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, CommandError> {
+    cx.read_off(move |cx| hit_test(cx, &p))
+}
+
+/// What is drawn at a point of a space.
+fn hit_test(cx: &mut Cx, p: &HitParams) -> Result<Hits, CommandError> {
     if p.space == Space::View {
         // A Camera view's pixels reach the scene through the camera (views note §6): the image-space hit test at the
         // output pixel under the view point, the table around the frame included (the view shows it).
         if ortho_window(cx, p.view.as_deref())?.is_some() {
-            return view_hits(cx, &p);
+            return view_hits(cx, p);
         }
         if let Some((_, chain)) = camera_window(cx, p.view.as_deref())? {
             if !(p.point.x.is_finite() && p.point.y.is_finite()) {
@@ -438,7 +443,7 @@ pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, Comman
             let hits = image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), P::new(pixel.x, pixel.y), true)?;
             return Ok(Hits { hits });
         }
-        return view_hits(cx, &p);
+        return view_hits(cx, p);
     }
     if p.view.is_some() {
         return Err(super::common::invalid("/view", "`view` applies to view-space points"));
@@ -1228,6 +1233,40 @@ fn draw_digits(buf: &mut [u8], w: u32, x: u32, y: u32, text: &str) {
     agent_only = "agents review motion in one image (11 §7.5 render_contact_sheet)",
 )]
 pub(crate) fn inspect_contact_sheet_render(cx: &mut Cx, p: ContactSheetParams) -> Result<ContactSheet, CommandError> {
+    let Sheet { png, width, height, cells, document_revision, warnings } = cx.picture(|cx| plan_sheet(cx, &p))?;
+    let (side, max_bytes) = render::inline_limits(cx);
+    if width.max(height) > side || png.len() as u64 > max_bytes {
+        return Err(CommandError::with_details(
+            "render.inlineTooLarge",
+            format!("a {width} x {height} contact sheet of {} bytes is over the inline limits", png.len()),
+            json!({ "maxInlinePixels": side, "maxInlineBytes": max_bytes, "width": width, "height": height, "bytes": png.len() }),
+        )
+        .hint("use fewer columns or a smaller cellWidth"));
+    }
+    Ok(ContactSheet {
+        sha256: render::sha256_hex(&png),
+        bytes: png.len() as u64,
+        png: tt_persist::b64::encode(&png),
+        width,
+        height,
+        cells,
+        document_revision,
+        warnings,
+    })
+}
+
+/// A contact sheet's picture and what its answer says of it.
+struct Sheet {
+    png: Vec<u8>,
+    width: u32,
+    height: u32,
+    cells: Vec<Cell>,
+    document_revision: u64,
+    warnings: Vec<Value>,
+}
+
+/// Checks a contact sheet's parameters and takes what its picture needs; the work makes its cells and the PNG.
+fn plan_sheet(cx: &mut Cx, p: &ContactSheetParams) -> Result<crate::offload::Work<Sheet>, CommandError> {
     let frames: Vec<u32> = match &p.frames {
         FrameSelection::List(l) => l.clone(),
         FrameSelection::Range { from, to, step } => {
@@ -1262,68 +1301,51 @@ pub(crate) fn inspect_contact_sheet_render(cx: &mut Cx, p: ContactSheetParams) -
     render::inline_side(cx, sheet_w, sheet_h)?;
     let overrides = render::overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
     let bg = render::background(&doc, &scene, "scene")?;
-    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let cache = cx.planar_cache();
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
     let smooth = super::fx_view::smooth_textures(cx, render::Quality::Final);
-    let mut sheet = vec![255u8; (sheet_w * sheet_h * 4) as usize];
-    let mut cells = Vec::with_capacity(frames.len());
-    let mut warnings: Vec<Value> = Vec::new();
-    for (i, f) in frames.iter().enumerate() {
-        let i = u32::try_from(i).unwrap_or(0);
-        let (col, row) = (i % cols, i / cols);
-        let x = SHEET_GAP + col * (cw + SHEET_GAP);
-        let y = SHEET_GAP + row * (ch + band + SHEET_GAP);
-        let req = Request {
-            scene: &scene,
-            frame: *f,
-            camera: None,
-            width: cw,
-            height: ch,
-            only: None,
-            overrides: &overrides,
-            never_wait: false,
-            effects: true,
-        };
-        let r = render::render_frame(&doc, blobs, &cache, &req, (bg, smooth), &|| false)?;
-        for w in r.warnings {
-            if !warnings.contains(&w) {
-                warnings.push(w);
+    Ok(Box::new(move || {
+        let mut sheet = vec![255u8; (sheet_w * sheet_h * 4) as usize];
+        let mut cells = Vec::with_capacity(frames.len());
+        let mut warnings: Vec<Value> = Vec::new();
+        for (i, f) in frames.iter().enumerate() {
+            let i = u32::try_from(i).unwrap_or(0);
+            let (col, row) = (i % cols, i / cols);
+            let x = SHEET_GAP + col * (cw + SHEET_GAP);
+            let y = SHEET_GAP + row * (ch + band + SHEET_GAP);
+            let req = Request {
+                scene: &scene,
+                frame: *f,
+                camera: None,
+                width: cw,
+                height: ch,
+                only: None,
+                overrides: &overrides,
+                never_wait: false,
+                effects: true,
+            };
+            let r = render::render_frame(&doc, blobs.as_ref(), &cache, &req, (bg, smooth), &|| false)?;
+            for w in r.warnings {
+                if !warnings.contains(&w) {
+                    warnings.push(w);
+                }
             }
+            for yy in 0..ch {
+                let src = (yy * cw * 4) as usize;
+                let dst = (((y + yy) * sheet_w + x) * 4) as usize;
+                sheet[dst..dst + (cw * 4) as usize].copy_from_slice(&r.pixels[src..src + (cw * 4) as usize]);
+            }
+            if band > 0 {
+                draw_digits(&mut sheet, sheet_w, x + 2, y + ch + 2, &f.to_string());
+            }
+            cells.push(Cell { frame: *f, x, y, w: cw, h: ch });
         }
-        for yy in 0..ch {
-            let src = (yy * cw * 4) as usize;
-            let dst = (((y + yy) * sheet_w + x) * 4) as usize;
-            sheet[dst..dst + (cw * 4) as usize].copy_from_slice(&r.pixels[src..src + (cw * 4) as usize]);
-        }
-        if band > 0 {
-            draw_digits(&mut sheet, sheet_w, x + 2, y + ch + 2, &f.to_string());
-        }
-        cells.push(Cell { frame: *f, x, y, w: cw, h: ch });
-    }
-    // Encoding is bounded by the sheet size checked above; the caller's cancellation is observed around it.
-    render::observe_cancel()?;
-    let png = tt_render::encode_png(&sheet, sheet_w, sheet_h)
-        .map_err(|e| CommandError::with_details("render.failed", e.to_string(), json!({})))?;
-    render::observe_cancel()?;
-    let (side, max_bytes) = render::inline_limits(cx);
-    if sheet_w.max(sheet_h) > side || png.len() as u64 > max_bytes {
-        return Err(CommandError::with_details(
-            "render.inlineTooLarge",
-            format!("a {sheet_w} x {sheet_h} contact sheet of {} bytes is over the inline limits", png.len()),
-            json!({ "maxInlinePixels": side, "maxInlineBytes": max_bytes, "width": sheet_w, "height": sheet_h, "bytes": png.len() }),
-        )
-        .hint("use fewer columns or a smaller cellWidth"));
-    }
-    Ok(ContactSheet {
-        sha256: render::sha256_hex(&png),
-        bytes: png.len() as u64,
-        png: tt_persist::b64::encode(&png),
-        width: sheet_w,
-        height: sheet_h,
-        cells,
-        document_revision: doc.document_rev(),
-        warnings,
-    })
+        // Encoding is bounded by the sheet size checked above; the caller's cancellation is observed around it.
+        render::observe_cancel()?;
+        let png = tt_render::encode_png(&sheet, sheet_w, sheet_h)
+            .map_err(|e| CommandError::with_details("render.failed", e.to_string(), json!({})))?;
+        render::observe_cancel()?;
+        Ok(Sheet { png, width: sheet_w, height: sheet_h, cells, document_revision: doc.document_rev(), warnings })
+    }))
 }
 
 /// `inspect.ui.tree` parameters (11 §7.5 `inspect_ui`).
@@ -1700,23 +1722,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
     // The Camera view (C4.3a): the final renderer's camera walk at the view's frame, drawn through the view transform
     // (camera-view note §2); the list is built here, the items and pixels on the job thread.
     let camera = if camera_view {
-        let chain = crate::camera_view::chain(cx, w)?;
-        let overrides = Overrides::default();
-        let req = render_list::Request {
-            scene: &chain.scene,
-            frame: chain.frame,
-            camera: None,
-            width: chain.width,
-            height: chain.height,
-            only: None,
-            overrides: &overrides,
-            never_wait: false,
-            effects: super::anim_display::effects_shown(cx),
-        };
-        let docr = cx.document()?;
-        let mut ev = super::anim_common::evaluator(docr, "capturing the Camera view");
-        let list = render_list::build(docr, &req, &mut ev)?;
-        let m = chain.output_to_view;
+        let (list, m) = crate::effect_picture::view_list(cx, w, "capturing the Camera view")?;
         Some((list, [m[0], m[1], m[2], m[3], m[4] - region.0, m[5] - region.1]))
     } else {
         None

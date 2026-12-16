@@ -28,6 +28,7 @@ use super::common::{Job, NoParams, invalid};
 use super::render_list::{self, Overrides, RenderList, Request};
 use super::timing::err;
 use crate::cx::Cx;
+use crate::offload::Work;
 
 /// The longest side of a render (09 §11.4; `tt_render::MAX_SIDE`).
 pub(crate) const MAX_SIDE: u32 = tt_render::MAX_SIDE;
@@ -565,14 +566,22 @@ pub(crate) fn inline_side(cx: &Cx, width: u32, height: u32) -> Result<(), Comman
     gui = "File > Export render actions (09); Export Snapshot (M10)",
 )]
 pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResult, CommandError> {
+    let image = cx.picture(|cx| plan_frame(cx, &p))?;
+    deliver(cx, &p, image)
+}
+
+/// Checks a frame render's parameters and takes what its picture needs; the work makes the pixels and the encoded
+/// file.
+fn plan_frame(cx: &mut Cx, p: &FrameParams) -> Result<Work<Image>, CommandError> {
     let started = std::time::Instant::now();
+    let (format, quality) = (p.format, p.jpeg_quality);
     let active = cx.ui().active_view_type();
     if p.composition == Composition::ActiveView
         && matches!(active, crate::shell::ViewType::Top | crate::shell::ViewType::Side)
     {
         let doc = cx.document()?.clone();
-        let frame = frame_param(cx, p.frame)?;
-        return ortho_view(cx, &p, &doc, frame);
+        frame_param(cx, p.frame)?;
+        return ortho_view(cx, p, &doc);
     }
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let frame = frame_param(cx, p.frame)?;
@@ -587,35 +596,28 @@ pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResu
             inline_side(cx, width, height)?;
         }
         let bg = background(&doc, &scene, &p.background)?;
-        let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-        let (pixels, d2p, mut warnings) =
-            xsheet_pixels(&doc, blobs, &cx.planar_cache(), (&scene, frame), (width, height, bg))?;
-        if p.include.is_some() || p.exclude.is_some() {
-            warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the exposure-sheet composition follows the Exposure Sheet's (SI-107)" }));
-        }
-        let (bytes, mime) = encode(p.format, &pixels, width, height, p.jpeg_quality)?;
-        let image = Image {
-            bytes,
-            mime,
-            width,
-            height,
-            rev: doc.document_rev(),
-            frame,
-            image_to_camera: invert(d2p),
-            warnings,
-            started,
-        };
-        return deliver(cx, &p, image);
+        let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+        let overridden = p.include.is_some() || p.exclude.is_some();
+        return Ok(Box::new(move || {
+            let (pixels, d2p, mut warnings) =
+                xsheet_pixels(&doc, blobs.as_ref(), &cache, (&scene, frame), (width, height, bg))?;
+            if overridden {
+                warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the exposure-sheet composition follows the Exposure Sheet's (SI-107)" }));
+            }
+            let (bytes, mime) = encode(format, &pixels, width, height, quality)?;
+            let (rev, image_to_camera) = (doc.document_rev(), invert(d2p));
+            Ok(Image { bytes, mime, width, height, rev, frame, image_to_camera, warnings, started })
+        }));
     }
     // The Drawing view renders its current drawing (SI-107); the Camera view is the camera composition (C4.3a).
     if p.composition == Composition::ActiveView && active == crate::shell::ViewType::Drawing {
-        return active_view(cx, &p, &doc, frame);
+        return active_view(cx, p, &doc, frame);
     }
     if p.output == Output::File && p.path.is_none() {
         return Err(invalid("/path", "file output needs an absolute path"));
     }
     if p.composition == Composition::Element && p.drawing_id.is_some() {
-        return drawing_space(cx, &p, &doc, frame);
+        return drawing_space(cx, p, &doc, frame);
     }
     let only =
         (p.composition == Composition::Element).then(|| element_set(cx, p.element_ids.as_deref())).transpose()?;
@@ -630,40 +632,39 @@ pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResu
     }
     let bg = background(&doc, &scene, &p.background)?;
     let overrides = overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
-    let req = Request {
-        scene: &scene,
-        frame,
-        camera: camera.as_ref(),
-        width,
-        height,
-        only: only.as_ref(),
-        overrides: &overrides,
-        never_wait: false,
-        effects: p.quality == Quality::Final || super::anim_display::effects_shown(cx),
-    };
-    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
+    let effects = p.quality == Quality::Final || super::anim_display::effects_shown(cx);
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
     let smooth = super::fx_view::smooth_textures(cx, p.quality);
-    let rendered = render_frame(&doc, blobs, &cx.planar_cache(), &req, (bg, smooth), &|| false)?;
-    let mut warnings = rendered.warnings;
-    if p.camera_frame {
-        warnings.push(json!({ "code": "render.cameraFrameNotApplicable", "message": "the composition is the camera frame itself" }));
-    }
-    if p.quality == Quality::Draft {
-        warnings.push(json!({ "code": "render.draftAsFinal", "message": "headless renders use the final software rasteriser; draft quality is the interactive canvas's" }));
-    }
-    let (bytes, mime) = encode(p.format, &rendered.pixels, width, height, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
-        width,
-        height,
-        rev: doc.document_rev(),
-        frame,
-        image_to_camera: image_to_camera(&rendered.list),
-        warnings,
-        started,
-    };
-    deliver(cx, &p, image)
+    let (camera_frame, draft) = (p.camera_frame, p.quality == Quality::Draft);
+    Ok(Box::new(move || {
+        let req = Request {
+            scene: &scene,
+            frame,
+            camera: camera.as_ref(),
+            width,
+            height,
+            only: only.as_ref(),
+            overrides: &overrides,
+            never_wait: false,
+            effects,
+        };
+        let rendered = render_frame(&doc, blobs.as_ref(), &cache, &req, (bg, smooth), &|| false)?;
+        let mut warnings = rendered.warnings;
+        if camera_frame {
+            warnings.push(json!({ "code": "render.cameraFrameNotApplicable", "message": "the composition is the camera frame itself" }));
+        }
+        if draft {
+            warnings.push(draft_as_final());
+        }
+        let (bytes, mime) = encode(format, &rendered.pixels, width, height, quality)?;
+        let (rev, image_to_camera) = (doc.document_rev(), image_to_camera(&rendered.list));
+        Ok(Image { bytes, mime, width, height, rev, frame, image_to_camera, warnings, started })
+    }))
+}
+
+/// The warning of a render asked for in draft quality.
+fn draft_as_final() -> Value {
+    json!({ "code": "render.draftAsFinal", "message": "headless renders use the final software rasteriser; draft quality is the interactive canvas's" })
 }
 
 /// An encoded render and its result fields.
@@ -765,7 +766,8 @@ fn deliver(cx: &mut Cx, p: &FrameParams, image: Image) -> Result<RenderResult, C
 /// `composition: "activeView"` with the Drawing view active (SI-107; M4 C4.2): the current drawing through the view
 /// window's mapping (design note 6), at the view's size times `scale` (or `width` / `height`), colours through the
 /// scene's active palette styles; display aids are drawn by the interactive renderer only (06 §6.10).
-fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<Work<Image>, CommandError> {
+    let started = std::time::Instant::now();
     if !(p.scale.is_finite() && (0.05..=8.0).contains(&p.scale)) {
         return Err(invalid("/scale", "the scale must be 0.05-8"));
     }
@@ -788,7 +790,8 @@ fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resu
         err("drawing.noTarget", "the Drawing view has no current drawing", json!({}))
             .hint("make a drawing current (app.context.set)")
     })?;
-    let d = doc.drawing(&id).ok_or_else(|| err("drawing.noTarget", "the current drawing is gone", json!({})))?;
+    let gone = || err("drawing.noTarget", "the current drawing is gone", json!({}));
+    doc.drawing(&id).ok_or_else(gone)?;
     // Visibility overrides (M3 merge note §8 item 3): `exclude` naming the current element or an ancestor leaves the
     // drawing out (exclusion wins, SI-107); the Drawing view shows its current drawing whether or not the element or an
     // ancestor is hidden, so `include` changes nothing here.
@@ -802,53 +805,47 @@ fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resu
     let (sx, sy) = (w / vw, h / vh);
     let d2p = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
     let bg = background(doc, &scene, &p.background)?;
-    // One rasteriser and one mapping with the headless screenshot and `draw.drawing.render` (design note 5, S4).
-    let mut warnings = Vec::new();
-    let pixels = if excluded {
-        bg.repeat(wu as usize * hu as usize)
-    } else {
-        let raster = super::draw_render::Raster {
-            d2p: tt_vector::geom::Affine(d2p),
-            scale: (d2p[0] * d2p[3] - d2p[1] * d2p[2]).abs().sqrt(),
-            width: wu,
-            height: hu,
-            background: bg,
-            show_strokes: false,
-            show_selection: false,
-        };
-        let (px, w) = super::draw_render::rasterise(
-            cx,
-            doc,
-            d,
-            super::colour_model::styles_in(doc, Some(&scene)),
-            raster,
-            std::time::Instant::now(),
-        )?;
-        warnings = w;
-        px
-    };
-    if p.quality == Quality::Draft {
-        warnings.push(json!({ "code": "render.draftAsFinal", "message": "headless renders use the final software rasteriser; draft quality is the interactive canvas's" }));
-    }
-    let (bytes, mime) = encode(p.format, &pixels, wu, hu, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
+    let raster = super::draw_render::Raster {
+        d2p: tt_vector::geom::Affine(d2p),
+        scale: (d2p[0] * d2p[3] - d2p[1] * d2p[2]).abs().sqrt(),
         width: wu,
         height: hu,
-        rev: doc.document_rev(),
-        frame,
-        image_to_camera: invert(d2p),
-        warnings,
-        started: std::time::Instant::now(),
+        background: bg,
+        show_strokes: false,
+        show_selection: false,
     };
-    deliver(cx, p, image)
+    let doc = doc.clone();
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    let (format, quality, draft) = (p.format, p.jpeg_quality, p.quality == Quality::Draft);
+    // One rasteriser and one mapping with the headless screenshot and `draw.drawing.render` (design note 5, S4).
+    Ok(Box::new(move || {
+        let mut warnings = Vec::new();
+        let pixels = if excluded {
+            bg.repeat(wu as usize * hu as usize)
+        } else {
+            let sources =
+                super::draw_render::Sources { cache: &cache, blobs: blobs.as_ref(), selection: None, stop: &|| false };
+            let d = doc.drawing(&id).ok_or_else(gone)?;
+            let styles = super::colour_model::styles_in(&doc, Some(&scene));
+            let (px, w) =
+                super::draw_render::rasterise_with(&sources, &doc, d, styles, raster, std::time::Instant::now())?;
+            warnings = w;
+            px
+        };
+        if draft {
+            warnings.push(draft_as_final());
+        }
+        let (bytes, mime) = encode(format, &pixels, wu, hu, quality)?;
+        let (rev, image_to_camera) = (doc.document_rev(), invert(d2p));
+        Ok(Image { bytes, mime, width: wu, height: hu, rev, frame, image_to_camera, warnings, started })
+    }))
 }
 
 /// `composition: "activeView"` with a Top or Side view active (M6 C6.1; design note 1 §3): the view's composition at
 /// its size times `scale` (or `width` / `height`) on the background, drawn by the final software rasteriser
 /// ([`crate::canvas::ortho_items`]); `imageToCamera` maps output pixels to the view's plane coordinates (fields).
-fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document) -> Result<Work<Image>, CommandError> {
+    let started = std::time::Instant::now();
     if !(p.scale.is_finite() && (0.05..=8.0).contains(&p.scale)) {
         return Err(invalid("/scale", "the scale must be 0.05-8"));
     }
@@ -873,27 +870,19 @@ fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resul
     let answer = crate::canvas::ortho_scene(cx, &id)?;
     let k = w / vw;
     let items = crate::canvas::ortho_items(&answer, k, (0.0, 0.0));
-    let pixels = rasterise(&tt_render::Scene { width: wu, height: hu, background: bg, items }, &|| false)?;
     let plane = answer.ortho.as_ref().map_or([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], |o| o.plane_to_view);
     let p2i = [plane[0] * k, plane[1] * k, plane[2] * k, plane[3] * k, plane[4] * k, plane[5] * k];
     let mut warnings = Vec::new();
     if p.include.is_some() || p.exclude.is_some() {
         warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the Top and Side views show the scene's" }));
     }
-    let _ = frame;
-    let (bytes, mime) = encode(p.format, &pixels, wu, hu, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
-        width: wu,
-        height: hu,
-        rev: doc.document_rev(),
-        frame: answer.frame.unwrap_or(1),
-        image_to_camera: invert(p2i),
-        warnings,
-        started: std::time::Instant::now(),
-    };
-    deliver(cx, p, image)
+    let (rev, frame, image_to_camera) = (doc.document_rev(), answer.frame.unwrap_or(1), invert(p2i));
+    let (format, quality) = (p.format, p.jpeg_quality);
+    Ok(Box::new(move || {
+        let pixels = rasterise(&tt_render::Scene { width: wu, height: hu, background: bg, items }, &|| false)?;
+        let (bytes, mime) = encode(format, &pixels, wu, hu, quality)?;
+        Ok(Image { bytes, mime, width: wu, height: hu, rev, frame, image_to_camera, warnings, started })
+    }))
 }
 
 /// Whether `id` or one of its ancestors in the scene tree is excluded.
@@ -921,7 +910,8 @@ fn excluded_in(nodes: &[tt_model::entities::scene::TreeNode], id: &Id, exclude: 
 /// `composition: "element"` with `drawingId`: the drawing in drawing space (09 §11.1 item 11: origin at the top-left of
 /// the drawing's bounds), at the camera's table-plane scale (1200 du across the camera width) times `scale`, or fitted to
 /// `width`; colours through the scene's active palette styles, as in the camera composition.
-fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<Work<Image>, CommandError> {
+    let started = std::time::Instant::now();
     let r = p.drawing_id.as_deref().unwrap_or_default();
     let id = Id::parse(
         &cx.resolve_as(r, ObjectType::Drawing).map_err(|_| invalid("/drawingId", format!("no drawing `{r}`")))?,
@@ -952,30 +942,23 @@ fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Re
     let d2p = [s, 0.0, 0.0, -s, -b.min_x * s, b.max_y * s];
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let bg = background(doc, &scene, &p.background)?;
-    let styles = super::colour_model::styles_in(doc, Some(&scene));
-    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let cache = cx.planar_cache();
-    let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
-        crate::planar::drawing_zones(&cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-    let mut builder =
-        super::draw_render::Builder::in_drawing_units(doc, blobs, styles, u64::from(w) * u64::from(h) / 1024);
-    builder.drawing(d, &zones)?;
-    let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
-    let warnings = std::mem::take(&mut builder.warnings);
-    let pixels = rasterise(&Scene { width: w, height: h, background: bg, items }, &|| false)?;
-    let (bytes, mime) = encode(p.format, &pixels, w, h, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
-        width: w,
-        height: h,
-        rev: doc.document_rev(),
-        frame,
-        image_to_camera: invert(d2p),
-        warnings,
-        started: std::time::Instant::now(),
-    };
-    deliver(cx, p, image)
+    let (doc, d) = (doc.clone(), d.clone());
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    let (format, quality) = (p.format, p.jpeg_quality);
+    Ok(Box::new(move || {
+        let styles = super::colour_model::styles_in(&doc, Some(&scene));
+        let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
+            crate::planar::drawing_zones(&cache, &d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
+        let work = u64::from(w) * u64::from(h) / 1024;
+        let mut builder = super::draw_render::Builder::in_drawing_units(&doc, blobs.as_ref(), styles, work);
+        builder.drawing(&d, &zones)?;
+        let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
+        let warnings = std::mem::take(&mut builder.warnings);
+        let pixels = rasterise(&Scene { width: w, height: h, background: bg, items }, &|| false)?;
+        let (bytes, mime) = encode(format, &pixels, w, h, quality)?;
+        let (rev, image_to_camera) = (doc.document_rev(), invert(d2p));
+        Ok(Image { bytes, mime, width: w, height: h, rev, frame, image_to_camera, warnings, started })
+    }))
 }
 
 /// A composited frame: its RGBA pixels, the drawing-to-pixel map and the render's warnings.

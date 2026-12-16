@@ -144,6 +144,14 @@ fn count_objects(v: &Value, by_type: &mut BTreeMap<String, u64>) {
     agent_only = "agents read the object model; the GUI shows it in its panels (11 §7.4 get_object)",
 )]
 pub(crate) fn doc_object_get(cx: &mut Cx, p: GetParams) -> Result<GetResult, CommandError> {
+    if p.include.contains(&Include::Derived) {
+        return cx.read_off(move |cx| objects(cx, &p));
+    }
+    objects(cx, &p)
+}
+
+/// The objects, their derived properties too when the call asks (a drawing's picture among them).
+fn objects(cx: &mut Cx, p: &GetParams) -> Result<GetResult, CommandError> {
     let refs: Vec<String> = match (&p.reference, &p.refs) {
         (Some(r), None) => vec![r.clone()],
         (None, Some(rs)) => rs.clone(),

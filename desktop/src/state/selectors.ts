@@ -16,6 +16,8 @@ export const focusedPanel = (s: StoreState): string | null => appStateOf(s)?.foc
 export const appMode = (s: StoreState): 'drawing' | 'staging' | null => appStateOf(s)?.mode ?? null;
 /** The current element's id. */
 export const currentElementId = (s: StoreState): string | null => appStateOf(s)?.element?.id ?? null;
+/** The current element's type (`drawing`, `blur`, …). */
+export const currentElementType = (s: StoreState): string | null => appStateOf(s)?.element?.type ?? null;
 /** The current frame (frame-showing components only). */
 export const currentFrame = (s: StoreState): number | null => appStateOf(s)?.frame ?? null;
 /** The main window is full screen. */

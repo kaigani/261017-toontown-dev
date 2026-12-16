@@ -19,6 +19,8 @@ import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import { CameraFields } from './CameraFields';
+import { EffectFields } from '../effects/EffectFields';
+import { EFFECT_PAGES } from '../effects/effectModel';
 import { BoneFields, SkeletonFields } from './SkeletonFields';
 import { TransformFields } from './TransformFields';
 import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
@@ -370,6 +372,21 @@ export function ElementPage() {
         <ReadOnly id="properties.element.name" label="Name" value={el.name} />
         {velocity}
         <CameraFields cameraId={el.id} frame={frame} />
+      </div>
+    );
+  }
+
+  // An effect's page (06 §2.11; M7 C7.2b, design note 5 §5). Keyed: a drag belongs to one effect.
+  if (EFFECT_PAGES.has(el.type)) {
+    return (
+      <div
+        className="element-page"
+        data-tt-role="group"
+        data-tt-id="properties.element"
+        data-tt-label="Element"
+      >
+        {common}
+        <EffectFields key={el.id} effectId={el.id} type={el.type} frame={frame} />
       </div>
     );
   }

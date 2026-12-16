@@ -163,6 +163,27 @@ select:focus-visible {
   text-align: left;
 }
 
+.effect-tool {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.effect-icon {
+  flex: none;
+  vertical-align: -2px;
+}
+
+/* An effect that does nothing at the shown frame (06 §2.7): its title says why. */
+.effect-icon.dim {
+  opacity: 0.35;
+}
+
+.timeline-effect {
+  display: inline-flex;
+  flex: none;
+}
+
 .tool-palette-title {
   display: flex;
   align-items: center;
@@ -569,6 +590,71 @@ select:focus-visible {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+/* An effect's number (M7 design note 5 §5.1): the label, the slider, the field and the function editor's control in one
+   line at the panel's default width; in a narrower one the slider takes a line of its own. */
+.effect-row {
+  display: grid;
+  grid-template-columns: 88px minmax(120px, 1fr) 58px 34px;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 4px 0;
+}
+.effect-row > input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.effect-row > .field-problem {
+  grid-column: 1 / -1;
+}
+.effect-page {
+  container-type: inline-size;
+}
+@container (max-width: 310px) {
+  .effect-row {
+    grid-template-columns: minmax(0, 1fr) 58px 34px;
+  }
+  .effect-row > input[type='range'] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+/* The presets as buttons, a picture over a name (06 §3.7). */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 4px;
+}
+.preset-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  min-width: 0;
+}
+.preset-blank {
+  width: 64px;
+  height: 48px;
+}
+.preset-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.effect-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0;
+}
+.effect-keys > small {
+  flex-basis: 100%;
 }
 
 .field-problem {
@@ -990,6 +1076,16 @@ select:focus-visible {
   font-size: 12px;
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* What the view shows of the scene's effects, at its lower edge (M7 design note 5 §7.4). */
+.view-canvas-notice-low {
+  top: auto;
+  bottom: 6px;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  box-sizing: border-box;
+  white-space: normal;
 }
 
 /* A measurement value in the UI tree (`--canvas-metrics` only): present for the tree, never seen. */

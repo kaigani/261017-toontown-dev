@@ -5,6 +5,7 @@
 // with Cancel (`job.cancel`); a long action shows Cancel for its request (request cancellation, ADR-0020 decision 8),
 // which never cancels a job.
 import { colourFlow } from '../colour/colourFlows';
+import { effectFlow } from '../effects/effectFlows';
 import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
 import type { ShellServices } from '../state/context';
@@ -337,6 +338,9 @@ export function makeActions(
     // The colour commands that collect a value first (M7 design note 3 §3.4).
     const colour = colourFlow(command, p, { services, dialogs, messages, run, sendTyped });
     if (colour) return colour;
+    // A new effect's page, and the presets that collect a value first (M7 design note 5 §3, §5.3).
+    const effect = effectFlow(command, p, { services, dialogs, messages, run, sendTyped });
+    if (effect) return effect;
     if (generic && actedSurface() === 'functionEditor') return plotView(command, p);
     if (
       generic &&

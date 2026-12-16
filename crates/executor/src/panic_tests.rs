@@ -220,6 +220,8 @@ fn every_session_field_is_classified_against_the_rollback() {
         // only takes the entry of its own file, and a failed call's taken entry is not put back, so the next import of
         // the file prepares it again (the file as it is then).
         imports: _,
+        // Set by the document thread before a call and cleared after it, whatever the call answered.
+        offload: _,
         // Settings and the persistence environment: a call changes them only through deferred effects, which a failed
         // call never applies.
         env: _,
@@ -234,6 +236,9 @@ fn every_session_field_is_classified_against_the_rollback() {
         // Written only by `scene_bone_preview` after its dry run, outside any call; keyed by element and pose, and read
         // only while the element's stamp is the kept one, so a kept entry is never read for another skin or pose.
         outline_previews: _,
+        // Written only by the window's `fx_preview`, outside any call; a call drops it at most, and a failed one that
+        // did leaves the view on the document, which is what the call left.
+        fx_hold: _,
     } = Session::default();
 }
 

@@ -50,6 +50,9 @@ function recorder() {
     background: () => calls.push('1 background'),
     grid: (_g, p) => calls.push(p === 'under' ? '2 grid' : '8 grid'),
     drawing: (e) => calls.push(`${e.role} ${e.drawingId}`),
+    begin: () => undefined,
+    end: () => undefined,
+    picture: () => calls.push('picture'),
     endStatic: () => calls.push('static done'),
     overlay: () => calls.push('9 overlay'),
   };

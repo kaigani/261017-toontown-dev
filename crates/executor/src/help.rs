@@ -252,6 +252,9 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
         "colour.editRefused",
         "The colour editor closed or took another swatch and its last edit was refused; the message gives the reason.",
     ),
+    // The window's own messages of the effect presets (C7.2b).
+    ("fx.presetExists", "Replace overwrites your preset of that name; Keep Both saves the new one under a free name."),
+    ("fx.deletePreset", "Deleting a preset removes it for every project; the effects made with it keep their values."),
     // Effects (06 §9.4; M7 C7.2).
     ("fx.notFound", "The element is not an effect."),
     ("fx.wrongType", "The command is for another type of effect; details give the types."),
@@ -327,7 +330,6 @@ pub fn panel_owner(id: &str) -> Option<&'static str> {
         "drawingTools" => "M4 C4.2",
         "animationTools" => "M6 C6.1",
         "boneTools" => "M6 C6.3",
-        "effectTools" => "M7",
         "soundTools" => "M8",
         _ => return None,
     })

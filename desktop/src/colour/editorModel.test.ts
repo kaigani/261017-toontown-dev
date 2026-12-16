@@ -134,7 +134,8 @@ describe('the gradient bar arithmetic (design note 3 §4.3)', () => {
       { index: 1, position: 0.6, rgba: { r: 200, g: 100, b: 0, a: 55 } },
     ];
     expect(colourAt(s, 0)).toEqual(K);
-    expect(colourAt(s, 0.4)).toEqual({ r: 100, g: 50, b: 0, a: 155 });
+    // Each stop weighted by its alpha (SI-271): 200 × 27.5 / 155.
+    expect(colourAt(s, 0.4)).toEqual({ r: 35, g: 18, b: 0, a: 155 });
     expect(colourAt(s, 1)).toEqual({ r: 200, g: 100, b: 0, a: 55 });
     expect(barPosition(-3)).toBe(0);
     expect(barPosition(0.12345)).toBe(0.123);

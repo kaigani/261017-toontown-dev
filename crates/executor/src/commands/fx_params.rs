@@ -638,7 +638,7 @@ pub(crate) struct TypesGetParams {
     label = "Describe an effect type",
     scopes = [read],
     example(title = "The parameters of Shake", params = r#"{"effectType": "shake"}"#),
-    agent_only = "agents read one type's schema (06 §8.1 item 3); the window reads fx.types.list",
+    gui = "Properties: an effect's page, its fields' ranges and which can be animated (M7 C7.2b); the Effect tools palette reads fx.types.list",
 )]
 pub(crate) fn fx_types_get(_cx: &mut Cx, p: TypesGetParams) -> Result<TypeDescriptor, CommandError> {
     let mut d = descriptor(p.effect_type, true);

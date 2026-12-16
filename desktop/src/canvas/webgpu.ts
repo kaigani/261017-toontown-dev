@@ -2,9 +2,9 @@
 // decoded (12-byte vertices; the slot is the first half of a uint16x2), per-drawing slot textures (06 §6.3), gradients
 // per fragment, group opacity through an offscreen target (SI-139), cached static layers (06 §6.9), 4× MSAA.
 
-import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
+import { IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { showHeld, type HeldFill, type MappedMesh } from './fillPaint';
-import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
+import { drawFrame, entryParts, type LayerOps } from './layers';
 import { DRAWING_PREFIX, VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import {
   packPreviews as packPreviewsOf,
@@ -16,8 +16,14 @@ import {
   type PackedStops,
 } from './gradientStops';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
-import { entryMatrix, residentKey, type SceneEntry } from './scene';
-import { drawingToClip, SHADE_OPACITY } from './webgl2';
+import { type SceneEntry } from './scene';
+import type { DrawColour } from './sceneDraws';
+import { planScopes, ScopeStack, type Region, type ScopesPlan } from './scopes';
+import { drawingToClip, KEEP_SCOPES, SHADE_OPACITY, toDevicePixels } from './webgl2';
+import { deviceToPicture } from './webgl2Picture';
+import { createGpuPicture } from './webgpuPicture';
+import { unitColour } from './webgl2Scopes';
+import { createGpuScopes, FX_WGSL, type GpuScopeImage } from './webgpuScopes';
 
 /** WebGPU's API, when the page has one. */
 export function webgpuApi(): GPU | null {
@@ -34,7 +40,9 @@ struct Draw {
   d2c0: vec4f, d2c1: vec4f, d2c2: vec4f,
   d2u0: vec4f, d2u1: vec4f, d2u2: vec4f,
   tint: vec4f,
-  mode: u32, stopCount: u32, alpha: f32, mapKind: u32,
+  // coloured: 1 when an effect's colour transform applies; its eight numbers stand in places no other member uses
+  // (the fourth of each matrix column, and flags.zw), so a draw's uniforms stay within one slot.
+  mode: u32, stopCount: u32, coloured: f32, mapKind: u32,
   stopPos: array<vec4f, 4>,
   stopCol: array<vec4f, 16>,
   map: array<vec4f, 3>,
@@ -42,11 +50,20 @@ struct Draw {
   // y: a texture is repeated (1).
   flags: vec4u,
 };
+${FX_WGSL}
 @group(0) @binding(0) var<uniform> u: Draw;
 @group(1) @binding(0) var slots: texture_2d<f32>;
 @group(2) @binding(0) var img: texture_2d<f32>;
 @group(2) @binding(1) var imgSampler: sampler;
 struct VOut { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) col: vec4f, @location(1) dpos: vec2f };
+// A colour transform of effects (06 §3.2): on the straight colour, before the display's own tint and opacity.
+fn coloured(c: vec4f) -> vec4f {
+  return fx(
+    c,
+    vec4f(u.d2c0.w, u.d2c1.w, u.d2c2.w, u.d2u0.w),
+    vec4f(u.d2u1.w, u.d2u2.w, bitcast<f32>(u.flags.z), bitcast<f32>(u.flags.w)),
+  );
+}
 fn mapPos(p: vec2f) -> vec2f {
   // The preview's envelope in drawing units (design note 4 §6; envelope.ts packMap): 1 projective, 2 bilinear.
   if (u.mapKind == 1u) {
@@ -73,6 +90,12 @@ fn mapPos(p: vec2f) -> vec2f {
   return o;
 }
 fn stopPos(i: u32) -> f32 { return u.stopPos[i / 4u][i % 4u]; }
+// Between two stops, each weighted by its alpha, as the final renderer blends them (SI-271).
+fn between(a: vec4f, b: vec4f, t: f32) -> vec4f {
+  let alpha = mix(a.a, b.a, t);
+  if (alpha <= 0.0) { return mix(a, b, t); }
+  return vec4f(mix(a.rgb * a.a, b.rgb * b.a, t) / alpha, alpha);
+}
 fn gradient(t0: f32) -> vec4f {
   let t = clamp(t0, 0.0, 1.0);
   var c = u.stopCol[0];
@@ -81,7 +104,7 @@ fn gradient(t0: f32) -> vec4f {
     if (i >= u.stopCount) { break; }
     let p0 = stopPos(i - 1u);
     let p1 = stopPos(i);
-    if (t <= p1) { return mix(u.stopCol[i - 1u], u.stopCol[i], clamp((t - p0) / max(p1 - p0, 1e-6), 0.0, 1.0)); }
+    if (t <= p1) { return between(u.stopCol[i - 1u], u.stopCol[i], clamp((t - p0) / max(p1 - p0, 1e-6), 0.0, 1.0)); }
     c = u.stopCol[i];
   }
   return c;
@@ -89,7 +112,11 @@ fn gradient(t0: f32) -> vec4f {
 // A texture (design note 3 §6.1): premultiplied pixels; with tiling off the unit square alone, its edges covered over a
 // pixel.
 fn image(q: vec2f) -> vec4f {
-  let t = textureSampleLevel(img, imgSampler, q, 0.0);
+  var t = textureSampleLevel(img, imgSampler, q, 0.0);
+  if (u.coloured > 0.0 && t.a > 0.0) {
+    let s = coloured(vec4f(min(t.rgb / t.a, vec3f(1.0)), t.a));
+    t = vec4f(s.rgb * s.a, s.a);
+  }
   if (u.flags.y == 1u) { return t; }
   let w = max(vec2f(length(vec2f(dpdx(q.x), dpdy(q.x))), length(vec2f(dpdx(q.y), dpdy(q.y)))), vec2f(1e-9));
   let c = clamp(q / w + 0.5, vec2f(0.0), vec2f(1.0)) * clamp((1.0 - q) / w + 0.5, vec2f(0.0), vec2f(1.0));
@@ -107,6 +134,11 @@ fn image(q: vec2f) -> vec4f {
     var t = q.x;
     if (u.mode == 2u) { t = length(q.xy - vec2f(0.5)) / 0.5; }
     c = gradient(t);
+  }
+  if (u.coloured > 0.0) {
+    c = coloured(c);
+    // A solid colour is a whole number again, as the renderer's is.
+    if (u.mode == 0u) { c = floor(c * 255.0 + 0.5) / 255.0; }
   }
   if (u.tint.a > 0.0) { c = vec4f(u.tint.rgb, c.a); }
   return vec4f(c.rgb * c.a, c.a);
@@ -267,14 +299,24 @@ class Target {
     };
   }
   bytes() {
+    return this.w * this.h * this.pixelBytes();
+  }
+  pixelBytes() {
     const n = this.samples > 1 ? this.samples : 0;
-    return this.w * this.h * (4 * (1 + n) + (this.stencil ? Math.max(1, n) : 0));
+    return 4 * (1 + n) + (this.stencil ? Math.max(1, n) : 0);
   }
   destroy() {
     this.msaa?.destroy();
     this.resolve?.destroy();
     this.stencilTex?.destroy();
   }
+}
+
+/** Whether the adapter draws without a graphics device, by its own report. */
+function softwareAdapter(adapter: GPUAdapter): boolean {
+  // The report moved from the adapter to its description; either may be missing.
+  const reports: { isFallbackAdapter?: boolean }[] = [adapter.info, adapter as object];
+  return reports.some((r) => r.isFallbackAdapter === true);
 }
 
 export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer> {
@@ -540,6 +582,13 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     });
   const noImage = imageTexture(1, 1, new Uint8Array(4));
   const noImageGroup = imageGroup(noImage, false);
+  // The images of the scopes of a picture with effects (M7 C7.2b), and the redraws since the last one.
+  const scopes = createGpuScopes(device, format, uniformLayout, premul, noImage);
+  let plain = 0;
+  /** The least need the device has refused: that much or more is not asked of it again; and whether it is answering. */
+  let refusedBytes = Infinity;
+  let reserving = false;
+  const still = createGpuPicture(device, format, uniformLayout, premul);
   const groupOf = (m: GpuMesh): GPUBindGroup | null => {
     const img = m.image ? images.get(m.image.id) : undefined;
     if (!img || !m.image) return null;
@@ -763,6 +812,54 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     finish() {
       return device.queue.onSubmittedWorkDone();
     },
+    software: softwareAdapter(adapter),
+    scopesFit(draws, cameraToView, width, height, most) {
+      const [W, H] = [canvas.width, canvas.height];
+      if (!draws || W < 1 || H < 1 || width < 1 || height < 1) return 'none';
+      const plan = planScopes(
+        draws,
+        toDevicePixels(cameraToView, W / width, H / height),
+        W,
+        H,
+        group.pixelBytes(),
+      );
+      if (plan.images === 0) return 'none';
+      if (reserving) return 'pending';
+      const [w, h] = plan.capacity;
+      if (
+        plan.bytes > most ||
+        plan.bytes >= refusedBytes ||
+        Math.max(w, h) > device.limits.maxTextureDimension2D
+      )
+        return 'refused';
+      group.samples = samples;
+      if (group.w === w && group.h === h && scopes.holds(w, h, plan.images)) return 'fits';
+      reserving = true;
+      device.pushErrorScope('out-of-memory');
+      group.ensure(w, h);
+      scopes.prepare(w, h);
+      scopes.reserve(plan.images);
+      const done = (refused: boolean) => {
+        reserving = false;
+        if (!refused) return;
+        refusedBytes = plan.bytes;
+        scopes.release();
+        group.ensure(canvas.width, canvas.height);
+      };
+      device.popErrorScope().then(
+        (e) => {
+          done(e !== null);
+        },
+        // A lost device answers nothing: its loss is told elsewhere.
+        () => {
+          done(false);
+        },
+      );
+      return 'pending';
+    },
+    setEffectPicture(p) {
+      still.set(p);
+    },
     frame(input: FrameInput) {
       const W = canvas.width;
       const H = canvas.height;
@@ -771,8 +868,21 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       group.samples = samples;
       overlaySamples =
         input.overlaySmooth === undefined ? prefOverlaySamples : input.overlaySmooth ? SAMPLES : 1;
+      const fresh = scene.w !== W || scene.h !== H;
+      const redraw = input.staticDirty || fresh;
       scene.ensure(W, H);
-      group.ensure(W, H);
+      // A picture with effects (form 1.11): what its scopes need, and the group as large as the widest of them.
+      const toDevice = toDevicePixels(input.cameraToView, W / input.width, H / input.height);
+      const draws = redraw && !input.effects ? (input.scene?.draws ?? null) : null;
+      const plan: ScopesPlan | null = draws ? planScopes(draws, toDevice, W, H, group.pixelBytes()) : null;
+      if (redraw) {
+        const [w, h] = plan?.capacity ?? [W, H];
+        group.ensure(w, h);
+        if (plan && plan.images > 0) {
+          scopes.prepare(w, h);
+          plain = 0;
+        } else if (++plain === KEEP_SCOPES) scopes.release();
+      }
       const pl = pipelines(samples);
       if (
         samples > 1 &&
@@ -786,7 +896,6 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           usage: GPUTextureUsage.RENDER_ATTACHMENT,
         });
       }
-      const d2c = drawingToClip(input.drawingToView, input.width, input.height);
       // One uniform slot per draw this frame; written once before submit.
       let slot = 0;
       // The grid's and the overlay's triangles, written to the view buffer before any pass is encoded.
@@ -830,9 +939,12 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       written = { grid, overlay: over, moving: mv?.tris ?? null, anchored: an?.tris ?? null, layout };
       // The gesture's own feedback: small, written every frame it is drawn.
       if (gestureData) device.queue.writeBuffer(viewBuffer, gestureAt, gestureData);
+      // Passes already encoded name the buffer they were encoded with: a smaller one is written and destroyed after the
+      // frame is submitted.
+      const outgrown: GPUBuffer[] = [];
       const ensureUniforms = (n: number) => {
         if ((n + 1) * DRAW_STRIDE <= uniforms.size) return;
-        uniforms.destroy();
+        outgrown.push(uniforms);
         const size = Math.max(uniforms.size * 2, (n + 1) * DRAW_STRIDE);
         uniforms = device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
         uniformGroup = device.createBindGroup({
@@ -852,9 +964,13 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       };
       const encoder = device.createCommandEncoder();
       let pass: GPURenderPassEncoder | null = null;
+      /** The part of the target the open pass draws into, from its top left: a scope's region, else the view. */
+      let port: [number, number] = [W, H];
       const begin = (a: GPURenderPassColorAttachment) => {
         pass?.end();
         pass = encoder.beginRenderPass({ colorAttachments: [a] });
+        pass.setViewport(0, 0, port[0], port[1], 0, 1);
+        return pass;
       };
       const viewTris = (data: Float32Array | null, offset: number, set = pl, m: Affine = IDENTITY) => {
         if (!data || !pass) return;
@@ -908,6 +1024,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           colorAttachments: [t.attachment('load')],
           depthStencilAttachment: t.stencilAttachment(clear),
         });
+        pass.setViewport(0, 0, port[0], port[1], 0, 1);
         return pass;
       };
       const drawMeshes = (
@@ -919,8 +1036,11 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         /** The pass's target, for a skin's records drawn once per sample (design note 12 §10); null: no stencil. A
          *  skin is drawn in a pass of its own with the target's stencil, then the plain pass resumes. */
         target: Target | null = null,
+        /** An effect's colour transform. */
+        fx: DrawColour | null = null,
       ) => {
         if (!pass) return;
+        const colour = fx ? unitColour(fx) : null;
         const stencil = target !== null && d.meshes.some((m) => m.once);
         let p: GPURenderPassEncoder = stencil ? stencilPass(target, false) : pass;
         if (!stencil) p.setPipeline(pl.mesh);
@@ -965,12 +1085,17 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
               m.mode === 3 && !image ? 0 : m.mode,
               m.stopCount,
             ]);
-            f[30] = 1;
             new Uint32Array(f.buffer, f.byteOffset + 31 * 4, 1).set([mapKind]);
             f.set(m.stopPos, 32);
             f.set(m.stopCol, 48);
             if (map) f.set(map, 112);
             new Uint32Array(f.buffer, f.byteOffset + 124 * 4, 2).set([m.gradRest, m.image?.tile ? 1 : 0]);
+            if (colour) {
+              f[30] = 1;
+              [...colour.mult, ...colour.add].forEach((v, i) => {
+                f[[3, 7, 11, 15, 19, 23, 126, 127][i] ?? 127] = v;
+              });
+            }
           });
           p.setBindGroup(0, uniformGroup, [u]);
           p.setVertexBuffer(0, m.vbo);
@@ -980,14 +1105,47 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         }
         if (stencil) begin(target.attachment('load'));
       };
-      const fresh = scene.w !== W || scene.h !== H;
-      // Consecutive drawings at the same reduced opacity share one offscreen pass and one composite (SI-139).
+      const picture = () => {
+        port = [W, H];
+        begin(scene.attachment('load'));
+      };
+      const scopeDevice = scopes.on({
+        begin(at, w, h) {
+          port = [w, h];
+          return begin(at);
+        },
+        pass: () => pass,
+        uniforms(p, fill) {
+          const u = nextSlot(fill);
+          p.setBindGroup(0, uniformGroup, [u]);
+        },
+        picture,
+        samples,
+      });
+      const stack = plan ? new ScopeStack<GpuScopeImage>(scopeDevice, plan) : null;
+      /** Where drawings go now: the innermost scope's image, or the picture (null). */
+      const region = (): Region | null => stack?.region() ?? null;
+      /** Its clip space holds the view in the middle. */
+      const toClip = (toView: Affine): Float32Array => {
+        const m = drawingToClip(toView, input.width, input.height);
+        const r = region();
+        if (r && (r.w !== W || r.h !== H))
+          for (let i = 0; i < 9; i += 3) {
+            m[i] = ((m[i] ?? 0) * W) / r.w;
+            m[i + 1] = ((m[i + 1] ?? 0) * H) / r.h;
+          }
+        return m;
+      };
+      // Consecutive drawings at the same reduced opacity share one offscreen pass and one composite (SI-139). Inside a
+      // scope every drawing goes through the group, which has the samples and the stencil that a scope's image has not.
       let groupAlpha: number | null = null;
       const flushGroup = () => {
         if (groupAlpha === null) return;
-        begin(scene.attachment('load'));
-        composite(group, groupAlpha, true);
+        const alpha = groupAlpha;
         groupAlpha = null;
+        if (stack) stack.bind();
+        else picture();
+        if (group.resolve) scopeDevice.plain(group.resolve.createView(), alpha);
       };
       const ops: LayerOps = {
         background(c) {
@@ -998,69 +1156,52 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           flushGroup();
           viewTris(gridData, gridAt);
         },
-        drawing(e) {
-          // The Drawing view's Select preview: the drawing as its rest and its moving selection (preview note §3).
-          const split = input.split;
-          const rest = split?.drawingId === e.drawingId && !e.outline ? drawings.get(split.rest) : undefined;
-          const moving = split && rest ? drawings.get(split.selection) : undefined;
-          // The entry's own mapping: a Camera-view occurrence's, else the Drawing view's.
-          const base = entryMatrix(e)
-            ? entryToView(e, input.cameraToView, input.drawingToView, null)
-            : input.drawingToView;
-          if (split && rest && moving) {
-            counters.drawn++;
-            flushGroup();
-            drawMeshes(rest, drawingToClip(base, input.width, input.height), e.tint);
-            const mm = mappedEntry(base, split.map);
-            drawMeshes(
-              moving,
-              drawingToClip(compose(split.transform, mm.toView), input.width, input.height),
-              e.tint,
-              mm.kind,
-              mm.data,
-            );
-            return;
-          }
-          // Reposition All's preview: the current drawing through the map (design note 4 §6).
-          const moved = input.moved?.drawingId === e.drawingId && !e.outline ? input.moved : null;
-          if (moved) {
-            const md = drawings.get(residentKey(e));
-            if (md) {
-              counters.drawn++;
-              flushGroup();
-              const mm = mappedEntry(base, moved.map);
-              drawMeshes(md, drawingToClip(mm.toView, input.width, input.height), e.tint, mm.kind, mm.data);
-              return;
-            }
-          }
-          const d = drawings.get(residentKey(e));
-          if (!d) return;
+        drawing(e, how) {
+          const found = entryParts(e, how, input, (id) => drawings.has(id));
+          if (!found) return;
           counters.drawn++;
-          // A Camera-view occurrence through its own matrix (camera-view note §6); a Drawing-view entry through d2c.
-          const m = entryMatrix(e)
-            ? drawingToClip(
-                entryToView(e, input.cameraToView, input.drawingToView, input.preview),
-                input.width,
-                input.height,
-              )
-            : d2c;
-          const alpha = Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1);
-          if (alpha >= 1) {
+          const alpha =
+            found.whole && !how?.mask
+              ? Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1)
+              : 1;
+          const r = region();
+          const straight = alpha >= 1 && !r;
+          if (straight) flushGroup();
+          else if (groupAlpha !== alpha) {
             flushGroup();
-            drawMeshes(d, m, e.tint, 0, null, d.def ? scene : null);
-            return;
-          }
-          if (groupAlpha !== alpha) {
-            flushGroup();
+            port = [r?.w ?? W, r?.h ?? H];
             begin(group.attachment('clear'));
             groupAlpha = alpha;
           }
-          drawMeshes(d, m, e.tint, 0, null, d.def ? group : null);
+          for (const p of found.parts) {
+            const d = drawings.get(p.key);
+            if (!d) continue;
+            const stencil = found.whole && d.def ? (straight ? scene : group) : null;
+            drawMeshes(d, toClip(p.toView), e.tint, p.kind, p.data, stencil, how?.colour ?? null);
+          }
+        },
+        begin(scope) {
+          flushGroup();
+          stack?.begin(scope);
+        },
+        end(scope, part) {
+          flushGroup();
+          stack?.end(scope, part);
+        },
+        picture() {
+          flushGroup();
+          const m = input.effects?.mode === 'picture' ? deviceToPicture(toDevice, input.effects.made) : null;
+          const p = pass;
+          if (!m || !p) return;
+          still.draw(p, samples, m, (fill) => {
+            p.setBindGroup(0, uniformGroup, [nextSlot(fill)]);
+          });
         },
         endStatic() {
           flushGroup();
           pass?.end();
           pass = null;
+          port = [W, H];
         },
         overlay() {
           const current = context.getCurrentTexture().createView();
@@ -1105,18 +1246,20 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       } else {
         movingDrawn = null;
       }
-      const redraw = input.staticDirty || fresh;
       if (redraw) {
         counters.staticRedraws++;
         counters.drawn = 0;
       } else counters.staticReuses++;
-      drawFrame(input.scene, ops, (id) => drawings.has(id), redraw);
+      drawFrame(input.scene, ops, (id) => drawings.has(id), redraw, input.effects?.mode);
       (pass as GPURenderPassEncoder | null)?.end();
       device.queue.writeBuffer(uniforms, 0, staging, 0, (slot * DRAW_STRIDE) / 4);
+      for (const b of outgrown) device.queue.writeBuffer(b, 0, staging, 0, b.size / 4);
       device.queue.submit([encoder.finish()]);
+      for (const b of outgrown) b.destroy();
     },
     stats(): BackendStats {
-      let residentBytes = scene.bytes() + group.bytes() + movingTarget.bytes();
+      let residentBytes =
+        scene.bytes() + group.bytes() + movingTarget.bytes() + scopes.bytes() + still.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
       for (const i of images.values()) residentBytes += i.bytes;
       return { kind: 'webgpu', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
@@ -1128,6 +1271,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       noImage.destroy();
       scene.destroy();
       group.destroy();
+      scopes.release();
+      still.destroy();
       movingTarget.destroy();
       canvasMsaa?.destroy();
       uniforms.destroy();

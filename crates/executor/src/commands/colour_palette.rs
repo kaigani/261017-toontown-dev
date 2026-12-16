@@ -313,6 +313,14 @@ pub(crate) struct PaletteObject(#[schemars(schema_with = "palette_answer_schema"
     gui = "Colour panel: the swatch list and its thumbnails (M7 C7.1)",
 )]
 pub(crate) fn colour_palette_get(cx: &mut Cx, p: PaletteGetParams) -> Result<PaletteObject, CommandError> {
+    if p.thumbnails {
+        return cx.read_off(move |cx| palette_object(cx, &p));
+    }
+    palette_object(cx, &p)
+}
+
+/// The palette, each swatch with its picture when the call asks.
+fn palette_object(cx: &mut Cx, p: &PaletteGetParams) -> Result<PaletteObject, CommandError> {
     if !(8..=256).contains(&p.thumbnail_size) {
         return Err(m::bad(
             "/thumbnailSize",
