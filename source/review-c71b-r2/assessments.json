@@ -83,6 +83,10 @@
     "21": {
       "status": "DONE",
       "note": "Held swatch drag with another swatch deleted above it, outside release, and focused-list Delete exercised. Order, mark, history and drawing object survival recorded."
+    },
+    "22": {
+      "status": "DONE",
+      "note": "Two New Palette suggestions, three rename prompts' selection/replacement, and Alpha sliders in editor, chooser and Tint Blend exercised."
     }
   },
   "findings": [

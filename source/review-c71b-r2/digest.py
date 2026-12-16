@@ -8,3 +8,6 @@ for k,v in d.items():
  elif k=='assertions':print(k,[(a['check'],a['pass']) for a in v])
  elif k=='trace':print(v[-1300:])
  elif k.endswith('Comparison'):print(k,{a:v[a] for a in ('maxChannelDifference','changedPixels') if a in v})
+ elif k in ('new0','new1'):print(k,[(r['id'],r.get('value')) for r in v if r['id']=='colour.newPalette.value'])
+ elif k.lower().endswith(('selection','typed')):print(k,v)
+ elif k.endswith('Alpha'):print(k,[(r['id'],r.get('value')) for r in v if r['id'].endswith(('.field.a','.alphaSlider'))])
