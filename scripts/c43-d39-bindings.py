@@ -3726,6 +3726,10 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     def hovered(ident):
         async def go():
             front()
+            # An earlier row may have left the tools' panel scrolled, with the control outside it (F-147).
+            t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                     "?.scrollIntoView({block: 'nearest'})" % json.dumps(ident))
+            await asyncio.sleep(0.2)
             x, y = screen_of_element(ident)
             u32.SetCursorPos(int(x) + 1, int(y))
             await asyncio.sleep(0.1)
