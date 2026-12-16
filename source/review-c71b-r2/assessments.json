@@ -35,6 +35,10 @@
     "9": {
       "status": "DONE",
       "note": "Empty-name blur/OK and duplicate-name behavior captured, including focus and the actual field message."
+    },
+    "10": {
+      "status": "DONE",
+      "note": "External deletion and external set with pending edits exercised; preview clearing, notices and responsiveness captured."
     }
   },
   "findings": []

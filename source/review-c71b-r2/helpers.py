@@ -55,7 +55,7 @@ async def viewshot(t,label,view='drawingView'):
         samples[name]={'pixel':[x,y],'rgb':im.getpixel((x,y)) if 0<=x<im.width and 0<=y<im.height else None}
     t.rec(label,{'view':view,'mapping':m,'canvasOrigin':[r['x'],r['y']],'samples':samples,'summary':summary(t,view),'capture':p.name,'sampleSource':sampleSource});return samples
 async def close(t,ok=False):
-    t.click('colourEditor.ok' if ok else 'colourEditor.cancel');await asyncio.sleep(.8);main(t)
+    ident='colourEditor.ok' if ok else 'colourEditor.cancel';tabto(t,ident);t.click(ident);await asyncio.sleep(.8);main(t)
 async def mapping(t,name):return await t.c('colour.fillMapping.get',{'drawingId':t.ids['drawing'],'objectId':t.ids[name+'Zone']})
 def summary(t,view='drawingView'):
     s=t.js(t.q(view+'.canvas')+'.getAttribute("data-tt-value")');s=json.loads(s) if isinstance(s,str) else s
