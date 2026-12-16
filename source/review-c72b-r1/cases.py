@@ -231,6 +231,7 @@ async def neighbours(t):
 
 async def pictures(t):
     c=t.c;rows=[];proofs=[]
+    t.rec('backend',summary(t)['backend']);t.check('requested backend active',t.out['backend']==('webgpu' if t.n==77 else 'webgl2'))
     specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
     for ty,params in specs.items():
         await reopened(t)
