@@ -164,6 +164,7 @@ export function TextureProperties({
         Deformable by bones
       </label>
       <div className="texture-properties-preview">
+        <span>Image</span>
         {facts?.thumbnail ? (
           <img
             data-tt-role="image"

@@ -65,6 +65,29 @@ async function settled(id: string): Promise<HTMLElement> {
   return el(id) ?? found;
 }
 
+/** The least layer of what the application floats over the docking layout (`styles.css`: a status popup). */
+const LEAST_LAYER = 40;
+
+/** Whether each divider of the docking layout lies under what the application floats: one above it would take a press
+ *  meant for a menu or a chooser. (Under a dialog the layout is inert, so it takes none there.) */
+function dividersUnder(): { controls: number; problems: LayoutProblem[] } {
+  const problems: LayoutProblem[] = [];
+  const cover = document.createElement('div');
+  cover.style.cssText = `position: fixed; inset: 0; z-index: ${String(LEAST_LAYER)}`;
+  document.body.append(cover);
+  let controls = 0;
+  for (const s of Array.from(document.querySelectorAll('.tt-dockview .dv-sash'))) {
+    const r = s.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    controls += 1;
+    const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    if (top && top !== cover)
+      problems.push({ id: `divider ${String(controls)}`, rule: 'covered', detail: 'it lies above a menu' });
+  }
+  cover.remove();
+  return { controls, problems };
+}
+
 /** The colour editor's window: its own answer, over and over, for the main window to read. */
 async function judgeEditor(host: HostApi, stopped: () => boolean) {
   for (let beat = 0; !stopped(); beat += 1) {
@@ -215,6 +238,7 @@ async function runChecks(
         await row(`Tint offset, HSB${at}`, async () => layoutProblems(await settled(id)));
       });
     }
+    await row(`Menus over the layout's dividers${at}`, () => Promise.resolve(dividersUnder()));
     await dialog(`New Palette${at}`, 'colour.newPalette', ask('colour.palette.create', {}));
     await dialog(`Rename Palette${at}`, 'colour.renamePalette', ask('colour.palette.rename', { paletteId }));
     await dialog(`Export Palette${at}`, 'colour.export', ask('colour.palette.export', {}));
@@ -266,24 +290,34 @@ async function runChecks(
   await host.layoutCheckView({ zoom: 1 });
   await pause(400);
 
-  // The control: the defects of the first build, put back for one look.
-  const broken = document.createElement('style');
-  broken.textContent =
-    '.colour-editor-letter, .tint-field-letter { display: none } .colour-chip { width: 0 }';
-  document.head.append(broken);
-  await dialog(
-    'Control: names and a size taken away',
-    'colour.tintBlend',
-    ask('colour.tintDialog.open', { mode: 'blend' }),
+  // The controls: the defects of earlier builds, put back for one look each.
+  const control = async (css: string, expects: LayoutProblem['rule'][], look: () => Promise<void>) => {
+    const broken = document.createElement('style');
+    broken.textContent = css;
+    document.head.append(broken);
+    const from = rows.length;
+    await look();
+    broken.remove();
+    const found = rows.slice(from).find((r) => r.name.startsWith('Control:'));
+    if (found) {
+      found.expects = expects;
+      found.ok =
+        found.error === undefined && expects.every((rule) => found.problems.some((p) => p.rule === rule));
+    }
+  };
+  await control(
+    '.colour-editor-letter, .tint-field-letter { display: none } .colour-chip { width: 0 }',
+    ['label', 'size'],
+    () =>
+      dialog(
+        'Control: names and a size taken away',
+        'colour.tintBlend',
+        ask('colour.tintDialog.open', { mode: 'blend' }),
+      ),
   );
-  broken.remove();
-  const control = rows.at(-1);
-  if (control) {
-    control.expects = ['label', 'size'];
-    control.ok =
-      control.error === undefined &&
-      control.expects.every((rule) => control.problems.some((p) => p.rule === rule));
-  }
+  await control('.tt-dockview { isolation: auto !important }', ['covered'], () =>
+    row("Control: the layout's dividers above a menu", () => Promise.resolve(dividersUnder())),
+  );
   return rows;
 }
 

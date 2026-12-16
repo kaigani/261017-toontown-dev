@@ -189,9 +189,12 @@ select:focus-visible {
   position: relative;
 }
 
+/* A stacking context of its own: the layout's dividers (z-index 99) and drop marks stay under the application's menus,
+   choosers and dialogs, which would otherwise have a divider across them that takes the press. */
 .tt-dockview {
   position: absolute;
   inset: 0;
+  isolation: isolate;
 }
 
 .dock-tab {
