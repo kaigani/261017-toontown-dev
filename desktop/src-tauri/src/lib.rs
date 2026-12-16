@@ -105,6 +105,7 @@ command_registry![
     ipc::record_dots,
     ipc::motion_points,
     ipc::colour_preview,
+    ipc::properties_page,
     ipc::colour_editor_target,
     ipc::colour_editor_done,
     ipc::colour_editor_refused,
@@ -151,6 +152,7 @@ command_registry![
     ipc::record_dots,
     ipc::motion_points,
     ipc::colour_preview,
+    ipc::properties_page,
     ipc::colour_editor_target,
     ipc::colour_editor_done,
     ipc::colour_editor_refused,
@@ -412,6 +414,7 @@ mod tests {
                 "motion_points",
                 // M7 C7.1b (design note 3 §2): the colour editor's preview relay to every window.
                 "colour_preview",
+                "properties_page",
                 // M7 C7.1b (design note 3 §4.1): the colour editor window's target and its close.
                 "colour_editor_target",
                 "colour_editor_done",
@@ -484,6 +487,7 @@ mod tests {
             "record_dots",
             "motion_points",
             "colour_preview",
+            "properties_page",
             "colour_editor_target",
             "colour_editor_done",
             "colour_editor_refused",

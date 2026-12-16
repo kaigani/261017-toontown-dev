@@ -9,6 +9,7 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { appMode, currentElementId, currentElementType } from '../state/selectors';
+import { SEEN_IN_STAGING } from './effectFlows';
 import { EffectIcon } from './effectIcons';
 import { isEffect } from './effectRow';
 import { EFFECT_TOOLS } from './effectTools';
@@ -78,7 +79,7 @@ export function EffectToolButtons() {
         const label = (t.owner ? undefined : names[t.type]) ?? t.label;
         const why = t.owner ? `${label} arrives with ${t.owner}` : facts?.reason;
         // The kernel's warning (`fx.notVisibleInDrawingMode`), said beforehand.
-        const tip = drawing ? `${label}: seen in scene-planning mode only` : label;
+        const tip = drawing ? `${label}: seen in ${SEEN_IN_STAGING}` : label;
         return (
           <button
             key={t.type}

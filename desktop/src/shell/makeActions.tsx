@@ -5,7 +5,7 @@
 // with Cancel (`job.cancel`); a long action shows Cancel for its request (request cancellation, ADR-0020 decision 8),
 // which never cancels a job.
 import { colourFlow } from '../colour/colourFlows';
-import { effectFlow } from '../effects/effectFlows';
+import { effectFlow, effectMade } from '../effects/effectFlows';
 import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
 import type { Beside } from '../ipc/engine';
@@ -107,6 +107,7 @@ export function makeActions(
       lockFileInUse(env) !== null;
     if (env.status !== 'ok' && env.status !== 'needs_confirmation' && !answered)
       await messages.failure(env, command);
+    await effectMade(command, params, env, services.engine, messages);
     return env;
   };
 
@@ -775,14 +776,14 @@ export function makeActions(
       // forward (F-101 item 2).
       case 'anim.path.point.select': {
         const env = await run(command, p);
-        if (env.status === 'ok') showPropertiesPage('motionPoint');
+        if (env.status === 'ok') showPropertiesPage('motionPoint', services.engine);
         return env;
       }
       // Select Current Camera (F-102 item 6): the camera is selected in the views and the Timeline and made current; its
       // page (the Element page, the camera's fields) comes forward. One rule with F-101 item 2 (propertiesPage.ts).
       case 'anim.camera.select': {
         const env = await run(command, p);
-        if (env.status === 'ok') showPropertiesPage('element');
+        if (env.status === 'ok') showPropertiesPage('element', services.engine);
         return env;
       }
       default:

@@ -1700,10 +1700,10 @@ export function CanvasView({
         // A refused gesture: the status line, as every input's refusal (rulings D-81, D-87; `refusals.ts`).
         if (env.status === 'error') messagesRef.current?.refused(env.error, `tool:${tool}`);
         // The person's click selected a motion point: its page comes forward (F-101 item 2).
-        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint');
+        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint', engine);
         // The person's click selected a node in the view: it is current in the Timeline, its page comes forward (05
         // line 396, F-138 item 2).
-        else if (madeNodeCurrent(env.result)) showPropertiesPage('element');
+        else if (madeNodeCurrent(env.result)) showPropertiesPage('element', engine);
         else if (atLeast)
           messagesRef.current?.status(
             'The shadow stops here: drawn as a line it would have no handles to bring it back with.',

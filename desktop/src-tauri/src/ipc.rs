@@ -990,6 +990,38 @@ pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, Str
     window_read(app, json, |h, r| h.motion_points(r)).await
 }
 
+/// Event name of the relay that asks for a Properties page.
+pub const PROPERTIES_PAGE_EVENT: &str = "properties-page";
+
+/// `properties_page` request.
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PropertiesPage {
+    page: SelectionPage,
+}
+
+/// The pages a person's own act may ask for (`desktop/src/panels/propertiesPage.ts`).
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+enum SelectionPage {
+    Element,
+    MotionPoint,
+}
+
+/// A person's act in one window asks for a page of the Properties panel, which may stand in another (a floated palette or
+/// view; ruling G-47 item 10): sent on to every window. It stores nothing, the kernel does not see it, and no MCP client
+/// can send it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request.
+#[tauri::command]
+pub fn properties_page(app: AppHandle, json: String) -> Result<Response, String> {
+    use tauri::Emitter;
+    let p: PropertiesPage = parse(&json)?;
+    app.emit(PROPERTIES_PAGE_EVENT, to_wire_json(&p).map_err(|e| error_json(&e))?).map_err(|e| internal(e.to_string()))?;
+    respond(&json!({}))
+}
+
 /// Event name of the colour preview relay (M7 design note 3 §2, §4.2).
 pub const COLOUR_PREVIEW_EVENT: &str = "colour-preview";
 
@@ -1428,6 +1460,18 @@ mod tests {
         assert!(told.chars().count() < 4096 && told.matches('\u{e9}').count() == 2 * REFUSED_TEXT_MAX);
         for bad in [json!({ "name": "S", "part": "all", "message": "x" }), json!({ "name": "S", "part": "edit" })] {
             assert!(refused_line(&bad.to_string()).is_err(), "{bad}");
+        }
+    }
+
+    /// Ruling G-47 item 10: the two pages a person's act asks for, by the names the window listens for; nothing else.
+    #[test]
+    fn the_properties_page_relay_takes_the_two_pages() {
+        for page in ["element", "motionPoint"] {
+            let p: PropertiesPage = parse(&json!({ "page": page }).to_string()).unwrap();
+            assert_eq!(serde_json::to_value(&p).unwrap(), json!({ "page": page }));
+        }
+        for bad in [json!({}), json!({ "page": null }), json!({ "page": "pen" }), json!({ "page": "element", "x": 1 })] {
+            assert_eq!(code(&parse::<PropertiesPage>(&bad.to_string())).as_deref(), Some("arg.invalid"), "{bad}");
         }
     }
 

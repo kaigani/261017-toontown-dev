@@ -416,6 +416,12 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
           for (const h of listeners.get('colour-preview') ?? []) h(JSON.stringify(json));
           return Promise.resolve({});
         }
+        case 'properties_page': {
+          // The Properties page relay (ruling G-47 item 10): recorded, then sent on to every listener as the host does.
+          host.sent.push({ command, params: json, dryRun: false, token: null });
+          for (const h of listeners.get('properties-page') ?? []) h(JSON.stringify(json));
+          return Promise.resolve({});
+        }
         case 'colour_editor_target':
           return Promise.resolve(host.editorTarget);
         case 'colour_editor_refused':
