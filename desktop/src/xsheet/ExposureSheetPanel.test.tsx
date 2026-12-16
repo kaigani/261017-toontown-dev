@@ -611,6 +611,26 @@ describe('the Exposure Sheet context menus', () => {
       expect(sentOf(h, 'xsheet.display.set').map((x) => x.params)).toEqual([{ thumbnails: true }]);
     });
   });
+
+  it.each([
+    ['a column header', 'xsheet.headerMenu', 'xsheet.header.add.dropShadow'],
+    ['the empty area', 'xsheet.gridMenu', 'xsheet.grid.add.dropShadow'],
+  ])('%s adds a Drop Shadow and its page comes forward (06 line 138; G-47)', async (_where, menu, id) => {
+    const h = await mounted(() => [BOB]);
+    h.handlers['element.create'] = () => ok({ elementIds: ['el_shadow'] });
+    const header = await waitFor(() => {
+      const e = document.querySelector<HTMLElement>('[data-tt-id="xsheet.header.el_bob"]');
+      if (!e) throw new Error('no header');
+      return e;
+    });
+    if (menu === 'xsheet.headerMenu') fireEvent.contextMenu(header, { clientX: 10, clientY: 5 });
+    else fireEvent.contextMenu(grid(), { clientX: 400, clientY: 5 });
+    fireEvent.click(await item(menu, id));
+    await waitFor(() => {
+      expect(sentOf(h, 'element.create').map((x) => x.params)).toEqual([{ type: 'dropShadow' }]);
+      expect(sentOf(h, 'properties_page').map((x) => x.params)).toEqual([{ page: 'element' }]);
+    });
+  });
 });
 
 describe('the Exposure Sheet element list (04 §12.6)', () => {

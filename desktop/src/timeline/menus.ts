@@ -47,7 +47,12 @@ export interface TimelineMenu {
 }
 
 /** The element types of Add (04 §3.1; `element.create`'s `type`). */
-export const ADD_TYPES: readonly { readonly type: string; readonly label: string }[] = [
+export const ADD_TYPES: readonly {
+  readonly type: string;
+  readonly label: string;
+  /** The checkpoint that brings the type to the window: listed, disabled, with this reason. */
+  readonly owner?: string;
+}[] = [
   { type: 'drawing', label: 'Drawing' },
   { type: 'annotation', label: 'Annotation' },
   { type: 'image', label: 'Image' },
@@ -61,9 +66,36 @@ export const ADD_TYPES: readonly { readonly type: string; readonly label: string
   { type: 'dropShadow', label: 'Drop Shadow' },
   { type: 'blur', label: 'Blur' },
   { type: 'shake', label: 'Shake' },
-  { type: 'particleNature', label: 'Particle Nature' },
-  { type: 'particleImpact', label: 'Particle Impact' },
+  { type: 'particleNature', label: 'Particle Nature', owner: 'M7 C7.3' },
+  { type: 'particleImpact', label: 'Particle Impact', owner: 'M7 C7.3' },
 ];
+
+/** The owner of an item whose type a later checkpoint brings: the menu disables it and names the owner. */
+const later = (t: { readonly owner?: string }) => (t.owner ? { owner: t.owner } : {});
+
+const addItems = (id: string, effects: boolean) =>
+  ADD_TYPES.filter((t) => isEffect(t.type) === effects).map((t) => ({
+    id: `${id}.${t.type}`,
+    label: t.label,
+    command: 'element.create',
+    params: { type: t.type },
+    ...later(t),
+  }));
+
+/** The toolbar's Add (04 line 226: "an add control listing every element type", effects included: 06 line 137). */
+export const addMenu = (): TimelineMenu => ({
+  groups: [
+    { label: 'Elements', items: addItems('timeline.addMenu', false) },
+    { label: 'Effects', items: addItems('timeline.addMenu', true) },
+  ],
+  dialogs: [],
+});
+
+/** The toolbar's quick-add for an effect (04 line 226): which one is the only question. */
+export const addEffectMenu = (): TimelineMenu => ({
+  groups: [{ items: addItems('timeline.addEffectMenu', true) }],
+  dialogs: [],
+});
 
 /** The row context (04 line 704): the clicked row `row`, the rows the Timeline shows `rows`, the selected rows. */
 /**
@@ -111,6 +143,7 @@ export function rowMenu(
           label: `Add ${t.label}`,
           command: 'element.create',
           params: { type: t.type, above: id },
+          ...later(t),
         })),
         {
           id: 'timeline.row.addParentPeg',

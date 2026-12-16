@@ -10,6 +10,8 @@
     "viewContextMenu:scene",
     "viewContextMenu:drawing",
     "viewContextMenu:editTexture",
+    "timelineContextMenu:add",
+    "timelineContextMenu:addEffect",
     "timelineContextMenu:row",
     "dialog:Marker Colour",
     "dialog:Background Colour",
@@ -7369,13 +7371,23 @@
       }
     },
     {
-      "id": "timeline.add",
+      "id": "timeline.add.drawing",
       "surface": "main",
       "commands": [
         "element.create"
       ],
       "params": {
         "type": "drawing"
+      }
+    },
+    {
+      "id": "timeline.add.peg",
+      "surface": "main",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg"
       }
     },
     {
@@ -8523,6 +8535,186 @@
       ]
     },
     {
+      "id": "timeline.addMenu.timeline.addMenu.annotation",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.blur",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.camera",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.clipping",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.colourTransform",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.drawing",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.dropShadow",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.image",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.media",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.peg",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.shake",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.skeleton",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.sound",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.blur",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.clipping",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.colourTransform",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.dropShadow",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.shake",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake"
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -9020,28 +9212,6 @@
       ],
       "params": {
         "type": "media",
-        "above": "el_peg"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleImpact",
-        "above": "el_peg"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleNature",
         "above": "el_peg"
       }
     },
@@ -9772,28 +9942,6 @@
       ],
       "params": {
         "type": "media",
-        "above": "el_blur"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:blur",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleImpact",
-        "above": "el_blur"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:blur",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleNature",
         "above": "el_blur"
       }
     },
@@ -10560,28 +10708,6 @@
       }
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:bone",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleImpact",
-        "above": "el_bone"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:bone",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleNature",
-        "above": "el_bone"
-      }
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.add.peg",
       "surface": "timelineContextMenu:row:bone",
       "commands": [
@@ -11314,28 +11440,6 @@
       }
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:drawing",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleImpact",
-        "above": "el_bob"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:drawing",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleNature",
-        "above": "el_bob"
-      }
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.add.peg",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
@@ -12051,28 +12155,6 @@
       ],
       "params": {
         "type": "media",
-        "above": "el_rig"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:skeleton",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleImpact",
-        "above": "el_rig"
-      }
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:skeleton",
-      "commands": [
-        "element.create"
-      ],
-      "params": {
-        "type": "particleNature",
         "above": "el_rig"
       }
     },
@@ -13861,6 +13943,16 @@
       }
     },
     {
+      "id": "xsheet.gridMenu.xsheet.grid.add.dropShadow",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow"
+      }
+    },
+    {
       "id": "xsheet.gridMenu.xsheet.grid.add.image",
       "surface": "xsheetContextMenu:emptyArea",
       "commands": [
@@ -13946,6 +14038,16 @@
       ],
       "params": {
         "thumbnails": true
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.add.dropShadow",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow"
       }
     },
     {
@@ -17003,6 +17105,16 @@
     },
     {
       "id": "status.jobs",
+      "surface": "main",
+      "reason": "disclose"
+    },
+    {
+      "id": "timeline.add",
+      "surface": "main",
+      "reason": "disclose"
+    },
+    {
+      "id": "timeline.addEffect",
       "surface": "main",
       "reason": "disclose"
     },
@@ -29012,11 +29124,41 @@
       "reason": "typing"
     },
     {
+      "id": "timeline.addMenu.timeline.addMenu.particleImpact",
+      "surface": "timelineContextMenu:add",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.particleNature",
+      "surface": "timelineContextMenu:add",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.particleImpact",
+      "surface": "timelineContextMenu:addEffect",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.particleNature",
+      "surface": "timelineContextMenu:addEffect",
+      "reason": "placeholder"
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.fitSound",
       "surface": "timelineContextMenu:cells",
       "reason": "placeholder"
     },
     {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row",
+      "reason": "placeholder"
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row",
       "reason": "placeholder"
@@ -29024,6 +29166,16 @@
     {
       "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:blur",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:blur",
       "reason": "placeholder"
     },
     {
@@ -29037,6 +29189,16 @@
       "reason": "placeholder"
     },
     {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:bone",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:bone",
+      "reason": "placeholder"
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:bone",
       "reason": "placeholder"
@@ -29047,6 +29209,16 @@
       "reason": "placeholder"
     },
     {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:drawing",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:drawing",
+      "reason": "placeholder"
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:drawing",
       "reason": "placeholder"
@@ -29054,6 +29226,16 @@
     {
       "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row:drawing",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:skeleton",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:skeleton",
       "reason": "placeholder"
     },
     {
@@ -38570,6 +38752,7 @@
     {
       "command": "element.create",
       "files": [
+        "desktop/src/effects/effectFlows.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx",
@@ -40007,6 +40190,7 @@
       "command": "project.create",
       "files": [
         "desktop/src-tauri/src/host.rs",
+        "desktop/src-tauri/src/ipc.rs",
         "desktop/src/App.tsx",
         "desktop/src/shell/actionsApi.ts",
         "desktop/src/shell/makeActions.tsx",
@@ -40802,6 +40986,26 @@
       "command": "timeline.add",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "timeline.addEffect",
+      "files": [
+        "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "timeline.addEffectMenu",
+      "files": [
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.addMenu",
+      "files": [
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/timeline/menus.ts"
       ]
     },
     {
@@ -42442,6 +42646,12 @@
       "command": "xsheet.gridMenu",
       "files": [
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.header.add.dropShadow",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {

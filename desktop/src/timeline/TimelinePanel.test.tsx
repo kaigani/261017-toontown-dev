@@ -918,3 +918,103 @@ describe('another project (ruling G-47 item 1)', () => {
     });
   });
 });
+
+describe('the toolbar adds elements (04 line 226; ruling G-47 item 5)', () => {
+  const open = async (button: string, menu: string) => {
+    const h = await timeline({});
+    await waitFor(() => {
+      expect((el(button) as HTMLButtonElement).disabled).toBe(false);
+    });
+    fireEvent.click(el(button));
+    await waitFor(() => el(menu));
+    return h;
+  };
+  const items = (menu: string) =>
+    [...el(menu).querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].map((x) => x.dataset['ttLabel']);
+  const created = (h: ScriptedHost) =>
+    h.sent.filter((x) => x.command === 'element.create' && !x.dryRun).map((x) => x.params);
+  const EFFECTS = [
+    'Colour Transform',
+    'Clipping',
+    'Drop Shadow',
+    'Blur',
+    'Shake',
+    'Particle Nature',
+    'Particle Impact',
+  ];
+
+  it('Add lists every element type, effects too, the particles with their owner', async () => {
+    const h = await open('timeline.add', 'timeline.addMenu');
+    expect(items('timeline.addMenu')).toEqual([
+      'Drawing',
+      'Annotation',
+      'Image',
+      'Sound',
+      'Media',
+      'Peg',
+      'Camera',
+      'Skeleton',
+      ...EFFECTS,
+    ]);
+    for (const t of ['particleNature', 'particleImpact']) {
+      const item = el(`timeline.addMenu.timeline.addMenu.${t}`);
+      expect(item.getAttribute('aria-disabled')).toBe('true');
+      expect(item.title).toContain('M7 C7.3');
+      fireEvent.click(item);
+    }
+    const blur = el('timeline.addMenu.timeline.addMenu.blur');
+    await waitFor(() => {
+      expect(blur.getAttribute('aria-disabled')).not.toBe('true');
+    });
+    fireEvent.click(blur);
+    await waitFor(() => {
+      expect(created(h)).toEqual([{ type: 'blur' }]);
+    });
+  });
+
+  it('quick-adds stand beside it: a drawing, a peg, a parent peg, an effect', async () => {
+    const h = await open('timeline.addEffect', 'timeline.addEffectMenu');
+    expect(items('timeline.addEffectMenu')).toEqual(EFFECTS);
+    fireEvent.click(el('timeline.add.drawing'));
+    fireEvent.click(el('timeline.add.peg'));
+    await waitFor(() => {
+      expect(created(h)).toEqual([{ type: 'drawing' }, { type: 'peg' }]);
+    });
+    expect(el('timeline.addParentPeg')).toBeTruthy();
+  });
+
+  it('an effect made here brings its page forward and says where it shows; a drawing does neither', async () => {
+    const h = await open('timeline.add', 'timeline.addMenu');
+    const pages: unknown[] = [];
+    const heard = (e: Event) => pages.push((e as CustomEvent).detail);
+    window.addEventListener('tt-properties-page', heard);
+    try {
+      h.handlers['element.create'] = (p) => ({
+        ...(ok({ elementIds: ['el_new'] }) as object),
+        warnings: p['type'] === 'blur' ? [{ code: 'fx.notVisibleInDrawingMode', message: 'm' }] : [],
+      });
+      fireEvent.click(el('timeline.add.drawing'));
+      await waitFor(() => {
+        expect(created(h)).toHaveLength(1);
+      });
+      await quiet(h);
+      expect(pages).toEqual([]);
+      if (!document.querySelector('[data-tt-id="timeline.addMenu"]')) fireEvent.click(el('timeline.add'));
+      const blur = await waitFor(() => {
+        const b = el('timeline.addMenu.timeline.addMenu.blur');
+        expect(b.getAttribute('aria-disabled')).not.toBe('true');
+        return b;
+      });
+      fireEvent.click(blur);
+      await waitFor(() => {
+        expect(pages).toEqual(['element']);
+      });
+      // A panel in another window is asked through the host.
+      expect(h.sent.filter((x) => x.command === 'properties_page').map((x) => x.params)).toEqual([
+        { page: 'element' },
+      ]);
+    } finally {
+      window.removeEventListener('tt-properties-page', heard);
+    }
+  });
+});

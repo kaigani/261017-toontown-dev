@@ -71,6 +71,9 @@ def _load(name: str, file: str):
 
 e6 = _load("c43e6", "c43-e6-coexistence.py")
 e2e, c42 = e6.e2e, e6.c42
+#: The types the window's add menus make (the coverage names their rows).
+_COVERAGE = _load("c43d39tables", "c43_d39_coverage.py")
+TL_ADD_TYPES, FX_TYPES = _COVERAGE.TL_ADD_TYPES, _COVERAGE.FX_TYPES
 
 
 def clipboard_text() -> str | None:
@@ -5731,6 +5734,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     menu_row("header", "duplicate", "Duplicate", "element.duplicate", ids("a"), "a",
              lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
     menu_row("header", "delete", "Delete", "element.delete", ids("a"), "a", lambda b, a, k: el(a, "a") is None)
+    # 06 line 138 (ruling G-47 item 6): an effect from the sheet, at the kernel's own place.
+    menu_row("header", "add.dropShadow", "Add Drop Shadow", "element.create", {"type": "dropShadow"}, "a",
+             lambda b, a, k: len(new_of(b, a, "dropShadow")) == 1, spec="06 line 138")
     menu_row("header", "lightTable", "Send to Static Light Table", "xsheet.lightTable.add",
              lambda: {"items": [{"elementId": ctx["a"], "frame": 2}]}, "a",
              lambda b, a, k: len(a["lt"]) == len(b["lt"]) + 1, spec="04 §12.8; 04 §13.18")
@@ -5743,6 +5749,8 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                          ("annotation", "Annotation")):
         menu_row("grid", f"add.{type_}", f"Add {label} Element", "element.create", {"type": type_}, "peg",
                  (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_), where=peg_cell)
+    menu_row("grid", "add.dropShadow", "Add Drop Shadow", "element.create", {"type": "dropShadow"}, "peg",
+             lambda b, a, k: len(new_of(b, a, "dropShadow")) == 1, where=peg_cell, spec="06 line 138")
     for field, label in (("thumbnails", "Thumbnails"), ("exposureText", "Exposure"), ("elementNames", "Element Name"),
                          ("notes", "Notes")):
         menu_row("grid", field, label, "xsheet.display.set",
@@ -8056,8 +8064,7 @@ async def timeline_rows(t: Table, bob: str) -> list:
     for type_, label in (("drawing", "Drawing"), ("annotation", "Annotation"), ("image", "Image"), ("sound", "Sound"),
                          ("media", "Media"), ("peg", "Peg"), ("camera", "Camera"), ("skeleton", "Skeleton"),
                          ("colourTransform", "Colour Transform"), ("clipping", "Clipping"),
-                         ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"),
-                         ("particleNature", "Particle Nature"), ("particleImpact", "Particle Impact")):
+                         ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake")):
         menu_row("row", f"add.{type_}", f"Add {label}", "element.create",
                  (lambda ty: lambda: {"type": ty, "above": ctx["a"]})(type_), "a", "a",
                  (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_))
@@ -8594,8 +8601,29 @@ async def timeline_rows(t: Table, bob: str) -> list:
                      "mcpReason": "the name is typed by the person into the editor a real double click opens; an agent's "
                                   "element.rename answers the refusal to the agent"})
 
-    dom_row("toolbar Add", "timeline.add", "element.create", {"type": "drawing"}, "a", "a",
-            lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
+    # The quick-adds (04 line 226; ruling G-47 item 5): a drawing, a peg, a parent peg, an effect (the effects' rows).
+    for type_, label in (("drawing", "Drawing"), ("peg", "Peg")):
+        dom_row(f"toolbar {label}", f"timeline.add.{type_}", "element.create", {"type": type_}, "a", "a",
+                (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_))
+
+    def from_add(type_):
+        async def flow():
+            how = t.click("timeline.add")
+            await shown(f"timeline.addMenu.timeline.addMenu.{type_}")
+            await asyncio.sleep(0.5)
+            t.clear()
+            return f"{how} on Add, then {t.click(f'timeline.addMenu.timeline.addMenu.{type_}')} on the type"
+        return flow
+
+    # Add: the control that lists every element type (the two particle types wait for C7.3, disabled with that owner).
+    for type_, label in TL_ADD_TYPES.items():
+        rows.append({"name": f"Timeline › toolbar Add › {label}", "spec": f"{spec_line('element.create')}; 04 line 226",
+                     "action": ("none",), "custom": from_add(type_), "expect": ("element.create", {"type": type_}),
+                     "undoOf": "element.create", "setup": setup("a", "a"), "state": state,
+                     "effect": (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_), "disabled": None,
+                     "osOnly": True, "strict": True,
+                     "mcpReason": "the list opens with a click on the toolbar's Add (window state); an agent sends the "
+                                  "command the row expects"})
     dom_row("toolbar Parent Peg", "timeline.addParentPeg", "element.parentPeg.create",
             lambda b: {"elementIds": [ctx["a"]]}, "a", "a",
             lambda b, a, k: any(e["id"] == el(a, "a")["parentId"] and e["type"] == "peg" for e in new_of(b, a)),
@@ -10170,6 +10198,24 @@ async def effects_rows(t: Table, bob: str) -> list:
                      "action": ("dom", f"effectTools.{type_}"), "expect": ("fx.create", {"type": type_}),
                      "sentMatch": made_and_current(type_), "undoOf": "fx.create", "setup": palette(),
                      "effect": one_more(type_), "wait": 1.5, "disabled": ("dom", f"effectTools.{type_}")})
+
+    # Ruling G-47 items 5 and 10: the Timeline's quick-add for an effect; its page comes forward as from the palette.
+    def from_effect_menu(type_):
+        async def flow():
+            how = t.click("timeline.addEffect")
+            await shown(f"timeline.addEffectMenu.timeline.addEffectMenu.{type_}")
+            await asyncio.sleep(0.5)
+            t.clear()
+            return f"{how} on Effect, then {t.click(f'timeline.addEffectMenu.timeline.addEffectMenu.{type_}')} on the type"
+        return flow
+
+    for type_, label in FX_TYPES.items():
+        rows.append({**base, "name": f"Timeline › toolbar Effect › {label}",
+                     "spec": f"{spec_line('element.create')}; 04 line 226; 06 line 137", "action": ("none",),
+                     "custom": from_effect_menu(type_), "expect": ("element.create", {"type": type_}),
+                     "undoOf": "element.create", "setup": palette(), "effect": one_more(type_), "osOnly": True,
+                     "mcpReason": "the list opens with a click on the toolbar's Effect (window state); an agent sends the "
+                                  "command the row expects"})
     rows.append({**base, "name": "Effect tools › Effects in Views", "spec": f"{spec_line('fx.allEffects.set')}; 06 §2.9",
                  "action": ("dom", "effectTools.allEffects"),
                  "expect": lambda b: ("fx.allEffects.set", {"enabled": not b["inViews"]}), "label": None, "toggle": True,

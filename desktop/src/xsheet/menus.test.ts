@@ -231,6 +231,15 @@ describe("the Exposure Sheet's header and empty-area contexts (04 §12.8)", () =
     const thumbnails = grid.flatMap((g) => g.items).find((i) => i.id === 'xsheet.grid.thumbnails');
     expect(thumbnails).toMatchObject({ check: true, params: { thumbnails: true } });
   });
+
+  it('06 line 138 (G-47 item 6): Drop Shadow from a header and from the empty area, at the kernel’s own place', () => {
+    const item = (groups: SheetGroup[], id: string) =>
+      groups.flatMap((g) => g.items).find((i) => i.id === id);
+    const header = item(sheetHeaderMenu(column('drawing'), 1), 'xsheet.header.add.dropShadow');
+    const empty = item(sheetGridMenu(null), 'xsheet.grid.add.dropShadow');
+    for (const i of [header, empty])
+      expect(i).toMatchObject({ command: 'element.create', params: { type: 'dropShadow' } });
+  });
 });
 
 describe('Change Label (M5 C5.2b round 1)', () => {
