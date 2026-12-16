@@ -9,9 +9,12 @@ SLIDERS={'colourTransform':'multRed','dropShadow':'opacity','blur':'radius','sha
 
 def writes(t):return [x for x in t.page.calls if x.get('command') in ['fx.params.set','fx.dropShadow.transform.set'] and not x.get('dryRun')]
 
-async def reopened(t):
+async def reopened(t,remount=True):
     await t.c('project.saveAs',{'path':str(RUNTIME/'scratch.animpkg'),'onExists':'overwrite'})
     await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(.6)
+    if remount:
+        await t.c('window.panel.set',{'panelId':'cameraView','visible':False})
+        await t.c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await asyncio.sleep(.7)
 
 def field(t,ident,value):
     reach(t,ident);t.typefield(ident,str(value));L.key(0x0d,h=t.handle);time.sleep(.3)
@@ -94,6 +97,54 @@ async def pictures(t):
             if width==960:
                 im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=OUT/f'step07-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name)
     t.rec('comparisons',rows)
+
+async def release_frames(t,name):
+    # Passive readback at each display callback; WebGL2 retains its drawing buffer.
+    t.js('window.__reviewFrames={go:true,rows:[]};(()=>{const c='+t.q('cameraView.canvas')+';function next(now){if(!window.__reviewFrames.go)return;window.__reviewFrames.rows.push({now,png:c.toDataURL("image/png"),summary:JSON.parse(c.getAttribute("data-tt-value"))});requestAnimationFrame(next)}requestAnimationFrame(next)})()')
+    await asyncio.sleep(.10);release=time.perf_counter();L.button(False,h=t.handle);await asyncio.sleep(.40)
+    rows=t.js('window.__reviewFrames.go=false;window.__reviewFrames.rows.map(x=>({now:x.now,png:x.png,rev:x.summary.documentRev,effects:x.summary.effects}))')
+    t.js('delete window.__reviewFrames')
+    ims=[Image.open(io.BytesIO(base64.b64decode(r['png'].split(',')[1]))).convert('RGB') for r in rows]
+    if not ims:raise RuntimeError('no display-frame readbacks')
+    arrays=[np.asarray(im,dtype=np.int16) for im in ims]
+    first,last=arrays[0],arrays[-1];mask=inner_mask(first)&inner_mask(last)
+    # The pointer's thin way under a clip is overlay furniture and disappears at release.
+    accent=np.array([32,128,255]);mask&=np.abs(first-accent).max(axis=2)>8
+    diffs=[]
+    for a in arrays:
+        off=np.minimum(np.abs(a-first).max(axis=2),np.abs(a-last).max(axis=2))
+        diffs.append({'worstStableInterior':int(off[mask].max()),'over2':int((off[mask]>2).sum())})
+    t.rec(name+'frames',{'count':len(rows),'times':[r['now'] for r in rows],'revisions':[r['rev'] for r in rows],'differences':diffs,'capture':'canvas readback at every display callback from before release through 400 ms after'})
+    t.check(name+' no intermediate wrong interior',all(d['over2']==0 for d in diffs))
+    # Every captured frame is in this contact sheet, in time order.
+    from PIL import ImageDraw
+    thumbw=300;thumbh=round(ims[0].height*thumbw/ims[0].width);cols=4;out=Image.new('RGB',(cols*thumbw,((len(ims)+cols-1)//cols)*(thumbh+18)),(255,255,255));draw=ImageDraw.Draw(out)
+    for k,im in enumerate(ims):
+        im.thumbnail((thumbw,thumbh));x=(k%cols)*thumbw;y=(k//cols)*(thumbh+18);out.paste(im,(x,y));draw.text((x+3,y+thumbh+2),str(k)+' '+str(round(rows[k]['now']-rows[0]['now'],1))+' ms',fill=(0,0,0))
+    path=RUNTIME/(name+'-frames.png');out.save(path,optimize=True)
+    return out
+
+async def working(t):
+    c=t.c
+    scopes={'colour':('colourTransform',{'multAlpha':.5,'multRed':.7,'addBlue':40}),'clip':('clipping',{}),'blur':('blur',{'radius':18}),'flatten':('colourTransform',{'multAlpha':.5,'flatten':True})}
+    for scope,(typ,ps) in scopes.items():
+        sheets=[]
+        for tool in ['brush','rectangle','paint']:
+            await reopened(t);await effect(t,typ,ps);await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await c('tool.active.set',{'toolId':tool});await asyncio.sleep(.5)
+            if tool=='paint':
+                await c('draw.rectangle.add',{'from':{'x':-245,'y':-110},'to':{'x':-205,'y':-70},'layer':'new','thickness':4})
+            mapping=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];r=t.rect('cameraView.canvas')
+            a=D.c42.apply(mapping,-235,-100);b=D.c42.apply(mapping,-100,55)
+            if tool=='paint':a=b=D.c42.apply(mapping,-225,-90)
+            a=[a[0]+r['x'],a[1]+r['y']];b=[b[0]+r['x'],b[1]+r['y']]
+            p=await position(t);t.move(*a);L.button(True,h=t.handle)
+            for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h=t.handle)
+            await asyncio.sleep(.5);sheets.append(await release_frames(t,scope+'-'+tool));await asyncio.sleep(.4);t.check(scope+' '+tool+' committed',await position(t)==p+1)
+        width=max(im.width for im in sheets);height=sum(im.height for im in sheets);out=Image.new('RGB',(width,height),(255,255,255));y=0
+        for im in sheets:out.paste(im,(0,y));y+=im.height
+        path=OUT/f'step09-{scope}.png';out.save(path,optimize=True)
+        if path.stat().st_size>=300000:raise RuntimeError('release contact sheet exceeds 300 kB')
+        t.out.setdefault('captures',[]).append(path.name)
 
 async def run_case(t,n):
     c=t.c
@@ -209,4 +260,21 @@ async def run_case(t,n):
         for part in ['side','corner','inside']:
             await reopened(t);await effect(t,'dropShadow',{'opacity':100});await shadow_drag(t,part)
         t.rec('clicksPending','click picking to be exercised separately')
+    elif n==9:await working(t)
+    elif n==40:
+        for ty in ['colourTransform','dropShadow','blur','shake']:
+            await reopened(t,False);t.rec(ty+'reopenScene',summary(t));fx=await effect(t,ty)
+            t.rec(ty+'get',await c('fx.get',{'effectId':fx}));t.rec(ty+'list',await c('element.list',{}))
+            t.rec(ty+'sceneBefore',summary(t));await asyncio.sleep(2);t.rec(ty+'sceneRest',summary(t))
+            before=await pic(t);held(t,'properties.effect.'+SLIDERS[ty]+'.slider',.63);a=await pic(t);t.rec(ty+'sceneHeld',summary(t));L.button(False,h=t.handle);await asyncio.sleep(2);b=await pic(t)
+            t.rec(ty+'sceneReleased',summary(t));t.rec(ty+'params',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec(ty+'history',await position(t));t.rec(ty+'writes',writes(t))
+            t.check(ty+' picture actually previews',before!=a);await image_check(t,ty,before,a)
+    elif n==41:
+        await effect(t,'colourTransform',{'multRed':.3});await asyncio.sleep(.6)
+        await reopened(t,False);fx=await effect(t,'dropShadow',{'opacity':70});await asyncio.sleep(2)
+        stale=await pic(t);t.rec('beforeRemount',summary(t));t.rec('actualEffect',await c('fx.get',{'effectId':fx}))
+        t.rec('committedRevision',(await L.e.run_cmd(t.t.s,'fx.params.get',{'effectId':fx,'frame':4})).get('documentRev'))
+        await c('window.panel.set',{'panelId':'cameraView','visible':False});await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await asyncio.sleep(2)
+        fresh=await pic(t);t.rec('afterRemount',summary(t));await image_check(t,'reopen-remount',stale,fresh)
+        t.check('remount changes stale picture without document edit',stale!=fresh)
     else:raise RuntimeError('case not implemented')

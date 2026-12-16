@@ -110,7 +110,15 @@ async def main(n):
     finally:
         if test:
             encoded=json.dumps(test.out,ensure_ascii=True,separators=(',',':'))+'\n'
-            if len(encoded)>200000:raise RuntimeError('evidence summary exceeds 200 kB')
+            if len(encoded)>200000:
+                (work/'oversize.json').write_text(encoded,encoding='utf-8',newline='\n')
+                for k,v in list(test.out.items()):
+                    if isinstance(v,dict) and 'cameraFrame' in v:
+                        test.out[k]={a:b for a,b in v.items() if a in ['documentRev','generation','frame','backend','effects','shadow','cameraFrame','lastError','settledRev']}
+                encoded=json.dumps(test.out,ensure_ascii=True,separators=(',',':'))+'\n'
+            if len(encoded)>200000:
+                e.stop(proc)
+                raise RuntimeError('evidence summary exceeds 200 kB after trimming; retained in runtime')
             (OUT/f'step{n:02}.json').write_text(encoded,encoding='utf-8',newline='\n');print('STEP',n,'ERROR',test.out.get('error'),'CHECKS',len(test.out['assertions']),'FAILED',[a['check'] for a in test.out['assertions'] if not a['pass']],flush=True)
         e.stop(proc)
 
