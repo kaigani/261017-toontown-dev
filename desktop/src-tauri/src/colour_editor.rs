@@ -43,7 +43,7 @@ pub enum Step {
 /// The host's share of the editor state: a pure value, tested without a window.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct EditorState {
-    /// The kernel's target while the editor is open (`{paletteId, colourId, styleId}`), else `None`.
+    /// The kernel's target while the editor is open (`{paletteId, colourId, styleId, session}`), else `None`.
     target: Option<Value>,
     /// The colour and style of the last preview relayed with a value (cleared by a `null` relay).
     previewing: Option<(String, String)>,
@@ -58,13 +58,15 @@ impl EditorState {
         match payload.get("open").and_then(Value::as_bool) {
             Some(true) => {
                 let ids = ["paletteId", "colourId", "styleId"];
-                if ids.iter().any(|k| payload.get(*k).and_then(Value::as_str).is_none()) {
+                let session = payload.get("session").and_then(Value::as_u64);
+                if ids.iter().any(|k| payload.get(*k).and_then(Value::as_str).is_none()) || session.is_none() {
                     return Step::Nothing;
                 }
                 self.target = Some(json!({
                     "paletteId": payload["paletteId"],
                     "colourId": payload["colourId"],
                     "styleId": payload["styleId"],
+                    "session": session,
                 }));
                 if payload.get("follow").and_then(Value::as_bool) == Some(true) { Step::Follow } else { Step::Open }
             }
@@ -331,7 +333,7 @@ mod tests {
     use super::*;
 
     fn opened(c: &str) -> Value {
-        json!({ "open": true, "paletteId": "pal_1", "colourId": c, "styleId": "sty_1" })
+        json!({ "open": true, "paletteId": "pal_1", "colourId": c, "styleId": "sty_1", "session": 7 })
     }
 
     #[test]
@@ -350,7 +352,7 @@ mod tests {
         let mut s = EditorState::default();
         assert_eq!(s.target(), Value::Null, "closed: the window reads null");
         assert_eq!(s.notice(&opened("col_1")), Step::Open);
-        assert_eq!(s.target(), json!({ "paletteId": "pal_1", "colourId": "col_1", "styleId": "sty_1" }));
+        assert_eq!(s.target(), json!({ "paletteId": "pal_1", "colourId": "col_1", "styleId": "sty_1", "session": 7 }));
         // A re-target is another open: the window is raised and the webview follows the new target.
         assert_eq!(s.notice(&opened("col_2")), Step::Open);
         assert_eq!(s.target()["colourId"], json!("col_2"));
@@ -396,7 +398,8 @@ mod tests {
             json!({}),
             json!({ "open": "yes" }),
             json!({ "open": true, "paletteId": "pal_1", "colourId": "col_9" }),
-            json!({ "open": true, "paletteId": 1, "colourId": "col_9", "styleId": "sty_1" }),
+            json!({ "open": true, "paletteId": 1, "colourId": "col_9", "styleId": "sty_1", "session": 8 }),
+            json!({ "open": true, "paletteId": "pal_1", "colourId": "col_9", "styleId": "sty_1" }),
         ] {
             assert_eq!(s.notice(&bad), Step::Nothing, "{bad}");
             assert_eq!(s, before, "{bad}");

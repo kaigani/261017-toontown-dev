@@ -66,6 +66,10 @@ struct RunRequest {
     /// in the same trip when the call made a step.
     #[serde(default)]
     scenes: Option<Vec<SceneAsk>>,
+    /// The colour editor window's own commits name the session they belong to (ruling G-34 item 1): the number that came
+    /// with its target. Not a parameter of the command; another window's is not taken.
+    #[serde(default)]
+    editor_session: Option<u64>,
 }
 
 /// One open canvas view in a window commit's trip (ruling F-75): its id and the stamps of the parts it holds (§13.1).
@@ -156,6 +160,7 @@ pub async fn run_command(app: AppHandle, window: tauri::Window, json: String) ->
             Value::Object(req.params),
             req.options.unwrap_or_default().dry_run,
             req.request_token.as_deref(),
+            req.editor_session,
         );
         let ok = env.is_ok();
         // F-75: the window's undo or redo brings its views' scenes back in the same trip. Every other command's

@@ -822,7 +822,7 @@ pub(crate) fn colour_swatch_set(cx: &mut Cx, p: SwatchSetParams) -> Result<Swatc
             vec![op("replace", &format!("/swatches/{index}"), Some(sj.clone()))],
         )])?;
         // One session of the colour editor is one step (03 §5.3).
-        if let Some(run) = super::colour_ui::editor_run(cx, &colour, p.style_id.as_deref()) {
+        if let Some(run) = super::colour_ui::editor_run(cx, &colour) {
             cx.set_run(run);
         }
         // 03 §15.2: the deformable flag alone is its own step; a texture swatch's edit is "Edit Texture".

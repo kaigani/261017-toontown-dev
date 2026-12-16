@@ -1643,6 +1643,7 @@ impl Core {
         let (params, opts) = (inv.params.clone(), inv.options.clone());
         self.run_staged(&inv.origin, &inv.command, entry.id(), &label, dry, |cx| {
             cx.set_confirmation(token, confirm, fingerprint);
+            cx.set_editor_session(opts.editor_session);
             // Ruling D-83 item 3: the person's contextual edit of the current target, whatever the input (a key, a Tool
             // options or Properties control, a menu or context-menu item), follows the gesture path's rule.
             if opts.person {

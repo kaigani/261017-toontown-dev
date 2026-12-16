@@ -81,10 +81,14 @@ export function makeActions(
     command: string,
     params: Record<string, unknown> = {},
     handled: readonly string[] | ((code: string) => boolean) = [],
+    editorSession: number | null = null,
   ): Promise<Envelope> => {
     const isHandled = typeof handled === 'function' ? handled : (code: string) => handled.includes(code);
     const query = isQuery(command);
-    const running = services.engine.run(command, params, { cancellable: !query });
+    const running = services.engine.run(command, params, {
+      cancellable: !query,
+      ...(editorSession === null ? {} : { editorSession }),
+    });
     const busy = { shown: false };
     const timer = query
       ? null
@@ -111,8 +115,9 @@ export function makeActions(
   const sendTyped = async (
     command: string,
     params: Record<string, unknown>,
+    editorSession: number | null = null,
   ): Promise<{ env: Envelope; refusal: string | null }> => {
-    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code));
+    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code), editorSession);
     if (env.status !== 'error' || ENGINE_FAILURES.has(env.error?.code ?? '')) {
       return {
         env,
@@ -784,6 +789,7 @@ export function makeActions(
     perform,
     run,
     refused: (error, commandId) => messages.refused(error, commandId),
-    submitTyped: async (command, params) => (await sendTyped(command, params)).refusal,
+    submitTyped: async (command, params, editorSession) =>
+      (await sendTyped(command, params, editorSession)).refusal,
   };
 }

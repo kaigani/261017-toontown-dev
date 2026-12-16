@@ -9,6 +9,8 @@ export interface Sent {
   readonly params: Record<string, unknown>;
   readonly dryRun: boolean;
   readonly token: string | null;
+  /** The colour editor's session a `run_command` named (ruling G-34 item 1). */
+  readonly editorSession?: number;
 }
 
 export type Handler = (params: Record<string, unknown>, sent: Sent) => unknown;
@@ -250,6 +252,7 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
             params: (json['params'] ?? {}) as Record<string, unknown>,
             dryRun: (json['options'] as { dryRun?: boolean } | undefined)?.dryRun === true,
             token: typeof json['requestToken'] === 'string' ? json['requestToken'] : null,
+            ...(typeof json['editorSession'] === 'number' ? { editorSession: json['editorSession'] } : {}),
           };
           host.sent.push(sent);
           const h = host.handlers[sent.command];

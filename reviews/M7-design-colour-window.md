@@ -215,6 +215,13 @@ It belongs to the main window: it stays above it when the person clicks a swatch
     second copy of the kernel's rule.) **The session is still one step:** the kernel joins the commits of one editor
     session into one history entry (its run key is the colour and the session, `history::EDITOR_RUN`). A session whose
     last commit leaves the swatch as the session found it leaves no entry.
+  - **A commit names its session** (ruling G-34 item 1). Every target the editor takes is a new session with its own
+    number. The kernel tells the number with the target (`session` in `shell.colourEditor` and in the host's kept
+    target), and the window sends it back beside each `colour.swatch.set` it makes in that session, as
+    `editorSession` of the `run_command` request. It is host data, not a parameter: the command's schema does not show
+    it, an agent's call cannot carry it, and the host takes it from the editor's window only. The kernel joins a call to
+    the session it names and to no other, however many targets later it comes. A person's edit of the same swatch from
+    the panel names none and is a step of its own. The first build guessed the session from the colour and the style.
   - **Cancel** drops the pending edit, then sends the swatch back as the session found it, its kind and every style's
     value, which the join turns into no step at all.
   - **Another change between two commits of a session** (an agent's, an undo) ends the join: the entries on its two sides

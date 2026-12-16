@@ -84,6 +84,10 @@ pub struct InvokeOptions {
     /// never from an agent's options. A contextual edit of the current target then follows the interactive-target rule
     /// of the gesture path in the active view ([`crate::person::person_rule`]); an agent's direct call does not.
     pub person: bool,
+    /// The colour editor's session this call belongs to (ruling G-34 item 1): the number the editor's window was given
+    /// with its target. Set only by the desktop host for that window's own calls, never from an agent's options and
+    /// never a parameter; the person's edits of one session are one undoable step (03 §5.3).
+    pub editor_session: Option<u64>,
 }
 
 /// One command invocation.

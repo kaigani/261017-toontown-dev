@@ -88,7 +88,7 @@ export function ColourEditor() {
   if (ed.swatch?.kind === 'texture')
     return (
       <TextureProperties
-        key={`${ed.target.colourId} ${ed.target.styleId}`}
+        key={`${ed.target.colourId} ${ed.target.styleId} ${String(ed.target.session)}`}
         target={ed.target}
         version={ed.swatch}
         formCommitRef={ed.formCommitRef}

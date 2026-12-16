@@ -35,7 +35,7 @@ const STATE = {
   startScreenVisible: false,
 };
 
-const TARGET = { paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day' };
+const TARGET = { paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day', session: 1 };
 
 /** The kernel as the editor sees it: the swatches' values, the editor's open and close notices. */
 function mount() {
@@ -227,6 +227,49 @@ describe('the colour editor (G-5, the reduced form)', () => {
       expect(h.editorDone).toBe(1);
     });
     expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+  });
+
+  it('each commit names the session it was made in, however late it goes (G-34 item 1)', async () => {
+    const { h } = mount();
+    // The first session's commit waits while the editor moves on twice.
+    let release: () => void = () => undefined;
+    const set = h.handlers['colour.swatch.set'];
+    h.handlers['colour.swatch.set'] = (p, s) =>
+      'kind' in p
+        ? new Promise((resolve) => {
+            release = () => {
+              resolve(set?.(p, s));
+            };
+          })
+        : set?.(p, s);
+    await loaded();
+    act(() => {
+      fireEvent.change(el('colourEditor.kind'), { target: { value: 'gradient' } });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.set')).toHaveLength(1);
+    });
+    act(() => {
+      fireEvent.click(el('colourEditor.deformable'));
+      h.event('shell.colourEditor', { open: true, ...TARGET, colourId: 'col_sky', session: 2 });
+      h.event('shell.colourEditor', { open: true, ...TARGET, session: 3 });
+    });
+    act(() => {
+      release();
+    });
+    await waitFor(() => {
+      expect(sent(h, 'colour.swatch.set')).toHaveLength(2);
+    });
+    act(() => {
+      fireEvent.click(el('colourEditor.deformable'));
+    });
+    await close(h, 'ok');
+    const commits = h.sent.filter((s) => s.command === 'colour.swatch.set' && !s.dryRun);
+    expect(commits.map((s) => [s.params, s.editorSession])).toEqual([
+      [{ colourId: 'col_skin', kind: 'linearGradient' }, 1],
+      [{ colourId: 'col_skin', deformable: true }, 1],
+      [{ colourId: 'col_skin', deformable: false }, 3],
+    ]);
   });
 
   it('the previous chip goes back to the colour the editor opened with and leaves no edit (G-25 item 6)', async () => {

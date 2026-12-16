@@ -171,6 +171,8 @@ pub struct Cx {
     label: Option<String>,
     /// The history run this call's step belongs to ([`crate::history::History::extends_run`]).
     run: Option<String>,
+    /// The colour editor's session the window named with this call ([`crate::types::InvokeOptions::editor_session`]).
+    editor_session: Option<u64>,
     in_atomic_batch: bool,
     dry_run: bool,
     effects: Vec<Effect>,
@@ -238,6 +240,7 @@ impl Cx {
             targets: None,
             label: None,
             run: None,
+            editor_session: None,
             in_atomic_batch: false,
             dry_run,
             effects: Vec::new(),
@@ -537,6 +540,15 @@ impl Cx {
     /// Joins this call's step to the history run `key` while that run is open, else opens it.
     pub(crate) fn set_run(&mut self, key: String) {
         self.run = Some(key);
+    }
+
+    /// The colour editor's session this call belongs to, if its window named one.
+    pub(crate) fn editor_session(&self) -> Option<u64> {
+        self.editor_session
+    }
+
+    pub(crate) fn set_editor_session(&mut self, session: Option<u64>) {
+        self.editor_session = session;
     }
 
     pub(crate) fn take_run(&mut self) -> Option<String> {

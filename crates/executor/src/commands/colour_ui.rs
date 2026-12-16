@@ -23,11 +23,9 @@ pub(crate) const NAMES_SETTING: &str = "colour.swatchNames.visible";
 pub struct ColourUi {
     /// The colour editor's target `(palette, colour, style)` while it is open.
     pub editor: Option<(Id, Id, Id)>,
-    /// Counts the editor's sessions: one for each target it takes.
+    /// Counts the editor's sessions: one for each target it takes. The window is told the number with the target and
+    /// names it in its commits ([`editor_run`]).
     pub session: u64,
-    /// The session just left, as `(colour, style, session)`: its window commits after the target moved or the editor
-    /// closed, and that one commit still belongs to it.
-    pub leaving: Option<(Id, Id, u64)>,
     /// The tint dialog's `(mode, palette, style)` while it is open.
     pub tint_dialog: Option<(String, Id, Id)>,
     /// Swatch names shown (list mode) or chips only.
@@ -36,41 +34,30 @@ pub struct ColourUi {
 
 impl Default for ColourUi {
     fn default() -> Self {
-        Self { editor: None, session: 0, leaving: None, tint_dialog: None, names_visible: true }
+        Self { editor: None, session: 0, tint_dialog: None, names_visible: true }
     }
 }
 
 impl ColourUi {
-    /// Moves the editor to a target, or closes it: a new target is a new session.
-    fn aim(&mut self, target: Option<(Id, Id, Id)>) {
+    /// Moves the editor to a target, or closes it: a new target is a new session, whose number this answers.
+    fn aim(&mut self, target: Option<(Id, Id, Id)>) -> u64 {
         if self.editor == target {
-            return;
+            return self.session;
         }
-        self.leaving = self.editor.take().map(|(_, c, s)| (c, s, self.session));
         self.session += 1;
         self.editor = target;
+        self.session
     }
 }
 
-/// The history run an edit of `colour` belongs to: the person's edits of the swatch the colour editor is on, or has
-/// just left, are one undoable step for each session (03 §5.3, lines 424-425; design note 3 §4.2). `None`: an agent's
-/// edit, or one made elsewhere.
-pub(crate) fn editor_run(cx: &mut Cx, colour: &Id, style: Option<&str>) -> Option<String> {
-    if *cx.origin() != crate::types::Origin::User {
-        return None;
-    }
-    let ui = &mut cx.session_mut().colour_ui;
-    let on_it = ui.editor.as_ref().is_some_and(|(_, c, _)| c == colour);
-    let left = ui.leaving.as_ref().filter(|(c, s, _)| c == colour && (!on_it || style == Some(s.as_str())));
-    let session = match left.map(|l| l.2) {
-        Some(n) => {
-            ui.leaving = None;
-            n
-        }
-        None if on_it => ui.session,
-        None => return None,
-    };
-    Some(format!("{}{}/{session}", crate::history::EDITOR_RUN, colour.as_str()))
+/// The history run an edit of `colour` belongs to: the person's edits of one session of the colour editor are one
+/// undoable step (03 §5.3, lines 424-425; design note 3 §4.2). The editor's window names the session with the call (the
+/// number it was given with its target; ruling G-34 item 1), so a commit that comes after the editor moved on, however
+/// often, or closed still joins its own session and no other. `None`: an agent's edit, or one made elsewhere.
+pub(crate) fn editor_run(cx: &Cx, colour: &Id) -> Option<String> {
+    let session = cx.editor_session().filter(|n| (1..=cx.session().colour_ui.session).contains(n))?;
+    (*cx.origin() == crate::types::Origin::User)
+        .then(|| format!("{}{}/{session}", crate::history::EDITOR_RUN, colour.as_str()))
 }
 
 /// The swatch-names preference stored at the last run (03 §5.6), default shown.
@@ -146,8 +133,8 @@ pub(crate) fn follow(s: &mut crate::session::Session, before: &EditorSeen) {
         "paletteId": target.0.as_str(),
         "colourId": target.1.as_str(),
         "styleId": target.2.as_str(),
+        "session": s.colour_ui.aim(Some(target.clone())),
     });
-    s.colour_ui.aim(Some(target));
     s.emit("shell.colourEditor", notice);
 }
 
@@ -194,10 +181,16 @@ pub(crate) fn colour_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Emp
     let doc = cx.document()?.clone();
     let pal = editable(&doc, &pid, "/colourId")?;
     let style = style_or_current(cx, pal, None, "/colourId")?;
-    cx.session_mut().colour_ui.aim(Some((pid.clone(), colour.clone(), style.clone())));
+    let session = cx.session_mut().colour_ui.aim(Some((pid.clone(), colour.clone(), style.clone())));
     cx.emit(
         "shell.colourEditor",
-        json!({ "open": true, "paletteId": pid.as_str(), "colourId": colour.as_str(), "styleId": style.as_str() }),
+        json!({
+            "open": true,
+            "paletteId": pid.as_str(),
+            "colourId": colour.as_str(),
+            "styleId": style.as_str(),
+            "session": session,
+        }),
     );
     Ok(Empty {})
 }

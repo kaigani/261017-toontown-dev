@@ -85,11 +85,11 @@ export function TextureProperties({
   if (image !== null) changed['image'] = image;
 
   const send = () =>
-    actions.submitTyped('colour.swatch.set', {
-      colourId: target.colourId,
-      styleId: target.styleId,
-      ...changed,
-    });
+    actions.submitTyped(
+      'colour.swatch.set',
+      { colourId: target.colourId, styleId: target.styleId, ...changed },
+      target.session,
+    );
   const ok = async () => {
     if (busy) return;
     if (Object.keys(changed).length > 0) {

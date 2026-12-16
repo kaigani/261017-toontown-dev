@@ -330,19 +330,33 @@ impl Host {
     /// Runs one command as the user. With a token, the request carries a cancellation flag that `cancel` sets; the
     /// probe only loads it. Without one, the plain entry point (no link, no cost).
     pub fn run(&self, command: &str, params: Value, dry_run: bool, token: Option<&str>) -> Envelope {
-        self.run_from("main", command, params, dry_run, token)
+        self.run_from("main", command, params, dry_run, token, None)
     }
 
     /// [`Host::run`] for the window `window` (its label): a token is that window's own, so another window cannot
-    /// cancel the request even with the same token text (ruling O-2).
-    pub fn run_from(&self, window: &str, command: &str, params: Value, dry_run: bool, token: Option<&str>) -> Envelope {
+    /// cancel the request even with the same token text (ruling O-2). `editor_session`: the colour editor's session the
+    /// call belongs to (ruling G-34 item 1), taken from that window only.
+    pub fn run_from(
+        &self,
+        window: &str,
+        command: &str,
+        params: Value,
+        dry_run: bool,
+        token: Option<&str>,
+        editor_session: Option<u64>,
+    ) -> Envelope {
         let owned = token.map(|t| format!("{window}\u{1f}{t}"));
         let token = owned.as_deref();
         let inv = Invocation {
             command: command.to_owned(),
             params,
             // The person, from the window (ruling D-83 item 3): contextual edits follow the interactive-target rule.
-            options: InvokeOptions { dry_run, person: true, ..InvokeOptions::default() },
+            options: InvokeOptions {
+                dry_run,
+                person: true,
+                editor_session: editor_session.filter(|_| window == crate::colour_editor::LABEL),
+                ..InvokeOptions::default()
+            },
             origin: tt_executor::Origin::User,
         };
         // A request answers from the generation it started on (ruling O-14): the probe also sees a restart, so a
@@ -803,6 +817,29 @@ pub const QUIT_GRACE: Duration = Duration::from_secs(5);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ruling G-34 item 1: the session number beside a call is taken from the colour editor's window only.
+    #[test]
+    fn only_the_editors_window_names_an_editor_session() {
+        let (h, dir) = host();
+        assert!(h.run("project.create", json!({ "name": "Colours", "onUnsaved": "fail" }), false, None).is_ok());
+        let current = h.run("colour.current.get", json!({}), false, None).result.unwrap_or_default();
+        let colour = current["colourId"].clone();
+        assert!(h.run("colour.editor.open", json!({ "colourId": colour }), false, None).is_ok());
+        let steps = || h.run("edit.history.get", json!({}), false, None).result.unwrap_or_default()["position"].clone();
+        let start = steps().as_u64().unwrap_or_default();
+        let name = |window: &str, name: &str| {
+            let p = json!({ "colourId": colour, "name": name });
+            assert!(h.run_from(window, "colour.swatch.set", p, false, None, Some(1)).is_ok());
+        };
+        name(crate::colour_editor::LABEL, "One");
+        name(crate::colour_editor::LABEL, "Two");
+        assert_eq!(steps(), json!(start + 1), "the editor's commits of one session");
+        name("main", "Three");
+        name("main", "Four");
+        assert_eq!(steps(), json!(start + 3), "another window's calls belong to no session");
+        let _ = std::fs::remove_dir_all(dir);
+    }
     use std::time::Instant;
 
     fn host() -> (Host, PathBuf) {

@@ -98,6 +98,9 @@ export interface RunOptions {
   /** The caller offers Cancel: the host links a cancellation flag to the request (ADR-0020 decision 8). */
   cancellable?: boolean;
   dryRun?: boolean;
+  /** The colour editor window's own commits: the session they belong to, the number that came with its target (ruling
+   *  G-34 item 1). Host data beside the call, not a parameter; no other window's is taken. */
+  editorSession?: number | null;
 }
 
 /** A command in flight. */
@@ -378,15 +381,17 @@ export interface ColourEditorTarget {
   paletteId: string;
   colourId: string;
   styleId: string;
+  /** The editor's session for this target, the kernel's number: sent back beside each commit made in it. */
+  session: number | null;
 }
 
 /** A target from the host's answer or a notice's payload, or `null`. */
 export function colourEditorTargetOf(v: unknown): ColourEditorTarget | null {
   if (typeof v !== 'object' || v === null) return null;
   const o = v as Record<string, unknown>;
-  const [p, c, s] = [o['paletteId'], o['colourId'], o['styleId']];
+  const [p, c, s, n] = [o['paletteId'], o['colourId'], o['styleId'], o['session']];
   return typeof p === 'string' && typeof c === 'string' && typeof s === 'string'
-    ? { paletteId: p, colourId: c, styleId: s }
+    ? { paletteId: p, colourId: c, styleId: s, session: typeof n === 'number' ? n : null }
     : null;
 }
 
@@ -613,6 +618,7 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       const request: Record<string, unknown> = { command, params };
       if (token) request['requestToken'] = token;
       if (options.dryRun) request['options'] = { dryRun: true };
+      if (typeof options.editorSession === 'number') request['editorSession'] = options.editorSession;
       // F-75: the window's undo and redo bring the open views' scenes back in the same trip.
       const trip = SCENE_TRIP_COMMANDS.has(command) && !options.dryRun && sceneViews.size > 0;
       const sentAt = typeof performance === 'undefined' ? 0 : performance.now();

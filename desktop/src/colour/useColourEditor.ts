@@ -124,7 +124,10 @@ function swatchOf(v: unknown): WholeSwatch | null {
 }
 
 const sameTarget = (a: ColourEditorTarget | null, b: ColourEditorTarget | null) =>
-  a?.paletteId === b?.paletteId && a?.colourId === b?.colourId && a?.styleId === b?.styleId;
+  a?.paletteId === b?.paletteId &&
+  a?.colourId === b?.colourId &&
+  a?.styleId === b?.styleId &&
+  a?.session === b?.session;
 
 export interface ColourEditorApi extends ColourEditorState {
   /** A control changed the value: it becomes the pending value and is relayed. */
@@ -183,11 +186,12 @@ export function useColourEditor(): ColourEditorApi {
   const whole = useRef<WholeSwatch | null>(null);
   const session = useRef<{ was: WholeSwatch; left: string } | null>(null);
 
-  /** One `colour.swatch.set` of the session. */
+  /** One `colour.swatch.set` of the session, whose number goes with it: the kernel joins it to that session's step and
+   *  to no other, however late it comes (ruling G-34 item 1). */
   const send = useCallback(
     async (params: Record<string, unknown>) => {
       const before = whole.current;
-      const env = await actions.run('colour.swatch.set', params);
+      const env = await actions.run('colour.swatch.set', params, [], st.current.target?.session);
       const s = env.status === 'ok' ? swatchOf(env.result) : null;
       if (s && before) {
         whole.current = s;
