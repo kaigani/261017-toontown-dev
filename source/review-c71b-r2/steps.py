@@ -113,7 +113,19 @@ async def run_step(t,n):
         await chooser_steps.run(t);await hist(t,'after');return
     if n==310:
         from native_frames import Frames
-        await opened(t);colourdrag(t);origin=D.wintypes.POINT();D.u32.ClientToScreen(t.handle,ctypes.byref(origin));ratio=t.js('devicePixelRatio');rect=[origin.x,origin.y,round(t.js('innerWidth')*ratio),round(t.js('innerHeight')*ratio)];frames=Frames(rect);frames.start();sent=time.perf_counter();await c('colour.swatch.delete',{'colourId':i['Red']});answered=time.perf_counter();await asyncio.sleep(.5);t.rec('deletionFrames',frames.finish(sent,OUT,'step310',(15,15)));t.rec('commandMilliseconds',round((answered-sent)*1000,2));main(t);t.rec('noticeAfter',t.js('document.body.innerText.slice(-1000)'));t.rec('editorClosed',not D.u32.FindWindowW(None,'Colour Editor'));await hist(t,'after');return
+        await opened(t);colourdrag(t);body_frames=[];original=t.page.ws.recv
+        def receive_body():
+            raw=original()
+            try:
+                event=json.loads(raw)
+                if event.get('method')=='Runtime.consoleAPICalled':
+                    for arg in event['params'].get('args',[]):
+                        val=arg.get('value')
+                        if isinstance(val,str) and val.startswith('__r2Body:'):body_frames.append(json.loads(val[len('__r2Body:'):]))
+            except (ValueError,KeyError,TypeError):pass
+            return raw
+        t.page.ws.recv=receive_body;t.page.call('Runtime.enable',{});t.js('(()=>{let count=0;const tick=()=>{console.log("__r2Body:"+JSON.stringify({time:Date.now(),text:document.body.innerText}));if(++count<90)requestAnimationFrame(tick)};requestAnimationFrame(tick);return true})()');await asyncio.sleep(.1)
+        origin=D.wintypes.POINT();D.u32.ClientToScreen(t.handle,ctypes.byref(origin));ratio=t.js('devicePixelRatio');rect=[origin.x,origin.y,round(t.js('innerWidth')*ratio),round(t.js('innerHeight')*ratio)];frames=Frames(rect);frames.start();sent=time.perf_counter();await c('colour.swatch.delete',{'colourId':i['Red']});answered=time.perf_counter();await asyncio.sleep(.5);t.rec('deletionFrames',frames.finish(sent,OUT,'step310',(15,15)));t.rec('editorAnimationFrames',body_frames);t.rec('deletedNoticeObserved',any('The colour was deleted' in row['text'] for row in body_frames));t.rec('commandMilliseconds',round((answered-sent)*1000,2));main(t);t.rec('noticeAfter',t.js('document.body.innerText.slice(-1000)'));t.rec('editorClosed',not D.u32.FindWindowW(None,'Colour Editor'));await hist(t,'after');return
     if n==1:
         await layout(t)
         for style in ('night','day'):
@@ -367,6 +379,7 @@ async def run_step(t,n):
                 await t.fixture()
                 for sw in (await c('colour.swatch.list',{'paletteId':i['pal']}))['swatches']:await c('colour.swatch.delete',{'colourId':sw['colourId']})
                 await asyncio.sleep(.6)
+                t.rec('emptyState',{'current':await c('colour.current.get',{}),'swatches':await c('colour.swatch.list',{'paletteId':i['pal']}),'controls':t.tree('colour')});await t.shot('empty-palette','colour')
             rows=t.tree('colour');disabled=[r for r in rows if r.get('disabled') or r.get('ariaDisabled')=='true'];t.rec(label+'Disabled',disabled)
             for row in disabled:
                 if row['rect']['width'] and row['rect']['height']:
@@ -379,6 +392,9 @@ async def run_step(t,n):
                         key(0x28,h=t.handle)
                     t.move(*t.centre(row['id']));await asyncio.sleep(.65);t.out.setdefault('disabledHovers',[]).append({'state':label,'id':row['id'],'title':row.get('title'),'shownText':t.js('document.body.innerText.slice(-600)')})
             await t.shot(label+'-menu',None);key(0x1b,h=t.handle);t.rec(label+'Editor',bool(D.u32.FindWindowW(None,'Colour Editor')))
+            if label=='empty-palette':
+                t.rec('emptyDeleteBefore',await c('edit.history.get',{}));t.click('colour.deleteColour');await asyncio.sleep(.5);t.rec('emptyDeleteAfter',await c('edit.history.get',{}));t.rec('emptyDeleteMessage',t.js('document.body.innerText.slice(-1200)'));await t.shot('empty-delete-result',None)
+                if t.js('!!'+t.q('message.ok')):t.click('message.ok')
     elif n==26:
         await c('tool.active.set',{'toolId':'brush'});await c('colour.current.set',{'colourId':i['Red']})
         for k in range(10):
@@ -392,7 +408,11 @@ async def run_step(t,n):
         if len(rows)<2:await c('workspace.create',{'name':'Rev Alternate'});rows=(await c('workspace.list',{}));rows=rows if isinstance(rows,list) else rows.get('workspaces',[])
         for name in [r['name'] for r in rows[:2]]:await c('workspace.select',{'name':name});await asyncio.sleep(.4)
         await c('element.select',{'elementIds':[i['el']]})
-        for path in (['File','Project Properties'],['File','Preferences'],['Element','Rename']):native_menu(t,path);await asyncio.sleep(.4);t.rec('dialog-'+path[-1],t.js('document.body.innerText.slice(-1200)'));key(0x1b,h=t.handle)
+        for path in (['File','Project Properties'],['File','Preferences'],['Element','Rename']):
+            native_menu(t,path);await asyncio.sleep(.4);t.rec('dialog-'+path[-1],t.js('document.body.innerText.slice(-1200)'))
+            if path[-1]=='Preferences':
+                t.click('preferences.category.drawingAids');await asyncio.sleep(.4);ident='pref.drawing.onionSkin.previousColour.chooser';tabto(t,ident);t.click(ident);original=t.js(t.q('colourChooser.field.r')+'.value');typed(t,'colourChooser.field.r',17);tabto(t,'colourChooser.previousChip');t.click('colourChooser.previousChip');t.check('chooser Previous restores field',t.js(t.q('colourChooser.field.r')+'.value')==original);tabto(t,'colourChooser.cancel');t.click('colourChooser.cancel')
+            key(0x1b,h=t.handle)
         await c('keymap.export',{'path':str(FILES/'shortcuts.json'),'onExists':'overwrite'});await c('ui.preferences.open',{'category':'keyboard'});await asyncio.sleep(.5)
         for k in range(5):
             t.click('keymap.import');await t.file(FILES/'shortcuts.json');await asyncio.sleep(.5);present=t.js('!!'+t.q('message.keymap.importMode'));t.check('import question '+str(k+1),present);await t.shot('import'+str(k+1),None)

@@ -95,6 +95,10 @@
     "24": {
       "status": "DONE",
       "note": "Window Close, New and Open commit Red to #FF2800FF/#FF4600FF/#FF6400FF before their unsaved questions; Cancel preserves the project and edit. After moving/resizing and normal Quit, two launches restore position and width exactly; bottom edge is stably 1 px above the immediate post-drag reading (step324.json)."
+    },
+    "25": {
+      "status": "DONE",
+      "note": "Every disabled panel/menu control was focused into view and hovered, with a reason in both states. The editor is absent in both states. Empty-palette Delete Colour wrongly remains enabled and opens a missing-colourId error (C71B-R2L-02)."
     }
   },
   "findings": [
@@ -102,6 +106,11 @@
       "severity": "P3",
       "title": "The target-deletion notice disappears with the editor",
       "body": "Requirement: design note 3 section 4.2 says, \"A deletion closes the editor with \\\"The colour was deleted\\\".\"\n\nReproduce: open Red in the editor, drag a pending colour, then delete Red through colour.swatch.delete. The preview clears and the editor closes, but the main window still says \"Colour opened\" and shows no deletion notice. Expected the specified deletion message to reach the person. The editor sets its own line before colourEditorDone closes its OS window; no surviving window displays it. Evidence: reviews/evidence/M7-C7.1b-r2-live/step10.json (deletenotice and deleteresponsive), step10-deletecleared-drawingView.png."
+    },
+    {
+      "severity": "P2",
+      "title": "Delete Colour remains enabled without a selected swatch",
+      "body": "Requirement: spec 03_colour.md line 229 lists Edit Colour and Delete Colour as enabled when \"A swatch is selected\".\n\nReproduce: select Rev Colours, delete its six swatches through the agent interface, and read colour.current.get / colour.swatch.list: colourId is null and the list is empty. Delete Colour remains enabled, with title \"Delete Colour\"; a real click opens \"invalid parameters for colour.swatch.delete: /colourId: required\" and makes no history step. Expected a disabled Delete Colour control with its reason. Evidence: reviews/evidence/M7-C7.1b-r2-live/step25.json (emptyState and emptyDeleteMessage), step25-empty-palette.png and step25-empty-delete-result.png."
     }
   ]
 }
