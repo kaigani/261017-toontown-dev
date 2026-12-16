@@ -189,7 +189,7 @@ async def layout(t):
     t.rec('scale',{'devicePixelRatio':t.js('devicePixelRatio'),'windowDpi':D.u32.GetDpiForWindow(t.handle),'method':'per-process display scale; operating-system preferences unchanged'})
     for width in ['default','least']:
         if width=='least':
-            await c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':110,'width':160,'height':640}});await asyncio.sleep(1);t.page=float_page('properties');t.handle=D.u32.FindWindowW(None,'Properties')
+            ratio=t.js('devicePixelRatio');await c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':110,'width':round(160*ratio),'height':640}});await asyncio.sleep(1);t.page=float_page('properties');t.handle=D.u32.FindWindowW(None,'Properties')
             if not t.handle:raise RuntimeError('floating Properties window not found')
         images=[]
         for ty,fx in ids.items():

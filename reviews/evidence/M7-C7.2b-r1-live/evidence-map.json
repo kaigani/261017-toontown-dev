@@ -18,5 +18,20 @@
   "step07-shake.png": "step07-comparisons.png",
   "step08-shadow-corner.png": "step08-shadows.png",
   "step08-shadow-inside.png": "step08-shadows.png",
-  "step08-shadow-side.png": "step08-shadows.png"
+  "step08-shadow-side.png": "step08-shadows.png",
+  "step01-palette.png": "step01-creation-menus.png",
+  "step01-sheetContext.png": "step01-creation-menus.png",
+  "step16-sheetMenus.png": "step01-creation-menus.png",
+  "step10-presets-blur.png": "step10-presets.png",
+  "step10-presets-clipping.png": "step10-presets.png",
+  "step10-presets-colourTransform.png": "step10-presets.png",
+  "step10-presets-dropShadow.png": "step10-presets.png",
+  "step10-presets-shake.png": "step10-presets.png",
+  "step10.json": "other-results.json#step10",
+  "step13.json": "other-results.json#step13",
+  "step18.json": "other-results.json#step18",
+  "step19.json": "other-results.json#step19",
+  "step17-nativePage.png": "step17-pages.png",
+  "step17-rowPage.png": "step17-pages.png",
+  "step17.json": "other-results.json#step17"
 }

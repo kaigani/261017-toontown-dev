@@ -8,8 +8,9 @@ def remove(p):
     if p.resolve().parent!=OUT.resolve():raise RuntimeError('outside evidence folder')
     p.unlink(missing_ok=True)
 index={}
-for title,pattern in [('step03-pages','step03-*.png'),('step04-held-released','step04-*.png'),('step07-comparisons','step07-*.png'),('step08-shadows','step08-*.png')]:
-    paths=[p for p in sorted(OUT.glob(pattern)) if 'error' not in p.name and p.stem!=title]
+for title,pattern in [('step01-creation-menus',['step01-*.png','step16-*.png']),('step03-pages','step03-*.png'),('step04-held-released','step04-*.png'),('step07-comparisons','step07-*.png'),('step08-shadows','step08-*.png'),('step10-presets','step10-presets-*.png'),('step17-pages','step17-*.png')]:
+    patterns=pattern if isinstance(pattern,list) else [pattern]
+    paths=[p for p in sorted({p for pat in patterns for p in OUT.glob(pat)}) if 'error' not in p.name and p.stem!=title]
     if not paths:continue
     ims=[Image.open(p).convert('RGB') for p in paths];width=max(im.width for im in ims);height=sum(im.height+20 for im in ims);sheet=Image.new('RGB',(width,height),'white');draw=ImageDraw.Draw(sheet);y=0
     for p,im in zip(paths,ims):draw.text((4,y+3),p.name,fill='black');sheet.paste(im,(0,y+20));y+=im.height+20;index[p.name]=title+'.png'
@@ -17,7 +18,7 @@ for title,pattern in [('step03-pages','step03-*.png'),('step04-held-released','s
     if target.stat().st_size>=300000:raise RuntimeError('contact sheet exceeds capture limit')
     for p in paths:remove(p)
 for p in list(OUT.glob('*-error.png'))+list(OUT.glob('step00*'))+list(OUT.glob('step40-*.png')):remove(p)
-groups={'pages-results':[1,3,6,16,22,33],'pictures-results':[4,5,7,8,9,11,12,40,41,55],'timeline-results':[2]}
+groups={'pages-results':[1,3,6,16,22,33],'pictures-results':[4,5,7,8,9,11,12,40,41,55,77],'timeline-results':[2],'other-results':[10,13,15,17,18,19],'layout-results':[14,114]}
 for name,steps in groups.items():
     records={}
     prior=OUT/(name+'.json')
@@ -25,7 +26,7 @@ for name,steps in groups.items():
     originals=[]
     for n in steps:
         p=OUT/f'step{n:02}.json'
-        if p.exists():records[f'step{n:02}']=json.loads(p.read_text());originals.append(p)
+        if p.exists():records[f'step{n:02}']=json.loads(p.read_text());originals.append(p);index[p.name]=name+'.json#'+f'step{n:02}'
     if not originals:continue
     data=json.dumps(records,ensure_ascii=True,separators=(',',':'))+'\n'
     if len(data)>200000:raise RuntimeError('group exceeds JSON limit '+name+': '+str(len(data)))
