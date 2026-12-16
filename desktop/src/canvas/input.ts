@@ -306,7 +306,8 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
   const back = map ? invert(map) : null;
   const inDrawing = (p: [number, number]): [number, number] => (back ? apply(back, p[0], p[1]) : p);
   const inView = (x: number, y: number): [number, number] => (map && back ? apply(map, x, y) : [x, y]);
-  // The kernel's box of a drag (`drag_box`): squared to its longer side, or about the press.
+  // The kernel's box of a drag (`drag_box`): squared to its longer side, or about the press. One with no area, as at
+  // the press, makes no shape and shows none.
   const box = (): [number, number, number, number] => {
     const [x, y] = inDrawing(first);
     const [x1, y1] = inDrawing(last);
@@ -331,12 +332,14 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
       break;
     case 'rectangle': {
       const [x0, y0, x1, y1] = box();
+      if (x0 === x1 || y0 === y1) return null;
       const corners = [inView(x0, y0), inView(x1, y0), inView(x1, y1), inView(x0, y1)];
       t.polyline(corners, Math.max(1, style.width), style.ink, true);
       break;
     }
     case 'ellipse': {
       const [x0, y0, x1, y1] = box();
+      if (x0 === x1 || y0 === y1) return null;
       const n = 96;
       const ring: [number, number][] = [];
       for (let i = 0; i < n; i++) {
@@ -356,6 +359,7 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
       if (style.alternate) return null;
       const [x, y] = inDrawing(first);
       let [x1, y1] = inDrawing(last);
+      if (x === x1 && y === y1) return null;
       if (style.constrain) {
         // The nearest eighth of a turn, the same length (`draw.line.add` `constrainAngle`).
         const turn = Math.round(Math.atan2(y1 - y, x1 - x) / (Math.PI / 4)) * (Math.PI / 4);
@@ -366,6 +370,7 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
       break;
     }
     case 'closeGap':
+      if (first[0] === last[0] && first[1] === last[1]) return null;
       t.polyline([first, last], Math.max(1, style.width), style.ink);
       break;
     case 'select':
