@@ -157,10 +157,14 @@ fn the_frame_names_a_block_once_with_its_count() {
     ok(&h, "element.visibility.set", json!({ "elementIds": [id], "scope": "scene", "visible": false }));
     assert!(of(&described(&h, 20, "summary")["elements"], &id).is_empty());
     ok(&h, "element.visibility.set", json!({ "elementIds": [id], "scope": "scene", "visible": true }));
-    ok(&h, "fx.block.set", json!({ "blockId": b, "values": { "maxParticles": 0 } }));
+    set(&h, &id, 1, json!({ "intensity": 0 }));
     let d = described(&h, 20, "summary");
     assert!(of(&d["elements"], &id).is_empty());
     assert_eq!(of(&d["omitted"], &id)[0]["reason"], "empty");
+    // One that may hold none has nothing to leave out, as an element without a drawing.
+    ok(&h, "fx.block.set", json!({ "blockId": b, "values": { "maxParticles": 0 } }));
+    let d = described(&h, 20, "summary");
+    assert!(of(&d["elements"], &id).is_empty() && of(&d["omitted"], &id).is_empty());
     // With a sky it is the whole picture.
     ok(&h, "fx.block.set", json!({ "blockId": b, "values": { "background": "darkSkyGradient" } }));
     let d = described(&h, 20, "summary");

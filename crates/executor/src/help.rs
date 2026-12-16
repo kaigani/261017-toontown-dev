@@ -324,7 +324,7 @@ pub fn panel_owner(id: &str) -> Option<&'static str> {
         "properties" | "pen" | "text" => "M4 C4.2",
         "colour" => "M7 C7.1",
         "library" | "storyline" | "sceneManager" => "M9",
-        "effectPreview" => "M7",
+        "effectPreview" => "M7 C7.3",
         "lipSync" | "soundEditor" => "M8",
         "capture" => "M10 C10.3",
         "drawingTools" => "M4 C4.2",

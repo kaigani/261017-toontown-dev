@@ -5,7 +5,29 @@ interim; an answered entry is removed when its ruling is recorded in the plan's 
 
 Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11, Q5 by G-12, Q6 by G-13, Q7 by G-19, Q8 by G-21,
 Q9 by G-22, Q10 by G-23, Q11 by G-24, Q12 by G-28, Q13 by G-30, Q14 and Q15 by G-31, Q16 by G-33 (`reviews/M7-C7.1-plan.md` §13). The next question is
-Q18.
+Q19.
+
+## Q18 (not a stop): one line in two reviewer tests, for the sample document's particles
+
+C7.3a draws particles, and the sample document (`crates/model/src/fixture.rs`) has three particle blocks, snow, fog and an explosion, which drew nothing
+until now. I set their `maxParticles` to 0, so that every picture golden and picture test of M3 to M7 stays as it is. With particles in the sample those
+would all change, the reviewers' among them.
+
+Two reviewer tests pin the whole canonical text of a document made from the sample by its length and SHA-256: `c32_r2_c21_golden.rs` and
+`c32_r2_c22_golden.rs`. They fail now, by 7 bytes, the digits of 1500, 40 and 3000. They already put one old spelling back before they compare (the
+field of view of C3.2).
+
+**I ask for one added line in each,** after `let old_spelling = sa.replace("41.11209043916693", "41.1121");`, every assertion and every constant unchanged:
+
+```rust
+    let old_spelling = ["1500", "40", "3000"].iter().fold(old_spelling, |s, n| s.replacen("\"maxParticles\": 0", &format!("\"maxParticles\": {n}"), 1));
+```
+
+**Tried on copies of the two files:** both pass, so the pinned lengths (206,566 and 115,371) and hashes come back exactly, and the three numbers are all that
+changed. The second comparison of each test is with my own recordings, `c21-determinism.json` and `c22-determinism.json`; I recorded their digest
+and byte count again (the drawing and the planar graph in them are unchanged).
+
+Without the line the two tests stay red in CI. Nothing else of C7.3a waits for this.
 
 ## Q17 (answered by G-38: the proposal stands; SI-274): a completed key on an eased segment
 

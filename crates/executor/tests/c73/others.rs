@@ -31,12 +31,14 @@ fn others_are_answered_while_a_block_is_stepped() {
     let blocks = json!([{ "type": "snow", "seed": 5, "static": { "duration": 48, "simulationStart": -60 } }]);
     let id = effect(&h, "natureParticles", json!({ "startFrame": 1, "blocks": blocks }));
     let b = ok(&h, "fx.block.get", json!({ "effectId": id, "frame": 1 }))["id"].clone();
+    // The view's hit test is at the current frame.
+    ok(&h, "app.context.set", json!({ "elementId": id, "frame": 40 }));
     let mut differ = 0;
     let calls = [
         ("fx.particles.get", json!({ "effectId": id, "frame": 40 })),
         ("fx.renderList.get", json!({ "sceneId": INTRO, "frame": 40, "includeParticles": true })),
         ("fx.params.get", json!({ "effectId": id, "frame": 40 })),
-        ("fx.hitTest.run", json!({ "effectId": id, "frame": 40, "points": [{ "x": 0, "y": 0 }] })),
+        ("fx.hitTest.run", json!({ "viewId": "cameraView", "x": 400, "y": 300 })),
         ("inspect.frame.describe", json!({ "sceneId": INTRO, "frame": 40, "detail": "full" })),
         (
             "inspect.hitTest",
