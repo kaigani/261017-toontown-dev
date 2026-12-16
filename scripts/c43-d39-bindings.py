@@ -9167,22 +9167,39 @@ def registry_label(command_id: str) -> str | None:
 
 async def menu_description_row(t: Table) -> None:
     """A highlighted native menu item's description on the status bar (01 §9.1; M6 C6.1c item 3, rulings F-55 to F-57).
-    MCP form: the window tree's View › Status Bar and View › Staging Display › Effects in Views name the commands whose
-    registry labels the description shows, the second disabled with its reason; the kernel's description is empty with
-    no menu open. OS form (Windows): real clicks open View; the cursor rests on Status Bar, then on Staging Display's
-    Effects in Views (disabled); the status bar's description segment and the kernel's (`ui.statusBar.get`) show the
+    MCP form: the window tree's View › Status Bar and the first disabled item of View name the commands whose registry
+    labels the description shows, the second with its reason; the kernel's description is empty with no menu open. (Not
+    an item named here: the one that was became available when its command came, run 49670771834.) OS form (Windows):
+    real clicks open View; the cursor rests on Status Bar, then on the disabled item, through its submenu when it is in
+    one; the status bar's description segment and the kernel's (`ui.statusBar.get`) show the
     registry label, the disabled item's followed by " — " and its reason; Escape closes the menu and both are empty
     again. No command is sent."""
     rec = {"name": "View › a highlighted item's description", "spec": "01 §9.1 (the description segment); rulings F-55 to F-57"}
     try:
-        tree = (await e2e.call(t.s, "inspect_ui", {"target": "window", "depth": 32}))
-        tree = (tree.get("result") or tree).get("root") or {}
+        # The disabled item: the first of View's own or of a submenu's that the tree shows so, with its reason. One is
+        # sure: Centre on Pointer needs the pointer over the active view, and it is over one view at most.
+        found, tree = [], {}
+        for view_id in (None, "cameraView", "drawingView"):
+            if view_id:
+                await e2e.run_cmd(t.s, "view.active.set", {"viewId": view_id})
+            for _ in range(20):
+                tree = await e2e.call(t.s, "inspect_ui", {"target": "window", "depth": 32})
+                tree = (tree.get("result") or tree).get("root") or {}
+                at_view = McpTable.menu_node(tree, ["View"]) or {}
+                menus = [([], at_view)] + [([m.get("label")], m) for m in at_view.get("children") or []]
+                found = [(path, c) for path, menu in menus for c in menu.get("children") or []
+                         if c.get("commandId") and c.get("enabled") is False and c.get("reason")]
+                if found or not view_id:
+                    break
+                await asyncio.sleep(0.25)
+            if found:
+                break
         status = McpTable.menu_node(tree, ["View", "Status Bar"]) or {}
-        effects = McpTable.menu_node(tree, ["View", "Staging Display", "Effects in Views"]) or {}
+        under, off = found[0] if found else ([], {})
+        reason = off.get("reason")
+        label = registry_label(off.get("commandId") or "")
         want_status = registry_label(status.get("commandId") or "")
-        reason = effects.get("reason")
-        label = registry_label(effects.get("commandId") or "")
-        want_effects = f"{label} \u2014 {reason}" if label and reason else None
+        want_off = f"{label} \u2014 {reason}" if label and reason else None
 
         async def kernel() -> str | None:
             got = (await e2e.run_cmd(t.s, "ui.statusBar.get", {})).get("result") or {}
@@ -9191,11 +9208,11 @@ async def menu_description_row(t: Table) -> None:
         quiet = await kernel()
         if isinstance(t, McpTable):
             ok = (status.get("commandId") == "ui.statusBar.set" and want_status is not None
-                  and effects.get("commandId") == "fx.allEffects.set" and effects.get("enabled") is False
-                  and want_effects is not None and quiet == "")
+                  and want_off is not None and quiet == "")
             rec.update({"form": "mcp", "statusItem": {k: status.get(k) for k in ("label", "commandId")},
-                        "effectsItem": {k: effects.get(k) for k in ("label", "commandId", "enabled", "reason")},
-                        "expected": [want_status, want_effects], "kernelQuiet": quiet, "ok": ok})
+                        "disabledItem": {"under": under, **{k: off.get(k) for k in ("label", "commandId", "enabled", "reason")}},
+                        "disabledItems": len(found),
+                        "expected": [want_status, want_off], "kernelQuiet": quiet, "ok": ok})
             t.run.check(ok, f"D-39 {rec['name']}: the window tree names the commands and the reason the descriptions "
                             f"show; the kernel's description is empty ({rec['spec']})", rec)
         else:
@@ -9234,11 +9251,13 @@ async def menu_description_row(t: Table) -> None:
 
             rest_on(view, "Status Bar")
             on_status = await wait_for(want_status)
-            rest_on(view, "Staging Display")
-            time.sleep(0.6)  # the submenu opens after the system's hover delay
-            staging = u32.GetSubMenu(view, menu_labels(view).index("Staging Display"))
-            rest_on(staging, "Effects in Views")
-            on_effects = await wait_for(want_effects)
+            menu = view
+            for name in under:
+                rest_on(menu, name)
+                time.sleep(0.6)  # the submenu opens after the system's hover delay
+                menu = u32.GetSubMenu(menu, menu_labels(menu).index(name))
+            rest_on(menu, off.get("label") or "")
+            on_off = await wait_for(want_off)
             key(0x1B)
             key(0x1B)
             key(0x1B)
@@ -9246,10 +9265,10 @@ async def menu_description_row(t: Table) -> None:
             after = (shown(), await kernel())
             sent = [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"]
             ok = (want_status is not None and on_status == (want_status, want_status)
-                  and want_effects is not None and on_effects == (want_effects, want_effects)
+                  and want_off is not None and on_off == (want_off, want_off)
                   and after == (before, quiet) and sent == [])
-            rec.update({"form": "os", "expected": [want_status, want_effects], "onStatusBar": on_status,
-                        "onEffectsInViews": on_effects, "before": [before, quiet], "afterClose": after, "sent": sent,
+            rec.update({"form": "os", "expected": [want_status, want_off], "onStatusBar": on_status,
+                        "disabledItem": [*under, off.get("label")], "onDisabledItem": on_off, "before": [before, quiet], "afterClose": after, "sent": sent,
                         "ok": ok})
             t.run.check(ok, f"D-39 {rec['name']}: the status bar and the kernel show the highlighted item's registry "
                             f"label, a disabled item's with its reason, then nothing again; no command ({rec['spec']})",
