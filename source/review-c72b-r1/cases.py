@@ -149,7 +149,7 @@ async def options(t):
             if route=='palette':t.click('effectTools.allEffects')
             elif route=='menu':D.choose_menu(['View','Staging Display','Effects in Views'])
             else:await c('fx.allEffects.set',{'enabled':enabled})
-            await asyncio.sleep(.4);state=await c('fx.allEffects.get',{});pressed=t.js(t.q('effectTools.allEffects')+'.getAttribute("aria-pressed")');menu=D.native_item(['View','Staging Display','Effects in Views']);checked=bool(D.u32.GetMenuState(menu[0],menu[1],0x400)&8)
+            await asyncio.sleep(.4);state=await c('fx.allEffects.get',{});pressed=t.js(t.q('effectTools.allEffects')+'.getAttribute("aria-pressed")');D.choose_menu(['View','Staging Display']);await asyncio.sleep(.2);menu=D.native_item(['View','Staging Display','Effects in Views']);checked=bool(D.u32.GetMenuState(menu[0],menu[1],0x400)&8);L.key(0x1b,h=t.handle);L.key(0x1b,h=t.handle)
             t.rec(route+str(enabled)+'state',{'kernel':state,'palette':pressed,'nativeChecked':checked})
             t.check(route+' '+str(enabled)+' synchronized',state['enabled']==enabled and pressed==str(enabled).lower() and checked==enabled)
             if not enabled:off=await pic(t)
@@ -164,8 +164,12 @@ async def options(t):
         if row['type']=='checkbox':t.click(ident);wanted=not row['checked']
         elif row['type']=='select-one':
             choices=[o['value'] for o in row['options'] if o['value']!=row['value']];wanted=choices[0];t.select(ident,wanted)
-        elif row['type']=='text':wanted=1024 if ident.endswith('bitmapPreviewMaxSize') else float(row['value'])+1;t.typefield(ident,str(wanted));L.key(0x0d,h=t.handle)
+        elif row['type']=='text':wanted=(2048 if float(row['value'])==1024 else 1024) if ident.endswith('bitmapPreviewMaxSize') else float(row['value'])+1;t.typefield(ident,str(wanted));L.key(0x0d,h=t.handle)
         else:continue
+        staged=t.js('(()=>{let e='+t.q(ident)+';return e.type==="checkbox"?e.checked:e.value})()');t.rec(ident+'staged',staged)
+        if (staged!=wanted if row['type']=='checkbox' else float(staged)!=float(wanted)):
+            t.rec(ident+'inputDiagnosis',{'rect':t.rect(ident),'focused':t.js('document.activeElement.dataset.ttId'),'enabled':not t.js(t.q(ident)+'.disabled')})
+            raise RuntimeError('real preference input did not stage '+ident+'; expected '+str(wanted)+' actual '+str(staged))
         changes.append({'id':ident,'wanted':wanted})
     t.rec('stagedChanges',changes);await t.shot('displayOptions','preferences');t.click('preferences.submit');await asyncio.sleep(.6)
     if t.js('!!'+t.q('preferences.submit')):
@@ -202,6 +206,21 @@ async def layout(t):
         for k in range(5):out.paste(images[k*2],(x,0));out.paste(images[k*2+1],(x,images[k*2].height));x+=images[k*2].width
         path=OUT/f'step{t.n:02}-{width}-pages.png';out.save(path,optimize=True);t.out.setdefault('pageContactSheets',[]).append(path.name)
     t.out['captures']=t.out['pageContactSheets']
+
+async def neighbours(t):
+    c=t.c;fx=await effect(t,'blur');await c('window.panel.set',{'panelId':'colour','visible':True,'focus':True});await asyncio.sleep(.5);cid=t.out['colours']['Ann'];t.click('colour.swatch.'+cid);t.check('palette pick while effect current',(await c('colour.current.get',{}))['colourId']==cid and (await c('app.state.get',{}))['element']['id']==fx)
+    await reopened(t);sk=(await c('anim.skeleton.create',{'name':'Review Rig','skinIds':[t.ids['Bob']]}))['skeletonId'];bone=(await c('anim.bone.create',{'skeletonId':sk,'root':{'x':-2,'y':0},'tip':{'x':0,'y':0}}))['boneId'];await c('fx.create',{'type':'dropShadow','childIds':[sk],'params':{'opacity':80},'duration':24});await c('app.context.set',{'elementId':bone,'frame':4});await c('edit.selection.set',{'context':'staging','ids':[bone]});await c('anim.tool.set',{'tool':'boneManipulate'});await asyncio.sleep(1)
+    shown=summary(t);t.rec('boneBefore',shown.get('bones'));b=next(b for b in shown['bones'] if b['boneId']==bone);point=[b['root'][k]+.6*(b['tip'][k]-b['root'][k]) for k in [0,1]];r=t.rect('cameraView.canvas');a=[r['x']+point[0],r['y']+point[1]];before=await c('anim.bone.get',{'boneId':bone});pos=await position(t);t.drag(a,[a[0],a[1]-25]);await asyncio.sleep(.7);after=await c('anim.bone.get',{'boneId':bone});t.rec('boneAfter',after);t.check('bone under shadow drag commits once',await position(t)==pos+1 and after!=before);await t.shot('boneShadow',None)
+    await reopened(t);fx=await effect(t,'colourTransform',{'multAlpha':0});await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});m=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-220,-70);await c('edit.selection.set',{'context':'staging','ids':[]});await c('anim.tool.set',{'tool':'select'});await asyncio.sleep(.5);r=t.rect('cameraView.canvas');t.move(r['x']+pt[0],r['y']+pt[1]);L.button(True,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5);st=await c('app.state.get',{});t.rec('clearPick',st['selection']);t.check('clear transformed Bob not picked',t.ids['Bob'] not in st['selection']['ids'])
+    await reopened(t);fx=await effect(t,'blur',{'radius':4});await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4);start=await position(t);before=await pic(t)
+    for n in range(5,25):field(t,'properties.effect.radius',n)
+    await asyncio.sleep(.5);end=await pic(t);t.check('twenty real edits',await position(t)==start+20)
+    for _ in range(20):L.key(0x5a,0x11,h=t.handle)
+    await asyncio.sleep(.7);t.check('twenty undos restore history and picture',await position(t)==start and before==await pic(t))
+    for _ in range(20):L.key(0x59,0x11,h=t.handle)
+    await asyncio.sleep(.7);t.check('twenty redos restore history and picture',await position(t)==start+20 and end==await pic(t))
+    await c('project.saveAs',{'path':str(RUNTIME/'neighbours.animpkg'),'onExists':'overwrite'});await c('project.open',{'path':str(RUNTIME/'neighbours.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(1);t.check('save reopen same picture',end==await pic(t))
+    t.click('agent.toggle');await asyncio.sleep(.3);t.rec('agentPopover',t.js('(()=>{let e='+t.q('agent.popover')+';return {rect:e.getBoundingClientRect().toJSON(),maxWidth:getComputedStyle(e).maxWidth,viewport:innerWidth}})()'));t.check('agent popover has greatest width',t.out['agentPopover']['maxWidth']!='none');L.key(0x1b,h=t.handle);t.check('agent popover Escape closes',not t.js('!!'+t.q('agent.popover')))
 
 async def pictures(t):
     c=t.c;rows=[]
@@ -327,6 +346,7 @@ async def run_case(t,n):
     elif n==10:await presets(t)
     elif n==13:await options(t)
     elif n in [14,114]:await layout(t)
+    elif n==15:await neighbours(t)
     elif n==3:
         for ty in TYPES:
             await reopened(t);fx=await effect(t,ty)
