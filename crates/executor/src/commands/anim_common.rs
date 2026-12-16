@@ -155,6 +155,15 @@ pub(crate) fn check_value(channel: &str, v: f64) -> Result<(), CommandError> {
     }
 }
 
+/// [`check_value`] for a key a call gives a function of `e`: a whole parameter of an effect takes whole numbers (06 §3.2),
+/// with the refusal of the `fx.*` commands.
+pub(crate) fn check_key(e: &Element, channel: &str, v: f64, pointer: &str) -> Result<(), CommandError> {
+    if let Some(p) = super::fx_params::animated_param(*e.element_type(), channel) {
+        p.check_whole(v, pointer)?;
+    }
+    check_value(channel, v)
+}
+
 /// Maps a stop of the evaluator to a command error.
 pub(crate) fn eval_error(e: EvalError<CommandError>) -> CommandError {
     match e {

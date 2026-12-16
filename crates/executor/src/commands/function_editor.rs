@@ -868,6 +868,9 @@ pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
         }
         out
     };
+    let param =
+        cx.document()?.element(&node).and_then(|e| super::fx_params::animated_param(*e.element_type(), &channel));
+    let whole = param.is_some_and(super::fx_params::Param::whole);
     Ok(json!({
         "nodeId": nid,
         "channel": channel,
@@ -875,6 +878,8 @@ pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
         // Ruling F-99 item 4 (05 line 836): the static offset this answer's values carry (0 but for a path projection),
         // so the window subtracts the offset of the plot it shows, from the same answer (one answer, one state).
         "staticOffset": off,
+        // Ruling G-35 item 8: whether the keys are whole numbers (06 §3.2), for a drag that rounds.
+        "whole": whole,
         "frames": [tidy_px(from), tidy_px(to)],
         "values": [tidy_px(lo), tidy_px(hi)],
         "width": r.width,

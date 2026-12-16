@@ -431,3 +431,45 @@ fn a_patched_key_takes_its_keyframe_with_it() {
     let whole = json!({ "targets": [b], "ops": [{ "op": "remove", "path": "/channels/radius" }] });
     assert_eq!(err(&h, "doc.object.patch", whole).code, "doc.structuralChange");
 }
+
+/// 06 §3.2 (ruling G-35 item 8): a key given to a whole parameter is whole, through every command that gives one, with
+/// the refusal of `fx.params.set` and nothing changed; a key made from the curve is rounded; between keys the value has
+/// its fraction, and a parameter that takes fractions keeps them.
+#[test]
+fn a_key_of_a_whole_parameter_is_whole() {
+    let h = fixture();
+    let c = effect(&h, "colourTransform", json!({ "startFrame": 1, "duration": 24 }));
+    key(&h, &c, 1, json!({ "addRed": 0 }));
+    key(&h, &c, 12, json!({ "addRed": 15 }));
+    let add = |channel: &str, more: Value| {
+        let mut p = json!({ "nodeId": c, "channel": channel });
+        p.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        p
+    };
+    let ch = ok(&h, "anim.function.get", add("addRed", json!({})));
+    let key_ref = {
+        let doc = h.snapshot().unwrap().unwrap();
+        let e = doc.element(&tt_model::Id::parse(&c).unwrap()).unwrap();
+        let a = &e.channels().as_ref().unwrap()["addRed"];
+        format!("{}/{}", a.id(), a.keys().as_ref().unwrap()[0].id())
+    };
+    let before = fx(&h, &c);
+    let cases = [
+        ("fx.params.set", json!({ "effectId": c, "frame": 1, "values": { "addRed": 2.5 } }), "/values/addRed"),
+        ("anim.function.key.add", add("addRed", json!({ "frame": 5, "value": 2.5 })), "/value"),
+        ("anim.function.key.set", add("addRed", json!({ "frame": 12, "value": 14.5 })), "/value"),
+        ("anim.function.set", add("addRed", json!({ "keys": [{ "frame": 3, "value": 0.25 }] })), "/keys"),
+        ("doc.object.patch", json!({ "targets": [key_ref], "props": { "value": 0.5 } }), ""),
+    ];
+    for (command, p, pointer) in cases {
+        assert_eq!(refused(&h, command, p), ("arg.invalid".into(), pointer.into()), "{command}");
+        assert_eq!(fx(&h, &c), before, "{command}");
+    }
+    assert!(ch["keys"].as_array().unwrap().len() == 2, "{ch}");
+    ok(&h, "anim.function.key.add", add("addRed", json!({ "frame": 4 })));
+    assert_eq!(values(&h, &c, 4)["addRed"], 4, "3 of 11 frames to 15 is 4.09");
+    let mid = values(&h, &c, 2)["addRed"].as_f64().unwrap();
+    near(&json!(mid), 4.0 / 3.0, 1e-9, "between keys");
+    ok(&h, "anim.function.key.set", add("multRed", json!({ "frame": 12, "value": 0.5 })));
+    assert_eq!(values(&h, &c, 12)["multRed"], 0.5);
+}

@@ -362,9 +362,7 @@ impl Param {
         pointer: &str,
     ) -> Result<f64, CommandError> {
         let Some((min, max)) = self.range() else { return Err(self.wrong(pointer, "a number")) };
-        if matches!(self.domain, Domain::Int(..)) && v != v.round() {
-            return Err(self.wrong(pointer, "a whole number"));
-        }
+        self.check_whole(v, pointer)?;
         if (min..=max).contains(&v) {
             return Ok(v);
         }
@@ -382,6 +380,16 @@ impl Param {
             json!({ "pointer": pointer, "param": self.name, "value": v, "min": min, "max": max }),
         )
         .hint("clamp: true holds values to their range"))
+    }
+
+    /// Whether it takes whole numbers only.
+    pub(crate) fn whole(&self) -> bool {
+        matches!(self.domain, Domain::Int(..))
+    }
+
+    /// `arg.invalid` for a fraction of a whole parameter.
+    pub(crate) fn check_whole(&self, v: f64, pointer: &str) -> Result<(), CommandError> {
+        if self.whole() && v != v.round() { Err(self.wrong(pointer, "a whole number")) } else { Ok(()) }
     }
 
     fn wrong(&self, pointer: &str, what: &str) -> CommandError {

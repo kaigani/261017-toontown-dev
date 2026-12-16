@@ -2150,6 +2150,8 @@ fn retimed_channels(
                 && !keys.iter().any(|k| k.get("frame").and_then(Value::as_u64) == Some(u64::from(new)))
                 && let Some(value) = data.curve_at(name, end)
             {
+                let param = super::fx_params::animated_param(data.kind, name);
+                let value = param.map_or(value, |p| p.stored(value));
                 let mut held =
                     super::anim_common::new_key(cx, new, value, tt_model::entities::channel::Easing::Linear)?;
                 held["constantSegment"] = json!(false);

@@ -40,6 +40,8 @@ export interface Plot {
   /** The static offset the values carry (05 line 836; F-99 item 4): `null` when the answer does not say (nothing that
    *  depends on it is committed then). */
   readonly staticOffset: number | null;
+  /** Whether the keys are whole numbers (a colour offset of an effect, 06 §3.2): a drag rounds (G-35 item 8). */
+  readonly whole: boolean;
   readonly frames: readonly [number, number];
   readonly values: readonly [number, number];
   readonly width: number;
@@ -93,6 +95,7 @@ export function parsePlot(v: unknown): Plot {
     channel: str(o['channel'], 'plot/channel'),
     projection: typeof o['projection'] === 'string' ? o['projection'] : '',
     staticOffset: o['staticOffset'] == null ? null : num(o['staticOffset'], 'plot/staticOffset'),
+    whole: o['whole'] === true,
     frames: pair(o['frames'], 'plot/frames'),
     values: pair(o['values'], 'plot/values'),
     width: num(o['width'], 'plot/width'),

@@ -206,6 +206,14 @@ describe('the function editor plot (05 §11.2)', () => {
     });
   });
 
+  it('G-35 item 8: a key of a whole parameter is dragged to whole values', () => {
+    const at = (plot: ReturnType<typeof parsePlot>) =>
+      [50, 53, 58].map((y) => dragEdit(plot, { kind: 'key', index: 1 }, 'value', 200, y));
+    const of = (...values: number[]) => values.map((value) => ({ frame: 20, value }));
+    expect(at(parsePlot(answer))).toEqual(of(5, 4.7, 4.2));
+    expect(at(parsePlot({ ...answer, whole: true }))).toEqual(of(5, 5, 4));
+  });
+
   it('F-99 item 4: the static offset comes with the answer; absent, it is unknown', () => {
     expect(parsePlot({ ...answer, staticOffset: 2.5 }).staticOffset).toBe(2.5);
     expect(parsePlot(answer).staticOffset).toBeNull();

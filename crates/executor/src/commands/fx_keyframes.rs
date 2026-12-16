@@ -34,7 +34,7 @@ struct Edited {
 /// A parameter whose whole animation the call gave ([`ChannelEdit::whole`]) removes none of the others' keys.
 ///
 /// # Errors
-/// `anim.keyExists`; `limit.exceeded` past the work budget.
+/// `anim.keyExists`; `arg.invalid` for a fraction of a whole parameter; `limit.exceeded` past the work budget.
 pub(super) fn complete(cx: &mut Cx, edit: &mut ChannelEdit) -> Result<(), CommandError> {
     let Some(ty) = FxType::of(*edit.source().element_type()) else { return Ok(()) };
     let params: Vec<&'static Param> = ty.animatable().collect();
@@ -48,6 +48,13 @@ pub(super) fn complete(cx: &mut Cx, edit: &mut ChannelEdit) -> Result<(), Comman
         let now = edit.keys_now(p.name)?;
         let was = edit.keys_read(p.name);
         budget.spend(now.len().saturating_add(was.len()))?;
+        // A key the call gives a whole parameter is whole, whichever command gives it (06 §3.2).
+        if p.whole() && edit.changed.contains(p.name) {
+            let kept: HashMap<&str, f64> = was.iter().map(|k| (k.id().as_str(), *k.value())).collect();
+            for k in now.iter().filter(|k| kept.get(k.id().as_str()) != Some(k.value())) {
+                p.check_whole(*k.value(), "")?;
+            }
+        }
         if edit.changed.contains(p.name) && !edit.whole.contains_key(p.name) {
             let at: HashMap<&str, u32> = now.iter().map(|k| (k.id().as_str(), *k.frame())).collect();
             let frames: BTreeSet<u32> = now.iter().map(|k| *k.frame()).collect();

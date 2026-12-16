@@ -133,7 +133,10 @@ export function dragEdit(
   if (hit.kind !== 'key') return null;
   const k = plot.keys[hit.index];
   if (!k) return null;
-  if (action === 'value') return { frame: k.frame, value: valueAt(plot, y) };
+  if (action === 'value') {
+    const v = valueAt(plot, y);
+    return { frame: k.frame, value: plot.whole ? Math.round(v) : v };
+  }
   if (action === 'timing' || action === 'duplicate') {
     const [lo, hi] = action === 'timing' ? timingRange(plot, hit.index) : [-Infinity, Infinity];
     return { frame: k.frame, newFrame: Math.min(hi, Math.max(lo, Math.round(frameAt(plot, x)))) };

@@ -90,6 +90,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.camera.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.camera.set` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.path.point.select` | `anim.notFound` | precheck | no motion point in the given direction from the selected point or the current frame (or a point or path the caller names does not exist) | refuse: frame-60 {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} |
 | `anim.path.point.select` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.select` | `arg.invalid` | parameter | neither points nor a node and a relation, points of two nodes, or a node alone |  |
@@ -100,6 +101,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.set` | `anim.notFound` | parameter | the motion point or path the caller names does not exist |  |
 | `anim.path.point.set` | `anim.pathEndKey` | parameter | a value the caller gives for a path's end point that only an inner point takes |  |
 | `anim.path.point.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.path.point.set` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `draw.viewMapping.get` | `anim.notFound` | parameter | only when the caller names a Camera view: the transform evaluation of the current element or the camera |  |
 | `draw.viewMapping.get` | `anim.valueOutOfRange` | parameter | only when the caller names a Camera view: a singular or out-of-range transform on the way (the evaluator's refusal) |  |
 | `draw.viewMapping.get` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
@@ -144,22 +146,26 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.function.curveType.set` | `anim.curveTypeUnsupported` | parameter | the curve type the caller names does not apply |  |
 | `anim.function.curveType.set` | `anim.notFound` | parameter | the function the caller names does not exist |  |
 | `anim.function.curveType.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.function.curveType.set` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.function.key.add` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.key.add` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.function.key.add` | `anim.keyExists` | parameter | a key exists at the frame the caller names |  |
 | `anim.function.key.add` | `anim.notFound` | parameter | the function the caller names does not exist |  |
 | `anim.function.key.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.function.key.add` | `arg.invalid` | parameter | the key the caller gives a whole-number parameter of an effect holds a fraction (06 §3.2) |  |
 | `anim.function.key.duplicate` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.key.duplicate` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.duplicate` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.function.key.duplicate` | `anim.keyExists` | parameter | a key exists at the frame the caller names |  |
 | `anim.function.key.duplicate` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
+| `anim.function.key.duplicate` | `arg.invalid` | parameter | the key the caller names holds a fraction of a whole-number parameter (a project written before such keys were refused) |  |
 | `anim.function.key.remove` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.key.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.remove` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.function.key.remove` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
 | `anim.function.key.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.function.key.remove` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.function.key.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.key.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -167,12 +173,14 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.function.key.set` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
 | `anim.function.key.set` | `anim.pathEndKey` | parameter | the motion-path point the caller names is an end key |  |
 | `anim.function.key.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.function.key.set` | `arg.invalid` | parameter | the value the caller gives a whole-number parameter of an effect is a fraction (06 §3.2) |  |
 | `anim.function.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.function.preset.apply` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.preset.apply` | `anim.curveTypeUnsupported` | parameter | the curve type the caller names does not apply |  |
 | `anim.function.preset.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.preset.apply` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
 | `anim.function.preset.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.function.preset.apply` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.key.add` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.add` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.key.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -181,17 +189,20 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.add` | `anim.valueOutOfRange` | execution | the curve's value at the frame lies outside the channel's domain (SI-101: a scale passing through 0), so no key can hold it; known only once the channel is evaluated there | refuse: `c62a_key_model` |
 | `anim.key.add` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `anim.key.add` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.key.add` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.key.move` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.move` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.key.move` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.key.move` | `anim.keyExists` | parameter | a key exists at the frame the caller names |  |
 | `anim.key.move` | `anim.notFound` | parameter | the node or key the caller names does not exist |  |
+| `anim.key.move` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.key.remove` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.key.remove` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.key.remove` | `anim.notFound` | parameter | the node, function or key the caller names does not exist |  |
 | `anim.key.remove` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `anim.key.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.key.remove` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.loop.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.loop.set` | `anim.notFound` | parameter | the function the caller names does not exist |  |
 | `anim.loop.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
@@ -201,6 +212,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.lockDepth.set` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.lockDepth.set` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.lockDepth.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.path.lockDepth.set` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.path.point.add` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.path.point.add` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.path.point.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -208,6 +220,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.path.point.add` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.bone.reach.apply` | `anim.channelUnsupported` | unreachable | a bone has a rotation channel, the only one a reach keys |  |
 | `anim.bone.reach.apply` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame) outside 1-100000 or a bone's range |  |
 | `anim.bone.reach.apply` | `anim.frameNotInteger` | unreachable | the frame is an integer by its type, or the current frame |  |
@@ -239,6 +252,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.skeleton.restPose.apply` | `anim.frameNotInteger` | parameter | a keyframe of the skeleton that is not a whole frame of every bone (bones with different bars) |  |
 | `anim.skeleton.restPose.apply` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
 | `anim.skeleton.restPose.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.skeleton.restPose.apply` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.skeleton.skin.add` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
 | `anim.skeleton.skin.add` | `anim.hierarchyCycle` | unreachable | the skin group and the skeleton's level are never inside a skin element (skin elements are drawings or images, which take no children here) |  |
 | `anim.skeleton.skin.add` | `anim.notFound` | parameter | the skeleton or an element the caller names does not exist |  |
@@ -257,6 +271,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.remove` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
 | `anim.path.point.remove` | `anim.frameInvalid` | execution | the integrity rule (05 §9.6) finds no free frame for the end point it converts to a keyframe |  |
 | `anim.path.point.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.path.point.remove` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.bone.create` | `anim.notFound` | parameter | the skeleton or the parent bone the caller names does not exist or is not of that kind |  |
 | `anim.bone.create` | `arg.invalid` | parameter | a root given for a chained bone, neither a root nor a parent bone, a parent bone in another skeleton, a tip within 0.01 field of the root, or a coordinate that is not finite |  |
 | `anim.bone.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken in the skeleton's scene |  |
@@ -327,11 +342,13 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.segment.set` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
 | `anim.segment.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `anim.segment.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.segment.set` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.segment.uniform.apply` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.segment.uniform.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.uniform.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.uniform.apply` | `anim.notFound` | parameter | the function the caller names does not exist |  |
 | `anim.segment.uniform.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.segment.uniform.apply` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.depth.move` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.depth.move` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |
@@ -348,6 +365,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.flip.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
 | `anim.flip.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `anim.flip.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.flip.apply` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.hierarchy.attach` | `anim.frameInvalid` | unreachable | the frame is the current frame (`scene_frame` without a value), always within 1-100000 |  |
 | `anim.hierarchy.attach` | `anim.hierarchyCycle` | parameter | the parent the caller names would make a cycle |  |
 | `anim.hierarchy.attach` | `anim.noAttachTarget` | parameter | the caller asks for the next object above and there is none at that level (05 line 528) |  |
@@ -386,10 +404,12 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.reset.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.reset.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `anim.reset.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.reset.apply` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.stretch.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.stretch.apply` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.stretch.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
 | `anim.stretch.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.stretch.apply` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `anim.view.get` | `anim.notFound` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
 | `anim.view.get` | `anim.valueOutOfRange` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
 | `anim.view.get` | `arg.invalid` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
@@ -1076,6 +1096,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.paste` | `doc.readOnlyProperty` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
 | `edit.paste` | `doc.schemaViolation` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
 | `edit.paste` | `doc.structuralChange` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
+| `edit.paste` | `arg.invalid` | parameter | the copied keys hold a fraction and the function pasted into takes whole numbers (06 §3.2) |  |
 | `edit.pasteAsNewElement` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `edit.pasteAsNewElement` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty · pass: clipboard-cells |
 | `edit.pasteAsNewElement` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-elements · pass: clipboard-cells |
@@ -1359,6 +1380,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.keyframe.remove` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.keyframe.remove` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.keyframe.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `fx.keyframe.remove` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
 | `fx.paramElement.add` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.paramElement.add` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
 | `fx.paramElement.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |

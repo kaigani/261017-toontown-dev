@@ -707,7 +707,7 @@ export function FunctionEditorPanel() {
             id="functionEditor.value"
             label={dist ? `Value (${dist.unit})` : 'Value'}
             value={dist ? dist.shown(selectedKey.value) : selectedKey.value}
-            range={{}}
+            range={shownPlot?.whole ? { integer: true } : {}}
             command="anim.function.key.set"
             disabled={offset === null}
             disabledReason="the plot's static offset is not known yet"

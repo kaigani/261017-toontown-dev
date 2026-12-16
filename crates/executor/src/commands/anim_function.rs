@@ -17,8 +17,8 @@ use tt_model::entities::element::Element;
 use tt_registry::{CommandError, command};
 
 use super::anim_common::{
-    ChannelEdit, also_changed, check_channel, check_value, data_of, default_shape, emit_changed, frame_invalid,
-    frame_of, key_frame, new_key, node, node_id, unsupported,
+    ChannelEdit, also_changed, check_channel, check_key, check_value, data_of, default_shape, emit_changed,
+    frame_invalid, frame_of, key_frame, new_key, node, node_id, unsupported,
 };
 use super::anim_path::{key_exists, path_of};
 use super::timing::{Budget, Changes, as_u32, err};
@@ -477,7 +477,7 @@ pub(crate) fn anim_function_set(cx: &mut Cx, p: FunctionSetParams) -> Result<Fun
             }
             stored = velocity_u(&pinned, f, k.value);
         } else {
-            check_value(&p.channel, k.value)?;
+            check_key(e, &p.channel, k.value, "/keys")?;
         }
         let shape = default_shape(cx);
         let mut v = match existing.get(&local) {
@@ -596,7 +596,10 @@ pub(crate) fn anim_function_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<Fram
         return Err(key_exists(p.frame));
     }
     let f = f64::from(local);
-    let value = p.value.unwrap_or_else(|| current_value(e, &data, &p.channel, f));
+    let value = p.value.unwrap_or_else(|| {
+        let v = current_value(e, &data, &p.channel, f);
+        super::fx_params::animated_param(*e.element_type(), &p.channel).map_or(v, |q| q.stored(v))
+    });
     if p.channel == "velocity" {
         let path = velocity_path(e, &data)?;
         let pinned = pins(path);
@@ -606,7 +609,7 @@ pub(crate) fn anim_function_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<Fram
         check_value("velocity", value)?;
         put_key(cx, &mut edit, e, "velocity", local, velocity_u(&pinned, f, value))?;
     } else {
-        check_value(&p.channel, value)?;
+        check_key(e, &p.channel, value, "/value")?;
         put_key(cx, &mut edit, e, &p.channel, local, value)?;
     }
     let mut changes = Changes::default();
@@ -778,7 +781,7 @@ pub(crate) fn anim_function_key_set(cx: &mut Cx, p: KeySetParams) -> Result<Fram
         keys[i]["value"].as_f64().unwrap_or(0.0)
     };
     if let Some(v) = p.value {
-        check_value(if is_velocity { "velocity" } else { &p.channel }, v)?;
+        check_key(e, if is_velocity { "velocity" } else { &p.channel }, v, "/value")?;
         value = v;
         keys[i]["value"] = json!(if is_velocity { velocity_u(&pinned, f, v) } else { v });
     }
