@@ -222,6 +222,7 @@ async def neighbours(t):
     await reopened(t);fx=await effect(t,'blur',{'radius':4});await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4);start=await position(t);before=await pic(t)
     for n in range(5,25):field(t,'properties.effect.radius',n)
     t.click('cameraView.canvas');await asyncio.sleep(.5);end=await pic(t);t.check('twenty real edits',await position(t)==start+20)
+    t.click('properties.page.element');t.rec('historyShortcutFocus',t.js('({tag:document.activeElement.tagName,id:document.activeElement.dataset.ttId})'))
     for _ in range(20):L.key(0x5a,0x11,h=t.handle)
     await asyncio.sleep(.7);t.check('twenty undos restore history and picture',await position(t)==start and before==await pic(t))
     for _ in range(20):L.key(0x59,0x11,h=t.handle)
@@ -558,8 +559,16 @@ async def run_case(t,n):
         await reopened(t);fx=await effect(t,'blur',{'radius':4});await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4);unfocused=await pic(t);t.click('cameraView.canvas');before=await pic(t);t.rec('focusChangesCapture',unfocused!=before);start=await position(t);t.rec('beforeParams',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec('beforeState',await c('app.state.get',{}))
         for value in range(5,25):field(t,'properties.effect.radius',value)
         t.click('cameraView.canvas');await asyncio.sleep(.5);end=await pic(t);t.rec('editedPosition',await position(t));
-        for _ in range(20):L.key(0x5a,0x11,h=t.handle)
+        t.rec('focusAfterCanvasClick',t.js('({tag:document.activeElement.tagName,id:document.activeElement.dataset.ttId})'));t.click('properties.page.element');t.rec('documentHistoryFocus',t.js('({tag:document.activeElement.tagName,id:document.activeElement.dataset.ttId})'));positions=[]
+        for _ in range(20):
+            old=await position(t);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.06);now=await position(t);positions.append(now)
+            if now!=old-1:raise RuntimeError('document Undo had no effect; focus '+str(t.js('({tag:document.activeElement.tagName,id:document.activeElement.dataset.ttId})')))
+        t.rec('undoPositions',positions)
         await asyncio.sleep(1);undone=await pic(t);t.rec('undoPosition',await position(t));t.rec('undoParams',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec('undoState',await c('app.state.get',{}));await image_check(t,'undo-reference',before,undone);t.check('undo twenty positions',await position(t)==start)
-        for _ in range(20):L.key(0x59,0x11,h=t.handle)
+        positions=[]
+        for _ in range(20):
+            old=await position(t);L.key(0x59,0x11,h=t.handle);await asyncio.sleep(.06);now=await position(t);positions.append(now)
+            if now!=old+1:raise RuntimeError('document Redo had no effect')
+        t.rec('redoPositions',positions)
         await asyncio.sleep(.8);t.check('redo twenty positions and picture',await position(t)==start+20 and end==await pic(t))
     else:raise RuntimeError('case not implemented')
