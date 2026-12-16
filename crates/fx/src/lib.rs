@@ -19,6 +19,9 @@ pub mod engine;
 pub mod rng;
 pub mod types;
 
+#[cfg(test)]
+mod tests;
+
 /// Crate name as linked into the engine (the headless self-test lists it to prove the crate is present).
 pub const NAME: &str = env!("CARGO_PKG_NAME");
 
