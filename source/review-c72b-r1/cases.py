@@ -7,8 +7,11 @@ from run import L,D,OUT,RUNTIME,effect,position,held,pic,reach
 TYPES=['colourTransform','clipping','dropShadow','blur','shake']
 SLIDERS={'colourTransform':'multRed','dropShadow':'opacity','blur':'radius','shake':'amplitude'}
 
+def writes(t):return [x for x in t.page.calls if x.get('command') in ['fx.params.set','fx.dropShadow.transform.set'] and not x.get('dryRun')]
+
 async def reopened(t):
-    await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(.6)
+    await t.c('project.saveAs',{'path':str(RUNTIME/'scratch.animpkg'),'onExists':'overwrite'})
+    await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(.6)
 
 def field(t,ident,value):
     reach(t,ident);t.typefield(ident,str(value));L.key(0x0d,h=t.handle);time.sleep(.3)
@@ -94,7 +97,25 @@ async def pictures(t):
 
 async def run_case(t,n):
     c=t.c
-    if n==3:
+    if n==1:
+        for ty in TYPES:
+            await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});t.click('properties.page.toolOptions')
+            before=(await c('element.list',{}))['elements'];p=await position(t);t.click('effectTools.'+ty);await asyncio.sleep(.7)
+            after=(await c('element.list',{}))['elements'];old={x['id'] for x in before};new=[x for x in after if x['id'] not in old and x['type']==ty];st=await c('app.state.get',{})
+            t.check(ty+' exactly one effect',len(new)==1)
+            t.check(ty+' becomes current',bool(new) and st['element']['id']==new[0]['id'])
+            t.check(ty+' page shown',t.js('!!'+t.q('properties.effect')))
+            t.check(ty+' parents nothing',next(x for x in before if x['id']==t.ids['Bob']).get('parentId')==next(x for x in after if x['id']==t.ids['Bob']).get('parentId'))
+            t.check(ty+' one creation step',await position(t)==p+1)
+            L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4);t.check(ty+' undo one',await position(t)==p)
+        t.rec('palette',t.tree('effectTools'))
+        await t.shot('palette',None)
+        # Menu routes are actual native menu clicks.
+        await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});D.choose_menu(['Element','Add Effect','Blur']);await asyncio.sleep(.6)
+        t.rec('menuCreated',await c('app.state.get',{}));L.key(0x5a,0x11,h=t.handle)
+        await c('view.active.set',{'viewId':'drawingView'});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await asyncio.sleep(.7)
+        t.rec('drawingTooltip',t.js(t.q('effectTools.blur')+'.title'));t.click('effectTools.blur');await asyncio.sleep(.6);t.rec('drawingWarning',t.js('document.body.innerText'));t.rec('drawingModal',(await c('app.state.get',{})).get('modal'));L.key(0x5a,0x11,h=t.handle)
+    elif n==3:
         for ty in TYPES:
             await reopened(t);fx=await effect(t,ty)
             facts=await c('fx.types.get',{'effectType':ty});t.rec(ty+'Schema',facts)
@@ -118,10 +139,12 @@ async def run_case(t,n):
                     L.key(0x1b,h=t.handle)
                 slid=ident+'.slider'
                 if info['slider']:
-                    p=await position(t);held(t,slid,.37);t.check(ty+' '+name+' held no step',await position(t)==p)
+                    p=await position(t);start=len(writes(t));beforepic=await pic(t);held(t,slid,.37);heldpic=await pic(t);t.check(ty+' '+name+' held no step',await position(t)==p);t.check(ty+' '+name+' held sends nothing',len(writes(t))==start)
                     L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.4)
                     t.check(ty+' '+name+' escape no step',await position(t)==p)
                     t.check(ty+' '+name+' escape restores',(await c('fx.params.get',{'effectId':fx,'frame':4}))==before)
+                    t.check(ty+' '+name+' escape picture',await pic(t)==beforepic)
+                    t.check(ty+' '+name+' escape sends nothing',len(writes(t))==start)
                     p=await position(t);held(t,slid,.43);L.button(False,h=t.handle);await asyncio.sleep(.5)
                     t.check(ty+' '+name+' release one step',await position(t)==p+1)
                     reach(t,slid);t.click(slid);p=await position(t)
@@ -161,6 +184,27 @@ async def run_case(t,n):
             t.rec(cause+'Body',t.js('document.body.innerText'))
             if cause=='sameEffect':await t.shot('conflict','properties')
     elif n==7:await pictures(t)
+    elif n==6:
+        for ty in ['colourTransform','blur','shake']:
+            await reopened(t);fx=await effect(t,ty);key='properties.effect.key'
+            t.check(ty+' no keys line','No keyframes' in t.js(t.q('properties.effect.keyMode')+'.innerText'))
+            t.click(key);await asyncio.sleep(.4);g=await c('fx.get',{'effectId':fx});t.rec(ty+'first',g)
+            t.check(ty+' at key line','at a keyframe' in t.js(t.q('properties.effect.keyMode')+'.innerText').lower())
+            await c('timeline.currentFrame.set',{'frame':10});await asyncio.sleep(.4)
+            t.check(ty+' adds key line','adds a keyframe' in t.js(t.q('properties.effect.keyMode')+'.innerText').lower())
+            t.click(key);await asyncio.sleep(.3)
+            await c('timeline.currentFrame.set',{'frame':7});await asyncio.sleep(.3);t.click('properties.effect.key.previous');await asyncio.sleep(.3);t.check(ty+' previous between',(await c('app.state.get',{}))['frame']==4)
+            t.click('properties.effect.key.next');await asyncio.sleep(.3);t.check(ty+' next at key',(await c('app.state.get',{}))['frame']==10)
+            t.click('properties.effect.key.previous');await asyncio.sleep(.3);t.check(ty+' previous at key',(await c('app.state.get',{}))['frame']==4)
+            await c('timeline.currentFrame.set',{'frame':7});await asyncio.sleep(.3);t.click('properties.effect.key.next');await asyncio.sleep(.3);t.check(ty+' next between',(await c('app.state.get',{}))['frame']==10)
+            t.click(key);await asyncio.sleep(.3);g=await c('fx.get',{'effectId':fx});t.check(ty+' removes all at frame',all(not any(k['frame']==10 for k in v.get('keyframes',[])) for v in g['dynamic'].values()))
+            await c('timeline.currentFrame.set',{'frame':7});await asyncio.sleep(.3);held(t,'properties.effect.'+SLIDERS[ty]+'.slider',.41);L.button(False,h=t.handle);await asyncio.sleep(.5);g=await c('fx.get',{'effectId':fx});t.rec(ty+'auto',g)
+            t.check(ty+' every parameter keyed',all(any(k['frame']==7 for k in v.get('keyframes',[])) for v in g['dynamic'].values()))
+            # Short span gives an outside frame without changing the 24-frame scene.
+            await c('element.timing.set',{'elementIds':[fx],'duration':12})
+            await c('timeline.currentFrame.set',{'frame':20});await asyncio.sleep(.4);t.rec(ty+'outside',t.tree('properties.effect.keys'));t.check(ty+' outside disabled',t.js(t.q(key)+'.disabled'));t.check(ty+' outside reason',bool(t.js(t.q(key)+'.title')))
+            await c('timeline.currentFrame.set',{'frame':7});await asyncio.sleep(.4)
+            param=SLIDERS[ty];reach(t,'properties.effect.'+param+'.function');t.click('properties.effect.'+param+'.function');await asyncio.sleep(.7);t.rec(ty+'function',t.js('document.body.innerText'));t.rec(ty+'functionCommands',[x for x in t.page.calls if x.get('command')=='anim.functionEditor.open'])
     elif n==8:
         for part in ['side','corner','inside']:
             await reopened(t);await effect(t,'dropShadow',{'opacity':100});await shadow_drag(t,part)

@@ -43,6 +43,10 @@ async def fixture(t):
     await c('app.context.set',{'elementId':ids['Bob'],'frame':4});await c('tool.active.set',{'toolId':'grabber'})
     await asyncio.sleep(1)
     t.click('properties.page.element')
+    framebox=t.js('JSON.parse('+t.q('cameraView.canvas')+'.getAttribute("data-tt-value")).cameraFrame')
+    await c('view.zoom.set',{'viewId':'cameraView','zoom':700/(framebox[1][0]-framebox[0][0])})
+    await asyncio.sleep(.5)
+    t.rec('savedFixtureState',await c('app.state.get',{}))
     path=RUNTIME/'baseline.animpkg'
     await c('project.saveAs',{'path':str(path),'onExists':'overwrite'})
     await c('project.open',{'path':str(path),'onUnsaved':'discard'})
@@ -96,6 +100,7 @@ async def main(n):
             async def roots(ctx):return types.ListRootsResult(roots=[types.Root(uri=ROOT.resolve().as_uri(),name='review')])
             session=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await session.initialize();await asyncio.sleep(2)
             test=L.Test(D.Table(session,None,work,work),n)
+            test.page.record()
             await fixture(test);await run(test,n)
     except Exception as ex:
         if test:
