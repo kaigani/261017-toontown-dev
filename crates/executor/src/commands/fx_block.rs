@@ -484,7 +484,7 @@ pub(crate) fn from_specs(
         for name in s.dynamic.keys() {
             takes_keyframes(name)?;
         }
-        let g = values::given(open.block()?, ty, &s.dynamic, "/blocks", false, &mut Vec::new(), budget)?;
+        let g = values::given(open.block()?, ty, &s.dynamic, &format!("/blocks/{i}/dynamic"), false, &mut Vec::new(), budget)?;
         values::fill(open.block_mut()?, &g);
         first = first.saturating_add(length);
         blocks.list.append(&mut open.blocks.list);
@@ -528,7 +528,7 @@ pub(crate) struct ListResult {
     label = "List a particle effect's blocks",
     scopes = [read],
     needs_project,
-    example(title = "The blocks of the Snowfall effect", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snowfall\""}"#),
+    example(title = "The blocks of the Snow effect", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snow\""}"#),
     agent_only = "agents survey an effect's blocks (06 §8.1 item 9); the window reads fx.get, which has them whole",
 )]
 pub(crate) fn fx_block_list(cx: &mut Cx, p: ListParams) -> Result<ListResult, CommandError> {
@@ -569,7 +569,7 @@ pub(crate) struct GetParams {
     label = "Full block record",
     scopes = [read],
     needs_project,
-    example(title = "The block of the Snowfall effect at frame 6", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snowfall\"", "frame": 6}"#),
+    example(title = "The block of the Snow effect at frame 6", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snow\"", "frame": 6}"#),
     agent_only = "agents read one block (06 §8.1 item 9); the window reads fx.get, which has them whole",
 )]
 pub(crate) fn fx_block_get(cx: &mut Cx, p: GetParams) -> Result<BlockOut, CommandError> {
@@ -682,7 +682,7 @@ pub(crate) fn precheck_add(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     scopes = [edit],
     undo = "Add Particle Block",
     needs_project,
-    example(title = "Hail from frame 12 on in the Snowfall effect", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snowfall\"", "frame": 12, "type": "hail"}"#),
+    example(title = "Hail from frame 12 on in the Snow effect", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snow\"", "frame": 12, "type": "hail"}"#),
     gui = "Properties: a particle effect's Add Block (06 §3.8.2; M7 C7.3b)",
 )]
 pub(crate) fn fx_block_add(cx: &mut Cx, p: AddParams) -> Result<AddResult, CommandError> {
@@ -796,7 +796,7 @@ pub(crate) fn precheck_remove(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     scopes = [edit],
     undo = "Remove Particle Block",
     needs_project,
-    example(title = "The block of the Snowfall effect at frame 20", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snowfall\"", "frame": 20}"#),
+    example(title = "The block of the Snow effect at frame 30", params = r#"{"effectId": "scene:\"Intro\"/element:\"Snow\"", "frame": 30}"#),
     gui = "Properties: a particle effect's Remove Block (06 §3.8.2; M7 C7.3b)",
 )]
 pub(crate) fn fx_block_remove(cx: &mut Cx, p: RemoveParams) -> Result<RemoveResult, CommandError> {
@@ -891,7 +891,7 @@ fn in_range(
     scopes = [edit],
     undo = "Change Particle Settings",
     needs_project,
-    example(title = "The Snowfall effect's first block with a pre-roll of 40 frames", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snowfall\"/particleBlock:#1", "values": {"simulationStart": -39}}"#),
+    example(title = "The Snow effect's first block with a pre-roll of 40 frames", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1", "values": {"simulationStart": -39}}"#),
     gui = "Properties: a particle effect's fields (06 §3.8.3; M7 C7.3b)",
 )]
 pub(crate) fn fx_block_set(cx: &mut Cx, p: SetParams) -> Result<SetResult, CommandError> {
@@ -1011,7 +1011,7 @@ fn load(open: &mut Open, kind: Kind) -> Result<(), CommandError> {
     scopes = [edit],
     undo = "Change Particle Type",
     needs_project,
-    example(title = "The Snowfall effect's first block as rain", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snowfall\"/particleBlock:#1", "type": "rain"}"#),
+    example(title = "The Snow effect's first block as rain", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1", "type": "rain"}"#),
     gui = "Properties: a particle effect's type and variant (06 §3.8.3; M7 C7.3b)",
 )]
 pub(crate) fn fx_block_type_set(cx: &mut Cx, p: TypeSetParams) -> Result<BlockResult, CommandError> {
@@ -1048,7 +1048,7 @@ pub(crate) struct SeedResult {
     scopes = [edit],
     undo = "Change Particle Seed",
     needs_project,
-    example(title = "Another snowfall of the same kind", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snowfall\"/particleBlock:#1"}"#),
+    example(title = "Another snowfall of the same kind", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1"}"#),
     gui = "Properties: a particle effect's seed and New Seed (06 §3.8.3; M7 C7.3b)",
 )]
 pub(crate) fn fx_block_seed_set(cx: &mut Cx, p: SeedSetParams) -> Result<SeedResult, CommandError> {
@@ -1091,7 +1091,7 @@ pub(crate) struct DefaultsParams {
     scopes = [edit],
     undo = "Reset to Defaults",
     needs_project,
-    example(title = "The Snowfall effect's first block as a new snow block is", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snowfall\"/particleBlock:#1"}"#),
+    example(title = "The Snow effect's first block as a new snow block is", params = r#"{"blockId": "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1"}"#),
     gui = "Properties: a particle effect's Reset to Defaults (06 §2.11; M7 C7.3b)",
 )]
 pub(crate) fn fx_block_defaults_apply(cx: &mut Cx, p: DefaultsParams) -> Result<BlockResult, CommandError> {

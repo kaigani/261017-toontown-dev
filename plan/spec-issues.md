@@ -246,14 +246,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
 - **Question:** define these shapes in the owning section (field names and types).
 
-## SI-030 — `fx.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
+## SI-030 — `fx.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
-- **Section:** 06 and spec A (`fx.*` command rows).
-- **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `fx.block.list` `/result/blocks/*`: a type the section does not define (BlockSummary)
-  - `fx.block.set` `/params/values`: an object whose fields are not listed
-- **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
-- **Question:** define these shapes in the owning section (field names and types).
+- **Resolved:** no placeholder remains in `fx.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
 ## SI-031 — `import.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
@@ -3478,6 +3473,16 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Interim:** what `anim.function.key.add` does: the value stays at the new frame and at the old keys, the new key starts
   a segment of the kind new keys get, and the values between change. The curve type and the presets shown are the
   person's choice; a completion does not change them. The answer names the function.
+
+## SI-275 — A block's keyframed values and the function editor (M7 C7.3a; interim)
+
+- **Sections:** 06 §2.10 (keyframes of an effect), 06 §3.8.4 and the record's `{keyframes: [{frame, value}]}`; 05 §10 (functions).
+- **What is open:** a block's eight animatable values are stored as a list of frames and values, with no curve type, no handles and no ids. The function
+  editor and the `anim.function.*` commands work on functions that have all three. 06 does not say that a block's values open there, and not how they run
+  between two keyframes.
+- **Interim:** they go straight from one keyframe to the next. `fx.params.set` and `fx.keyframe.add` refuse another curve type for them by name;
+  `fx.curve.get` answers them as linear curves; `anim.function.list` does not list them, and a block's fields have no button that opens the function editor.
+- **Question:** should a block's values have the curve types and the editor that every other effect's parameters have? It needs a change of the stored record.
 
 ## Spec A additions proposed by M4, for the user
 

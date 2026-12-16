@@ -6264,10 +6264,11 @@ export const COMMAND_INDEX = {
     result: "fx.block.add.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
+        frame: 12,
+        type: "hail",
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.defaults.apply": {
     kind: "action",
@@ -6277,10 +6278,9 @@ export const COMMAND_INDEX = {
     result: "fx.block.defaults.apply.result",
     examples: [
       {
-        blockId: "scene:#1",
+        blockId: "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1",
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.get": {
     kind: "query",
@@ -6290,10 +6290,10 @@ export const COMMAND_INDEX = {
     result: "fx.block.get.result",
     examples: [
       {
-        blockId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
+        frame: 6,
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.list": {
     kind: "query",
@@ -6303,10 +6303,9 @@ export const COMMAND_INDEX = {
     result: "fx.block.list.result",
     examples: [
       {
-        effectId: "scene:#1",
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.remove": {
     kind: "action",
@@ -6315,9 +6314,11 @@ export const COMMAND_INDEX = {
     params: "fx.block.remove.params",
     result: "fx.block.remove.result",
     examples: [
-      {},
+      {
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
+        frame: 30,
+      },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.seed.set": {
     kind: "action",
@@ -6327,10 +6328,9 @@ export const COMMAND_INDEX = {
     result: "fx.block.seed.set.result",
     examples: [
       {
-        blockId: "scene:#1",
+        blockId: "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1",
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.set": {
     kind: "action",
@@ -6340,11 +6340,12 @@ export const COMMAND_INDEX = {
     result: "fx.block.set.result",
     examples: [
       {
-        blockId: "scene:#1",
-        values: {},
+        blockId: "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1",
+        values: {
+          simulationStart: -39,
+        },
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.block.type.set": {
     kind: "action",
@@ -6354,11 +6355,10 @@ export const COMMAND_INDEX = {
     result: "fx.block.type.set.result",
     examples: [
       {
-        blockId: "scene:#1",
-        type: "example",
+        blockId: "scene:\"Intro\"/element:\"Snow\"/particleBlock:#1",
+        type: "rain",
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.changed": {
     kind: "event",
@@ -53555,58 +53555,84 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "fx.block.add.params": {
-    title: "fx.block.add parameters",
+    title: "AddParams",
+    description: "`fx.block.add` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The particle effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
-        type: "integer",
-        description: "Default: current.",
+        description: "The new block's first scene frame (default: the current one): inside a block, which then ends before it, or\njust after the last one.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       type: {
-        type: "string",
-        maxLength: 65536,
+        description: "The particle type (default: that of the block it follows).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       variant: {
-        type: "string",
-        maxLength: 65536,
+        description: "The variant (default: the type's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       presetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A preset to start from.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       seed: {
-        type: "integer",
+        description: "The seed, 0 to 4294967295 (default: a new one).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; frame?: int = current; type?: string; variant?: string; presetId?: id; seed?: int`",
   },
   "fx.block.add.result": {
-    title: "fx.block.add result",
+    title: "AddResult",
+    description: "`{blockId, startFrame, duration}`.",
     type: "object",
     properties: {
       blockId: {
+        description: "The new block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "number",
+        description: "Its first scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       duration: {
-        type: "number",
+        description: "Its frames.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
@@ -53614,1256 +53640,1597 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "startFrame",
       "duration",
     ],
-    "x-spec": "`{blockId, startFrame, duration}`",
-    additionalProperties: false,
   },
   "fx.block.defaults.apply.params": {
-    title: "fx.block.defaults.apply parameters",
+    title: "DefaultsParams",
+    description: "`fx.block.defaults.apply` parameters.",
     type: "object",
     properties: {
       blockId: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       keepTiming: {
+        description: "Keep its pre-roll; without this its simulation starts at its first frame. Its frames stay either way.",
         type: "boolean",
         default: true,
       },
       keepSeed: {
+        description: "Keep its seed; without this it gets a new one.",
         type: "boolean",
         default: true,
       },
     },
+    additionalProperties: false,
     required: [
       "blockId",
     ],
-    additionalProperties: false,
-    "x-spec": "`blockId: id; keepTiming?: bool = true; keepSeed?: bool = true`",
   },
-  "fx.block.defaults.apply.spec.Block": {
+  "fx.block.defaults.apply.BlockOut": {
+    description: "A particle block (06 §8.4). Its frames are scene frames.",
     type: "object",
     properties: {
       id: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "Its place in the effect, 0 the first.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       type: {
-        type: "string",
-        maxLength: 65536,
+        description: "The particle type.",
+        $ref: "#/$defs/fx.block.defaults.apply.ParticleType",
       },
       variant: {
-        anyOf: [
-          {
-            type: "string",
-            maxLength: 65536,
-          },
-          {
-            type: "null",
-          },
+        description: "The variant; `null` for a type without variants.",
+        type: [
+          "string",
+          "null",
         ],
       },
       presetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The preset it was last given; `null` for none.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       seed: {
+        description: "What its random choices come from.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       spriteSetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The built-in artwork; `null` for the type's own.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       static: {
-        type: "object",
-        properties: {
-          background: {
-            type: "string",
-            maxLength: 65536,
-          },
-          simulationStart: {
-            type: "number",
-          },
-          firstFrame: {
-            type: "integer",
-          },
-          duration: {
-            type: "number",
-          },
-          maxParticles: {
-            type: "number",
-          },
-          lifetimeFrames: {
-            type: "integer",
-          },
-          fade: {
-            type: "boolean",
-          },
-          areaWidth: {
-            type: "integer",
-          },
-          areaHeight: {
-            type: "integer",
-          },
-          areaDepth: {
-            type: "number",
-          },
-          floorLevel: {
-            type: "number",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "background",
-          "simulationStart",
-          "firstFrame",
-          "duration",
-          "maxParticles",
-          "lifetimeFrames",
-          "fade",
-          "areaWidth",
-          "areaHeight",
-          "areaDepth",
-          "floorLevel",
-        ],
+        description: "The values that are the same for the whole block.",
+        $ref: "#/$defs/fx.block.defaults.apply.BlockStatic",
       },
       dynamic: {
+        description: "The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`.",
         type: "object",
-        properties: {
-          intensity: {
-            type: "object",
-            properties: {
-              keyframes: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    frame: {
-                      type: "integer",
-                    },
-                    value: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "frame",
-                    "value",
-                  ],
-                },
-                maxItems: 100000,
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "keyframes",
-            ],
-          },
-          scale: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          bounciness: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMin: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMax: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionEW: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionNS: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionFB: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
+        additionalProperties: {
+          $ref: "#/$defs/fx.block.defaults.apply.DynamicParam",
         },
-        additionalProperties: false,
-        required: [
-          "intensity",
-          "scale",
-          "bounciness",
-          "speedMin",
-          "speedMax",
-          "directionEW",
-          "directionNS",
-          "directionFB",
-        ],
       },
     },
-    additionalProperties: false,
     required: [
       "id",
       "index",
       "type",
-      "variant",
-      "presetId",
       "seed",
-      "spriteSetId",
       "static",
       "dynamic",
     ],
-    "x-specSection": "06",
+  },
+  "fx.block.defaults.apply.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
+  },
+  "fx.block.defaults.apply.BlockStatic": {
+    description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
+    type: "object",
+    properties: {
+      background: {
+        description: "Background drawn behind the particles.",
+        $ref: "#/$defs/fx.block.defaults.apply.ParticleBackground",
+      },
+      simulationStart: {
+        description: "First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll).",
+        type: "integer",
+        maximum: 2147483647,
+        "x-unit": "frame",
+        minimum: -2147483648,
+      },
+      firstFrame: {
+        description: "First displayed frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      duration: {
+        description: "Frames the block lasts, ≥ 1.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      maxParticles: {
+        description: "Particle cap (≤ 3000; 50 for fog and cloud).",
+        type: "integer",
+        maximum: 3000,
+        minimum: 0,
+      },
+      lifetimeFrames: {
+        description: "Lifetime in frames: −1 (unlimited) or 0–512.",
+        type: "integer",
+        "x-unit": "frame",
+        minimum: -1,
+        maximum: 512,
+      },
+      fade: {
+        description: "Fade particles out.",
+        type: "boolean",
+      },
+      areaWidth: {
+        description: "Region width 0–1999 particle units.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaHeight: {
+        description: "Region height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaDepth: {
+        description: "Region depth 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      floorLevel: {
+        description: "Floor height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "background",
+      "simulationStart",
+      "firstFrame",
+      "duration",
+      "maxParticles",
+      "lifetimeFrames",
+      "fade",
+      "areaWidth",
+      "areaHeight",
+      "areaDepth",
+      "floorLevel",
+    ],
+  },
+  "fx.block.defaults.apply.ParticleBackground": {
+    description: "Background of a particle block (06 §3.8.3).",
+    oneOf: [
+      {
+        description: "None (default).",
+        type: "string",
+        const: "transparent",
+      },
+      {
+        description: "Dark blue sky gradient.",
+        type: "string",
+        const: "darkSkyGradient",
+      },
+      {
+        description: "Light blue sky gradient.",
+        type: "string",
+        const: "lightSkyGradient",
+      },
+    ],
+  },
+  "fx.block.defaults.apply.DynamicParam": {
+    description: "A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4).",
+    anyOf: [
+      {
+        description: "Constant value.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
+        required: [
+          "value",
+        ],
+      },
+      {
+        description: "Keyframed value.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "Keyframes sorted by frame, at least one.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.block.defaults.apply.FrameValue",
+            },
+            minItems: 1,
+          },
+        },
+        required: [
+          "keyframes",
+        ],
+      },
+    ],
+  },
+  "fx.block.defaults.apply.FrameValue": {
+    description: "A `{frame, value}` keyframe of a dynamic block parameter.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "Absolute scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      value: {
+        description: "Value.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
   },
   "fx.block.defaults.apply.result": {
-    title: "fx.block.defaults.apply result",
+    title: "BlockResult",
+    description: "`{block}`.",
     type: "object",
     properties: {
       block: {
-        $ref: "#/$defs/fx.block.defaults.apply.spec.Block",
+        description: "The block now.",
+        $ref: "#/$defs/fx.block.defaults.apply.BlockOut",
       },
     },
     required: [
       "block",
     ],
-    "x-spec": "`{block: Block}`",
-    additionalProperties: false,
   },
   "fx.block.get.params": {
-    title: "fx.block.get parameters",
+    title: "GetParams",
+    description: "`fx.block.get` parameters: `blockId`, or `effectId` and `frame`.",
     type: "object",
     properties: {
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The block.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       effectId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The particle effect, with `frame`.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       frame: {
-        type: "integer",
+        description: "The scene frame the block shows.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
     additionalProperties: false,
+  },
+  "fx.block.get.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
+  },
+  "fx.block.get.BlockStatic": {
+    description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
+    type: "object",
+    properties: {
+      background: {
+        description: "Background drawn behind the particles.",
+        $ref: "#/$defs/fx.block.get.ParticleBackground",
+      },
+      simulationStart: {
+        description: "First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll).",
+        type: "integer",
+        maximum: 2147483647,
+        "x-unit": "frame",
+        minimum: -2147483648,
+      },
+      firstFrame: {
+        description: "First displayed frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      duration: {
+        description: "Frames the block lasts, ≥ 1.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      maxParticles: {
+        description: "Particle cap (≤ 3000; 50 for fog and cloud).",
+        type: "integer",
+        maximum: 3000,
+        minimum: 0,
+      },
+      lifetimeFrames: {
+        description: "Lifetime in frames: −1 (unlimited) or 0–512.",
+        type: "integer",
+        "x-unit": "frame",
+        minimum: -1,
+        maximum: 512,
+      },
+      fade: {
+        description: "Fade particles out.",
+        type: "boolean",
+      },
+      areaWidth: {
+        description: "Region width 0–1999 particle units.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaHeight: {
+        description: "Region height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaDepth: {
+        description: "Region depth 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      floorLevel: {
+        description: "Floor height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "background",
+      "simulationStart",
+      "firstFrame",
+      "duration",
+      "maxParticles",
+      "lifetimeFrames",
+      "fade",
+      "areaWidth",
+      "areaHeight",
+      "areaDepth",
+      "floorLevel",
+    ],
+  },
+  "fx.block.get.ParticleBackground": {
+    description: "Background of a particle block (06 §3.8.3).",
+    oneOf: [
+      {
+        description: "None (default).",
+        type: "string",
+        const: "transparent",
+      },
+      {
+        description: "Dark blue sky gradient.",
+        type: "string",
+        const: "darkSkyGradient",
+      },
+      {
+        description: "Light blue sky gradient.",
+        type: "string",
+        const: "lightSkyGradient",
+      },
+    ],
+  },
+  "fx.block.get.DynamicParam": {
+    description: "A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4).",
     anyOf: [
       {
+        description: "Constant value.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
         required: [
-          "blockId",
+          "value",
         ],
       },
       {
+        description: "Keyframed value.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "Keyframes sorted by frame, at least one.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.block.get.FrameValue",
+            },
+            minItems: 1,
+          },
+        },
         required: [
-          "effectId",
-          "frame",
+          "keyframes",
         ],
       },
     ],
-    "x-spec": "`blockId: id` or `effectId: id; frame: int`",
   },
-  "fx.block.get.spec.Block": {
+  "fx.block.get.FrameValue": {
+    description: "A `{frame, value}` keyframe of a dynamic block parameter.",
     type: "object",
     properties: {
-      id: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      index: {
+      frame: {
+        description: "Absolute scene frame.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
       },
-      type: {
-        type: "string",
-        maxLength: 65536,
-      },
-      variant: {
-        anyOf: [
-          {
-            type: "string",
-            maxLength: 65536,
-          },
-          {
-            type: "null",
-          },
-        ],
-      },
-      presetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      seed: {
-        type: "integer",
-      },
-      spriteSetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      static: {
-        type: "object",
-        properties: {
-          background: {
-            type: "string",
-            maxLength: 65536,
-          },
-          simulationStart: {
-            type: "number",
-          },
-          firstFrame: {
-            type: "integer",
-          },
-          duration: {
-            type: "number",
-          },
-          maxParticles: {
-            type: "number",
-          },
-          lifetimeFrames: {
-            type: "integer",
-          },
-          fade: {
-            type: "boolean",
-          },
-          areaWidth: {
-            type: "integer",
-          },
-          areaHeight: {
-            type: "integer",
-          },
-          areaDepth: {
-            type: "number",
-          },
-          floorLevel: {
-            type: "number",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "background",
-          "simulationStart",
-          "firstFrame",
-          "duration",
-          "maxParticles",
-          "lifetimeFrames",
-          "fade",
-          "areaWidth",
-          "areaHeight",
-          "areaDepth",
-          "floorLevel",
-        ],
-      },
-      dynamic: {
-        type: "object",
-        properties: {
-          intensity: {
-            type: "object",
-            properties: {
-              keyframes: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    frame: {
-                      type: "integer",
-                    },
-                    value: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "frame",
-                    "value",
-                  ],
-                },
-                maxItems: 100000,
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "keyframes",
-            ],
-          },
-          scale: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          bounciness: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMin: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMax: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionEW: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionNS: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionFB: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "intensity",
-          "scale",
-          "bounciness",
-          "speedMin",
-          "speedMax",
-          "directionEW",
-          "directionNS",
-          "directionFB",
-        ],
+      value: {
+        description: "Value.",
+        type: "number",
       },
     },
     additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
+  },
+  "fx.block.get.result": {
+    title: "BlockOut",
+    description: "A particle block (06 §8.4). Its frames are scene frames.",
+    type: "object",
+    properties: {
+      id: {
+        description: "The block.",
+        type: "string",
+      },
+      index: {
+        description: "Its place in the effect, 0 the first.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      type: {
+        description: "The particle type.",
+        $ref: "#/$defs/fx.block.get.ParticleType",
+      },
+      variant: {
+        description: "The variant; `null` for a type without variants.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      presetId: {
+        description: "The preset it was last given; `null` for none.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      seed: {
+        description: "What its random choices come from.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      spriteSetId: {
+        description: "The built-in artwork; `null` for the type's own.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      static: {
+        description: "The values that are the same for the whole block.",
+        $ref: "#/$defs/fx.block.get.BlockStatic",
+      },
+      dynamic: {
+        description: "The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`.",
+        type: "object",
+        additionalProperties: {
+          $ref: "#/$defs/fx.block.get.DynamicParam",
+        },
+      },
+    },
     required: [
       "id",
       "index",
       "type",
-      "variant",
-      "presetId",
       "seed",
-      "spriteSetId",
       "static",
       "dynamic",
     ],
-    "x-specSection": "06",
-  },
-  "fx.block.get.result": {
-    $ref: "#/$defs/fx.block.get.spec.Block",
-    title: "fx.block.get result",
-    "x-spec": "`Block`",
   },
   "fx.block.list.params": {
-    title: "fx.block.list parameters",
+    title: "ListParams",
+    description: "`fx.block.list` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The particle effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id`",
+  },
+  "fx.block.list.BlockSummary": {
+    description: "A block of `fx.block.list`.",
+    type: "object",
+    properties: {
+      id: {
+        description: "The block.",
+        type: "string",
+      },
+      index: {
+        description: "Its place in the effect, 0 the first.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      type: {
+        description: "The particle type.",
+        $ref: "#/$defs/fx.block.list.ParticleType",
+      },
+      variant: {
+        description: "The variant; `null` for a type without variants.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      presetId: {
+        description: "The preset it was last given; `null` for none.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      seed: {
+        description: "What its random choices come from.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      firstFrame: {
+        description: "Its first scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      duration: {
+        description: "Its frames.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      animated: {
+        description: "Whether a value has a keyframe.",
+        type: "boolean",
+      },
+    },
+    required: [
+      "id",
+      "index",
+      "type",
+      "seed",
+      "firstFrame",
+      "duration",
+      "animated",
+    ],
+  },
+  "fx.block.list.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
   },
   "fx.block.list.result": {
-    title: "fx.block.list result",
+    title: "ListResult",
+    description: "`{blocks}`.",
     type: "object",
     properties: {
       blocks: {
+        description: "In order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {},
-          additionalProperties: false,
-          "x-placeholder": true,
-          description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-          "x-undefinedType": "BlockSummary",
-          "x-specIssue": "SI-030",
+          $ref: "#/$defs/fx.block.list.BlockSummary",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "blocks",
     ],
-    "x-spec": "`{blocks: [BlockSummary]}`",
-    additionalProperties: false,
   },
   "fx.block.remove.params": {
-    title: "fx.block.remove parameters",
+    title: "RemoveParams",
+    description: "`fx.block.remove` parameters: `blockId`; or an effect (default: the current element) and a frame (default: the\ncurrent one).",
     type: "object",
     properties: {
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The block.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       effectId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The particle effect (default: the current element).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       frame: {
-        type: "integer",
+        description: "A scene frame the block shows (default: the current one).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
     additionalProperties: false,
-    "x-spec": "`blockId?: id; effectId?: id; frame?: int`",
   },
   "fx.block.remove.result": {
-    title: "fx.block.remove result",
+    title: "RemoveResult",
+    description: "`{mergedIntoBlockId}`.",
     type: "object",
     properties: {
       mergedIntoBlockId: {
+        description: "The block that has its frames now: the one before it, or after it when it was the first.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "mergedIntoBlockId",
     ],
-    "x-spec": "`{mergedIntoBlockId}`",
-    additionalProperties: false,
   },
   "fx.block.seed.set.params": {
-    title: "fx.block.seed.set parameters",
+    title: "SeedSetParams",
+    description: "`fx.block.seed.set` parameters.",
     type: "object",
     properties: {
       blockId: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       seed: {
-        type: "integer",
-        minimum: 0,
-        maximum: 4294967295,
+        description: "The seed, 0 to 4294967295 (default: a new one).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "blockId",
     ],
-    additionalProperties: false,
-    "x-spec": "`blockId: id; seed?: int (0–4294967295)`",
   },
   "fx.block.seed.set.result": {
-    title: "fx.block.seed.set result",
+    title: "SeedResult",
+    description: "`{seed}`.",
     type: "object",
     properties: {
       seed: {
+        description: "The block's seed now.",
         type: "integer",
+        maximum: 2147483647,
         minimum: 0,
-        maximum: 4294967295,
       },
     },
     required: [
       "seed",
     ],
-    "x-spec": "`{seed}`",
-    additionalProperties: false,
   },
   "fx.block.set.params": {
-    title: "fx.block.set parameters",
+    title: "SetParams",
+    description: "`fx.block.set` parameters.",
     type: "object",
     properties: {
       blockId: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       values: {
+        description: "New values by name: `background`, `simulationStart`, `firstFrame`, `duration`, `maxParticles`,\n`lifetimeFrames`, `fade`, `areaWidth`, `areaHeight`, `areaDepth`, `floorLevel`, `spriteSetId`. The blocks stay\nconsecutive: a first frame moves the end of the block before it, a duration the blocks after it.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-030",
+        additionalProperties: true,
       },
       clamp: {
+        description: "Hold values outside their range to it instead of refusing them. `maxParticles` is always held to its type's\ngreatest.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "blockId",
       "values",
     ],
-    additionalProperties: false,
-    "x-spec": "`blockId: id; values: object; clamp?: bool = false`",
   },
-  "fx.block.set.spec.Block": {
+  "fx.block.set.BlockOut": {
+    description: "A particle block (06 §8.4). Its frames are scene frames.",
     type: "object",
     properties: {
       id: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "Its place in the effect, 0 the first.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       type: {
-        type: "string",
-        maxLength: 65536,
+        description: "The particle type.",
+        $ref: "#/$defs/fx.block.set.ParticleType",
       },
       variant: {
-        anyOf: [
-          {
-            type: "string",
-            maxLength: 65536,
-          },
-          {
-            type: "null",
-          },
+        description: "The variant; `null` for a type without variants.",
+        type: [
+          "string",
+          "null",
         ],
       },
       presetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The preset it was last given; `null` for none.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       seed: {
+        description: "What its random choices come from.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       spriteSetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The built-in artwork; `null` for the type's own.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       static: {
-        type: "object",
-        properties: {
-          background: {
-            type: "string",
-            maxLength: 65536,
-          },
-          simulationStart: {
-            type: "number",
-          },
-          firstFrame: {
-            type: "integer",
-          },
-          duration: {
-            type: "number",
-          },
-          maxParticles: {
-            type: "number",
-          },
-          lifetimeFrames: {
-            type: "integer",
-          },
-          fade: {
-            type: "boolean",
-          },
-          areaWidth: {
-            type: "integer",
-          },
-          areaHeight: {
-            type: "integer",
-          },
-          areaDepth: {
-            type: "number",
-          },
-          floorLevel: {
-            type: "number",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "background",
-          "simulationStart",
-          "firstFrame",
-          "duration",
-          "maxParticles",
-          "lifetimeFrames",
-          "fade",
-          "areaWidth",
-          "areaHeight",
-          "areaDepth",
-          "floorLevel",
-        ],
+        description: "The values that are the same for the whole block.",
+        $ref: "#/$defs/fx.block.set.BlockStatic",
       },
       dynamic: {
+        description: "The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`.",
         type: "object",
-        properties: {
-          intensity: {
-            type: "object",
-            properties: {
-              keyframes: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    frame: {
-                      type: "integer",
-                    },
-                    value: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "frame",
-                    "value",
-                  ],
-                },
-                maxItems: 100000,
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "keyframes",
-            ],
-          },
-          scale: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          bounciness: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMin: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMax: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionEW: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionNS: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionFB: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
+        additionalProperties: {
+          $ref: "#/$defs/fx.block.set.DynamicParam",
         },
-        additionalProperties: false,
-        required: [
-          "intensity",
-          "scale",
-          "bounciness",
-          "speedMin",
-          "speedMax",
-          "directionEW",
-          "directionNS",
-          "directionFB",
-        ],
       },
     },
-    additionalProperties: false,
     required: [
       "id",
       "index",
       "type",
-      "variant",
-      "presetId",
       "seed",
-      "spriteSetId",
       "static",
       "dynamic",
     ],
-    "x-specSection": "06",
+  },
+  "fx.block.set.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
+  },
+  "fx.block.set.BlockStatic": {
+    description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
+    type: "object",
+    properties: {
+      background: {
+        description: "Background drawn behind the particles.",
+        $ref: "#/$defs/fx.block.set.ParticleBackground",
+      },
+      simulationStart: {
+        description: "First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll).",
+        type: "integer",
+        maximum: 2147483647,
+        "x-unit": "frame",
+        minimum: -2147483648,
+      },
+      firstFrame: {
+        description: "First displayed frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      duration: {
+        description: "Frames the block lasts, ≥ 1.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      maxParticles: {
+        description: "Particle cap (≤ 3000; 50 for fog and cloud).",
+        type: "integer",
+        maximum: 3000,
+        minimum: 0,
+      },
+      lifetimeFrames: {
+        description: "Lifetime in frames: −1 (unlimited) or 0–512.",
+        type: "integer",
+        "x-unit": "frame",
+        minimum: -1,
+        maximum: 512,
+      },
+      fade: {
+        description: "Fade particles out.",
+        type: "boolean",
+      },
+      areaWidth: {
+        description: "Region width 0–1999 particle units.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaHeight: {
+        description: "Region height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaDepth: {
+        description: "Region depth 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      floorLevel: {
+        description: "Floor height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "background",
+      "simulationStart",
+      "firstFrame",
+      "duration",
+      "maxParticles",
+      "lifetimeFrames",
+      "fade",
+      "areaWidth",
+      "areaHeight",
+      "areaDepth",
+      "floorLevel",
+    ],
+  },
+  "fx.block.set.ParticleBackground": {
+    description: "Background of a particle block (06 §3.8.3).",
+    oneOf: [
+      {
+        description: "None (default).",
+        type: "string",
+        const: "transparent",
+      },
+      {
+        description: "Dark blue sky gradient.",
+        type: "string",
+        const: "darkSkyGradient",
+      },
+      {
+        description: "Light blue sky gradient.",
+        type: "string",
+        const: "lightSkyGradient",
+      },
+    ],
+  },
+  "fx.block.set.DynamicParam": {
+    description: "A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4).",
+    anyOf: [
+      {
+        description: "Constant value.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
+        required: [
+          "value",
+        ],
+      },
+      {
+        description: "Keyframed value.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "Keyframes sorted by frame, at least one.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.block.set.FrameValue",
+            },
+            minItems: 1,
+          },
+        },
+        required: [
+          "keyframes",
+        ],
+      },
+    ],
+  },
+  "fx.block.set.FrameValue": {
+    description: "A `{frame, value}` keyframe of a dynamic block parameter.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "Absolute scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      value: {
+        description: "Value.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
   },
   "fx.block.set.result": {
-    title: "fx.block.set result",
+    title: "SetResult",
+    description: "`{block, clamped}`.",
     type: "object",
     properties: {
       block: {
-        $ref: "#/$defs/fx.block.set.spec.Block",
+        description: "The block now.",
+        $ref: "#/$defs/fx.block.set.BlockOut",
       },
       clamped: {
+        description: "The values held to their range.",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
       },
     },
     required: [
       "block",
       "clamped",
     ],
-    "x-spec": "`{block: Block, clamped: [string]}`",
-    additionalProperties: false,
   },
   "fx.block.type.set.params": {
-    title: "fx.block.type.set parameters",
+    title: "TypeSetParams",
+    description: "`fx.block.type.set` parameters.",
     type: "object",
     properties: {
       blockId: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       type: {
+        description: "The particle type, one its effect offers.",
         type: "string",
-        maxLength: 65536,
       },
       variant: {
-        type: "string",
-        maxLength: 65536,
+        description: "The variant (default: the type's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "blockId",
       "type",
     ],
-    additionalProperties: false,
-    "x-spec": "`blockId: id; type: string; variant?: string`",
   },
-  "fx.block.type.set.spec.Block": {
+  "fx.block.type.set.BlockOut": {
+    description: "A particle block (06 §8.4). Its frames are scene frames.",
     type: "object",
     properties: {
       id: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "Its place in the effect, 0 the first.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       type: {
-        type: "string",
-        maxLength: 65536,
+        description: "The particle type.",
+        $ref: "#/$defs/fx.block.type.set.ParticleType",
       },
       variant: {
-        anyOf: [
-          {
-            type: "string",
-            maxLength: 65536,
-          },
-          {
-            type: "null",
-          },
+        description: "The variant; `null` for a type without variants.",
+        type: [
+          "string",
+          "null",
         ],
       },
       presetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The preset it was last given; `null` for none.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       seed: {
+        description: "What its random choices come from.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       spriteSetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The built-in artwork; `null` for the type's own.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       static: {
-        type: "object",
-        properties: {
-          background: {
-            type: "string",
-            maxLength: 65536,
-          },
-          simulationStart: {
-            type: "number",
-          },
-          firstFrame: {
-            type: "integer",
-          },
-          duration: {
-            type: "number",
-          },
-          maxParticles: {
-            type: "number",
-          },
-          lifetimeFrames: {
-            type: "integer",
-          },
-          fade: {
-            type: "boolean",
-          },
-          areaWidth: {
-            type: "integer",
-          },
-          areaHeight: {
-            type: "integer",
-          },
-          areaDepth: {
-            type: "number",
-          },
-          floorLevel: {
-            type: "number",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "background",
-          "simulationStart",
-          "firstFrame",
-          "duration",
-          "maxParticles",
-          "lifetimeFrames",
-          "fade",
-          "areaWidth",
-          "areaHeight",
-          "areaDepth",
-          "floorLevel",
-        ],
+        description: "The values that are the same for the whole block.",
+        $ref: "#/$defs/fx.block.type.set.BlockStatic",
       },
       dynamic: {
+        description: "The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`.",
         type: "object",
-        properties: {
-          intensity: {
-            type: "object",
-            properties: {
-              keyframes: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    frame: {
-                      type: "integer",
-                    },
-                    value: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "frame",
-                    "value",
-                  ],
-                },
-                maxItems: 100000,
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "keyframes",
-            ],
-          },
-          scale: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          bounciness: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMin: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          speedMax: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionEW: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionNS: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
-          directionFB: {
-            type: "object",
-            properties: {
-              value: {
-                type: "number",
-              },
-            },
-            additionalProperties: false,
-            required: [
-              "value",
-            ],
-          },
+        additionalProperties: {
+          $ref: "#/$defs/fx.block.type.set.DynamicParam",
         },
-        additionalProperties: false,
-        required: [
-          "intensity",
-          "scale",
-          "bounciness",
-          "speedMin",
-          "speedMax",
-          "directionEW",
-          "directionNS",
-          "directionFB",
-        ],
       },
     },
-    additionalProperties: false,
     required: [
       "id",
       "index",
       "type",
-      "variant",
-      "presetId",
       "seed",
-      "spriteSetId",
       "static",
       "dynamic",
     ],
-    "x-specSection": "06",
+  },
+  "fx.block.type.set.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
+  },
+  "fx.block.type.set.BlockStatic": {
+    description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
+    type: "object",
+    properties: {
+      background: {
+        description: "Background drawn behind the particles.",
+        $ref: "#/$defs/fx.block.type.set.ParticleBackground",
+      },
+      simulationStart: {
+        description: "First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll).",
+        type: "integer",
+        maximum: 2147483647,
+        "x-unit": "frame",
+        minimum: -2147483648,
+      },
+      firstFrame: {
+        description: "First displayed frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      duration: {
+        description: "Frames the block lasts, ≥ 1.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      maxParticles: {
+        description: "Particle cap (≤ 3000; 50 for fog and cloud).",
+        type: "integer",
+        maximum: 3000,
+        minimum: 0,
+      },
+      lifetimeFrames: {
+        description: "Lifetime in frames: −1 (unlimited) or 0–512.",
+        type: "integer",
+        "x-unit": "frame",
+        minimum: -1,
+        maximum: 512,
+      },
+      fade: {
+        description: "Fade particles out.",
+        type: "boolean",
+      },
+      areaWidth: {
+        description: "Region width 0–1999 particle units.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaHeight: {
+        description: "Region height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaDepth: {
+        description: "Region depth 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      floorLevel: {
+        description: "Floor height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "background",
+      "simulationStart",
+      "firstFrame",
+      "duration",
+      "maxParticles",
+      "lifetimeFrames",
+      "fade",
+      "areaWidth",
+      "areaHeight",
+      "areaDepth",
+      "floorLevel",
+    ],
+  },
+  "fx.block.type.set.ParticleBackground": {
+    description: "Background of a particle block (06 §3.8.3).",
+    oneOf: [
+      {
+        description: "None (default).",
+        type: "string",
+        const: "transparent",
+      },
+      {
+        description: "Dark blue sky gradient.",
+        type: "string",
+        const: "darkSkyGradient",
+      },
+      {
+        description: "Light blue sky gradient.",
+        type: "string",
+        const: "lightSkyGradient",
+      },
+    ],
+  },
+  "fx.block.type.set.DynamicParam": {
+    description: "A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4).",
+    anyOf: [
+      {
+        description: "Constant value.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
+        required: [
+          "value",
+        ],
+      },
+      {
+        description: "Keyframed value.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "Keyframes sorted by frame, at least one.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.block.type.set.FrameValue",
+            },
+            minItems: 1,
+          },
+        },
+        required: [
+          "keyframes",
+        ],
+      },
+    ],
+  },
+  "fx.block.type.set.FrameValue": {
+    description: "A `{frame, value}` keyframe of a dynamic block parameter.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "Absolute scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      value: {
+        description: "Value.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
   },
   "fx.block.type.set.result": {
-    title: "fx.block.type.set result",
+    title: "BlockResult",
+    description: "`{block}`.",
     type: "object",
     properties: {
       block: {
-        $ref: "#/$defs/fx.block.type.set.spec.Block",
+        description: "The block now.",
+        $ref: "#/$defs/fx.block.type.set.BlockOut",
       },
     },
     required: [
       "block",
     ],
-    "x-spec": "`{block: Block}`",
-    additionalProperties: false,
   },
   "fx.changed.params": {
     title: "NoParams",
@@ -54972,6 +55339,67 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       },
     ],
   },
+  "fx.create.BlockSpec": {
+    description: "A block of `fx.create`: a block (06 §8.4) without its `id` and `index`, every member optional.",
+    type: "object",
+    properties: {
+      type: {
+        description: "The particle type (default: the effect type's first).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      variant: {
+        description: "The variant (default: the type's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      presetId: {
+        description: "A preset to start from.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      seed: {
+        description: "The seed, 0 to 4294967295 (default: a new one).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
+      },
+      spriteSetId: {
+        description: "Built-in artwork of the type.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      static: {
+        description: "Settings by name. `duration` is 24 frames by default, for the last block what is left of the call's `duration`;\n`firstFrame` follows from the blocks before.",
+        type: "object",
+        additionalProperties: true,
+        default: {},
+      },
+      dynamic: {
+        description: "Keyframed values by name: a number, `{value}` or `{keyframes: [{frame, value}]}` in scene frames.",
+        type: "object",
+        additionalProperties: true,
+        default: {},
+      },
+    },
+    additionalProperties: false,
+  },
   "fx.create.params": {
     title: "CreateParams",
     description: "`fx.create` parameters.",
@@ -55075,13 +55503,14 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: null,
       },
       blocks: {
-        description: "The blocks of a particle effect.",
+        description: "The blocks of a particle effect, one after the other from its first frame (default: one block of the type's first\nparticle type over the whole bar, which `params` then sets).",
         type: [
           "array",
           "null",
         ],
-        items: true,
-        default: null,
+        items: {
+          $ref: "#/$defs/fx.create.BlockSpec",
+        },
       },
     },
     additionalProperties: false,
@@ -55162,7 +55591,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       functionId: {
-        description: "The stored curve (`null` while the parameter is constant).",
+        description: "The stored curve (`null` while the parameter is constant, and for every value of a particle block: its\nkeyframes are the fx.keyframe commands').",
         type: [
           "string",
           "null",
@@ -55485,6 +55914,300 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       },
     ],
   },
+  "fx.get.BlockOut": {
+    description: "A particle block (06 §8.4). Its frames are scene frames.",
+    type: "object",
+    properties: {
+      id: {
+        description: "The block.",
+        type: "string",
+      },
+      index: {
+        description: "Its place in the effect, 0 the first.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      type: {
+        description: "The particle type.",
+        $ref: "#/$defs/fx.get.ParticleType",
+      },
+      variant: {
+        description: "The variant; `null` for a type without variants.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      presetId: {
+        description: "The preset it was last given; `null` for none.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      seed: {
+        description: "What its random choices come from.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      spriteSetId: {
+        description: "The built-in artwork; `null` for the type's own.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      static: {
+        description: "The values that are the same for the whole block.",
+        $ref: "#/$defs/fx.get.BlockStatic",
+      },
+      dynamic: {
+        description: "The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`.",
+        type: "object",
+        additionalProperties: {
+          $ref: "#/$defs/fx.get.DynamicParam",
+        },
+      },
+    },
+    required: [
+      "id",
+      "index",
+      "type",
+      "seed",
+      "static",
+      "dynamic",
+    ],
+  },
+  "fx.get.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
+  },
+  "fx.get.BlockStatic": {
+    description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
+    type: "object",
+    properties: {
+      background: {
+        description: "Background drawn behind the particles.",
+        $ref: "#/$defs/fx.get.ParticleBackground",
+      },
+      simulationStart: {
+        description: "First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll).",
+        type: "integer",
+        maximum: 2147483647,
+        "x-unit": "frame",
+        minimum: -2147483648,
+      },
+      firstFrame: {
+        description: "First displayed frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      duration: {
+        description: "Frames the block lasts, ≥ 1.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      maxParticles: {
+        description: "Particle cap (≤ 3000; 50 for fog and cloud).",
+        type: "integer",
+        maximum: 3000,
+        minimum: 0,
+      },
+      lifetimeFrames: {
+        description: "Lifetime in frames: −1 (unlimited) or 0–512.",
+        type: "integer",
+        "x-unit": "frame",
+        minimum: -1,
+        maximum: 512,
+      },
+      fade: {
+        description: "Fade particles out.",
+        type: "boolean",
+      },
+      areaWidth: {
+        description: "Region width 0–1999 particle units.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaHeight: {
+        description: "Region height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      areaDepth: {
+        description: "Region depth 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+      floorLevel: {
+        description: "Floor height 0–1999.",
+        type: "number",
+        maximum: 1999,
+        minimum: 0,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "background",
+      "simulationStart",
+      "firstFrame",
+      "duration",
+      "maxParticles",
+      "lifetimeFrames",
+      "fade",
+      "areaWidth",
+      "areaHeight",
+      "areaDepth",
+      "floorLevel",
+    ],
+  },
+  "fx.get.ParticleBackground": {
+    description: "Background of a particle block (06 §3.8.3).",
+    oneOf: [
+      {
+        description: "None (default).",
+        type: "string",
+        const: "transparent",
+      },
+      {
+        description: "Dark blue sky gradient.",
+        type: "string",
+        const: "darkSkyGradient",
+      },
+      {
+        description: "Light blue sky gradient.",
+        type: "string",
+        const: "lightSkyGradient",
+      },
+    ],
+  },
+  "fx.get.DynamicParam": {
+    description: "A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4).",
+    anyOf: [
+      {
+        description: "Constant value.",
+        type: "object",
+        properties: {
+          value: {
+            description: "The value.",
+            type: "number",
+          },
+        },
+        required: [
+          "value",
+        ],
+      },
+      {
+        description: "Keyframed value.",
+        type: "object",
+        properties: {
+          keyframes: {
+            description: "Keyframes sorted by frame, at least one.",
+            type: "array",
+            items: {
+              $ref: "#/$defs/fx.get.FrameValue",
+            },
+            minItems: 1,
+          },
+        },
+        required: [
+          "keyframes",
+        ],
+      },
+    ],
+  },
+  "fx.get.FrameValue": {
+    description: "A `{frame, value}` keyframe of a dynamic block parameter.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "Absolute scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 1,
+        "x-unit": "frame",
+      },
+      value: {
+        description: "Value.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "frame",
+      "value",
+    ],
+  },
   "fx.get.result": {
     title: "EffectOut",
     description: "An effect (06 §8.3).",
@@ -55576,7 +56299,9 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
           "array",
           "null",
         ],
-        items: true,
+        items: {
+          $ref: "#/$defs/fx.get.BlockOut",
+        },
       },
       curves: {
         description: "With `includeCurves`: the stored channel of each animated parameter, its keys in local frames.",
@@ -56387,7 +57112,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: -9223372036854775808n,
       },
       blockId: {
-        description: "A block of a particle effect.",
+        description: "A block of a particle effect (default: the one that shows the frame).",
         type: [
           "string",
           "null",
@@ -56415,7 +57140,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "boolean",
       },
       derived: {
-        description: "`active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha;\n`add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's\nspace, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow\nand its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields.",
+        description: "`active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha;\n`add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's\nspace, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow\nand its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields. Particles:\n`blockId`.",
       },
     },
     required: [
@@ -59131,10 +59856,30 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 2147483647,
         minimum: 0,
       },
+      variants: {
+        description: "Its variants, the default first; empty for a type without.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      paramsSchema: {
+        description: "A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit`\nbeside the usual members. The frames have no default.",
+      },
+      constants: {
+        description: "The numbers of its behaviour that no command changes.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/fx.types.get.TypeConstant",
+        },
+      },
     },
     required: [
       "type",
       "maxParticles",
+      "variants",
+      "paramsSchema",
+      "constants",
     ],
   },
   "fx.types.get.ParticleType": {
@@ -59200,6 +59945,29 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
         const: "celestial",
       },
+    ],
+  },
+  "fx.types.get.TypeConstant": {
+    description: "A number of a particle type's own.",
+    type: "object",
+    properties: {
+      name: {
+        description: "Its name.",
+        type: "string",
+      },
+      value: {
+        description: "Its value.",
+        type: "number",
+      },
+      about: {
+        description: "What it is.",
+        type: "string",
+      },
+    },
+    required: [
+      "name",
+      "value",
+      "about",
     ],
   },
   "fx.types.get.result": {
@@ -59435,10 +60203,30 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 2147483647,
         minimum: 0,
       },
+      variants: {
+        description: "Its variants, the default first; empty for a type without.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      paramsSchema: {
+        description: "A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit`\nbeside the usual members. The frames have no default.",
+      },
+      constants: {
+        description: "The numbers of its behaviour that no command changes.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/fx.types.list.TypeConstant",
+        },
+      },
     },
     required: [
       "type",
       "maxParticles",
+      "variants",
+      "paramsSchema",
+      "constants",
     ],
   },
   "fx.types.list.ParticleType": {
@@ -59504,6 +60292,29 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
         const: "celestial",
       },
+    ],
+  },
+  "fx.types.list.TypeConstant": {
+    description: "A number of a particle type's own.",
+    type: "object",
+    properties: {
+      name: {
+        description: "Its name.",
+        type: "string",
+      },
+      value: {
+        description: "Its value.",
+        type: "number",
+      },
+      about: {
+        description: "What it is.",
+        type: "string",
+      },
+    },
+    required: [
+      "name",
+      "value",
+      "about",
     ],
   },
   "fx.types.list.result": {
@@ -98333,320 +99144,441 @@ export interface fx_allEffects_set_result {
   enabled: boolean;
 }
 
+/** `fx.block.add` parameters. */
 export interface fx_block_add_params {
-  /** object ID or path reference (10 §3) */
+  /** The particle effect. */
   effectId: string;
-  /** Default: current. */
-  frame?: number | bigint;
-  type?: string;
-  variant?: string;
-  /** object ID or path reference (10 §3) */
-  presetId?: string;
-  seed?: number | bigint;
+  /** The new block's first scene frame (default: the current one): inside a block, which then ends before it, or just after the last one. */
+  frame?: number | bigint | null;
+  /** The particle type (default: that of the block it follows). */
+  type?: string | null;
+  /** The variant (default: the type's). */
+  variant?: string | null;
+  /** A preset to start from. */
+  presetId?: string | null;
+  /** The seed, 0 to 4294967295 (default: a new one). */
+  seed?: number | bigint | null;
 }
 
+/** `{blockId, startFrame, duration}`. */
 export interface fx_block_add_result {
-  /** object ID or path reference (10 §3) */
+  /** The new block. */
   blockId: string;
+  /** Its first scene frame. */
   startFrame: number;
+  /** Its frames. */
   duration: number;
 }
 
+/** `fx.block.defaults.apply` parameters. */
 export interface fx_block_defaults_apply_params {
-  /** object ID or path reference (10 §3) */
+  /** The block. */
   blockId: string;
+  /** Keep its pre-roll; without this its simulation starts at its first frame. Its frames stay either way. */
   keepTiming?: boolean;
+  /** Keep its seed; without this it gets a new one. */
   keepSeed?: boolean;
 }
 
-export interface fx_block_defaults_apply_spec_Block {
-  /** object ID or path reference (10 §3) */
+/** A particle block (06 §8.4). Its frames are scene frames. */
+export interface fx_block_defaults_apply_BlockOut {
+  /** The block. */
   id: string;
-  index: number | bigint;
-  type: string;
-  variant: string | null;
-  /** object ID or path reference (10 §3) */
-  presetId: string;
-  seed: number | bigint;
-  /** object ID or path reference (10 §3) */
-  spriteSetId: string;
-  static: {
-    background: string;
-    simulationStart: number;
-    firstFrame: number | bigint;
-    duration: number;
-    maxParticles: number;
-    lifetimeFrames: number | bigint;
-    fade: boolean;
-    areaWidth: number | bigint;
-    areaHeight: number | bigint;
-    areaDepth: number;
-    floorLevel: number;
-  };
-  dynamic: {
-    intensity: {
-      keyframes: ({
-        frame: number | bigint;
-        value: number;
-      })[];
-    };
-    scale: {
-      value: number;
-    };
-    bounciness: {
-      value: number;
-    };
-    speedMin: {
-      value: number;
-    };
-    speedMax: {
-      value: number;
-    };
-    directionEW: {
-      value: number;
-    };
-    directionNS: {
-      value: number;
-    };
-    directionFB: {
-      value: number;
-    };
-  };
+  /** Its place in the effect, 0 the first. */
+  index: number;
+  /** The particle type. */
+  type: fx_block_defaults_apply_ParticleType;
+  /** The variant; `null` for a type without variants. */
+  variant?: string | null;
+  /** The preset it was last given; `null` for none. */
+  presetId?: string | null;
+  /** What its random choices come from. */
+  seed: number;
+  /** The built-in artwork; `null` for the type's own. */
+  spriteSetId?: string | null;
+  /** The values that are the same for the whole block. */
+  static: fx_block_defaults_apply_BlockStatic;
+  /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
+  dynamic: Record<string, fx_block_defaults_apply_DynamicParam>;
 }
 
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_block_defaults_apply_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
+export interface fx_block_defaults_apply_BlockStatic {
+  /** Background drawn behind the particles. */
+  background: fx_block_defaults_apply_ParticleBackground;
+  /** First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll). */
+  simulationStart: number;
+  /** First displayed frame. */
+  firstFrame: number;
+  /** Frames the block lasts, ≥ 1. */
+  duration: number;
+  /** Particle cap (≤ 3000; 50 for fog and cloud). */
+  maxParticles: number;
+  /** Lifetime in frames: −1 (unlimited) or 0–512. */
+  lifetimeFrames: number;
+  /** Fade particles out. */
+  fade: boolean;
+  /** Region width 0–1999 particle units. */
+  areaWidth: number;
+  /** Region height 0–1999. */
+  areaHeight: number;
+  /** Region depth 0–1999. */
+  areaDepth: number;
+  /** Floor height 0–1999. */
+  floorLevel: number;
+}
+
+/** Background of a particle block (06 §3.8.3). */
+export type fx_block_defaults_apply_ParticleBackground = 'transparent' | 'darkSkyGradient' | 'lightSkyGradient';
+
+/** A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4). */
+export type fx_block_defaults_apply_DynamicParam = {
+  /** The value. */
+  value: number;
+} | {
+  /** Keyframes sorted by frame, at least one. */
+  keyframes: fx_block_defaults_apply_FrameValue[];
+};
+
+/** A `{frame, value}` keyframe of a dynamic block parameter. */
+export interface fx_block_defaults_apply_FrameValue {
+  /** Absolute scene frame. */
+  frame: number;
+  /** Value. */
+  value: number;
+}
+
+/** `{block}`. */
 export interface fx_block_defaults_apply_result {
-  block: fx_block_defaults_apply_spec_Block;
+  /** The block now. */
+  block: fx_block_defaults_apply_BlockOut;
 }
 
+/** `fx.block.get` parameters: `blockId`, or `effectId` and `frame`. */
 export interface fx_block_get_params {
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  /** object ID or path reference (10 §3) */
-  effectId?: string;
-  frame?: number | bigint;
+  /** The block. */
+  blockId?: string | null;
+  /** The particle effect, with `frame`. */
+  effectId?: string | null;
+  /** The scene frame the block shows. */
+  frame?: number | bigint | null;
 }
 
-export interface fx_block_get_spec_Block {
-  /** object ID or path reference (10 §3) */
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_block_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
+export interface fx_block_get_BlockStatic {
+  /** Background drawn behind the particles. */
+  background: fx_block_get_ParticleBackground;
+  /** First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll). */
+  simulationStart: number;
+  /** First displayed frame. */
+  firstFrame: number;
+  /** Frames the block lasts, ≥ 1. */
+  duration: number;
+  /** Particle cap (≤ 3000; 50 for fog and cloud). */
+  maxParticles: number;
+  /** Lifetime in frames: −1 (unlimited) or 0–512. */
+  lifetimeFrames: number;
+  /** Fade particles out. */
+  fade: boolean;
+  /** Region width 0–1999 particle units. */
+  areaWidth: number;
+  /** Region height 0–1999. */
+  areaHeight: number;
+  /** Region depth 0–1999. */
+  areaDepth: number;
+  /** Floor height 0–1999. */
+  floorLevel: number;
+}
+
+/** Background of a particle block (06 §3.8.3). */
+export type fx_block_get_ParticleBackground = 'transparent' | 'darkSkyGradient' | 'lightSkyGradient';
+
+/** A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4). */
+export type fx_block_get_DynamicParam = {
+  /** The value. */
+  value: number;
+} | {
+  /** Keyframes sorted by frame, at least one. */
+  keyframes: fx_block_get_FrameValue[];
+};
+
+/** A `{frame, value}` keyframe of a dynamic block parameter. */
+export interface fx_block_get_FrameValue {
+  /** Absolute scene frame. */
+  frame: number;
+  /** Value. */
+  value: number;
+}
+
+/** A particle block (06 §8.4). Its frames are scene frames. */
+export interface fx_block_get_result {
+  /** The block. */
   id: string;
-  index: number | bigint;
-  type: string;
-  variant: string | null;
-  /** object ID or path reference (10 §3) */
-  presetId: string;
-  seed: number | bigint;
-  /** object ID or path reference (10 §3) */
-  spriteSetId: string;
-  static: {
-    background: string;
-    simulationStart: number;
-    firstFrame: number | bigint;
-    duration: number;
-    maxParticles: number;
-    lifetimeFrames: number | bigint;
-    fade: boolean;
-    areaWidth: number | bigint;
-    areaHeight: number | bigint;
-    areaDepth: number;
-    floorLevel: number;
-  };
-  dynamic: {
-    intensity: {
-      keyframes: ({
-        frame: number | bigint;
-        value: number;
-      })[];
-    };
-    scale: {
-      value: number;
-    };
-    bounciness: {
-      value: number;
-    };
-    speedMin: {
-      value: number;
-    };
-    speedMax: {
-      value: number;
-    };
-    directionEW: {
-      value: number;
-    };
-    directionNS: {
-      value: number;
-    };
-    directionFB: {
-      value: number;
-    };
-  };
+  /** Its place in the effect, 0 the first. */
+  index: number;
+  /** The particle type. */
+  type: fx_block_get_ParticleType;
+  /** The variant; `null` for a type without variants. */
+  variant?: string | null;
+  /** The preset it was last given; `null` for none. */
+  presetId?: string | null;
+  /** What its random choices come from. */
+  seed: number;
+  /** The built-in artwork; `null` for the type's own. */
+  spriteSetId?: string | null;
+  /** The values that are the same for the whole block. */
+  static: fx_block_get_BlockStatic;
+  /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
+  dynamic: Record<string, fx_block_get_DynamicParam>;
 }
 
-export type fx_block_get_result = fx_block_get_spec_Block;
-
+/** `fx.block.list` parameters. */
 export interface fx_block_list_params {
-  /** object ID or path reference (10 §3) */
+  /** The particle effect. */
   effectId: string;
 }
 
+/** A block of `fx.block.list`. */
+export interface fx_block_list_BlockSummary {
+  /** The block. */
+  id: string;
+  /** Its place in the effect, 0 the first. */
+  index: number;
+  /** The particle type. */
+  type: fx_block_list_ParticleType;
+  /** The variant; `null` for a type without variants. */
+  variant?: string | null;
+  /** The preset it was last given; `null` for none. */
+  presetId?: string | null;
+  /** What its random choices come from. */
+  seed: number;
+  /** Its first scene frame. */
+  firstFrame: number;
+  /** Its frames. */
+  duration: number;
+  /** Whether a value has a keyframe. */
+  animated: boolean;
+}
+
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_block_list_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** `{blocks}`. */
 export interface fx_block_list_result {
-  blocks: (Record<string, unknown>)[];
+  /** In order. */
+  blocks: fx_block_list_BlockSummary[];
 }
 
+/** `fx.block.remove` parameters: `blockId`; or an effect (default: the current element) and a frame (default: the current one). */
 export interface fx_block_remove_params {
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  /** object ID or path reference (10 §3) */
-  effectId?: string;
-  frame?: number | bigint;
+  /** The block. */
+  blockId?: string | null;
+  /** The particle effect (default: the current element). */
+  effectId?: string | null;
+  /** A scene frame the block shows (default: the current one). */
+  frame?: number | bigint | null;
 }
 
+/** `{mergedIntoBlockId}`. */
 export interface fx_block_remove_result {
-  /** object ID or path reference (10 §3) */
+  /** The block that has its frames now: the one before it, or after it when it was the first. */
   mergedIntoBlockId: string;
 }
 
+/** `fx.block.seed.set` parameters. */
 export interface fx_block_seed_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The block. */
   blockId: string;
-  seed?: number;
+  /** The seed, 0 to 4294967295 (default: a new one). */
+  seed?: number | bigint | null;
 }
 
+/** `{seed}`. */
 export interface fx_block_seed_set_result {
+  /** The block's seed now. */
   seed: number;
 }
 
+/** `fx.block.set` parameters. */
 export interface fx_block_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The block. */
   blockId: string;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
+  /** New values by name: `background`, `simulationStart`, `firstFrame`, `duration`, `maxParticles`, `lifetimeFrames`, `fade`, `areaWidth`, `areaHeight`, `areaDepth`, `floorLevel`, `spriteSetId`. The blocks stay consecutive: a first frame moves the end of the block before it, a duration the blocks after it. */
   values: Record<string, unknown>;
+  /** Hold values outside their range to it instead of refusing them. `maxParticles` is always held to its type's greatest. */
   clamp?: boolean;
 }
 
-export interface fx_block_set_spec_Block {
-  /** object ID or path reference (10 §3) */
+/** A particle block (06 §8.4). Its frames are scene frames. */
+export interface fx_block_set_BlockOut {
+  /** The block. */
   id: string;
-  index: number | bigint;
-  type: string;
-  variant: string | null;
-  /** object ID or path reference (10 §3) */
-  presetId: string;
-  seed: number | bigint;
-  /** object ID or path reference (10 §3) */
-  spriteSetId: string;
-  static: {
-    background: string;
-    simulationStart: number;
-    firstFrame: number | bigint;
-    duration: number;
-    maxParticles: number;
-    lifetimeFrames: number | bigint;
-    fade: boolean;
-    areaWidth: number | bigint;
-    areaHeight: number | bigint;
-    areaDepth: number;
-    floorLevel: number;
-  };
-  dynamic: {
-    intensity: {
-      keyframes: ({
-        frame: number | bigint;
-        value: number;
-      })[];
-    };
-    scale: {
-      value: number;
-    };
-    bounciness: {
-      value: number;
-    };
-    speedMin: {
-      value: number;
-    };
-    speedMax: {
-      value: number;
-    };
-    directionEW: {
-      value: number;
-    };
-    directionNS: {
-      value: number;
-    };
-    directionFB: {
-      value: number;
-    };
-  };
+  /** Its place in the effect, 0 the first. */
+  index: number;
+  /** The particle type. */
+  type: fx_block_set_ParticleType;
+  /** The variant; `null` for a type without variants. */
+  variant?: string | null;
+  /** The preset it was last given; `null` for none. */
+  presetId?: string | null;
+  /** What its random choices come from. */
+  seed: number;
+  /** The built-in artwork; `null` for the type's own. */
+  spriteSetId?: string | null;
+  /** The values that are the same for the whole block. */
+  static: fx_block_set_BlockStatic;
+  /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
+  dynamic: Record<string, fx_block_set_DynamicParam>;
 }
 
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_block_set_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
+export interface fx_block_set_BlockStatic {
+  /** Background drawn behind the particles. */
+  background: fx_block_set_ParticleBackground;
+  /** First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll). */
+  simulationStart: number;
+  /** First displayed frame. */
+  firstFrame: number;
+  /** Frames the block lasts, ≥ 1. */
+  duration: number;
+  /** Particle cap (≤ 3000; 50 for fog and cloud). */
+  maxParticles: number;
+  /** Lifetime in frames: −1 (unlimited) or 0–512. */
+  lifetimeFrames: number;
+  /** Fade particles out. */
+  fade: boolean;
+  /** Region width 0–1999 particle units. */
+  areaWidth: number;
+  /** Region height 0–1999. */
+  areaHeight: number;
+  /** Region depth 0–1999. */
+  areaDepth: number;
+  /** Floor height 0–1999. */
+  floorLevel: number;
+}
+
+/** Background of a particle block (06 §3.8.3). */
+export type fx_block_set_ParticleBackground = 'transparent' | 'darkSkyGradient' | 'lightSkyGradient';
+
+/** A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4). */
+export type fx_block_set_DynamicParam = {
+  /** The value. */
+  value: number;
+} | {
+  /** Keyframes sorted by frame, at least one. */
+  keyframes: fx_block_set_FrameValue[];
+};
+
+/** A `{frame, value}` keyframe of a dynamic block parameter. */
+export interface fx_block_set_FrameValue {
+  /** Absolute scene frame. */
+  frame: number;
+  /** Value. */
+  value: number;
+}
+
+/** `{block, clamped}`. */
 export interface fx_block_set_result {
-  block: fx_block_set_spec_Block;
+  /** The block now. */
+  block: fx_block_set_BlockOut;
+  /** The values held to their range. */
   clamped: string[];
 }
 
+/** `fx.block.type.set` parameters. */
 export interface fx_block_type_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The block. */
   blockId: string;
+  /** The particle type, one its effect offers. */
   type: string;
-  variant?: string;
+  /** The variant (default: the type's). */
+  variant?: string | null;
 }
 
-export interface fx_block_type_set_spec_Block {
-  /** object ID or path reference (10 §3) */
+/** A particle block (06 §8.4). Its frames are scene frames. */
+export interface fx_block_type_set_BlockOut {
+  /** The block. */
   id: string;
-  index: number | bigint;
-  type: string;
-  variant: string | null;
-  /** object ID or path reference (10 §3) */
-  presetId: string;
-  seed: number | bigint;
-  /** object ID or path reference (10 §3) */
-  spriteSetId: string;
-  static: {
-    background: string;
-    simulationStart: number;
-    firstFrame: number | bigint;
-    duration: number;
-    maxParticles: number;
-    lifetimeFrames: number | bigint;
-    fade: boolean;
-    areaWidth: number | bigint;
-    areaHeight: number | bigint;
-    areaDepth: number;
-    floorLevel: number;
-  };
-  dynamic: {
-    intensity: {
-      keyframes: ({
-        frame: number | bigint;
-        value: number;
-      })[];
-    };
-    scale: {
-      value: number;
-    };
-    bounciness: {
-      value: number;
-    };
-    speedMin: {
-      value: number;
-    };
-    speedMax: {
-      value: number;
-    };
-    directionEW: {
-      value: number;
-    };
-    directionNS: {
-      value: number;
-    };
-    directionFB: {
-      value: number;
-    };
-  };
+  /** Its place in the effect, 0 the first. */
+  index: number;
+  /** The particle type. */
+  type: fx_block_type_set_ParticleType;
+  /** The variant; `null` for a type without variants. */
+  variant?: string | null;
+  /** The preset it was last given; `null` for none. */
+  presetId?: string | null;
+  /** What its random choices come from. */
+  seed: number;
+  /** The built-in artwork; `null` for the type's own. */
+  spriteSetId?: string | null;
+  /** The values that are the same for the whole block. */
+  static: fx_block_type_set_BlockStatic;
+  /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
+  dynamic: Record<string, fx_block_type_set_DynamicParam>;
 }
 
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_block_type_set_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
+export interface fx_block_type_set_BlockStatic {
+  /** Background drawn behind the particles. */
+  background: fx_block_type_set_ParticleBackground;
+  /** First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll). */
+  simulationStart: number;
+  /** First displayed frame. */
+  firstFrame: number;
+  /** Frames the block lasts, ≥ 1. */
+  duration: number;
+  /** Particle cap (≤ 3000; 50 for fog and cloud). */
+  maxParticles: number;
+  /** Lifetime in frames: −1 (unlimited) or 0–512. */
+  lifetimeFrames: number;
+  /** Fade particles out. */
+  fade: boolean;
+  /** Region width 0–1999 particle units. */
+  areaWidth: number;
+  /** Region height 0–1999. */
+  areaHeight: number;
+  /** Region depth 0–1999. */
+  areaDepth: number;
+  /** Floor height 0–1999. */
+  floorLevel: number;
+}
+
+/** Background of a particle block (06 §3.8.3). */
+export type fx_block_type_set_ParticleBackground = 'transparent' | 'darkSkyGradient' | 'lightSkyGradient';
+
+/** A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4). */
+export type fx_block_type_set_DynamicParam = {
+  /** The value. */
+  value: number;
+} | {
+  /** Keyframes sorted by frame, at least one. */
+  keyframes: fx_block_type_set_FrameValue[];
+};
+
+/** A `{frame, value}` keyframe of a dynamic block parameter. */
+export interface fx_block_type_set_FrameValue {
+  /** Absolute scene frame. */
+  frame: number;
+  /** Value. */
+  value: number;
+}
+
+/** `{block}`. */
 export interface fx_block_type_set_result {
-  block: fx_block_type_set_spec_Block;
+  /** The block now. */
+  block: fx_block_type_set_BlockOut;
 }
 
 /** No parameters. */
@@ -98667,6 +99599,24 @@ export interface fx_changed_result {
 
 /** An effect type as the `fx` commands name it (06 §2.1). */
 export type fx_create_FxType = 'skeleton' | 'colourTransform' | 'clipping' | 'dropShadow' | 'blur' | 'shake' | 'natureParticles' | 'actionParticles';
+
+/** A block of `fx.create`: a block (06 §8.4) without its `id` and `index`, every member optional. */
+export interface fx_create_BlockSpec {
+  /** The particle type (default: the effect type's first). */
+  type?: string | null;
+  /** The variant (default: the type's). */
+  variant?: string | null;
+  /** A preset to start from. */
+  presetId?: string | null;
+  /** The seed, 0 to 4294967295 (default: a new one). */
+  seed?: number | bigint | null;
+  /** Built-in artwork of the type. */
+  spriteSetId?: string | null;
+  /** Settings by name. `duration` is 24 frames by default, for the last block what is left of the call's `duration`; `firstFrame` follows from the blocks before. */
+  static?: Record<string, unknown>;
+  /** Keyframed values by name: a number, `{value}` or `{keyframes: [{frame, value}]}` in scene frames. */
+  dynamic?: Record<string, unknown>;
+}
 
 /** `fx.create` parameters. */
 export interface fx_create_params {
@@ -98694,8 +99644,8 @@ export interface fx_create_params {
   params?: Record<string, unknown>;
   /** A preset to start from. */
   presetId?: string | null;
-  /** The blocks of a particle effect. */
-  blocks?: unknown[] | null;
+  /** The blocks of a particle effect, one after the other from its first frame (default: one block of the type's first particle type over the whole bar, which `params` then sets). */
+  blocks?: fx_create_BlockSpec[] | null;
 }
 
 /** `{effectIds, paramElementIds, warnings}`. */
@@ -98722,7 +99672,7 @@ export interface fx_curve_get_params {
 export interface fx_curve_get_CurveOut {
   /** The parameter: also the `channel` the `anim.function.*` commands take, with the effect as `nodeId`. */
   param: string;
-  /** The stored curve (`null` while the parameter is constant). */
+  /** The stored curve (`null` while the parameter is constant, and for every value of a particle block: its keyframes are the fx.keyframe commands'). */
   functionId?: string | null;
 }
 
@@ -98815,6 +99765,77 @@ export interface fx_get_SlotOut {
 /** Slot of an effect-parameter element (06 §2.3). */
 export type fx_get_ParamSlot = 'mask' | 'sprites' | 'bones' | 'skin';
 
+/** A particle block (06 §8.4). Its frames are scene frames. */
+export interface fx_get_BlockOut {
+  /** The block. */
+  id: string;
+  /** Its place in the effect, 0 the first. */
+  index: number;
+  /** The particle type. */
+  type: fx_get_ParticleType;
+  /** The variant; `null` for a type without variants. */
+  variant?: string | null;
+  /** The preset it was last given; `null` for none. */
+  presetId?: string | null;
+  /** What its random choices come from. */
+  seed: number;
+  /** The built-in artwork; `null` for the type's own. */
+  spriteSetId?: string | null;
+  /** The values that are the same for the whole block. */
+  static: fx_get_BlockStatic;
+  /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
+  dynamic: Record<string, fx_get_DynamicParam>;
+}
+
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
+export interface fx_get_BlockStatic {
+  /** Background drawn behind the particles. */
+  background: fx_get_ParticleBackground;
+  /** First simulated frame (≤ firstFrame, ≥ firstFrame − 999; may be < 1 for pre-roll). */
+  simulationStart: number;
+  /** First displayed frame. */
+  firstFrame: number;
+  /** Frames the block lasts, ≥ 1. */
+  duration: number;
+  /** Particle cap (≤ 3000; 50 for fog and cloud). */
+  maxParticles: number;
+  /** Lifetime in frames: −1 (unlimited) or 0–512. */
+  lifetimeFrames: number;
+  /** Fade particles out. */
+  fade: boolean;
+  /** Region width 0–1999 particle units. */
+  areaWidth: number;
+  /** Region height 0–1999. */
+  areaHeight: number;
+  /** Region depth 0–1999. */
+  areaDepth: number;
+  /** Floor height 0–1999. */
+  floorLevel: number;
+}
+
+/** Background of a particle block (06 §3.8.3). */
+export type fx_get_ParticleBackground = 'transparent' | 'darkSkyGradient' | 'lightSkyGradient';
+
+/** A dynamic block parameter: a constant `{value}` or `{keyframes}` (06 §8.4). */
+export type fx_get_DynamicParam = {
+  /** The value. */
+  value: number;
+} | {
+  /** Keyframes sorted by frame, at least one. */
+  keyframes: fx_get_FrameValue[];
+};
+
+/** A `{frame, value}` keyframe of a dynamic block parameter. */
+export interface fx_get_FrameValue {
+  /** Absolute scene frame. */
+  frame: number;
+  /** Value. */
+  value: number;
+}
+
 /** An effect (06 §8.3). */
 export interface fx_get_result {
   /** The effect. */
@@ -98850,7 +99871,7 @@ export interface fx_get_result {
   /** Its parameter elements. */
   slots: fx_get_SlotOut[];
   /** A particle effect's blocks; `null` for every other type. */
-  blocks?: unknown[] | null;
+  blocks?: fx_get_BlockOut[] | null;
   /** With `includeCurves`: the stored channel of each animated parameter, its keys in local frames. */
   curves?: Record<string, unknown> | null;
 }
@@ -99096,7 +100117,7 @@ export interface fx_params_get_params {
   effectId: string;
   /** Scene frame (default: the current one). Outside the effect's frames, the nearest of them is read. */
   frame?: number | bigint | null;
-  /** A block of a particle effect. */
+  /** A block of a particle effect (default: the one that shows the frame). */
   blockId?: string | null;
 }
 
@@ -99106,7 +100127,7 @@ export interface fx_params_get_result {
   values: Record<string, unknown>;
   /** Whether the frame is a keyframe. */
   isKeyframe: boolean;
-  /** `active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha; `add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's space, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow and its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields. */
+  /** `active`: whether the effect acts at the frame. Colour Transform: `mult` and `add` (red, green, blue, alpha; `add` from −255 to 255) with the ones above it. Drop Shadow: `matrix`, 16 numbers row-major in the scene's space, and `parentColourTransformModeApplies`, false where the transforms above change one picture of the shadow and its elements. Blur: `radiusPixels` at the full output size. Shake: `dx`, `dy`, `dz` in fields. Particles: `blockId`. */
   derived: unknown;
 }
 
@@ -99835,10 +100856,26 @@ export interface fx_types_get_ParticleTypeInfo {
   type: fx_types_get_ParticleType;
   /** The most particles one block may hold. */
   maxParticles: number;
+  /** Its variants, the default first; empty for a type without. */
+  variants: string[];
+  /** A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit` beside the usual members. The frames have no default. */
+  paramsSchema: unknown;
+  /** The numbers of its behaviour that no command changes. */
+  constants: fx_types_get_TypeConstant[];
 }
 
 /** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
 export type fx_types_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** A number of a particle type's own. */
+export interface fx_types_get_TypeConstant {
+  /** Its name. */
+  name: string;
+  /** Its value. */
+  value: number;
+  /** What it is. */
+  about: string;
+}
 
 /** One effect type (06 §8.4). */
 export interface fx_types_get_result {
@@ -99906,10 +100943,26 @@ export interface fx_types_list_ParticleTypeInfo {
   type: fx_types_list_ParticleType;
   /** The most particles one block may hold. */
   maxParticles: number;
+  /** Its variants, the default first; empty for a type without. */
+  variants: string[];
+  /** A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit` beside the usual members. The frames have no default. */
+  paramsSchema: unknown;
+  /** The numbers of its behaviour that no command changes. */
+  constants: fx_types_list_TypeConstant[];
 }
 
 /** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
 export type fx_types_list_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** A number of a particle type's own. */
+export interface fx_types_list_TypeConstant {
+  /** Its name. */
+  name: string;
+  /** Its value. */
+  value: number;
+  /** What it is. */
+  about: string;
+}
 
 /** `{types}`. */
 export interface fx_types_list_result {

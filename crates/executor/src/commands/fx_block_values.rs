@@ -128,7 +128,7 @@ struct KeyGiven {
 #[derive(Debug, Default)]
 pub(crate) struct Values {
     /// Where the object is in the call.
-    pointer: &'static str,
+    pointer: String,
     fixed: Map<String, Value>,
     keyed: Vec<(&'static Param, Given)>,
 }
@@ -148,12 +148,12 @@ pub(crate) fn given(
     b: &Block,
     ty: FxType,
     values: &Map<String, Value>,
-    pointer: &'static str,
+    pointer: &str,
     clamp: bool,
     clamped: &mut Vec<String>,
     budget: &mut Budget,
 ) -> Result<Values, CommandError> {
-    let mut out = Values { pointer, ..Values::default() };
+    let mut out = Values { pointer: pointer.to_owned(), ..Values::default() };
     for (name, v) in values {
         let at = format!("{pointer}/{}", tt_model::pointer::escape(name));
         let Some(p) = BLOCK_VALUES.iter().find(|p| p.name == name) else {
@@ -363,7 +363,7 @@ pub(crate) fn set(
     clamp: bool,
     clamped: &mut Vec<String>,
 ) -> Result<bool, CommandError> {
-    fx_block::apply_fixed(&mut at.open, &values.fixed, values.pointer, clamp, clamped)?;
+    fx_block::apply_fixed(&mut at.open, &values.fixed, &values.pointer, clamp, clamped)?;
     let made = write(at.open.block_mut()?, &values.keyed, how);
     fx_block::store(cx, &at.open.effect, &at.open.blocks)?;
     Ok(made)
