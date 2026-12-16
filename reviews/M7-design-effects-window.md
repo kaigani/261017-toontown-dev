@@ -360,6 +360,8 @@ says "Effects not shown" with the refusal's line. An empty picture, or one of an
   scopes (`layers.ts`, `currentUnder` and the walk's `held`). An eraser's path, a cutter's and a marquee show a way, not ink, and stay on
   the overlay. *Amended:* the thin line is drawn along the whole way, not only where a mask hides it, when the drawing stands in a clip,
   is itself a mask, or is made wholly clear by a colour: the window does not read back which pixels a mask hides.
+  Held ink covers each sample once, by the stencil that skins use, so a half-clear colour does not darken where its triangles overlap. An
+  element the picture does not show itself (a mask's, one that only casts a shadow) keeps its box and handles while it is selected.
 - The Drawing view shows no effects, so nothing changes there.
 
 ### 7.6 Budgets (measured with the code, then stated; F-39, G-21 item 2)
