@@ -15,6 +15,10 @@
     "4": {
       "status": "DONE",
       "note": "Previous and next onion drawings and real Dropper selection checked under Night."
+    },
+    "5": {
+      "status": "DONE",
+      "note": "Pending Red commits when Green is clicked. Editor follows Green and Down to Glass; panel retains keyboard focus and one Edit Colour step is recorded."
     }
   },
   "findings": []
