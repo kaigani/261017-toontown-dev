@@ -31,6 +31,12 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | `c24_aggregate::aggregate_break_apart_and_size_limit_render_raw_observations` (`measurements release (windows-latest)`) | 49685466170 (`8d33daa6`) | The runner's first font scan took longer than one call's 20 s wait (E-43), as in `c24_oracle_routes` above: the test's setup adds a text of 100,000 characters and was answered `command.timeout` (`fontsLoading`). The product is as ruled. The third test this cause has reached. | The shared helper `tests/common/mod.rs::ok` waits up to 300 s for the font list before it adds a text, so every test that adds one through it is covered, the reviewers' that use it too (no reviewer file is edited). `c51b_font_scan`, which tests the wait itself, does not add a text through `ok`. |
 | `check properties (windows-latest)`: no test failed, the job was stopped at its 55 minutes in its last step | 49688211350 (`945ce9da`) | Time, not a hang: the seeded topology step took 34 minutes on this runner (23 to 34 in the earlier green runs, which ended at 37 to 52), and the part C7.2a added three. As G-26 says, binaries moved between jobs: `c24_route_domains` (13 minutes here) and `c24_r1_topology` (5) run whole, in debug and with their 256 cases, in `m3 properties release`, which took 3 of its 20 minutes; its limit is 60 now. Nothing dropped, no test changed |
 
+## Jobs run again for want of a runner
+
+| Run (commit) | Job | What happened |
+|---|---|---|
+| 49702273413 (`f267204f`) | `check (macos-latest)` | Cancelled with no step run: no runner was assigned. Run again alone (`--failed`), green. The other 43 jobs were green at the first attempt. |
+
 ## Known limits
 
 | Limit | Ruling | Figures |
@@ -57,3 +63,9 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | A one-swatch patch path in the model under the commit oracle's rules, with the bulk palette-add path above. | G-21 item 3 | `examples/c71_budgets.rs replay` |
 | Drawing thumbnails of the Exposure Sheet in the scene's style, renewed by a palette change (the cache key would take the palette stamp; the cost of rendering the visible thumbnails again after each swatch commit is to be measured first). | G-27 item 2 (proposal) | `crates/executor/src/thumbnails.rs` |
 | 16 bits per channel for the offscreen image of a flattened Colour Transform that adds alpha (the 8-bit image loses the colour at the clear end of a soft edge: up to 255 levels at alpha + 255, 21 of 256 pixels; within 4 levels without an added alpha). | G-24 (Q11) | `crates/render/tests/c72_render.rs`, the 8-bit worst case |
+
+## Items for M9
+
+| Item | Ruling | Fixture or measure |
+|---|---|---|
+| The live check of two scenes with different palette styles: the views, the thumbnails and the editor after a scene switch and an undo across it. It needs `storyline.scene.create` (C9.2). | G-37 (step 3 of C7.1b's second live session) | `crates/executor/tests/c71/scene_styles.rs` covers the kernel until then |
