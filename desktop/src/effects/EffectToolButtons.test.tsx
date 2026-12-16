@@ -141,6 +141,12 @@ describe('the Effect tools palette (06 §2.5)', () => {
 
   it("the switches send the kernel's next state; the parameter rows need an effect", async () => {
     const h = await shell('staging', { id: 'el_fx', name: 'Soft', type: 'blur' });
+    // What each declares (an agent follows it) is what its press sends.
+    const declared = (id: string) => JSON.parse(el(id).getAttribute('data-tt-params') ?? 'null') as unknown;
+    await waitFor(() => {
+      expect(declared('effectTools.allEffects')).toEqual({ enabled: false });
+      expect(declared('effectTools.parameterRows')).toEqual({ elementId: 'el_fx', visible: true });
+    });
     await press('effectTools.allEffects');
     await press('effectTools.parameterRows');
     await waitFor(() => {

@@ -127,8 +127,7 @@ export function fillMappingItems(
 }
 
 /** The display options of 05 §4 in its order, as View › Staging Display has them (`menu.json`): toggles with the
- *  kernel's mark. Effects in Views is `fx.allEffects.set` (05 line 1428), M7's: shown disabled with its owner until
- *  then (SI-226; ruling F-47 item 1, C61B-R1B-02). */
+ *  kernel's mark (SI-226). */
 const DISPLAY_ITEMS: readonly [string, string, string][] = [
   ['allPegs', 'Show All Pegs', 'anim.display.allPegs.set'],
   ['pivotPath', 'Pivot Path', 'anim.display.pivotPath.set'],

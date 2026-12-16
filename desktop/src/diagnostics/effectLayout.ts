@@ -33,7 +33,9 @@ export async function layoutEffects(t: EffectLayoutTools): Promise<{ ids: string
       startFrame: 1,
     });
     const id = String((made['effectIds'] as unknown[] | undefined)?.[0]);
-    await t.run('fx.keyframe.add', { effectId: id, frame: 1 });
+    // A Clipping and a Drop Shadow have nothing to animate.
+    if (type !== 'clipping' && type !== 'dropShadow')
+      await t.run('fx.keyframe.add', { effectId: id, frame: 1 });
     ids.push(id);
   }
   const saved = await t.run('fx.preset.create', { name: 'Layout preset', effectId: ids[3] ?? '' });

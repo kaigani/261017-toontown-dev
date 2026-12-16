@@ -6837,7 +6837,8 @@
       "surface": "main",
       "commands": [
         "fx.allEffects.set"
-      ]
+      ],
+      "params": {}
     },
     {
       "id": "effectTools.blur",

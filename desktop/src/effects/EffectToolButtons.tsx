@@ -104,10 +104,11 @@ export function EffectToolButtons() {
         className="tool-button"
         disabled={!enabledIn(all)}
         aria-pressed={all?.checked === true}
-        title={all?.reason ?? 'Show the effects in the views (06 §2.9)'}
+        title={all?.reason ?? 'Show the effects in the Camera, Top and Side views'}
         data-tt-role="button"
         data-tt-id="effectTools.allEffects"
         data-tt-command="fx.allEffects.set"
+        data-tt-params={JSON.stringify(completed(all, {}))}
         onClick={() => {
           void actions.run('fx.allEffects.set', completed(all, {}));
         }}
