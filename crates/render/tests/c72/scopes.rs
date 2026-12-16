@@ -240,6 +240,50 @@ fn a_blur_is_its_kernel_applied_to_every_pixel() {
     assert_eq!(Kernel::new(0.0, Some(30.0)), Kernel::None);
 }
 
+/// Radius 3 worked out by hand from the written rule (design note §4.4; ruling G-35), with none of the product's weights.
+///
+/// In all directions: a Gaussian of standard deviation 3 / 3 = 1 made of three equal box passes, so each pass has a
+/// variance of 1 / 3. A box of one whole tap and two ends of weight f has the variance 2 f / (1 + 2 f), so f = 1 / 4 and
+/// a pass is (1, 4, 1) / 6. Three of them are (1, 12, 51, 88, 51, 12, 1) / 216. Along a line: the mean of the three
+/// pixels in a row.
+#[test]
+fn a_blur_of_radius_three_is_the_one_worked_out_by_hand() {
+    let (w, h) = (24_i32, 20_i32);
+    let colour: Rgba = [200, 100, 40, 255];
+    // An opaque block of 5 by 4 pixels from (9, 8).
+    let inside = |x: i32, y: i32| (9..14).contains(&x) && (8..12).contains(&y);
+    let block = || vec![Node::Items(vec![solid(9.0, 8.0, 14.0, 12.0, colour)])];
+    let radial = [1.0, 12.0, 51.0, 88.0, 51.0, 12.0, 1.0].map(|v: f64| v / 216.0);
+    for (angle, taps) in [(None, &radial[..]), (Some(0.0), &[1.0 / 3.0; 3][..])] {
+        let got =
+            draw((w as u32, h as u32), CLEAR, &[scope(ScopeKind::Blur { radius: 3.0, angle }, [0, 0, w, h], block())]);
+        let half = taps.len() as i32 / 2;
+        let mut seen = 0;
+        for y in 0..h {
+            for x in 0..w {
+                let mut cover = 0.0;
+                for (i, a) in (-half..).zip(taps) {
+                    if angle.is_some() {
+                        cover += a * f64::from(u8::from(inside(x + i, y)));
+                        continue;
+                    }
+                    for (j, b) in (-half..).zip(taps) {
+                        cover += a * b * f64::from(u8::from(inside(x + i, y + j)));
+                    }
+                }
+                for (c, v) in colour.iter().enumerate() {
+                    let got = f64::from(got[((y * w + x) * 4) as usize + c]);
+                    let want = cover * f64::from(*v);
+                    // One rounding a pass: six at most, each of half a level.
+                    assert!((got - want).abs() <= 2.0, "{angle:?} at ({x}, {y}), channel {c}: {got} against {want}");
+                }
+                seen += u32::from(cover > 0.0);
+            }
+        }
+        assert_eq!(seen, if angle.is_some() { 7 * 4 } else { 11 * 10 }, "{angle:?}: how far it reaches");
+    }
+}
+
 /// The kernel along x as exact weights by offset, the three passes combined.
 fn weights_along_x(kernel: &Kernel) -> std::collections::BTreeMap<i32, f64> {
     let Kernel::Boxes { core, end } = kernel else { panic!("{kernel:?}") };
