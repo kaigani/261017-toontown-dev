@@ -84,6 +84,10 @@ textarea {
   border-radius: 3px;
   padding: 2px 8px;
 }
+/* A text field's padding would stop a slider's thumb short of both ends of its track (ruling G-47 item 12). */
+input[type='range'] {
+  padding: 0;
+}
 
 button:disabled {
   color: var(--tt-textMuted);
