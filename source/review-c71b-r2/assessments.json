@@ -23,6 +23,10 @@
     "6": {
       "status": "DONE",
       "note": "Retarget paths exercised: Dropper, Add Colour, palette list, agent current.set and empty palette. Old swatch commits and the editor follows or closes."
+    },
+    "7": {
+      "status": "DONE",
+      "note": "Name, Deformable and value edited together with OK and Cancel. Histories and full swatches recorded; real Ctrl+Z checks restoration."
     }
   },
   "findings": []

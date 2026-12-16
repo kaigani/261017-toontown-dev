@@ -90,6 +90,9 @@ async def batch(t,label,steps):
 async def run_step(t,n):
     c=t.c;i=t.ids
     await hist(t,'before')
+    if n==13:
+        import chooser_steps
+        await chooser_steps.run(t);await hist(t,'after');return
     if n==1:
         await layout(t)
         for style in ('night','day'):
