@@ -370,7 +370,7 @@ async def run_case(t,n):
         t.check('fallback label with reason',shown['effects']['shows']=='picture' and 'more memory' in shown['effects']['label'])
         path=RUNTIME/'fallback-final.png';await c('render.frame.run',{'frame':4,'width':640,'output':'file','path':str(path),'onConflict':'overwrite'});final=np.asarray(Image.open(path).convert('RGB'),dtype=np.int16);h,w=final.shape[:2];a=final[3:h-3,3:w-3];b=view[y0+3:y0+h-3,x0+3:x0+w-3];off=np.abs(a-b).max(axis=2);t.check('fallback renderer within 2',int(off.max())<=2,{'worst':int(off.max()),'pixels':int(off.size)})
         await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7);t.rec('overlays',summary(t));await t.shot('fallbackOverlays',None)
-        await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.4);held(t,'properties.effect.radius.slider',.7);await asyncio.sleep(.4);t.rec('dragLabel',summary(t)['effects']);t.check('fallback says not updated during drag','not updated while you drag' in (summary(t)['effects']['label'] or ''));L.button(False,h=t.handle);await asyncio.sleep(.7)
+        await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.4);before=await pic(t);p=await position(t);held(t,'properties.effect.radius.slider',.7);await asyncio.sleep(.4);t.rec('dragLabel',summary(t)['effects']);t.check('fallback says not updated during drag','not updated while you drag' in (summary(t)['effects']['label'] or ''));t.rec('heldHasNoCommit',await position(t)==p);await t.shot('fallbackSliderHeld',None);during=await pic(t);await image_check(t,'fallback-drag',before,during);L.button(False,h=t.handle);await asyncio.sleep(.7)
         await c('fx.allEffects.set',{'enabled':False});await asyncio.sleep(.6);t.rec('causeEnded',summary(t)['effects']);t.check('fallback normal picture returns',summary(t)['effects']['label'] is None)
     elif n==11:
         import socket
@@ -384,4 +384,8 @@ async def run_case(t,n):
             rows.append({'state':await c('playback.state.get',{}),'page':t.js(t.q('properties.effect.radius')+'.value')});await asyncio.sleep(.25)
         during=await pic(t);calls=t.page.calls[start:];t.check('picture changes during playback',before!=during);t.check('effect page no per-frame reads',not any(x.get('command') in ['fx.get','fx.params.get'] for x in calls))
         await c('playback.stop',{});await asyncio.sleep(.7);after=await c('playback.state.get',{});t.rec('playback',{'machine':socket.gethostname(),'samples':rows,'after':after,'frameMetrics':summary(t)['metrics']['frameMs'],'pageReadsWhilePlaying':[x for x in calls if x.get('command') in ['fx.get','fx.params.get']]});t.check('page still during play',len({x['page'] for x in rows})==1);t.rec('pageAfterStop',t.js(t.q('properties.effect.radius')+'.value'))
+    elif n==16:
+        await c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.6)
+        t.click('xsheet.header.'+t.ids['Bob'],right=True);t.rec('headerMenu',t.tree('xsheet.headerMenu'));L.key(0x1b,h=t.handle)
+        r=t.rect('xsheet.grid');t.move(r['right']-12,r['y']+12);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.3);t.rec('emptyGridMenu',t.tree('xsheet.gridMenu'));await t.shot('sheetMenus',None);L.key(0x1b,h=t.handle)
     else:raise RuntimeError('case not implemented')

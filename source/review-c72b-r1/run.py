@@ -92,6 +92,7 @@ async def main(n):
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237';os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
     if n==12:
         import subprocess
+        (work/'discovery.json').unlink(missing_ok=True)
         proc=subprocess.Popen([str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-metrics','--canvas-backend','webgl2','--canvas-effect-bytes','0'],stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
     else:proc=L.M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json','webgl2')
     e.APP_PID['pid']=proc.pid
