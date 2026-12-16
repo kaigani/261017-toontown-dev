@@ -1,0 +1,74 @@
+{
+  "step": 606,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "the editor lies wholly on the work area",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "a real click on ok closes the editor",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800ZCG5Q9BQ77C7ZFHN",
+    "day": "sty_01K7JJN801Z8KXC5QBJW1SBPKQ",
+    "night": "sty_01K7JJN8024889DETVZDSB6539",
+    "Red": "col_01K7JJN803NWK7XWW3SYYWZVKE",
+    "Green": "col_01K7JJN8048VP4Z6VD57GGE8KF",
+    "Glass": "col_01K7JJN805AG33JJVRKTHD90WR",
+    "Fade": "col_01K7JJN8065ZBTHHXTHDW7JXSF",
+    "Glow": "col_01K7JJN807GCJ774MKNN8Q13Z4",
+    "Tex": "col_01K7JJN808ASKCDXGE4HAP1T1C",
+    "el": "el_01K7JJN800QN79B6MKJ0CRHMKB",
+    "drawing": "dr_01K7JJN800A59V98G8ZCPQR7XR",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_29QP93Z34B50PVEB90478DG91P",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_6K47GMNWTJEHE0405T5S6NF800",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_ARCN33APDPETMJ3M1D3EDDXRZY",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_1KBJ7BGZTNQR3MNJPAA54X4KZ7",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_RKC1CB83N6QY992FJCVG9PRSEF"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "mainBounds": [
+    1220,
+    826,
+    2516,
+    1685
+  ],
+  "editorBounds": [
+    1544,
+    393,
+    1920,
+    1032
+  ],
+  "workArea": [
+    0,
+    0,
+    1920,
+    1032
+  ]
+}

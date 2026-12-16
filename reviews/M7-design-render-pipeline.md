@@ -353,6 +353,24 @@ scopes themselves against committed hashes (`c72_render`). Each is drawn twice, 
 golden that shows nothing of its effect fails; the one exception allowed is radius 0 beside the plain picture.
 A nested project is saved, reopened by another engine and drawn again to the same bytes.
 
+### 4.9 Output pixels and the event of a step (ruling G-40)
+
+**Output pixels** are the picture's. `inspect.coordinates.convert`, `anim.projection.get` and the screen part of
+`anim.evaluate` read one camera (`render_tree::output_camera`: the evaluator's, displaced by the Shakes above it) and
+stand an element where the Shakes above it have it (`shift_above`). A point given to `anim.projection.get` is one of the
+scene's and is not displaced. The world part, the bounds, the camera's values, the paths, the handles and the camera's
+furniture are the evaluator's, without a Shake. Tests: `c72a_output_pixels`.
+
+**One `anim.changed` a step.** When the executor accepts a step it compares the curves and the constants of every
+existing element the step changed, before and after it (`run.rs`, `anim_common::animation_events`), and merges what it
+finds with what the commands announced. So no command can write a curve or a constant in silence, whichever path it
+takes. The constants are named as the commands that own them name them: `transform`, `options`, `params`, `camera`,
+`bone.rest`, `bone.influence`, `skeleton`, `loop`; a parameter that takes or loses its curve is named by the curve. A
+curve's event names the frames its changed keys reach; with a constant, or with a bar that changed, every frame is meant
+and no frames are named. An undo and a redo replay the step's event. What each writer does is listed in
+`reviews/M7-C7.1b-C7.2a-closure.md`. Tests: `c72a_change_events`, and the example sweep in `c12_kernel_state`, which fails
+for any command whose example changes a curve or a constant without its name in the event.
+
 ## 5. Colour transform without flatten, per drawable (06 §3.2, §6.5)
 
 ### 5.1 The context

@@ -31,6 +31,9 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | `c24_aggregate::aggregate_break_apart_and_size_limit_render_raw_observations` (`measurements release (windows-latest)`) | 49685466170 (`8d33daa6`) | The runner's first font scan took longer than one call's 20 s wait (E-43), as in `c24_oracle_routes` above: the test's setup adds a text of 100,000 characters and was answered `command.timeout` (`fontsLoading`). The product is as ruled. The third test this cause has reached. | The shared helper `tests/common/mod.rs::ok` waits up to 300 s for the font list before it adds a text, so every test that adds one through it is covered, the reviewers' that use it too (no reviewer file is edited). `c51b_font_scan`, which tests the wait itself, does not add a text through `ok`. |
 | `check properties (windows-latest)`: no test failed, the job was stopped at its 55 minutes in its last step | 49688211350 (`945ce9da`) | Time, not a hang: the seeded topology step took 34 minutes on this runner (23 to 34 in the earlier green runs, which ended at 37 to 52), and the part C7.2a added three. As G-26 says, binaries moved between jobs: `c24_route_domains` (13 minutes here) and `c24_r1_topology` (5) run whole, in debug and with their 256 cases, in `m3 properties release`, which took 3 of its 20 minutes; its limit is 60 now. Nothing dropped, no test changed |
 
+Run 49786323658 (`e4219674`, the product files of both handoffs): 44 of 44 jobs green at the first attempt. No product
+file was changed for it.
+
 ## Jobs run again for want of a runner
 
 | Run (commit) | Job | What happened |
