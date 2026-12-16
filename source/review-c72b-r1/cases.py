@@ -297,4 +297,18 @@ async def run_case(t,n):
         L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5);after=await pic(t)
         t.check('camera screenshot includes held preview',before!=during);t.check('escape camera equals committed before',before==after)
         await image_check(t,'committed-vs-agent-held',before,during)
+    elif n==33:
+        for ty,param in SLIDERS.items():
+            await reopened(t);fx=await effect(t,ty);before=await pic(t);held(t,'properties.effect.'+param+'.slider',.3);during=await pic(t);t.check(ty+' visible preview changes',before!=during);L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5);t.check(ty+' visible escape restores',before==await pic(t))
+        await reopened(t);fx=await effect(t,'blur',{'radius':24});t.click('properties.effect.radial');await asyncio.sleep(.4)
+        for value in [-1,361]:
+            p=await position(t);field(t,'properties.effect.angle',value);t.rec('angle'+str(value),t.js(t.q('properties.effect.angle')+'.closest(".effect-row").innerText'));t.check('angle '+str(value)+' refused',await position(t)==p);L.key(0x1b,h=t.handle)
+        held(t,'properties.effect.angle.slider',.3);L.button(False,h=t.handle);await asyncio.sleep(.4)
+        await reopened(t);fx=await effect(t,'dropShadow');t.rec('shadowFields',t.tree('properties.effect.transform'))
+        for part,value in [('x',.7),('y',-.6),('scaleX',1.3),('scaleY',.8),('skew',20)]:
+            ident='properties.effect.transform.'+part;p=await position(t);field(t,ident,value);t.check(part+' typed commits once',await position(t)==p+1);t.rec(part+'value',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec(part+'sliderPresent',t.js('!!'+t.q(ident+'.slider')))
+        for value in [-90,90]:
+            p=await position(t);field(t,'properties.effect.transform.skew',value);t.check('shadow skew '+str(value)+' refused',await position(t)==p);L.key(0x1b,h=t.handle)
+        t.click('properties.effect.transform.reset');await asyncio.sleep(.4);t.rec('reset',await c('fx.params.get',{'effectId':fx,'frame':4}))
+        t.click('properties.effect.colour');t.rec('chooserBefore',t.tree('colourChooser'));t.typefield('colourChooser.field.r','40');L.key(0x0d,h=t.handle);t.typefield('colourChooser.field.g','80');L.key(0x0d,h=t.handle);t.typefield('colourChooser.field.b','120');L.key(0x0d,h=t.handle);t.click('colourChooser.ok');await asyncio.sleep(.6);t.rec('chosen',await c('fx.params.get',{'effectId':fx,'frame':4}));await t.shot('shadowFields','properties')
     else:raise RuntimeError('case not implemented')
