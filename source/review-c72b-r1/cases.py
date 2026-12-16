@@ -214,7 +214,7 @@ async def neighbours(t):
     await reopened(t);fx=await effect(t,'colourTransform',{'multAlpha':0});await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});m=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-220,-70);await c('edit.selection.set',{'context':'staging','ids':[]});await c('anim.tool.set',{'tool':'select'});await asyncio.sleep(.5);r=t.rect('cameraView.canvas');t.move(r['x']+pt[0],r['y']+pt[1]);L.button(True,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5);st=await c('app.state.get',{});t.rec('clearPick',st['selection']);t.check('clear transformed Bob not picked',t.ids['Bob'] not in st['selection']['ids'])
     await reopened(t);fx=await effect(t,'blur',{'radius':4});await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4);start=await position(t);before=await pic(t)
     for n in range(5,25):field(t,'properties.effect.radius',n)
-    await asyncio.sleep(.5);end=await pic(t);t.check('twenty real edits',await position(t)==start+20)
+    t.click('cameraView.canvas');await asyncio.sleep(.5);end=await pic(t);t.check('twenty real edits',await position(t)==start+20)
     for _ in range(20):L.key(0x5a,0x11,h=t.handle)
     await asyncio.sleep(.7);t.check('twenty undos restore history and picture',await position(t)==start and before==await pic(t))
     for _ in range(20):L.key(0x59,0x11,h=t.handle)
@@ -223,7 +223,7 @@ async def neighbours(t):
     t.click('agent.toggle');await asyncio.sleep(.3);t.rec('agentPopover',t.js('(()=>{let e='+t.q('agent.popover')+';return {rect:e.getBoundingClientRect().toJSON(),maxWidth:getComputedStyle(e).maxWidth,viewport:innerWidth}})()'));t.check('agent popover has greatest width',t.out['agentPopover']['maxWidth']!='none');L.key(0x1b,h=t.handle);t.check('agent popover Escape closes',not t.js('!!'+t.q('agent.popover')))
 
 async def pictures(t):
-    c=t.c;rows=[]
+    c=t.c;rows=[];proofs=[]
     specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
     for ty,params in specs.items():
         await reopened(t)
@@ -255,8 +255,13 @@ async def pictures(t):
             worst=int(off[mask].max());row={'type':ty,'width':width,'at':[x0,y0],'pixels':int(mask.sum()),'worstInside':worst,'bound':bound,'allWorst':int(off.max()),'judged':judged,'summary':summary(t).get('effects')}
             rows.append(row);t.check(ty+' '+str(width)+' inside shapes',worst<=bound,row)
             if width==960:
-                im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=OUT/f'step{t.n:02}-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name)
+                im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=(RUNTIME if t.n==77 else OUT)/f'step{t.n:02}-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name);proofs.append((ty,im))
     t.rec('comparisons',rows)
+    if t.n==77:
+        from PIL import ImageDraw
+        sheet=Image.new('RGB',(max(im.width for _,im in proofs),sum(im.height+20 for _,im in proofs)),'white');draw=ImageDraw.Draw(sheet);y=0
+        for label,im in proofs:draw.text((4,y+3),label,fill='black');sheet.paste(im,(0,y+20));y+=im.height+20
+        path=OUT/'step77-comparisons.png';sheet.save(path,optimize=True);t.out['captures']=[path.name]
 
 async def release_frames(t,name):
     # Passive readback at each display callback; WebGL2 retains its drawing buffer.
@@ -528,4 +533,6 @@ async def run_case(t,n):
         if not disabled:
             t.click(rename);await asyncio.sleep(.4);t.rec('renameDialog',t.tree('fx.renamePreset'));t.typefield('fx.renamePreset.value','Changed Builtin');t.click('fx.renamePreset.submit');await asyncio.sleep(.5);t.rec('refusal',t.js('document.body.innerText'));t.rec('presetAfter',await c('fx.preset.get',{'presetId':p['id']}));
             if t.js('!!'+t.q('fx.renamePreset.cancel')):t.click('fx.renamePreset.cancel')
+    elif n==19:
+        await effect(t,'blur',{'radius':30});await c('fx.allEffects.set',{'enabled':True});await asyncio.sleep(.7);D.choose_menu(['View','Staging Display']);await asyncio.sleep(.4);m=D.native_item(['View','Staging Display','Effects in Views']);state=D.u32.GetMenuState(m[0],m[1],0x400);t.rec('menuState',{'raw':state,'checked':bool(state&8),'kernel':await c('fx.allEffects.get',{}),'palette':t.js(t.q('effectTools.allEffects')+'.getAttribute("aria-pressed")')});await t.shot('switchMenu',None,native=True);t.check('visible menu check matches enabled state',bool(state&8));L.key(0x1b,h=t.handle);L.key(0x1b,h=t.handle)
     else:raise RuntimeError('case not implemented')
