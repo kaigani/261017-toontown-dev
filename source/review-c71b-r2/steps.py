@@ -75,11 +75,12 @@ async def held_case(t,name,handle,label,view='drawingView',cancel=False,external
     if external:t.rec(label+'External',await task)
     await asyncio.sleep(.7);after=await mapping(t,name);_,released=await pixels(t,label+'-released',view)
     aa=np.asarray(held,dtype=int);bb=np.asarray(released,dtype=int);delta=np.abs(aa-bb)
-    t.rec(label+'Comparison',{'maxChannelDifference':int(delta.max()),'changedPixels':int(np.any(np.asarray(im0)!=np.asarray(held),axis=2).sum()),'beforeMapping':before,'afterMapping':after,'historyBefore':history,'historyAfter':await t.c('edit.history.get',{}),'notice':t.js('document.body.innerText.slice(-1800)')})
+    restored_delta=int(np.abs(np.asarray(im0,dtype=int)-bb).max())
+    t.rec(label+'Comparison',{'maxChannelDifference':int(delta.max()),'beforeReleasedMaxDifference':restored_delta,'changedPixels':int(np.any(np.asarray(im0)!=np.asarray(held),axis=2).sum()),'beforeMapping':before,'afterMapping':after,'historyBefore':history,'historyAfter':await t.c('edit.history.get',{}),'notice':t.js('document.body.innerText.slice(-1800)')})
     if not cancel and not external:
         t.check(label+' released mapping changed',after!=before);t.check(label+' held equals released',delta.max()<=2)
     if cancel:
-        t.check(label+' Escape mapping',before==after);t.check(label+' Escape no step',(await t.c('edit.history.get',{}))['position']==history['position'])
+        t.check(label+' Escape picture',restored_delta<=2);t.check(label+' Escape mapping',before==after);t.check(label+' Escape no step',(await t.c('edit.history.get',{}))['position']==history['position'])
 
 def native_menu(t,path):
     from review_live import move_screen

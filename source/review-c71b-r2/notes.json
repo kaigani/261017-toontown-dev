@@ -15,7 +15,7 @@
  "14":"Both tint dialogs captured, labels and blend chip inspected, live preview and Cancel restoration checked. The diagnostic scaling helper changes only the main window; no editor 150 percent capture is claimed.",
  "15":"Texture quarters sampled in both views at fit, 400 and 25 percent. Small tiled and untiled mappings and the final rendered frame captured.",
  "16":"WebGL2 and WebGPU: all five held drags (linear end, radial radius, texture corner, side and outside-corner rotation zone) retain the committed mapping until release, then change it. All held/released whole-view captures differ by at most 2/255. Additional evidence: step316.json.",
- "17":"Escape during held mapping and an agent change of another object during a held drag exercised; before/after mappings, history, pixels and notices recorded.",
+ "17":"Escape restores the pre-press picture (within 2/255) and mapping with no step. A paint request on Green sent while Fade is held waits until release, then applies after the user's Edit Fill Mapping step; the drag is accepted and both results draw in their own places.",
  "18":"Camera mapping drag exercised under a rotated peg and a skeleton deformation; held/released pixels and mappings recorded.",
  "19":"Forty distinct 2048 by 2048 texture images painted. Both views sampled in every quarter of every shape; loaded and post-close process-tree memory recorded.",
  "20":"Two moves in one atomic batch, then 20 seeded random moves including batches. Panel order compared with colour.swatch.list after every operation.",
