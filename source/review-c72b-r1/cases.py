@@ -185,7 +185,7 @@ async def run_case(t,n):
         t.rec('palette',t.tree('effectTools'))
         await t.shot('palette',None)
         # Menu routes are actual native menu clicks.
-        await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});D.choose_menu(['Element','Add Effect','Blur']);await asyncio.sleep(.6)
+        await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});D.choose_menu(['Element','Add','Blur']);await asyncio.sleep(.6)
         t.rec('menuCreated',await c('app.state.get',{}));L.key(0x5a,0x11,h=t.handle)
         await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.7)
         before={x['id'] for x in (await c('element.list',{}))['elements']};t.click('timeline.add');await asyncio.sleep(.5);after=(await c('element.list',{}))['elements'];t.rec('timelineAddResult',[x for x in after if x['id'] not in before]);t.rec('timelineToolbar',t.tree('timeline.toolbar'));L.key(0x5a,0x11,h=t.handle)
