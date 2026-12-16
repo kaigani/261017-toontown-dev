@@ -2,6 +2,7 @@
 //! each), printed as one JSON receipt. The scene is M5's plan §6.2 scene (1,000 rows over 9,999 frames, 200 pegs keyed
 //! every 4 frames over frames 1-400; built as `c51b_budgets.rs` builds it), measured beside the sample fixture:
 //!
+//! - the Camera view's scene answer with effects over 500 of the drawings (M7 C7.2b; bound: p95 <= 25 ms);
 //! - the Top view's scene answer and the Camera view's, with Show all pegs and frame markers (bound: p95 <= 20 ms);
 //! - a press in the Top view (the pick, design note 2 §3; bound: p95 <= 2 ms);
 //! - release to the committed state (bound: p95 <= 50 ms): a Top-view move of a peg through the gesture kernel, a keyed
@@ -136,7 +137,8 @@ fn main() {
     assert_eq!((drawings.len(), pegs.len()), (800, 200), "the scene's drawings and pegs");
     let rows = ok(&h, "timeline.rows.list", json!({"from": 1, "to": 1}))["sceneLength"].clone();
     let build_s = built.elapsed().as_secs_f64();
-    let big = measure(&h, &pegs, &drawings);
+    let mut big = measure(&h, &pegs, &drawings);
+    big["effectsAnswer"] = effects(&h, &drawings);
     ok(&h, "project.close", json!({"onUnsaved": "discard"}));
     if kept.is_none() {
         let _ = std::fs::remove_dir_all(&package).or_else(|_| std::fs::remove_file(&package));
@@ -160,6 +162,34 @@ fn main() {
         "sampleFixture": fixture,
     });
     println!("{}", serde_json::to_string_pretty(&out).unwrap());
+}
+
+/// M7 C7.2b, design note 5 §7.6: the Camera view's answer with its tree of draws (today's bound plus 5 ms). 500 of the
+/// drawings stand under an effect, 100 under each type; a shadow over all five doubles what it holds.
+fn effects(h: &ExecutorHandle, drawings: &[String]) -> Value {
+    let camera = || (0..SAMPLES).map(|_| time(|| drop(h.canvas_scene("cameraView").unwrap()))).collect::<Vec<f64>>();
+    let count = |draws: &Value| -> usize {
+        fn all(v: &Value) -> usize {
+            match v {
+                Value::Array(a) => a.iter().map(all).sum(),
+                Value::Object(o) => 1 + o.values().map(all).sum::<usize>(),
+                _ => 0,
+            }
+        }
+        all(draws)
+    };
+    let without = summary(camera(), 20.0);
+    let over = |ty: &str, children: &[String]| -> String {
+        let p = json!({ "type": ty, "childIds": children, "startFrame": 1, "duration": 200 });
+        ok(h, "fx.create", p)["effectIds"][0].as_str().unwrap().to_owned()
+    };
+    let types = ["colourTransform", "clipping", "dropShadow", "blur", "shake"];
+    let inner: Vec<String> = types.iter().zip(drawings[1..].chunks(100)).map(|(ty, of)| over(ty, of)).collect();
+    over("dropShadow", &inner);
+    let mut with = summary(camera(), 25.0);
+    let a = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    with["treeObjects"] = json!(count(&a["draws"]));
+    json!({ "without": without, "with": with })
 }
 
 /// The answers, the press and the commits of one open project.

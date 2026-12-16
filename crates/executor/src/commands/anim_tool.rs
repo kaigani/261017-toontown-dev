@@ -110,8 +110,9 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
     let changed = shell.scene_tool != tool;
     let left_motion = changed && shell.scene_tool == "motion";
     shell.scene_tool.clone_from(&tool);
-    // A Camera view now runs the scene tools (SI-148).
-    shell.scene_family = true;
+    // A Camera view now runs the scene tools (SI-148). The same scene tool chosen again after a drawing tool is a change
+    // of the tool the view runs, and is announced, or a window would go on showing ink while presses move elements.
+    let family = !std::mem::replace(&mut shell.scene_family, true);
     // Ruling F-99 item 5: the generic edit commands act on a selected motion point under any tool (05 lines 458, 1088),
     // so the point selection is kept honest: leaving the Motion tool clears the selected motion points (the function
     // editor's other selected keys stay).
@@ -130,7 +131,7 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
     if tool == "record" {
         cx.ui_mut().set_panel("motionRecording", Some(true), None, false, None)?;
     }
-    if changed {
+    if changed || family {
         cx.emit("anim.tool.changed", json!({ "tool": tool }));
     }
     Ok(ToolResult { tool })

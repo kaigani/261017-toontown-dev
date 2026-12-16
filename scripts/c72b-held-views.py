@@ -204,8 +204,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
-        pen = (await res("draw.pen.list"))["currentBrushPenId"]
-        await res("draw.pen.set", {"penId": pen, "minSize": 16, "maxSize": 16, "smoothness": 0})
+        pen = (await res("tool.pen.list"))["currentBrushPenId"]
+        await res("tool.pen.set", {"penId": pen, "minSize": 16, "maxSize": 16, "smoothness": 0})
         for panel in (VIEW, "properties"):
             await res("window.panel.set", {"panelId": panel, "visible": True, "floating": False, "focus": True})
         await res("view.active.set", {"viewId": VIEW})
@@ -264,6 +264,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         async def position() -> int:
             return (await res("edit.history.get", {}))["position"]
 
+        framed: list = []
+
         async def case(label: str, spec: dict) -> None:
             start = await position()
             kind = spec["kind"]
@@ -288,9 +290,15 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 else:
                     await res("edit.selection.set", {"context": "staging", "ids": [ids[spec["on"]]]})
                     await res("anim.tool.set", {"tool": "transform"})
-            await res("view.transform.reset", {"viewId": VIEW})
-            await asyncio.sleep(0.8)
             canvas = rect(f"{VIEW}.canvas")
+            if not framed:
+                # The whole camera frame in the view, so the children's handles and outlines are inside it.
+                await res("view.transform.reset", {"viewId": VIEW})
+                await asyncio.sleep(0.8)
+                (x0, y0), (x1, y1) = (await summary())["cameraFrame"]
+                await res("view.zoom.set", {"viewId": VIEW, "zoom": 0.94 * min(canvas["w"] / (x1 - x0), canvas["h"] / (y1 - y0))})
+                framed.append(True)
+            await asyncio.sleep(0.8)
             k = canvas["dpr"]
             client = lambda pts: [((canvas["x"] + x) * k, (canvas["y"] + y) * k) for x, y in pts]  # noqa: E731
             run_to = lambda a, by: [(a[0] + by[0] * i / 12, a[1] + by[1] * i / 12) for i in range(13)]  # noqa: E731

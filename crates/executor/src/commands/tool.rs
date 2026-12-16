@@ -304,10 +304,13 @@ pub(crate) struct ToolIdResult {
     tool_id: String,
 }
 
-/// Makes `tool` active (and its group's shown tool), announcing a change.
+/// Makes `tool` active (and its group's shown tool) and the Camera view run the drawing tools (SI-148), announcing a
+/// change. The tool a view runs changes as well when the scene tools were the family in use: the same drawing tool chosen
+/// again after one of them is announced too, or a window would go on showing the scene tool while presses draw.
 pub(crate) fn activate(cx: &mut Cx, tool: &str) {
+    let family = std::mem::replace(&mut cx.ui_mut().shell_mut().scene_family, false);
     let d = cx.ui_mut().drawing_mut();
-    let changed = d.active_tool != tool;
+    let changed = d.active_tool != tool || family;
     d.active_tool = tool.to_owned();
     if let Some(g) = drawing::group_of(tool) {
         d.last_in_group.insert(g.to_owned(), tool.to_owned());
@@ -330,8 +333,6 @@ pub(crate) fn tool_active_set(cx: &mut Cx, p: ActiveParams) -> Result<ToolIdResu
     let tool = p.tool_id.name();
     tool_param(&tool)?;
     activate(cx, &tool);
-    // A Camera view now runs the drawing tools (SI-148).
-    cx.ui_mut().shell_mut().scene_family = false;
     Ok(ToolIdResult { tool_id: tool })
 }
 

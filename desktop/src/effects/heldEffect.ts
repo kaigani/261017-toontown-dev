@@ -1,8 +1,12 @@
 // A slider's value before its release (M7 C7.2b, design note reviews/M7-design-effects-window.md §2, §5.1): sent to the
 // kernel as `fx_preview`, one at a time and the newest only, and dropped without a trace when the drag is. The Camera
-// view's scene answers show it. Pure but for the host's one call.
+// view's scene answers show it, so the view is told to ask again each time the kernel has taken or dropped one. Pure but
+// for the host's one call and that notice.
 
 import type { FxPreview } from '../ipc/engine';
+
+/** The window's notice that the kernel's held value is another one: a Camera view asks for its scene again. */
+export const EFFECT_HELD_EVENT = 'tt-effect-held';
 
 export class HeldEffect {
   private flying: Promise<void> | null = null;
@@ -47,6 +51,8 @@ export class HeldEffect {
         if (value !== null && this.holds) this.refused(e);
       })
       .then(() => {
+        // A refused value is no longer held either.
+        window.dispatchEvent(new Event(EFFECT_HELD_EVENT));
         this.flying = null;
         this.pump();
       });

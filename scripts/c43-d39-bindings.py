@@ -5319,7 +5319,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                 post = r["post_click"]
 
                 async def chained(act=act, post=post):
-                    how = await Table.do(t, act)
+                    # A row whose setup makes its target names it by then.
+                    how = await Table.do(t, act() if callable(act) else act)
                     await post()
                     return how
                 r = {**r, "custom": chained}
@@ -10501,9 +10502,25 @@ async def effects_rows(t: Table, bob: str) -> list:
 
     # ----- the agent popover (ruling G-39 item 3): Escape closes it, and it is no wider than it may be ------------------
     async def popover_escape():
+        # The indicator names the call in progress and is wider then: clicked once it has named the session alone for a
+        # moment, as a person would, for its centre is not where it was otherwise.
+        quiet = 0
+        for _ in range(100):
+            value = t.cdp.js("document.querySelector('[data-tt-id=\"agent\"]')?.dataset.ttValue ?? null")
+            quiet = quiet + 1 if value == "connected" else 0
+            if quiet >= 8:
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise RuntimeError("the agent indicator does not come to rest")
         if not present("agent.popover"):
             t.click("agent.toggle")
-        await shown("agent.popover")
+        for _ in range(50):
+            if present("agent.popover"):
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise RuntimeError("a click on the agent indicator opens no popover")
         box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"agent.popover\"]').getBoundingClientRect();"
                        " return [b.left, b.width, window.innerWidth]; })()")
         if box[0] < 0 or box[0] + box[1] > box[2] or box[1] > 482:

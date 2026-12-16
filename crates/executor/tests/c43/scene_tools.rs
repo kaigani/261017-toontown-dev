@@ -750,6 +750,42 @@ fn g11_the_scene_tool_and_the_drawing_tool_are_independent() {
     assert_eq!(last(&out)["commandId"], "edit.selection.set");
 }
 
+/// SI-148: the tool a Camera view runs changes with the family too, and every such change is announced: the window shows
+/// the tool its last event named. Found by M7's held pictures: Transform, Brush, then Transform again made no event the
+/// second time, so the window drew a brush stroke while the press moved the element. `tool.group.select` chooses a drawing
+/// tool as `tool.active.set` does. A tool chosen again within its family stays silent.
+#[test]
+fn si148_the_family_taken_up_again_by_the_same_tool_is_announced() {
+    let h = ready();
+    ok(&h, "tool.active.set", json!({ "toolId": "brush" }));
+    ok(&h, "anim.tool.set", json!({ "tool": "transform" }));
+    let events = |command: &str, params: serde_json::Value| -> Vec<String> {
+        let rx = h.subscribe();
+        ok(&h, command, params);
+        rx.try_iter().map(|e| e.name).filter(|n| n.ends_with("tool.changed") || n == "tool.active.changed").collect()
+    };
+    let brush = || ("tool.active.set", json!({ "toolId": "brush" }));
+    let transform = || ("anim.tool.set", json!({ "tool": "transform" }));
+    let group = || ("tool.group.select", json!({ "group": "brush", "advance": false }));
+    let cases: [(_, &[&str]); 8] = [
+        (brush(), &["tool.active.changed"]),
+        (brush(), &[]),
+        (transform(), &["anim.tool.changed"]),
+        (transform(), &[]),
+        (group(), &["tool.active.changed"]),
+        (group(), &[]),
+        (transform(), &["anim.tool.changed"]),
+        (group(), &["tool.active.changed"]),
+    ];
+    for (i, ((command, params), want)) in cases.into_iter().enumerate() {
+        assert_eq!(events(command, params), want, "step {i}: {command}");
+    }
+    // After the group's choice a press in the Camera view draws.
+    let c = apply(&bob_to_view(&h), 0.0, 0.0);
+    let out = pointer(&h, None, drag(&[c, (c.0 + 30.0, c.1)], &[]));
+    assert_eq!(last(&out)["commandId"], "draw.stroke.add");
+}
+
 /// SI-156 (02 §7.1.1, line 61): the drawing Select tool's handles in a Camera view are where the view shows them, the
 /// drawing's points through the element's plane and the camera. A drag from the selection box's corner, mapped so,
 /// scales about the opposite corner; one from the drawing pivot moves the pivot; through the Drawing view's mapping

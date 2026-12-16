@@ -2,7 +2,7 @@
 // moves previewed through `fx_preview` and committed once at its release, the keyframe button and steps, the function
 // editor's control, and a shadow's transform through `fx.dropShadow.transform.set`.
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
@@ -14,7 +14,7 @@ import {
   type ScriptedHost,
 } from '../test-support/scriptedHost';
 import { effectChannelLabel, keyModeText, nearestFrame, parseEffect, shadowParts } from './effectModel';
-import { HeldEffect } from './heldEffect';
+import { EFFECT_HELD_EVENT, HeldEffect } from './heldEffect';
 
 afterEach(cleanup);
 
@@ -469,5 +469,40 @@ describe('the held value', () => {
     expect(calls).toEqual([v(1), v(3)]);
     held.drop();
     expect(calls).toHaveLength(2);
+  });
+
+  it('tells the views once the kernel has taken, refused or dropped one, never before', async () => {
+    let told = 0;
+    const tell = () => {
+      told++;
+    };
+    window.addEventListener(EFFECT_HELD_EVENT, tell);
+    const answers: { take: () => void; refuse: (e: Error) => void }[] = [];
+    const refused: unknown[] = [];
+    const held = new HeldEffect(
+      () =>
+        new Promise((take, refuse) => {
+          answers.push({ take, refuse });
+        }),
+      (e) => refused.push(e),
+    );
+    const settled = async (n: number) => {
+      await vi.waitFor(() => {
+        expect(told).toBe(n);
+      });
+    };
+    held.hold({ effectId: 'e', frame: 1, values: { radius: 1 } });
+    await Promise.resolve();
+    expect(told).toBe(0);
+    answers[0]?.take();
+    await settled(1);
+    held.hold({ effectId: 'e', frame: 1, values: { radius: -1 } });
+    answers[1]?.refuse(new Error('out of range'));
+    await settled(2);
+    expect(refused).toHaveLength(1);
+    held.drop();
+    answers[2]?.take();
+    await settled(3);
+    window.removeEventListener(EFFECT_HELD_EVENT, tell);
   });
 });

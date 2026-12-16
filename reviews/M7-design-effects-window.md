@@ -40,6 +40,9 @@ picture is the released one by construction, at the same frame, a keyframe made 
 *Amended when built:* the approved text replaced the effect's values where the compositor reads them. The dry run needs no second way
 to write a value, and it refuses what the release would be refused for, at once.
 
+No document change tells the view of a held value, so the page tells it: each time the kernel has taken, refused or dropped one, the
+window's Camera views ask for their scene again (`effects/heldEffect.ts`).
+
 **Who reads it** (G-30 condition 1). Two requests of the window: its own scene answer (`canvas_scene`, the Camera view) and
 its fallback picture (`canvas_picture`, §7.4). No other reads the hold: `fx.params.get` with its `derived`,
 `fx.renderList.get`, `render.frame.run`, `inspect.hitTest`, `fx.hitTest.run`, `inspect.frame.describe`, `inspect.screenshot`. A list made
@@ -352,6 +355,11 @@ says "Effects not shown" with the refusal's line. An empty picture, or one of an
 - **The cost:** a held line under an effect makes every move a redraw of the picture and not only of the overlay (06's overlay buffering). The
   budget below for a frame that redraws is the bound for it. An element under no effect keeps today's path.
 - In the fallback of §7.4 the line is drawn over the picture, unaffected, and the label says so.
+- *As built.* A drawing tool's ink (brush, pencil, polyline, rectangle, ellipse, line, close gap) is `FrameInput.held`: both back ends draw it
+  after the current drawing at each place the tree has that drawing, shadow copies and masks included, through the same colour, copy and
+  scopes (`layers.ts`, `currentUnder` and the walk's `held`). An eraser's path, a cutter's and a marquee show a way, not ink, and stay on
+  the overlay. *Amended:* the thin line is drawn along the whole way, not only where a mask hides it, when the drawing stands in a clip,
+  is itself a mask, or is made wholly clear by a colour: the window does not read back which pixels a mask hides.
 - The Drawing view shows no effects, so nothing changes there.
 
 ### 7.6 Budgets (measured with the code, then stated; F-39, G-21 item 2)

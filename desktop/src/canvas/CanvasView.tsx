@@ -9,6 +9,7 @@
 
 import { useContext, useEffect, useRef, useState } from 'react';
 
+import { EFFECT_HELD_EVENT } from '../effects/heldEffect';
 import { GENERATION_EVENT, type AgentInput, type EngineApi } from '../ipc';
 import { refusalOf } from '../ipc/engine';
 import { stringifyWireJson } from '../ipc/wireJson';
@@ -1401,6 +1402,7 @@ export function CanvasView({
         coloursDrawn,
         effectsShown?.mode ?? null,
         effectsShown?.label ?? null,
+        effectsShown ? drawnVersion : null,
         fillShown,
         contourShown,
         contourDrawn,
@@ -1428,8 +1430,11 @@ export function CanvasView({
         // D-50, D-53: not under another view type or mapping).
         overlay: ov !== null,
         ...(cameraShown ? { camera: cameraShown } : {}),
-        // What the view shows of the scene's effects (M7 design note 5 §7.4).
-        ...(effectsShown ? { effects: { shows: effectsShown.mode, label: effectsShown.label } } : {}),
+        // What the view shows of the scene's effects (M7 design note 5 §7.4), and the model's version it was drawn at: a
+        // held value's frame, for the measurements (§7.6).
+        ...(effectsShown
+          ? { effects: { shows: effectsShown.mode, label: effectsShown.label, drawn: drawnVersion } }
+          : {}),
         // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
         // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
@@ -2339,6 +2344,11 @@ export function CanvasView({
     };
     window.addEventListener(GENERATION_EVENT, onGeneration);
     window.addEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+    // A slider's held value (M7 design note 5 §5.1): it is in the next scene answer, and no document change tells of it.
+    const onEffectHeld = () => {
+      if (model?.scene?.viewType === 'camera') model.markDirty();
+    };
+    window.addEventListener(EFFECT_HELD_EVENT, onEffectHeld);
     refreshTool();
     refreshSceneTool();
     refreshActiveView();
@@ -2381,6 +2391,7 @@ export function CanvasView({
       canvas.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onSpace, true);
       window.removeEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+      window.removeEventListener(EFFECT_HELD_EVENT, onEffectHeld);
       pageAsk?.stop();
       window.removeEventListener('keyup', onSpace, true);
       window.removeEventListener('blur', onSpaceBlur);
