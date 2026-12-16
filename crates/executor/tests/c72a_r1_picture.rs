@@ -1,6 +1,9 @@
 #![allow(clippy::unwrap_used, missing_docs, reason = "review")]
 
 mod c13_support;
+
+#[global_allocator]
+static ALLOC: &stats_alloc::StatsAlloc<std::alloc::System> = &stats_alloc::INSTRUMENTED_SYSTEM;
 mod c33_support;
 mod common;
 
@@ -35,6 +38,17 @@ fn paint(h: &ExecutorHandle, n: &str, half: f64, rgba: &str) -> String {
     square(h, n, half, c["colourId"].as_str().unwrap())
 }
 fn shot(h: &ExecutorHandle, f: i64, w: u32) -> Img {
+    if w > 2048 {
+        let path = c13_support::tmp().join("frame.png");
+        let result = ok(
+            h,
+            "render.frame.run",
+            json!({"sceneId":SCENE,"frame":f,"width":w,"height":w*9/16,"background":"transparent","output":"file","path":path}),
+        );
+        let png = std::fs::read(path).unwrap();
+        let (width, height, rgba) = tt_render::decode_png(&png, 8192).unwrap();
+        return Img { w: u32::from(width), h: u32::from(height), rgba, png, result };
+    }
     render(h, json!({"sceneId":SCENE,"frame":f,"width":w,"height":w*9/16,"background":"transparent"}))
 }
 fn at(img: &Img, x: f64, y: f64) -> [u8; 4] {
@@ -155,8 +169,9 @@ fn case11_blur_size_independence_g29() {
     for radial in [true, false] {
         let h = scene();
         paint(&h, "Chip", 200.0, "#FFFFFFFF");
-        fx(&h, "blur", "ReviewBlur", &["Chip"], json!({"radius":100,"radial":radial,"angle":0}));
-        let imgs = [shot(&h, 1, 480), shot(&h, 1, 960), shot(&h, 1, 1920)];
+        let id = fx(&h, "blur", "ReviewBlur", &["Chip"], json!({"radius":100,"radial":radial,"angle":0}));
+        // The fixture's scene output is 1920 x 1080. Twice output must use a 200 pixel kernel.
+        let imgs = [shot(&h, 1, 960), shot(&h, 1, 1920), shot(&h, 1, 3840)];
         // Sample the same field positions on the broad vertical edge, far from corners.
         // 3 percent of full scale = 7.65 alpha levels. Nearest-pixel centres differ at most 1/80 field.
         for x in [1.5, 1.7, 1.9, 2.1, 2.3, 2.5] {
@@ -166,6 +181,17 @@ fn case11_blur_size_independence_g29() {
                 assert!(a.abs_diff(b) <= 7, "radial={radial} x={x}: {a} vs {b}");
             }
         }
+        set(&h, &id, json!({"radius":50}));
+        let capped = shot(&h, 1, 3840);
+        let difference = [1.5, 1.7, 1.9, 2.1, 2.3, 2.5]
+            .into_iter()
+            .map(|x| at(&imgs[2], x, 0.0)[3].abs_diff(at(&capped, x, 0.0)[3]))
+            .max()
+            .unwrap();
+        assert!(
+            difference > 28,
+            "the old 100-pixel cap must fail this oracle: radial={radial}, difference={difference}"
+        );
     }
 }
 
@@ -376,6 +402,9 @@ fn case16_scopes_and_own_matrix() {
     paint(&h, "Matte", 200.0, "#FFFFFFFF");
     let cut = fx(&h, "clipping", "Cut", &["Ink"], json!({}));
     mask(&h, &cut, &["Matte"]);
+    let second = paint(&h, "Marker", 20.0, "#FF0000FF");
+    ok(&h, "element.parent.set", json!({"elementIds":[second],"parentId":cut}));
+    move_by(&h, &second, json!({"x":-0.75,"y":0.5}));
     fx(&h, "blur", "ReviewBlur", &["Cut"], json!({"radius":4}));
     fx(&h, "dropShadow", "Shade", &["ReviewBlur"], json!({}));
     fx(&h, "colourTransform", "Tint", &["Shade"], json!({"flatten":true}));
@@ -392,6 +421,18 @@ fn case16_scopes_and_own_matrix() {
         }
     }
     assert!(stack.is_empty());
+    let matte = ok(&h, "element.get", json!({"elementId":el("Matte")}))["id"].clone();
+    for (id, x, y) in [(json!(ink), 0.75, -0.5), (json!(second), -0.75, 0.5), (matte, 0.0, 0.0)] {
+        let row = rows.iter().rev().find(|r| r["elementId"] == id).unwrap();
+        let expected =
+            [1.0, 0.0, 0.0, x + 0.5_f64.powf(1.0 / 6.0), 0.0, 1.0, 0.0, y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        for (got, want) in row["worldMatrix"].as_array().unwrap().iter().zip(expected) {
+            assert!((got.as_f64().unwrap() - want).abs() < 1e-8);
+        }
+        assert_eq!(row["colourTransform"], json!({"mult":[1.0,1.0,1.0,1.0],"add":[0.0,0.0,0.0,0.0]}));
+    }
+    let hidden = ok(&h, "element.get", json!({"elementId":el("Background")}))["id"].clone();
+    assert!(!rows.iter().any(|r| r["elementId"] == hidden));
     let row = rows.iter().rev().find(|r| r["elementId"] == ink).unwrap();
     assert!((row["worldMatrix"][3].as_f64().unwrap() - 0.75 - 0.5_f64.powf(1.0 / 6.0)).abs() < 1e-8);
     assert_eq!(row["worldMatrix"][7], -0.5);
@@ -485,7 +526,7 @@ fn case11_shadow_and_shake_size_independence() {
             &["Ink"],
             if ty == "shake" { json!({"axis":"x","amplitude":2,"waveTime":4}) } else { json!({"hideElements":true}) },
         );
-        let imgs = [shot(&h, 2, 240), shot(&h, 2, 480), shot(&h, 2, 960)];
+        let imgs = [shot(&h, 2, 960), shot(&h, 2, 1920), shot(&h, 2, 3840)];
         for (x, y) in [(0.0, 0.0), (1.7, 0.0), (2.5, 0.0), (0.0, -0.8), (0.0, -1.5)] {
             let a = at(&imgs[1], x, y);
             for img in [&imgs[0], &imgs[2]] {
@@ -523,10 +564,81 @@ fn case19_twelve_shadows_bounded() {
         fx(&h, "dropShadow", &n, &[&inner], json!({}));
         inner = n;
     }
+    let region = stats_alloc::Region::new(ALLOC);
     let start = std::time::Instant::now();
     let env = run(&h, "render.frame.run", json!({"sceneId":SCENE,"frame":1,"width":96,"height":54}));
     assert!(start.elapsed().as_secs() < 60);
+    let memory = region.change();
+    // Cumulative allocations upper-bound retained Rust heap from this render, even if nothing were freed.
+    assert!(memory.bytes_allocated < 4_000_000_000, "{memory:?}");
+    println!("twelve shadows: {:?}, {} cumulative allocated bytes", start.elapsed(), memory.bytes_allocated);
     assert!(env.is_ok() || env.error.as_ref().is_some_and(|e| e.code == "limit.exceeded"), "{env:?}");
+}
+
+#[test]
+fn case04_empty_exposure_and_mask_union_observation() {
+    let h = scene();
+    paint(&h, "Ink", 150.0, "#FF0000FF");
+    paint(&h, "MatteA", 80.0, "#0000FF80");
+    paint(&h, "MatteB", 80.0, "#00FF0080");
+    let cut = fx(&h, "clipping", "Cut", &["Ink"], json!({}));
+    mask(&h, &cut, &["MatteA", "MatteB"]);
+    // "Union" alone does not decide max-alpha versus source-over for translucent overlap.
+    println!("two coincident 128-alpha masks: {:?}", at(&shot(&h, 1, 480), 0.0, 0.0));
+    for n in ["MatteA", "MatteB"] {
+        ok(&h, "xsheet.exposures.set", json!({"columns":[{"elementId":el(n),"from":2,"to":2,"exposures":[]}]}));
+    }
+    near(at(&shot(&h, 2, 480), 0.0, 0.0), [0; 4]);
+    set(&h, &cut, json!({"inverted":true}));
+    near(at(&shot(&h, 2, 480), 0.0, 0.0), [255, 0, 0, 255]);
+}
+
+#[test]
+fn case15_range_final_and_switch_restart() {
+    let dir = c13_support::tmp();
+    let h = c13_support::spawn(&dir);
+    assert!(h.open_document(tt_model::fixture::sample_document(1).unwrap(), None, false).is_ok());
+    clear(&h);
+    paint(&h, "Ink", 100.0, "#FF0000FF");
+    fx(&h, "colourTransform", "Pale", &["Ink"], json!({"multAlpha":0.5}));
+    let a = c13_support::tmp();
+    let before = c13_support::job_ok(
+        &h,
+        "render.range.run",
+        json!({"from":1,"to":2,"scale":0.1,"directory":a,"quality":"final"}),
+    );
+    ok(&h, "fx.allEffects.set", json!({"enabled":false}));
+    let b = c13_support::tmp();
+    let after = c13_support::job_ok(
+        &h,
+        "render.range.run",
+        json!({"from":1,"to":2,"scale":0.1,"directory":b,"quality":"final"}),
+    );
+    for (p, q) in before["files"].as_array().unwrap().iter().zip(after["files"].as_array().unwrap()) {
+        if p["role"] == "frame" {
+            assert_eq!(
+                std::fs::read(p["path"].as_str().unwrap()).unwrap(),
+                std::fs::read(q["path"].as_str().unwrap()).unwrap()
+            );
+        }
+    }
+    drop(h);
+    let h = c13_support::spawn(&dir);
+    assert!(h.open_document(tt_model::fixture::sample_document(1).unwrap(), None, false).is_ok());
+    assert_eq!(ok(&h, "fx.allEffects.get", json!({}))["enabled"], false);
+}
+
+#[test]
+fn case15_skeleton_deformation_survives_switch() {
+    let h = scene();
+    c33_support::skinned(&h);
+    let on = shot(&h, 1, 480);
+    ok(&h, "fx.allEffects.set", json!({"enabled":false}));
+    let off = render(
+        &h,
+        json!({"sceneId":SCENE,"frame":1,"width":480,"height":270,"background":"transparent","quality":"draft"}),
+    );
+    assert_eq!(on.png, off.png);
 }
 
 #[test]

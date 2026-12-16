@@ -40,6 +40,27 @@ fn state(h: &ExecutorHandle, id: &str) -> Value {
 fn steps(h: &ExecutorHandle) -> u64 {
     ok(h, "edit.history.get", json!({"limit":1}))["position"].as_u64().unwrap()
 }
+
+fn tree_state(h: &ExecutorHandle) -> Value {
+    fn strip(v: &mut Value) {
+        match v {
+            Value::Object(m) => {
+                m.remove("rev");
+                for v in m.values_mut() {
+                    strip(v);
+                }
+            }
+            Value::Array(a) => a.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    let d = h.snapshot().unwrap().unwrap();
+    let es: Vec<_> = d.elements().map(|e| serde_json::to_value(e).unwrap()).collect();
+    let ss: Vec<_> = d.scenes().map(|s| serde_json::to_value(s).unwrap()).collect();
+    let mut out = json!({"elements":es,"scenes":ss});
+    strip(&mut out);
+    out
+}
 fn keys(h: &ExecutorHandle, id: &str) -> Value {
     ok(h, "fx.keyframe.list", json!({"effectId":id}))["keyframes"].clone()
 }
@@ -83,15 +104,17 @@ fn case20_creation_defaults_counts_and_atomic_children() {
     for children in
         [json!([el("Bob"), el("Bob")]), json!([el("Bob-P"), el("Bob")]), json!([el("Background"), el("Dialogue")])]
     {
-        let before = h.snapshot().unwrap().unwrap();
+        let before = tree_state(&h);
         let e = run(&h, "fx.create", json!({"type":"blur","childIds":children}));
         assert_ne!(e.error.as_ref().map(|e| e.code.as_str()), Some("internal"));
         if e.is_ok() {
             ok(&h, "edit.undo", json!({}));
         }
-        let after = h.snapshot().unwrap().unwrap();
-        assert_eq!(before.elements().count(), after.elements().count());
+        assert_eq!(before, tree_state(&h));
     }
+    let before = tree_state(&h);
+    assert!(!run(&h, "fx.create", json!({"type":"blur","parentId":el("Bob-P"),"childIds":[el("Bob-P")]})).is_ok());
+    assert_eq!(before, tree_state(&h));
 }
 
 #[test]
@@ -485,4 +508,74 @@ fn case28_seeded_walk_400_steps_with_reopen() {
             assert_eq!(picture(&h), png);
         }
     }
+}
+
+#[test]
+fn case20_child_span_old_order_one_step() {
+    let h = fixture();
+    let before = tree_state(&h);
+    let n = steps(&h);
+    let id=ok(&h,"fx.create",json!({"type":"blur","name":"Around","childIds":[el("Bob"),el("Background")]}))["effectIds"][0].as_str().unwrap().to_owned();
+    let record = state(&h, &id);
+    assert_eq!(record["startFrame"], 1);
+    assert_eq!(record["duration"], 48);
+    assert_eq!(steps(&h), n + 1);
+    let d = h.snapshot().unwrap().unwrap();
+    let s = d.scenes().find(|s| s.name() == "Intro").unwrap();
+    fn find<'a>(
+        nodes: &'a [tt_model::entities::scene::TreeNode],
+        id: &str,
+    ) -> Option<&'a tt_model::entities::scene::TreeNode> {
+        for n in nodes {
+            if n.id.as_str() == id {
+                return Some(n);
+            }
+            if let Some(found) = find(&n.children, id) {
+                return Some(found);
+            }
+        }
+        None
+    }
+    let node = find(s.tree(), &id).unwrap();
+    let names: Vec<_> = node.children.iter().map(|n| d.element(&n.id).unwrap().name().as_str()).collect();
+    // The creation sentence does not specify whether prior order or childIds order wins.
+    println!("reversed childIds creation order: {names:?}");
+    assert_eq!(names.len(), 2);
+    assert!(names.contains(&"Background") && names.contains(&"Bob"));
+    ok(&h, "edit.undo", json!({}));
+    assert_eq!(tree_state(&h), before);
+}
+
+#[test]
+fn case21_static_parameter_types_and_enums() {
+    let h = fixture();
+    for (ty, p) in
+        [("clipping", "inverted"), ("colourTransform", "flatten"), ("blur", "radial"), ("dropShadow", "hideElements")]
+    {
+        let id = make(&h, ty, json!({}));
+        for v in [true, false] {
+            ok(&h, "fx.params.set", json!({"effectId":id,"values":{p:v}}));
+            assert_eq!(values(&h, &id, 3)[p], v);
+        }
+        for bad in [json!("true"), json!(1)] {
+            let before = state(&h, &id);
+            assert!(!run(&h, "fx.params.set", json!({"effectId":id,"values":{p:bad}})).is_ok());
+            assert_eq!(state(&h, &id), before);
+        }
+    }
+    for (ty, p, allowed) in [
+        ("shake", "axis", vec!["x", "y", "xy", "z", "xyz"]),
+        ("dropShadow", "parentColourTransformMode", vec!["drawingsOnly", "shadowOnly", "drawingsAndShadow"]),
+    ] {
+        let id = make(&h, ty, json!({}));
+        for v in allowed {
+            ok(&h, "fx.params.set", json!({"effectId":id,"values":{p:v}}));
+            assert_eq!(values(&h, &id, 3)[p], v);
+        }
+        let before = state(&h, &id);
+        assert!(!run(&h, "fx.params.set", json!({"effectId":id,"values":{p:"invented"}})).is_ok());
+        assert_eq!(state(&h, &id), before);
+    }
+    let id = make(&h, "dropShadow", json!({}));
+    assert!(!run(&h, "fx.params.set", json!({"effectId":id,"values":{"colour":"#GGGGGG"}})).is_ok());
 }
