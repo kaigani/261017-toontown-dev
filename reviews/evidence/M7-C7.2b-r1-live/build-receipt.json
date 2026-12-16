@@ -13,5 +13,9 @@
   ],
   "buildSeconds": 312,
   "backend": "webgl2",
-  "input": "foreground checked before input; physical scan-code keys; 12 moves per drag"
+  "input": "foreground checked before input; physical scan-code keys; 12 moves per drag",
+  "backendsVerified": [
+    "webgl2",
+    "webgpu"
+  ]
 }
