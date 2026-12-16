@@ -331,18 +331,53 @@ pub(crate) fn creation_names(
     t: ElementType,
     taken: &BTreeSet<String>,
     count: usize,
+    most: usize,
 ) -> Result<Vec<String>, CommandError> {
     let Some(n) = given else { return Ok(default_names(t, taken, count)) };
     let base = element_name(n, "/name")?;
+    let too_long = |n: &str| {
+        (n.chars().count() > most).then(|| {
+            let details = json!({ "pointer": "/name", "name": n, "maxLength": most });
+            if n == base {
+                let what = if most < x::MAX_NAME_CHARS { "an effect's" } else { "an element's" };
+                return err("element.nameTooLong", format!("{what} name has at most {most} characters"), details);
+            }
+            err("element.nameTooLong", format!("the name `{n}` made from it has more than {most} characters"), details)
+                .hint(format!("give a name that leaves room for `_{}`", count.saturating_sub(1)))
+        })
+    };
+    if let Some(e) = too_long(&base) {
+        return Err(e);
+    }
     if taken.contains(&base) {
         return Err(duplicate_name(&base, "/name"));
     }
     let mut v = vec![base.clone()];
     v.extend(x::unique_names(&base, &|n| taken.contains(n) || n == base, count.saturating_sub(1), true));
-    if v.iter().any(|n| n.chars().count() > 64) {
-        return Err(err("element.nameTooLong", "a derived name exceeds 64 characters", json!({ "pointer": "/name" })));
+    match v.iter().find_map(|n| too_long(n)) {
+        Some(e) => Err(e),
+        None => Ok(v),
     }
-    Ok(v)
+}
+
+/// The longest name given to an effect (06 §2.5).
+pub(crate) const MAX_EFFECT_NAME: usize = 20;
+
+/// The most characters the name of a new element has: an effect's 20 (06 §2.5), any other's 64 (10 §1.3).
+fn name_limit(t: ElementType) -> usize {
+    if t.is_effect() { MAX_EFFECT_NAME } else { x::MAX_NAME_CHARS }
+}
+
+/// [`name_limit`] for the names made from `name`. This section's commands and files give an effect a longer name too (10
+/// §1.3): the names made from that one have its room.
+pub(crate) fn copy_limit(t: ElementType, name: &str) -> usize {
+    let most = name_limit(t);
+    if name.chars().count() > most { x::MAX_NAME_CHARS } else { most }
+}
+
+/// The name of a copy of `e`: its name and a number, the name shortened where both do not fit.
+fn copy_name(e: &Element, taken: &BTreeSet<String>) -> String {
+    x::numbered_name(e.name(), "_", 1, &|n| taken.contains(n), copy_limit(*e.element_type(), e.name()))
 }
 
 /// Where a new element goes when the call names no place (04 §3.2): above the selected row, else on top of the scene.
@@ -500,7 +535,8 @@ pub(crate) fn element_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResul
         }
     }
     let mut taken = scene_names(&doc, sc);
-    let names = creation_names(p.name.as_deref(), t, &taken, p.count as usize)?;
+    let most = copy_limit(t, p.name.as_deref().unwrap_or_default().trim());
+    let names = creation_names(p.name.as_deref(), t, &taken, p.count as usize, most)?;
     // Placement (04 §3.2).
     let (tree_parent, index) = match (&parent, &above) {
         (Some(pid), None) => (Some(pid.clone()), Some(0)),
@@ -953,7 +989,7 @@ pub(crate) fn element_clone(cx: &mut Cx, p: CloneParams) -> Result<CloneResult, 
             }
             n
         }
-        None => x::unique_names(e.name(), &|n| taken.contains(n), 1, true).concat(),
+        None => copy_name(e, &taken),
     };
     let mut budget = Budget::new("cloning an element");
     budget.spend(h::count(sc.tree()) + x::runs_len(e.exposure().as_deref().unwrap_or(&[])))?;
@@ -1037,7 +1073,7 @@ pub(crate) fn element_duplicate(cx: &mut Cx, p: DuplicateParams) -> Result<Dupli
         let mut columns: Vec<(Id, Id)> = Vec::new();
         for e_id in &subtree {
             let e = element(&doc, e_id)?;
-            let name = x::unique_names(e.name(), &|n| taken.contains(n), 1, true).concat();
+            let name = copy_name(e, taken);
             taken.insert(name.clone());
             let (new, mut json) = copied_element(cx, &doc, e_id, &name)?;
             if let Some(bank) = e.drawing_bank_id() {

@@ -13,7 +13,9 @@ use tt_model::document::Document;
 use tt_model::entities::element::ElementType;
 use tt_registry::{CommandError, codes, command};
 
-use super::element::{NewEffects, create_effects, creation_names, default_place, extent, not_parentable, scene_len};
+use super::element::{
+    MAX_EFFECT_NAME, NewEffects, create_effects, creation_names, default_place, extent, not_parentable, scene_len,
+};
 use super::fx::{check_timing, slots_out};
 use super::fx_params::FxType;
 use super::fx_preset::{self, Preset};
@@ -21,9 +23,6 @@ use super::fx_values::{At, Frames, Fx, Reading, blocks_later, given, own_paramet
 use super::timing::{Budget, element, element_id, err, internal, parentable, scene_id, scene_names};
 use crate::app::Mode;
 use crate::cx::Cx;
-
-/// The longest name given to an effect (06 §2.5).
-const MAX_NAME: usize = 20;
 
 fn one() -> u32 {
     1
@@ -189,14 +188,8 @@ fn plan(cx: &Cx, p: &CreateParams) -> Result<Plan, CommandError> {
             (pid, Some(i))
         }
     };
-    let names = creation_names(p.name.as_deref(), p.ty.element_type(), &scene_names(doc, sc), p.count as usize)?;
-    if let Some(n) = p.name.as_ref().filter(|n| n.trim().chars().count() > MAX_NAME) {
-        return Err(err(
-            "element.nameTooLong",
-            format!("an effect's name has at most {MAX_NAME} characters"),
-            json!({ "pointer": "/name", "name": n, "maxLength": MAX_NAME }),
-        ));
-    }
+    let taken = scene_names(doc, sc);
+    let names = creation_names(p.name.as_deref(), p.ty.element_type(), &taken, p.count as usize, MAX_EFFECT_NAME)?;
     let (start, run, loops) = span(doc, &scene, &children, p)?;
     Ok(Plan { scene, parent, index, children, names, start, run, loops, preset })
 }

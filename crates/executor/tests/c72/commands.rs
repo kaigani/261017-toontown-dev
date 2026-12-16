@@ -464,3 +464,45 @@ fn the_parameter_rows_shown_come_back_with_the_project() {
     assert_eq!(shown(&again), [true, true], "nothing of the project before");
     let _ = std::fs::remove_dir_all(d);
 }
+
+/// 06 §2.5 line 140 (ruling G-35 item 7): no name made for an effect passes 20 characters: several at once are refused
+/// before one exists, by `fx.create` and by `element.create`, and a copy's name is shortened to fit its number.
+#[test]
+fn no_generated_name_of_an_effect_passes_twenty_characters() {
+    let h = fixture();
+    let (nineteen, twenty) = ("n".repeat(19), "m".repeat(20));
+    let before = tree(&h);
+    for command in ["fx.create", "element.create"] {
+        let call = |name: &str, count: i64| {
+            refused(&h, command, json!({ "type": "blur", "sceneId": INTRO, "name": name, "count": count }))
+        };
+        for (name, count) in [(nineteen.clone(), 2), ("o".repeat(18), 11)] {
+            assert_eq!(call(&name, count), ("element.nameTooLong".into(), "/name".into()), "{command} {name} {count}");
+        }
+    }
+    let long = json!({ "type": "blur", "sceneId": INTRO, "name": "x".repeat(21) });
+    assert_eq!(refused(&h, "fx.create", long.clone()).0, "element.nameTooLong");
+    assert_eq!(tree(&h), before, "nothing was made");
+    // `element.create` has a limit of its own, 64, for a name that is given (10 §1.3).
+    ok(&h, "element.create", long);
+    // Another element's names keep 64.
+    ok(&h, "element.create", json!({ "type": "peg", "sceneId": INTRO, "name": "p".repeat(64) }));
+    let of = |r: &Value| -> Vec<String> {
+        let ids = r["effectIds"].as_array().or_else(|| r["elementIds"].as_array()).unwrap().clone();
+        ids.iter().map(|i| element(&h, i.as_str().unwrap())["name"].as_str().unwrap().to_owned()).collect()
+    };
+    let r = ok(&h, "fx.create", json!({ "type": "blur", "sceneId": INTRO, "name": "o".repeat(18), "count": 10 }));
+    assert_eq!(of(&r).last().unwrap(), &format!("{}_9", "o".repeat(18)));
+    let r = ok(&h, "fx.create", json!({ "type": "blur", "sceneId": INTRO, "name": twenty }));
+    let id = r["effectIds"][0].clone();
+    for k in 1..=10 {
+        let r = ok(&h, "element.duplicate", json!({ "elementIds": [id] }));
+        let name = of(&r).remove(0);
+        let tail = format!("_{k}");
+        assert_eq!(name, format!("{}{tail}", "m".repeat(20 - tail.len())));
+    }
+    ok(&h, "edit.copy", json!({ "context": "staging", "objectIds": [id] }));
+    let r = ok(&h, "edit.paste", json!({ "context": "staging" }));
+    let name = element(&h, r["createdIds"][0].as_str().unwrap())["name"].clone();
+    assert_eq!(name, format!("{}-2", "m".repeat(18)));
+}

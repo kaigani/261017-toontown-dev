@@ -1383,15 +1383,21 @@ fn paste(
                     }
                 }
                 remap_element_refs(&mut v, &map, "");
-                let name = unique(v.get("name").and_then(Value::as_str).unwrap_or("Element"), &taken);
+                let ty = v.get("elementType").and_then(|t| serde_json::from_value::<ElementType>(t.clone()).ok());
+                let own = v.get("name").and_then(Value::as_str).unwrap_or("Element");
+                let name = match ty {
+                    // An effect's name has 20 characters (06 §2.5).
+                    Some(t) if t.is_effect() && taken.contains(own) => {
+                        let most = super::element::copy_limit(t, own);
+                        tt_anim::exposure::numbered_name(own, "-", 2, &|n| taken.contains(n), most)
+                    }
+                    _ => unique(own, &taken),
+                };
                 taken.insert(name.clone());
                 v["id"] = json!(id);
                 v["rev"] = json!(0);
                 v["name"] = json!(name);
-                let cell_based = v
-                    .get("elementType")
-                    .and_then(|t| serde_json::from_value::<ElementType>(t.clone()).ok())
-                    .is_some_and(ElementType::is_cell_based);
+                let cell_based = ty.is_some_and(ElementType::is_cell_based);
                 scene_ops.push(op("add", "/elements/-", Some(json!({ "id": id, "type": "element" }))));
                 if cell_based {
                     scene_ops.push(op("add", "/columnOrder/-", Some(json!(id))));

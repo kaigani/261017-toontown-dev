@@ -588,10 +588,28 @@ pub fn unique_names(base: &str, taken: &dyn Fn(&str) -> bool, count: usize, skip
     plan_names(base, "", "_", 1, taken, count, skip_base)
 }
 
+/// The first of `base` + `sep` + `first`, `first` + 1, … not taken, the base shortened to fit its number in `most`
+/// characters.
+#[must_use]
+pub fn numbered_name(base: &str, sep: &str, first: u64, taken: &dyn Fn(&str) -> bool, most: usize) -> String {
+    let mut k = first;
+    loop {
+        let n = fitted(base, &format!("{sep}{k}"), most);
+        if !taken(&n) {
+            return n;
+        }
+        k = k.saturating_add(1);
+    }
+}
+
 /// `base` shortened so that `base` + `suffix` fits [`MAX_NAME_CHARS`], then `suffix`.
 #[must_use]
 pub fn derived_name(base: &str, suffix: &str) -> String {
-    let keep = MAX_NAME_CHARS.saturating_sub(suffix.chars().count());
+    fitted(base, suffix, MAX_NAME_CHARS)
+}
+
+fn fitted(base: &str, suffix: &str, most: usize) -> String {
+    let keep = most.saturating_sub(suffix.chars().count());
     format!("{}{suffix}", base.chars().take(keep).collect::<String>())
 }
 
