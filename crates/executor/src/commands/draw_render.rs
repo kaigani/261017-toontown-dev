@@ -387,6 +387,11 @@ impl<'a> Builder<'a> {
         self.warnings.push(json!({ "code": code, "objectId": object, "colourId": colour }));
     }
 
+    /// The bytes of textures held: the decoded ones and what colour transforms made of them, one account.
+    fn held_texels(&self) -> usize {
+        self.held.saturating_add(usize::try_from(self.texels.held()).unwrap_or(usize::MAX))
+    }
+
     /// A texture's pixels, decoded once per render and counted against the held bound.
     ///
     /// # Errors
@@ -397,12 +402,12 @@ impl<'a> Builder<'a> {
         }
         let t = self.blobs.and_then(|b| texture_pixels(b, image)).map(|(w, h, px)| (w, h, Arc::new(px)));
         if let Some((_, _, px)) = &t {
-            let bound = held_texture_bound();
-            if self.held.saturating_add(px.len()) > bound {
+            let (bound, held) = (held_texture_bound(), self.held_texels());
+            if held.saturating_add(px.len()) > bound {
                 return Err(err(
                     "limit.exceeded",
                     "the textures this picture uses do not fit in the memory one render may hold",
-                    json!({ "limit": bound, "held": self.held, "next": px.len() }),
+                    json!({ "limit": bound, "held": held, "next": px.len() }),
                 ));
             }
             self.held += px.len();
