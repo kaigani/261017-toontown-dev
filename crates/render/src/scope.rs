@@ -94,8 +94,33 @@ impl ColourTransform {
 pub enum Node {
     /// Items drawn in place.
     Items(Vec<Item>),
+    /// A few small pictures drawn at many places.
+    Batch(Batch),
     /// Nodes drawn as one image that an effect changes.
     Scope(Scope),
+}
+
+/// A few small pictures drawn at many places: a particle block (M7 C7.3a). Each place is one picture: where its items
+/// overlap, its opacity counts once (ruling G-31 item 5).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Batch {
+    /// The pictures, each in a space of its own.
+    pub variants: Vec<Vec<Item>>,
+    /// Where they are drawn, back to front.
+    pub places: Vec<Stamp>,
+    /// The caller's name for the batch, by which it can fill in the places later.
+    pub tag: usize,
+}
+
+/// One place of a [`Batch`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Stamp {
+    /// The picture's space to the frame's pixels.
+    pub transform: [f64; 6],
+    /// Which picture; nothing is drawn for one the batch does not have.
+    pub variant: u32,
+    /// Opacity, 0 to 1.
+    pub alpha: f32,
 }
 
 /// What a scope does with its image.

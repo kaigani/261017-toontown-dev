@@ -324,6 +324,43 @@ fn draw_items(
     Ok(())
 }
 
+/// Draws a batch's pictures at their places under `base`. A place that is not opaque is drawn into a layer of its own and
+/// laid over the rest at its opacity, so what overlaps in it does not show through (ruling G-31 item 5).
+fn draw_batch(
+    ctx: &mut RenderContext,
+    batch: &scope::Batch,
+    base: kurbo::Affine,
+    smooth: bool,
+    keep_going: &mut dyn FnMut(usize) -> Result<(), String>,
+    counter: &mut usize,
+) -> Result<(), RenderError> {
+    let boxes: Vec<_> = batch.variants.iter().map(|v| bounds::reach(v, kurbo::Affine::IDENTITY)).collect();
+    for p in &batch.places {
+        let at = usize::try_from(p.variant).unwrap_or(usize::MAX);
+        let (Some(items), Some(Some(own))) = (batch.variants.get(at), boxes.get(at)) else { continue };
+        if p.alpha <= 0.0 {
+            continue;
+        }
+        let to = base * kurbo::Affine::new(p.transform);
+        if p.alpha >= 1.0 {
+            draw_items(ctx, items, to, smooth, keep_going, counter)?;
+            continue;
+        }
+        // The layer is cut to whole pixels around the picture: its own edge stays the only one.
+        let b = to.transform_rect_bbox(*own).inflate(1.0, 1.0);
+        let b = kurbo::Rect::new(b.x0.floor(), b.y0.floor(), b.x1.ceil(), b.y1.ceil());
+        ctx.set_transform(kurbo::Affine::IDENTITY);
+        ctx.reset_paint_transform();
+        ctx.set_fill_rule(PenikoFill::NonZero);
+        ctx.push_layer(Some(&kurbo::Shape::to_path(&b, 0.1)), None, Some(p.alpha), None, None);
+        let drawn = draw_items(ctx, items, to, smooth, keep_going, counter);
+        ctx.pop_layer();
+        drawn?;
+    }
+    ctx.set_transform(base);
+    Ok(())
+}
+
 /// The caller's check, asked between items and between steps of a scope's operation.
 struct Work<'a> {
     keep_going: &'a mut dyn FnMut(usize) -> Result<(), String>,
@@ -354,6 +391,10 @@ impl Work<'_> {
             let scope = match node {
                 scope::Node::Items(items) => {
                     draw_items(&mut ctx, items, base, self.smooth, self.keep_going, &mut self.counter)?;
+                    continue;
+                }
+                scope::Node::Batch(b) => {
+                    draw_batch(&mut ctx, b, base, self.smooth, self.keep_going, &mut self.counter)?;
                     continue;
                 }
                 scope::Node::Scope(s) => s,

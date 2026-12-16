@@ -5,3 +5,6 @@
 
 #[path = "c72/scopes.rs"]
 mod c72a_scopes;
+
+#[path = "c73/batch.rs"]
+mod c73a_batch;

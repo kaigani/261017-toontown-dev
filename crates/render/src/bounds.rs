@@ -3,7 +3,7 @@
 
 use vello_cpu::kurbo;
 
-use crate::scope::{Kernel, Node, Scope, ScopeKind};
+use crate::scope::{Batch, Kernel, Node, Scope, ScopeKind};
 use crate::{El, Item};
 
 /// The smallest and largest x and y.
@@ -38,7 +38,7 @@ fn path(els: &[El], grow: f64, map: kurbo::Affine) -> Reach {
 }
 
 /// What `items` can touch under `map`. Joins and caps are round, so a stroke goes half its width past its path.
-fn reach(items: &[Item], map: kurbo::Affine) -> Reach {
+pub(crate) fn reach(items: &[Item], map: kurbo::Affine) -> Reach {
     items.iter().fold(None, |all, item| {
         let own = match item {
             Item::Fill { path: p, .. } => path(p, 0.0, map),
@@ -47,6 +47,15 @@ fn reach(items: &[Item], map: kurbo::Affine) -> Reach {
             Item::Mosaic { clip, .. } => path(clip, 0.0, map),
         };
         join(all, own)
+    })
+}
+
+/// What a batch can touch: the box of every place, its own picture's through its map.
+fn batch(b: &Batch) -> Reach {
+    let own: Vec<Reach> = b.variants.iter().map(|v| reach(v, kurbo::Affine::IDENTITY)).collect();
+    b.places.iter().filter(|p| p.alpha > 0.0).fold(None, |all, p| {
+        let one = usize::try_from(p.variant).ok().and_then(|i| own.get(i).copied().flatten());
+        join(all, one.map(|r| kurbo::Affine::new(p.transform).transform_rect_bbox(r)))
     })
 }
 
@@ -85,6 +94,7 @@ pub fn fit(nodes: &mut [Node], within: [i32; 4]) -> [i32; 4] {
             all,
             match node {
                 Node::Items(items) => reach(items, kurbo::Affine::IDENTITY).map_or([0; 4], |r| pixels(r, within)),
+                Node::Batch(b) => batch(b).map_or([0; 4], |r| pixels(r, within)),
                 Node::Scope(s) => scope(s, within),
             },
         )
