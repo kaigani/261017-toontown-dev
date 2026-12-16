@@ -17,7 +17,7 @@ for title,pattern in [('step01-creation-menus',['step01-*.png','step16-*.png']),
     target=OUT/(title+'.png');sheet.save(target,optimize=True)
     if target.stat().st_size>=300000:raise RuntimeError('contact sheet exceeds capture limit')
     for p in paths:remove(p)
-for p in list(OUT.glob('*-error.png'))+list(OUT.glob('step00*'))+list(OUT.glob('step40-*.png')):remove(p)
+for p in list(OUT.glob('*-error.png'))+list(OUT.glob('step00*'))+list(OUT.glob('step40-*.png'))+[OUT/'step19-switchMenu.png',OUT/'step19-switchMenuTrue.png']:remove(p)
 groups={'pages-results':[1,3,6,16,22,33],'pictures-results':[4,5,7,8,9,11,12,40,41,55,77],'timeline-results':[2],'other-results':[10,13,15,17,18,19],'layout-results':[14,114]}
 for name,steps in groups.items():
     records={}

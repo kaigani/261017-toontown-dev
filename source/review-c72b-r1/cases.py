@@ -204,7 +204,14 @@ async def layout(t):
             reach(t,'properties.effect.presets.save');path=await t.shot(width+'-'+ty+'-bottom','properties');images.append(Image.open(path).convert('RGB'))
         out=Image.new('RGB',(sum(images[k*2].width for k in range(5)),max(images[k*2].height+images[k*2+1].height for k in range(5))),(255,255,255));x=0
         for k in range(5):out.paste(images[k*2],(x,0));out.paste(images[k*2+1],(x,images[k*2].height));x+=images[k*2].width
-        path=OUT/f'step{t.n:02}-{width}-pages.png';out.save(path,optimize=True);t.out.setdefault('pageContactSheets',[]).append(path.name)
+        path=OUT/f'step{t.n:02}-{width}-pages.png';buf=io.BytesIO();out.save(buf,format='PNG',optimize=True)
+        if len(buf.getvalue())<300000:path.write_bytes(buf.getvalue());t.out.setdefault('pageContactSheets',[]).append(path.name)
+        else:
+            split=sum(images[k*2].width for k in range(3))
+            for number,(left,right) in enumerate([(0,split),(split,out.width)],1):
+                p=OUT/f'step{t.n:02}-{width}-pages-{number}.png';out.crop((left,0,right,out.height)).save(p,optimize=True)
+                if p.stat().st_size>=300000:raise RuntimeError('layout contact sheet exceeds limit')
+                t.out.setdefault('pageContactSheets',[]).append(p.name)
     t.out['captures']=t.out['pageContactSheets']
 
 async def neighbours(t):
