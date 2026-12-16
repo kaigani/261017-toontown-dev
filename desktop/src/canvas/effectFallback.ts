@@ -222,6 +222,7 @@ export function pictureKey(scene: Scene): string {
   const known = keys.get(scene);
   if (known !== undefined) return known;
   const key = JSON.stringify([
+    String(scene.opening),
     String(scene.documentRev),
     scene.frame,
     scene.draws ?? null,

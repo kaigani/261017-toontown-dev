@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decodeEffectPicture,
   EffectFallback,
+  pictureKey,
   REST_MS,
   type EffectPicture,
   type FallbackTick,
@@ -313,5 +314,25 @@ describe('the picture itself', () => {
     calls.length = 0;
     drawFrame(scene, ops, () => true, true, 'plain');
     expect(calls).toEqual(['background', 'draw D1', 'outline', 'grid', 'static', 'overlay']);
+  });
+});
+
+describe('what a picture is of (pictureKey)', () => {
+  it('two openings at one revision are two pictures; the overlays and the selection are not in it (G-47 item 1)', () => {
+    const scene = (o: object) =>
+      ({
+        opening: 1n,
+        documentRev: 7n,
+        frame: 3,
+        draws: [],
+        entries: [],
+        selection: null,
+        ...o,
+      }) as unknown as Scene;
+    const key = pictureKey(scene({}));
+    expect(pictureKey(scene({}))).toBe(key);
+    expect(pictureKey(scene({ selection: { ids: ['a'] } }))).toBe(key);
+    expect(pictureKey(scene({ opening: 2n }))).not.toBe(key);
+    expect(pictureKey(scene({ documentRev: 8n }))).not.toBe(key);
   });
 });

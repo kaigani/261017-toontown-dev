@@ -75,6 +75,22 @@ describe('the colour preview in a canvas', () => {
     expect(asks).toHaveLength(3);
   });
 
+  it('ends with the project it was made in: the next one may have the same colours (G-47 item 1)', async () => {
+    for (const name of ['project.opened', 'project.closed']) {
+      const { src, asks } = source();
+      src.relay({ colourId: 'col_skin', styleId: 'sty_day', value: { rgba: '#FF0000FF' } });
+      asks[0]?.({ pal_1: 'sty_day' });
+      await settle();
+      expect(src.applying().size).toBe(1);
+      let told = 0;
+      src.subscribe(() => told++);
+      src.event(ev(name, {}));
+      expect(src.applying().size).toBe(0);
+      expect(src.inStyle('sty_day').size).toBe(0);
+      expect(told).toBe(1);
+    }
+  });
+
   it('decodes gradients in position order and draws the committed value for anything else', () => {
     expect(
       decodePreview({

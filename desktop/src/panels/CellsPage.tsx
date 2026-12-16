@@ -35,6 +35,7 @@ const REREAD = new Set([
   'project.opened',
   'project.closed',
 ]);
+const PROJECT = new Set(['project.opened', 'project.closed']);
 
 interface Subject {
   readonly elementIds: readonly string[];
@@ -157,7 +158,11 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
       .onEvent((e) => {
         // A playback frame's notice is not read for (E-84 item 3): the frame comes with `timeline.currentFrame.changed`.
         if (REREAD.has(e.name) && !frameOnlyNotice(e.name, e.payload)) queue(() => reader.current());
-        if (e.name === 'shell.thumbnailsReady') thumbReader.current();
+        // The same drawing may hold another picture: after a change, and in another project, whose ids can be the ones of
+        // the project before it (ruling G-47 item 1). That project's picture is not shown meanwhile.
+        if (PROJECT.has(e.name)) setPng(null);
+        if (e.name === 'shell.thumbnailsReady' || e.name === 'doc.changed' || PROJECT.has(e.name))
+          thumbReader.current();
       })
       .then((u) => {
         if (stopped) u();

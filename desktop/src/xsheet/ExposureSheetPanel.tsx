@@ -262,6 +262,13 @@ export function ExposureSheetPanel() {
         if (e.name === 'project.closed' || e.name === 'project.opened') {
           setSheet(null);
           setCells(null);
+          // Another project, or this file opened again: the same drawing at the same revision may hold other content, and
+          // the revisions start anywhere (ruling G-47 item 1). No image and no held preview is kept across it.
+          thumbRev.current.clear();
+          setThumbs(new Map());
+          setThumbsTick((n) => n + 1);
+          setPreview(null);
+          setCommitted(null);
         }
         if (e.name === 'shell.xsheetView') {
           const v = parseXsheetView(e.payload);

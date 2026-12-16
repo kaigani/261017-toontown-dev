@@ -1027,6 +1027,60 @@ describe('the Exposure Sheet after round 1 (ruling E-82)', () => {
     });
   }
 
+  it('G-47 item 1: another project keeps no image of the one before, though its drawing has the same id and revision', async () => {
+    let answer: unknown = READY_1;
+    const h = await mounted(() => [BOB], { xsheet_view_read: thumbsView, thumbnails_read: () => answer });
+    await waitFor(() => {
+      expect(grid().dataset['ttThumbs']).toBe(JSON.stringify(['dr_1']));
+    });
+    // Its image is still being made: a change in one project keeps the old one meanwhile, another project does not.
+    answer = { ready: [], pending: [{ drawingId: 'dr_1', rev: 1, size: 48 }], missing: [], failed: [] };
+    h.event('project.opened', {});
+    await waitFor(() => {
+      expect(grid().dataset['ttThumbs']).toBe('[]');
+    });
+    answer = READY_1;
+    h.event('shell.thumbnailsReady', { drawingId: 'dr_1', rev: 1, size: 48 });
+    await waitFor(() => {
+      expect(grid().dataset['ttThumbs']).toBe(JSON.stringify(['dr_1']));
+    });
+  });
+
+  it('G-47 item 1: a preview held for a revision of the project before goes with it', async () => {
+    const h = await mounted(() => [BOB, ANN], {
+      timing_gesture: (p) =>
+        p['phase'] === 'press'
+          ? {
+              grabId: 3,
+              target: { kind: 'sheetCell', column: 0, element: 'el_bob', frame: 1, selected: false },
+            }
+          : {
+              plan: { commands: [['cell.move', {}]] },
+              envelopes: [{ status: 'ok', result: {}, documentRev: 90 }],
+            },
+    });
+    fireEvent.pointerDown(grid(), { button: 0, buttons: 1, clientX: 10, clientY: 5, pointerId: 1 });
+    await waitFor(() => {
+      expect(gestures(h)).toHaveLength(1);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.pointerMove(grid(), { buttons: 1, clientX: 120, clientY: 70, pointerId: 1 });
+    fireEvent.pointerUp(grid(), { button: 0, clientX: 120, clientY: 70, pointerId: 1 });
+    await waitFor(() => {
+      expect(gestures(h)).toHaveLength(2);
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(grid().dataset['ttPreview']).toBe('select'); // the sheet read is below revision 90
+    h.event('project.opened', {});
+    await waitFor(() => {
+      expect(grid().dataset['ttPreview']).toBe('');
+    });
+  });
+
   it('item 4: an element-list drag whose order changed meanwhile is refused and sends nothing', async () => {
     let columns: unknown[] = [BOB, ANN];
     const h = await mounted(() => columns, {

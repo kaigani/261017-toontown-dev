@@ -7,6 +7,7 @@
 
 mod common;
 
+mod c13_support;
 mod c33_support;
 #[path = "c72b/support.rs"]
 mod support;
@@ -17,6 +18,8 @@ mod c72b_corpus;
 mod c72b_first_stroke;
 #[path = "c72b/masks.rs"]
 mod c72b_masks;
+#[path = "c72b/openings.rs"]
+mod c72b_openings;
 #[path = "c72b/pictures.rs"]
 mod c72b_pictures;
 #[path = "c72b/preview.rs"]

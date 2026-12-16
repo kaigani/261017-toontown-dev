@@ -885,3 +885,36 @@ describe('a row drag where its drop does nothing (F-130 item 7)', () => {
     });
   });
 });
+
+describe('another project (ruling G-47 item 1)', () => {
+  it('a preview held for a revision of the project before goes with it', async () => {
+    const h = await timeline({});
+    h.handlers['timing_gesture'] = (p) =>
+      p['phase'] === 'press'
+        ? { grabId: 1, target: { kind: 'bar', row: 0, element: 'el_bob' } }
+        : {
+            plan: { commands: [['element.bar.move', {}]] },
+            envelopes: [{ status: 'ok', result: {}, documentRev: 90 }],
+          };
+    const tracks = el('timeline.tracks');
+    await act(async () => {
+      fireEvent.pointerDown(tracks, { button: 0, buttons: 1, pointerId: 1, clientX: 10, clientY: 5 });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    act(() => {
+      fireEvent.pointerMove(tracks, { buttons: 1, pointerId: 1, clientX: 90, clientY: 5 });
+    });
+    await waitFor(() => {
+      expect(tracks.dataset['ttPreview']).toBe('bar');
+    });
+    await act(async () => {
+      fireEvent.pointerUp(tracks, { button: 0, pointerId: 1, clientX: 90, clientY: 5 });
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(tracks.dataset['ttPreview']).toBe('bar'); // no read is at revision 90 yet
+    h.event('project.opened', {});
+    await waitFor(() => {
+      expect(tracks.dataset['ttPreview']).toBe('');
+    });
+  });
+});

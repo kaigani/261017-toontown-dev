@@ -1133,7 +1133,7 @@ flatten, a drawing with a colour of its own beside them), `camera-1.11-blur-line
 (`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-particles.json` and
 `camera-1.11-limit.json` are the first one with a particle draw put in, and with `drawsLimit` for `draws`.
 `camera-1.11-first-stroke.json` is the kernel's answer for an empty current drawing under a shadow and a clip. The files
-`corrupt/R30-*` to `R34-*` each break one part of those rules (`camera-1.11-shadow-handles.json` is R34's valid answer); `scene.test.ts` names the field each is refused for.
+`corrupt/R30-*` to `R34-*` each break one part of those rules (`camera-1.11-shadow-handles.json` is R34's valid answer; `corrupt/R35-opening.json` is §24.8's); `scene.test.ts` names the field each is refused for.
 
 ### 24.5 When the view does not draw the tree itself
 
@@ -1183,3 +1183,20 @@ A press answers `{kind: "shadow", effectId, handle, index}`, `handle` also `insi
 pointer's way through the inverse of `plane`, then `shadow_gesture::dragged`. The window's `shadowDrag.ts` is the same map, and
 draws the held shadow by putting the new matrix in the `shadowPass` of the same `effectId`, so each copy keeps its own `plane`.
 An axis stops at a length of 0.01.
+
+### 24.8 `opening`: which opening of which project (ruling G-47 item 1)
+
+A revision is the project's own, and a file opened again starts at the revision it was saved at. The ids an engine makes follow
+from the project and its revision. So two saves of one project that went different ways hold the same ids at the same
+revisions with other content, and neither a revision nor an id with a revision says which project an answer is of.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `opening` | unsigned 64-bit integer | The number of the project's opening. Each project that is made or opened takes the next one, the same file again too; none is used twice while the engine runs. 0 without a project |
+
+- **R35** `opening`, when present, is an unsigned 64-bit integer. The host writes it beside `buildSeq` in every answer.
+- **Meaning for the window:** of two answers of the same generation, the one with the lower `opening` is older, whatever
+  its revision; §16.2's order holds within one opening. The first answer of a higher opening ends everything the canvas
+  holds: drawings, skins, pictures, a held preview, a gesture. A drawing asked for before that is dropped when it arrives.
+  Whatever the window keeps by a revision is kept by the opening too, or ends with the notices `project.opened` and
+  `project.closed`.

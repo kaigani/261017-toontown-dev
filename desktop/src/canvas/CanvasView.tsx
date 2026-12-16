@@ -735,12 +735,15 @@ export function CanvasView({
     // D-7b: a new engine generation discards every gesture in progress, the user's and the agent's (playing or
     // queued), with nothing committed; the host has already answered the agent's calls (the SI-120 refusal). Run on
     // the first event of the new generation and when the window adopts it, whichever comes first.
-    const adoptGeneration = (generation: number) => {
-      if (generation === life.generation) return;
+    const dropGestures = () => {
       cancelGesture();
       if (playing) reportGesture(false);
       playing = null;
       agentQueue.splice(0);
+    };
+    const adoptGeneration = (generation: number) => {
+      if (generation === life.generation) return;
+      dropGestures();
       // Discards the overlay and the preview with its parts even after the release, while a commit is unanswered.
       life.adopt(generation);
     };
@@ -893,6 +896,11 @@ export function CanvasView({
           });
         }
         if (metrics) {
+          model.onProject = () => {
+            dropGestures();
+            life.leave();
+            effects.forget();
+          };
           model.onLoaded = (key, bytes, ms) => {
             metrics.load(key, bytes, ms);
             metrics.keyStage('loaded', performance.now());
@@ -971,13 +979,10 @@ export function CanvasView({
         // "no window shows `drawingView`" after the Drawing workspace was selected, the view on screen).
         if (event.name === 'shell.playbackFrame')
           timelinePlays = (event.payload as { playing?: unknown } | null)?.playing === true;
-        // Another scene or project: its effects are not the picture's.
-        if (
-          event.name === 'project.opened' ||
-          event.name === 'project.closed' ||
-          (event.name === 'app.state.changed' && changedScene(event.payload))
-        )
-          effects.forget();
+        // Another scene or project: its effects are not the picture's. The new project's revisions start anywhere.
+        const project = event.name === 'project.opened' || event.name === 'project.closed';
+        if (project) model?.projectChanged();
+        if (project || (event.name === 'app.state.changed' && changedScene(event.payload))) effects.forget();
         if (event.name === 'workspace.changed') {
           requestAnimationFrame(() => {
             if (!stopped && size.width >= 1 && size.height >= 1) reportPresence(true);

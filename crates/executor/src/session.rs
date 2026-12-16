@@ -355,7 +355,7 @@ pub(crate) struct Session {
     pub display_device: Option<crate::commands::fx_view::DisplayDevice>,
     /// The project, document revision and selection lists the last context repair checked: while all three are the
     /// same, the lists need no new check (a large cell selection is not rescanned on every call; C31-R1-14).
-    pub selection_checked: Option<(String, u64, Vec<crate::app::Ids>)>,
+    pub selection_checked: Option<(u64, u64, Vec<crate::app::Ids>)>,
     /// A bone drag's previewed outline poses (design note 13 §12; ruling F-145 item 1): per skin element, the staged
     /// placements of the last [`crate::canvas::OUTLINE_PREVIEWS`] poses, so the window's outline load at a previewed pose
     /// is answered while the element's stamp is unchanged. Written by `scene_bone_preview` after its dry run.

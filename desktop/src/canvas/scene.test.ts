@@ -166,6 +166,8 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R34-handles.json': 'staging/shadow/handles: not a list of at most ten',
     'R34-handle-kind.json': 'staging/shadow/handles/0/kind: unknown',
     'R34-handle-index.json': "staging/shadow/handles/8/index: not a handle's",
+    // §24.8 (ruling G-47 item 1): the project's opening.
+    'R35-opening.json': 'opening: ',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {

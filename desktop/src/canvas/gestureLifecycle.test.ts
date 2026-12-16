@@ -238,3 +238,22 @@ describe('a pending preview belongs to its view (D-53)', () => {
     expect(drawnInView(null, { viewType: 'camera', mapping: null })).toBe(true);
   });
 });
+
+// Ruling G-47 item 1: a clearing armed at a revision of the project before would wait for one this project may not reach.
+describe('another project, or the file opened again', () => {
+  it('drops the held preview and what the release waits for; a late answer of the old project arms nothing', () => {
+    const c = canvas();
+    const held = c.press('held');
+    c.release(held, 40);
+    c.answerOldest(); // armed at revision 41
+    expect(c.life.frame(drawn(50, 3), 5000)).toBe(false); // the other project, at revision 3: never 41
+    c.life.leave();
+    expect(c.state).toEqual({ overlay: null, preview: null, parts: null });
+    expect(c.resident.size).toBe(0);
+    expect(c.life.isCurrent(held)).toBe(false);
+    const next = c.press('next');
+    expect(c.life.frame(drawn(60, 4), 5000)).toBe(false);
+    expect(c.state.preview).toBe('next preview');
+    expect(c.life.isCurrent(next)).toBe(true);
+  });
+});

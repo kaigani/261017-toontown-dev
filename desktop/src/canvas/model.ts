@@ -152,7 +152,7 @@ export class CanvasModel {
   private dirty = true;
   private sceneInFlight = false;
   private readonly loading = new Map<string, number>();
-  private readonly inbox: InboxItem[] = [];
+  private inbox: InboxItem[] = [];
   private generation: bigint | null = null;
   private bucket = 0;
   scene: Scene | null = null;
@@ -185,6 +185,8 @@ export class CanvasModel {
   fastPencil = false;
   /** Called after each upload: the resident key, its bytes, and request-to-upload milliseconds (measurements). */
   onLoaded: ((key: string, bytes: number, ms: number) => void) | null = null;
+  /** The canvas left a project for another opening: what it holds of a gesture is the old project's. */
+  onProject: (() => void) | null = null;
   /** Called when each scene answer arrives: request-to-arrival milliseconds (measurements, E-C1: delivery). */
   /** A scene answer arrived: its request-to-arrival time, and the parse of the decoded answer on the page's thread
    *  (M6 C6.1b: the Top view's navigation budget names where the time between frames goes). */
@@ -253,10 +255,60 @@ export class CanvasModel {
     return this.coveredRev !== null && rev <= this.coveredRev;
   }
 
-  /** Whether an answer at `rev` (built `seq`) is older than one this model applied or queued (it is discarded): a lower
-   *  revision, or the same revision built earlier (F-83 item 6: the commit trip and a view's own request are not
-   *  ordered against each other; the kernel's build sequence orders them). */
-  private older(rev: bigint | null, seq: bigint | null = null): boolean {
+  /** The project's opening of that answer (ruling G-47 item 1). Revisions, and the ids made at them, repeat between two
+   *  openings with other content, so nothing is compared or kept across them. `null` before any. */
+  private coveredOpening: bigint | null = null;
+  /** Counts the openings this canvas has left: a load asked for before the last one is dropped when it arrives. */
+  private left = 0;
+  /** Counts the project notices: an answer asked for before one says nothing of which later change is applied. */
+  private notices = 0;
+
+  /** A project was opened or closed (its notice): no later change is taken as applied on the old project's revisions. What
+   *  is shown stays until the first answer of the other opening. */
+  projectChanged(): void {
+    this.notices++;
+    this.coveredRev = null;
+    this.coveredSeq = null;
+    this.markDirty();
+  }
+
+  /** The first answer of another opening: everything held is of the project before it, at revisions and ids that may name
+   *  other content now. */
+  private leaveProject(): void {
+    this.left++;
+    // What waits is the old project's too. An own request whose answer goes is no longer in flight.
+    if (this.inbox.some((i) => i.kind === 'scene' && !i.pushed)) this.sceneInFlight = false;
+    this.inbox = this.inbox.filter((i) => i.kind === 'failed' && i.what.endsWith('scene'));
+    this.loading.clear();
+    this.requestedAt.clear();
+    this.requestedStamp.clear();
+    this.skinRefused.clear();
+    this.outlineFrom.clear();
+    this.preview = null;
+    this.index = null;
+    this.dropAll();
+    this.sceneText = '';
+    this.sceneHead = '';
+    this.settledDocumentRev = null;
+    this.coveredRev = null;
+    this.coveredSeq = null;
+    this.onProject?.();
+  }
+
+  /** Notes the opening of an answer that is not older; leaves the project before it when it is another. */
+  private follow(opening: bigint | null): void {
+    if (opening === null) return;
+    const before = this.coveredOpening;
+    this.coveredOpening = opening;
+    if (before !== null && opening !== before) this.leaveProject();
+  }
+
+  /** Whether an answer is older than one this model applied or queued (it is discarded): an earlier opening of a project,
+   *  a lower revision of the same opening, or the same revision built earlier (F-83 item 6: the commit trip and a view's
+   *  own request are not ordered against each other; the kernel's build sequence orders them). */
+  private older({ opening, documentRev: rev, buildSeq: seq }: Scene): boolean {
+    if (opening !== null && this.coveredOpening !== null && opening !== this.coveredOpening)
+      return opening < this.coveredOpening;
     if (rev === null || this.coveredRev === null) return false;
     if (rev !== this.coveredRev) return rev < this.coveredRev;
     return seq !== null && this.coveredSeq !== null && seq < this.coveredSeq;
@@ -287,7 +339,8 @@ export class CanvasModel {
     try {
       const answer = parseSceneAnswer(assembled);
       if (this.generation !== null && answer.generation < this.generation) return;
-      if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) return;
+      if (this.older(answer.scene)) return;
+      if (answer.generation === this.generation) this.follow(answer.scene.opening);
       this.held = heldOf(assembled);
       this.cover(answer.scene.documentRev, answer.scene.buildSeq);
       this.inbox.push({ kind: 'scene', answer, pushed: true });
@@ -314,6 +367,7 @@ export class CanvasModel {
     this.held = { paths: new Map(), segments: null };
     this.coveredRev = null;
     this.coveredSeq = null;
+    this.coveredOpening = null;
     this.dirty = true;
   }
 
@@ -407,6 +461,7 @@ export class CanvasModel {
     this.sceneAskedAt = this.clock.now();
     const askedAt = this.epoch();
     this.dirty = false;
+    const notices = this.notices;
     const known = this.knownStamps();
     this.host.canvasScene(this.viewId, known).then(
       (v) => {
@@ -425,15 +480,17 @@ export class CanvasModel {
         try {
           const answer = parseSceneAnswer(assembled);
           // An answer older than one the commit's trip brought (F-75) is dropped: the view keeps the newer scene.
-          if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) {
+          if (this.older(answer.scene)) {
             this.sceneInFlight = false;
             return;
           }
           // An older generation's late answer restores nothing (C61C-R1S-02): it is discarded when applied, and its
           // parts are not this engine's.
           if (this.generation === null || answer.generation >= this.generation) {
+            this.follow(answer.scene.opening);
             this.held = heldOf(assembled);
-            this.cover(answer.scene.documentRev, answer.scene.buildSeq);
+            // Asked before a project's notice: the next change is never taken as applied for it.
+            if (notices === this.notices) this.cover(answer.scene.documentRev, answer.scene.buildSeq);
           }
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           const trip = this.onTrip
@@ -470,15 +527,19 @@ export class CanvasModel {
     const load = skin
       ? this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil, 'all', skin)
       : this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil);
+    const left = this.left;
     load.then(
-      (bytes) => this.inbox.push({ kind: 'load', key, drawingId, outline, bucket, bytes }),
-      (e: unknown) =>
-        this.inbox.push({
+      (bytes) => {
+        this.take(left, { kind: 'load', key, drawingId, outline, bucket, bytes });
+      },
+      (e: unknown) => {
+        this.take(left, {
           kind: 'failed',
           what: `load ${key}`,
           error: e,
           ...(skin ? { skinOutline: key } : {}),
-        }),
+        });
+      },
     );
   }
 
@@ -626,11 +687,21 @@ export class CanvasModel {
     if (!ask) return;
     this.loading.set(key, 0);
     this.requestedAt.set(key, this.clock.now());
+    const left = this.left;
     ask(elementId, stamp).then(
-      (bytes) => this.inbox.push({ kind: 'skin', key, elementId, stamp, bytes }),
-      (e: unknown) =>
-        this.inbox.push({ kind: 'failed', what: `load ${key}`, error: e, skin: { key, stamp } }),
+      (bytes) => {
+        this.take(left, { kind: 'skin', key, elementId, stamp, bytes });
+      },
+      (e: unknown) => {
+        this.take(left, { kind: 'failed', what: `load ${key}`, error: e, skin: { key, stamp } });
+      },
     );
+  }
+
+  /** A load's answer, unless the canvas has left the project it was asked for (`left` then). */
+  private take(left: number, item: InboxItem): void {
+    if (left === this.left) this.inbox.push(item);
+    else this.discarded++;
   }
 
   /**

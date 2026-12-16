@@ -440,6 +440,11 @@ export function TimelinePanel() {
           const f = obj(e.payload)['frame'];
           if (typeof f === 'number') frameNotice(f);
         }
+        if (e.name === 'project.opened' || e.name === 'project.closed') {
+          // A held preview waits for a revision of the project before it (ruling G-47 item 1).
+          setPreview(null);
+          setCommitted(null);
+        }
         if (REREAD.has(e.name)) readAll();
         // The rows say which effects act: not one does while Effects in Views is off (06 §2.9).
         if (e.name === 'anim.display.changed' && obj(e.payload)['option'] === 'effects')
@@ -1170,6 +1175,7 @@ export function TimelinePanel() {
               data-tt-first-frame={position.firstFrame}
               data-tt-zoom={position.zoomLevel}
               data-tt-rows={shown.length}
+              data-tt-preview={shownPreview?.dragged ? shownPreview.target.kind : ''}
               data-tt-background={background}
               data-tt-current-frame={currentFrame}
               // The document revision of the rows drawn (the window tree's value): a client waits for the rows of its

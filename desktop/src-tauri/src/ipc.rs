@@ -102,10 +102,12 @@ fn window_scene(host: &Host, view_id: &str, known: Option<&Value>) -> Result<Val
 
 /// The window's form of a built scene: the plane conversion, the cut by `known` and the build sequence (§13, §14, §16).
 fn window_value(generation: u64, scene: tt_executor::canvas::Scene, seq: u64, known: Option<&Value>) -> Value {
+    let opening = scene.opening;
     let mut v = json!({ "generation": generation, "scene": scene });
     tt_executor::canvas::plane_answer(&mut v["scene"]);
     tt_executor::canvas::cut_answer(&mut v["scene"], known);
     v["scene"]["buildSeq"] = json!(seq);
+    v["scene"]["opening"] = json!(opening);
     v
 }
 
@@ -1576,6 +1578,27 @@ mod tests {
         ] {
             assert_eq!(code(&presence(bad.clone())).as_deref(), Some("arg.invalid"), "{bad}");
         }
+    }
+
+    /// Ruling G-47 item 1 (`docs/canvas-format.md` §24.8): the window's answer names the project's opening, 0 included, so
+    /// the canvas never orders two projects by their revisions.
+    #[test]
+    fn every_scene_answer_names_the_projects_opening() {
+        let h = tt_executor::ExecutorHandle::spawn(tt_executor::ExecutorConfig::default()).unwrap();
+        let openings: Vec<u64> = (0..2)
+            .map(|_| {
+                let made = h.invoke(tt_executor::Invocation::user(
+                    "project.create",
+                    json!({ "name": "Walk", "onUnsaved": "discard" }),
+                ));
+                assert!(made.is_ok(), "{made:?}");
+                let (scene, seq) = h.canvas_scene_numbered("cameraView").unwrap();
+                let answer = window_value(1, scene, seq, None);
+                assert_eq!(answer["scene"]["buildSeq"], json!(seq));
+                answer["scene"]["opening"].as_u64().unwrap()
+            })
+            .collect();
+        assert!(openings[0] < openings[1], "{openings:?}");
     }
 
     /// F-75 (design note 4 §8.5): a call made a step when it succeeded and changed the document; the `scenes` ask is
