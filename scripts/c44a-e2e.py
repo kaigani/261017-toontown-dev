@@ -234,7 +234,7 @@ async def first_run(app: str, run, out: Path, work: Path, user: Path) -> dict:
             await shown(t, "activity.export")
             t.click("activity.export")
             await asyncio.sleep(1.8)
-            d39.type_text(str(target))
+            d39.type_path(target)
             d39.key(0x0D)
             await asyncio.sleep(1.5)
             lines = [json.loads(x) for x in target.read_text(encoding="utf-8").splitlines() if x.strip()] if target.exists() else []

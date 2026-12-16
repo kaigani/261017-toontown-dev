@@ -426,6 +426,44 @@ def type_text(text: str) -> None:
         time.sleep(0.005)
 
 
+def file_name_field():
+    """The file name's edit control of the system file dialog in front, or None."""
+    top, found = u32.GetForegroundWindow(), []
+    name = ctypes.create_unicode_buffer(64)
+    u32.GetClassNameW(wintypes.HWND(top), name, 64)
+    if name.value != "#32770":
+        return None
+
+    def each(h, _):
+        u32.GetClassNameW(wintypes.HWND(h), name, 64)
+        if name.value == "Edit" and u32.IsWindowVisible(wintypes.HWND(h)):
+            u32.GetClassNameW(wintypes.HWND(u32.GetParent(wintypes.HWND(h))), name, 64)
+            if name.value == "ComboBox":
+                found.append(h)
+        return True
+    u32.EnumChildWindows(wintypes.HWND(top), ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(each), 0)
+    return found[0] if found else None
+
+
+def type_path(path) -> None:
+    """Types a path into the system file dialog in front and reads the field back: the dialog completes names while a
+    person types, and at this speed it now and then loses a character ("AppDaa" for "AppData"). Then it is typed again,
+    as a person would. (A wrong name gives the dialog's own "not found" box, and every later row failed behind it.)"""
+    for attempt in range(4):
+        type_text(str(path))
+        time.sleep(0.25)
+        field = file_name_field()
+        if field is None:
+            return
+        got = ctypes.create_unicode_buffer(1024)
+        u32.SendMessageW(wintypes.HWND(field), 0x000D, wintypes.WPARAM(1024), got)  # WM_GETTEXT
+        if got.value == str(path):
+            return
+        print(f"note the file dialog holds {got.value!r} for {str(path)!r} (attempt {attempt + 1})", flush=True)
+        u32.SendMessageW(wintypes.HWND(field), 0x00B1, wintypes.WPARAM(0), wintypes.LPARAM(-1))  # EM_SETSEL, all
+    raise RuntimeError(f"the file dialog did not take the path {path}")
+
+
 def menu_labels(handle) -> list[str]:
     out = []
     for i in range(u32.GetMenuItemCount(handle)):
@@ -1698,9 +1736,9 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     async def file_state():
         return {"exists": exported.exists(), "bindings": len(json.loads(exported.read_text(encoding="utf-8")).get("bindings", [])) if exported.exists() else 0}
 
-    async def type_path(path: Path):
+    async def choose_path(path: Path):
         await asyncio.sleep(1.5)
-        type_text(str(path))
+        type_path(path)
         key(0x0D)
         await asyncio.sleep(1.0)
 
@@ -1708,7 +1746,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "action": ("dom", "keymap.export"), "expect": ("keymap.export", {"path": str(exported), "onExists": "overwrite"}),
                  "label": None, "setup": open_keyboard, "state": file_state, "wait": 0.1,
                  "effect": lambda b, a, k: a["exists"] and a["bindings"] > 0, "disabled": None,
-                 "post_click": lambda: type_path(exported), "after": close_dialogs})
+                 "post_click": lambda: choose_path(exported), "after": close_dialogs})
 
     async def keys_of_save():
         return [b.get("keys") for b in await cmd("keymap.list", {"commandId": "project.save"})]
@@ -1724,7 +1762,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
 
     async def import_flow():
         t.click("keymap.import")
-        await type_path(edited)
+        await choose_path(edited)
         # The application's message box (C43B-R2-08): Merge is its default (ruling D-46), Replace its own button.
         await asyncio.sleep(1.0)
         t.click("message.replace")
@@ -5058,7 +5096,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     async def export_flow():
         t.click("activity.export")
         await asyncio.sleep(1.8)
-        type_text(str(activity_log))
+        type_path(activity_log)
         key(0x0D)
         await asyncio.sleep(1.5)
         return "a real click on Export…, the path typed in the platform's save dialog, Enter"
@@ -9560,7 +9598,7 @@ async def colour_rows(t: Table, bob: str) -> list:
     def typed_file(path_of):
         async def go():
             await asyncio.sleep(1.5)
-            type_text(str(path_of()))
+            type_path(path_of())
             key(0x0D)
             await asyncio.sleep(1.0)
         return go

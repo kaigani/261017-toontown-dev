@@ -56,6 +56,7 @@ def _load(name: str, file: str):
 d39 = _load("c43d39flows", "c43-d39-bindings.py")
 e2e, e6 = d39.e2e, d39.e6
 choose_menu, key, type_text, spec_line = d39.choose_menu, d39.key, d39.type_text, d39.spec_line
+type_path = d39.type_path
 
 VK_CONTROL, VK_SHIFT, VK_MENU, VK_RETURN, VK_ESCAPE = 0x11, 0x10, 0x12, 0x0D, 0x1B
 #: The commands a flow's choice can send; anything else the page sends is recorded beside the row, not compared.
@@ -340,7 +341,7 @@ def unsaved_rows(t: Flows, only_quit: str | None) -> list:
 
     async def open_done(ctx):
         await asyncio.sleep(1.8)
-        type_text(str(fx["other"]))
+        type_path(fx["other"])
         key(VK_RETURN)
         await asyncio.sleep(3.0)
 
@@ -451,7 +452,7 @@ def save_as_rows(t: Flows) -> list:
         async def flow(ctx, choice=choice, button=button):
             choose_menu(["File", "Save As"])
             await asyncio.sleep(1.8)
-            type_text(str(fx["other"]))
+            type_path(fx["other"])
             key(VK_RETURN)
             await asyncio.sleep(1.2)
             key(0x59 if choice == "yes" else 0x4E)  # the native "replace?" question: Y or N
@@ -540,7 +541,7 @@ def default_rows(t: Flows) -> list:
     async def import_enter(ctx):
         t.click("keymap.import")
         await asyncio.sleep(1.8)
-        type_text(str(keys_file))
+        type_path(keys_file)
         key(VK_RETURN)
         if not await t.wait_for("message.keymap.importMode"):
             raise RuntimeError("the Merge / Replace / Cancel question did not appear")
@@ -618,7 +619,7 @@ def keymap_rows(t: Flows) -> list:
         async def flow(ctx, choice=choice, button=button):
             t.click("keymap.import")
             await asyncio.sleep(1.8)
-            type_text(str(keys_file))
+            type_path(keys_file)
             key(VK_RETURN)
             if not await t.wait_for("message.keymap.importMode"):
                 raise RuntimeError("the Merge / Replace / Cancel question did not appear")
@@ -1345,7 +1346,7 @@ def dismiss_rows(t: Flows) -> list:
         junk.write_bytes(b"this is not a project package")
         choose_menu(["File", "Open"])
         await asyncio.sleep(1.8)
-        type_text(str(junk))
+        type_path(junk)
         key(VK_RETURN)
         await asyncio.sleep(2.5)
         ident = t.cdp.js("document.querySelector('[role=alertdialog]')?.dataset.ttId")
@@ -2339,7 +2340,7 @@ def colour_rows(t: Flows) -> list:
                 return f"{how}, a real click on Cancel"
             t.click("colour.export.submit")
             await asyncio.sleep(1.8)
-            type_text(str(export_file()))
+            type_path(export_file())
             key(VK_RETURN)
             await asyncio.sleep(1.2)
             said = "a typed new path, Enter"
