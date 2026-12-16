@@ -201,7 +201,7 @@ async def run_step(t,n):
             r=t.rect('colourEditor.area');a=[r['x']+r['width']*fx,r['y']+r['height']*fy]
             raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png'})['result']['data']);im=Image.open(io.BytesIO(raw)).convert('RGB');want=im.getpixel((round(a[0]),round(a[1])))
             t.move(*a);button(True,h=t.handle);button(False,h=t.handle);await asyncio.sleep(.3);got=[value(t,x) for x in 'rgb'];t.check('corner '+str(k)+' matches picture',max(abs(x-y) for x,y in zip(want,got))<=4,{'beforePixel':want,'chosen':got,'point':a});marker=t.js('document.querySelector(".colour-editor-marker").getBoundingClientRect().toJSON()');t.check('corner '+str(k)+' marker',abs(marker['x']+marker['width']/2-a[0])<=2 and abs(marker['y']+marker['height']/2-a[1])<=2,marker);await capture(t,'corner'+str(k))
-        t.click('colourEditor.previous');t.rec('restored',fields(t));t.check('previous restores',fields(t)==initial);await close(t,True);await hist(t,'previousHistory')
+        t.click('colourEditor.previousChip');t.rec('restored',fields(t));t.check('previous restores',fields(t)==initial);await close(t,True);await hist(t,'previousHistory')
     elif n==13:
         async def chooser_case(label,opener,field,typed_id=None):
             t.click(opener);await asyncio.sleep(.4)

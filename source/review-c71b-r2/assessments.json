@@ -43,6 +43,10 @@
     "11": {
       "status": "DONE",
       "note": "Captured Red, Fade and Tex, then physically resized to the minimum. Enabled controls were reached by real Tab and their visible positions recorded; layout judged from this run's captures."
+    },
+    "12": {
+      "status": "DONE",
+      "note": "Four corner presses compared against pre-press picture pixels, marker centres checked, and Previous clicked to restore the original target value."
     }
   },
   "findings": [
