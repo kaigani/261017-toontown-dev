@@ -100,6 +100,8 @@ export interface GlScopes extends ScopeDevice<ScopeImage> {
   reserve(count: number): void;
   /** Whether `count` images of this size are there. */
   holds(width: number, height: number, count: number): boolean;
+  /** The size of the images that are there; nothing: 0 x 0. */
+  held(): [number, number];
   /** Draws any image of the same size as the target's region over the target, at `alpha`. */
   plain(tex: WebGLTexture, alpha: number): void;
   bytes(): number;
@@ -247,6 +249,7 @@ export function createGlScopes(
     reserve(count) {
       while (all.length < count) free.push(make());
     },
+    held: () => (all.length > 0 ? size : [0, 0]),
     holds: (width, height, count) => size[0] === width && size[1] === height && all.length >= count,
     take,
     give(image) {

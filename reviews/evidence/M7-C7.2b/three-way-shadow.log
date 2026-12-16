@@ -1,0 +1,29 @@
+ok   the default palette's Colour 2 and Colour 3 are found
+ok   the fixture has a Drop Shadow
+ok   the application saves the fixture project
+ok   the window reports its Camera view's size
+toontown: system fonts read in 6 ms (169 faces)
+toontown: system fonts read in 6 ms (169 faces)
+ok   D-32: engine 2's Camera view has the window's size
+ok   the Camera view's canvas is located in the window (OS input)
+ok   C43B-R1S-07: every row states the spec's expectation before it runs
+ok   three-way shadow: move (os): each path does what the spec states (06 §3.4 line 348 (drag inside to move), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: move (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: corner scale (os): each path does what the spec states (06 §3.4 line 348 (drag handles to scale), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: corner scale (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: side scale (os): each path does what the spec states (06 §3.4 line 348 (drag handles to scale), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: side scale (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: skew (os): each path does what the spec states (06 §3.4 line 348 (or skew it), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: skew (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+{
+ "kind": "toontown.c43.gesture-equivalence",
+ "platform": "win32",
+ "seconds": 13.9,
+ "rows": 4,
+ "input": [
+  "os"
+ ],
+ "replayNotExact": [],
+ "geometryChanged": [],
+ "failures": []
+}

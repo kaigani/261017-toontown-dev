@@ -8,12 +8,15 @@ import type { SceneDraw, ScopeDraw } from './sceneDraws';
 import {
   blurPlan,
   boxOf,
+  keepImages,
   MAX_READS,
+  MAX_SCOPE_BYTES,
   planScopes,
   ScopeStack,
   type BlurPlan,
   type Region,
   type ScopeDevice,
+  type ScopesPlan,
 } from './scopes';
 
 const entry = (n: number): SceneDraw => ({ kind: 'entry', entry: n, copy: [], colour: null });
@@ -158,6 +161,26 @@ describe('the images of the scopes', () => {
       capacity: [W, H],
       bytes: 0,
     });
+  });
+
+  it('keeps the images that are there while they serve, so a slider does not make new ones at every move', () => {
+    const at = (radius: number) => planScopes([blur(radius, null, entry(0))], IDENTITY, 1920, 1080, 20);
+    const [small, large] = [at(5), at(100)];
+    const keep = (plan: ScopesPlan, held: [number, number], most = MAX_SCOPE_BYTES) =>
+      keepImages(plan, held, 1920, 1080, 20, most);
+    expect(small.capacity).not.toEqual(large.capacity);
+    // The regions and the passes stay the radius's own; the images are the ones that are there.
+    expect(keep(small, large.capacity)).toEqual({ ...small, capacity: large.capacity, bytes: large.bytes });
+    // Too small on one side, over twice the pixels, over the bound, or none there: the plan's own.
+    const [w, h] = small.capacity;
+    expect(keep(large, [large.capacity[0], h])).toBe(large);
+    expect(keep(small, [w * 2, h]).capacity).toEqual([w * 2, h]);
+    expect(keep(small, [w * 2 + 64, h])).toBe(small);
+    expect(keep(small, large.capacity, large.bytes)).toBe(small);
+    expect(keep(small, [0, 0])).toBe(small);
+    // A picture without a scope has no images to keep.
+    const empty = planScopes([entry(0)], IDENTITY, 1920, 1080, 20);
+    expect(keep(empty, large.capacity)).toBe(empty);
   });
 
   it('opens, blurs, draws over and gives back, the mask with its content', () => {

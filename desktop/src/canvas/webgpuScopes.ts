@@ -106,6 +106,8 @@ export interface GpuScopes {
   reserve(count: number): void;
   /** Whether `count` images of this size are there. */
   holds(width: number, height: number, count: number): boolean;
+  /** The size of the images that are there; nothing: 0 x 0. */
+  held(): [number, number];
   on(frame: ScopeFrame): ScopeDevice<GpuScopeImage> & { plain(view: GPUTextureView, alpha: number): void };
   bytes(): number;
   release(): void;
@@ -181,6 +183,7 @@ export function createGpuScopes(
     reserve(count) {
       while (all.length < count) free.push(make());
     },
+    held: () => (all.length > 0 ? size : [0, 0]),
     holds: (width, height, count) => size[0] === width && size[1] === height && all.length >= count,
     on(frame) {
       let samples = frame.samples;

@@ -244,7 +244,8 @@ goes to §7.4. `docs/canvas-format.md` §24 is the exact form.
 - **Targets.** A scope draws into an RGBA8 premultiplied target of the view's size, taken from a pool. A blur's target is larger on each
   side by the kernel's reach, so what stands just outside the view bleeds in. *As built:* inside a scope every drawing goes through the
   views' group target first, which has the samples and the stencil, and then into the scope's image. The images have one size
-  for a frame, the widest scope's. They go when no scope was drawn for 120 redraws.
+  for a frame, the widest scope's, or the size they have already while that is large enough, at most twice the pixels and under the bound
+  of §7.4: a slider on a blur's radius asks for another size at every few moves (§7.6). They go when no scope was drawn for 120 redraws.
 - **Colour** of a drawable: in the fragment shader, `× mult + add` on the straight colour after the gradient or the texture, nothing
   at zero alpha, then the display's own fade (06 line 828's order).
 - **Clip:** the mask's target, its alpha multiplied into the content's. **Flatten:** the pipeline note's §4.3 formula. **shadowPass:** colour replaced,
@@ -376,6 +377,24 @@ says "Effects not shown" with the refusal's line. An empty picture, or one of an
 | A slider's move to the frame that shows it | 33 ms for 95 % of moves |
 | A scene without effects | today's budgets, unchanged |
 
+**Measured** (`scripts/c72b-window-measure.py`, the release build, pinned both ways, both back ends; every figure is the 95th percentile of the worst of the four
+runs, the GPU's time the WebGL2 back end's, a view of 1,920 x 1,080 device pixels, 60 Hz):
+
+| Effects over the scene | Draw calls | The GPU's own time | From one redraw to the next | Redraws in 6 s | A slider's move to the frame that shows it |
+|---|---|---|---|---|---|
+| Colour | 6 | 0.5 ms | 18.2 ms | 339 | 17.6 ms |
+| Flatten | 8 | 3.9 ms | 18.2 ms | 340 | 17.7 ms |
+| Clip under a colour | 10 | 4.2 ms | 18.2 ms | 339 | 17.6 ms |
+| Shadow | 11 | 4.1 ms | 18.2 ms | 339 | 17.7 ms |
+| Blur | 14 | 5.9 ms | 18.2 ms | 339 | 17.8 ms |
+| Line blur | 9 | 4.1 ms | 18.2 ms | 340 | 17.6 ms |
+| Nested | 33 | 9.1 ms | 18.2 ms | 339 | 17.6 ms |
+
+The window at rest gets a frame every 18.4 ms at p95 on this display, so no redraw was late: the interval is the display's own, and the GPU's time says how much of it
+a redraw takes. *Amended when measured:* this was to be timed by a pan. A pan moves the finished picture and draws nothing again, so a slider's drag is timed, whose every move
+draws the whole picture. That run found the WebGPU back end drawing 69 pictures in 6 s while a blur's radius moved (§7.3, the images' size). The other rows of the table
+are in the C7.2b handoff §5.
+
 ### 7.7 Pictures off the document thread (ruling G-31, question Q15)
 
 A command that answers a picture held the document thread while it drew: 0.9 s for a 4K frame, 6.4 s with a motion blur. Called
@@ -387,11 +406,24 @@ cancellation, the limit and a panic stop the work as they stop a command. Of the
 picture, two work at once; a further call waits within its own limit.
 
 Every command that rasterises, its worst case found, and what another caller waited meanwhile
-(`crates/executor/examples/c72_pictures.rs`, @@PINNED):
+(`crates/executor/examples/c72_pictures.rs`, pinned both ways, the worse of the two here; receipts in `reviews/evidence/M7-C7.2b`):
 
 | Command | Case | On the thread before | The call now | Another caller waits |
 |---|---|---|---|---|
-@@TABLE
+| `render.frame.run` | a frame of 3840 x 2160 | 842 ms | 889 ms | 5.6 ms |
+| `render.frame.run` | a frame of 8192 x 8192 | 2,345 ms | 2,459 ms | 7.7 ms |
+| `inspect.contactSheet.render` | 24 frames of 240 pixels, 1,212 strokes each | 9,116 ms | 9,316 ms | 8.7 ms |
+| `draw.drawing.render` | a drawing of 1,200 strokes at 8192 x 8192 | 2,411 ms | 2,536 ms | 6.8 ms |
+| `draw.vectorize.preview` | a picture of noise, 256 x 256 | 2,503 ms | 2,403 ms | 4.4 ms |
+| `element.drawing.list` | 200 thumbnails of 512 pixels | 3,182 ms | 3,229 ms | 5.4 ms |
+| `xsheet.exposures.get` | 200 thumbnails of 64 pixels | 1,156 ms | 1,241 ms | 13 ms |
+| `doc.object.get` | 200 derived thumbnails | 872 ms | 739 ms | 2.3 ms |
+| `colour.palette.get` | 1,024 swatches of 256 pixels | 3,195 ms | 3,273 ms | 6.6 ms |
+| `colour.swatch.get` | a texture of 4096 x 4096 at 512 pixels | 349 ms | 353 ms | 1.3 ms |
+| `fx.preset.get` | a built-in preset's picture | 4.2 ms | 1.1 ms | 1.5 ms |
+| `inspect.hitTest` | a point of 1,200 strokes, no clip | 370 ms | 377 ms | 4.9 ms |
+| `inspect.hitTest` | a point under a clip, its mask 1,200 blurred strokes | 410 ms | 428 ms | 2.4 ms |
+| `render.frame.run` | a frame of 3840 x 2160 with a motion blur | 6,319 ms | 6,474 ms | 9.6 ms |
 
 `inspect.screenshot` drew its picture off the thread already (M4 C4.1). A preset's picture takes 1 ms and stays where it is. The hit test's time is
 mostly the search through 1,200 strokes, as before this milestone; a press in the Camera view does the same search on the document thread and

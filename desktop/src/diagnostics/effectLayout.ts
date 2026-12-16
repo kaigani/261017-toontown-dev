@@ -2,7 +2,7 @@
 // with its presets and with a refused value, the preset dialogs and their questions, and the renderer's options in
 // Preferences, each judged by `layoutRules.ts` as `LayoutCheck.tsx` opens it. Not product code.
 import type { ActionsApi } from '../shell/actionsApi';
-import type { LayoutProblem } from './layoutRules';
+import { type LayoutProblem, sideways } from './layoutRules';
 
 /** What `LayoutCheck.tsx` lends: its steps, and its rows. */
 export interface EffectLayoutTools {
@@ -73,6 +73,13 @@ export async function effectLayoutRows(
       return r;
     });
 
+  /** An effect's page: its controls, and that it fits the panel's width. */
+  const page = async () => {
+    const root = await t.settled('properties.effect');
+    const { controls, problems } = t.layoutProblems(root);
+    return { controls, problems: [...problems, ...sideways(root)] };
+  };
+
   await t.run('window.toolbar.set', { toolbarId: 'effectTools', visible: true, floating: false });
   await t.row(`Effect tools${at}`, async () => {
     const button = await t.settled('effectTools.blur');
@@ -86,7 +93,7 @@ export async function effectLayoutRows(
     await t.row(`Effect page, ${label}${at}`, async () => {
       await t.run('app.context.set', { elementId: made.ids[i] ?? '', frame: 1 });
       await t.settled(refused ? `properties.effect.${refused}.slider` : 'properties.effect.mask');
-      return t.layoutProblems(await t.settled('properties.effect'));
+      return page();
     });
     if (refused === '') continue;
     await t.row(`Effect page, ${label}, a value refused${at}`, async () => {
@@ -95,7 +102,7 @@ export async function effectLayoutRows(
       enter(field, '99999');
       await t.settled('properties.effect');
       if (field.dataset['ttProblem'] === undefined) throw new Error(`${refused} shows no refusal`);
-      return t.layoutProblems(await t.settled('properties.effect'));
+      return page();
     });
   }
   const effectId = made.ids[3] ?? '';

@@ -1,0 +1,12 @@
+{
+  "kind": "toontown.c43.gesture-equivalence",
+  "platform": "win32",
+  "seconds": 13.9,
+  "rows": 4,
+  "input": [
+    "os"
+  ],
+  "replayNotExact": [],
+  "geometryChanged": [],
+  "failures": []
+}

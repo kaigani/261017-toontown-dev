@@ -1,0 +1,118 @@
+{
+  "kind": "toontown.c72.pictures",
+  "cores": "ecores",
+  "rows": [
+    {
+      "case": "a frame of 3840 x 2160",
+      "command": "render.frame.run",
+      "samples": 3,
+      "inPlaceMs": 841.6,
+      "callMs": 889.4,
+      "othersWaitMs": 5.6
+    },
+    {
+      "case": "a frame of 8192 x 8192",
+      "command": "render.frame.run",
+      "samples": 3,
+      "inPlaceMs": 2345.3,
+      "callMs": 2458.8,
+      "othersWaitMs": 7.7
+    },
+    {
+      "case": "24 frames of 240 pixels, 1,212 strokes each",
+      "command": "inspect.contactSheet.render",
+      "samples": 3,
+      "inPlaceMs": 9115.5,
+      "callMs": 9316.3,
+      "othersWaitMs": 8.7
+    },
+    {
+      "case": "a drawing of 1,200 strokes at 8192 x 8192",
+      "command": "draw.drawing.render",
+      "samples": 3,
+      "inPlaceMs": 2411.3,
+      "callMs": 2536.0,
+      "othersWaitMs": 6.8
+    },
+    {
+      "case": "a picture of noise, 256 x 256",
+      "command": "draw.vectorize.preview",
+      "samples": 3,
+      "inPlaceMs": 2503.0,
+      "callMs": 2403.1,
+      "othersWaitMs": 4.4
+    },
+    {
+      "case": "200 thumbnails of 512 pixels",
+      "command": "element.drawing.list",
+      "samples": 3,
+      "inPlaceMs": 3181.5,
+      "callMs": 3228.9,
+      "othersWaitMs": 5.4
+    },
+    {
+      "case": "200 thumbnails of 64 pixels",
+      "command": "xsheet.exposures.get",
+      "samples": 3,
+      "inPlaceMs": 1156.2,
+      "callMs": 1241.4,
+      "othersWaitMs": 12.8
+    },
+    {
+      "case": "200 derived thumbnails",
+      "command": "doc.object.get",
+      "samples": 3,
+      "inPlaceMs": 872.5,
+      "callMs": 739.0,
+      "othersWaitMs": 2.3
+    },
+    {
+      "case": "1,024 swatches of 256 pixels",
+      "command": "colour.palette.get",
+      "samples": 3,
+      "inPlaceMs": 3195.3,
+      "callMs": 3273.1,
+      "othersWaitMs": 6.6
+    },
+    {
+      "case": "a texture of 4096 x 4096 at 512 pixels",
+      "command": "colour.swatch.get",
+      "samples": 3,
+      "inPlaceMs": 349.3,
+      "callMs": 353.2,
+      "othersWaitMs": 1.3
+    },
+    {
+      "case": "a built-in preset's picture",
+      "command": "fx.preset.get",
+      "samples": 3,
+      "inPlaceMs": 1.7,
+      "callMs": 1.1,
+      "othersWaitMs": 1.5
+    },
+    {
+      "case": "a point of 1,200 strokes, no clip",
+      "command": "inspect.hitTest",
+      "samples": 3,
+      "inPlaceMs": 370.4,
+      "callMs": 376.8,
+      "othersWaitMs": 4.9
+    },
+    {
+      "case": "a point under a clip, its mask 1,200 blurred strokes",
+      "command": "inspect.hitTest",
+      "samples": 3,
+      "inPlaceMs": 409.5,
+      "callMs": 428.3,
+      "othersWaitMs": 2.4
+    },
+    {
+      "case": "a frame of 3840 x 2160 with a motion blur",
+      "command": "render.frame.run",
+      "samples": 3,
+      "inPlaceMs": 6319.3,
+      "callMs": 6474.3,
+      "othersWaitMs": 9.6
+    }
+  ]
+}

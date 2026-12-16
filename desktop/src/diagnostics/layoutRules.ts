@@ -4,7 +4,7 @@
 
 export interface LayoutProblem {
   readonly id: string;
-  readonly rule: 'size' | 'label' | 'outside' | 'covered';
+  readonly rule: 'size' | 'label' | 'outside' | 'covered' | 'sideways';
   readonly detail: string;
 }
 
@@ -117,6 +117,17 @@ function clip(el: Element): Box {
     if (s.position === 'fixed') break;
   }
   return box;
+}
+
+/** What `root` scrolls in, when it must be scrolled sideways to be read: a page that has the room of its panel fits it. */
+export function sideways(root: Element): LayoutProblem[] {
+  for (let a: Element | null = root; a; a = a.parentElement) {
+    if (!/(auto|scroll)/.test(getComputedStyle(a).overflowX)) continue;
+    if (a.scrollWidth <= a.clientWidth + 1) return [];
+    const detail = `${String(a.scrollWidth)} wide in ${String(a.clientWidth)}`;
+    return [{ id: nameOf(root), rule: 'sideways', detail }];
+  }
+  return [];
 }
 
 /** The problems of every control in `root`, after scrolling each into view. `names: false` leaves out the label rule (a
