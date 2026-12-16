@@ -23,6 +23,7 @@ use super::render_list::{self, Overrides, RenderList, Request};
 use super::render_tree::{self, Draw, Kind, Placed};
 use super::timing::err;
 use crate::cx::Cx;
+use crate::particles::{self, Swarm};
 
 // ----- fx.renderList.get --------------------------------------------------------------------------------------------
 
@@ -38,7 +39,7 @@ pub(crate) struct RenderListParams {
     /// `final`: what a final render draws; `draft`: what the views draw, the all-effects switch honoured.
     #[serde(default)]
     quality: Quality,
-    /// Add a row per particle.
+    /// After the row of a particle block, a row for each of its particles, back to front.
     #[serde(default)]
     include_particles: bool,
 }
@@ -53,6 +54,8 @@ pub(crate) enum ItemKind {
     Bitmap,
     /// A drawing that holds text only.
     Text,
+    /// The particles of a block; with `includeParticles` then each of them, in a row of its own.
+    Particles,
     /// What follows, to the matching `scopeEnd`, is drawn as one image that the effect changes.
     ScopeBegin,
     /// The end of the innermost open scope.
@@ -157,12 +160,17 @@ fn drawing_kind(doc: &Document, element: ElementType, drawing: Option<&Id>) -> I
     }
 }
 
+/// The most rows an answer with every particle has.
+const MAX_ROWS: usize = 10_000;
+
 /// Walks what a frame draws into rows.
 struct Rows<'a> {
     doc: &'a Document,
     list: &'a RenderList,
     /// The world matrices of the effects with a scope.
     worlds: std::collections::BTreeMap<Id, Mat4>,
+    /// A row for each particle.
+    particles: bool,
     out: Vec<RenderItem>,
 }
 
@@ -188,11 +196,51 @@ impl Rows<'_> {
         });
     }
 
-    fn walk(&mut self, draws: &[Draw], mask: bool) {
+    /// The row of a particle block, and those of its particles.
+    fn swarm(&mut self, s: &Swarm, mask: bool) -> Result<(), CommandError> {
+        if !s.live {
+            return Ok(());
+        }
+        let world = s.moved.map_or(s.world, |m| m.mul(&s.world));
+        let row = |drawing_id: Option<String>, at: &Mat4| RenderItem {
+            order: 0,
+            element_id: s.effect.as_str().to_owned(),
+            drawing_id,
+            kind: ItemKind::Particles,
+            scope: None,
+            effect_id: Some(s.effect.as_str().to_owned()),
+            role: mask.then_some(ItemRole::Mask),
+            world_matrix: at.0.map(tidy).to_vec(),
+            colour_transform: s.colour.into(),
+        };
+        self.push(row(None, &world));
+        if !self.particles {
+            return Ok(());
+        }
+        let places = particles::places(&s.input, s.frame)?;
+        if self.out.len().saturating_add(places.len()) > MAX_ROWS {
+            return Err(err(
+                "limit.exceeded",
+                format!("the list has more than {MAX_ROWS} rows with every particle"),
+                json!({ "limit": "renderItems", "max": MAX_ROWS, "pointer": "/includeParticles" }),
+            )
+            .hint("fx.particles.get answers one block's particles"));
+        }
+        for (p, at) in particles::ordered(&places, &world) {
+            self.push(row(s.sprites.drawing(p.variant), &at));
+        }
+        Ok(())
+    }
+
+    fn walk(&mut self, draws: &[Draw], mask: bool) -> Result<(), CommandError> {
         for d in draws {
             let g = match d {
                 Draw::One(p) => {
                     self.drawing(p, mask);
+                    continue;
+                }
+                Draw::Particles(s) => {
+                    self.swarm(s, mask)?;
                     continue;
                 }
                 Draw::Scope(g) => g,
@@ -218,11 +266,12 @@ impl Rows<'_> {
             let end = RenderItem { kind: ItemKind::ScopeEnd, ..begin.clone() };
             self.push(begin);
             if let Kind::Clip { mask, .. } = &g.kind {
-                self.walk(mask, true);
+                self.walk(mask, true)?;
             }
-            self.walk(&g.draws, mask);
+            self.walk(&g.draws, mask)?;
             self.push(end);
         }
+        Ok(())
     }
 }
 
@@ -249,14 +298,11 @@ fn scoped(draws: &[Draw], out: &mut std::collections::BTreeSet<Id>) {
     agent_only = "agents verify order, scopes and transforms without pixels (06 §8.1 item 9); the views draw it",
 )]
 pub(crate) fn fx_render_list_get(cx: &mut Cx, p: RenderListParams) -> Result<RenderItems, CommandError> {
-    if p.include_particles {
-        return Err(err(
-            codes::COMMAND_NOT_IMPLEMENTED,
-            "a row per particle arrives with the particle engine (M7 C7.3)",
-            json!({ "owner": "M7 C7.3", "pointer": "/includeParticles" }),
-        ));
-    }
     ranged("frame", p.frame, super::fx::FRAMES)?;
+    if p.include_particles { cx.read_off(move |cx| render_items(cx, &p)) } else { render_items(cx, &p) }
+}
+
+fn render_items(cx: &mut Cx, p: &RenderListParams) -> Result<RenderItems, CommandError> {
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let doc = cx.document()?.clone();
     let (width, height) = output_size(&doc, None, None, 1.0)?;
@@ -292,8 +338,8 @@ pub(crate) fn fx_render_list_get(cx: &mut Cx, p: RenderListParams) -> Result<Ren
         };
         cx.warn(&code, why, vec![of("effectId")]);
     }
-    let mut rows = Rows { doc: &doc, list: &list, worlds, out: Vec::new() };
-    rows.walk(&list.draws, false);
+    let mut rows = Rows { doc: &doc, list: &list, worlds, particles: p.include_particles, out: Vec::new() };
+    rows.walk(&list.draws, false)?;
     Ok(RenderItems { items: rows.out })
 }
 

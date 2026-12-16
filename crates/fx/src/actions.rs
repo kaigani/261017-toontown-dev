@@ -26,8 +26,6 @@ pub struct Particle {
     pub spin: f64,
     /// Opacity before the fades, 0 to 1.
     pub alpha: f64,
-    /// Factors of red, green and blue.
-    pub tint: V3,
     /// Steps since its birth.
     pub age: u32,
     /// What drag is divided by.
@@ -56,7 +54,6 @@ impl Particle {
             rotation: 0.0,
             spin: 0.0,
             alpha: 1.0,
-            tint: [1.0; 3],
             age: 0,
             mass: 1.0,
             variant: 0,

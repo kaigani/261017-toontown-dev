@@ -108,8 +108,6 @@ pub struct Batch {
     pub variants: Vec<Vec<Item>>,
     /// Where they are drawn, back to front.
     pub places: Vec<Stamp>,
-    /// The caller's name for the batch, by which it can fill in the places later.
-    pub tag: usize,
 }
 
 /// One place of a [`Batch`].

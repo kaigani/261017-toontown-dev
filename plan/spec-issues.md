@@ -3484,6 +3484,15 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   `fx.curve.get` answers them as linear curves; `anim.function.list` does not list them, and a block's fields have no button that opens the function editor.
 - **Question:** should a block's values have the curve types and the editor that every other effect's parameters have? It needs a change of the stored record.
 
+## SI-276 — Where a particle region stands (M7 C7.3a; interim)
+
+06 line 506 puts the region's bottom at the effect's origin, and line 1152 asks that a type's own region covers the camera's frame with a margin.
+An effect has no place of its own (line 51), so a new one's origin is the middle of the frame, and a region that starts there covers its upper half only.
+
+**Interim:** the region's bottom stands 6 fields below the origin of the space the effect is in, at the lower edge of the 12-field square. A region of a
+type's own size then covers the frame, and a peg above turns and scales it about its middle. `fx.particles.get` measures from the region's bottom, or in the scene.
+**Alternative:** the literal origin, and a new effect is made on a peg 6 fields down.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

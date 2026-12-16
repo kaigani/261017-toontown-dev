@@ -398,7 +398,7 @@ fn bytes(places: &[Place]) -> u64 {
     for p in places {
         words.extend([u64::from(p.group), p.number, u64::from(p.age), u64::from(p.variant)]);
         let reals = [p.size, p.rotation, p.alpha];
-        words.extend(p.pos.iter().chain(&p.vel).chain(&p.tint).chain(&reals).map(|v| v.to_bits()));
+        words.extend(p.pos.iter().chain(&p.vel).chain(&reals).map(|v| v.to_bits()));
     }
     hash(&words)
 }

@@ -64,6 +64,7 @@ pub(crate) mod fx_blocks;
 pub(crate) mod fx_create;
 pub(crate) mod fx_keyframes;
 pub(crate) mod fx_params;
+pub(crate) mod fx_particles;
 pub(crate) mod fx_preset;
 pub(crate) mod fx_slots;
 pub(crate) mod fx_values;
@@ -150,6 +151,9 @@ pub(crate) static ALL: &[&Command] = &[
     &fx_block::FX_BLOCK_TYPE_SET,
     &fx_block::FX_BLOCK_SEED_SET,
     &fx_block::FX_BLOCK_DEFAULTS_APPLY,
+    &fx_particles::FX_PARTICLES_GET,
+    &fx_particles::FX_SPRITE_SET_LIST,
+    &fx_particles::FX_SPRITE_SET_GET,
     &fx_preset::FX_PRESET_LIST,
     &fx_preset::FX_PRESET_GET,
     &fx_preset::FX_PRESET_APPLY,

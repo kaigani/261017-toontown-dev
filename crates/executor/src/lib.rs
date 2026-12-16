@@ -55,6 +55,7 @@ mod offload;
 mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
+mod particles;
 mod persistence;
 /// The interactive-target rule for a person's contextual edits from keys, panels and menus (ruling D-83 item 3).
 pub(crate) mod person;
@@ -71,6 +72,7 @@ mod session;
 mod shadow_gesture;
 pub mod shell;
 mod skin_jobs;
+mod sprites;
 mod store;
 pub mod text_edit;
 pub mod thumbnails;

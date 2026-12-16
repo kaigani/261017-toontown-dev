@@ -129,8 +129,6 @@ pub struct Place {
     pub rotation: f64,
     /// Opacity with the fades.
     pub alpha: f64,
-    /// Factors of red, green and blue.
-    pub tint: V3,
     /// Steps since its birth.
     pub age: u32,
     /// The sprite variant.
@@ -229,7 +227,6 @@ impl Simulation {
                 size: p.size * scale,
                 rotation: p.rotation,
                 alpha: if self.block.fade { p.alpha * faded(p, self.block.lifetime) } else { p.alpha },
-                tint: p.tint,
                 age: p.age,
                 variant: p.variant,
             }));

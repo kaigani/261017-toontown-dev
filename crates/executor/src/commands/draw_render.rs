@@ -366,6 +366,40 @@ impl<'a> Builder<'a> {
         self.spend(usize::try_from((self.texels.held() - before) / 4096).unwrap_or(usize::MAX))
     }
 
+    /// The items of a built-in sprite (06 §3.8.5): in the project's colours where a palette of it has the set's, else in
+    /// the set's own.
+    ///
+    /// # Errors
+    /// `limit.exceeded` past the render work budget.
+    pub(crate) fn sprite(
+        &mut self,
+        set: &crate::sprites::SpriteSet,
+        shapes: &[crate::sprites::Shape],
+    ) -> Result<Vec<Item>, CommandError> {
+        let mut out = Vec::with_capacity(shapes.len());
+        for shape in shapes {
+            let Some(swatch) = set.palette.swatches.get(shape.c) else { continue };
+            let (path, matrix) = shape.path();
+            self.spend(path.len())?;
+            let paint = match self.defined(&swatch.id) {
+                Some(value) => self.paint_value(&set.id, &swatch.id, value, matrix, None, false)?,
+                None => swatch.paint(matrix),
+            };
+            if let Some(paint) = paint {
+                out.push(Item::Fill { path, rule: Rule::EvenOdd, paint });
+            }
+        }
+        Ok(out)
+    }
+
+    /// A colour as the project's palettes define it, in their current styles.
+    fn defined(&self, colour: &str) -> Option<(SwatchKind, SwatchValue)> {
+        self.doc.palettes().find_map(|pal| {
+            let sw = pal.swatches().iter().find(|s| s.colour_id().as_str() == colour)?;
+            sw.values().get(self.styles.get(pal.id())?).cloned().map(|v| (*sw.kind(), v))
+        })
+    }
+
     /// Takes the items built so far.
     pub(crate) fn take_items(&mut self) -> Vec<Item> {
         std::mem::take(&mut self.items)
@@ -429,12 +463,8 @@ impl<'a> Builder<'a> {
         bounds: Option<Rect>,
     ) -> Result<Option<Paint>, CommandError> {
         let doc = self.doc;
-        let defined = doc.palettes().find_map(|pal| {
-            let sw = pal.swatches().iter().find(|s| s.colour_id().as_str() == colour)?;
-            sw.values().get(self.styles.get(pal.id())?).cloned().map(|v| (*sw.kind(), v))
-        });
-        if let Some((kind, value)) = defined {
-            return self.paint_value(object, colour, (kind, value), matrix, bounds, false);
+        if let Some(found) = self.defined(colour) {
+            return self.paint_value(object, colour, found, matrix, bounds, false);
         }
         self.warn("render.colourMissing", object, Some(colour));
         let copy =

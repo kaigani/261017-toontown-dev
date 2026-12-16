@@ -21,6 +21,7 @@ use super::fx_params::{BLOCK_FIXED, BLOCK_VALUES, Domain, FxType, Param};
 use super::fx_values::{blocks_later, effect_id, wrong_type};
 use super::timing::{Budget, Changes, element, err, internal, op, to_json};
 use crate::cx::Cx;
+use crate::sprites;
 
 /// Frames a block added after the last one has, when the scene is long enough.
 const APPENDED: u32 = 24;
@@ -89,7 +90,7 @@ pub(crate) fn open_block(cx: &Cx, r: &str, pointer: &str) -> Result<Open, Comman
 }
 
 /// The block of an effect that shows a frame.
-fn open_at(cx: &Cx, effect: &str, frame: i64) -> Result<Open, CommandError> {
+pub(crate) fn open_at(cx: &Cx, effect: &str, frame: i64) -> Result<Open, CommandError> {
     let (id, ty, blocks) = open_effect(cx, effect, "/effectId")?;
     let at = blocks.at(frame).ok_or_else(|| outside(&blocks, frame))?;
     Ok(Open { effect: id, ty, blocks, at })
@@ -252,6 +253,21 @@ pub(crate) fn first_block(cx: &mut Cx, ty: FxType, first: u32, duration: u32) ->
     let id = cx.new_id(ObjectType::ParticleBlock)?;
     let seed = new_seed(cx)?;
     Ok(Block::new(id, kind, seed, first, duration))
+}
+
+/// A particle type by its name, of either effect type.
+///
+/// # Errors
+/// `fx.particleTypeInvalid`.
+pub(crate) fn particle_type_named(name: &str, at: &str) -> Result<ParticleType, CommandError> {
+    serde_json::from_value::<ParticleType>(json!(name)).map_err(|_| {
+        let known = tt_fx::types::TYPES;
+        err(
+            "fx.particleTypeInvalid",
+            format!("no particle type `{name}`"),
+            json!({ "pointer": at, "particleType": name, "known": known }),
+        )
+    })
 }
 
 /// A particle type and variant a call names for an effect.
@@ -902,6 +918,32 @@ pub(crate) fn fx_block_set(cx: &mut Cx, p: SetParams) -> Result<SetResult, Comma
     Ok(SetResult { block: open.out()?, clamped })
 }
 
+/// A sprite set a call names for a block of a type; `null` for the type's own.
+///
+/// # Errors
+/// `fx.notFound`, `fx.spriteSetIncompatible`; `arg.invalid` for what is no text.
+fn sprite_set(v: &Value, ty: ParticleType, at: &str) -> Result<Option<String>, CommandError> {
+    if v.is_null() {
+        return Ok(None);
+    }
+    let id = v.as_str().ok_or_else(|| {
+        err(codes::ARG_INVALID, "a sprite set is named by its id, or `null`", json!({ "pointer": at }))
+    })?;
+    let hint = "fx.spriteSet.list with `particleType` names the sets of a type";
+    let set = sprites::set(id).ok_or_else(|| {
+        err("fx.notFound", format!("no sprite set `{id}`"), json!({ "pointer": at, "ref": id })).hint(hint)
+    })?;
+    if !set.fits(ty) {
+        return Err(err(
+            "fx.spriteSetIncompatible",
+            format!("the sprite set {} is not for this particle type", set.name),
+            json!({ "pointer": at, "spriteSetId": id, "particleType": ty, "particleTypes": set.types }),
+        )
+        .hint(hint));
+    }
+    Ok(Some(id.to_owned()))
+}
+
 /// Gives a block settings by name.
 ///
 /// # Errors
@@ -919,10 +961,8 @@ pub(crate) fn apply_fixed(
     for (name, v) in values {
         let at = format!("{pointer}/{}", tt_model::pointer::escape(name));
         if name == "spriteSetId" {
-            if !v.is_null() {
-                return Err(blocks_later(open.ty, &at));
-            }
-            open.block_mut()?.sprites = None;
+            let ty = open.block()?.ty;
+            open.block_mut()?.sprites = sprite_set(v, ty, &at)?;
             continue;
         }
         let q = fixed_param(name, &at)?;

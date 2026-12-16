@@ -605,6 +605,8 @@ pub(crate) struct ParticleTypeInfo {
     /// A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit`
     /// beside the usual members. The frames have no default.
     params_schema: Value,
+    /// The sprite sets a block of it may use, its own first (`fx.spriteSet.list`).
+    sprite_sets: Vec<&'static str>,
     /// The numbers of its behaviour that no command changes.
     constants: Vec<TypeConstant>,
 }
@@ -663,8 +665,17 @@ fn particle_type(ty: ParticleType, defaults: bool) -> ParticleTypeInfo {
         max_particles: cap(ty),
         variants: variants(ty).to_vec(),
         params_schema: json!({ "type": "object", "additionalProperties": false, "properties": properties }),
+        sprite_sets: sprite_sets(ty),
         constants: constants.iter().map(|c| TypeConstant { name: c.name, value: c.value, about: c.about }).collect(),
     }
+}
+
+/// The sets for a particle type, the one a new block has first.
+fn sprite_sets(ty: ParticleType) -> Vec<&'static str> {
+    use crate::sprites;
+    let own = tt_fx::types::Kind::new(ty, None).map_or("", sprites::default_set);
+    let fit = sprites::sets().iter().filter(|s| s.fits(ty)).map(|s| s.id.as_str());
+    std::iter::once(own).chain(fit.filter(|id| *id != own)).collect()
 }
 
 fn particle_types(ty: FxType, defaults: bool) -> Option<Vec<ParticleTypeInfo>> {

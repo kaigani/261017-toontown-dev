@@ -28,6 +28,7 @@ use tt_vector::geom::{Affine, Rect};
 use super::anim_common::eval_error;
 use super::render_list::{DEPTH_TIE, moved_by};
 use super::render_skin::SkinPlacement;
+use crate::particles::Swarm;
 
 /// What an effect does to its sub-tree at a frame.
 #[derive(Debug, Clone, PartialEq)]
@@ -42,7 +43,7 @@ pub(crate) enum Look {
     Blur { radius: f64, angle: Option<f64> },
     /// 06 §3.6; fields, in the effect's own space.
     Shake([f64; 3]),
-    /// Nothing to the elements under it (the particle effects: C7.3).
+    /// Nothing to the elements under it: a particle effect only adds to them (06 §3.8.1).
     Plain,
 }
 
@@ -270,6 +271,8 @@ pub(crate) struct Group {
 #[derive(Debug, Clone)]
 pub(crate) enum Draw {
     One(Box<Placed>),
+    /// A particle block, its particles among themselves.
+    Particles(Box<Swarm>),
     Scope(Group),
 }
 
@@ -277,6 +280,7 @@ impl Draw {
     fn key(&self) -> Key {
         match self {
             Self::One(p) => p.key,
+            Self::Particles(s) => s.key,
             Self::Scope(g) => g.key,
         }
     }
@@ -284,6 +288,7 @@ impl Draw {
     fn fixed(&mut self) -> &mut bool {
         match self {
             Self::One(p) => &mut p.fixed,
+            Self::Particles(s) => &mut s.fixed,
             Self::Scope(g) => &mut g.fixed,
         }
     }
@@ -294,11 +299,28 @@ pub(crate) fn each(draws: &mut [Draw], f: &mut dyn FnMut(&mut Placed)) {
     for d in draws {
         match d {
             Draw::One(p) => f(p),
+            Draw::Particles(_) => {}
             Draw::Scope(g) => {
                 if let Kind::Clip { mask, .. } = &mut g.kind {
                     each(mask, f);
                 }
                 each(&mut g.draws, f);
+            }
+        }
+    }
+}
+
+/// Visits every particle block of `draws`, masks and shadows included.
+pub(crate) fn swarms(draws: &mut [Draw], f: &mut dyn FnMut(&mut Swarm)) {
+    for d in draws {
+        match d {
+            Draw::One(_) => {}
+            Draw::Particles(s) => f(s),
+            Draw::Scope(g) => {
+                if let Kind::Clip { mask, .. } = &mut g.kind {
+                    swarms(mask, f);
+                }
+                swarms(&mut g.draws, f);
             }
         }
     }
@@ -340,6 +362,7 @@ pub(crate) fn leave_out(draws: &mut [Draw], mut each_one: impl FnMut(usize)) {
         }
         p.live = false;
     });
+    swarms(draws, &mut |s| s.live = false);
 }
 
 /// Applies an enclosing colour transform without a flatten to each drawable (06 §3.2). A clip only cuts, so the
@@ -356,6 +379,10 @@ pub(crate) fn tint(draws: &mut [Draw], effect: &Id, t: &ColourTransform) {
         let g = match d {
             Draw::One(p) => {
                 p.colour = t.after(&p.colour);
+                continue;
+            }
+            Draw::Particles(s) => {
+                s.colour = t.after(&s.colour);
                 continue;
             }
             Draw::Scope(g) => g,
@@ -383,7 +410,7 @@ pub(crate) fn count(draws: &[Draw]) -> u64 {
     draws
         .iter()
         .map(|d| match d {
-            Draw::One(_) => 1,
+            Draw::One(_) | Draw::Particles(_) => 1,
             Draw::Scope(g) => {
                 let mask = if let Kind::Clip { mask, .. } = &g.kind { count(mask) } else { 0 };
                 1 + mask + count(&g.draws)
@@ -396,6 +423,7 @@ pub(crate) fn count(draws: &[Draw]) -> u64 {
 pub(crate) fn prune(draws: &mut Vec<Draw>) {
     draws.retain_mut(|d| match d {
         Draw::One(p) => p.live,
+        Draw::Particles(s) => s.live,
         Draw::Scope(g) => {
             if let Kind::Clip { mask, .. } = &mut g.kind {
                 prune(mask);
@@ -404,6 +432,22 @@ pub(crate) fn prune(draws: &mut Vec<Draw>) {
             !g.draws.is_empty()
         }
     });
+}
+
+/// The place just in front of the foremost of what `draws` shows (SI-269).
+pub(crate) fn before(draws: &[Draw]) -> Option<Key> {
+    let shown = draws.iter().filter(|d| match d {
+        Draw::One(p) => p.live,
+        Draw::Particles(s) => s.live,
+        Draw::Scope(_) => true,
+    });
+    let front = shown.map(Draw::key).reduce(|a, b| {
+        if a.tier != b.tier {
+            return if a.tier > b.tier { a } else { b };
+        }
+        Key { tier: a.tier, z: a.z.max(b.z), rank: a.rank.max(b.rank) }
+    })?;
+    Some(Key { rank: front.rank.saturating_add(1), ..front })
 }
 
 /// The place just behind the rearmost of `draws`.
@@ -435,6 +479,7 @@ pub(crate) fn shadow(
     }
     if let (Some(key), Some(map)) = (behind(&copy), map) {
         each(&mut copy, &mut |q| q.moved = Some(q.moved.map_or(map, |m| map.mul(&m))));
+        swarms(&mut copy, &mut |q| q.moved = Some(q.moved.map_or(map, |m| map.mul(&m))));
         let [r, g, b, _] = p.colour.channels();
         inside.push(Draw::Scope(Group {
             effect: effect.clone(),
@@ -447,9 +492,11 @@ pub(crate) fn shadow(
     inside
 }
 
-/// Keeps what can be seen in the pixel box `seen`, which a blur widens by its reach; `boxes` gives a drawing's box.
+/// Keeps what can be seen in the pixel box `seen`, which a blur widens by its reach; `boxes` gives a drawing's box. Where
+/// particles are is known only when they are stepped, so a block of them is kept.
 pub(crate) fn cull(draws: &mut Vec<Draw>, seen: Rect, scale: f64, boxes: &mut dyn FnMut(&Placed) -> Option<Rect>) {
     draws.retain_mut(|d| match d {
+        Draw::Particles(_) => true,
         Draw::One(p) => boxes(p).is_some_and(|b| {
             !(b.max_x <= seen.min_x || b.min_x >= seen.max_x || b.max_y <= seen.min_y || b.min_y >= seen.max_y)
         }),

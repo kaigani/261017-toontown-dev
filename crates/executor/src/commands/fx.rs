@@ -516,10 +516,13 @@ pub(crate) fn fx_params_get(cx: &mut Cx, p: ParamsGetParams) -> Result<ParamsOut
         let at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), Some(frame as i64))?;
         let b = at.open.block()?;
         let active = b.shows(frame as i64);
-        return Ok(ParamsOut {
-            values: block::values(b, at.frame)?,
-            is_keyframe: active && b.keyed().contains(&at.frame),
-            derived: json!({ "active": active, "blockId": b.id.as_str() }),
+        let (values, is_keyframe) = (block::values(b, at.frame)?, active && b.keyed().contains(&at.frame));
+        let open = at.open;
+        // The count is a whole simulation up to the frame.
+        return cx.read_off(move |cx| {
+            let live = super::fx_particles::live_count(cx, &open, frame as i64)?;
+            let derived = json!({ "active": active, "blockId": open.block()?.id.as_str(), "liveCount": live });
+            Ok(ParamsOut { values, is_keyframe, derived })
         });
     }
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;

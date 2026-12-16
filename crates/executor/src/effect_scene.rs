@@ -145,6 +145,7 @@ impl Shown {
     pub(crate) fn of(draws: &[Draw], shadows: BTreeMap<tt_model::Id, (Mat4, AxesTransform)>) -> Option<Self> {
         let needed = draws.iter().any(|d| match d {
             Draw::One(p) => p.colour != ColourTransform::IDENTITY,
+            Draw::Particles(_) => false,
             Draw::Scope(_) => true,
         });
         needed.then(|| Self { draws: draws.to_vec(), shadows })
@@ -158,7 +159,7 @@ impl Shown {
                     Draw::One(p) if p.live => {
                         out.insert(p.entry);
                     }
-                    Draw::One(_) => {}
+                    Draw::One(_) | Draw::Particles(_) => {}
                     Draw::Scope(g) => {
                         if let Kind::Clip { mask, .. } = &g.kind {
                             walk(mask, out);
@@ -180,6 +181,7 @@ pub(crate) fn bring_forward(draws: &mut Vec<Draw>, current: &dyn Fn(usize) -> bo
     fn holds(d: &Draw, current: &dyn Fn(usize) -> bool) -> bool {
         match d {
             Draw::One(p) => current(p.entry),
+            Draw::Particles(_) => false,
             Draw::Scope(g) => {
                 g.draws.iter().any(|d| holds(d, current))
                     || matches!(&g.kind, Kind::Clip { mask, .. } if mask.iter().any(|d| holds(d, current)))
@@ -232,6 +234,8 @@ impl Writer<'_> {
         for d in draws {
             let made = match d {
                 Draw::One(p) => self.one(p, around, place).map(SceneDraw::Entry),
+                // Particles in the views are C7.3b's.
+                Draw::Particles(_) => None,
                 Draw::Scope(g) => {
                     let place = Place { depth: place.depth + 1, ..place };
                     let shadow = matches!(g.kind, Kind::Shadow { .. });
@@ -382,7 +386,7 @@ pub(crate) fn silhouette(list: &RenderList, shown: &Shown, effect: &tt_model::Id
                 Draw::One(p) if inside => {
                     add(p, around);
                 }
-                Draw::One(_) => {}
+                Draw::One(_) | Draw::Particles(_) => {}
                 Draw::Scope(g) if !inside && g.effect == *effect && matches!(g.kind, Kind::Shadow { .. }) => {
                     walk(&g.draws, effect, &mut Vec::new(), true, add);
                 }

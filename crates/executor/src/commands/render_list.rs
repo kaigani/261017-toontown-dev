@@ -19,6 +19,7 @@
 //!   1/100 field (02).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use tt_anim::camera::CameraView;
 use tt_anim::eval::Evaluator;
@@ -39,6 +40,7 @@ use super::render_tree::{self, Draw, Key, Kind, Look, Placed};
 use super::timing::err;
 use crate::app::AppContext;
 use crate::effect_scene::Shown;
+use crate::particles::{self, Sprites, Swarm};
 
 /// Drawing units per field (02).
 pub(crate) const DU_PER_FIELD: f64 = 100.0;
@@ -508,6 +510,7 @@ impl Marks {
                     }
                     continue;
                 }
+                Draw::Particles(_) => continue,
                 Draw::Scope(g) => g,
             };
             match &g.kind {
@@ -541,6 +544,7 @@ fn listed(draws: &[Draw], out: &mut Vec<usize>) {
     for d in draws {
         match d {
             Draw::One(p) => out.push(p.entry),
+            Draw::Particles(_) => {}
             Draw::Scope(g) => match &g.kind {
                 Kind::Shadow { .. } => {}
                 Kind::Clip { mask, .. } => {
@@ -645,6 +649,7 @@ impl Walk<'_, '_, '_> {
         if acts {
             self.effects.insert(n.id.clone());
         }
+        let swarm = if acts { self.swarm(n, e, rank, &world, &inside)? } else { None };
         let entries = &mut self.entries;
         let mut name = |at: usize, why: Verdict| {
             if let Some(en) = entries.get_mut(at)
@@ -654,6 +659,7 @@ impl Walk<'_, '_, '_> {
             }
         };
         render_tree::leave_out(&mut sprites, |at| name(at, Verdict::Parameter));
+        inside.extend(swarm);
         inside.extend(sprites);
         let key = Key { tier: tier(*e.role()), z: world.translation()[2], rank: rank_key(rank) };
         let scope =
@@ -697,6 +703,43 @@ impl Walk<'_, '_, '_> {
             }
             Look::Shake(_) | Look::Plain | Look::Clip { .. } => inside,
         })
+    }
+
+    /// The block a particle effect shows, in front of its own children (SI-269). `None` for another effect, and between
+    /// blocks.
+    fn swarm(
+        &self,
+        n: &TreeNode,
+        e: &Element,
+        rank: usize,
+        world: &Mat4,
+        inside: &[Draw],
+    ) -> Result<Option<Draw>, CommandError> {
+        if !matches!(e.element_type(), ElementType::ParticleNature | ElementType::ParticleImpact) {
+            return Ok(None);
+        }
+        let Some((block, input, sprites)) = particles::shown(self.doc, e, Some(n), self.req.frame)? else {
+            return Ok(None);
+        };
+        let included = self.req.overrides.include.contains(&n.id);
+        let live = !self.excluded.contains(&n.id)
+            && (included || !self.hidden.contains(&n.id))
+            && self.req.only.is_none_or(|only| only.contains(&n.id));
+        let own = Key { tier: tier(*e.role()), z: world.translation()[2], rank: rank_key(rank) };
+        Ok(Some(Draw::Particles(Box::new(Swarm {
+            effect: n.id.clone(),
+            block: block.id,
+            input,
+            frame: i32::try_from(self.req.frame).unwrap_or(i32::MAX),
+            background: block.fixed.background,
+            sprites,
+            world: *world,
+            moved: None,
+            colour: ColourTransform::IDENTITY,
+            live,
+            fixed: false,
+            key: render_tree::before(inside).unwrap_or(own),
+        }))))
     }
 
     /// A content element's entry, and its drawing.
@@ -819,6 +862,11 @@ impl Picture {
                     Node::Items(items) => {
                         *items = vec![Item::Layer { transform: m.0, items: std::mem::take(items) }];
                     }
+                    Node::Batch(b) => {
+                        for p in &mut b.places {
+                            p.transform = m.then_after(&Affine(p.transform)).0;
+                        }
+                    }
                     Node::Scope(s) => {
                         match &mut s.kind {
                             ScopeKind::Clip { mask, .. } => nodes(mask, m, scale, turn),
@@ -876,6 +924,7 @@ fn nodes_of<'p>(
         b: Builder::in_drawing_units(doc, blobs, styles, work),
         uses,
         kept: BTreeMap::new(),
+        stepped: Vec::new(),
         effects: Vec::new(),
     };
     let nodes = painter.nodes(draws)?;
@@ -1004,11 +1053,24 @@ impl<'a> Sight<'a> {
     }
 }
 
+/// The path elements of `items`.
+fn elements(items: &[Item]) -> usize {
+    items
+        .iter()
+        .map(|i| match i {
+            Item::Fill { path, .. } | Item::Stroke { path, .. } => path.len(),
+            Item::Layer { items, .. } => elements(items),
+            Item::Mosaic { tiles, .. } => elements(tiles),
+        })
+        .fold(0, usize::saturating_add)
+}
+
 /// How often each entry is drawn: once, and once for each shadow of it.
 fn used(draws: &[Draw], out: &mut BTreeMap<usize, usize>) {
     for d in draws {
         match d {
             Draw::One(p) => *out.entry(p.entry).or_default() += 1,
+            Draw::Particles(_) => {}
             Draw::Scope(g) => {
                 if let Kind::Clip { mask, .. } = &g.kind {
                     used(mask, out);
@@ -1029,6 +1091,8 @@ struct Painter<'p> {
     uses: BTreeMap<usize, usize>,
     /// What [`Self::content`] answered for entries drawn again later.
     kept: BTreeMap<usize, (Vec<Item>, bool)>,
+    /// The particles of each block drawn so far: a shadow's copy draws the same ones.
+    stepped: Vec<(Arc<tt_fx::engine::Block>, Arc<Vec<tt_fx::engine::Place>>)>,
     effects: Vec<Id>,
 }
 
@@ -1044,6 +1108,7 @@ impl Painter<'_> {
                         _ => out.push(Node::Items(vec![item])),
                     }
                 }
+                Draw::Particles(s) => self.swarm(s, &mut out)?,
                 Draw::Scope(g) => {
                     let kind = match &g.kind {
                         Kind::Clip { mask, inverted } => {
@@ -1064,6 +1129,58 @@ impl Painter<'_> {
             }
         }
         Ok(out)
+    }
+
+    /// A particle block: its background, and its sprites at each particle's place.
+    fn swarm(&mut self, s: &Swarm, out: &mut Vec<Node>) -> Result<(), CommandError> {
+        // A shadow falls from the particles, not from the sky behind them.
+        if s.moved.is_none()
+            && let Some(sky) = particles::background(s.background, (self.list.width, self.list.height))
+        {
+            let mut sky = vec![sky];
+            self.b.transform(&mut sky, &s.colour)?;
+            out.push(Node::Items(sky));
+        }
+        let known = self.stepped.iter().find(|(of, _)| Arc::ptr_eq(of, &s.input)).map(|(_, p)| Arc::clone(p));
+        let places = match known {
+            Some(p) => p,
+            None => {
+                let made = Arc::new(particles::places(&s.input, s.frame)?);
+                self.stepped.push((Arc::clone(&s.input), Arc::clone(&made)));
+                made
+            }
+        };
+        let world = s.moved.map_or(s.world, |m| m.mul(&s.world));
+        let places = particles::stamps(&places, &world, &self.list.view);
+        if places.is_empty() {
+            return Ok(());
+        }
+        let mut variants = self.variants(&s.sprites)?;
+        for v in &mut variants {
+            self.b.transform(v, &s.colour)?;
+        }
+        // Each place draws its sprite whole (`reviews/M7-design-particles.md` §8).
+        let sizes: Vec<usize> = variants.iter().map(|v| elements(v)).collect();
+        let size = |p: &tt_render::scope::Stamp| usize::try_from(p.variant).ok().and_then(|v| sizes.get(v)).copied();
+        self.b.charge(places.iter().filter_map(size).fold(0, usize::saturating_add))?;
+        out.push(Node::Batch(tt_render::scope::Batch { variants, places }));
+        Ok(())
+    }
+
+    /// The pictures of a block's sprites, about their own origins.
+    fn variants(&mut self, sprites: &Sprites) -> Result<Vec<Vec<Item>>, CommandError> {
+        match sprites {
+            Sprites::Set(set) => set.variants.iter().map(|v| self.b.sprite(set, v)).collect(),
+            Sprites::Drawings(drawings) => drawings
+                .iter()
+                .map(|d| {
+                    let Some(d) = self.doc.drawing_shared(d) else { return Ok(Vec::new()) };
+                    let zones = crate::planar::drawing_zones(self.cache, d)?;
+                    self.b.drawing(d, &zones.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect())?;
+                    Ok(self.b.take_items())
+                })
+                .collect(),
+        }
     }
 
     /// One drawing of an element, in its layer.
