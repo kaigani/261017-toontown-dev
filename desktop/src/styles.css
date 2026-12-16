@@ -490,12 +490,17 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 320px;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100vh - 40px);
   padding: 8px;
+  overflow-y: auto;
   background: var(--tt-surface);
   border: 1px solid var(--tt-border);
   box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .agent-session,
@@ -508,6 +513,9 @@ select:focus-visible {
 
 .activity-entry {
   width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--tt-textMuted);
 }
