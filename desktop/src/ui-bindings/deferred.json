@@ -46,6 +46,81 @@
       "section": "04 §17.4 (Command table)",
       "location": "Library view of the scene: Duplicate Drawing"
     },
+    "fx.block.add": {
+      "owner": "M7 C7.3",
+      "section": "06 §3.8.2",
+      "location": "Properties: a particle effect's Add Block"
+    },
+    "fx.block.defaults.apply": {
+      "owner": "M7 C7.3",
+      "section": "06 §2.11",
+      "location": "Properties: a particle effect's Reset to Defaults"
+    },
+    "fx.block.remove": {
+      "owner": "M7 C7.3",
+      "section": "06 §3.8.2",
+      "location": "Properties: a particle effect's Remove Block"
+    },
+    "fx.block.seed.set": {
+      "owner": "M7 C7.3",
+      "section": "06 §3.8.3",
+      "location": "Properties: a particle effect's seed and New Seed"
+    },
+    "fx.block.set": {
+      "owner": "M7 C7.3",
+      "section": "06 §3.8.3",
+      "location": "Properties: a particle effect's fields"
+    },
+    "fx.block.type.set": {
+      "owner": "M7 C7.3",
+      "section": "06 §3.8.3",
+      "location": "Properties: a particle effect's type and variant"
+    },
+    "fx.preview.cache.delete": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: Clear cache"
+    },
+    "fx.preview.close": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: its close control"
+    },
+    "fx.preview.frame.get": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: the picture"
+    },
+    "fx.preview.open": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Window menu: Effect Preview"
+    },
+    "fx.preview.options.get": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel"
+    },
+    "fx.preview.options.set": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: size, range and Follow current frame"
+    },
+    "fx.preview.render": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: Render"
+    },
+    "fx.preview.status.get": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: progress and the cache's use"
+    },
+    "fx.preview.stop": {
+      "owner": "M7 C7.3",
+      "section": "06 §5.2",
+      "location": "Effect preview panel: Stop"
+    },
     "render.frame.run": {
       "owner": "M10 C10.1",
       "section": "09 §11.2 (Command table)",

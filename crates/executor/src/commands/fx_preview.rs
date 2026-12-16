@@ -300,7 +300,7 @@ pub(crate) fn fx_preview_render(cx: &mut Cx, p: RenderParams) -> Result<Job<Rend
     let work = Work { scene, frames, size, generation: cx.project()?.generation, poster };
     let key = cx.origin().session_key();
     let id = cx.session().jobs.submit(RENDER, &key, move |progress| {
-        let frames_rendered = work.run(progress)?;
+        let frames_rendered = work.render_range(progress)?;
         serde_json::to_value(Rendered { frames_rendered }).map_err(|e| CommandError::internal(e.to_string()))
     })?;
     Ok(Job::new(id))
@@ -331,12 +331,12 @@ struct Taken {
 }
 
 impl Work {
-    fn key(&self, frame: u32) -> Key {
+    fn cache_key(&self, frame: u32) -> Key {
         Key { scene: self.scene.clone(), size: self.size, frame }
     }
 
     /// Renders the frames in their order; how many. A cancelled job answers what it did.
-    fn run(&self, progress: &JobProgress) -> Result<u32, CommandError> {
+    fn render_range(&self, progress: &JobProgress) -> Result<u32, CommandError> {
         let (first, last) = self.frames;
         let total = last - first + 1;
         let mut rendered = 0;
@@ -345,7 +345,7 @@ impl Work {
                 break;
             }
             progress.report(f64::from(n - 1) / f64::from(total), &format!("frame {n} of {total}"));
-            rendered += u32::from(self.frame(frame, progress)?);
+            rendered += u32::from(self.render_one(frame, progress)?);
         }
         // The last frame's event goes out before the job's own end.
         self.poster.run(POST_TIMEOUT, |_| ())?;
@@ -353,37 +353,37 @@ impl Work {
     }
 
     /// Renders one frame and keeps it; `false` when it is kept already, the job stopped, or edits overtook every try.
-    fn frame(&self, frame: u32, progress: &JobProgress) -> Result<bool, CommandError> {
+    fn render_one(&self, frame: u32, progress: &JobProgress) -> Result<bool, CommandError> {
         for _ in 0..TRIES {
-            let Some(taken) = self.take(frame)? else { return Ok(false) };
+            let Some(taken) = self.begin_frame(frame)? else { return Ok(false) };
             #[cfg(feature = "test-hooks")]
             self.wait_while_held(progress)?;
             let stop = {
                 let (p, t) = (progress.clone(), taken.ticket.clone());
                 move || p.cancelled() || t.lost()
             };
-            let done = tt_vector::work::with_stop(stop, || self.render(&taken, frame));
+            let done = tt_vector::work::with_stop(stop, || self.picture_of(&taken, frame));
             match done {
                 Ok(picture) => {
-                    if self.keep(&taken.ticket, frame, picture, progress)? {
+                    if self.keep_frame(&taken.ticket, frame, picture, progress)? {
                         return Ok(true);
                     }
                 }
                 Err(e) if !(progress.cancelled() || taken.ticket.lost()) => {
-                    self.give_up(taken.ticket)?;
+                    self.drop_ticket(taken.ticket)?;
                     return Err(e);
                 }
                 Err(_) => {}
             }
             if progress.cancelled() {
-                self.give_up(taken.ticket)?;
+                self.drop_ticket(taken.ticket)?;
                 return Ok(false);
             }
         }
         Ok(false)
     }
 
-    fn post<T: Send + 'static>(
+    fn with_project<T: Send + 'static>(
         &self,
         f: impl FnOnce(&mut Session) -> Result<T, CommandError> + Send + 'static,
     ) -> Result<T, CommandError> {
@@ -399,9 +399,9 @@ impl Work {
     }
 
     /// What a frame is rendered from; `None` when it is kept already.
-    fn take(&self, frame: u32) -> Result<Option<Box<Taken>>, CommandError> {
-        let (key, size, scene, generation) = (self.key(frame), self.size, self.scene.clone(), self.generation);
-        self.post(move |s| {
+    fn begin_frame(&self, frame: u32) -> Result<Option<Box<Taken>>, CommandError> {
+        let (key, size, scene, generation) = (self.cache_key(frame), self.size, self.scene.clone(), self.generation);
+        self.with_project(move |s| {
             let p = s.project.as_ref().ok_or_else(no_project)?;
             if p.doc.scene(&scene).is_none() {
                 return Err(err("render.noScene", "the scene was deleted", json!({ "sceneId": scene.as_str() })));
@@ -425,7 +425,7 @@ impl Work {
     }
 
     /// The frame as `render.frame.run` makes it.
-    fn render(&self, taken: &Taken, frame: u32) -> Result<Picture, CommandError> {
+    fn picture_of(&self, taken: &Taken, frame: u32) -> Result<Picture, CommandError> {
         let (width, height) = taken.pixels;
         let req = Request {
             scene: &self.scene,
@@ -444,15 +444,16 @@ impl Work {
     }
 
     /// Keeps a frame and announces it; `false` when the scene changed meanwhile or the job was stopped.
-    fn keep(
+    fn keep_frame(
         &self,
         ticket: &Ticket,
         frame: u32,
         picture: Picture,
         progress: &JobProgress,
     ) -> Result<bool, CommandError> {
-        let (key, ticket, progress, generation) = (self.key(frame), ticket.clone(), progress.clone(), self.generation);
-        self.post(move |s| {
+        let (key, ticket, progress, generation) =
+            (self.cache_key(frame), ticket.clone(), progress.clone(), self.generation);
+        self.with_project(move |s| {
             let budget = budget(&s.ui.drawing().renderer);
             let size = key.size;
             let gone = {
@@ -474,8 +475,8 @@ impl Work {
         })
     }
 
-    fn give_up(&self, ticket: Ticket) -> Result<(), CommandError> {
-        self.post(move |s| {
+    fn drop_ticket(&self, ticket: Ticket) -> Result<(), CommandError> {
+        self.with_project(move |s| {
             lock(&s.previews).give_up(&ticket);
             Ok(())
         })
@@ -484,7 +485,7 @@ impl Work {
     /// A test holds the job between what a frame is rendered from and its pixels.
     #[cfg(feature = "test-hooks")]
     fn wait_while_held(&self, progress: &JobProgress) -> Result<(), CommandError> {
-        while !progress.cancelled() && self.post(|s| Ok(lock(&s.previews).held))? {
+        while !progress.cancelled() && self.with_project(|s| Ok(lock(&s.previews).held))? {
             std::thread::sleep(Duration::from_millis(1));
         }
         Ok(())

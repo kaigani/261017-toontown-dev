@@ -544,6 +544,17 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
         "drawing" | "element" | "clipboard-empty" => {}
         "frame-3" => ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 3 })),
         "frame-60" => ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 60 })),
+        "blur-current" => {
+            ok(h, "app.context.set", json!({ "elementId": "scene:\"Intro\"/element:\"Soft\"", "frame": 1 }))
+        }
+        "snow-current" | "snow-two-blocks" | "snow-outside" => {
+            let snow = "scene:\"Intro\"/element:\"Snow\"";
+            if state == "snow-two-blocks" {
+                ok(h, "fx.block.add", json!({ "effectId": snow, "frame": 10 }));
+            }
+            let frame = if state == "snow-outside" { 60 } else { 1 };
+            ok(h, "app.context.set", json!({ "elementId": snow, "frame": frame }));
+        }
         "locked-drawing" => ok(h, "element.drawingLock.set", json!({ "locked": true })),
         "drawing-selected" => {
             let s = stroke(h, json!({}));

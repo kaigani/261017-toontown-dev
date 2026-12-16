@@ -49,7 +49,9 @@ transformation); `no-camera` (a new project with a drawing element and no camera
 copied); `clipboard-point` (Bob's keyframe at frame 24 copied, `anim.point.copy`; M6 C6.2a); `clipboard-keys` (Bob's
 rotation keys copied, `anim.channel.copy`; M6 C6.2a); `point-pasted-special` (a paste special of the copied point's X
 onto Bob's first keyframe, `anim.point.paste {properties}`; M6 C6.2a); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
-the Camera view focused); `frame-3` (Bob current at frame 3); `frame-60` (Bob current at frame 60, after his motion path's last point); `no-project` (no project open); `drawing-view` (the
+the Camera view focused); `frame-3` (Bob current at frame 3); `blur-current` (the sample's Blur current), `snow-current` (its particle effect Snow
+current at frame 1; one block), `snow-two-blocks` (`snow-current`, a block added at frame 10) and `snow-outside` (Snow
+current at frame 60, past its block; M7 C7.3a); `frame-60` (Bob current at frame 60, after his motion path's last point); `no-project` (no project open); `drawing-view` (the
 Drawing view window made active, M4 C4.2); `painted-zone-selected` (a closed rectangle on a new layer, its zone
 painted and selected, no brush stroke; M4 C4.2); `drawing-view-as-camera` (the Drawing view window switched to the
 Camera view type; M4 C4.2); `top-view` (the Top view window made active; M4 C4.3a); `drawing-view-as-top` (the
@@ -316,6 +318,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.record.run` | `element.notFound` | unreachable | the duration extension names the recorded node, which exists |  |
 | `anim.record.run` | `element.notLoopable` | unreachable | the duration extension sets no loop |  |
 | `anim.record.run` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `anim.record.run` | `fx.valueBelowMinimum` | unreachable | a recording lengthens an element's exposure; it gives no effect a shorter bar |  |
 | `anim.channel.paste` | `anim.frameInvalid` | precheck | the frame, or the end of the pasted keys from it, is outside the target's range | refuse: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 40} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 20} |
 | `anim.channel.paste` | `anim.frameNotInteger` | unreachable | the frame parameter is an integer (its type) |  |
 | `anim.channel.paste` | `anim.notFound` | parameter | a node the caller names does not exist |  |
@@ -1206,6 +1209,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `element.timing.set` | `cell.notApplicable` | precheck | the target element is not of a kind the command edits | refuse: element · pass: peg-current |
 | `element.timing.set` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `element.timing.set` | `element.notLoopable` | parameter | a loop given for an element that cannot loop |  |
+| `element.timing.set` | `fx.valueBelowMinimum` | parameter | the duration the caller gives leaves the particle effect's last block without a frame |  |
 | `element.visibility.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `element.visibility.set` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `element.visibility.set` | `element.notCellBased` | precheck | the target element has no cells | refuse: peg-current {"scope": "xsheet", "visible": false} · pass: element {"scope": "xsheet", "visible": false} |
@@ -1335,13 +1339,57 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `xsheet.lightTable.remove` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `xsheet.lightTable.set` | `arg.invalid` | parameter | no `itemIds` with `apply` given or others |  |
 | `xsheet.lightTable.set` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `fx.block.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.block.add` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
+| `fx.block.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.block.add` | `fx.blockStartExists` | parameter | a block begins at the frame the caller gives |  |
+| `fx.block.add` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
+| `fx.block.add` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.block.add` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.block.add` | `fx.particleTypeInvalid` | parameter | the caller names no particle type of the effect |  |
+| `fx.block.add` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
+| `fx.block.add` | `fx.presetTypeMismatch` | parameter | the preset the caller names is for another effect or particle type |  |
+| `fx.block.add` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
+| `fx.block.add` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.block.add` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.block.add` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.block.add` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
+| `fx.block.add` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.block.defaults.apply` | `cell.frameOutOfRange` | unreachable | the defaults move no block |  |
+| `fx.block.defaults.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.block.defaults.apply` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.block.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.block.remove` | `cell.frameOutOfRange` | unreachable | the blocks that stay lie within the span the effect had |  |
+| `fx.block.remove` | `command.disabled` | precheck | neither a block nor an effect given and no current element | untestable: a project always has a current element (a new one's camera), so an element is always there by default |
+| `fx.block.remove` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.block.remove` | `fx.frameOutsideSpan` | precheck | no block of the current effect shows the current frame | refuse: snow-outside {} · pass: snow-two-blocks {} |
+| `fx.block.remove` | `fx.lastBlock` | precheck | the effect has one block | refuse: snow-current {} · pass: snow-two-blocks {} |
+| `fx.block.remove` | `fx.notFound` | precheck | the current element is not an effect (or the block or effect the caller names does not exist) | refuse: element {} · pass: snow-two-blocks {} |
+| `fx.block.remove` | `fx.wrongType` | precheck | the current element is an effect without blocks | refuse: blur-current {} · pass: snow-two-blocks {} |
+| `fx.block.seed.set` | `cell.frameOutOfRange` | unreachable | a seed moves no block |  |
+| `fx.block.seed.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.block.seed.set` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.block.seed.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.block.seed.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.block.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.block.set` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
+| `fx.block.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.block.set` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.block.set` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
+| `fx.block.set` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.block.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.block.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.block.type.set` | `cell.frameOutOfRange` | unreachable | a type moves no block |  |
+| `fx.block.type.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `fx.block.type.set` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.block.type.set` | `fx.particleTypeInvalid` | parameter | the caller names no particle type of the effect |  |
+| `fx.block.type.set` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.create` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.create` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
 | `fx.create` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.create` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
 | `fx.create` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
-| `fx.create` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.create` | `element.countOutOfRange` | parameter | the count is out of range |  |
 | `fx.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
 | `fx.create` | `element.nameTooLong` | parameter | the name is too long |  |
@@ -1363,7 +1411,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.get` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.get` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.keyframe.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |
-| `fx.keyframe.add` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.keyframe.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.keyframe.add` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.keyframe.add` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
@@ -1373,14 +1420,16 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.keyframe.add` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
 | `fx.keyframe.add` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.keyframe.add` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.keyframe.add` | `cell.frameOutOfRange` | unreachable | a keyframe moves no block |  |
+| `fx.keyframe.add` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
 | `fx.keyframe.remove` | `anim.notFound` | parameter | the element the caller names does not exist |  |
-| `fx.keyframe.remove` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.keyframe.remove` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.keyframe.remove` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.keyframe.remove` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.keyframe.remove` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.keyframe.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `fx.keyframe.remove` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
+| `fx.keyframe.remove` | `cell.frameOutOfRange` | unreachable | a keyframe moves no block |  |
 | `fx.paramElement.add` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.paramElement.add` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
 | `fx.paramElement.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |
@@ -1400,14 +1449,12 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.paramElement.remove` | `fx.slotNotFound` | parameter | the effect the caller names has no such parameter element |  |
 | `fx.params.get` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.params.get` | `anim.notFound` | parameter | the element the caller names does not exist |  |
-| `fx.params.get` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.params.get` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.params.get` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.params.get` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.params.set` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.params.set` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.params.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `fx.params.set` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.params.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.params.set` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.params.set` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
@@ -1417,10 +1464,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.params.set` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
 | `fx.params.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.params.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.params.set` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
+| `fx.params.set` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
 | `fx.preset.apply` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.preset.apply` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.preset.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `fx.preset.apply` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.preset.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.preset.apply` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
 | `fx.preset.apply` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
@@ -1431,9 +1479,12 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.apply` | `fx.frameOutsideSpan` | parameter | a keyframe the caller gives, or one of the preset the caller names, is outside the effect's span |  |
 | `fx.preset.apply` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.apply` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.apply` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
+| `fx.preset.apply` | `fx.particleTypeInvalid` | parameter | the caller names no particle type of the effect |  |
+| `fx.preset.apply` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
+| `fx.preset.apply` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.preset.create` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.preset.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `fx.preset.create` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.preset.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.preset.create` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.preset.create` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
@@ -1443,7 +1494,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.create` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
 | `fx.preset.create` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.preset.delete` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
-| `fx.preset.delete` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.delete` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
 | `fx.preset.delete` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.delete` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
@@ -1453,8 +1503,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.delete` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.delete` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.delete` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.notFound` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.delete` | `fx.particleTypeInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.delete` | `fx.spriteSetIncompatible` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.delete` | `fx.variantInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
 | `fx.preset.export` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `fx.preset.export` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
 | `fx.preset.export` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
@@ -1463,8 +1516,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.export` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.notFound` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.export` | `fx.particleTypeInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.export` | `fx.spriteSetIncompatible` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.export` | `fx.variantInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
 | `fx.preset.get` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
-| `fx.preset.get` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
 | `fx.preset.get` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
@@ -1472,8 +1528,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.get` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.notFound` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.get` | `fx.particleTypeInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.get` | `fx.spriteSetIncompatible` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.get` | `fx.variantInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
 | `fx.preset.import` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `fx.preset.import` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.preset.import` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.preset.import` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
 | `fx.preset.import` | `fx.presetFileInvalid` | parameter | the file the caller names is not a preset file |  |
@@ -1482,15 +1541,17 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.import` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
 | `fx.preset.import` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.preset.list` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
-| `fx.preset.list` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.preset.list` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `fx.notFound` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.list` | `fx.particleTypeInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.list` | `fx.spriteSetIncompatible` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.list` | `fx.variantInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
 | `fx.preset.rename` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `fx.preset.rename` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.presetNameExists` | parameter | the name the caller gives is used by another preset |  |
 | `fx.preset.rename` | `fx.presetNotFound` | parameter | the preset the caller names does not exist |  |
@@ -1500,16 +1561,50 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.rename` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.notFound` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.rename` | `fx.particleTypeInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.rename` | `fx.spriteSetIncompatible` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preset.rename` | `fx.variantInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
+| `fx.preview.frame.get` | `arg.invalid` | unreachable | the picture's scale is one of three constants and its background the scene's |  |
+| `fx.preview.frame.get` | `fx.previewSizeUnavailable` | parameter | one picture of the size the caller asks for is larger than the preview cache |  |
+| `fx.preview.frame.get` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preview.frame.get` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preview.frame.get` | `render.frameInvalid` | unreachable | a frame the caller gives is checked before it, and the current frame is always 1 to 100000 |  |
+| `fx.preview.frame.get` | `render.inlineTooLarge` | parameter | the size the caller asks for is over the caller's inline limit |  |
+| `fx.preview.frame.get` | `render.noScene` | unreachable | a project always has a scene: it is created with one, and no implemented command deletes one |  |
+| `fx.preview.render` | `anim.notFound` | execution | the job's: an invariant of the evaluation failed while a frame was rendered |  |
+| `fx.preview.render` | `arg.invalid` | unreachable | the picture's scale is one of three constants and its background the scene's |  |
+| `fx.preview.render` | `fx.previewSizeUnavailable` | parameter | one picture of the size the caller asks for is larger than the preview cache |  |
+| `fx.preview.render` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preview.render` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preview.render` | `job.notFound` | unreachable | the job stopped for the new one was read from the job table in the same call |  |
+| `fx.preview.render` | `ref.notFound` | unreachable | each frame is rendered from a document the job has found its scene in |  |
+| `fx.preview.render` | `render.frameInvalid` | unreachable | the current frame is always 1 to 100000 |  |
+| `fx.preview.render` | `render.noCamera` | execution | the job's: the scene shows through no camera (a project keeps one: no command deletes the last) |  |
+| `fx.preview.render` | `render.noScene` | unreachable | a project always has a scene: it is created with one, and no implemented command deletes one |  |
+| `fx.preview.status.get` | `render.noScene` | unreachable | a project always has a scene: it is created with one, and no implemented command deletes one |  |
+| `fx.preview.stop` | `job.notFound` | unreachable | the job stopped was read from the job table in the same call; another id answers stopped: false |  |
 | `fx.renderer.options.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.create` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.create` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.create` | `fx.frameOutsideSpan` | parameter | a keyframe the caller gives, or one of the preset the caller names, is outside the effect's span |  |
+| `fx.create` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.create` | `fx.particleTypeInvalid` | parameter | the caller names no particle type of the effect |  |
+| `fx.create` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
+| `fx.create` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.dropShadow.transform.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.dropShadow.transform.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.preset.create` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.preset.create` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preset.create` | `fx.particleTypeInvalid` | parameter | the caller names no particle type of the effect |  |
+| `fx.preset.create` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
+| `fx.preset.create` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.preset.import` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.preset.import` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.preset.import` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
+| `fx.preset.import` | `fx.particleTypeInvalid` | parameter | the caller names no particle type of the effect |  |
+| `fx.preset.import` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
+| `fx.preset.import` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.renderer.options.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.renderer.options.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.types.get` | `fx.particleTypeInvalid` | parameter | the effect type the caller names has no such particle type |  |
