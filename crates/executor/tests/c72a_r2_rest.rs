@@ -101,6 +101,22 @@ fn case16_parameter_rows_saved_and_undo_independent() {
     let other = c13_support::spawn(&dir);
     assert!(other.open_document(doc.clone(), None, false).is_ok());
     assert_eq!(rows(&other), shown);
+    // A real folder project with the new member absent models an older session file.
+    ok(&h, "fx.paramRows.set", json!({"scope":"all","visible":false}));
+    let legacy = dir.join("Legacy");
+    c13_support::job_ok(
+        &h,
+        "project.saveAs",
+        json!({"path":format!("{}{}",legacy.display(),std::path::MAIN_SEPARATOR)}),
+    );
+    drop(h);
+    let session = legacy.join("session.json");
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&session).unwrap()).unwrap();
+    v.as_object_mut().unwrap().remove("effectParameterRows");
+    std::fs::write(&session, serde_json::to_vec(&v).unwrap()).unwrap();
+    let old = c13_support::spawn(&dir);
+    c13_support::job_ok(&old, "project.open", json!({"path":legacy}));
+    assert_eq!(rows(&old), shown);
 }
 
 #[test]

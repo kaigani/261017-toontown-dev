@@ -154,34 +154,36 @@ fn case02_companion_curves() {
 
 #[test]
 fn case03_eased_three_doors() {
-    let mut answers = Vec::new();
-    for cmd in ["fx.keyframe.add", "fx.params.set", "anim.function.key.add"] {
-        let h = fixture();
-        let id = make(&h, "blur");
-        for p in ["radius", "angle"] {
-            ok(
-                &h,
-                "anim.function.set",
-                json!({"nodeId":id,"channel":p,"keys":[{"frame":2,"value":5},{"frame":30,"value":60}]}),
-            );
-            ok(&h, "anim.function.preset.apply", json!({"nodeId":id,"channel":p,"preset":"easeInOut","scope":"all"}));
-        }
-        let p = match cmd {
-            "fx.keyframe.add" => json!({"effectId":id,"frame":11,"values":{"radius":25}}),
-            "fx.params.set" => json!({"effectId":id,"frame":11,"values":{"radius":25}}),
-            _ => json!({"nodeId":id,"channel":"radius","frame":11,"value":25}),
-        };
-        step(&h, &id, "blur", cmd, p);
-        let mut curves = stored(&h, &id, "blur");
-        for ks in curves.values_mut() {
-            for k in ks.as_array_mut().unwrap() {
-                k.as_object_mut().unwrap().remove("id");
+    for ty in ["blur", "colourTransform"] {
+        let channel = if ty == "blur" { "radius" } else { "multRed" };
+        let mut answers = Vec::new();
+        for cmd in ["fx.keyframe.add", "fx.params.set", "anim.function.key.add"] {
+            let h = fixture();
+            let id = make(&h, ty);
+            for p in params(ty) {
+                let (a, b) = if p.starts_with("mult") { (0.1, 0.9) } else { (5.0, 60.0) };
+                ok(
+                    &h,
+                    "anim.function.set",
+                    json!({"nodeId":id,"channel":p,"keys":[{"frame":2,"value":a},{"frame":30,"value":b}]}),
+                );
+                ok(
+                    &h,
+                    "anim.function.preset.apply",
+                    json!({"nodeId":id,"channel":p,"preset":"easeInOut","scope":"all"}),
+                );
             }
+            let p = match cmd {
+                "fx.keyframe.add" => json!({"effectId":id,"frame":11,"values":{channel:0.5}}),
+                "fx.params.set" => json!({"effectId":id,"frame":11,"values":{channel:0.5}}),
+                _ => json!({"nodeId":id,"channel":channel,"frame":11,"value":0.5}),
+            };
+            step(&h, &id, ty, cmd, p);
+            answers.push(stored(&h, &id, ty));
         }
-        answers.push(curves);
+        assert_eq!(answers[0], answers[1]);
+        assert_eq!(answers[0], answers[2]);
     }
-    assert_eq!(answers[0], answers[1]);
-    assert_eq!(answers[0], answers[2]);
 }
 
 #[test]
@@ -193,7 +195,11 @@ fn case04_remove_and_last_constants() {
             let h = fixture();
             let id = make(&h, ty);
             let p = if ty == "blur" { "radius" } else { "addRed" };
-            ok(&h, "fx.keyframe.add", json!({"effectId":id,"frame":8,"values":{p:17}}));
+            let wanted: serde_json::Map<String, Value> = params(ty)
+                .iter()
+                .map(|name| (name.to_string(), json!(if name.starts_with("mult") { 0.5 } else { 17.0 })))
+                .collect();
+            ok(&h, "fx.keyframe.add", json!({"effectId":id,"frame":8,"values":wanted}));
             let q = match cmd {
                 "anim.function.key.remove" => json!({"nodeId":id,"channel":p,"frames":[8]}),
                 "anim.key.remove" => json!({"nodeIds":[id],"channels":[p],"frame":8}),
@@ -203,7 +209,10 @@ fn case04_remove_and_last_constants() {
             };
             step(&h, &id, ty, cmd, q);
             assert!(together(&h, &id, ty).is_empty());
-            assert_eq!(ok(&h, "fx.params.get", json!({"effectId":id,"frame":8}))["values"][p].as_f64(), Some(17.0));
+            let got = ok(&h, "fx.params.get", json!({"effectId":id,"frame":8}))["values"].clone();
+            for (name, value) in &wanted {
+                assert_eq!(got[name].as_f64(), value.as_f64(), "{cmd} {name}");
+            }
         }
     }
 }
@@ -246,6 +255,21 @@ fn case07_ordinary_keys_are_independent() {
                 .is_empty()
         );
     }
+    let peg = "scene:\"Intro\"/element:\"Bob-P\"";
+    let r = ok(&h, "anim.key.add", json!({"nodeIds":[peg],"channels":["scale"],"frame":9}));
+    assert!(r.get("alsoChanged").is_none());
+    assert_eq!(
+        ok(&h, "anim.function.get", json!({"nodeId":peg,"channel":"rotation"}))["keys"].as_array().unwrap().len(),
+        1
+    );
+    for id in [peg.to_owned(), ok(&h, "anim.camera.current.get", json!({}))["cameraId"].as_str().unwrap().to_owned()] {
+        let r = ok(&h, "anim.key.add", json!({"nodeIds":[id],"channels":["position"],"frame":10}));
+        assert!(r.get("alsoChanged").is_none());
+        assert_eq!(
+            ok(&h, "anim.function.get", json!({"nodeId":id,"channel":"rotation"}))["keys"].as_array().unwrap().len(),
+            1
+        );
+    }
 }
 
 #[test]
@@ -262,14 +286,36 @@ fn case08_fraction_refusals() {
         assert_eq!(err(&h, cmd, p).code, "arg.invalid");
         assert_eq!(stored(&h, &id, "colourTransform"), before);
     }
-    ok(&h, "anim.channel.copy", json!({"nodeId":id,"channels":["multRed"]}));
-    // A fractional source key pasted into an integer parameter must be refused.
+    // Read an old document with a fractional addRed key, then paste that channel into a clean effect.
+    let doc = h.snapshot().unwrap().unwrap();
+    let altered = |e: &tt_model::entities::element::Element| {
+        let mut v = serde_json::to_value(e).unwrap();
+        if v["id"] == json!(id) {
+            v["channels"]["addRed"]["keys"][0]["value"] = json!(0.5);
+        }
+        tt_model::object::from_json(&v).unwrap()
+    };
+    let parts = tt_model::document::DocumentParts {
+        document_rev: doc.document_rev(),
+        project: doc.project().clone(),
+        palettes: doc.palettes().cloned().collect(),
+        banks: doc.banks().cloned().collect(),
+        drawings: doc.drawings().cloned().collect(),
+        scenes: doc.scenes().cloned().collect(),
+        elements: doc.elements().map(altered).collect(),
+        library: doc.library().clone(),
+    };
+    let other = ExecutorHandle::spawn(tt_executor::ExecutorConfig::default()).unwrap();
+    assert!(other.open_document(tt_model::document::Document::from_parts(parts).unwrap(), None, false).is_ok());
+    let target = keyed(&other, "colourTransform");
+    ok(&other, "anim.channel.copy", json!({"nodeId":id,"channels":["addRed"]}));
+    let before = stored(&other, &target, "colourTransform");
+    assert_eq!(
+        err(&other, "anim.channel.paste", json!({"nodeIds":[target],"channels":["addRed"],"frame":8})).code,
+        "arg.invalid"
+    );
+    assert_eq!(stored(&other, &target, "colourTransform"), before);
     ok(&h, "anim.function.key.set", json!({"nodeId":id,"channel":"multRed","frame":2,"value":0.5}));
-    ok(&h, "anim.channel.copy", json!({"nodeId":id,"channels":["multRed"]}));
-    let now = stored(&h, &id, "colourTransform");
-    let e = run(&h, "anim.channel.paste", json!({"nodeIds":[id],"channels":["addRed"],"frame":8}));
-    assert!(!e.is_ok(), "{e:?}");
-    assert_eq!(stored(&h, &id, "colourTransform"), now);
 }
 
 #[test]
@@ -317,5 +363,50 @@ fn case09_seeded_walk_300() {
             }
         }
         together(&h, &id, "colourTransform");
+    }
+}
+
+#[test]
+fn case06_property_patch_names_changed_functions_in_event() {
+    let h = fixture();
+    let id = keyed(&h, "blur");
+    let rx = h.subscribe();
+    ok(&h, "doc.object.patch", json!({"targets":[key_ref(&h,&id,"radius",4)],"props":{"frame":8}}));
+    together(&h, &id, "blur");
+    let all: Vec<_> = rx.try_iter().filter(|e| e.name == "anim.changed").collect();
+    assert_eq!(all.len(), 1, "one animation event naming every changed function: {all:?}");
+    assert_eq!(all[0].payload["channels"], json!(["angle", "radius"]));
+}
+
+#[test]
+fn case05_adjacent_group_moves_in_one_atomic_step() {
+    for delta in [-1, 1] {
+        for selected in [vec![2, 3], vec![2, 3, 4, 20]] {
+            let h = fixture();
+            let id = keyed(&h, "blur");
+            let before = stored(&h, &id, "blur");
+            let mut ordered = selected.clone();
+            if delta > 0 {
+                ordered.reverse();
+            }
+            let steps:Vec<_>=ordered.iter().map(|f|json!({"id":"anim.key.move","params":{"nodeId":id,"channels":["radius"],"fromFrame":f,"toFrame":f+delta}})).collect();
+            let n = ok(&h, "edit.history.get", json!({}))["position"].as_u64().unwrap();
+            let r = batch(&h, json!({"label":"Move adjacent effect keys","atomic":true,"steps":steps}));
+            if delta > 0 && selected.len() == 2 {
+                assert_eq!(r.error.unwrap().code, "batch.stepFailed");
+                assert_eq!(stored(&h, &id, "blur"), before);
+                continue;
+            }
+            assert!(r.is_ok(), "{r:?}");
+            let after = stored(&h, &id, "blur");
+            let want: Vec<_> =
+                [2, 3, 4, 20].into_iter().map(|f| if selected.contains(&f) { f + delta } else { f }).collect();
+            assert_eq!(together(&h, &id, "blur"), want);
+            assert_eq!(ok(&h, "edit.history.get", json!({}))["position"], n + 1);
+            ok(&h, "edit.undo", json!({}));
+            assert_eq!(stored(&h, &id, "blur"), before);
+            ok(&h, "edit.redo", json!({}));
+            assert_eq!(stored(&h, &id, "blur"), after);
+        }
     }
 }
