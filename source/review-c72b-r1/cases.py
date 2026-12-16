@@ -150,6 +150,7 @@ async def options(t):
             elif route=='menu':D.choose_menu(['View','Staging Display','Effects in Views'])
             else:await c('fx.allEffects.set',{'enabled':enabled})
             await asyncio.sleep(.4);state=await c('fx.allEffects.get',{});pressed=t.js(t.q('effectTools.allEffects')+'.getAttribute("aria-pressed")');menu=D.native_item(['View','Staging Display','Effects in Views']);checked=bool(D.u32.GetMenuState(menu[0],menu[1],0x400)&8)
+            t.rec(route+str(enabled)+'state',{'kernel':state,'palette':pressed,'nativeChecked':checked})
             t.check(route+' '+str(enabled)+' synchronized',state['enabled']==enabled and pressed==str(enabled).lower() and checked==enabled)
             if not enabled:off=await pic(t)
     await c('edit.undo',{});await asyncio.sleep(.7);t.check('effects off equals scene without effects',off==await pic(t))
@@ -158,16 +159,20 @@ async def options(t):
     t.rec('displayControls',controls);t.rec('displayText',t.js('document.body.innerText'));t.rec('capabilities',await c('fx.renderer.capabilities.get',{}));changes=[]
     import re
     for row in controls:
-        if row['disabled'] or not re.search('antialias|smooth|filterTexture|centreline|bitmap|renderer',row['id'],re.I):continue
+        if row['disabled'] or not re.search('antialias|smooth|filterTexture|centreline|fastPencil|cacheMemory|bitmap|renderer',row['id'],re.I):continue
         ident=row['id'];reach(t,ident)
         if row['type']=='checkbox':t.click(ident);wanted=not row['checked']
         elif row['type']=='select-one':
             choices=[o['value'] for o in row['options'] if o['value']!=row['value']];wanted=choices[0];t.select(ident,wanted)
-        elif row['type']=='text':wanted=float(row['value'])+1;t.typefield(ident,str(wanted));L.key(0x0d,h=t.handle)
+        elif row['type']=='text':wanted=1024 if ident.endswith('bitmapPreviewMaxSize') else float(row['value'])+1;t.typefield(ident,str(wanted));L.key(0x0d,h=t.handle)
         else:continue
         changes.append({'id':ident,'wanted':wanted})
     t.rec('stagedChanges',changes);await t.shot('displayOptions','preferences');t.click('preferences.submit');await asyncio.sleep(.6)
+    if t.js('!!'+t.q('preferences.submit')):
+        t.rec('submitRefusal',t.js('document.body.innerText'));raise RuntimeError('Preferences stayed open after OK: '+t.js('document.body.innerText.slice(-700)'))
     t.rec('rendererAfter',await c('fx.renderer.options.get',{}));keys=[r['id'][5:] for r in changes if r['id'].startswith('pref.')];t.rec('preferencesAfter',await c('prefs.get',{'keys':keys}))
+    for change in changes:
+        ident=change['id'];actual=t.out['preferencesAfter']['values'].get(ident[5:]) if ident.startswith('pref.') else t.out['rendererAfter']['values'].get(ident.split('.')[-1]);t.check(ident+' retained',actual==change['wanted'],{'wanted':change['wanted'],'actual':actual})
 
 def float_page(panel):
     import urllib.request,threading
@@ -498,4 +503,9 @@ async def run_case(t,n):
         await c('project.saveAs',{'path':str(RUNTIME/'rows.animpkg'),'onExists':'overwrite'});await c('project.open',{'path':str(RUNTIME/'rows.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(1)
         after=await c('fx.paramRows.get',{});t.rec('reopened',after);t.check('parameter visibility persists',before==after)
         await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.5);t.click('effectTools.parameterRows');await asyncio.sleep(.5);t.rec('shown',await c('fx.paramRows.get',{}));t.check('parameter rows toggle on',next(r for r in (await c('fx.paramRows.get',{}))['effects'] if r['effectId']==fx)['visible']);await t.shot('timeline',None)
+    elif n==18:
+        fx=await effect(t,'blur');p=next(p for p in (await c('fx.preset.list',{}))['presets'] if p['source']=='builtin' and p['effectType']=='blur');ident='properties.effect.presets.'+p['id'];reach(t,ident);t.click(ident,right=True);await asyncio.sleep(1);menu=t.tree('properties.effect.presets.contextMenu');t.rec('builtinMenu',menu);await t.shot('builtinMenu','properties');rename='properties.effect.presets.contextMenu.rename';disabled=t.js(t.q(rename)+'.getAttribute("aria-disabled")')=='true';t.check('built-in Rename disabled',disabled)
+        if not disabled:
+            t.click(rename);await asyncio.sleep(.4);t.rec('renameDialog',t.tree('fx.renamePreset'));t.typefield('fx.renamePreset.value','Changed Builtin');t.click('fx.renamePreset.submit');await asyncio.sleep(.5);t.rec('refusal',t.js('document.body.innerText'));t.rec('presetAfter',await c('fx.preset.get',{'presetId':p['id']}));
+            if t.js('!!'+t.q('fx.renamePreset.cancel')):t.click('fx.renamePreset.cancel')
     else:raise RuntimeError('case not implemented')
