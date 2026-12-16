@@ -423,3 +423,44 @@ fn renderer_options_are_one_state_with_the_preferences() {
     let caps = ok(&h, "fx.renderer.capabilities.get", json!({}));
     assert_eq!((&caps["systemMemoryMB"], &caps["recommendedTextureCacheMB"]), (&json!(8_192), &json!(1_024)), "{caps}");
 }
+
+/// 06 §2.8 line 204 (ruling G-35 item 5): which effects show their parameter rows is saved with the project and comes
+/// back when it is opened, outside undo; a project without it, opened after it, shows them all.
+#[test]
+fn the_parameter_rows_shown_come_back_with_the_project() {
+    use crate::c13_support::{job_ok, spawn, tmp};
+    let d = tmp();
+    let h = spawn(&d);
+    assert!(h.open_document(tt_model::fixture::sample_document(1).unwrap(), None, false).is_ok());
+    let rig = effect(&h, "clipping", json!({ "name": "Cut" }));
+    let other = effect(&h, "clipping", json!({ "name": "Other" }));
+    let shown = |h: &tt_executor::ExecutorHandle| {
+        let rows = ok(h, "fx.paramRows.get", json!({}));
+        [&rig, &other].map(|id| {
+            let of = rows["effects"].as_array().unwrap().iter().find(|e| e["effectId"] == json!(id));
+            of.unwrap()["visible"].as_bool().unwrap()
+        })
+    };
+    let save = |h: &tt_executor::ExecutorHandle, name: &str| {
+        let path = d.join(name).to_string_lossy().into_owned();
+        job_ok(h, "project.saveAs", json!({ "path": path }));
+        path
+    };
+    let plain = save(&h, "Plain.animpkg");
+    assert_eq!(shown(&h), [true, true]);
+    let steps = ok(&h, "edit.history.get", json!({}))["position"].clone();
+    ok(&h, "fx.paramRows.set", json!({ "scope": "all", "visible": false }));
+    ok(&h, "fx.paramRows.set", json!({ "effectIds": [rig], "visible": true }));
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["position"], steps, "not an undo step");
+    ok(&h, "edit.undo", json!({}));
+    ok(&h, "edit.redo", json!({}));
+    assert_eq!(shown(&h), [true, false], "undo leaves it");
+    let set = save(&h, "Set.animpkg");
+    drop(h);
+    let again = spawn(&d);
+    job_ok(&again, "project.open", json!({ "path": set }));
+    assert_eq!(shown(&again), [true, false]);
+    job_ok(&again, "project.open", json!({ "path": plain }));
+    assert_eq!(shown(&again), [true, true], "nothing of the project before");
+    let _ = std::fs::remove_dir_all(d);
+}

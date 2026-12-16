@@ -1091,6 +1091,8 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
     s.app = AppContext::for_document(&project.doc);
     s.timeline.ranges.clear();
     s.timeline.views.clear();
+    s.timeline.parameter_rows.clear();
+    s.timeline.parameter_rows_hidden = false;
     s.timeline.function_editor = crate::commands::function_editor::EditorState::default();
     if let Some(v) = &restore {
         crate::persistence::restore_session(&mut s.app, &mut s.timeline, &project.doc, v);

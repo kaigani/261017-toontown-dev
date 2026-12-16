@@ -120,8 +120,17 @@ pub(crate) fn session_json(
         })
         .filter(|(_, ids)| ids.as_array().is_some_and(|a| !a.is_empty()))
         .collect();
+    // Which effects' parameter rows the Timeline shows (06 §2.8 line 204: saved with the scene's view settings, outside
+    // undo): the state of all of them, and the effects that differ from it.
+    let rows: serde_json::Map<String, Value> = timeline
+        .parameter_rows
+        .iter()
+        .filter(|(e, _)| tt_model::Id::parse(e).is_ok_and(|e| doc.element(&e).is_some()))
+        .map(|(e, shown)| (e.clone(), json!(shown)))
+        .collect();
     json!({
         "playbackRanges": ranges,
+        "effectParameterRows": { "hidden": timeline.parameter_rows_hidden, "effects": rows },
         "pathDisplay": paths,
         "lightTables": light_tables,
         "xsheetColumnWidths": widths,
@@ -203,6 +212,18 @@ pub(crate) fn restore_session(
                 .collect();
             if !kept.is_empty() {
                 timeline.path_display.insert(scene.clone(), kept);
+            }
+        }
+    }
+    timeline.parameter_rows.clear();
+    let rows = v.get("effectParameterRows");
+    timeline.parameter_rows_hidden = rows.and_then(|r| r.get("hidden")).and_then(Value::as_bool).unwrap_or(false);
+    if let Some(m) = rows.and_then(|r| r.get("effects")).and_then(Value::as_object) {
+        for (e, shown) in m {
+            if let Some(shown) = shown.as_bool()
+                && tt_model::Id::parse(e).is_ok_and(|e| doc.element(&e).is_some())
+            {
+                timeline.parameter_rows.insert(e.clone(), shown);
             }
         }
     }
