@@ -11,6 +11,8 @@ mod c33_support;
 #[path = "c72/support.rs"]
 mod support;
 
+#[path = "c72/change_events.rs"]
+mod c72a_change_events;
 #[path = "c72/commands.rs"]
 mod c72a_commands;
 #[path = "c72/compositor.rs"]
@@ -19,9 +21,7 @@ mod c72a_compositor;
 mod c72a_goldens;
 #[path = "c72/keyframes.rs"]
 mod c72a_keyframes;
-#[path = "c72/params.rs"]
-mod c72a_params;
 #[path = "c72/output_pixels.rs"]
 mod c72a_output_pixels;
-#[path = "c72/change_events.rs"]
-mod c72a_change_events;
+#[path = "c72/params.rs"]
+mod c72a_params;
