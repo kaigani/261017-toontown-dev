@@ -113,7 +113,7 @@ async def pictures(t):
 
 async def release_frames(t,name):
     # Passive readback at each display callback; WebGL2 retains its drawing buffer.
-    t.js('window.__reviewFrames={go:true,rows:[]};(()=>{const c='+t.q('cameraView.canvas')+';function next(now){if(!window.__reviewFrames.go)return;window.__reviewFrames.rows.push({now,png:c.toDataURL("image/png"),summary:JSON.parse(c.getAttribute("data-tt-value"))});requestAnimationFrame(next)}requestAnimationFrame(next)})()')
+    t.js('window.__reviewFrames={go:true,rows:[]};(()=>{const c='+t.q('cameraView.canvas')+';function next(now){if(!window.__reviewFrames.go)return;window.__reviewFrames.rows.push({now,png:c.querySelector("canvas").toDataURL("image/png"),summary:JSON.parse(c.getAttribute("data-tt-value"))});requestAnimationFrame(next)}requestAnimationFrame(next)})()')
     await asyncio.sleep(.10);release=time.perf_counter();L.button(False,h=t.handle);await asyncio.sleep(.40)
     rows=t.js('window.__reviewFrames.go=false;window.__reviewFrames.rows.map(x=>({now:x.now,png:x.png,rev:x.summary.drawings?.map(d=>d.rev)||[],effects:x.summary.effects}))')
     t.js('delete window.__reviewFrames')
@@ -187,6 +187,12 @@ async def run_case(t,n):
         # Menu routes are actual native menu clicks.
         await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});D.choose_menu(['Element','Add Effect','Blur']);await asyncio.sleep(.6)
         t.rec('menuCreated',await c('app.state.get',{}));L.key(0x5a,0x11,h=t.handle)
+        await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.7)
+        before={x['id'] for x in (await c('element.list',{}))['elements']};t.click('timeline.add');await asyncio.sleep(.5);after=(await c('element.list',{}))['elements'];t.rec('timelineAddResult',[x for x in after if x['id'] not in before]);t.rec('timelineToolbar',t.tree('timeline.toolbar'));L.key(0x5a,0x11,h=t.handle)
+        t.click('timeline.row.'+t.ids['Bob'],right=True);t.rec('timelineRowMenu',t.tree('timeline.rowMenu'));t.click('timeline.rowMenu.timeline.row.add.blur');await asyncio.sleep(.5);t.rec('rowMenuCreated',await c('app.state.get',{}));L.key(0x5a,0x11,h=t.handle)
+        await c('window.panel.set',{'panelId':'exposureSheet','visible':True,'focus':True});await asyncio.sleep(.7)
+        t.click('xsheet.grid',right=True);t.rec('sheetContext',t.tree('xsheet'));await t.shot('sheetContext',None);L.key(0x1b,h=t.handle)
+        await c('app.mode.set',{'mode':'drawing'})
         await c('view.active.set',{'viewId':'drawingView'});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await asyncio.sleep(.7)
         t.rec('drawingTooltip',t.js(t.q('effectTools.blur')+'.title'));t.click('effectTools.blur');await asyncio.sleep(.6);t.rec('drawingWarning',t.js('document.body.innerText'));t.rec('drawingModal',(await c('app.state.get',{})).get('modal'));L.key(0x5a,0x11,h=t.handle)
     elif n==3:
