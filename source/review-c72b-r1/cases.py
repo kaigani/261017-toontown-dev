@@ -9,12 +9,17 @@ SLIDERS={'colourTransform':'multRed','dropShadow':'opacity','blur':'radius','sha
 
 def writes(t):return [x for x in t.page.calls if x.get('command') in ['fx.params.set','fx.dropShadow.transform.set'] and not x.get('dryRun')]
 
+async def remount_view(t):
+    layout={'centralPanel':'drawingView','corners':'sides','docks':{'right':[{'tabs':['properties'],'current':'properties','size':340}]},'floating':[],'toolPalettes':[{'id':'effectTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
+    await t.c('workspace.layout.set',{'layout':layout});await asyncio.sleep(.4)
+    layout['centralPanel']='cameraView';await t.c('workspace.layout.set',{'layout':layout});await asyncio.sleep(.7)
+    await t.c('view.active.set',{'viewId':'cameraView'})
+
 async def reopened(t,remount=True):
     await t.c('project.saveAs',{'path':str(RUNTIME/'scratch.animpkg'),'onExists':'overwrite'})
     await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(.6)
     if remount:
-        await t.c('window.panel.set',{'panelId':'cameraView','visible':False})
-        await t.c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await asyncio.sleep(.7)
+        await remount_view(t)
 
 def field(t,ident,value):
     reach(t,ident);t.typefield(ident,str(value));L.key(0x0d,h=t.handle);time.sleep(.3)
@@ -274,7 +279,7 @@ async def run_case(t,n):
         await reopened(t,False);fx=await effect(t,'dropShadow',{'opacity':70});await asyncio.sleep(2)
         stale=await pic(t);t.rec('beforeRemount',summary(t));t.rec('actualEffect',await c('fx.get',{'effectId':fx}))
         t.rec('committedRevision',(await L.e.run_cmd(t.t.s,'fx.params.get',{'effectId':fx,'frame':4})).get('documentRev'))
-        await c('window.panel.set',{'panelId':'cameraView','visible':False});await c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await asyncio.sleep(2)
+        await remount_view(t);await asyncio.sleep(2)
         fresh=await pic(t);t.rec('afterRemount',summary(t));await image_check(t,'reopen-remount',stale,fresh)
         t.check('remount changes stale picture without document edit',stale!=fresh)
     else:raise RuntimeError('case not implemented')
