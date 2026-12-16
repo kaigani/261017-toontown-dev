@@ -87,7 +87,7 @@ async def run(t,n):
         before=await get(t,'Tex')
         for action in ('title','retarget','ok'):
             path=L.FILES/'gone.png';Image.new('RGBA',(30,30),(23,45,67,255)).save(path)
-            await opened(t,'Tex');t.click('textureProperties.replace');await t.file(path);path.unlink()
+            await opened(t,'Tex',double=True);t.click('textureProperties.replace');await t.file(path);path.unlink()
             if action=='title':titleclose(t)
             elif action=='retarget':main(t);t.click(t.sw('Red'))
             else:t.click('textureProperties.ok')
@@ -98,7 +98,7 @@ async def run(t,n):
                 main(t);t.rec(action+'Body',t.js('document.body.innerText'));t.check(action+' main reason names Tex','Tex' in t.out[action+'Body'] and 'gone.png' in t.out[action+'Body'])
                 if action=='retarget':editor(t);await close(t)
             t.check(action+' Tex unchanged',content(await get(t,'Tex'))==content(before))
-        await opened(t);typed(t,'colourEditor.name','');typed(t,'colourEditor.field.g',82);titleclose(t);await asyncio.sleep(1);main(t)
+        await opened(t,double=True);typed(t,'colourEditor.name','');typed(t,'colourEditor.field.g',82);titleclose(t);await asyncio.sleep(1);main(t)
         t.rec('nameCloseBody',t.js('document.body.innerText'));t.rec('nameCloseRed',await get(t));t.check('refused name valid value kept',(await get(t))['swatch']['name']=='Red' and (await get(t))['resolved']['rgba']=='#FF5200FF')
     elif n==4:
         import steps
@@ -197,6 +197,7 @@ async def run(t,n):
     elif n==8:
         for name in ('Red','Tex'):
             await opened(t,name);prefix='textureProperties' if name=='Tex' else 'colourEditor'
+            if name=='Tex':resize(t,376,639)
             for size in ('first','least'):
                 if size=='least':resize(t,180,180)
                 tabto(t,prefix+'.name');typed(t,prefix+'.name','');tabto(t,prefix+'.ok');t.click(prefix+'.ok');await asyncio.sleep(.5)
