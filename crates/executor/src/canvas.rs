@@ -257,6 +257,7 @@ pub(crate) fn skin_entry(
         overrides: &overrides,
         never_wait: true,
         effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "reading a skin");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -533,6 +534,7 @@ pub(crate) fn bone_preview_kept(
         overrides: &overrides,
         never_wait: true,
         effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "previewing a bone drag");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -1485,7 +1487,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         Err(e) => return Err(e),
     };
     let overrides = Overrides::default();
-    let req = Request {
+    let mut req = Request {
         scene: &chain.scene,
         frame: chain.frame,
         camera: None,
@@ -1495,10 +1497,20 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         overrides: &overrides,
         never_wait: true,
         effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Camera view");
-    let list = render_list::shared(cx, &req, &mut ev)?;
+    let mut list = render_list::shared(cx, &req, &mut ev)?;
     let current = cx.app().element.clone();
+    // Ruling G-46 item 2: the current element under effects with nothing to draw yet keeps its place among them, so the
+    // first stroke on it is held where it will stand. Every other scene's answer is the same list as before.
+    let vacant = |en: &render_list::Entry| {
+        current.as_ref() == Some(&en.id) && matches!(en.verdict, Verdict::Empty | Verdict::NoDrawing)
+    };
+    if !list.effects.is_empty() && list.entries.iter().any(vacant) {
+        req.stand = current.as_ref();
+        list = render_list::shared(cx, &req, &mut ev)?;
+    }
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     // "Selection always visible" (02 §10.7 line 961; ruling D-85 item 1, finding C44B-R2-01): the elements selected in
     // the Timeline or the Exposure Sheet are displayed even if hidden. The Camera view's own staging selection keeps
@@ -1796,6 +1808,7 @@ pub(crate) fn ortho_composition(
             overrides: &overrides,
             never_wait: true,
             effects: crate::commands::anim_display::effects_shown(cx),
+            stand: None,
         };
         let list = render_list::shared(cx, &req, &mut ev)?;
         let segments = out.segments.get_or_insert_with(Vec::new);

@@ -1309,7 +1309,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         redraw,
         input.effects?.mode,
         ink &&
-          ((_e, how) => {
+          ((how) => {
             const target = paintAt(1);
             // A scope's region holds the view in its middle.
             const r = region() ?? { margin: [0, 0], w: W, h: H };

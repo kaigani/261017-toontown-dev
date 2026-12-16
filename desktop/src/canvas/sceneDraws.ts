@@ -26,6 +26,14 @@ export interface EntryDraw {
   colour: DrawColour | null;
 }
 
+/** Where the current drawing stands under effects while it has nothing to draw (ruling G-46 item 2): only the ink a tool
+ *  holds on it is drawn there. */
+export interface StandDraw {
+  kind: 'stand';
+  copy: DrawCopy[];
+  colour: DrawColour | null;
+}
+
 export type ScopeDraw =
   | { kind: 'clip'; effectId: string; inverted: boolean; mask: SceneDraw[]; draws: SceneDraw[] }
   | { kind: 'flatten'; effectId: string; colour: DrawColour; draws: SceneDraw[] }
@@ -41,7 +49,7 @@ export type ScopeDraw =
     };
 
 /** One part of the picture, back to front. `particles` is reserved for M7 C7.3b and passed over. */
-export type SceneDraw = EntryDraw | ScopeDraw | { kind: 'particles' };
+export type SceneDraw = EntryDraw | StandDraw | ScopeDraw | { kind: 'particles' };
 
 /** Why an answer with effects acting has no tree. */
 export type DrawsLimit = 'effectNesting' | 'draws';
@@ -103,7 +111,7 @@ export function drawsOf(
   v: unknown,
   camera: boolean,
   minor: number,
-  entries: readonly Pick<SceneEntry, 'outline' | 'effectOnly'>[],
+  entries: readonly Pick<SceneEntry, 'outline' | 'effectOnly' | 'role'>[],
 ): SceneDraw[] | null {
   if (v === undefined || v === null) return null;
   if (!camera || minor < 11) throw new TypeError('draws: only in a Camera view answer of form 1.11 or later');
@@ -117,20 +125,10 @@ export function drawsOf(
     return x.map((d: unknown, i) => one(d, `${where}/${String(i)}`, depth, mask));
   };
 
-  const one = (x: unknown, at: string, depth: number, mask: boolean): SceneDraw => {
-    const o = obj(x);
-    if (!o) throw new TypeError(`${at}: not an object`);
-    count += 1;
-    if (count > MAX_DRAWS) throw new TypeError(`${at}: more than ${String(MAX_DRAWS)} draws`);
-    if (o['particles'] !== undefined) return { kind: 'particles' };
-    if (o['scope'] !== undefined) return scope(o, at, depth + 1, mask);
-    const entry = o['entry'];
-    const e = typeof entry === 'number' && Number.isInteger(entry) ? entries[entry] : undefined;
-    if (typeof entry !== 'number' || !e) throw new TypeError(`${at}/entry: not an entry`);
-    if (e.outline) throw new TypeError(`${at}/entry: an outline entry`);
-    const copyRaw = o['copy'] ?? [];
-    if (!Array.isArray(copyRaw)) throw new TypeError(`${at}/copy: not an array`);
-    const copy = copyRaw.map((c: unknown, i): DrawCopy => {
+  const copies = (o: Record<string, unknown>, at: string): DrawCopy[] => {
+    const raw = o['copy'] ?? [];
+    if (!Array.isArray(raw)) throw new TypeError(`${at}/copy: not an array`);
+    const copy = raw.map((c: unknown, i): DrawCopy => {
       const where = `${at}/copy/${String(i)}`;
       const k = obj(c);
       if (!k) throw new TypeError(`${where}: not an object`);
@@ -141,16 +139,35 @@ export function drawsOf(
     });
     if (copy.length !== around.length || copy.some((c, i) => c.effectId !== around[around.length - 1 - i]))
       throw new TypeError(`${at}/copy: not the shadows around it`);
+    return copy;
+  };
+  const drawColour = (o: Record<string, unknown>, at: string) =>
+    o['colour'] === undefined ? null : colourOf(o['colour'], `${at}/colour`);
+
+  const one = (x: unknown, at: string, depth: number, mask: boolean): SceneDraw => {
+    const o = obj(x);
+    if (!o) throw new TypeError(`${at}: not an object`);
+    count += 1;
+    if (count > MAX_DRAWS) throw new TypeError(`${at}: more than ${String(MAX_DRAWS)} draws`);
+    if (o['particles'] !== undefined) return { kind: 'particles' };
+    if (o['scope'] !== undefined) return scope(o, at, depth + 1, mask);
+    if (o['current'] !== undefined) {
+      if (o['current'] !== true) throw new TypeError(`${at}/current: not true`);
+      if (o['entry'] !== undefined) throw new TypeError(`${at}/current: beside an entry`);
+      if (entries.some((e) => e.role === 'current' && !e.outline))
+        throw new TypeError(`${at}/current: the current drawing is an entry`);
+      return { kind: 'stand', copy: copies(o, at), colour: drawColour(o, at) };
+    }
+    const entry = o['entry'];
+    const e = typeof entry === 'number' && Number.isInteger(entry) ? entries[entry] : undefined;
+    if (typeof entry !== 'number' || !e) throw new TypeError(`${at}/entry: not an entry`);
+    if (e.outline) throw new TypeError(`${at}/entry: an outline entry`);
+    const copy = copies(o, at);
     if (copy.length === 0 && !mask) {
       if (e.effectOnly) throw new TypeError(`${at}/entry: effectOnly, drawn in place`);
       drawn.set(entry, (drawn.get(entry) ?? 0) + 1);
     }
-    return {
-      kind: 'entry',
-      entry,
-      copy,
-      colour: o['colour'] === undefined ? null : colourOf(o['colour'], `${at}/colour`),
-    };
+    return { kind: 'entry', entry, copy, colour: drawColour(o, at) };
   };
 
   const scope = (o: Record<string, unknown>, at: string, depth: number, mask: boolean): ScopeDraw => {

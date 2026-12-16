@@ -1087,6 +1087,7 @@ A draw is one of:
 | Form | Members |
 |---|---|
 | an entry | `entry`: an index of `entries`; `copy`, for a shadow's copy: `[{effectId, plane}]`, the shadows around it, the innermost first; `colour`, when it changes something: `{mult: [4], add: [4]}`, red, green, blue, alpha |
+| the current drawing's place | `current: true`; `copy` and `colour` as an entry's. The current element under effects while it is empty at the frame or has no drawing there: it is no entry, and nothing is drawn at its place but the ink a tool holds (ruling G-46 item 2) |
 | `scope: "clip"` | `effectId`, `inverted`, `mask: [draw]`, `draws: [draw]` |
 | `scope: "flatten"` | `effectId`, `colour`, `draws` |
 | `scope: "blur"` | `effectId`, `radius` in camera output pixels, `angle?` in degrees (0 = east, counter-clockwise; absent: in all directions), `draws` |
@@ -1114,7 +1115,8 @@ A draw is one of:
   `drawsLimit`; `drawsLimit` one of its two values.
 - **R31** An entry's draw: `entry` an index of `entries` whose item is no outline; `copy` names exactly the shadows
   around the draw, the innermost first, each `plane` six finite numbers with a non-zero determinant; `colour` with `mult` in 0
-  to 1 and `add` in -255 to 255.
+  to 1 and `add` in -255 to 255. The current drawing's place: `current` is `true`, without `entry`; `copy` and `colour` by
+  the same rule; and no entry that is no outline has the role `current`.
 - **R32** A scope: a known `scope`, a non-empty `effectId`, a boolean `inverted`, `radius` in 0 to 100, a finite `angle`, `rgb`
   three integers in 0 to 255, `opacity` in 0 to 1, `matrix` six finite numbers with a non-zero determinant; nested at
   most 32 deep; at most 65,536 draws in all, scopes included.
@@ -1129,7 +1131,8 @@ A draw is one of:
 In `desktop/src/canvas/testdata/scene/`. The kernel writes `valid/camera-1.11-effects.json` (a clip under a shadow, a blur and a
 flatten, a drawing with a colour of its own beside them), `camera-1.11-blur-line.json` and `camera-1.11-skin-shadow.json`
 (`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-particles.json` and
-`camera-1.11-limit.json` are the first one with a particle draw put in, and with `drawsLimit` for `draws`. The files
+`camera-1.11-limit.json` are the first one with a particle draw put in, and with `drawsLimit` for `draws`.
+`camera-1.11-first-stroke.json` is the kernel's answer for an empty current drawing under a shadow and a clip. The files
 `corrupt/R30-*` to `R34-*` each break one part of those rules (`camera-1.11-shadow-handles.json` is R34's valid answer); `scene.test.ts` names the field each is refused for.
 
 ### 24.5 When the view does not draw the tree itself

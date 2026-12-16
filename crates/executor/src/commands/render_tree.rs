@@ -229,6 +229,8 @@ pub(crate) struct Placed {
     pub colour: ColourTransform,
     /// Whether it is drawn at all: something visible at the frame, and not left out by an effect.
     pub live: bool,
+    /// Only its place is kept ([`super::render_list::Request::stand`]): it has nothing to draw.
+    pub vacant: bool,
     /// Colour transforms above it do not reach it (06 §3.4 `shadowOnly`).
     pub fixed: bool,
     pub key: Key,

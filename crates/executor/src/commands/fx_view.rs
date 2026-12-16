@@ -270,6 +270,7 @@ pub(crate) fn fx_render_list_get(cx: &mut Cx, p: RenderListParams) -> Result<Ren
         overrides: &Overrides::NONE,
         never_wait: false,
         effects: p.quality == Quality::Final || super::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = evaluator(&doc, "reading the render list");
     let list = render_list::build(&doc, &req, &mut ev)?;

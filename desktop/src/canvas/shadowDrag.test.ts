@@ -124,7 +124,7 @@ describe("a Drop Shadow's held drag", () => {
     const seen: string[] = [];
     const walk = (list: readonly SceneDraw[]) => {
       for (const d of list) {
-        if (d.kind === 'entry' || d.kind === 'particles') continue;
+        if (d.kind === 'entry' || d.kind === 'stand' || d.kind === 'particles') continue;
         if (d.kind === 'shadowPass')
           seen.push(`${d.effectId === id ? 'it' : 'other'} ${String(d.matrix[4])}`);
         if (d.kind === 'clip') walk(d.mask);

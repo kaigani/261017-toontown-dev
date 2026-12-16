@@ -155,7 +155,7 @@ export function entryParts(
 }
 
 /** The ink a drawing tool holds, in the place of the drawing it is made on (M7 design note 5 §7.5). */
-export type HeldInk = (e: SceneEntry, how: Drawn) => void;
+export type HeldInk = (how: Drawn) => void;
 
 /**
  * Where the current drawing stands in a picture with effects (M7 design note 5 §7.5): `under` when anything of the tree
@@ -164,14 +164,18 @@ export type HeldInk = (e: SceneEntry, how: Drawn) => void;
  */
 export function currentUnder(scene: Scene | null): { under: boolean; hidden: boolean } {
   const out = { under: false, hidden: false };
+  // An empty drawing's places (§24.1): only in a shadow when its elements are hidden, as `effectOnly` says of an entry.
+  let [plain, copied] = [false, false];
   const walk = (draws: readonly SceneDraw[], scoped: boolean, clipped: boolean) => {
     for (const d of draws) {
       if (d.kind === 'particles') continue;
-      if (d.kind === 'entry') {
-        const e = scene?.entries[d.entry];
-        if (e?.role !== 'current' || e.outline) continue;
+      if (d.kind === 'entry' || d.kind === 'stand') {
+        const e = d.kind === 'entry' ? scene?.entries[d.entry] : null;
+        if (e !== null && (e?.role !== 'current' || e.outline)) continue;
         if (scoped || d.colour || d.copy.length > 0) out.under = true;
-        if (clipped || e.effectOnly || d.colour?.mult[3] === 0) out.hidden = true;
+        if (clipped || e?.effectOnly || d.colour?.mult[3] === 0) out.hidden = true;
+        if (d.kind === 'stand' && d.copy.length > 0) copied = true;
+        else if (d.kind === 'stand') plain = true;
         continue;
       }
       if (d.kind === 'clip') walk(d.mask, true, true);
@@ -179,6 +183,7 @@ export function currentUnder(scene: Scene | null): { under: boolean; hidden: boo
     }
   };
   walk(scene?.draws ?? [], false, false);
+  if (copied && !plain) out.hidden = true;
   return out;
 }
 
@@ -205,7 +210,11 @@ function drawTree(
       if (!e) continue;
       const how = { colour: d.colour, copy: copyMap(d.copy, matrices), mask };
       if (isResident(residentKey(e))) ops.drawing(e, how);
-      if (held && e.role === 'current' && !e.outline) held(e, how);
+      if (held && e.role === 'current' && !e.outline) held(how);
+      continue;
+    }
+    if (d.kind === 'stand') {
+      held?.({ colour: d.colour, copy: copyMap(d.copy, matrices), mask });
       continue;
     }
     if (d.kind === 'shadowPass') matrices.set(d.effectId, d.matrix);

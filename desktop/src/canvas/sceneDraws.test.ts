@@ -24,6 +24,8 @@ const line = (draws: readonly SceneDraw[]): string =>
       switch (d.kind) {
         case 'particles':
           return 'particles';
+        case 'stand':
+          return `here${d.copy.length > 0 ? `*${String(d.copy.length)}` : ''}${d.colour ? '+' : ''}`;
         case 'entry':
           return `${String(d.entry)}${d.copy.length > 0 ? `*${String(d.copy.length)}` : ''}${d.colour ? '+' : ''}`;
         case 'clip':
@@ -54,7 +56,7 @@ describe('form 1.11: the draws', () => {
   });
 
   it('takes each bound and refuses one past it', () => {
-    const entries = [{ outline: false }];
+    const entries = [{ outline: false, role: 'staticUnder' as const }];
     const nested = (n: number): unknown => {
       let d: unknown = { entry: 0 };
       for (let i = 0; i < n; i += 1)
@@ -64,7 +66,8 @@ describe('form 1.11: the draws', () => {
     expect(drawsOf(nested(MAX_NESTING), true, 11, entries)).toHaveLength(1);
     expect(() => drawsOf(nested(MAX_NESTING + 1), true, 11, entries)).toThrow('nested deeper');
     const many = (n: number) => Array.from({ length: n }, (_, i) => ({ entry: i }));
-    const wide = (n: number) => Array.from({ length: n }, () => ({ outline: false }));
+    const wide = (n: number) =>
+      Array.from({ length: n }, () => ({ outline: false, role: 'staticUnder' as const }));
     expect(drawsOf(many(MAX_DRAWS), true, 11, wide(MAX_DRAWS))).toHaveLength(MAX_DRAWS);
     expect(() => drawsOf(many(MAX_DRAWS + 1), true, 11, wide(MAX_DRAWS + 1))).toThrow('more than 65536');
   });
@@ -182,7 +185,7 @@ describe('the walk of the tree', () => {
       () => true,
       true,
       'tree',
-      (_e, how) => {
+      (how) => {
         r.calls.push('held');
         held.push({ how, after: r.drawn.at(-1)?.how });
       },
@@ -204,6 +207,54 @@ describe('the walk of the tree', () => {
     const p = copy && apply(copy, 35, 30);
     const seen = copyInView(copy, toView);
     expect(seen && p && apply(seen, 100, 100)).toEqual(p && apply(toView, p[0], p[1]));
+  });
+
+  it('holds ink where an empty current drawing stands, through what its first stroke will go through (§24.1)', () => {
+    const s = scene('camera-1.11-first-stroke.json');
+    expect(line(s.draws ?? [])).toBe('0 clip( 1 ){ shadowPass{ here*1 } here+ }');
+    expect(s.entries.some((e) => e.role === 'current')).toBe(false);
+    const r = recorder();
+    const held: Drawn[] = [];
+    drawFrame(
+      s,
+      r.ops,
+      () => true,
+      true,
+      'tree',
+      (how) => {
+        r.calls.push('held');
+        held.push(how);
+      },
+    );
+    const calls = r.calls.slice(r.calls.indexOf('clip content {'));
+    expect(calls.slice(0, calls.indexOf('} clip content') + 1)).toEqual([
+      'clip content {',
+      'shadowPass content {',
+      'held',
+      '} shadowPass content',
+      'held',
+      '} clip content',
+    ]);
+    const [shade, ink] = held;
+    expect([shade?.colour, ink?.copy]).toEqual([null, null]);
+    expect(ink?.colour?.mult).toEqual([0.5, 1, 1, 1]);
+    expect(shade?.copy?.slice(4).every((v) => Math.abs(v) > 0)).toBe(true);
+    expect(currentUnder(s)).toEqual({ under: true, hidden: true });
+  });
+
+  it('an empty drawing may be hidden as one with something in it may', () => {
+    const s = scene('camera-1.11-first-stroke.json');
+    const clip = s.draws?.[1];
+    if (clip?.kind !== 'clip') throw new Error('the clip');
+    const of = (draws: SceneDraw[]) => currentUnder({ ...s, draws });
+    // In a shadow and by itself; only its shadow; alone; as a mask.
+    expect(of(clip.draws)).toEqual({ under: true, hidden: false });
+    expect(of(clip.draws.slice(0, 1))).toEqual({ under: true, hidden: true });
+    expect(of([{ kind: 'stand', copy: [], colour: null }])).toEqual({ under: false, hidden: false });
+    expect(of([{ ...clip, mask: [{ kind: 'stand', copy: [], colour: null }], draws: [] }])).toEqual({
+      under: true,
+      hidden: true,
+    });
   });
 
   it('holds ink on a drawing that has not arrived, and none without the tree', () => {

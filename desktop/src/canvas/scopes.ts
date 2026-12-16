@@ -136,7 +136,7 @@ export function planScopes(
   const widest: [number, number] = [w, h];
   const walk = (list: readonly SceneDraw[], outer: [number, number], held: number) => {
     for (const d of list) {
-      if (d.kind === 'particles' || d.kind === 'entry') continue;
+      if (d.kind === 'particles' || d.kind === 'entry' || d.kind === 'stand') continue;
       const blur = d.kind === 'blur' ? blurPlan(d.radius, d.angle, toDevice) : null;
       const margin: [number, number] = blur
         ? [outer[0] + blur.reach[0], outer[1] + blur.reach[1]]
