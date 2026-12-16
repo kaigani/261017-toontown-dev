@@ -11,3 +11,5 @@ for k,v in d.items():
  elif k in ('new0','new1'):print(k,[(r['id'],r.get('value')) for r in v if r['id']=='colour.newPalette.value'])
  elif k.lower().endswith(('selection','typed')):print(k,v)
  elif k.endswith('Alpha'):print(k,[(r['id'],r.get('value')) for r in v if r['id'].endswith(('.field.a','.alphaSlider'))])
+ elif k in ('drawn-drawingView','filled-drawingView','erased-drawingView','erase-undone-drawingView'):
+  g=v['summary'].get('lastGesture',{});print(k,'tool',g.get('tool'),'status',g.get('status'),'code',g.get('code'),'commands',g.get('commands'))
