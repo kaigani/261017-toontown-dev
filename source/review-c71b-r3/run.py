@@ -45,6 +45,15 @@ def bounds(t):
 def resize(t,w,h):
     r=bounds(t);native_drag(t,[r[2]-3,r[3]-3],[r[0]+w-3,r[1]+h-3])
 
+def reach(t,ident):
+    for _ in range(45):
+        r=t.rect(ident);x,y=t.centre(ident)
+        if r['width'] and r['y']>=0 and r['bottom']<=t.js('innerHeight') and t.js('(()=>{let e='+t.q(ident)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):return
+        # Physical wheel in the scrollable menu or panel.
+        box=t.rect('colour.contextMenu' if ident.startswith('colour.contextMenu.') else 'colour')
+        t.move(box['x']+box['width']/2,min(box['bottom']-20,t.js('innerHeight')-30));L.front(t.handle);D.u32.mouse_event(0x0800,0,0,ctypes.c_ulong(-120 if r['y']>100 else 120),0);time.sleep(.08)
+    raise RuntimeError('physical scroll cannot reveal '+ident)
+
 async def run(t,n):
     c=t.c;i=t.ids
     if n==1:
@@ -98,6 +107,8 @@ async def run(t,n):
         steps.OUT=L.OUT;steps.FILES=L.FILES
         from steps import pixels
         observer=Images(t.page);images=[];els=[]
+        layout={'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':260}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
+        await c('workspace.layout.set',{'layout':layout});await c('view.active.set',{'viewId':'cameraView'})
         await c('element.delete',{'elementIds':[i['el']]})
         for k in range(40):
             im=Image.new('RGBA',(4096,4096));cols=[((k*31)%256,30,200,255),(20,(k*37)%256,60,255),(200,140,(k*43)%256,255),(50,210,120,255)]
@@ -110,9 +121,9 @@ async def run(t,n):
             x=-350+(k%10)*70;y=50+(k//10)*70;rr=await c('draw.rectangle.add',{'from':{'x':x,'y':y},'to':{'x':x+60,'y':y+60},'layer':'new'});await c('colour.paint.apply',{'objectIds':rr['zoneIds'],'colourId':sw['colourId']})
             if k==35:
                 await c('prefs.set',{'values':{'display.bitmapPreviewMaxSize':256}});await c('prefs.set',{'values':{'display.bitmapPreviewMaxSize':0}})
-        await c('view.zoom.set',{'viewId':'drawingView','zoom':.8});await c('view.pan.set',{'viewId':'drawingView','centre':{'x':0,'y':180}});await asyncio.sleep(6)
+        await c('view.zoom.set',{'viewId':'cameraView','zoom':.8});await c('view.pan.set',{'viewId':'cameraView','centre':{'x':0,'y':1.8}});await asyncio.sleep(6)
         pts={f'Large{k:02}-{q}':[-350+(k%10)*70+15+(q%2)*30,50+(k//10)*70+15+(q//2)*30] for k in range(40) for q in range(4)}
-        ss,_=await pixels(t,'forty',points=pts);checks=[]
+        ss,_=await pixels(t,'forty',view='cameraView',points=pts);checks=[]
         for k in range(40):
             cols=[((k*31)%256,30,200),(20,(k*37)%256,60),(200,140,(k*43)%256),(50,210,120)]
             for q in range(4):
@@ -120,9 +131,9 @@ async def run(t,n):
         t.check('forty images all four quarters',all(r['pass'] for r in checks),checks);requests=observer.result();t.rec('requestsForty',requests);t.rec('imageIds',images)
         t.rec('lastSides',[next((r.get('maxSide') for r in reversed(requests) if r.get('image')==im),None) for im in images])
         started=time.monotonic()
-        for el in els[2:]:await c('element.visibility.set',{'elementIds':[el],'visible':False})
+        await c('element.visibility.set',{'elementIds':els[2:],'scope':'scene','visible':False})
         await asyncio.sleep(max(0,9-(time.monotonic()-started)));t.page.js('innerWidth');t.rec('hideSeconds',time.monotonic()-started);t.rec('requestsTwo',observer.result())
-        ss,_=await pixels(t,'two',points={k:v for k,v in pts.items() if k.startswith(('Large00-','Large01-'))});t.rec('twoSamples',ss)
+        ss,_=await pixels(t,'two',view='cameraView',points={k:v for k,v in pts.items() if k.startswith(('Large00-','Large01-'))});t.rec('twoSamples',ss)
     elif n==5:
         import urllib.request
         await c('window.panel.set',{'panelId':'properties','visible':True,'focus':True})
@@ -156,23 +167,29 @@ async def run(t,n):
     elif n==7:
         await c('draw.selection.set',{'by':'ids','ids':[],'mode':'replace'})
         for sw in (await c('colour.swatch.list',{'paletteId':i['pal']}))['swatches']:await c('colour.swatch.delete',{'colourId':sw['colourId']})
+        saved=L.FILES/'empty.animpkg';await c('project.saveAs',{'path':str(saved),'onExists':'overwrite'})
+        async def reset(state):
+            main(t);L.key(0x1b,h=t.handle)
+            if state=='empty':await c('project.open',{'path':str(saved),'onUnsaved':'discard'})
+            else:await c('project.close',{'onUnsaved':'discard'})
+            await asyncio.sleep(.35)
+            if t.js('!!'+t.q('start.name')):t.click('start.name');L.key(0x1b,h=t.handle)
         for state in ('empty','no-palette'):
-            if state=='no-palette':
-                for pal in (await c('colour.palette.list',{}))['palettes']:
-                    if not pal.get('hidden'):await c('colour.palette.set',{'paletteId':pal['id'],'hidden':True})
+            await reset(state)
             await asyncio.sleep(.6);t.rec(state+'Current',await c('colour.current.get',{}));t.rec(state+'Controls',t.tree('colour'))
             ids=t.js('[...document.querySelectorAll("[data-tt-id^=colour]")].filter(e=>e.matches("button,select,input")).map(e=>e.dataset.ttId)')
             for ident in ids:
                 if ident=='colour.menuButton':continue
+                await reset(state)
                 t.move(*t.centre(ident));await asyncio.sleep(.2);t.click(ident);await asyncio.sleep(.3)
                 if t.js('!!'+t.q('message.ok')):t.rec(state+ident+'Message',t.tree('message'));t.click('message.ok')
                 if D.u32.GetForegroundWindow()!=t.handle:await t.file()
                 if D.u32.FindWindowW(None,'Colour Editor'):editor(t);t.click('textureProperties.cancel' if t.js('!!'+t.q('textureProperties.cancel')) else 'colourEditor.cancel');main(t)
                 L.key(0x1b,h=t.handle)
-            t.menu();items=[r['id'] for r in t.tree('colour.contextMenu.') if r['rect']['width'] and r['rect']['height']]
+            await reset(state);t.menu();items=[r['id'] for r in t.tree('colour.contextMenu.') if r['rect']['width'] and r['rect']['height']]
             L.key(0x1b,h=t.handle)
             for ident in items:
-                t.menu();tabto(t,ident);t.move(*t.centre(ident));await asyncio.sleep(.2);t.rec(state+ident,t.js('(()=>{let e='+t.q(ident)+';return {disabled:e.disabled,title:e.title,aria:e.getAttribute("aria-disabled")}})()'));t.click(ident);await asyncio.sleep(.3)
+                await reset(state);t.menu();reach(t,ident);t.move(*t.centre(ident));await asyncio.sleep(.2);t.rec(state+ident,t.js('(()=>{let e='+t.q(ident)+';return {disabled:e.disabled,title:e.title,aria:e.getAttribute("aria-disabled")}})()'));t.click(ident);await asyncio.sleep(.3)
                 if D.u32.GetForegroundWindow()!=t.handle:await t.file()
                 t.rec(state+ident+'After',t.js('document.body.innerText.slice(-650)'))
                 L.key(0x1b,h=t.handle)
