@@ -1,0 +1,1190 @@
+{
+  "step": 20,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "two moves order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    },
+    {
+      "check": "random 2 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ],
+        "agent": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ]
+      }
+    },
+    {
+      "check": "random 3 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ],
+        "agent": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ]
+      }
+    },
+    {
+      "check": "random 5 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9"
+        ],
+        "agent": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9"
+        ]
+      }
+    },
+    {
+      "check": "random 6 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ],
+        "agent": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ]
+      }
+    },
+    {
+      "check": "random 8 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ]
+      }
+    },
+    {
+      "check": "random 9 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ]
+      }
+    },
+    {
+      "check": "random 11 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN80830E95S9KHW41RH56",
+          "col_01K7JJN806REM1GRB09RP5W725"
+        ]
+      }
+    },
+    {
+      "check": "random 12 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    },
+    {
+      "check": "random 14 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    },
+    {
+      "check": "random 15 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    },
+    {
+      "check": "random 17 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    },
+    {
+      "check": "random 18 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    },
+    {
+      "check": "random 20 order",
+      "pass": true,
+      "detail": {
+        "panel": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ],
+        "agent": [
+          "col_01K7JJN8048T884GEBT1R813Y7",
+          "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "col_01K7JJN806REM1GRB09RP5W725",
+          "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "col_01K7JJN80830E95S9KHW41RH56"
+        ]
+      }
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+    "day": "sty_01K7JJN801VK9CKZJ7458Y1M31",
+    "night": "sty_01K7JJN8020BCZG6VP69V32W86",
+    "Red": "col_01K7JJN803GW8SXVD92Q51B6F0",
+    "Green": "col_01K7JJN8048T884GEBT1R813Y7",
+    "Glass": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+    "Fade": "col_01K7JJN806REM1GRB09RP5W725",
+    "Glow": "col_01K7JJN8071TMH30FFA6RPCZ9M",
+    "Tex": "col_01K7JJN80830E95S9KHW41RH56",
+    "el": "el_01K7JJN800H826NYF8EHJTN0TJ",
+    "drawing": "dr_01K7JJN800V1TD6BEHVXJE9JR1",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_ZH1Q1PSWNNH1W1N9QRQHD3P40K",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_5Y818CW75FP22SCT5NQ6XWSKPG",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_2099F1Q535ESFMYRA8W76TMEWJ",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_MA7NE3VT1PNRQQKENXKCNXX136",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_TAQWQDR3GZJ35WTBZ4F3RTVQ4B"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:27.877Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:27.888Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:27.958Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.027Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.108Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.151Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.191Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.235Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.310Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.355Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.397Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.434Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.481Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "two moves": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 16,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/2",
+            "path": "/swatches/0"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-15",
+      "label": "two moves"
+    },
+    "warnings": [],
+    "documentRev": 16,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "index": 2
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 16
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN8048T884GEBT1R813Y7",
+          "index": 2
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 16
+      }
+    ]
+  },
+  "moves0": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 17,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/1",
+            "path": "/swatches/0"
+          },
+          {
+            "op": "move",
+            "from": "/swatches/4",
+            "path": "/swatches/3"
+          },
+          {
+            "op": "move",
+            "from": "/swatches/5",
+            "path": "/swatches/4"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-16",
+      "label": "moves0"
+    },
+    "warnings": [],
+    "documentRev": 17,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "index": 1
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 17
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN806REM1GRB09RP5W725",
+          "index": 5
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 17
+      }
+    ]
+  },
+  "moves3": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 19,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/1",
+            "path": "/swatches/5"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-18",
+      "label": "moves3"
+    },
+    "warnings": [],
+    "documentRev": 19,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "index": 0
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 19
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "index": 5
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 19
+      }
+    ]
+  },
+  "moves6": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 21,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/0",
+            "path": "/swatches/3"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-20",
+      "label": "moves6"
+    },
+    "warnings": [],
+    "documentRev": 21,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN8048T884GEBT1R813Y7",
+          "index": 0
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 21
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "index": 3
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 21
+      }
+    ]
+  },
+  "moves9": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 23,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/4",
+            "path": "/swatches/3"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-22",
+      "label": "moves9"
+    },
+    "warnings": [],
+    "documentRev": 23,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN8048T884GEBT1R813Y7",
+          "index": 0
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 22
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "index": 3
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 23
+      }
+    ]
+  },
+  "moves12": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 25,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/3",
+            "path": "/swatches/2"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-24",
+      "label": "moves12"
+    },
+    "warnings": [],
+    "documentRev": 25,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "index": 3
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 25
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "index": 3
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 25
+      }
+    ]
+  },
+  "moves15": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 27,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/3",
+            "path": "/swatches/2"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-26",
+      "label": "moves15"
+    },
+    "warnings": [],
+    "documentRev": 27,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "index": 3
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 26
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN805BW4D2AE6RS0AH1N9",
+          "index": 2
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 27
+      }
+    ]
+  },
+  "moves18": {
+    "status": "ok",
+    "result": {
+      "stepCount": 2
+    },
+    "changes": [
+      {
+        "id": "pal_01K7JJN800NCHBVYZZFF35QD5C",
+        "type": "palette",
+        "op": "modified",
+        "rev": 29,
+        "patch": [
+          {
+            "op": "move",
+            "from": "/swatches/4",
+            "path": "/swatches/2"
+          }
+        ]
+      }
+    ],
+    "undo": {
+      "stepId": "u-28",
+      "label": "moves18"
+    },
+    "warnings": [],
+    "documentRev": 29,
+    "steps": [
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN8071TMH30FFA6RPCZ9M",
+          "index": 4
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 29
+      },
+      {
+        "status": "ok",
+        "result": {
+          "colourId": "col_01K7JJN803GW8SXVD92Q51B6F0",
+          "index": 4
+        },
+        "changes": [],
+        "warnings": [],
+        "documentRev": 29
+      }
+    ]
+  },
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:27.877Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:27.888Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:27.958Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.027Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.108Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.151Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.191Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.235Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.310Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.355Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.397Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.434Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:28.481Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "two moves",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:30.332Z",
+        "objectCount": 1
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "moves0",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:30.857Z",
+        "objectCount": 1
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Move Colour",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:31.384Z",
+        "objectCount": 1
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "moves3",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:31.920Z",
+        "objectCount": 1
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Move Colour",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:32.440Z",
+        "objectCount": 1
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "moves6",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:32.966Z",
+        "objectCount": 1
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Move Colour",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:33.488Z",
+        "objectCount": 1
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "moves9",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:34.022Z",
+        "objectCount": 1
+      },
+      {
+        "index": 23,
+        "stepId": "u-23",
+        "label": "Move Colour",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:34.541Z",
+        "objectCount": 1
+      },
+      {
+        "index": 24,
+        "stepId": "u-24",
+        "label": "moves12",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:35.055Z",
+        "objectCount": 1
+      },
+      {
+        "index": 25,
+        "stepId": "u-25",
+        "label": "Move Colour",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:35.574Z",
+        "objectCount": 1
+      },
+      {
+        "index": 26,
+        "stepId": "u-26",
+        "label": "moves15",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:36.087Z",
+        "objectCount": 1
+      },
+      {
+        "index": 27,
+        "stepId": "u-27",
+        "label": "Move Colour",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:36.600Z",
+        "objectCount": 1
+      },
+      {
+        "index": 28,
+        "stepId": "u-28",
+        "label": "moves18",
+        "source": "agent",
+        "agentSessionId": "s1-9faaa0",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:11:37.117Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 28,
+    "cleanPosition": 0,
+    "total": 28
+  }
+}
