@@ -66,6 +66,7 @@ pub(crate) mod fx_keyframes;
 pub(crate) mod fx_params;
 pub(crate) mod fx_particles;
 pub(crate) mod fx_preset;
+pub(crate) mod fx_preset_block;
 pub(crate) mod fx_slots;
 pub(crate) mod fx_values;
 pub mod fx_view;

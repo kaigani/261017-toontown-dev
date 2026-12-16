@@ -60,15 +60,6 @@ pub(crate) fn wrong_type(ty: FxType, pointer: &str, why: &str) -> CommandError {
     err("fx.wrongType", why.to_owned(), json!({ "pointer": pointer, "effectType": ty.as_str() }))
 }
 
-/// A particle effect's parameters belong to its blocks, which come with the particle engine.
-pub(crate) fn blocks_later(ty: FxType, pointer: &str) -> CommandError {
-    err(
-        codes::COMMAND_NOT_IMPLEMENTED,
-        "the blocks of a particle effect arrive with the particle engine (M7 C7.3)",
-        json!({ "owner": "M7 C7.3", "pointer": pointer, "effectType": ty.as_str() }),
-    )
-}
-
 /// Refuses an effect with no parameters of its own (06 §3.1, §3.8), and a block of one that has none.
 ///
 /// # Errors

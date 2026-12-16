@@ -21,6 +21,7 @@ use super::fx_block::{self, BlockSpec};
 use super::fx_block_values as block;
 use super::fx_params::FxType;
 use super::fx_preset::{self, Preset};
+use super::fx_preset_block;
 use super::fx_values::{At, Frames, Fx, Reading, given, own_parameters, write, wrong_type};
 use super::timing::{Budget, element, element_id, err, internal, parentable, scene_id, scene_names};
 use crate::app::Mode;
@@ -68,7 +69,7 @@ pub(crate) struct CreateParams {
     /// Parameter values as in `fx.params.set`; a plain value stands over a preset's animation.
     #[serde(default)]
     params: Map<String, Value>,
-    /// A preset to start from.
+    /// A preset to start from; of a particle effect without `blocks`, its one block's.
     #[serde(default)]
     preset_id: Option<String>,
     /// The blocks of a particle effect, one after the other from its first frame (default: one block of the type's first
@@ -151,6 +152,9 @@ fn plan(cx: &Cx, p: &CreateParams) -> Result<Plan, CommandError> {
             e
         })?;
     }
+    if p.blocks.is_some() && p.preset_id.is_some() {
+        return Err(bad("/presetId", "with `blocks` each block has its own `presetId`"));
+    }
     let preset = p.preset_id.as_ref().map(|r| fx_preset::for_type(cx, r, p.ty, "/presetId")).transpose()?;
     let doc = cx.document()?;
     let parent = p.parent_id.as_ref().map(|r| element_id(cx, r, "/parentId")).transpose()?;
@@ -196,7 +200,7 @@ fn plan(cx: &Cx, p: &CreateParams) -> Result<Plan, CommandError> {
     let names = creation_names(p.name.as_deref(), p.ty.element_type(), &taken, p.count as usize, MAX_EFFECT_NAME)?;
     let (start, mut run, loops) = span(doc, &scene, &children, p)?;
     if let Some(specs) = &p.blocks {
-        run = fx_block::laid_out(specs, p.ty, start, p.duration.is_some().then_some(run))?.1;
+        run = fx_block::laid_out(cx, specs, p.ty, start, p.duration.is_some().then_some(run))?.1;
     }
     Ok(Plan { scene, parent, index, children, names, start, run, loops, preset })
 }
@@ -274,7 +278,7 @@ pub(crate) fn fx_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResult, Co
     let first = ids.first().cloned().ok_or_else(|| internal("no effect created"))?;
     attach(cx, p.ty, &first, &plan.children)?;
     for id in ids.iter().filter(|_| p.ty.is_particles()) {
-        set_blocks(cx, &p, id, plan.start, &mut budget)?;
+        set_blocks(cx, &p, plan.preset.as_ref(), id, plan.start, &mut budget)?;
     }
     for id in ids.iter().filter(|_| !p.ty.params().is_empty()) {
         if plan.preset.is_none() && p.params.is_empty() {
@@ -315,6 +319,7 @@ pub(crate) fn fx_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResult, Co
 fn set_blocks(
     cx: &mut Cx,
     p: &CreateParams,
+    preset: Option<&Preset>,
     effect: &Id,
     start: u32,
     budget: &mut Budget,
@@ -323,10 +328,19 @@ fn set_blocks(
         let blocks = fx_block::from_specs(cx, specs, p.ty, start, budget)?;
         return fx_block::store(cx, effect, &blocks);
     }
+    let mut at = block::At::find(cx, effect.as_str(), None, Some(i64::from(start)))?;
+    if let Some(preset) = preset {
+        fx_preset_block::put(at.open.block_mut()?, preset)?;
+        let g = block::given(at.open.block()?, p.ty, &p.params, "/params", false, &mut Vec::new(), budget)?;
+        block::settle(&mut at, &g)?;
+    }
+    fx_preset_block::install_all(cx, &at.open.blocks)?;
+    if preset.is_some() {
+        return fx_block::store(cx, effect, &at.open.blocks);
+    }
     if p.params.is_empty() {
         return Ok(());
     }
-    let mut at = block::At::find(cx, effect.as_str(), None, Some(i64::from(start)))?;
     let how = block::Where::Frame(start);
     let g = block::given(at.open.block()?, p.ty, &p.params, "/params", false, &mut Vec::new(), budget)?;
     block::set(cx, &mut at, &g, how, false, &mut Vec::new()).map(|_| ())

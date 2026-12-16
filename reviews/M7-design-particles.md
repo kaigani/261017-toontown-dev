@@ -313,3 +313,21 @@ G-31 accepts SI-268 to SI-270 as interims.
 | 9. What counts as a sprite | §7 | one case a row of the table; an edited sprite in the next render, without a new simulation |
 | 10. The preview cache | §10 | the list and every other committing command, both ways |
 | 11. A preset's palettes | §7 | an edited palette kept; the second application adds nothing, its undo step too |
+
+## 17. As built (C7.3a): where the code says something else, or more exactly, than the sections above
+
+| Section | As built | Why |
+|---|---|---|
+| §5, rates | A block's first step bears 24 frames' worth for the types that fill their region (fog, cloud) **and for those that burst** (the blast, fireworks, the two celestial bursts). Every later step bears the intensity | A blast whose first frame bears six particles is no blast. The number is in the descriptor as `openingFrames` |
+| §5, constants | Every number of a type that is no parameter is in its descriptor with its meaning (SI-270) | So an agent reads what a person sees |
+| §5, the floor | The default floors stand above the region's bottom for the types that land, at the lower edge of a 16:9 picture of the region's width | The region is taller than that picture: what lands on its bottom is never seen |
+| §6, ends | The region's sides end a particle, but not on an axis without size, and for fire never: its region's width and depth are those of its base | A wind along an axis of size 0 would end every particle in its first frame, and one across a fire would cut the flames off in a straight line |
+| §6, glitter | Born in the whole region and not at its top only | Glitter lives 48 frames and falls slowly: from the top it would never reach the picture's lower half |
+| §6, births' ages | A type with a lifetime bears particles up to a quarter of it old | Else a burst ends in one frame |
+| §7, shatter | The renderer **clips** the first drawing by each piece's outline, as a clip does. There is no cut geometry and nothing to keep for it. How many pieces there are is `maxParticles`, at most 3,000; the 400 of §7 and §9 is the type's default | The clip is exact for strokes, textures and bitmaps alike, and has one rule for an edge; a person who asks for more pieces gets them |
+| §7, shatter | What lies outside the second drawing's shapes is not drawn (SI-277) | |
+| §8, a batch | `Item::Batch` has a transform, a variant and an alpha for each place, and no colour. A Colour Transform without flatten is in the batch as one value for all its places | No type tints its particles one by one |
+| §8, the list | A block is stepped where the picture is painted, off the document thread; the list holds its inputs. The description of a frame and the hit tests read the same list | So nothing on the document thread waits for a simulation |
+| §8, hits | A hit on a particle, and on the sky of a block with a background, is a hit on its effect | What is seen there is the effect's |
+| §9, the cache | The states of a simulation at each frame asked for and at every 24th on the way, 128 MB over all, least recently used out first. A state is found by **comparing the whole input** of the simulation, not by a stamp or a hash | An input that differs anywhere finds nothing, so a stale state cannot be used |
+| §9, who steps | A query steps a block on a thread of its own. A pointer gesture's hit test, which answers from the document thread, uses a block's kept state, and passes over a block that has none | The frame under the pointer has been drawn, so its state is kept as a rule |

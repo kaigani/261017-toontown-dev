@@ -18,7 +18,9 @@ use super::fx::{FRAMES, ranged};
 use super::fx_block_values as values;
 use super::fx_blocks::{Block, Blocks, Changed, Dropped};
 use super::fx_params::{BLOCK_FIXED, BLOCK_VALUES, Domain, FxType, Param};
-use super::fx_values::{blocks_later, effect_id, wrong_type};
+use super::fx_preset::Preset;
+use super::fx_preset_block as preset;
+use super::fx_values::{effect_id, wrong_type};
 use super::timing::{Budget, Changes, element, err, internal, op, to_json};
 use crate::cx::Cx;
 use crate::sprites;
@@ -128,6 +130,7 @@ pub(crate) fn store(cx: &mut Cx, effect: &Id, blocks: &Blocks) -> Result<(), Com
     let mut changes = Changes::default();
     changes.push(EntryKey::Element(effect.clone()), ops);
     changes.stage(cx)?;
+    preset::install_new(cx, &Blocks::read(e.blocks().as_ref())?, blocks)?;
     if moved {
         super::element::state_by_scene(cx, &doc, std::slice::from_ref(effect), "timing");
     }
@@ -387,7 +390,7 @@ pub(crate) struct BlockSpec {
     /// The variant (default: the type's).
     #[serde(default)]
     variant: Option<String>,
-    /// A preset to start from.
+    /// A preset to start from: it sets the type and the variant, and the other members stand over its own.
     #[serde(default)]
     preset_id: Option<String>,
     /// The seed, 0 to 4294967295 (default: a new one).
@@ -413,16 +416,25 @@ fn too_many(pointer: &str, count: usize) -> CommandError {
     )
 }
 
+/// A checked block of `fx.create`.
+#[derive(Debug)]
+pub(crate) struct Laid {
+    kind: Kind,
+    length: u32,
+    preset: Option<Preset>,
+}
+
 /// The length of each block of `fx.create` and of all of them: `total` when the call gives one.
 ///
 /// # Errors
 /// `doc.limitExceeded`; the refusals of `fx.block.set` for the frames; `arg.invalid` where they do not add up.
 pub(crate) fn laid_out(
+    cx: &Cx,
     specs: &[BlockSpec],
     ty: FxType,
     start: u32,
     total: Option<u32>,
-) -> Result<(Vec<(Kind, u32)>, u32), CommandError> {
+) -> Result<(Vec<Laid>, u32), CommandError> {
     let bad = |at: String, why: String| err(codes::ARG_INVALID, why, json!({ "pointer": at }));
     if specs.is_empty() {
         return Err(bad("/blocks".to_owned(), "a particle effect has at least one block".to_owned()));
@@ -431,16 +443,23 @@ pub(crate) fn laid_out(
         return Err(too_many("/blocks", specs.len()));
     }
     let default = ty.particle_types().first().map(to_json).transpose()?.unwrap_or_default();
-    let mut out: Vec<(Kind, u32)> = Vec::with_capacity(specs.len());
+    let mut out: Vec<Laid> = Vec::with_capacity(specs.len());
     let mut used: u32 = 0;
     for (i, s) in specs.iter().enumerate() {
         let at = format!("/blocks/{i}");
-        if s.preset_id.is_some() || s.sprite_set_id.is_some() {
-            let name = if s.preset_id.is_some() { "presetId" } else { "spriteSetId" };
-            return Err(blocks_later(ty, &format!("{at}/{name}")));
+        let (preset, kind) = match &s.preset_id {
+            Some(id) => {
+                let (p, kind) = preset::named(cx, id, ty, (s.ty.as_deref(), s.variant.as_deref()), &at)?;
+                (Some(p), kind)
+            }
+            None => {
+                let name = s.ty.as_deref().or(default.as_str()).unwrap_or_default();
+                (None, kind_of(ty, name, s.variant.as_deref(), &at)?)
+            }
+        };
+        if let Some(id) = &s.sprite_set_id {
+            sprite_set(&json!(id), kind.ty(), &format!("{at}/spriteSetId"))?;
         }
-        let name = s.ty.as_deref().or(default.as_str()).unwrap_or_default();
-        let kind = kind_of(ty, name, s.variant.as_deref(), &at)?;
         s.seed.map_or(Ok(()), |v| ranged("seed", v, SEEDS)).map_err(|mut e| {
             e.details["pointer"] = json!(format!("{at}/seed"));
             e
@@ -462,7 +481,7 @@ pub(crate) fn laid_out(
             ));
         }
         used = used.saturating_add(length);
-        out.push((kind, length));
+        out.push(Laid { kind, length, preset });
     }
     if total.is_some_and(|t| t != used) {
         return Err(bad("/duration".to_owned(), format!("the blocks have {used} frames together")));
@@ -482,16 +501,25 @@ pub(crate) fn from_specs(
     start: u32,
     budget: &mut Budget,
 ) -> Result<Blocks, CommandError> {
-    let (laid, _) = laid_out(specs, ty, start, None)?;
+    let (laid, _) = laid_out(cx, specs, ty, start, None)?;
     let mut first = start;
     let mut blocks = Blocks::default();
-    for ((s, (kind, length)), i) in specs.iter().zip(laid).zip(0..) {
+    for ((s, Laid { kind, length, preset }), i) in specs.iter().zip(laid).zip(0..) {
         let id = cx.new_id(ObjectType::ParticleBlock)?;
         let seed = match s.seed {
             Some(v) => u32::try_from(v).map_err(internal)?,
             None => new_seed(cx)?,
         };
-        let b = Block::new(id.clone(), kind, seed, first, length);
+        let mut b = Block::new(id.clone(), kind, seed, first, length);
+        if let Some(p) = &preset {
+            preset::put(&mut b, p)?;
+            if s.seed.is_some() {
+                b.seed = seed;
+            }
+        }
+        if s.sprite_set_id.is_some() {
+            b.sprites.clone_from(&s.sprite_set_id);
+        }
         // By itself, so the frames it is given cannot move its neighbours.
         let mut open = Open { effect: id, ty, blocks: Blocks { list: vec![b], ..Blocks::default() }, at: 0 };
         let fixed: Map<String, Value> =
@@ -649,10 +677,13 @@ enum Place {
     After,
 }
 
-fn place(p: &AddParams, ty: FxType, blocks: &Blocks, frame: i64) -> Result<(Place, Kind), CommandError> {
-    if p.preset_id.is_some() {
-        return Err(blocks_later(ty, "/presetId"));
-    }
+fn place(
+    cx: &Cx,
+    p: &AddParams,
+    ty: FxType,
+    blocks: &Blocks,
+    frame: i64,
+) -> Result<(Place, Kind, Option<Preset>), CommandError> {
     p.seed.map_or(Ok(()), |s| ranged("seed", s, SEEDS))?;
     if blocks.list.len() >= MAX_BLOCKS {
         return Err(too_many("/effectId", blocks.list.len() + 1));
@@ -676,18 +707,22 @@ fn place(p: &AddParams, ty: FxType, blocks: &Blocks, frame: i64) -> Result<(Plac
         (Some(b), None) if frame == i64::from(b.last()) + 1 => (Place::After, b.ty),
         _ => return Err(outside(blocks, frame)),
     };
-    let kind = match &p.ty {
-        Some(name) => kind_of(ty, name, p.variant.as_deref(), "")?,
-        None => variant_of(from, p.variant.as_deref(), "")?,
+    let (kind, preset) = match (&p.preset_id, &p.ty) {
+        (Some(id), _) => {
+            let (preset, kind) = preset::named(cx, id, ty, (p.ty.as_deref(), p.variant.as_deref()), "")?;
+            (kind, Some(preset))
+        }
+        (None, Some(name)) => (kind_of(ty, name, p.variant.as_deref(), "")?, None),
+        (None, None) => (variant_of(from, p.variant.as_deref(), "")?, None),
     };
-    Ok((place, kind))
+    Ok((place, kind, preset))
 }
 
 /// `fx.block.add`'s precheck: the handler's own place and kind.
 pub(crate) fn precheck_add(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     let Ok(p) = serde_json::from_value::<AddParams>(v.clone()) else { return Ok(()) };
     let (_, ty, blocks) = open_effect(cx, &p.effect_id, "/effectId")?;
-    place(&p, ty, &blocks, p.frame.unwrap_or_else(|| i64::from(cx.app().frame))).map(|_| ())
+    place(cx, &p, ty, &blocks, p.frame.unwrap_or_else(|| i64::from(cx.app().frame))).map(|_| ())
 }
 
 #[command(
@@ -704,7 +739,7 @@ pub(crate) fn precheck_add(cx: &Cx, v: &Value) -> Result<(), CommandError> {
 pub(crate) fn fx_block_add(cx: &mut Cx, p: AddParams) -> Result<AddResult, CommandError> {
     let (effect, ty, mut blocks) = open_effect(cx, &p.effect_id, "/effectId")?;
     let frame = p.frame.unwrap_or_else(|| i64::from(cx.app().frame));
-    let (at, kind) = place(&p, ty, &blocks, frame)?;
+    let (at, kind, preset) = place(cx, &p, ty, &blocks, frame)?;
     let doc = cx.document()?.clone();
     let (first, duration) = match at {
         Place::Only => {
@@ -728,7 +763,13 @@ pub(crate) fn fx_block_add(cx: &mut Cx, p: AddParams) -> Result<AddResult, Comma
         Some(s) => u32::try_from(s).map_err(internal)?,
         None => new_seed(cx)?,
     };
-    let new = Block::new(id.clone(), kind, seed, first, duration);
+    let mut new = Block::new(id.clone(), kind, seed, first, duration);
+    if let Some(preset) = &preset {
+        preset::put(&mut new, preset)?;
+        if p.seed.is_some() {
+            new.seed = seed;
+        }
+    }
     match at {
         Place::Split(i) => blocks.split(i, new),
         Place::Only | Place::After => blocks.list.push(new),
@@ -850,7 +891,7 @@ pub(crate) struct SetResult {
 }
 
 /// A fixed parameter of a block by name.
-fn fixed_param(name: &str, at: &str) -> Result<&'static Param, CommandError> {
+pub(super) fn fixed_param(name: &str, at: &str) -> Result<&'static Param, CommandError> {
     BLOCK_FIXED.iter().find(|p| p.name == name).ok_or_else(|| {
         let e = err(
             "fx.unknownParameter",
@@ -922,7 +963,7 @@ pub(crate) fn fx_block_set(cx: &mut Cx, p: SetParams) -> Result<SetResult, Comma
 ///
 /// # Errors
 /// `fx.notFound`, `fx.spriteSetIncompatible`; `arg.invalid` for what is no text.
-fn sprite_set(v: &Value, ty: ParticleType, at: &str) -> Result<Option<String>, CommandError> {
+pub(super) fn sprite_set(v: &Value, ty: ParticleType, at: &str) -> Result<Option<String>, CommandError> {
     if v.is_null() {
         return Ok(None);
     }

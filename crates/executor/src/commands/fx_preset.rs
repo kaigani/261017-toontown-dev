@@ -20,10 +20,10 @@ use tt_render::{El, Item, Paint, Rule};
 
 use super::anim_common::{ChannelEdit, frame_of};
 use super::fx::precheck_effect;
+use super::fx_block_values as values;
 use super::fx_params::{FxType, Param};
-use super::fx_values::{
-    At, Frames, Fx, Given, Reading, blocks_later, effect_id, given, own_parameters, write, wrong_type,
-};
+use super::fx_preset_block as block;
+use super::fx_values::{At, Frames, Fx, Given, Reading, effect_id, given, own_parameters, write, wrong_type};
 use super::timing::{Budget, err, internal};
 use crate::cx::{Cx, Effect, FileWrite, SettingsChange};
 
@@ -63,14 +63,14 @@ pub(crate) enum Source {
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct PresetKey {
-    /// From the effect's start: 1 is its first frame.
+    /// From the effect's or block's start: 1 is its first frame.
     #[schemars(range(min = 1, max = 100_000))]
-    frame: u32,
+    pub frame: u32,
     /// The value.
-    value: f64,
-    /// The way to the next keyframe (default: the one new keyframes get).
+    pub value: f64,
+    /// The way to the next keyframe (default: the one new keyframes get; a particle preset's is always linear).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    interpolation: Option<Easing>,
+    pub interpolation: Option<Easing>,
 }
 
 /// An animatable parameter of a preset.
@@ -106,28 +106,29 @@ pub(crate) struct Preset {
     pub effect_type: FxType,
     /// Particle presets: the particle type it sets.
     #[serde(default)]
-    particle_type: Option<String>,
+    pub particle_type: Option<String>,
     /// Particle presets: the variant.
     #[serde(default)]
-    variant: Option<String>,
+    pub variant: Option<String>,
     /// Words to filter by.
     #[serde(default)]
     pub tags: Vec<String>,
-    /// Values of parameters that take no keyframes; the ones left out keep the effect's.
+    /// Values of parameters that take no keyframes; the ones left out keep the effect's. A particle preset's
+    /// `simulationStart` is counted from the block's first frame as 1, and what it leaves out gets its type's default.
     #[serde(default, rename = "static")]
-    fixed: Map<String, Value>,
+    pub fixed: Map<String, Value>,
     /// Values or keyframes of parameters that do.
     #[serde(default)]
-    dynamic: BTreeMap<String, Motion>,
+    pub dynamic: BTreeMap<String, Motion>,
     /// Particle presets: the sprite set.
     #[serde(default)]
-    sprite_set_id: Option<String>,
+    pub sprite_set_id: Option<String>,
     /// Particle presets: the background.
     #[serde(default)]
-    background: Option<String>,
+    pub background: Option<String>,
     /// Particle presets: a fixed seed.
     #[serde(default)]
-    seed: Option<u32>,
+    pub seed: Option<u32>,
     /// The version of this form: 1.
     #[serde(default = "version")]
     version: u32,
@@ -141,6 +142,26 @@ fn version() -> u32 {
 }
 
 impl Preset {
+    /// One of the user's without a name, a value or a keyframe.
+    pub(super) fn empty(effect_type: FxType) -> Self {
+        Self {
+            id: String::new(),
+            name: String::new(),
+            source: Source::User,
+            effect_type,
+            particle_type: None,
+            variant: None,
+            tags: Vec::new(),
+            fixed: Map::new(),
+            dynamic: BTreeMap::new(),
+            sprite_set_id: None,
+            background: None,
+            seed: None,
+            version: VERSION,
+            thumbnail: None,
+        }
+    }
+
     fn keys(&self) -> usize {
         self.dynamic.values().map(|m| if let Motion::Keyframes { keyframes } = m { keyframes.len() } else { 1 }).sum()
     }
@@ -246,7 +267,7 @@ impl Library {
 
 // ----- checking a preset --------------------------------------------------------------------------------------------
 
-fn bad(pointer: &str, why: impl Into<String>, more: Value) -> CommandError {
+pub(super) fn bad(pointer: &str, why: impl Into<String>, more: Value) -> CommandError {
     let mut details = json!({ "pointer": pointer });
     if let (Some(d), Value::Object(m)) = (details.as_object_mut(), more) {
         d.extend(m);
@@ -266,13 +287,15 @@ fn checked_name(name: &str, pointer: &str) -> Result<String, CommandError> {
 ///
 /// # Errors
 /// The errors of `fx.params.set`; `fx.wrongType` for a skeleton; `fx.presetTypeMismatch` for a particle preset's
-/// member in another one; `arg.invalid`.
+/// member in another one; for a particle preset those of `fx.block.set`; `arg.invalid`.
 fn check(p: &mut Preset, pointer: &str) -> Result<(), CommandError> {
     let ty = p.effect_type;
-    own_parameters(ty, None).map_err(|mut e| {
-        e.details["pointer"] = json!(format!("{pointer}/effectType"));
-        e
-    })?;
+    if !ty.is_particles() {
+        own_parameters(ty, None).map_err(|mut e| {
+            e.details["pointer"] = json!(format!("{pointer}/effectType"));
+            e
+        })?;
+    }
     p.name = checked_name(&p.name, &format!("{pointer}/name"))?;
     if p.version != VERSION {
         return Err(bad(&format!("{pointer}/version"), "this preset has a newer form", json!({ "maximum": VERSION })));
@@ -284,7 +307,7 @@ fn check(p: &mut Preset, pointer: &str) -> Result<(), CommandError> {
         ("background", p.background.is_some()),
         ("seed", p.seed.is_some()),
     ];
-    if let Some((name, _)) = of_particles.iter().find(|(_, set)| *set) {
+    if let Some((name, _)) = of_particles.iter().find(|(_, set)| *set && !ty.is_particles()) {
         return Err(err(
             "fx.presetTypeMismatch",
             format!("`{name}` belongs to a particle effect's preset"),
@@ -298,6 +321,9 @@ fn check(p: &mut Preset, pointer: &str) -> Result<(), CommandError> {
             format!("a preset holds at most {MAX_KEYS} keyframes"),
             json!({ "maximum": MAX_KEYS }),
         ));
+    }
+    if ty.is_particles() {
+        return block::check(p, pointer);
     }
     for (name, v) in &mut p.fixed {
         let at = format!("{pointer}/static/{}", tt_model::pointer::escape(name));
@@ -317,21 +343,30 @@ fn check(p: &mut Preset, pointer: &str) -> Result<(), CommandError> {
                 json!({ "pointer": at, "param": name }),
             ));
         }
-        match m {
-            Motion::Constant { value } => {
-                *value = q.check_number(*value, false, &mut Vec::new(), &at)?;
+        check_motion(q, name, m, &at)?;
+    }
+    Ok(())
+}
+
+/// Checks an animatable parameter's value or keyframes, and puts those in order.
+///
+/// # Errors
+/// The range refusals of `fx.params.set`; `arg.invalid`.
+pub(super) fn check_motion(q: &Param, name: &str, m: &mut Motion, at: &str) -> Result<(), CommandError> {
+    match m {
+        Motion::Constant { value } => {
+            *value = q.check_number(*value, false, &mut Vec::new(), at)?;
+        }
+        Motion::Keyframes { keyframes } => {
+            keyframes.sort_by_key(|k| k.frame);
+            let one_each = keyframes.windows(2).all(|w| w[0].frame < w[1].frame);
+            let inside = keyframes.iter().all(|k| (1..=MAX_FRAME).contains(&k.frame));
+            if keyframes.is_empty() || !one_each || !inside {
+                let why = format!("`keyframes` has one or more, each at a frame of its own from 1 to {MAX_FRAME}");
+                return Err(bad(at, why, json!({ "param": name, "maximum": MAX_FRAME })));
             }
-            Motion::Keyframes { keyframes } => {
-                keyframes.sort_by_key(|k| k.frame);
-                let one_each = keyframes.windows(2).all(|w| w[0].frame < w[1].frame);
-                let inside = keyframes.iter().all(|k| (1..=MAX_FRAME).contains(&k.frame));
-                if keyframes.is_empty() || !one_each || !inside {
-                    let why = format!("`keyframes` has one or more, each at a frame of its own from 1 to {MAX_FRAME}");
-                    return Err(bad(&at, why, json!({ "param": name, "maximum": MAX_FRAME })));
-                }
-                for (i, k) in keyframes.iter().enumerate() {
-                    q.check_number(k.value, false, &mut Vec::new(), &format!("{at}/keyframes/{i}/value"))?;
-                }
+            for (i, k) in keyframes.iter().enumerate() {
+                q.check_number(k.value, false, &mut Vec::new(), &format!("{at}/keyframes/{i}/value"))?;
             }
         }
     }
@@ -469,6 +504,7 @@ fn builtins() -> &'static [Preset] {
             blur("blur.focusPull", "Focus Pull", &["focus"], true, ramp(20.0, 0.0, 24)),
         ];
         list.into_iter()
+            .chain(block::builtins())
             .filter_map(|v| {
                 let mut p: Preset = serde_json::from_value(v).ok()?;
                 check(&mut p, "").ok()?;
@@ -669,7 +705,16 @@ pub(crate) fn precheck_own(cx: &Cx, v: &Value) -> Result<(), CommandError> {
 pub(crate) fn fx_preset_get(cx: &mut Cx, p: GetParams) -> Result<Preset, CommandError> {
     let mut preset = find(cx, &p.preset_id, "/presetId")?;
     if p.include_thumbnail {
-        preset.thumbnail = Some(thumbnail(&preset)?);
+        // A particle preset is stepped to the frame its picture shows.
+        return cx.read_off(move |cx| {
+            let nodes = if preset.effect_type.is_particles() {
+                block::picture(cx.document()?, &cx.planar_cache(), &preset, THUMB)?
+            } else {
+                sampled(&preset)
+            };
+            preset.thumbnail = Some(drawn(nodes)?);
+            Ok(preset)
+        });
     }
     Ok(preset)
 }
@@ -712,7 +757,11 @@ pub(crate) fn precheck_apply(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     let text = |k: &str| v.get(k).and_then(Value::as_str);
     if let (Some(e), Some(p)) = (text("effectId"), text("presetId")) {
         let (_, ty) = effect_id(cx, e, "/effectId")?;
-        own_parameters(ty, text("blockId"))?;
+        if ty.is_particles() {
+            values::At::find(cx, e, text("blockId"), v.get("frame").and_then(Value::as_i64))?;
+        } else {
+            own_parameters(ty, text("blockId"))?;
+        }
         for_type(cx, p, ty, "/presetId")?;
     }
     Ok(())
@@ -727,9 +776,13 @@ pub(crate) fn precheck_apply(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     undo = "Apply Preset",
     needs_project,
     example(title = "Fade out with the Fade effect", params = r#"{"presetId": "builtin.colour.fadeOut", "effectId": "scene:\"Intro\"/element:\"Fade\""}"#),
+    example(title = "Heavy snow in the Snow effect's block at frame 6", params = r#"{"presetId": "builtin.snow.heavy", "effectId": "scene:\"Intro\"/element:\"Snow\"", "frame": 6}"#),
     gui = "Properties: an effect's preset buttons (06 §3.7; M7 C7.2b)",
 )]
 pub(crate) fn fx_preset_apply(cx: &mut Cx, p: ApplyParams) -> Result<Applied, CommandError> {
+    if effect_id(cx, &p.effect_id, "/effectId")?.1.is_particles() {
+        return apply_to_block(cx, &p);
+    }
     let mut budget = Budget::new("applying a preset");
     let fx = Fx::open(cx, &p.effect_id, &mut budget)?;
     own_parameters(fx.ty, p.block_id.as_deref())?;
@@ -741,6 +794,24 @@ pub(crate) fn fx_preset_apply(cx: &mut Cx, p: ApplyParams) -> Result<Applied, Co
         effect_id: fx.id.as_str().to_owned(),
         block_id: None,
         values: after.values(after.shown(frame) as u32),
+    })
+}
+
+/// Gives a preset to the block a call names, else to the one at its frame.
+fn apply_to_block(cx: &mut Cx, p: &ApplyParams) -> Result<Applied, CommandError> {
+    let frame = super::anim_common::scene_frame(cx, p.frame.map(|f| f as f64))? as i64;
+    let mut at = values::At::find(cx, &p.effect_id, p.block_id.as_deref(), Some(frame))?;
+    let preset = for_type(cx, &p.preset_id, at.open.ty, "/presetId")?;
+    block::put(at.open.block_mut()?, &preset)?;
+    // Also for a block that had the preset's sprites before: its palette may have been deleted since.
+    let alone = super::fx_blocks::Blocks { list: vec![at.open.block()?.clone()], ..Default::default() };
+    block::install_all(cx, &alone)?;
+    super::fx_block::store(cx, &at.open.effect, &at.open.blocks)?;
+    let b = at.open.block()?;
+    Ok(Applied {
+        effect_id: at.open.effect.as_str().to_owned(),
+        block_id: Some(b.id.as_str().to_owned()),
+        values: values::values(b, at.frame)?,
     })
 }
 
@@ -838,36 +909,27 @@ fn of_effect(cx: &Cx, r: &str, budget: &mut Budget) -> Result<Preset, CommandErr
         dynamic.insert(q.name.to_owned(), motion);
     }
     let fixed = fx.constants.iter().filter(|(k, _)| !dynamic.contains_key(*k));
-    Ok(Preset {
-        id: String::new(),
-        name: String::new(),
-        source: Source::User,
-        effect_type: fx.ty,
-        particle_type: None,
-        variant: None,
-        tags: Vec::new(),
-        fixed: fixed.map(|(k, v)| (k.clone(), v.clone())).collect(),
-        dynamic,
-        sprite_set_id: None,
-        background: None,
-        seed: None,
-        version: VERSION,
-        thumbnail: None,
-    })
+    let fixed = fixed.map(|(k, v)| (k.clone(), v.clone())).collect();
+    Ok(Preset { fixed, dynamic, ..Preset::empty(fx.ty) })
 }
 
 /// The preset a call describes, checked.
 fn described(cx: &Cx, p: &CreateParams, budget: &mut Budget) -> Result<Preset, CommandError> {
     let (mut preset, pointer) = match (&p.effect_id, &p.body) {
+        (Some(r), None) if effect_id(cx, r, "/effectId")?.1.is_particles() => {
+            let at = values::At::find(cx, r, p.block_id.as_deref(), None)?;
+            (block::of_block(at.open.block()?, at.open.ty, p.include_seed)?, "")
+        }
         (Some(r), None) => (of_effect(cx, r, budget)?, ""),
         (None, Some(b)) => (b.clone(), "/body"),
         _ => return Err(bad("/effectId", "give either `effectId` or `body`", json!({}))),
     };
     for (pointer, given) in [("/blockId", p.block_id.is_some()), ("/includeSeed", p.include_seed)] {
-        if given {
-            let ty = preset.effect_type;
-            let none = || wrong_type(ty, pointer, "only particle effects have blocks and seeds");
-            return Err(if ty.is_particles() { blocks_later(ty, pointer) } else { none() });
+        if given && !preset.effect_type.is_particles() {
+            return Err(wrong_type(preset.effect_type, pointer, "only particle effects have blocks and seeds"));
+        }
+        if given && p.body.is_some() {
+            return Err(bad(pointer, "it goes with `effectId`: a `body` has its own seed", json!({})));
         }
     }
     preset.name = checked_name(&p.name, "/name")?;
@@ -1192,10 +1254,6 @@ fn read_file(cx: &Cx, given: &str) -> Result<Vec<Preset>, CommandError> {
             p.source = Source::User;
             p.thumbnail = None;
             check(&mut p, "").map_err(|e| {
-                // A particle preset is a good file's; its type comes with the particle engine.
-                if e.code == codes::COMMAND_NOT_IMPLEMENTED {
-                    return e;
-                }
                 let more = json!({ "index": i, "cause": e.code, "causePointer": e.details.get("pointer") });
                 invalid_file(given, format!("preset {i}: {}", e.message), more)
             })?;
@@ -1323,15 +1381,12 @@ fn late(p: &Preset, name: &str, neutral: f64) -> f64 {
     }
 }
 
-/// A fixed sample under the preset's effect, drawn by the final renderer as a base64 PNG.
-///
-/// # Errors
-/// `render.failed`.
-fn thumbnail(p: &Preset) -> Result<String, CommandError> {
+/// A fixed sample under the effect of a preset that is no particle effect's.
+fn sampled(p: &Preset) -> Vec<Node> {
     let still = |name: &str, neutral: f64| late(p, name, neutral);
     let plain = || vec![Node::Items(sample((0.0, 0.0), 255))];
     let scope = |kind: ScopeKind, nodes: Vec<Node>| Node::Scope(Scope { kind, bounds: [0; 4], nodes, tag: 0 });
-    let mut nodes = match p.effect_type {
+    match p.effect_type {
         FxType::ColourTransform => {
             let mult = ["multRed", "multGreen", "multBlue", "multAlpha"].map(|n| still(n, 1.0));
             let add = ["addRed", "addGreen", "addBlue", "addAlpha"].map(|n| still(n, 0.0));
@@ -1373,7 +1428,15 @@ fn thumbnail(p: &Preset) -> Result<String, CommandError> {
             vec![scope(ScopeKind::Clip { mask, inverted }, plain())]
         }
         FxType::Skeleton | FxType::NatureParticles | FxType::ActionParticles => plain(),
-    };
+    }
+}
+
+/// A thumbnail's nodes drawn by the final renderer as a base64 PNG.
+///
+/// # Errors
+/// `render.failed`; `command.timeout` when the caller no longer waits.
+fn drawn(mut nodes: Vec<Node>) -> Result<String, CommandError> {
+    super::render::observe_cancel()?;
     let failed = |e: String| err("render.failed", e, json!({}));
     tt_render::scope::fit(&mut nodes, [0, 0, THUMB.0 as i32, THUMB.1 as i32]);
     let options = tt_render::Options::default();
@@ -1391,9 +1454,9 @@ mod tests {
     /// Every built-in preset of the table passes its own check, is drawn, and stands apart from the others.
     #[test]
     fn every_built_in_preset_is_valid_and_has_its_own_picture() {
-        let all = builtins();
+        let all: Vec<&Preset> = builtins().iter().filter(|p| !p.effect_type.is_particles()).collect();
         assert_eq!(all.len(), 15, "a preset of the table was dropped by its check");
-        let pictures: BTreeSet<String> = all.iter().map(|p| thumbnail(p).unwrap()).collect();
+        let pictures: BTreeSet<String> = all.iter().map(|p| drawn(sampled(p)).unwrap()).collect();
         assert_eq!(pictures.len(), all.len(), "two presets have the same picture");
         for p in all {
             assert_eq!(p.source, Source::Builtin);

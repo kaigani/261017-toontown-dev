@@ -212,6 +212,11 @@ pub fn effects_for(h: &ExecutorHandle, id: &str) {
                 json!({ "effectId": window["effectIds"][0], "slot": "mask", "elementIds": shape["elementIds"] }),
             );
         }
+        // The sample's blocks are empty, so that its pictures are of its other elements.
+        "fx.particles.get" => {
+            let snow = "scene:\"Intro\"/element:\"Snow\"";
+            ok(h, "fx.params.set", json!({ "effectId": snow, "frame": 1, "values": { "intensity": 20 } }));
+        }
         "fx.preset.rename" | "fx.preset.delete" => {
             let body = json!({ "effectType": "blur", "dynamic": { "radius": { "value": 3 } } });
             ok(h, "fx.preset.create", json!({ "name": "Haze", "body": body }));

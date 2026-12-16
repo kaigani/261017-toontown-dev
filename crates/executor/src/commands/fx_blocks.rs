@@ -230,7 +230,7 @@ impl Block {
 
     /// Takes the keyframes outside the block's frames away, the curve keeping its values inside them: a keyframe at the
     /// cut with the value the curve has there (SI-089, G-31 condition 1). Answers the frames that went.
-    fn crop(&mut self) -> Vec<u32> {
+    pub(super) fn crop(&mut self) -> Vec<u32> {
         let (first, last) = (self.first(), self.last());
         let mut gone = BTreeSet::new();
         for p in self.dynamic.values_mut() {

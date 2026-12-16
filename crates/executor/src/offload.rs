@@ -30,7 +30,7 @@ use tt_vector::work::CancelState;
 type Asks = fn(&Value) -> bool;
 
 /// The commands whose pictures are made off the document thread.
-const COMMANDS: [(&str, Asks); 16] = [
+const COMMANDS: [(&str, Asks); 17] = [
     ("render.frame.run", |_| true),
     ("inspect.contactSheet.render", |_| true),
     ("draw.drawing.render", |_| true),
@@ -51,6 +51,7 @@ const COMMANDS: [(&str, Asks); 16] = [
     ("fx.hitTest.run", |_| true),
     ("fx.renderList.get", |p| p.get("includeParticles") == Some(&Value::Bool(true))),
     ("fx.spriteSet.get", |p| p.get("includeThumbnails") == Some(&Value::Bool(true))),
+    ("fx.preset.get", |p| p.get("includeThumbnail") == Some(&Value::Bool(true))),
 ];
 
 fn includes(params: &Value, what: &str) -> bool {

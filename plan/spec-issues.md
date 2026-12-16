@@ -3493,6 +3493,15 @@ An effect has no place of its own (line 51), so a new one's origin is the middle
 type's own size then covers the frame, and a peg above turns and scales it about its middle. `fx.particles.get` measures from the region's bottom, or in the scene.
 **Alternative:** the literal origin, and a new effect is made on a peg 6 fields down.
 
+## SI-277 — What a shatter does with artwork outside the second drawing's shapes (M7 C7.3a; interim)
+
+06 §3.8.6 breaks the first drawing attached into the closed shapes of the second. It does not say what becomes of the parts of the first drawing that
+lie in none of them, nor whether a third drawing means anything.
+
+**Interim:** what lies in no shape is not drawn from the block's first frame on, and the drawings after the second are not used. A person who wants
+the whole picture to fly draws shapes that cover it; `fx.particles.get` gives the number of pieces. With one drawing the pieces cover its whole box.
+**Alternative:** what is left over stays as one more piece, or stands still.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

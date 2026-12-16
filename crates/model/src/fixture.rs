@@ -113,6 +113,7 @@ fn channel(ids: &mut Ids, name: &str, keys: &[(u32, f64)]) -> Value {
     json!({"id": id, "type": "channel", "rev": 1, "name": name, "curveType": "spline", "keys": keys})
 }
 
+/// A particle block no particle is born in: the sample's pictures are of its other elements.
 fn block(ids: &mut Ids, ty: &str, first: u32, duration: u32, seed: u32, max: u32) -> Value {
     let v = |x: f64| json!({"value": x});
     json!({
@@ -121,7 +122,7 @@ fn block(ids: &mut Ids, ty: &str, first: u32, duration: u32, seed: u32, max: u32
         "static": {"background": "transparent", "simulationStart": i64::from(first) - 20, "firstFrame": first,
                    "duration": duration, "maxParticles": max, "lifetimeFrames": -1, "fade": true,
                    "areaWidth": 1400, "areaHeight": 1000, "areaDepth": 600, "floorLevel": 0},
-        "dynamic": {"intensity": {"keyframes": [{"frame": first, "value": 20}, {"frame": first + duration - 1, "value": 60}]},
+        "dynamic": {"intensity": {"keyframes": [{"frame": first, "value": 0}, {"frame": first + duration - 1, "value": 0}]},
                     "scale": v(100.0), "bounciness": v(0.0), "speedMin": v(2.0), "speedMax": v(5.0),
                     "directionEW": v(150.0), "directionNS": v(-1000.0), "directionFB": v(0.0)}
     })

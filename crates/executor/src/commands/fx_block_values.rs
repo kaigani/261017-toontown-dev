@@ -248,10 +248,29 @@ pub(crate) enum Where {
     Everywhere(u32),
 }
 
-/// Gives a block the whole value object of a [`BlockSpec`](super::fx_block::BlockSpec).
-pub(crate) fn fill(b: &mut Block, values: &Values) {
+/// Gives a block without keyframes whole values by name, as a preset has them.
+pub(crate) fn lay(b: &mut Block, values: Vec<(&str, DynamicParam)>) {
+    let of = |(name, v): (&str, DynamicParam)| {
+        let g = match v {
+            DynamicParam::Value { value } => Given::Number(value),
+            DynamicParam::Keyframes { keyframes } => Given::Keys(keyframes),
+        };
+        Some((BLOCK_VALUES.iter().find(|p| p.name == name)?, g))
+    };
+    let given: Vec<_> = values.into_iter().filter_map(of).collect();
     let first = b.first();
-    write(b, &values.keyed, Where::Frame(first));
+    write(b, &given, Where::Frame(first));
+}
+
+/// Gives a new block the values of a call. A plain one stands over the animation a preset gave the parameter.
+pub(crate) fn fill(b: &mut Block, values: &Values) {
+    let (first, animated) = (b.first(), !b.keyed().is_empty());
+    let whole = |(p, g): &(&'static Param, Given)| match g {
+        Given::Number(value) if animated => (*p, Given::Keys(vec![FrameValue { frame: first, value: *value }])),
+        _ => (*p, g.clone()),
+    };
+    let given: Vec<_> = values.keyed.iter().map(whole).collect();
+    write(b, &given, Where::Frame(first));
 }
 
 /// Gives a block the keyframed values and answers whether it made a keyframe.
@@ -367,6 +386,16 @@ pub(crate) fn set(
     let made = write(at.open.block_mut()?, &values.keyed, how);
     fx_block::store(cx, &at.open.effect, &at.open.blocks)?;
     Ok(made)
+}
+
+/// Gives a new block the values of the call that made it, the settings by `fx.block.set`'s rules.
+///
+/// # Errors
+/// Those of `fx.block.set`.
+pub(crate) fn settle(at: &mut At, values: &Values) -> Result<(), CommandError> {
+    fx_block::apply_fixed(&mut at.open, &values.fixed, &values.pointer, false, &mut Vec::new())?;
+    fill(at.open.block_mut()?, values);
+    Ok(())
 }
 
 /// Whether setting these values writes a keyframe, and not constants only.

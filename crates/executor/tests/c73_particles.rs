@@ -10,6 +10,8 @@ mod support;
 
 #[path = "c73/blocks.rs"]
 mod c73a_blocks;
+#[path = "c73/presets.rs"]
+mod c73a_presets;
 #[path = "c73/reads.rs"]
 mod c73a_reads;
 #[path = "c73/values.rs"]
