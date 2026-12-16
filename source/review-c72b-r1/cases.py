@@ -545,4 +545,21 @@ async def run_case(t,n):
         await effect(t,'blur',{'radius':30})
         for enabled in [False,True]:
             await c('fx.allEffects.set',{'enabled':enabled});await asyncio.sleep(.7);D.choose_menu(['View','Staging Display']);await asyncio.sleep(.4);m=D.native_item(['View','Staging Display','Effects in Views']);state=D.u32.GetMenuState(m[0],m[1],0x400);t.rec('menuState'+str(enabled),{'raw':state,'checked':bool(state&8),'kernel':await c('fx.allEffects.get',{}),'palette':t.js(t.q('effectTools.allEffects')+'.getAttribute("aria-pressed")')});await t.shot('switchMenu'+str(enabled),None,native=True);t.check('visible menu check matches '+str(enabled),bool(state&8)==enabled);L.key(0x1b,h=t.handle);L.key(0x1b,h=t.handle)
+    elif n==120:
+        fx=await effect(t,'blur',{'radius':4});t.rec('hook',{'softwareReportRefused':t.js('window.__reviewReportedSoftware===true'),'slowMilliseconds':120,'meaning':'test-only context report and timed device-completion gate; product files unchanged'});t.check('software hook used',t.out['hook']['softwareReportRefused'])
+        async def slow_drag(to):
+            t.js('window.__reviewSlow=true');held(t,'properties.effect.radius.slider',to);await asyncio.sleep(.5);L.button(False,h=t.handle);t.js('window.__reviewSlow=false');await asyncio.sleep(.8)
+        await slow_drag(.65);first=summary(t)['effects'];t.rec('speedStarted',first);t.rec('slowCompletions',t.js('window.__reviewSlowFrames'));t.check('speed fallback starts after slow redraws','too slowly' in (first['label'] or ''));await asyncio.sleep(.8);t.rec('fastAfterSlow',summary(t)['effects']);t.check('fast later frame does not end fallback','too slowly' in (summary(t)['effects']['label'] or ''));await t.shot('softwareFallback',None)
+        await c('fx.allEffects.set',{'enabled':False});await asyncio.sleep(.6);t.check('no scope ends speed fallback',summary(t)['effects']['label'] is None);await c('fx.allEffects.set',{'enabled':True});await asyncio.sleep(.5);t.check('new fast scope starts normal',summary(t)['effects']['label'] is None)
+        await slow_drag(.35);t.check('speed fallback starts again','too slowly' in (summary(t)['effects']['label'] or ''));before=t.rect('cameraView.canvas');r=D.wintypes.RECT();D.u32.GetWindowRect(t.handle,L.ctypes.byref(r));L.move_screen(r.right-3,r.bottom-3,t.handle);L.button(True,h=t.handle)
+        for k in range(1,13):L.move_screen(r.right-3-45*k/12,r.bottom-3,t.handle)
+        L.button(False,h=t.handle);await asyncio.sleep(.8);after=t.rect('cameraView.canvas');t.rec('sizeReset',{'before':[before['width'],before['height']],'after':[after['width'],after['height']],'effects':summary(t)['effects']});t.check('physical size change occurred',before['width']!=after['width']);t.check('size change ends speed fallback',summary(t)['effects']['label'] is None)
+    elif n==155:
+        await reopened(t);fx=await effect(t,'blur',{'radius':4});await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4);unfocused=await pic(t);t.click('cameraView.canvas');before=await pic(t);t.rec('focusChangesCapture',unfocused!=before);start=await position(t);t.rec('beforeParams',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec('beforeState',await c('app.state.get',{}))
+        for value in range(5,25):field(t,'properties.effect.radius',value)
+        t.click('cameraView.canvas');await asyncio.sleep(.5);end=await pic(t);t.rec('editedPosition',await position(t));
+        for _ in range(20):L.key(0x5a,0x11,h=t.handle)
+        await asyncio.sleep(1);undone=await pic(t);t.rec('undoPosition',await position(t));t.rec('undoParams',await c('fx.params.get',{'effectId':fx,'frame':4}));t.rec('undoState',await c('app.state.get',{}));await image_check(t,'undo-reference',before,undone);t.check('undo twenty positions',await position(t)==start)
+        for _ in range(20):L.key(0x59,0x11,h=t.handle)
+        await asyncio.sleep(.8);t.check('redo twenty positions and picture',await position(t)==start+20 and end==await pic(t))
     else:raise RuntimeError('case not implemented')

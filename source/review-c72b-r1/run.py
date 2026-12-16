@@ -123,6 +123,9 @@ async def main(n):
             session=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await session.initialize();await asyncio.sleep(2)
             test=L.Test(D.Table(session,None,work,work),n)
             test.page.record()
+            if n==120:
+                hook='''(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,options){if(kind==='webgl2'&&options?.failIfMajorPerformanceCaveat){window.__reviewReportedSoftware=true;return null}return get.call(this,kind,options)};const finish=WebGL2RenderingContext.prototype.finish;WebGL2RenderingContext.prototype.finish=function(...args){const out=finish.apply(this,args);if(window.__reviewSlow){const until=performance.now()+120;while(performance.now()<until){}window.__reviewSlowFrames++}return out};window.__reviewSlow=false;window.__reviewSlowFrames=0})()'''
+                test.page.call('Page.addScriptToEvaluateOnNewDocument',{'source':hook});test.page.call('Page.reload',{});await asyncio.sleep(2)
             await fixture(test);await run(test,n)
     except Exception as ex:
         if test:
