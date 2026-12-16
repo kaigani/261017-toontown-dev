@@ -3,7 +3,7 @@
 Usage: python scripts/c71b-captures.py <toontown binary, absolute> <out dir>
 
 Windows only, real clicks: the colour editor on a solid, a linear and a radial gradient and a texture, the colour
-chooser in Element Colours, Preferences and the Properties page, both tint dialogs, and both forms of the editor with
+chooser in Element Colours, Preferences and the Properties page (in a float 260 and 160 wide too), both tint dialogs, and both forms of the editor with
 a refused name. Judges nothing: `c71b-layout-check.py` does.
 """
 
@@ -19,6 +19,8 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -58,6 +60,18 @@ def cloth(path: Path) -> None:
                                      for x in range(32)) for y in range(20))
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 32, 20, 8, 6, 0, 0, 0))
                      + chunk(b"IDAT", zlib.compress(px)) + chunk(b"IEND", b""))
+
+
+def float_window(panel: str):
+    """The page of a floating panel (`?panel=<id>`): `Cdp` itself finds the main window or a `?surface=` one."""
+    at = next(p for p in json.load(urllib.request.urlopen(f"http://127.0.0.1:{d39.CDP_PORT}/json", timeout=5))
+              if p.get("type") == "page" and f"panel={panel}" in (p.get("url") or ""))
+    page = d39.Cdp.__new__(d39.Cdp)
+    page.lock, page.answers, page.waiting, page.n, page.calls, page.bodies = threading.Lock(), {}, {}, 0, [], set()
+    page.ws = d39.WebSocket(at["webSocketDebuggerUrl"])
+    page.reader = threading.Thread(target=page._read, daemon=True)
+    page.reader.start()
+    return page
 
 
 async def wait(page, ident: str) -> None:
@@ -163,6 +177,21 @@ async def session(d: dict, out: Path) -> None:
         shot(page.cdp, out / "chooser-properties.png")
         page.click("colourChooser.cancel")
         await asyncio.sleep(0.4)
+
+        for width in (260, 160):
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": True,
+                                           "geometry": {"x": 120, "y": 120, "width": width, "height": 480}})
+            await asyncio.sleep(2.0)
+            float_page = float_window("properties")
+            for ident in ("properties.page.element", "properties.skeleton.boneColour"):
+                float_page.js("(() => { const e = document.querySelector('[data-tt-id=%s]'); "
+                              "e.scrollIntoView({ block: 'nearest' }); e.click(); return true })()" % json.dumps(ident))
+                await asyncio.sleep(0.8)
+            shot(float_page, out / f"chooser-float-{width}.png")
+            float_page.js("""(() => { document.querySelector('[data-tt-id="colourChooser.cancel"]').click(); return 1 })()""")
+            await asyncio.sleep(0.4)
+        await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False})
+        await asyncio.sleep(1.0)
 
         d39.choose_menu(["File", "Preferences"])
         await wait(page, "preferences.category.drawingAids")
