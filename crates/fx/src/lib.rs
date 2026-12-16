@@ -1,19 +1,29 @@
-//! # tt-fx — effects and particles
+//! # tt-fx — the particle engine
 //!
-//! **Status: M0 skeleton.** This crate has no functionality yet; it fixes the crate's place in the dependency
-//! graph so later milestones add code without restructuring the workspace.
+//! The engine of the two particle effects (06 §3.8, §4; design note `reviews/M7-design-particles.md`): a block's inputs
+//! in, the particles of a frame out. It reads no document; the executor takes a block's inputs out of one and draws the
+//! particles.
 //!
-//! Effect elements and their scopes over hierarchy sub-trees, effect parameters, and the particle engine. Particle
-//! randomness uses an in-house seeded PRNG whose seed is stored in the document (11 P7), so simulations are
-//! byte-identical across runs, restarts and machines.
+//! - [`rng`]: the generator and its streams, one a birth.
+//! - [`domain`]: the ten domains.
+//! - [`actions`]: what a step does to the particles.
+//! - [`engine`]: a block's simulation, its checkpoints and its particles at a frame.
+//! - [`types`]: the twelve particle types.
 //!
-//! Spec sections it will implement: 06 §2–§4; 06 §7. Milestone: M7.
+//! Frame N of a block is the same bytes however it is reached, on every system (06 §4.6): `+ - * /` and `sqrt` in a
+//! fixed order, the product's own sine, cosine and arc tangent, one thread a block, no hash-map order.
+
+pub mod actions;
+pub mod domain;
+pub mod engine;
+pub mod rng;
+pub mod types;
 
 /// Crate name as linked into the engine (the headless self-test lists it to prove the crate is present).
 pub const NAME: &str = env!("CARGO_PKG_NAME");
 
 /// Spec sections this crate is responsible for.
-pub const SPEC_SECTIONS: &[&str] = &["06 §2–§4", "06 §7"];
+pub const SPEC_SECTIONS: &[&str] = &["06 §3.8", "06 §4"];
 
 /// Milestone(s) in which this crate receives its implementation (plan §4).
 pub const MILESTONE: &str = "M7";
