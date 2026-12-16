@@ -317,3 +317,56 @@ fn far_coordinates_are_a_transform_or_a_refusal() {
         }
     }
 }
+
+/// The window draws a held shadow with its own copy of the drag's map (`desktop/src/canvas/shadowDrag.ts`). The cases it is
+/// held to in Vitest (`shadowDrag.test.ts`) are written here: the answer before a drag, the drag, and the transform and the
+/// handles the release left. `TT_UPDATE_GOLDEN=1 cargo test -p tt-executor --test c72b_window shadow` rewrites them.
+#[test]
+fn the_windows_cases_of_a_drag_are_the_kernels() {
+    let file =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../desktop/src/canvas/testdata/shadow-drag.json");
+    let mut starts = Vec::new();
+    for (start, matrix) in [("plain", None), ("slanted", Some(slanted()))] {
+        let (h, fx) = ready(matrix.as_ref());
+        let answer = scene(&h);
+        let before = shadow(&h);
+        if start == "slanted" {
+            crate::c72b_corpus::keeps(&h, "camera-1.11-shadow-handles.json");
+        }
+        let mut cases = Vec::new();
+        for (kind, i) in HANDLES {
+            let from = handle(&h, kind, i);
+            let c = corners(&h);
+            // Onto the opposite side or corner, where a scale stops; inside, some way off.
+            let onto = match kind {
+                "corner" => sub(c[(i + 2) % 4], from),
+                "side" => sub(mid(c[(i + 2) % 4], c[(i + 3) % 4]), from),
+                _ => (60.0, 4.0),
+            };
+            for (by, mods) in [((31.0, -18.0), &[][..]), ((-9.0, 26.0), &["shift"][..]), (onto, &[][..])] {
+                drag(&h, from, by, mods);
+                let now = shadow(&h);
+                assert!(!now.is_null(), "{start} {kind} {i} {by:?}");
+                let to = add(from, by);
+                cases.push(json!({
+                    "handle": kind, "index": i, "from": [from.0, from.1], "to": [to.0, to.1],
+                    "constrain": !mods.is_empty(), "matrix": now["matrix"], "corners": now["corners"], "handles": now["handles"],
+                }));
+                ok(&h, "edit.undo", json!({}));
+            }
+        }
+        let mut s = before.clone();
+        s["effectId"] = json!("fx");
+        assert_eq!(before["effectId"], get(&h, &fx)["id"]);
+        starts.push(
+            json!({ "start": start, "cameraToView": answer["camera"]["cameraToView"], "shadow": s, "cases": cases }),
+        );
+    }
+    let now = json!(starts);
+    if std::env::var("TT_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
+        std::fs::write(&file, serde_json::to_string(&now).unwrap() + "\n").unwrap();
+        return;
+    }
+    let kept: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    crate::c72b_corpus::same(&now, &kept, "shadow-drag.json");
+}

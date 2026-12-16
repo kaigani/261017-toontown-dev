@@ -32003,7 +32003,8 @@
         "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
-        "timeline.currentFrame.set"
+        "timeline.currentFrame.set",
+        "fx.dropShadow.transform.set"
       ]
     },
     {

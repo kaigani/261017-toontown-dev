@@ -2,6 +2,8 @@
 // views' mapping, segments and cameras, and the staging overlays of all three scene views. Validation rules R11-R14:
 // each parser throws a TypeError naming the first malformed field, as `parseSceneAnswer` does.
 
+import { shadowHandlesOf, type ShadowHandles } from './shadowDrag';
+
 export type Pt2 = [number, number];
 export type Box4 = [number, number, number, number];
 export type Affine6 = [number, number, number, number, number, number];
@@ -131,6 +133,8 @@ export interface StagingOverlay {
   arms: { pegId: string; from: Pt2; to: Pt2[]; elementIds: string[] }[];
   nudge: { nodeId: string; right: StagingDelta; up: StagingDelta } | null;
   furniture: StagingFurniture | null;
+  /** Form 1.11 (§24.7), Camera view: the current Drop Shadow's box and handles, in the furniture's place. */
+  shadow?: ShadowHandles | null;
   /** The display options the overlay was built with (§12.2; ruling F-44), or null in an answer that does not carry
    *  them: the paths are smoothed by `smoothPaths`, the furniture by `antialiasToolOverlays` (F-45 item 4). */
   display: StagingDisplay | null;
@@ -490,6 +494,7 @@ export function stagingOf(
   selection = false,
   rotation = false,
   bones = false,
+  shadows = false,
 ): StagingOverlay {
   const o = rec(v, 'staging');
   for (const k of [
@@ -562,6 +567,11 @@ export function stagingOf(
           return id;
         })
       : [];
+  // R34 (form 1.11): a Drop Shadow's handles, in the furniture's place.
+  if (!shadows && 'shadow' in o)
+    throw new TypeError('staging/shadow: only in a Camera view answer of form 1.11 or later');
+  const shadow = shadowHandlesOf(o['shadow']);
+  if (shadow && o['furniture'] !== null) throw new TypeError('staging/shadow: beside furniture');
   return {
     paths,
     pointSelection,
@@ -571,6 +581,7 @@ export function stagingOf(
     arms,
     nudge,
     furniture: furnitureOf(o['furniture'], rotation, bones),
+    ...(shadow ? { shadow } : {}),
     display: displayOf(o['display']),
     thinned: flag(o['thinned'], 'staging/thinned'),
     capped: flag(o['capped'], 'staging/capped'),

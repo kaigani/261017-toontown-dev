@@ -152,6 +152,17 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R33-twice.json': 'entries/2: drawn 2 times in draws, not once',
     'R33-never.json': 'entries/2: drawn 0 times in draws, not once',
     'R33-effect-only-in-place.json': 'draws/2/entry: effectOnly, drawn in place',
+    // Form 1.11 (§24.7): a Drop Shadow's handles.
+    'R34-form.json': 'staging/shadow: only in a Camera view answer of form 1.11 or later',
+    'R34-furniture.json': 'staging/shadow: beside furniture',
+    'R34-effect-id.json': 'staging/shadow/effectId: not an id',
+    'R34-matrix.json': 'staging/shadow/matrix: a singular matrix',
+    'R34-plane.json': 'staging/shadow/plane: a singular matrix',
+    'R34-bounds.json': 'staging/shadow/bounds: least above greatest',
+    'R34-corners.json': 'staging/shadow/corners: not four points',
+    'R34-handles.json': 'staging/shadow/handles: not a list of at most ten',
+    'R34-handle-kind.json': 'staging/shadow/handles/0/kind: unknown',
+    'R34-handle-index.json': "staging/shadow/handles/8/index: not a handle's",
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {

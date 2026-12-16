@@ -1120,6 +1120,9 @@ A draw is one of:
   most 32 deep; at most 65,536 draws in all, scopes included.
 - **R33** Every entry that is no outline and not `effectOnly` is drawn in place once; one that is `effectOnly` is never
   drawn outside a mask or a shadow.
+- **R34** `staging.shadow` (§24.7) only in a Camera view answer of form 1.11 or later, with `furniture` `null`: a non-empty
+  `effectId`, `matrix` and `plane` six finite numbers with a non-zero determinant, `bounds` with the least before the greatest, four
+  `corners`, at most ten `handles`, each a known `kind` with an `index` of it.
 
 ### 24.4 Golden corpus
 
@@ -1127,7 +1130,7 @@ In `desktop/src/canvas/testdata/scene/`. The kernel writes `valid/camera-1.11-ef
 flatten, a drawing with a colour of its own beside them), `camera-1.11-blur-line.json` and `camera-1.11-skin-shadow.json`
 (`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-particles.json` and
 `camera-1.11-limit.json` are the first one with a particle draw put in, and with `drawsLimit` for `draws`. The files
-`corrupt/R30-*` to `R33-*` each break one part of those rules; `scene.test.ts` names the field each is refused for.
+`corrupt/R30-*` to `R34-*` each break one part of those rules (`camera-1.11-shadow-handles.json` is R34's valid answer); `scene.test.ts` names the field each is refused for.
 
 ### 24.5 When the view does not draw the tree itself
 

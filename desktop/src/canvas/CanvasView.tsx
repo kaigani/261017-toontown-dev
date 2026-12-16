@@ -86,9 +86,10 @@ import {
 import { gestureOrder } from './gestureOrder';
 import { drawingPreview, grabberPreview } from './preview';
 import { sceneDragPreview } from './sceneDragPreview';
+import { heldShadow, isShadowGrab, shadowCursor, withHeldShadow, type HeldShadow } from './shadowDrag';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
-import { skinNotice, type Matrix } from './scene';
+import { skinNotice, type Matrix, type Scene } from './scene';
 import { ContextMenu } from '../shell/ContextMenu';
 import { MessagesContext } from '../shell/messagesApi';
 import { useActions } from '../shell/actionsApi';
@@ -274,6 +275,18 @@ export function CanvasView({
     // was last told.
     let fillHeld: Matrix | null = null;
     let fillHeldShown: Matrix | null = null;
+    // A Drop Shadow's handle is held (M7 design note 5 §6): the picture's shadow and its handles through the held
+    // matrix, until the frame that has the commit. `shadowShown` is the scene with it, made once a move.
+    let shadowHeld: HeldShadow | null = null;
+    let shadowShown: { of: Scene; held: HeldShadow; scene: Scene } | null = null;
+    const withShadow = (sc: Scene): Scene => {
+      if (!shadowHeld) return sc;
+      const last = shadowShown;
+      if (last?.of === sc && last.held === shadowHeld) return last.scene;
+      const scene = withHeldShadow(sc, shadowHeld);
+      shadowShown = { of: sc, held: shadowHeld, scene };
+      return scene;
+    };
     let fillAsk: LatestAsk<{ x: number; y: number; samples: [number, number][] }, unknown> | null = null;
     // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
     // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
@@ -550,6 +563,9 @@ export function CanvasView({
       fillAsk = null;
       if (fillHeld) viewVersion++;
       fillHeld = null;
+      if (shadowHeld) viewVersion++;
+      shadowHeld = null;
+      shadowShown = null;
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -601,6 +617,8 @@ export function CanvasView({
     let pressGrab: Record<string, unknown> | null = null;
     /** The tool the press acts with, as the kernel answered it (`scene:record` for a recording). */
     let pressTool: unknown = null;
+    /** The newest place of the pressed pointer, for a press whose answer is still to come. */
+    let movedTo: [number, number] | null = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
     let previewElements: ReadonlySet<string> | null = null;
     /** Drops the press's grab; resolves once the abort has answered (at once with no grab). */
@@ -1036,7 +1054,7 @@ export function CanvasView({
         if (camera) {
           // A bone drag's preview: its bones, furniture and selection boxes in place of the answer's (design note 13
           // §11, §12); the answer itself otherwise.
-          const previewed = withBonePreview(camera, bonePreview);
+          const previewed = withBonePreview(here ? withShadow(camera) : camera, bonePreview);
           const c = cameraOverlay(previewed, size.width, size.height, sceneFamily ? sceneTool : null);
           // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
           // the answer (Select and Transform keep M4's, the same handles).
@@ -1250,7 +1268,7 @@ export function CanvasView({
         overlayNow = combine(overlayParts.frame, mapTris(overlayParts.selection, pv));
       }
       renderer.frame({
-        scene,
+        scene: scene && here ? withShadow(scene) : scene,
         drawingToView: grab ? compose(grab, d2v) : d2v,
         cameraToView: shownToView,
         preview:
@@ -1559,6 +1577,7 @@ export function CanvasView({
           samples: req.events.map((q): [number, number] => [q.x, q.y]),
         });
       }
+      const atLeast = shadowHeld?.stopped ?? false;
       const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
       void order.commitThenEnd(request).then((env) => {
         // A recording's release: committed, the kernel made the current frame F0 + N (design note 7 §2 step 6); refused,
@@ -1580,6 +1599,10 @@ export function CanvasView({
         // The person's click selected a node in the view: it is current in the Timeline, its page comes forward (05
         // line 396, F-138 item 2).
         else if (madeNodeCurrent(env.result)) showPropertiesPage('element');
+        else if (atLeast)
+          messagesRef.current?.status(
+            'The shadow stops here: drawn as a line it would have no handles to bring it back with.',
+          );
         // The overlay stays until the committed drawing is drawn (C43B-R2S-02: no deadline after a step), briefly when
         // nothing changed, and not at all after a refusal; an answer for a gesture that is no longer current (a later
         // press, another generation, a closed window) clears nothing.
@@ -1692,6 +1715,7 @@ export function CanvasView({
         ];
         pressGrab = null;
         pressTool = null;
+        movedTo = null;
         boneFeed.press();
         const pressed: Promise<number | null> = engine
           .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
@@ -1709,6 +1733,8 @@ export function CanvasView({
             if (isRecordPress(pressTool, pressGrab) && collector.pressed) setRecordingHeld(true);
             // F-137 item 3 (C63B-R2S-03): a move made before this answer is previewed now, without another move.
             if (scenePress === pressed) boneFeed.answered();
+            // A shadow's drag made before this answer, the same.
+            if (scenePress === pressed && movedTo) holdShadow(movedTo);
             return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
           })
           .catch(() => null);
@@ -1764,6 +1790,16 @@ export function CanvasView({
         previewKind = 'drawing';
         loadParts();
       }
+    };
+    /** A Drop Shadow's drag at `now` (view pixels): its picture and its handles follow (`shadowDrag`). */
+    const holdShadow = (now: [number, number]) => {
+      const scene = model?.scene;
+      if (previewKind !== 'scene' || !press || !scene || !isShadowGrab(pressGrab)) return;
+      const next = heldShadow(scene, pressGrab, press.p, now, press.constrain);
+      if (!next) return;
+      shadowHeld = next;
+      overlay = null;
+      viewVersion++;
     };
     /** The preview's affine for the drag from the press to `now` (view pixels), or null. */
     const previewAt = (now: [number, number]): Affine | null => {
@@ -1938,7 +1974,8 @@ export function CanvasView({
           );
           canvas.style.cursor = boneToolUnavailable(vt, sceneTool)
             ? 'not-allowed'
-            : sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]);
+            : ((st?.shadow ? shadowCursor(st.shadow, [p.x, p.y]) : null) ??
+              sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]));
           return;
         }
         if (style.tool === 'text' && !(model?.scene?.viewType === 'camera' && sceneFamily)) {
@@ -2055,11 +2092,13 @@ export function CanvasView({
           recordAsk ??= recorder(scenePress);
           recordAsk.ask(recordSamples(collector.sofar));
         }
+        movedTo = [s.x, s.y];
+        holdShadow(movedTo);
         const next = previewAt([s.x, s.y]);
         if (next || preview) viewVersion++;
         preview = next;
         // A drag the preview shows needs no marquee or ink of its own.
-        if (preview && previewKind !== 'grab') overlay = null;
+        if ((preview && previewKind !== 'grab') || shadowHeld) overlay = null;
       }
     };
     // The `contextmenu` event: a secondary click (at release on Windows, at the press on macOS), the context-menu key or

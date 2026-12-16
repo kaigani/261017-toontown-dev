@@ -1689,8 +1689,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     if let crate::scene_mapping::SceneMapping::Camera(chain) = &mapping
         && cx.ui().shell().scene_family
     {
-        let tool =
-            crate::scene_gesture::acting_tool(&cx.ui().shell().scene_tool, crate::gesture::Mods::default());
+        let tool = crate::scene_gesture::acting_tool(&cx.ui().shell().scene_tool, crate::gesture::Mods::default());
         staging.shadow = crate::shadow_gesture::shown(cx, chain, &list, tool)?.map(|s| s.answer());
         if staging.shadow.is_some() {
             staging.furniture = None;

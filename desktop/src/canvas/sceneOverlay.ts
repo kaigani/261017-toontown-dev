@@ -16,6 +16,7 @@ import type {
   StagingSkeleton,
 } from './sceneStaging';
 import { HANDLE_SIZE, SELECTION_ACCENT, type Pt } from './selection';
+import type { ShadowHandles } from './shadowDrag';
 
 /** A path and its motion points (05 line 446). */
 export const PATH_INK: Rgba = [64, 96, 192, 230];
@@ -235,6 +236,16 @@ export function drawFurniture(moving: Pen, f: StagingFurniture): { handles: numb
   return { handles, circle };
 }
 
+/** A Drop Shadow's box and handles (§24.7), in the furniture's form. */
+export function drawShadowHandles(moving: Pen, s: ShadowHandles): number {
+  moving.polyline(s.corners, 1, SELECTION_ACCENT, true);
+  for (const h of s.handles) {
+    if (h.kind === 'skew') moving.disc(h.at, HANDLE_SIZE / 2, SELECTION_ACCENT);
+    else moving.square(h.at, HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
+  }
+  return s.handles.length;
+}
+
 /** The staging overlays and the furniture of `scene` (§12.2), in view pixels. `furniture` false leaves the furniture
  *  to the Camera view's M4 overlay (Select and Transform, SI-150), which draws the same handles. `split` puts what a
  *  move drags in `moving` (a Top or Side view's selected elements and the furniture). */
@@ -285,6 +296,8 @@ export function stagingTris(scene: Scene, furniture = true, split = false): Stag
     drawArm(movingMapped, a);
     shown.arms++;
   }
+  // A Drop Shadow's handles (§24.7) stand in the selection's place with the Transform tool, whose furniture is M4's.
+  if (st.shadow) shown.handles += drawShadowHandles(movingPen, st.shadow);
   const f = furniture ? st.furniture : null;
   if (f) {
     const drawn = drawFurniture(movingPen, f);

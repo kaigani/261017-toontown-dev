@@ -50,7 +50,7 @@ fn canonical(v: &Value) -> Value {
     v
 }
 
-fn keeps(h: &ExecutorHandle, name: &str) {
+pub(crate) fn keeps(h: &ExecutorHandle, name: &str) {
     let now = answer(h);
     if std::env::var("TT_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
         std::fs::write(file(name), serde_json::to_string_pretty(&now).unwrap() + "\n").unwrap();
@@ -61,7 +61,7 @@ fn keeps(h: &ExecutorHandle, name: &str) {
 }
 
 /// Equal, numbers within a billionth.
-fn same(a: &Value, b: &Value, at: &str) {
+pub(crate) fn same(a: &Value, b: &Value, at: &str) {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => {
             let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());

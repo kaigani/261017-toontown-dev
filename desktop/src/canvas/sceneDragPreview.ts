@@ -7,6 +7,7 @@ import { isMotionGrab } from './motionPreview';
 import { scenePreview, sceneToolPreview, type Box, type Pt } from './preview';
 import { isRecordPress } from './recordDots';
 import type { Scene } from './scene';
+import { isShadowGrab } from './shadowDrag';
 import { overlayToView } from './sceneOverlay';
 
 /** The press as the view keeps it: its view point and the modifiers held then. */
@@ -47,6 +48,9 @@ export function sceneDragPreview(
   // where the release puts them, so no tool's own transform (Scale's box scale, a move of the selection) is applied on
   // top (ruling F-137 item 2, C63B-R2S-02), whatever tool grabbed the bone.
   if (isBoneGrab(g)) return NONE;
+  // A Drop Shadow's drag changes its own transform (`shadowDrag`), no element's place; while its handles are shown a press
+  // beside them grabs nothing of the selection.
+  if (isShadowGrab(g) || (scene.staging?.shadow && !press.tempSelect)) return NONE;
   // A recording (05 §14.3): a move of the box from inside follows the pointer; a scale or rotation handle's drag shows
   // its dots only.
   if (isRecordPress(pressTool, g))
