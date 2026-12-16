@@ -1,0 +1,22 @@
+{
+  "step03-blur.png": "step03-pages.png",
+  "step03-clipping.png": "step03-pages.png",
+  "step03-colourTransform.png": "step03-pages.png",
+  "step03-dropShadow.png": "step03-pages.png",
+  "step03-shake.png": "step03-pages.png",
+  "step04-blur.png": "step04-held-released.png",
+  "step04-colourTransform.png": "step04-held-released.png",
+  "step04-dropShadow.png": "step04-held-released.png",
+  "step04-shadow-corner.png": "step04-held-released.png",
+  "step04-shake.png": "step04-held-released.png",
+  "step07-blur.png": "step07-comparisons.png",
+  "step07-clipping.png": "step07-comparisons.png",
+  "step07-colourTransform.png": "step07-comparisons.png",
+  "step07-dropShadow.png": "step07-comparisons.png",
+  "step07-flatten.png": "step07-comparisons.png",
+  "step07-nested.png": "step07-comparisons.png",
+  "step07-shake.png": "step07-comparisons.png",
+  "step08-shadow-corner.png": "step08-shadows.png",
+  "step08-shadow-inside.png": "step08-shadows.png",
+  "step08-shadow-side.png": "step08-shadows.png"
+}

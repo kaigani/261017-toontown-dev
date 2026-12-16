@@ -169,6 +169,35 @@ async def options(t):
     t.rec('stagedChanges',changes);await t.shot('displayOptions','preferences');t.click('preferences.submit');await asyncio.sleep(.6)
     t.rec('rendererAfter',await c('fx.renderer.options.get',{}));keys=[r['id'][5:] for r in changes if r['id'].startswith('pref.')];t.rec('preferencesAfter',await c('prefs.get',{'keys':keys}))
 
+def float_page(panel):
+    import urllib.request,threading
+    at=next(p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9237/json')) if p.get('type')=='page' and 'panel='+panel in p.get('url',''))
+    page=D.Cdp.__new__(D.Cdp);page.lock,page.answers,page.waiting,page.n,page.calls,page.bodies=threading.Lock(),{},{},0,[],set();page.ws=D.WebSocket(at['webSocketDebuggerUrl']);page.reader=threading.Thread(target=page._read,daemon=True);page.reader.start();return page
+
+async def layout(t):
+    c=t.c;ids={};L.OUT=RUNTIME/'layout-captures';L.OUT.mkdir(exist_ok=True)
+    for ty in TYPES:ids[ty]=(await c('fx.create',{'type':ty,'duration':24}))['effectIds'][0]
+    t.rec('scale',{'devicePixelRatio':t.js('devicePixelRatio'),'windowDpi':D.u32.GetDpiForWindow(t.handle),'method':'per-process display scale; operating-system preferences unchanged'})
+    for width in ['default','least']:
+        if width=='least':
+            await c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':110,'width':160,'height':640}});await asyncio.sleep(1);t.page=float_page('properties');t.handle=D.u32.FindWindowW(None,'Properties')
+            if not t.handle:raise RuntimeError('floating Properties window not found')
+        images=[]
+        for ty,fx in ids.items():
+            await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.4);t.click('properties.page.element');await asyncio.sleep(.3)
+            box=t.rect('properties');t.move(box['x']+min(60,box['width']/2),min(box['bottom']-20,t.js('innerHeight')-20))
+            for _ in range(25):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,120,0);time.sleep(.01)
+            fields=t.js('(()=>{let root='+t.q('properties.effect')+';return [...root.querySelectorAll("input,select,button,.effect-label")].map(e=>({id:e.dataset.ttId||e.textContent,label:e.getAttribute("aria-label")||e.textContent,rect:e.getBoundingClientRect().toJSON()}))})()')
+            t.rec(width+ty+'bounds',{'viewport':[t.js('innerWidth'),t.js('innerHeight')],'controls':fields})
+            bad=[r for r in fields if r['rect']['width']>0 and (r['rect']['x']<0 or r['rect']['right']>t.js('innerWidth')+1)]
+            t.check(width+' '+ty+' effect fields fit horizontally',not bad,bad)
+            path=await t.shot(width+'-'+ty+'-top','properties');images.append(Image.open(path).convert('RGB'))
+            reach(t,'properties.effect.presets.save');path=await t.shot(width+'-'+ty+'-bottom','properties');images.append(Image.open(path).convert('RGB'))
+        out=Image.new('RGB',(sum(images[k*2].width for k in range(5)),max(images[k*2].height+images[k*2+1].height for k in range(5))),(255,255,255));x=0
+        for k in range(5):out.paste(images[k*2],(x,0));out.paste(images[k*2+1],(x,images[k*2].height));x+=images[k*2].width
+        path=OUT/f'step{t.n:02}-{width}-pages.png';out.save(path,optimize=True);t.out.setdefault('pageContactSheets',[]).append(path.name)
+    t.out['captures']=t.out['pageContactSheets']
+
 async def pictures(t):
     c=t.c;rows=[]
     specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
@@ -202,7 +231,7 @@ async def pictures(t):
             worst=int(off[mask].max());row={'type':ty,'width':width,'at':[x0,y0],'pixels':int(mask.sum()),'worstInside':worst,'bound':bound,'allWorst':int(off.max()),'judged':judged,'summary':summary(t).get('effects')}
             rows.append(row);t.check(ty+' '+str(width)+' inside shapes',worst<=bound,row)
             if width==960:
-                im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=OUT/f'step07-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name)
+                im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=OUT/f'step{t.n:02}-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name)
     t.rec('comparisons',rows)
 
 async def release_frames(t,name):
@@ -292,6 +321,7 @@ async def run_case(t,n):
     elif n==2:await timeline(t)
     elif n==10:await presets(t)
     elif n==13:await options(t)
+    elif n in [14,114]:await layout(t)
     elif n==3:
         for ty in TYPES:
             await reopened(t);fx=await effect(t,ty)
@@ -360,7 +390,7 @@ async def run_case(t,n):
             t.check(cause+' stale release no step',await position(t)==p)
             t.rec(cause+'Body',t.js('document.body.innerText'))
             if cause=='sameEffect':await t.shot('conflict','properties')
-    elif n==7:await pictures(t)
+    elif n in [7,77]:await pictures(t)
     elif n==6:
         for ty in ['colourTransform','blur','shake']:
             await reopened(t);fx=await effect(t,ty);key='properties.effect.key'
