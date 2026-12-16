@@ -106,6 +106,42 @@ async def timeline(t):
     await asyncio.sleep(.5);t.rec('soundBeforeDrop',{'drop':t.js(t.q('timeline.layers')+'.getAttribute("data-tt-drop")'),'cursor':t.js('getComputedStyle('+t.q('timeline.layers')+').cursor'),'body':t.js('document.body.innerText.slice(-800)')});L.button(False,h=t.handle);await asyncio.sleep(.5);t.rec('soundAfterDrop',t.js('document.body.innerText.slice(-800)'));t.check('sound not attached',sound not in (await c('fx.get',{'effectId':fx}))['slots'][0]['attachedIds'])
     await c('app.context.set',{'elementId':fx,'frame':4});t.click('effectTools.parameterRows');await asyncio.sleep(.3);t.rec('rowsHidden',await c('timeline.rows.list',{}));await c('project.saveAs',{'path':str(RUNTIME/'rows.animpkg'),'onExists':'overwrite'});await c('project.open',{'path':str(RUNTIME/'rows.animpkg'),'onUnsaved':'fail'});t.rec('rowsReopened',await c('timeline.rows.list',{}));t.click('effectTools.parameterRows');await asyncio.sleep(.3);t.rec('rowsShown',await c('timeline.rows.list',{}));await t.shot('timeline',None)
 
+def click_text(t,label):
+    ids=t.js('[...document.querySelectorAll("button[data-tt-id]")].filter(e=>e.textContent.trim()==='+json.dumps(label)+'&&!e.disabled).map(e=>e.dataset.ttId)')
+    if len(ids)!=1:raise RuntimeError('button text not unique '+label+': '+str(ids))
+    t.click(ids[0])
+
+async def presets(t):
+    c=t.c;prefix='properties.effect.presets';built=[]
+    for ty in TYPES:
+        await reopened(t);fx=await effect(t,ty);items=(await c('fx.preset.list',{}))['presets'];items=[p for p in items if p['effectType']==ty and p['source']=='builtin'];t.rec(ty+'builtin',items)
+        for p in items:
+            ident=prefix+'.'+p['id'];reach(t,ident);await asyncio.sleep(.3)
+            thumb=t.js('(()=>{let e='+t.q(ident)+',im=e.querySelector("img");return {label:e.textContent,img:!!im,complete:im?.complete,width:im?.naturalWidth}})()');built.append({'id':p['id'],**thumb});t.check(p['name']+' thumbnail',thumb['img'] and thumb['complete'] and thumb['width']>0)
+            before=await c('fx.get',{'effectId':fx});pos=await position(t);t.click(ident);await asyncio.sleep(.4);after=await c('fx.get',{'effectId':fx});t.check(p['name']+' apply one step or no-op',await position(t)==pos+(before!=after))
+            frames=set(k['frame'] for d in after['dynamic'].values() for k in d.get('keyframes',[]))
+            if frames:t.check(p['name']+' all parameters keyed',all(set(k['frame'] for k in d.get('keyframes',[]))==frames for d in after['dynamic'].values()))
+        if items:
+            ident=prefix+'.'+items[-1]['id'];reach(t,ident);t.click(ident,right=True);await asyncio.sleep(.3);t.rec(ty+'builtinMenu',t.tree(prefix+'.contextMenu'));L.key(0x1b,h=t.handle)
+        await t.shot('presets-'+ty,'properties')
+    t.rec('builtinThumbnails',built)
+    await reopened(t);fx=await effect(t,'blur',{'radius':20})
+    async def save(name,answer=None):
+        reach(t,prefix+'.save');t.click(prefix+'.save');await asyncio.sleep(.25);t.typefield('fx.savePreset.value',name);t.click('fx.savePreset.submit');await asyncio.sleep(.4)
+        if answer:
+            t.rec('conflict'+answer,t.js('document.body.innerText.slice(-1200)'));click_text(t,answer);await asyncio.sleep(.4)
+            if answer=='Cancel':t.click('fx.savePreset.cancel')
+    await save('Live Preset');t.rec('savedNew',await c('fx.preset.list',{}))
+    await c('fx.params.set',{'effectId':fx,'frame':4,'values':{'radius':30}});await save('Live Preset','Replace');t.rec('replaced',await c('fx.preset.list',{}));await save('Live Preset','Keep Both');t.rec('keptBoth',await c('fx.preset.list',{}));await save('Live Preset','Cancel');t.rec('cancelled',await c('fx.preset.list',{}))
+    item=next(p for p in (await c('fx.preset.list',{}))['presets'] if p['source']=='user' and p['name']=='Live Preset');ident=prefix+'.'+item['id']
+    async def context(action):
+        reach(t,ident);t.click(ident,right=True);await asyncio.sleep(.3);t.click(prefix+'.contextMenu.'+action);await asyncio.sleep(.3)
+    await context('rename');t.rec('renamePrefill',t.js(t.q('fx.renamePreset.value')+'.value'));t.typefield('fx.renamePreset.value','Live Renamed');t.click('fx.renamePreset.submit');await asyncio.sleep(.4)
+    export=RUNTIME/'preset-export.json';export.unlink(missing_ok=True);await context('export');await t.file(export);t.check('single export exists',export.exists());t.rec('exported',json.loads(export.read_text()))
+    allfile=RUNTIME/'presets-all.json';allfile.unlink(missing_ok=True);reach(t,prefix+'.menu');t.click(prefix+'.menu');await asyncio.sleep(.3);t.click(prefix+'.contextMenu.exportAll');await t.file(allfile);t.check('export all exists',allfile.exists());t.rec('exportAll',json.loads(allfile.read_text()))
+    await context('delete');click_text(t,'Delete');await asyncio.sleep(.4);t.check('user preset deleted',not any(p['id']==item['id'] for p in (await c('fx.preset.list',{}))['presets']))
+    reach(t,prefix+'.menu');t.click(prefix+'.menu');await asyncio.sleep(.3);t.click(prefix+'.contextMenu.import');await t.file(export);t.rec('imported',await c('fx.preset.list',{}));t.check('exported preset imported',any(p['source']=='user' and p['name']=='Live Renamed' for p in (await c('fx.preset.list',{}))['presets']))
+
 async def pictures(t):
     c=t.c;rows=[]
     specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
@@ -227,6 +263,7 @@ async def run_case(t,n):
         await c('view.active.set',{'viewId':'drawingView'});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await asyncio.sleep(.7)
         t.rec('drawingTooltip',t.js(t.q('effectTools.blur')+'.title'));t.click('effectTools.blur');await asyncio.sleep(.6);t.rec('drawingWarning',t.js('document.body.innerText'));t.rec('drawingModal',(await c('app.state.get',{})).get('modal'));L.key(0x5a,0x11,h=t.handle)
     elif n==2:await timeline(t)
+    elif n==10:await presets(t)
     elif n==3:
         for ty in TYPES:
             await reopened(t);fx=await effect(t,ty)

@@ -6,6 +6,19 @@ L=importlib.util.module_from_spec(sp);sys.modules['review_input']=L;sp.loader.ex
 D,e=L.D,L.e
 OUT=L.OUT;RUNTIME=L.RUNTIME
 
+async def verified_file(t,path):
+    await asyncio.sleep(.7);h=t.native()
+    if h==t.mainhandle:raise RuntimeError('system file dialog did not open')
+    L.key(0x4e,0x12,h=h)
+    for _ in range(4):
+        L.key(0x41,0x11,h=h);L.text(str(path),h=h);time.sleep(.25);field=D.file_name_field()
+        if field is None:raise RuntimeError('file name field absent; Enter not sent')
+        buf=ctypes.create_unicode_buffer(2048);D.u32.SendMessageW(D.wintypes.HWND(field),0x000D,D.wintypes.WPARAM(2048),buf)
+        if buf.value==str(path):break
+    else:raise RuntimeError('file path readback differs; Enter not sent')
+    t.out.setdefault('fileReadbacks',[]).append({'name':Path(path).name,'matches':True});L.key(0x0d,h=h);await asyncio.sleep(.6)
+L.Test.file=verified_file
+
 def reach(t,ident):
     for _ in range(60):
         r=t.rect(ident);x,y=t.centre(ident)
