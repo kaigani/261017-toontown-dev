@@ -3443,6 +3443,17 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Spec:** 06 §3.8.5 and §4.4 name gravity, terminal speeds, sway, friction and drag, without values.
 - **Ambiguity:** whether a person or an agent may read or change them.
 - **Interim:** constants of the type, readable in its descriptor (`fx.types.get`), not parameters.
+
+## SI-274 — A keyframe of all parameters on another parameter's eased segment (M7 C7.2a; interim, ruling G-38)
+
+- **Spec:** 06 §2.10 lines 218 to 220: a keyframe holds a value of every animatable parameter.
+- **Ambiguity:** what a keyframe made for one parameter does to the eased segment another has at that frame. Half of an
+  ease is not an ease, so the value at the new frame, the values between and the kind of the segment cannot all stay.
+- **Interim:** what `anim.function.key.add` does: the value stays at the new frame and at the old keys, the new key starts
+  a segment of the kind new keys get, and the values between change. The curve type and the presets shown are the
+  person's choice; a completion does not change them. The answer names the function. SI-271 to SI-273 are C7.2b's and
+  C7.3's, on their branch.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

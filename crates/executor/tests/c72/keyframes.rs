@@ -324,6 +324,44 @@ fn a_completed_key_keeps_the_curve() {
     }
 }
 
+/// Ruling G-38: a keyframe made by `fx.keyframe.add`, by setting a value at a frame of an animated effect, and by a key
+/// added to one function is the same keyframe, also on an eased segment; the answer names the function that only got the
+/// value it had.
+#[test]
+fn a_keyframe_is_the_same_whichever_way_it_is_made() {
+    let made = |command: &str| {
+        let h = fixture();
+        let b = blur(&h);
+        for (channel, a, c) in [("radius", 5.0, 60.0), ("angle", 20.0, 90.0)] {
+            let keys = json!([{ "frame": 2, "value": a }, { "frame": 20, "value": c }]);
+            ok(&h, "anim.function.set", json!({ "nodeId": b, "channel": channel, "keys": keys }));
+            let p = json!({ "nodeId": b, "channel": channel, "preset": "easeInOut", "scope": "all" });
+            ok(&h, "anim.function.preset.apply", p);
+        }
+        let there = values(&h, &b, 7)["angle"].as_f64().unwrap();
+        match command {
+            "fx.keyframe.add" => key(&h, &b, 7, json!({ "radius": 33 })),
+            "fx.params.set" => {
+                ok(&h, command, json!({ "effectId": b, "frame": 7, "values": { "radius": 33 } }));
+            }
+            _ => {
+                let p = json!({ "nodeId": b, "channel": "radius", "frame": 7, "value": 33 });
+                assert_eq!(names_both(&h, &b, command, p)["alsoChanged"], json!(["angle"]));
+            }
+        }
+        together(&h, &b, &[2, 7, 20]);
+        near(&values(&h, &b, 7)["angle"], there, 1e-9, command);
+        assert_eq!(values(&h, &b, 7)["radius"], 33.0);
+        (course(&h, &b, "radius"), course(&h, &b, "angle"))
+    };
+    let first = made("fx.keyframe.add");
+    for command in ["fx.params.set", "anim.function.key.add"] {
+        let other = made(command);
+        same_course(&first.0, &other.0);
+        same_course(&first.1, &other.1);
+    }
+}
+
 /// A whole parameter's completed keys are whole, at most half a level from its curve.
 #[test]
 fn a_completed_key_of_a_whole_parameter_is_whole() {

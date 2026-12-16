@@ -7,7 +7,7 @@ Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11, Q5 by G-12, Q6 by G-13
 Q9 by G-22, Q10 by G-23, Q11 by G-24, Q12 by G-28, Q13 by G-30, Q14 and Q15 by G-31, Q16 by G-33 (`reviews/M7-C7.1-plan.md` §13). The next question is
 Q18.
 
-## Q17 (built on the proposal, not a stop): a completed key on an eased segment
+## Q17 (answered by G-38: the proposal stands; SI-274): a completed key on an eased segment
 
 Rulings G-35 item 2 and G-36 ask that a completed key have "the value it already has there, added the way
 `anim.function.key.add` adds a key on a curve", and that the picture at every whole frame stay the same within that
