@@ -279,3 +279,26 @@ fn a_constant_beside_a_curve_is_named_too() {
     let e: Vec<String> = names(&announced(&h, || drop(ok(&h, "anim.camera.set", call))));
     assert!(e.contains(&"transform".to_owned()) && e.contains(&"camera".to_owned()), "{e:?}");
 }
+
+/// A shape set on one segment names that segment and no more, whichever command wrote it: the comparison never widens
+/// what a command said, and gives a patch the same range.
+#[test]
+fn a_shape_names_the_segment_it_bends() {
+    let h = fixture();
+    let peg = el("Bob-P");
+    for f in [12, 18, 24] {
+        ok(&h, "anim.transform.set", json!({ "nodeIds": [peg], "frame": f, "rotation": f }));
+    }
+    let key = key_ref(&h, &peg, "rotation", 1);
+    patch(&h, key.split('/').next().unwrap(), json!({ "curveType": "spline" }));
+    for (props, from, to) in [
+        (json!({ "handles": { "right": { "dt": 2, "dv": 9 } } }), 18.0, 24.0),
+        (json!({ "handles": { "left": { "dt": -2, "dv": 9 } } }), 12.0, 18.0),
+        (json!({ "constantSegment": true }), 18.0, 24.0),
+        (json!({ "value": 50 }), 12.0, 24.0),
+    ] {
+        let e = announced(&h, || patch(&h, &key, props.clone()));
+        assert_eq!(e["frames"], json!({ "from": from, "to": to }), "{props}");
+        covers(&h, &peg, &e);
+    }
+}

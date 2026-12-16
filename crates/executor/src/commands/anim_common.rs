@@ -673,8 +673,9 @@ impl ChannelEdit {
                 let points: HashMap<&str, &MotionPoint> =
                     b.into_iter().flat_map(|c| c.points().iter().flatten()).map(|p| (p.id().as_str(), p)).collect();
                 for k in a.into_iter().flat_map(|c| c.keys().iter().flatten()) {
-                    if whole || keys.get(k.id().as_str()) != Some(&k) {
-                        frames.insert(*k.frame());
+                    let other = keys.get(k.id().as_str()).copied().filter(|_| !whole);
+                    if other != Some(k) {
+                        frames.extend(shape_frames(k, other));
                     }
                 }
                 let mut last = None;
@@ -849,6 +850,23 @@ pub(crate) fn emit_changed(cx: &mut Cx, data: &NodeData, edit: &ChannelEdit) {
     }
     let span = edit.affected(&data.bar).map(|(a, b)| (data.bar.scene(a), data.bar.scene(b)));
     cx.emit("anim.changed", changed_payload(edit, span));
+}
+
+/// The frames that stand for the difference between a key and itself before or after: its own, whose neighbours on both
+/// sides then bound the change; or, where the key keeps its frame and its value, a frame inside the one segment its
+/// shape differs in, whose two keys bound it.
+fn shape_frames(k: &Key, other: Option<&Key>) -> Vec<u32> {
+    let f = *k.frame();
+    let Some(o) = other.filter(|o| *o.frame() == f && *o.value() == *k.value()) else { return vec![f] };
+    let after = |k: &Key| (k.handles().right, *k.easing(), *k.constant_segment());
+    let mut frames = Vec::new();
+    if o.handles().left != k.handles().left {
+        frames.push(f.saturating_sub(1));
+    }
+    if after(o) != after(k) {
+        frames.push(f.saturating_add(1));
+    }
+    frames
 }
 
 /// The `anim.changed` payload of one element's curves.
