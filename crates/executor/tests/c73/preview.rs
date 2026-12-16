@@ -250,7 +250,11 @@ fn an_edit_during_a_render_is_in_every_frame_after_it() {
     }
     // After it: the frames go, with one event, and an undo is an edit too.
     for id in ["element.visibility.set", "edit.undo"] {
-        let p = if id == "edit.undo" { json!({}) } else { json!({ "elementIds": [el("Bob")], "scope": "scene", "visible": true }) };
+        let p = if id == "edit.undo" {
+            json!({})
+        } else {
+            json!({ "elementIds": [el("Bob")], "scope": "scene", "visible": true })
+        };
         let said = events(&h, || drop(ok(&h, id, p)));
         assert_eq!(named(&said, "fx.preview.invalidated"), [json!({ "frames": "all" })], "{id}");
         assert_eq!(cached(&h), [], "{id}");

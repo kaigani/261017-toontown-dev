@@ -243,9 +243,10 @@ pub(crate) fn announce(cx: &mut Cx, blocks: &Blocks) {
 /// A new seed, from the transaction's own stream of ids: the same document and call give the same one (11 P7).
 pub(crate) fn new_seed(cx: &mut Cx) -> Result<u32, CommandError> {
     let id = cx.new_id(ObjectType::ParticleBlock)?;
-    let h = id.as_str().bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
-    });
+    let h = id
+        .as_str()
+        .bytes()
+        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3));
     Ok(((h >> 32) ^ (h & 0xffff_ffff)) as u32)
 }
 
@@ -279,13 +280,14 @@ pub(crate) fn particle_type_named(name: &str, at: &str) -> Result<ParticleType, 
 /// `fx.particleTypeInvalid`, `fx.variantInvalid`.
 pub(crate) fn kind_of(ty: FxType, name: &str, variant: Option<&str>, at: &str) -> Result<Kind, CommandError> {
     let known = ty.particle_types();
-    let of = serde_json::from_value::<ParticleType>(json!(name)).ok().filter(|t| known.contains(t)).ok_or_else(|| {
-        err(
-            "fx.particleTypeInvalid",
-            format!("{} has no particle type `{name}`", ty.display_name()),
-            json!({ "pointer": format!("{at}/type"), "particleType": name, "known": known }),
-        )
-    })?;
+    let of =
+        serde_json::from_value::<ParticleType>(json!(name)).ok().filter(|t| known.contains(t)).ok_or_else(|| {
+            err(
+                "fx.particleTypeInvalid",
+                format!("{} has no particle type `{name}`", ty.display_name()),
+                json!({ "pointer": format!("{at}/type"), "particleType": name, "known": known }),
+            )
+        })?;
     variant_of(of, variant, at)
 }
 
@@ -522,13 +524,25 @@ pub(crate) fn from_specs(
         }
         // By itself, so the frames it is given cannot move its neighbours.
         let mut open = Open { effect: id, ty, blocks: Blocks { list: vec![b], ..Blocks::default() }, at: 0 };
-        let fixed: Map<String, Value> =
-            s.fixed.iter().filter(|(k, _)| *k != "firstFrame" && *k != "duration").map(|(k, v)| (k.clone(), v.clone())).collect();
+        let fixed: Map<String, Value> = s
+            .fixed
+            .iter()
+            .filter(|(k, _)| *k != "firstFrame" && *k != "duration")
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
         apply_fixed(&mut open, &fixed, &format!("/blocks/{i}/static"), false, &mut Vec::new())?;
         for name in s.dynamic.keys() {
             takes_keyframes(name)?;
         }
-        let g = values::given(open.block()?, ty, &s.dynamic, &format!("/blocks/{i}/dynamic"), false, &mut Vec::new(), budget)?;
+        let g = values::given(
+            open.block()?,
+            ty,
+            &s.dynamic,
+            &format!("/blocks/{i}/dynamic"),
+            false,
+            &mut Vec::new(),
+            budget,
+        )?;
         values::fill(open.block_mut()?, &g);
         first = first.saturating_add(length);
         blocks.list.append(&mut open.blocks.list);
@@ -620,11 +634,9 @@ pub(crate) fn fx_block_get(cx: &mut Cx, p: GetParams) -> Result<BlockOut, Comman
     match (&p.block_id, &p.effect_id, p.frame) {
         (Some(b), None, None) => open_block(cx, b, "/blockId")?.out(),
         (None, Some(e), Some(f)) => open_at(cx, e, f)?.out(),
-        _ => Err(err(
-            codes::ARG_INVALID,
-            "give `blockId`, or `effectId` and `frame`",
-            json!({ "pointer": "/blockId" }),
-        )),
+        _ => {
+            Err(err(codes::ARG_INVALID, "give `blockId`, or `effectId` and `frame`", json!({ "pointer": "/blockId" })))
+        }
     }
 }
 
@@ -919,11 +931,7 @@ pub(crate) fn takes_keyframes(name: &str) -> Result<(), CommandError> {
         return Ok(());
     }
     fixed_param(name, "/param")?;
-    Err(err(
-        "fx.notAnimatable",
-        format!("`{name}` takes no keyframes"),
-        json!({ "pointer": "/param", "param": name }),
-    ))
+    Err(err("fx.notAnimatable", format!("`{name}` takes no keyframes"), json!({ "pointer": "/param", "param": name })))
 }
 
 /// A frame of a block checked against the ones it may have there.

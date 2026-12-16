@@ -293,7 +293,9 @@ fn write(b: &mut Block, given: &[(&'static Param, Given)], at: Where) -> bool {
         _ => None,
     };
     let mut made = false;
-    if let Some(t) = key.filter(|_| matches!(at, Where::Key(_)) || given.iter().any(|(_, g)| matches!(g, Given::Number(_)))) {
+    if let Some(t) =
+        key.filter(|_| matches!(at, Where::Key(_)) || given.iter().any(|(_, g)| matches!(g, Given::Number(_))))
+    {
         made = !was.contains(&t);
         for p in BLOCK_VALUES {
             let value = given.iter().find_map(|(q, g)| match g {

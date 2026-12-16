@@ -56,13 +56,13 @@ mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
 mod particles;
-mod preview_cache;
 mod persistence;
 /// The interactive-target rule for a person's contextual edits from keys, panels and menus (ruling D-83 item 3).
 pub(crate) mod person;
 mod planar;
 mod prechecks;
 mod prefs;
+mod preview_cache;
 mod rules;
 mod run;
 mod runs;

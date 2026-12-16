@@ -18,8 +18,8 @@ use tt_model::entities::scene::TreeNode;
 use tt_model::value::Point2;
 use tt_registry::{CommandError, codes, command};
 
-use super::fx_block::BlockOut;
 use super::anim_common::{ChannelEdit, eval_error, evaluator, frame_of};
+use super::fx_block::BlockOut;
 use super::fx_block_values as block;
 use super::fx_params::{BLOCK_VALUES, FxType, Param, check_axes};
 use super::fx_values::{At, Frames, Fx, Given, Reading, effect_id, given, own_parameters, store, write, wrong_type};
@@ -1058,7 +1058,8 @@ pub(crate) fn fx_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingOut, C
     if new_run < run && !p.scale_keys {
         removed.extend(fx.keyed().into_iter().filter(|f| i64::from(*f) > new_run).map(|f| fx.scene_frame(f)));
         if fx.ty.is_particles() {
-            let start = u32::try_from(p.start_frame.unwrap_or_else(|| e.start().map_or(1, i64::from))).map_err(internal)?;
+            let start =
+                u32::try_from(p.start_frame.unwrap_or_else(|| e.start().map_or(1, i64::from))).map_err(internal)?;
             let length = u32::try_from(new_run).map_err(internal)?;
             let cut = super::fx_block::retimed(e, (start, length), false, false)?;
             removed.extend(cut.dropped.iter().flat_map(|d| d.frames.iter().map(|f| i64::from(*f))));

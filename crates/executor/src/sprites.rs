@@ -192,7 +192,12 @@ mod tests {
                 tt_model::Id::parse(&c.id).unwrap();
                 assert!(ids.insert(c.id.as_str()) && !c.name.is_empty(), "{}", c.id);
                 assert_eq!(c.kind == SwatchKind::Solid, matches!(c.value, SwatchValue::Solid(_)), "{}", c.id);
-                assert_eq!(c.kind == SwatchKind::RadialGradient, matches!(c.value, SwatchValue::Gradient(_)), "{}", c.id);
+                assert_eq!(
+                    c.kind == SwatchKind::RadialGradient,
+                    matches!(c.value, SwatchValue::Gradient(_)),
+                    "{}",
+                    c.id
+                );
             }
             let least = if s.fits(ParticleType::Fog) || s.fits(ParticleType::Cloud) { 20 } else { 3 };
             assert!(s.variants.len() >= least, "{}: {}", s.id, s.variants.len());

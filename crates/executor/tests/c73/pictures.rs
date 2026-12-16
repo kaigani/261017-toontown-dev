@@ -99,7 +99,8 @@ fn cases() -> Vec<Case> {
         let name = variant.map_or_else(|| ty.to_owned(), |v| format!("{ty}-{v}"));
         let make = move |h: &ExecutorHandle| {
             // A fall that has reached the picture.
-            let fixed = if matches!(ty, "rain" | "snow" | "hail") { json!({ "simulationStart": -90 }) } else { json!({}) };
+            let fixed =
+                if matches!(ty, "rain" | "snow" | "hail") { json!({ "simulationStart": -90 }) } else { json!({}) };
             block(h, ty, variant, fixed);
         };
         // Bubbles rise into the picture from under it, rockets burst, smoke climbs.

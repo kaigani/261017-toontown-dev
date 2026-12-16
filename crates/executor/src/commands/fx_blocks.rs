@@ -235,8 +235,7 @@ impl Block {
         let mut gone = BTreeSet::new();
         for p in self.dynamic.values_mut() {
             let DynamicParam::Keyframes { keyframes } = p else { continue };
-            let outside: Vec<u32> =
-                keyframes.iter().map(|k| k.frame).filter(|f| *f < first || *f > last).collect();
+            let outside: Vec<u32> = keyframes.iter().map(|k| k.frame).filter(|f| *f < first || *f > last).collect();
             if outside.is_empty() {
                 continue;
             }
@@ -473,10 +472,7 @@ mod tests {
         // The pre-roll keeps its length; the keyframes stay where they are.
         assert_eq!(b.list[0].fixed.simulation_start, -9);
         assert_eq!(b.list[0].keyed(), BTreeSet::from([15, 20]));
-        assert_eq!(
-            b.changed,
-            [(id(2), Changed::EarlierStart), (id(2), Changed::Index), (id(3), Changed::Index)]
-        );
+        assert_eq!(b.changed, [(id(2), Changed::EarlierStart), (id(2), Changed::Index), (id(3), Changed::Index)]);
         assert_eq!(b.remove(1), Some(id(2)));
         assert_eq!(spans(&b), [(1, 30)]);
         assert_eq!(b.remove(0), None);

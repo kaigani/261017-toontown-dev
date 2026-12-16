@@ -1465,7 +1465,9 @@ pub(crate) fn run(
         && let Some(v) = m.get("view").and_then(|v| serde_json::from_value::<Point>(v.clone()).ok())
     {
         let objects = core
-            .with_lent_session(|cx| crate::commands::inspect::view_hit_list(cx, Some(&view_id), v, crate::commands::inspect::Steps::Kept))
+            .with_lent_session(|cx| {
+                crate::commands::inspect::view_hit_list(cx, Some(&view_id), v, crate::commands::inspect::Steps::Kept)
+            })
             .and_then(Result::ok)
             .unwrap_or_default();
         m.insert("objects".into(), serde_json::to_value(objects).unwrap_or(Value::Null));
