@@ -549,10 +549,10 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
         }
         "snow-current" | "snow-two-blocks" | "snow-outside" => {
             let snow = "scene:\"Intro\"/element:\"Snow\"";
-            if state == "snow-two-blocks" {
+            if part == "snow-two-blocks" {
                 ok(h, "fx.block.add", json!({ "effectId": snow, "frame": 10 }));
             }
-            let frame = if state == "snow-outside" { 60 } else { 1 };
+            let frame = if part == "snow-outside" { 60 } else { 1 };
             ok(h, "app.context.set", json!({ "elementId": snow, "frame": frame }));
         }
         "locked-drawing" => ok(h, "element.drawingLock.set", json!({ "locked": true })),

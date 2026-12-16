@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use tt_render::scope::{Batch, ColourTransform, Node, Scope, ScopeKind, Stamp, fit};
+use tt_render::scope::{Batch, ColourTransform, Node, Scope, ScopeKind, Stamp, Variant, fit};
 use tt_render::{El, Item, Options, Paint, Rgba, Rule, render_nodes};
 
 const CLEAR: Rgba = [0; 4];
@@ -128,6 +128,31 @@ fn a_scope_around_a_batch_loses_nothing_at_the_edge() {
         assert_ne!(got, draw(96, SKY, &[]));
         assert_eq!(got, draw(96, SKY, &whole), "{kind:?}");
     }
+}
+
+/// A piece of a broken picture is the picture inside its outline, as a clip by the same outline gives it; a fading one
+/// is one picture still. The control, the sprite uncut, differs.
+#[test]
+fn a_cut_place_is_the_picture_inside_its_outline() {
+    let outline = vec![El::MoveTo(-9.0, -8.0), El::LineTo(7.5, -5.0), El::LineTo(3.0, 6.5), El::LineTo(-6.0, 4.0)];
+    let cut =
+        |p: Stamp| Node::Batch(Batch { variants: vec![Variant::piece(&sprite(), outline.clone())], places: vec![p] });
+    for p in [at(48.0, 48.0, 0.0, 2.0, 1.0), at(40.3, 51.7, 0.6, 2.3, 1.0), at(47.1, 46.2, 2.2, 1.7, 0.4)] {
+        let mask = Item::Fill { path: outline.clone(), rule: Rule::EvenOdd, paint: Paint::Solid([255; 4]) };
+        let mask = vec![Node::Items(vec![Item::Layer { transform: p.transform, items: vec![mask] }])];
+        let clip = ScopeKind::Clip { mask, inverted: false };
+        let clipped = Node::Scope(Scope { kind: clip, bounds: [0, 0, 96, 96], nodes: vec![faded_drawing(p)], tag: 0 });
+        for ground in [CLEAR, SKY] {
+            let (got, want) = (draw(96, ground, &[cut(p)]), draw(96, ground, std::slice::from_ref(&clipped)));
+            assert!(most(&got, &want) <= 2, "{p:?} on {ground:?}: {}", most(&got, &want));
+            let uncut = draw(96, ground, &[batch(vec![sprite()], vec![p])]);
+            assert!(most(&uncut, &want) > 30, "the control differs: {}", most(&uncut, &want));
+        }
+    }
+    // A piece beside everything the picture has is nothing, and no error.
+    let beside = vec![El::MoveTo(50.0, 50.0), El::LineTo(60.0, 50.0), El::LineTo(55.0, 60.0)];
+    let none = Batch { variants: vec![Variant::piece(&sprite(), beside)], places: vec![at(20.0, 20.0, 0.0, 1.0, 1.0)] };
+    assert_eq!(draw(96, SKY, &[Node::Batch(none)]), draw(96, SKY, &[]));
 }
 
 /// What a frame of 3,000 fading drops costs beside 3,000 opaque ones (`--nocapture`); no bound here (D-45).

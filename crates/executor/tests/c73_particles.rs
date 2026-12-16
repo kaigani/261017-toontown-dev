@@ -4,12 +4,17 @@
 
 mod common;
 
+#[path = "c13_support/mod.rs"]
+#[allow(dead_code, reason = "shared")]
+mod c13_support;
 #[path = "c72/support.rs"]
 #[allow(dead_code, reason = "shared with c72_effects")]
 mod support;
 
 #[path = "c73/blocks.rs"]
 mod c73a_blocks;
+#[path = "c73/determinism.rs"]
+mod c73a_determinism;
 #[path = "c73/presets.rs"]
 mod c73a_presets;
 #[path = "c73/reads.rs"]

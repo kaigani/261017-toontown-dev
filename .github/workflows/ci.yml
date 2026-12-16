@@ -140,6 +140,7 @@ jobs:
             --skip c71a_ \
             --skip c72a_ \
             --skip c72b_ \
+            --skip c73a_ \
             --skip stroke_set_and_delete_match_the_oracle \
             --skip segment_cut_matches_the_oracle \
             --skip region_erase_matches_the_oracle \
@@ -284,6 +285,13 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then PY=python; fi
           $PY -I scripts/check-availability-inventory.py
 
+      # M7 C7.3a (design note 6 §7): the particles' sprite sets are what their script makes.
+      - name: Particle sprite sets
+        run: |
+          PY=python3
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; fi
+          $PY -I scripts/gen-sprites.py --check
+
       # M4 C4.3b round 1 (C43B-R1S-08): the Camera view measurement's assessment fails an incomplete measurement, on
       # fixtures.
       - name: Camera measurement assessment
@@ -362,7 +370,7 @@ jobs:
         # Ruling D-46 item 4 (D-45): their timing figures, uploaded below.
         env:
           TT_TIMING_DIR: ${{ github.workspace }}/target/evidence/timing
-        run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state --test c63a_argument_sweep --test c63a_prechecks --test c63a_skin_jobs --test c63a_skin_render --test c63a_structure --test c63a_bones --test c63a_bone_tools --test c63a_kinematics --test c63a_fixes --test c63a_locks --test c63b_bone_click --test c63b_bone_preview --test c63b_influence_zone --test c63b_skeleton_delete --test c63b_skeleton_place --test c63b_skin_bound --test c63b_skin_fold --test c63b_skin_outline --test c63b_skin_prepare --test c63b_window_fixtures --test c63b_fill_grid --test c63b_r2_sparse --test c63b_r2_surfaces --test c63b_r2_structure --test c63b_r3_geometry --test c63b_r3_invariants --test c42 --test c42b_r1_review --test c12_r1_contracts --test c71_colour --test c71_argument_sweep --test c71_gesture --test c72_effects --test c72_argument_sweep
+        run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state --test c63a_argument_sweep --test c63a_prechecks --test c63a_skin_jobs --test c63a_skin_render --test c63a_structure --test c63a_bones --test c63a_bone_tools --test c63a_kinematics --test c63a_fixes --test c63a_locks --test c63b_bone_click --test c63b_bone_preview --test c63b_influence_zone --test c63b_skeleton_delete --test c63b_skeleton_place --test c63b_skin_bound --test c63b_skin_fold --test c63b_skin_outline --test c63b_skin_prepare --test c63b_window_fixtures --test c63b_fill_grid --test c63b_r2_sparse --test c63b_r2_surfaces --test c63b_r2_structure --test c63b_r3_geometry --test c63b_r3_invariants --test c42 --test c42b_r1_review --test c12_r1_contracts --test c71_colour --test c71_argument_sweep --test c71_gesture --test c72_effects --test c72_argument_sweep --test c73_particles --test c73_goldens --test c73_argument_sweep
 
       # M7 C7.2a, ruling G-8: the final renderer's scopes (`check` skips the `c72a_` modules).
       - name: The final renderer's scopes (debug)
@@ -373,7 +381,7 @@ jobs:
       # thread, with the hooks that delay the renderer and bound the cache. M7 C7.2b: `c72b_window`, whole, with the
       # hook that holds a picture at a gate.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window --test c73_preview
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -817,7 +825,7 @@ jobs:
           save-if: false
 
       - name: Golden images and PNG sequences (release)
-        run: cargo test --release --locked -p tt-executor --test c33_goldens --test c33_range --test c33_bitmap --test c72_effects
+        run: cargo test --release --locked -p tt-executor --test c33_goldens --test c33_range --test c33_bitmap --test c72_effects --test c73_goldens --test c73_particles
 
       # C3.3 closure budget ruling: the reviewer's 4096-case anchor-group corpus and deep/broad scene, skipped in `check`.
       - name: Reviewer render corpora (release)

@@ -12,6 +12,8 @@ mod examples;
 #[allow(dead_code, reason = "shared with c72_effects")]
 mod support;
 
+#[path = "c73/others.rs"]
+mod c73a_others;
 #[path = "c73/preview.rs"]
 mod c73a_preview;
 #[path = "c73/preview_reach.rs"]
