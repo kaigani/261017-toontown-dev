@@ -3,8 +3,8 @@
 Usage: python scripts/c71b-captures.py <toontown binary, absolute> <out dir>
 
 Windows only, real clicks: the colour editor on a solid, a linear and a radial gradient and a texture, the colour
-chooser in Element Colours, Preferences and the Properties page, and both tint dialogs; the main window once more at
-the least size the application allows. Judges nothing: `c71b-layout-check.py` does.
+chooser in Element Colours, Preferences and the Properties page, both tint dialogs, and both forms of the editor with
+a refused name. Judges nothing: `c71b-layout-check.py` does.
 """
 
 from __future__ import annotations
@@ -69,6 +69,29 @@ async def wait(page, ident: str) -> None:
     raise RuntimeError(f"{ident} is not shown")
 
 
+# The layout before ruling G-37 item 3: everything in the window scrolls, the buttons too.
+BEFORE = (".colour-editor-window .float-body { overflow: auto !important } .colour-editor { height: auto !important } "
+          ".colour-editor-body { flex: none !important; overflow: visible !important }")
+
+
+async def refused(editor, form: str, path: Path) -> None:
+    """An empty name refused: the picture, and where the buttons are, in this layout and in the one before G-37 item 3."""
+    editor.js("""(() => { const f = document.querySelector('[data-tt-id="%s.name"]');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, '');
+        f.dispatchEvent(new Event('input', { bubbles: true })); return true })()""" % form)
+    await asyncio.sleep(0.3)
+    editor.js("(() => { document.querySelector('[data-tt-id=\"%s.ok\"]').click(); return true })()" % form)
+    await asyncio.sleep(0.8)
+    shot(editor, path)
+    below = """(() => innerHeight - document.querySelector('[data-tt-id="%s.ok"]').getBoundingClientRect().bottom)()""" % form
+    now = editor.js(below)
+    editor.js("(() => { const s = document.createElement('style'); s.id = 'before'; s.textContent = %s; "
+              "document.head.append(s); return true })()" % json.dumps(BEFORE))
+    before = editor.js(below)
+    editor.js("(() => { document.getElementById('before').remove(); return true })()")
+    print(f"{form}: OK ends {now:.0f} px above the window's lower edge; in the layout before, {before:.0f}", flush=True)
+
+
 async def session(d: dict, out: Path) -> None:
     async with contextlib.AsyncExitStack() as stack:
         client = await stack.enter_async_context(e2e.httpx2.AsyncClient(
@@ -93,7 +116,8 @@ async def session(d: dict, out: Path) -> None:
         cloth(out / "cloth.png")
         made = {}
         stops = [{"position": 0, "rgba": "#C02020FF"}, {"position": 0.5, "rgba": "#F0E040FF"}, {"position": 1, "rgba": "#2040C080"}]
-        for name, kind, value in (("Coat", "solid", {"rgba": "#3A7BD5A0"}), ("Sky", "linearGradient", {"stops": stops}),
+        for name, kind, value in (("Ink", "solid", {"rgba": "#000000FF"}), ("Coat", "solid", {"rgba": "#3A7BD5A0"}),
+                                  ("Sky", "linearGradient", {"stops": stops}),
                                   ("Glow", "radialGradient", {"stops": stops}),
                                   ("Cloth", "texture", {"image": str(out / "cloth.png")})):
             made[name] = (await cmd("colour.swatch.create", {"paletteId": pal, "name": name, "kind": kind, "value": value}))["colourId"]
@@ -106,6 +130,9 @@ async def session(d: dict, out: Path) -> None:
             editor = d39.Cdp(d39.CDP_PORT, surface="colourEditor")
             await asyncio.sleep(0.5)
             shot(editor, out / f"editor-{name.lower()}.png")
+            if name in ("Coat", "Cloth"):
+                await refused(editor, "colourEditor" if name == "Coat" else "textureProperties",
+                              out / f"editor-{name.lower()}-name-refused.png")
         await cmd("colour.editor.close", {"commit": False})
 
         for item, ident in (("tintOffset", "colour.tintOffset"), ("tintBlend", "colour.tintBlend")):

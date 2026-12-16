@@ -1168,6 +1168,10 @@ select:focus-visible {
   gap: 8px;
   min-height: 0;
   overflow: auto;
+
+  /* It reaches the window's edges, so a focus ring and the marker at the area's edge are not cut. */
+  margin: -10px -10px -4px;
+  padding: 10px 10px 4px;
 }
 
 .colour-editor > .dialog-buttons {
