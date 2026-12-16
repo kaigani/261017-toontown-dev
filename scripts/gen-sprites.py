@@ -174,7 +174,7 @@ def sprites(ident, name, types, colours, variants):
             "radialGradient", {"stops": [{"position": at, "rgba": c} for at, c in value]})
         swatches.append({"id": f"col_sprites_{key}_{i}", "name": label, "kind": kind, "value": v})
     SETS.append({"id": f"builtin.sprites.{ident}", "name": name, "types": list(types),
-                 "palette": {"id": f"pal_sprites_{key}", "name": f"Sprites: {name}", "swatches": swatches},
+                 "palette": {"id": f"pal_sprites_{key}", "name": f"{name} Sprites", "swatches": swatches},
                  "variants": variants})
 
 

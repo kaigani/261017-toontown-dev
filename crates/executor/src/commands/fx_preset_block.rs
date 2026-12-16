@@ -353,15 +353,20 @@ fn install(cx: &mut Cx, set: &SpriteSet) -> Result<(), CommandError> {
 
 /// The seed of every thumbnail without one of its own.
 const SEED: u32 = 7;
-/// The width a thumbnail shows, in fields: a region of a type's own size.
-const ACROSS: f64 = 16.0;
+/// The width a thumbnail shows, in fields: a region of a type's own size, and a splash, which fills little of it, closer.
+const fn across(ty: ParticleType) -> f64 {
+    if matches!(ty, ParticleType::Splash) { 11.0 } else { 16.0 }
+}
 /// How far back it is seen from, in fields, with an angle to match: little of the region's depth shows.
 const AWAY: f64 = 60.0;
 
 /// The frame a preset's picture shows, from the block's first frame as 1: where a fall has filled the region and a burst
 /// is open.
-const fn shown(ty: ParticleType) -> u32 {
-    match ty {
+fn shown(kind: Kind) -> u32 {
+    match kind.ty() {
+        // After the first rockets have burst; after the first meteors have come into the picture.
+        ParticleType::Explosion if kind.variant() == Some("fireworks") => 40,
+        ParticleType::Celestial if kind.variant() == Some("meteorRain") => 30,
         ParticleType::Fog | ParticleType::Cloud => 1,
         ParticleType::Shatter => 9,
         ParticleType::Explosion | ParticleType::Celestial => 12,
@@ -371,11 +376,16 @@ const fn shown(ty: ParticleType) -> u32 {
     }
 }
 
+/// What is behind the particles of a thumbnail without a background: white snow, pale mist and dark smoke all show on it.
+pub(super) const PAPER: [u8; 4] = [0x9A, 0xA8, 0xB8, 0xFF];
+
 /// How much larger its sprites are in a thumbnail, so that a drop is seen at all.
 const fn enlarged(ty: ParticleType) -> f64 {
     match ty {
         ParticleType::Fog | ParticleType::Cloud | ParticleType::Shatter => 1.0,
-        ParticleType::Rain | ParticleType::Snow | ParticleType::Hail => 3.0,
+        ParticleType::Rain | ParticleType::Snow | ParticleType::Hail | ParticleType::Magic | ParticleType::Splash => {
+            3.0
+        }
         _ => 2.0,
     }
 }
@@ -395,7 +405,7 @@ pub(super) fn picture(
     let id = ID.get_or_init(|| IdGenerator::seeded(1, 1).next(ObjectType::ParticleBlock).ok());
     let id = id.clone().ok_or_else(|| internal("an id"))?;
     let kind = kind(p, "/presetId")?;
-    let frame = shown(kind.ty());
+    let frame = shown(kind);
     let mut b = Block::new(id, kind, SEED, 1, frame);
     put(&mut b, p)?;
     let Some(set) = set_of(&b) else { return Ok(Vec::new()) };
@@ -409,7 +419,7 @@ pub(super) fn picture(
     let input = std::sync::Arc::new(particles::input(&b, kind, 0, of.count()));
     let frame = i32::try_from(frame).map_err(internal)?;
     let stepped = particles::stepped(doc, cache, &of, &input, frame)?;
-    let fov = 2.0 * tt_anim::num::atan_deg(ACROSS / 2.0 / AWAY);
+    let fov = 2.0 * tt_anim::num::atan_deg(across(kind.ty()) / 2.0 / AWAY);
     let view = CameraView::new(&Mat4::translate(0.0, 0.0, AWAY), fov, f64::from(width), f64::from(height));
     let places = particles::stamps(&stepped, &Mat4::IDENTITY, &view);
     let variants: Vec<Variant> = match &stepped.broken {

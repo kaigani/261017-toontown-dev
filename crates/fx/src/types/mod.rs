@@ -138,7 +138,7 @@ impl Kind {
                 defaults(1200, 96, true, [1600.0, 1200.0, 1200.0], FLOOR, values(12.0, 30.0, [26.0, 38.0], UP))
             }
             (T::Shatter, _) => {
-                defaults(400, -1, true, [1600.0, 1200.0, 1200.0], FLOOR, values(1.0, 25.0, [6.0, 18.0], NONE))
+                defaults(160, -1, true, [1600.0, 1200.0, 1200.0], FLOOR, values(1.0, 25.0, [6.0, 18.0], NONE))
             }
             // Bubbles, radiating, spinning and circling stars; glitter.
             (T::Magic, 1) => {

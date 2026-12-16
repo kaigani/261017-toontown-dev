@@ -187,6 +187,7 @@ fn every_action_variant_comes_in_three_strengths() {
 fn every_preset_has_sprites_of_its_type_and_a_picture_of_its_own() {
     let h = fixture();
     let mut seen: BTreeMap<String, String> = BTreeMap::new();
+    let (mut thin, mut alike) = (Vec::new(), Vec::new());
     for ty in NATURE.iter().chain(&ACTION) {
         let sets = ok(&h, "fx.spriteSet.list", json!({ "particleType": ty }));
         let fit: BTreeSet<&str> =
@@ -200,15 +201,17 @@ fn every_preset_has_sprites_of_its_type_and_a_picture_of_its_own() {
             let bytes = tt_persist::b64::decode(&png).unwrap();
             let (pixels, (w, hh)) = decoded(&bytes);
             assert_eq!((w, hh), (96, 72), "{id}");
-            let painted = pixels.chunks_exact(4).filter(|c| **c != [0xF4, 0xF4, 0xF4, 0xFF]).count();
-            assert!(painted >= 60, "{id}: {painted} pixels painted");
+            let painted = pixels.chunks_exact(4).filter(|c| **c != [0x9A, 0xA8, 0xB8, 0xFF]).count();
+            thin.extend((painted < 60).then(|| format!("{id} {painted}")));
             if let Some(dir) = std::env::var_os("TT_THUMBNAILS") {
                 std::fs::write(std::path::Path::new(&dir).join(format!("{id}.png")), &bytes).unwrap();
             }
             let other = seen.insert(png, id.clone());
-            assert_eq!(other, None, "{id} has the picture of another");
+            alike.extend(other.map(|o| format!("{id} {o}")));
         }
     }
+    assert!(thin.is_empty(), "too little to see: {thin:?}");
+    assert!(alike.is_empty(), "the same picture: {alike:?}");
 }
 
 fn decoded(png: &[u8]) -> (Vec<u8>, (u32, u32)) {
@@ -224,7 +227,11 @@ fn decoded(png: &[u8]) -> (Vec<u8>, (u32, u32)) {
 fn a_preset_makes_a_block_its_own_and_keeps_its_frames() {
     let h = fixture();
     let (id, b) = made(&h, "rain");
-    ok(&h, "fx.block.set", json!({ "blockId": b, "values": { "areaDepth": 12, "fade": true, "background": "darkSkyGradient" } }));
+    ok(
+        &h,
+        "fx.block.set",
+        json!({ "blockId": b, "values": { "areaDepth": 12, "fade": true, "background": "darkSkyGradient" } }),
+    );
     ok(&h, "fx.keyframe.add", json!({ "effectId": id, "frame": 9, "values": { "intensity": 70 } }));
     let before = block(&h, &id);
     let r = one_step(&h, &|h| block(h, &id), || apply(&h, &id, "builtin.hail.storm"));
@@ -328,7 +335,10 @@ fn a_saved_block_comes_back_the_same() {
     let body = json!({ "effectType": "actionParticles", "particleType": "magic" });
     ok(&h, "fx.preset.create", json!({ "name": "Mine", "body": body }));
     let body = json!({ "effectType": "actionParticles", "particleType": "fire" });
-    assert_eq!(asks(&h, "fx.preset.create", json!({ "name": "Mine", "body": body }))["name"], json!("Mine"));
+    assert_eq!(
+        asks(&h, "fx.preset.create", json!({ "name": "Mine", "body": body }))["consequences"]["name"],
+        json!("Mine")
+    );
 }
 
 /// What a body may not have, each with its place.
@@ -405,7 +415,7 @@ fn a_particle_preset_goes_through_a_file() {
     let path = path.to_str().unwrap();
     ok(&h, "fx.preset.export", json!({ "presetIds": [p], "path": path }));
     let was = preset(&h, &p);
-    ok(&h, "fx.preset.delete", json!({ "presetId": p }));
+    ok(&h, "fx.preset.delete", json!({ "presetId": p, "confirm": true }));
     let back = ok(&h, "fx.preset.import", json!({ "path": path }))["presetIds"][0].as_str().unwrap().to_owned();
     std::fs::remove_file(path).unwrap();
     std::fs::remove_dir(&dir).unwrap();
@@ -425,7 +435,12 @@ fn a_block_can_start_from_a_preset() {
     apply(&h, &then, "builtin.snow.blizzard");
     let want = look(block(&h, &then));
     let p = json!({ "startFrame": 5, "duration": 24, "presetId": "builtin.snow.blizzard" });
-    let whole = one_step(&h, &|h| json!(palettes(h)), || effect(&h, "natureParticles", p));
+    {
+        // The palette of the sprites goes with the effect's one step.
+        let h = fixture();
+        one_step(&h, &|h| json!(palettes(h)), || effect(&h, "natureParticles", p.clone()));
+    }
+    let whole = effect(&h, "natureParticles", p);
     assert_eq!(look(block(&h, &whole)), want, "presetId of the call");
     let spec = json!({ "presetId": "builtin.snow.blizzard", "static": { "duration": 24 } });
     let blocks = effect(&h, "natureParticles", json!({ "startFrame": 5, "blocks": [spec] }));

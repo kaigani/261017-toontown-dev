@@ -126,15 +126,16 @@ pub(crate) struct Preset {
     /// Particle presets: the background.
     #[serde(default)]
     pub background: Option<String>,
-    /// Particle presets: a fixed seed.
+    /// Particle presets: a fixed seed, 0 to 4294967295.
     #[serde(default)]
+    #[schemars(range(min = 0, max = 4_294_967_295_u32))]
     pub seed: Option<u32>,
     /// The version of this form: 1.
     #[serde(default = "version")]
-    version: u32,
+    pub(super) version: u32,
     /// A PNG in base64, with `includeThumbnail` (ignored in a body given to a command or read from a file).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    thumbnail: Option<String>,
+    pub(super) thumbnail: Option<String>,
 }
 
 fn version() -> u32 {
@@ -707,12 +708,12 @@ pub(crate) fn fx_preset_get(cx: &mut Cx, p: GetParams) -> Result<Preset, Command
     if p.include_thumbnail {
         // A particle preset is stepped to the frame its picture shows.
         return cx.read_off(move |cx| {
-            let nodes = if preset.effect_type.is_particles() {
-                block::picture(cx.document()?, &cx.planar_cache(), &preset, THUMB)?
+            let (nodes, paper) = if preset.effect_type.is_particles() {
+                (block::picture(cx.document()?, &cx.planar_cache(), &preset, THUMB)?, block::PAPER)
             } else {
-                sampled(&preset)
+                (sampled(&preset), PAPER)
             };
-            preset.thumbnail = Some(drawn(nodes)?);
+            preset.thumbnail = Some(drawn(nodes, paper)?);
             Ok(preset)
         });
     }
@@ -1431,17 +1432,20 @@ fn sampled(p: &Preset) -> Vec<Node> {
     }
 }
 
+/// What is behind a thumbnail's sample.
+const PAPER: [u8; 4] = [0xF4, 0xF4, 0xF4, 0xFF];
+
 /// A thumbnail's nodes drawn by the final renderer as a base64 PNG.
 ///
 /// # Errors
 /// `render.failed`; `command.timeout` when the caller no longer waits.
-fn drawn(mut nodes: Vec<Node>) -> Result<String, CommandError> {
+fn drawn(mut nodes: Vec<Node>, paper: [u8; 4]) -> Result<String, CommandError> {
     super::render::observe_cancel()?;
     let failed = |e: String| err("render.failed", e, json!({}));
     tt_render::scope::fit(&mut nodes, [0, 0, THUMB.0 as i32, THUMB.1 as i32]);
     let options = tt_render::Options::default();
-    let pixels = tt_render::render_nodes(THUMB, [0xF4, 0xF4, 0xF4, 0xFF], &nodes, options, &mut |_| Ok(()))
-        .map_err(|e| failed(e.to_string()))?;
+    let pixels =
+        tt_render::render_nodes(THUMB, paper, &nodes, options, &mut |_| Ok(())).map_err(|e| failed(e.to_string()))?;
     let png = tt_render::encode_png(&pixels, THUMB.0, THUMB.1).map_err(|e| failed(e.to_string()))?;
     Ok(tt_persist::b64::encode(&png))
 }
@@ -1456,7 +1460,7 @@ mod tests {
     fn every_built_in_preset_is_valid_and_has_its_own_picture() {
         let all: Vec<&Preset> = builtins().iter().filter(|p| !p.effect_type.is_particles()).collect();
         assert_eq!(all.len(), 15, "a preset of the table was dropped by its check");
-        let pictures: BTreeSet<String> = all.iter().map(|p| drawn(sampled(p)).unwrap()).collect();
+        let pictures: BTreeSet<String> = all.iter().map(|p| drawn(sampled(p), PAPER).unwrap()).collect();
         assert_eq!(pictures.len(), all.len(), "two presets have the same picture");
         for p in all {
             assert_eq!(p.source, Source::Builtin);
