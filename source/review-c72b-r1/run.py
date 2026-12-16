@@ -105,7 +105,7 @@ async def main(n):
     work=RUNTIME/f'step{n:02}';work.mkdir(parents=True,exist_ok=True);user=work/'user';(user/'Settings').mkdir(parents=True,exist_ok=True)
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':False}}
     (user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8',newline='\n')
-    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n==114 else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
+    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n==114 else '')+(' --use-angle=swiftshader --enable-unsafe-swiftshader' if n==120 else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/('webview-software' if n==120 else 'webview'))
     if n==12:
         import subprocess
         (work/'discovery.json').unlink(missing_ok=True)
@@ -124,8 +124,8 @@ async def main(n):
             test=L.Test(D.Table(session,None,work,work),n)
             test.page.record()
             if n==120:
-                hook='''(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,options){if(kind==='webgl2'&&options?.failIfMajorPerformanceCaveat){window.__reviewReportedSoftware=true;return null}return get.call(this,kind,options)};const finish=WebGL2RenderingContext.prototype.finish;WebGL2RenderingContext.prototype.finish=function(...args){const out=finish.apply(this,args);if(window.__reviewSlow){const until=performance.now()+120;while(performance.now()<until){}window.__reviewSlowFrames++}return out};window.__reviewSlow=false;window.__reviewSlowFrames=0})()'''
-                test.page.call('Page.addScriptToEvaluateOnNewDocument',{'source':hook});test.page.call('Page.reload',{});await asyncio.sleep(2)
+                hook='''(()=>{const probe=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});window.__reviewReportedSoftware=probe===null;probe?.getExtension('WEBGL_lose_context')?.loseContext();const finish=WebGL2RenderingContext.prototype.finish;WebGL2RenderingContext.prototype.finish=function(...args){const out=finish.apply(this,args);if(window.__reviewSlow){const until=performance.now()+120;while(performance.now()<until){}window.__reviewSlowFrames++}return out};window.__reviewSlow=false;window.__reviewSlowFrames=0})()'''
+                test.page.js(hook)
             await fixture(test);await run(test,n)
     except Exception as ex:
         if test:
