@@ -98,23 +98,27 @@ fn cases() -> Vec<Case> {
     for (ty, variant) in kinds() {
         let name = variant.map_or_else(|| ty.to_owned(), |v| format!("{ty}-{v}"));
         let make = move |h: &ExecutorHandle| {
-            block(h, ty, variant, json!({}));
+            // A fall that has reached the picture.
+            let fixed = if matches!(ty, "rain" | "snow" | "hail") { json!({ "simulationStart": -90 }) } else { json!({}) };
+            block(h, ty, variant, fixed);
         };
-        out.push((name, Box::new(make), 16));
+        // Bubbles rise into the picture from under it, rockets burst, smoke climbs.
+        let late = matches!(variant, Some("bubbles" | "fireworks" | "meteorRain" | "smoke"));
+        let frame = if late { 44 } else { 16 };
+        out.push((name, Box::new(make), frame));
     }
     let mut case = |name: &str, frame: i64, make: fn(&ExecutorHandle)| {
         out.push((name.to_owned(), Box::new(make), frame));
     };
     case("on-a-dark-sky", 16, |h| {
-        block(h, "snow", None, json!({ "background": "darkSkyGradient" }));
+        block(h, "snow", None, json!({ "background": "darkSkyGradient", "simulationStart": -90 }));
     });
     case("on-a-light-sky", 16, |h| {
         block(h, "hail", None, json!({ "background": "lightSkyGradient" }));
     });
     // Half of them are fading at any frame, each as one picture.
     case("fading", 24, |h| {
-        let (_, b) = block(h, "magic", Some("bubbles"), json!({ "fade": true, "lifetimeFrames": 12 }));
-        ok(h, "fx.params.set", json!({ "blockId": b, "frame": 1, "values": { "scale": 300 } }));
+        block(h, "magic", Some("radiatingStars"), json!({ "fade": true, "lifetimeFrames": 12 }));
     });
     // Puffs that stand half outside the frame, under each scope.
     case("blurred-at-the-edge", 10, |h| {
@@ -130,8 +134,8 @@ fn cases() -> Vec<Case> {
         ok(h, "anim.transform.set", at);
         ok(h, "fx.paramElement.add", json!({ "effectId": clip, "slot": "mask", "elementIds": [hole] }));
     });
-    case("shadow-at-the-edge", 24, |h| {
-        let (id, _) = block(h, "magic", Some("bubbles"), json!({ "background": "lightSkyGradient" }));
+    case("shadow-at-the-edge", 10, |h| {
+        let (id, _) = block(h, "cloud", None, json!({}));
         let shade = over(h, "dropShadow", "Shade", &id, json!({ "colour": "#102030FF", "opacity": 70 }));
         ok(h, "fx.dropShadow.transform.set", json!({ "effectId": shade, "offset": { "x": 1.5, "y": -1 } }));
     });
@@ -156,7 +160,7 @@ fn cases() -> Vec<Case> {
         let cracks = artwork(h, "Cracks", 300.0, true);
         for (x, y) in [(-200.0, -250.0), (-40.0, -60.0)] {
             let (from, to) = (json!({ "x": x, "y": y }), json!({ "x": x + 260.0, "y": y + 230.0 }));
-            let p = json!({ "elementId": cracks, "frame": 1, "from": from, "to": to, "layer": "current" });
+            let p = json!({ "elementId": cracks, "frame": 1, "from": from, "to": to, "layer": "auto" });
             ok(h, "draw.rectangle.add", p);
         }
         attach(h, &id, &[&pane, &cracks]);

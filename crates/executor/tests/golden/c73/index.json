@@ -1,0 +1,162 @@
+{
+  "blurred-at-the-edge": {
+    "frame": 10,
+    "sha256": "af807608c1ac78bff9d3218defa2cf185538ab7027d7c36d0b18d6e012b76469",
+    "bytes": 52135
+  },
+  "celestial-fireBurst": {
+    "frame": 16,
+    "sha256": "2ba2349b73ad7cb3df19b8f716a021afe959a9cab0524df2731ee6124afe13ed",
+    "bytes": 35082
+  },
+  "celestial-lightBurst": {
+    "frame": 16,
+    "sha256": "601c88405076a19131271f950979d20e20f54867a5bbbf94b2aa04aa0124f7ff",
+    "bytes": 26310
+  },
+  "celestial-meteorRain": {
+    "frame": 44,
+    "sha256": "cd9859f262bf4f99c168fdd6c04aff887aa65cc079629ef7fa5881e9203554db",
+    "bytes": 11312
+  },
+  "clipped-at-the-edge": {
+    "frame": 10,
+    "sha256": "de6cdf9c4639923ab8e666d6ded408e24fe93f90c6f2f61e7a88074c3e6f84c9",
+    "bytes": 6692
+  },
+  "cloud": {
+    "frame": 16,
+    "sha256": "d1e70d9445a43c166ab538d6944dacaed3f92059a2ca4e1f938ff7c812bad7e8",
+    "bytes": 4480
+  },
+  "eruption": {
+    "frame": 16,
+    "sha256": "348693c010a603525502147737de50d86b5cf3f12faef25e567867346e92acf4",
+    "bytes": 13586
+  },
+  "explosion-blast": {
+    "frame": 16,
+    "sha256": "6e11ef30a5cd884e2c72d1fa2f98a9932849e43de0016ff9218ea75477008737",
+    "bytes": 26305
+  },
+  "explosion-electricSparks": {
+    "frame": 16,
+    "sha256": "f002377b5e799f72261c49d9fe861aa09823ec5bac4cced9b01b92da5de59251",
+    "bytes": 12571
+  },
+  "explosion-fireworks": {
+    "frame": 44,
+    "sha256": "031a5228d8c85f740714f3653f9288a1eea1a3c0619488846594f02128690bc5",
+    "bytes": 10056
+  },
+  "fading": {
+    "frame": 24,
+    "sha256": "26841eed53994248190bd7c74c93e05885a1039d4cf5743aebff034809e9b006",
+    "bytes": 4353
+  },
+  "fire-flame": {
+    "frame": 16,
+    "sha256": "c5b64047253550e8c77704a08f0cfaf44e4e9731074b168fa21d898f58bcf0a1",
+    "bytes": 14316
+  },
+  "fire-smoke": {
+    "frame": 44,
+    "sha256": "9ee1ff80ee0f60f2216e7ac2f14cf8f2bd0a6cafab8f1e5e58541f35ce44e0c0",
+    "bytes": 13241
+  },
+  "fire-sparks": {
+    "frame": 16,
+    "sha256": "6eaa20bc09ea7d94e4a483744aa73dbbe4c652407f0d4da390ee899f9af67edf",
+    "bytes": 6915
+  },
+  "fog": {
+    "frame": 16,
+    "sha256": "6c990e36c9325bfe4c5bfe6b17b49f63e6505007d6a9ac4573430db1a70de644",
+    "bytes": 50102
+  },
+  "hail": {
+    "frame": 16,
+    "sha256": "2906043412173156ce04ef72e536937c78135b9ee72febe4715f66e251d0e200",
+    "bytes": 22532
+  },
+  "half-clear": {
+    "frame": 16,
+    "sha256": "52698f20f8b76d344e3d8931cbb9b3fe688bb3c7ac7fa56a81a8b26233f019d7",
+    "bytes": 16238
+  },
+  "magic-bubbles": {
+    "frame": 44,
+    "sha256": "c786eccff452e7ed18c0b562a2345468c0e2cf0291638ef1343a27da0dfe815b",
+    "bytes": 5715
+  },
+  "magic-circlingStars": {
+    "frame": 16,
+    "sha256": "561fde763803857c1f642e4d37aa17efe35ebaf80123d49d67d3de2dfa99fda4",
+    "bytes": 1981
+  },
+  "magic-glitter": {
+    "frame": 16,
+    "sha256": "593a9251ed50b213ce89a467d35631cdd2d232022b46de13bb290d5faab60e93",
+    "bytes": 4690
+  },
+  "magic-radiatingStars": {
+    "frame": 16,
+    "sha256": "19bb846cf8ccc3f38d03ea98f46725435b771ad719141ee795cfc0c8f9783cdc",
+    "bytes": 6374
+  },
+  "magic-spinningStars": {
+    "frame": 16,
+    "sha256": "d3f3a447446564051a6aa85d79f7ab31a654c09edacf0775a7e4840b314bd8bd",
+    "bytes": 6450
+  },
+  "on-a-dark-sky": {
+    "frame": 16,
+    "sha256": "d3a9b15a7bb29e72e516ffc05640fbee5ca02f2042c220f0cb045d27783cfd55",
+    "bytes": 19655
+  },
+  "on-a-light-sky": {
+    "frame": 16,
+    "sha256": "daf6b6a8b71144b3594d674a48aa540b945bef137b5bdfeb808a36b06b94a729",
+    "bytes": 7864
+  },
+  "own-sprites": {
+    "frame": 16,
+    "sha256": "efc4d27471c18a77c3e144ee90fff9e78a36df9ea3466147000d5588eb7f0ae9",
+    "bytes": 36473
+  },
+  "rain": {
+    "frame": 16,
+    "sha256": "5506a89094b7da6669887494e4ad7b8c1c7a96e44c2dec256332624add3fd75a",
+    "bytes": 31978
+  },
+  "shadow-at-the-edge": {
+    "frame": 10,
+    "sha256": "a25f62786815e1cfd1dd409dd357c02f6bbb8c4e2424fc9fd420bbf5df315fee",
+    "bytes": 6837
+  },
+  "shatter": {
+    "frame": 16,
+    "sha256": "1e83ac518f6420bd37cbf62417de0cb5a9a8ed1729fb41fd0622af323926b68e",
+    "bytes": 42236
+  },
+  "shatter-along-another-drawing": {
+    "frame": 8,
+    "sha256": "d26aa90ff639ab1c9cc666c0fd9000d76c3e2c632d8d5bac4884405d70686676",
+    "bytes": 9834
+  },
+  "shatter-of-a-drawing": {
+    "frame": 8,
+    "sha256": "5c43b45df9c531159904d548e5e4ee519937c1ff266e4434c8caf99666dc7a85",
+    "bytes": 25744
+  },
+  "snow": {
+    "frame": 16,
+    "sha256": "bfb9e25d4ed3a1e8091e771b1ace25140f591a165731ac4c5cf08e218e4946a2",
+    "bytes": 18310
+  },
+  "splash": {
+    "frame": 16,
+    "sha256": "e5f7b67d32b5fc7dcb932d6ef9338d7c2af31a40965781efb7a47d4623cd2f38",
+    "bytes": 8940
+  }
+}
