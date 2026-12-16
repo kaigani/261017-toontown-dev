@@ -23,11 +23,15 @@ const TYPES: readonly (readonly [type: string, label: string, refused: string])[
   ['shake', 'Shake', 'amplitude'],
 ];
 
-/** The effects the rows work on, one of each type, made once; and a preset of the person's own. */
+/** The effects the rows work on, one of each type with the longest name one may have, made once; and a preset of the person's own. */
 export async function layoutEffects(t: EffectLayoutTools): Promise<{ ids: string[]; presetId: string }> {
   const ids: string[] = [];
   for (const [type, label] of TYPES) {
-    const made = await t.run('fx.create', { type, name: `A ${label} with a long name`, startFrame: 1 });
+    const made = await t.run('fx.create', {
+      type,
+      name: `${label} with a long name`.slice(0, 20),
+      startFrame: 1,
+    });
     const id = String((made['effectIds'] as unknown[] | undefined)?.[0]);
     await t.run('fx.keyframe.add', { effectId: id, frame: 1 });
     ids.push(id);
