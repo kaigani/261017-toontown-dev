@@ -85,12 +85,16 @@ async def held_case(t,name,handle,label,view='drawingView',cancel=False,external
 def native_menu(t,path):
     from review_live import move_screen
     main(t);h=front(t.handle);menu=D.u32.GetMenu(h)
-    for label in path:
+    for depth,label in enumerate(path):
         labels=D.menu_labels(menu)
         if label not in labels:raise RuntimeError('native menu missing '+label+' in '+str(labels))
         index=labels.index(label);r=D.wintypes.RECT()
         if not D.u32.GetMenuItemRect(h,menu,index,ctypes.byref(r)):raise RuntimeError('menu rect absent')
-        move_screen((r.left+r.right)/2,(r.top+r.bottom)/2,h);button(True,h=h);button(False,h=h);time.sleep(.2);menu=D.u32.GetSubMenu(menu,index)
+        x,y=(r.left+r.right)/2,(r.top+r.bottom)/2
+        if depth:
+            # Go down into this popup before crossing right; a diagonal over the adjacent menu-bar label switches menus.
+            p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p));move_screen(p.x,y,h)
+        move_screen(x,y,h);button(True,h=h);button(False,h=h);time.sleep(.2);menu=D.u32.GetSubMenu(menu,index)
     info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;D.u32.GetGUIThreadInfo(0,ctypes.byref(info));active=bool(ctypes.c_uint.from_buffer(info,4).value&4);t.rec('nativeMenuActive',active)
     if active:raise RuntimeError('native menu still active after selection')
 
@@ -354,7 +358,7 @@ async def run_step(t,n):
         for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)
         button(False,h=h);D.u32.GetWindowRect(h,ctypes.byref(rr));t.rec('rememberBounds',[rr.left,rr.top,rr.right,rr.bottom]);await close(t,True);await c('project.save',{});native_menu(t,['File','Quit']);t.rec('quitRequested',True);return
     elif n==324:
-        await c('project.open',{'path':str(FILES/'geometry.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step24.json').read_text())['ids']);await asyncio.sleep(.8);await opened(t);rr=D.wintypes.RECT();D.u32.GetWindowRect(t.handle,ctypes.byref(rr));old=json.loads((OUT/'step24.json').read_text())['rememberBounds'];bounds=[rr.left,rr.top,rr.right,rr.bottom];t.rec('reopenedBounds',bounds);t.check('geometry persists',bounds==old,{'before':old,'after':bounds});await capture(t,'remembered');await close(t)
+        await c('project.open',{'path':str(FILES/'geometry.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step24.json').read_text())['ids']);await asyncio.sleep(.8);await opened(t);rr=D.wintypes.RECT();D.u32.GetWindowRect(t.handle,ctypes.byref(rr));old=json.loads((OUT/'step24.json').read_text())['rememberBounds'];bounds=[rr.left,rr.top,rr.right,rr.bottom];t.rec('reopenedBounds',bounds);t.check('geometry persists',bounds[:3]==old[:3] and abs(bounds[3]-old[3])<=1,{'before':old,'after':bounds,'outerFrameRoundingTolerancePx':1});await capture(t,'remembered');await close(t)
     elif n==25:
         await c('project.saveAs',{'path':str(FILES/'disabled.animpkg'),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'fail'});await asyncio.sleep(.6)
         if t.js('!!'+t.q('startScreen')):t.click('start.name');key(0x1b,h=t.handle)

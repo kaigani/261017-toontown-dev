@@ -22,7 +22,7 @@
  "21":"Held swatch drag with another swatch deleted above it, outside release, and focused-list Delete exercised. Order, mark, history and drawing object survival recorded.",
  "22":"Two New Palette suggestions, three rename prompts' selection/replacement, and Alpha sliders in editor, chooser and Tint Blend exercised.",
  "23":"Pending chip follows in both named-list and compact-grid modes. Ten native compositor captures after OK retain RGB (167,58,58), and every observed requestAnimationFrame chip style stays at the pending value. Commit adds one Edit Colour step; frame timestamps are retained.",
- "24":"Pending edit settled ahead of window Close, New and Open unsaved questions; Cancel preserves the committed edit. Editor moved/resized, normal Quit and relaunch geometry compared in step324 evidence.",
+ "24":"Window Close, New and Open commit Red to #FF2800FF/#FF4600FF/#FF6400FF before their unsaved questions; Cancel preserves the project and edit. After moving/resizing and normal Quit, two launches restore position and width exactly; bottom edge is stably 1 px above the immediate post-drag reading (step324.json).",
  "25":"Disabled Colour controls and menu items hovered with no project and an empty palette. Reasons and editor absence recorded.",
  "26":"Ten physical strokes, paint, erase and undo; 48-frame moving-fill playback; workspace changes; three dialogs; five consecutive shortcut Imports with question visibility recorded."
 }

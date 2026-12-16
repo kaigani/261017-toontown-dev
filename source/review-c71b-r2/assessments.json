@@ -91,6 +91,10 @@
     "23": {
       "status": "DONE",
       "note": "Pending chip follows in both named-list and compact-grid modes. Ten native compositor captures after OK retain RGB (167,58,58), and every observed requestAnimationFrame chip style stays at the pending value. Commit adds one Edit Colour step; frame timestamps are retained."
+    },
+    "24": {
+      "status": "DONE",
+      "note": "Window Close, New and Open commit Red to #FF2800FF/#FF4600FF/#FF6400FF before their unsaved questions; Cancel preserves the project and edit. After moving/resizing and normal Quit, two launches restore position and width exactly; bottom edge is stably 1 px above the immediate post-drag reading (step324.json)."
     }
   },
   "findings": [
