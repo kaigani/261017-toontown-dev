@@ -239,6 +239,9 @@ fn every_session_field_is_classified_against_the_rollback() {
         // Written only by the window's `fx_preview`, outside any call; a call drops it at most, and a failed one that
         // did leaves the view on the document, which is what the call left.
         fx_hold: _,
+        // Rendered frames of committed documents: a commit drops those it reaches, which a failed call never comes to.
+        // One that failed after it cleared them or lowered their budget leaves fewer, and each is rendered again.
+        previews: _,
     } = Session::default();
 }
 
