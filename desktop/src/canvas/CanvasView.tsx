@@ -379,6 +379,8 @@ export function CanvasView({
     let sceneFamily = sceneFamilyChosen();
     // Where a secondary press went down (design note 1 §9); the menu opens at its release unless it was dragged.
     let secondary: { x: number; y: number } | null = null;
+    /** The secondary press ended a held gesture: the menu event that follows it opens none. */
+    let menuSpent = false;
     const mac = isMac();
     let activeView: string | null = null;
     let mappedVersion = -1;
@@ -1759,6 +1761,17 @@ export function CanvasView({
         life.answered(token, clearAt(env));
       });
     };
+    /** A secondary press while a scene view's gesture is held ends it as Escape does, and opens no menu (06 §3.4 of a
+     *  shadow's handles; ruling G-46 item 5): nothing is sent, at the press or at the primary button's release. One rule
+     *  for everything a scene tool holds; a stroke of a drawing tool and a pan go on. */
+    const cancelledBySecondary = (): boolean => {
+      const vt = model?.scene?.viewType ?? windowType.current;
+      const scene = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+      if (!collector.pressed || navigates || !scene) return false;
+      menuSpent = true;
+      cancelGesture();
+      return true;
+    };
     const onDown = (e: PointerEvent) => {
       // V9 (answer 4; SI-142): a press in a view window that is not the active view activates it first (user origin,
       // UI state, no undo step); the same press is then the tool's press.
@@ -1768,7 +1781,9 @@ export function CanvasView({
       }
       // The secondary click is the context menu's, never a tool gesture (design note 1 §9): a secondary press, and on
       // macOS a Control-press, is remembered and opens the menu at release unless it was dragged (SI-172).
+      menuSpent = false;
       if (e.button === 2 || (mac && e.button === 0 && e.ctrlKey)) {
+        if (cancelledBySecondary()) return;
         secondary = { x: e.clientX, y: e.clientY };
         return;
       }
@@ -2067,6 +2082,8 @@ export function CanvasView({
     };
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
+      // A second button pressed while the first is down is told as a move (its `buttons`), not as a press.
+      if ((e.buttons & 2) !== 0 && cancelledBySecondary()) return;
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
@@ -2217,6 +2234,10 @@ export function CanvasView({
       e.preventDefault();
       const press = secondary;
       secondary = null;
+      if (menuSpent) {
+        menuSpent = false;
+        return;
+      }
       if (collector.active) return;
       if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MENU_DRAG_PX) return;
       const type = model?.scene?.viewType ?? windowType.current;
@@ -2287,6 +2308,8 @@ export function CanvasView({
       );
     };
     const onKey = (e: KeyboardEvent) => {
+      // The menu a key opens is never the one a cancelled gesture is still owed.
+      if (e.type === 'keydown') menuSpent = false;
       const bt = boxTool();
       if (bt && hoverAt && !collector.active && e.key === 'Alt') {
         const tb = model?.scene?.toolBox ?? null;
