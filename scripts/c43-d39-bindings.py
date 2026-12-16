@@ -10055,6 +10055,11 @@ async def effects_rows(t: Table, bob: str) -> list:
             await cleared()
             for s in steps:
                 await s()
+            # Properties in front at another page: a new effect's page is then shown by its creation.
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+            if not mcp:
+                await shown("properties.page.toolOptions")
+                t.click("properties.page.toolOptions")
             await cmd("window.toolbar.set", {"toolbarId": "effectTools", "visible": True, "floating": False})
             await shown("effectTools.blur")
             await asyncio.sleep(0.5)

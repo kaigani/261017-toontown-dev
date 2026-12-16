@@ -7,7 +7,7 @@
 // - layers 1 to 8 render to a cached scene target reused while only the overlay changes (06 §6.9 overlay buffering);
 // - MSAA when `interactiveAntialiasing` is on (06 §6.9).
 
-import { drawFrame, entryParts, type LayerOps } from './layers';
+import { copyInView, drawFrame, entryParts, type LayerOps } from './layers';
 import { DRAWING_PREFIX, VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import {
   packPreviews as packPreviewsOf,
@@ -164,7 +164,15 @@ const VIEW_FS = `#version 300 es
 precision highp float;
 in vec4 v_col;
 out vec4 o;
-void main() { o = vec4(v_col.rgb * v_col.a, v_col.a); }`;
+// An effect's colour on ink held under it (M7 C7.2b); 0: none.
+uniform int u_fx;
+uniform vec4 u_mult;
+uniform vec4 u_add;
+${FX_GLSL}
+void main() {
+  vec4 c = u_fx == 1 ? floor(fx(v_col, u_mult, u_add) * 255.0 + 0.5) / 255.0 : v_col;
+  o = vec4(c.rgb * c.a, c.a);
+}`;
 
 const COMP_VS = `#version 300 es
 out vec2 v_uv;
@@ -428,7 +436,13 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     mult: u(meshProg, 'u_mult'),
     add: u(meshProg, 'u_add'),
   };
-  const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
+  const vu = {
+    size: u(viewProg, 'u_size'),
+    m: u(viewProg, 'u_m'),
+    fx: u(viewProg, 'u_fx'),
+    mult: u(viewProg, 'u_mult'),
+    add: u(viewProg, 'u_add'),
+  };
   const anchorProg = program(gl, ANCHOR_VS, VIEW_FS);
   const au = { size: u(anchorProg, 'u_size'), m: u(anchorProg, 'u_m') };
   const cu = { tex: u(compProg, 'u_tex'), alpha: u(compProg, 'u_alpha') };
@@ -449,6 +463,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   const viewBuf = viewBuffer();
   const movingBuf = viewBuffer();
   const gestureBuf = viewBuffer();
+  const heldBuf = viewBuffer();
   // The anchored overlay's buffer: x, y, ox, oy, r, g, b, a per vertex (32 bytes).
   const anchorBuf = (() => {
     const vao = gl.createVertexArray();
@@ -724,9 +739,22 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     drawings.set(id, d);
   };
 
-  const viewTris = (t: ViewTris | null, w: number, h: number, m: Affine = IDENTITY, buf = viewBuf) => {
+  const viewTris = (
+    t: ViewTris | null,
+    w: number,
+    h: number,
+    m: Affine = IDENTITY,
+    buf = viewBuf,
+    fx: DrawColour | null = null,
+  ) => {
     if (!t || t.vertexCount === 0) return;
     gl.useProgram(viewProg);
+    gl.uniform1i(vu.fx, fx ? 1 : 0);
+    if (fx) {
+      const c = unitColour(fx);
+      gl.uniform4fv(vu.mult, c.mult);
+      gl.uniform4fv(vu.add, c.add);
+    }
     gl.uniform2f(vu.size, w, h);
     gl.uniformMatrix3fv(vu.m, false, [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1]);
     gl.bindVertexArray(buf.vao);
@@ -1128,7 +1156,30 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
         counters.staticRedraws++;
         counters.drawn = 0;
       } else counters.staticReuses++;
-      drawFrame(input.scene, ops, (id) => drawings.has(id), redraw, input.effects?.mode);
+      const ink = input.held && input.held.vertexCount > 0 ? input.held : null;
+      drawFrame(
+        input.scene,
+        ops,
+        (id) => drawings.has(id),
+        redraw,
+        input.effects?.mode,
+        ink &&
+          ((_e, how) => {
+            paintAt(1);
+            // A scope's region holds the view in its middle.
+            const r = region() ?? { margin: [0, 0], w: W, h: H };
+            const [a, b, c, d, e, f] = copyInView(how.copy, input.cameraToView) ?? IDENTITY;
+            const [px, py] = [input.width / W, input.height / H];
+            viewTris(
+              ink,
+              r.w * px,
+              r.h * py,
+              [a, b, c, d, e + r.margin[0] * px, f + r.margin[1] * py],
+              heldBuf,
+              how.colour,
+            );
+          }),
+      );
     },
     stats(): BackendStats {
       let residentBytes =

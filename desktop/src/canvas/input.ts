@@ -244,6 +244,17 @@ export interface OverlayStyle {
 export const ACCENT: Rgba = [32, 128, 255, 255];
 const ERASER_INK: Rgba = [128, 128, 128, 140];
 
+/** The tools whose drag draws the ink its release will leave. */
+const INK_TOOLS = new Set(['brush', 'pencil', 'polyline', 'rectangle', 'ellipse', 'line', 'closeGap']);
+
+/** Whether a tool's overlay is ink: on a drawing that stands under effects it is drawn in the drawing's place, through
+ *  them (M7 design note 5 §7.5). */
+export const drawsInk = (tool: string): boolean => INK_TOOLS.has(tool);
+
+/** The way of a gesture as a thin line: the overlay of ink that an effect may hide. */
+export const gestureWay = (points: readonly [number, number][], style: OverlayStyle): ViewTris | null =>
+  gestureOverlay(points, { ...style, width: 1, ink: ACCENT });
+
 /** The overlay of a gesture in progress, in view pixels (layer 9). Empty for tools that show nothing while dragging. */
 export function gestureOverlay(points: readonly [number, number][], style: OverlayStyle): ViewTris | null {
   const first = points[0];

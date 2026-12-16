@@ -4,7 +4,8 @@ D-22, D-23).
 Usage: python scripts/c43-gesture-equivalence.py <toontown binary> <toontown-headless binary> <out dir>
 
 The Camera view's counterpart of scripts/c42-gesture-equivalence.py, whose engines and helpers it reuses. For each row
-(the scene tools' click, moves, corner scale, skew and pivot; drawing tools used in the Camera view), one gesture is
+(the scene tools' click, moves, corner scale, skew and pivot; a Drop Shadow's handles, M7 C7.2b; drawing tools used in
+the Camera view), one gesture is
 made in the running application's Camera view: on Windows through the operating system's real pointer, on macOS as an
 agent's `pointer` call the window plays. The window's record of what it committed (the canvas's `lastGesture`) gives
 the samples and the commands they produced. Then, on two further engines, each the headless binary opened on its own
@@ -157,6 +158,13 @@ EXPECTED = {
                 + SCENE_LABELS,
         "command": "anim.transform.set", "params": {"target": "static", "nodeIds": ["BOB"]}, "keys": ["rotationPivot"],
         "keyed": [], "label": "Move Pivot Element"},
+    **{f"shadow: {part}": {
+        "spec": f"06 §3.4 line 348 ({what}), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "
+                "\"Change Drop Shadow\"); which handle does which is SI-267's interim (M7-design-effects-window.md §6)",
+        "command": "fx.dropShadow.transform.set", "params": {}, "keys": ["effectId", "matrix"], "keyed": None,
+        "label": "Change Drop Shadow"}
+       for part, what in (("move", "drag inside to move"), ("corner scale", "drag handles to scale"),
+                          ("side scale", "drag handles to scale"), ("skew", "or skew it"))},
     "brush": {
         "spec": "02 §13.3 line 1207 (`draw.stroke.add`, kind brush by default, 02 line 1318); 02 §7.2 line 495 (label)",
         "command": "draw.stroke.add", "params": {}, "defaults": {"kind": "brush"}, "keys": ["points"], "keyed": None,
@@ -276,6 +284,10 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
         await rc(shape[0], shape[1])
         await rc("colour.paint.apply", {"points": [{"x": 0, "y": 0}]})
     await rc("anim.transform.set", {"nodeIds": [ids["Ann"]], "target": "static", "position": {"x": -1.5, "y": 0.5, "z": -1}})
+    # M7 C7.2b (06 §3.4): a Drop Shadow over Ann, current in its own rows alone.
+    made = await app.result("fx.create", {"type": "dropShadow", "childIds": [ids["Ann"]], "startFrame": 1, "duration": 24})
+    ids["Shadow"] = (made.get("effectIds") or [None])[0]
+    run.check(ids["Shadow"] is not None, "the fixture has a Drop Shadow", made)
     saved = work / "camera-equivalence.animpkg"
     env = await eq.job(app, await rc("project.saveAs", {"path": str(saved), "onExists": "overwrite"}))
     run.check(env.get("status") == "ok", "the application saves the fixture project", env.get("error"))
@@ -345,6 +357,15 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
     def du(*pts):
         return lambda _u, _o, m: [c42.apply(m, x, y) for x, y in pts]
 
+    def handle(kind, index, dx, dy):
+        """From a handle of the shadow as the window draws it (the middle of its corners for `inside`)."""
+        def at(_u, _o, _m):
+            hs = drawn["handles"]
+            found = [h["at"] for h in hs if h["kind"] == ("corner" if kind == "inside" else kind) and index in (None, h["index"])]
+            p = [sum(q[k] for q in found) / len(found) for k in (0, 1)]
+            return [(p[0] + dx * k / 2, p[1] + dy * k / 2) for k in range(3)]
+        return at
+
     rows = [
         ("scene select: click", "scene", "select", du((60, 40), (60, 40)), False),
         ("scene select: move", "scene", "select", du((60, 40), (80, 50), (100, 60)), True),
@@ -352,6 +373,10 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
         ("scene transform: corner scale", "scene", "transform", lambda u, _o, _m: [(u[2], u[1]), (u[2] + 10, u[1] - 6), (u[2] + 20, u[1] - 12)], True),
         ("scene transform: skew", "scene", "transform", lambda u, _o, _m: [((u[0] + u[2]) / 2, u[1] - 12), ((u[0] + u[2]) / 2 + 10, u[1] - 12), ((u[0] + u[2]) / 2 + 20, u[1] - 12)], True),
         ("scene transform: pivot", "scene", "transform", lambda _u, o, _m: [o, (o[0] + 8, o[1] - 3), (o[0] + 15, o[1] - 5)], True),
+        ("shadow: move", "shadow", "transform", handle("inside", None, 18, 11), False),
+        ("shadow: corner scale", "shadow", "transform", handle("corner", 1, 16, -9), False),
+        ("shadow: side scale", "shadow", "transform", handle("side", 1, 21, 4), False),
+        ("shadow: skew", "shadow", "transform", handle("skew", 0, 17, 2), False),
         ("brush", "drawing", "brush", du((-60, 20), (-40, 35), (-20, 45), (5, 30), (30, 10)), False),
         ("rectangle", "drawing", "rectangle", du((-60, -40), (-10, -25), (40, -10)), False),
         ("ellipse", "drawing", "ellipse", du((-40, -60), (0, -40), (40, -20)), False),
@@ -366,6 +391,7 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
     if missing:
         return []  # this script's own table is incomplete: no row runs without the spec's statement
     results = []
+    drawn: dict = {"handles": []}
     only = {x for x in os.environ.get("C43_EQUIV_ROWS", "").split(",") if x}
     for name, family, tool, points, selected in rows:
         if only and name not in only:
@@ -373,19 +399,33 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
         for engine in engines:
             await engine.run("edit.selection.set", {"context": "staging", "ids": [ids["Bob"]] if selected else []})
             await engine.run("draw.selection.set", {"by": "none"})
+            # A shadow shows its handles while it is the current element.
+            await engine.run("app.context.set", {"elementId": ids["Shadow" if family == "shadow" else "Bob"], "frame": 1})
             await engine.run("view.transform.reset", {"viewId": "cameraView"})
             # The Paint row paints Bob's black rectangle in another colour (a change, so an undo step).
             await engine.run("colour.current.set", {"colourId": other if tool == "paint" else black})
         # The user's choice of tool, before the gesture: the scene tool, or the drawing tool (which makes the Camera
         # view run the drawing family, 05 lines 29-31).
-        if family == "scene":
+        if family in ("scene", "shadow"):
             await rc("anim.tool.set", {"tool": tool})
         else:
             await rc("tool.active.set", {"toolId": tool})
         await asyncio.sleep(0.3)
         before = json.dumps((await camera_state(app)).get("lastGesture"))
         pos = [await engine.position() for engine in engines]
-        u, o, m = await furniture()
+        if family == "shadow":
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < RECORD_BOUND_S:
+                drawn["handles"] = ((await camera_state(app)).get("shadow") or {}).get("handles") or []
+                if len(drawn["handles"]) == 10:
+                    break
+                await asyncio.sleep(0.25)
+            if len(drawn["handles"]) != 10:
+                run.check(False, f"three-way {name}: the window shows the shadow's ten handles", drawn["handles"])
+                continue
+            u, o, m = None, None, None
+        else:
+            u, o, m = await furniture()
         vpts = points(u, o, m)
         listed = await app.result("view.list", {})
         views = listed.get("views") or [] if isinstance(listed, dict) else listed
@@ -432,7 +472,7 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
                 await h2.run("tool.active.set", {"toolId": "select"})
             else:
                 req2["tool"] = rec.get("tool") or tool
-        elif family == "scene":
+        elif family in ("scene", "shadow"):
             conv = await app.result("inspect.coordinates.convert", {"from": "view", "to": "camera", "view": "cameraView",
                                                                    "points": [{"x": ev["x"], "y": ev["y"]} for ev in events]})
             for ev, p in zip(events, conv.get("points") or []):
@@ -453,6 +493,8 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
         direct = [await h3.run(c["commandId"], c.get("params") or {}) for c in rec.get("commands") or []]
         if family == "scene":
             contents = [(await e.result("doc.object.get", {"ref": ids["Bob"]})).get("object") for e in engines]
+        elif family == "shadow":
+            contents = [await e.result("fx.get", {"effectId": ids["Shadow"]}) for e in engines]
         else:
             contents = [await e.result("draw.drawing.get", {}) for e in engines]
         labels = [await e.labels_since(p) for e, p in zip(engines, pos)]

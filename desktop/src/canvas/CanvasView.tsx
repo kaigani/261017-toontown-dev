@@ -28,7 +28,9 @@ import {
 import {
   ACCENT,
   GestureCollector,
+  drawsInk,
   gestureOverlay,
+  gestureWay,
   gestureRecord,
   type DomSample,
   type OverlayStyle,
@@ -129,6 +131,7 @@ import {
   type FallbackTick,
 } from './effectFallback';
 import { MAX_SCOPE_BYTES } from './scopes';
+import { currentUnder } from './layers';
 import { mappingReader } from './mappingRead';
 import { gradientPreviews, previewSourceOf, withSolidPreviews } from './colourPreview';
 import { useRenderProbe } from '../state/renderProbe';
@@ -253,6 +256,22 @@ export function CanvasView({
     let size = { width: 0, height: 0 };
     let dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
     let overlay: ViewTris | null = null;
+    // The overlay's ink on a drawing that stands under effects is drawn in its place (M7 design note 5 §7.5): `of`, the
+    // overlay this is said of; `way`, the thin line over the view where an effect may hide it.
+    let inkHeld: { of: ViewTris; way: ViewTris | null } | null = null;
+    let inkDrawn: ViewTris | null = null;
+    let standing: { of: Scene | null; under: boolean; hidden: boolean } | null = null;
+    const stands = (sc: Scene | null) => {
+      if (standing?.of !== sc) standing = { of: sc, ...currentUnder(sc) };
+      return standing;
+    };
+    const gestureDrawn = (points: readonly [number, number][]) => {
+      overlay = gestureOverlay(points, style);
+      inkHeld =
+        overlay && drawsInk(style.tool)
+          ? { of: overlay, way: stands(model?.scene ?? null).hidden ? gestureWay(points, style) : null }
+          : null;
+    };
     // The Motion tool's drag preview (design note 10 §4): the dragged point's path, drawn over the view until the drag
     // ends (the commit's trip brings the committed scene first, F-75); one read in flight, the newest position wins.
     let motionOverlay: ViewTris | null = null;
@@ -1222,6 +1241,18 @@ export function CanvasView({
       if ((nowShown?.label ?? null) !== (effectsShown?.label ?? null))
         setEffectsLabel(nowShown?.label ?? null);
       effectsShown = nowShown;
+      const ink =
+        here &&
+        overlay &&
+        inkHeld?.of === overlay &&
+        (nowShown?.mode ?? 'tree') === 'tree' &&
+        stands(scene).under
+          ? overlay
+          : null;
+      if (ink !== inkDrawn) previewRedraw = true;
+      inkDrawn = ink;
+      /** The gesture's feedback on layer 9. */
+      const ovOver = ink ? combine(combine(inkHeld?.way ?? null, motionOverlay), recordOverlay) : ov;
       const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView || previewRedraw;
       previewRedraw = false;
       const timed =
@@ -1304,10 +1335,11 @@ export function CanvasView({
         grid,
         // The selection under the gesture in progress (the drag's own feedback on top). A scene view keeps the
         // feedback apart: joined with the overlay it would rebuild and re-upload the whole overlay at every drag frame.
-        overlay: frameParts ? overlayNow : combine(overlayNow, ov),
+        overlay: frameParts ? overlayNow : combine(overlayNow, ovOver),
+        held: ink,
         ...(frameParts
           ? {
-              gesture: ov,
+              gesture: ovOver,
               moving: frameParts.moving,
               // A pan's preview moves the anchored part through its mapping (C61C-R1-01).
               anchored:
@@ -1342,6 +1374,7 @@ export function CanvasView({
       const publish = metrics !== null && began - metricsAt >= 500;
       if (publish) metricsAt = began;
       const stats = renderer.stats();
+      const shadowDrawn = (scene && here ? withShadow(scene) : scene)?.staging?.shadow ?? null;
       const inputs = JSON.stringify([
         renderer.kind,
         engine.generation(),
@@ -1356,6 +1389,7 @@ export function CanvasView({
         scene?.staging?.furniture?.handles.find((h) => h.kind === 'rotate')?.at ?? null,
         scene?.staging?.furniture?.handles ?? null,
         scene?.staging?.bones ?? null,
+        shadowDrawn,
         scene?.camera ?? null,
         scene?.cameras ?? null,
         previewKind,
@@ -1405,6 +1439,17 @@ export function CanvasView({
                 tool: scene.staging.furniture.tool,
                 box: scene.staging.furniture.box,
                 ...rotateHandleOf(scene.staging.furniture),
+              },
+            }
+          : {}),
+        // A Drop Shadow's handles as drawn, in view pixels, a held drag's included (M7 C7.2b, design note 5 §6): where the
+        // pixel and three-way rows press one.
+        ...(shadowDrawn
+          ? {
+              shadow: {
+                effectId: shadowDrawn.effectId,
+                matrix: shadowDrawn.matrix,
+                handles: shadowDrawn.handles,
               },
             }
           : {}),
@@ -1636,7 +1681,7 @@ export function CanvasView({
           playing.points.push([e['x'], e['y']]);
       }
       playing.shown = end;
-      overlay = gestureOverlay(playing.points, style);
+      gestureDrawn(playing.points);
       if (playing.shown < events.length) return;
       const done = playing;
       playing = null;
@@ -1688,7 +1733,8 @@ export function CanvasView({
       // C61C-R1-01): the Grabber chosen last, or the temporary pan; the Zoom tool chosen last. They draw no stroke.
       const navPan = spaceHeld || (!sceneFamily && style.tool === 'grabber');
       const navZoom = !spaceHeld && !sceneFamily && style.tool === 'zoom';
-      overlay = navPan || navZoom ? null : gestureOverlay(collector.points, style);
+      if (navPan || navZoom) overlay = null;
+      else gestureDrawn(collector.points);
       // Which preview this drag takes (preview note §3).
       const s = sample(e);
       endPreview();
@@ -2016,7 +2062,7 @@ export function CanvasView({
       metrics?.sample(performance.now());
       const list = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
       collector.move((list.length > 0 ? list : [e]).map(sample));
-      if (overlay) overlay = gestureOverlay(collector.points, style);
+      if (overlay) gestureDrawn(collector.points);
       if (previewKind === 'envelope' || previewKind === 'reposition') {
         // The preview's map (design note 4 §6): the kernel's rule in drawing units through the press mapping; the
         // marquee of a Perspective drag off its handles stays.

@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   GestureCollector,
+  ACCENT,
+  drawsInk,
   gestureOverlay,
+  gestureWay,
   gestureRecord,
   kindOf,
   POLYLINE_CLOSE_PX,
@@ -135,6 +138,19 @@ describe('the overlay of every tool (SI-138)', () => {
   });
 
   it('marquees are dashed accent outlines one pixel wide; ink follows the style', () => {
+    // The ink tools' overlay is ink; its way is the same line, thin and in the accent (M7 design note 5 §7.5).
+    expect(['brush', 'ellipse', 'closeGap', 'eraser', 'select', 'cutter'].map(drawsInk)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    const way = gestureWay(drag, { tool: 'brush', ink: [255, 0, 0, 255], width: 60 });
+    expect(way?.float32.slice(2, 6)).toEqual(
+      gestureOverlay(drag, { tool: 'brush', ink: ACCENT, width: 1 })?.float32.slice(2, 6),
+    );
     const marquee = gestureOverlay(drag, { tool: 'select', ink: [9, 9, 9, 255], width: 9 });
     const colours = new Set<string>();
     const d = marquee?.data ?? [];

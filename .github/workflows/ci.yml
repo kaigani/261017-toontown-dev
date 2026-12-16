@@ -1365,6 +1365,15 @@ jobs:
             app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
           fi
           PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "colour-gui/c43-d39" --mode mcp --share colour
+      - name: GUI bindings table, the effects rows (M7 ruling G-4, D-39, MCP form)
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "colour-gui/c43-d39-effects" --mode mcp --share effects
       - uses: actions/upload-artifact@v7
         if: always()
         with:

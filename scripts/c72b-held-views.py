@@ -1,0 +1,448 @@
+"""M7 C7.2b (design note reviews/M7-design-effects-window.md §5.1, §6, §7.5; ruling G-30 conditions 3 and 7): what the
+Camera view holds while the button is down against what it shows after the release, on pixels, with effects.
+
+Usage: python scripts/c72b-held-views.py <toontown binary, absolute> <out dir> [--backend webgl2|webgpu] [--case NAME]
+       python scripts/c72b-held-views.py --recheck <out dir>   (the judgements again from a run's captures)
+
+Windows only: a real press, drag and release, the press held while the view is captured (a workstation receipt). Both
+back ends unless one is named, each in an application of its own. The cases:
+
+- `shadow …`: a Drop Shadow over two children at clearly different depths, dragged by its inside, a corner, a side and a
+  slant handle. With the inside, each child's silhouette moves by its own distance on the screen (condition 3).
+- `slider …`: a parameter's slider on the effect's page.
+- `<tool> under <effect>`: a rectangle, a line or a brush stroke drawn on a child of the effect, and on a clip's mask.
+- `move under <effect>`: a child of the effect, and a clip's mask, moved with the Transform tool.
+
+Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
+the release once the view rests. Judged, the largest difference in a channel:
+
+- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels. A brush
+  stroke is smoothed by its release (M4) and a shape's corners are joined by it, so these are judged off the line's own
+  edges, as `row["judged"]` says. A line that a mask may hide is shown over the view while it is held, 1 px thin in the
+  accent colour, and goes at the release: its pixels are left out, and it must have been there.
+- **moved**: the control. The picture before, which is what a view shows that holds nothing, must fail the same judgement.
+- **one map for both children** (the shadow's inside): the far child's silhouette moved by the near child's distance must
+  fail it too, and moved by its own distance it must not.
+
+Receipts: `rows.json`, `manifest.json` (kind `toontown.c72b.held-views`), the captures. Exit 0 when every row holds.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+views = _load("c72bviews", "c72b-effect-views.py")
+e6, e2e, c42, rc, image, spread = views.e6, views.e2e, views.c42, views.rc, views.image, views.spread
+
+from mcp import ClientSession  # noqa: E402
+from mcp.types import ListRootsResult, Root  # noqa: E402
+
+VIEW = "cameraView"
+HELD = 2
+#: The thin line's colour (`input.ts` `ACCENT`) and how near a pixel lies to it to count as it.
+ACCENT = (32, 128, 255)
+SHADE = "#203050FF"
+#: Seconds the press is held at the drag's end: the capture is taken in them.
+HOLD = 2.6
+
+SCOPES = {
+    "colour": ("colourTransform", {"multAlpha": 0.5, "multRed": 0.8, "addRed": 40, "flatten": False}),
+    "flatten": ("colourTransform", {"multAlpha": 0.5, "addBlue": 60, "flatten": True}),
+    "blur": ("blur", {"radius": 18}),
+    "clip": ("clipping", {}),
+    "shadow": ("dropShadow", {"colour": SHADE, "opacity": 70}),
+}
+
+
+def case_list() -> dict:
+    """name -> what is dragged."""
+    out: dict = {f"shadow {part}": {"kind": "shadow", "part": part} for part in ("inside", "corner", "side", "skew")}
+    for name, ty, start, param, to in (
+        ("blur radius", "blur", {"radius": 10}, "radius", 0.45),
+        ("shadow opacity", "dropShadow", {"colour": SHADE, "opacity": 100}, "opacity", 0.3),
+        ("colour multiply", "colourTransform", {"multRed": 1.0}, "multRed", 0.2),
+        ("flatten alpha", "colourTransform", {"multAlpha": 1.0, "flatten": True}, "multAlpha", 0.35),
+        ("shake amplitude", "shake", {"axis": "xy", "amplitude": 0.0, "waveTime": 8}, "amplitude", 0.2),
+    ):
+        out[f"slider {name}"] = {"kind": "slider", "type": ty, "start": start, "param": param, "to": to}
+    for scope in SCOPES:
+        for tool in ("rectangle", "line", "brush"):
+            out[f"{tool} under {scope}"] = {"kind": "tool", "tool": tool, "scope": scope, "on": "near"}
+        out[f"move under {scope}"] = {"kind": "move", "scope": scope, "on": "near"}
+    out["rectangle on the mask"] = {"kind": "tool", "tool": "rectangle", "scope": "clip", "on": "mask"}
+    out["move of the mask"] = {"kind": "move", "scope": "clip", "on": "mask"}
+    return out
+
+
+def box_of(px, colour, levels: int = 3):
+    """The bounds of the pixels of one flat colour; None when there are too few."""
+    import numpy as np
+    at = np.abs(px - np.array(colour)).max(axis=2) <= levels
+    ys, xs = np.nonzero(at)
+    if len(xs) < 200:
+        return None
+    return [int(np.quantile(xs, 0.002)), int(np.quantile(ys, 0.002)), int(np.quantile(xs, 0.998)), int(np.quantile(ys, 0.998))]
+
+
+def judge(row: dict, out: Path) -> dict:
+    import numpy as np
+    cap = {k: image((out / f"{row['file']}-{k}.png").read_bytes()) for k in ("before", "held", "released")}
+    off = np.abs(cap["held"] - cap["released"]).max(axis=2)
+    keep = np.ones(off.shape, dtype=bool)
+    row["judged"] = "every pixel"
+    if row.get("way"):
+        # The thin line: its colour in the held picture, and not in the released one; one pixel around it for its smoothing.
+        near = np.abs(cap["held"] - np.array(ACCENT)).max(axis=2) <= 90
+        row["wayPixels"] = int((near & (off > 8)).sum())
+        keep &= ~spread(near & (off > 8), 2)
+        row["judged"] = "every pixel but the thin line's"
+    if row.get("edges"):
+        keep &= ~views.edges(cap["released"]) & ~views.edges(cap["held"])
+        row["judged"] += ", inside shapes"
+    got = off[keep]
+    row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > HELD).sum())
+    row["worstAnywhere"] = int(off.max())
+    control = np.abs(cap["before"] - cap["released"]).max(axis=2)[keep]
+    row["controlWorst"], row["controlOver"] = int(control.max()), int((control > HELD).sum())
+    row["ok"] = (row["worst"] <= HELD and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
+                 and (not row.get("way") or row["wayPixels"] > 20))
+    if row.get("halves"):
+        # Each child's silhouette lies in its own half of the view. Its way on the screen, and the picture that one map
+        # for both would give: the far one moved as the near one is.
+        cut, shade = row["halves"]
+        sides = {"near": slice(0, cut), "far": slice(cut, None)}
+        way = {}
+        for side, cols in sides.items():
+            a, b = (box_of(cap[k][:, cols], shade) for k in ("before", "released"))
+            if a is None or b is None:
+                row["ok"], row["oneMap"] = False, f"no silhouette of the {side} child"
+                return row
+            way[side] = [b[0] - a[0], b[1] - a[1]]
+            row[f"{side}Box"] = a
+        row["ways"] = way
+        # The far silhouette where it was, moved by each child's way, against the held one; the handles' lines and the
+        # pixels along the edge, which a whole number of pixels may miss, left out.
+        x0, y0, x1, y1 = row["farBox"]
+        want = cap["held"][:, sides["far"]]
+        held = np.abs(want - np.array(shade)).max(axis=2) <= 3
+        marks = spread(~held & (np.abs(want - np.array(row["ground"])).max(axis=2) > 3), 1)
+        off_by = {}
+        for side, (dx, dy) in way.items():
+            put = np.zeros_like(held)
+            put[max(0, y0 + dy):y1 + dy + 1, max(0, x0 + dx):x1 + dx + 1] = True
+            rim = spread(put, 1) & spread(~put, 1)
+            off_by[side] = int(((put != held) & ~marks & ~rim).sum())
+        row["oneMap"] = off_by
+        row["oneMapFails"] = off_by["far"] <= 40 and off_by["near"] > 400
+        row["ok"] = row["ok"] and row["oneMapFails"]
+    return row
+
+
+async def session_run(endpoint: str, token: str, run, out: Path, backend: str, only: str | None, port: int) -> list:
+    rows: list = []
+    async with contextlib.AsyncExitStack() as stack:
+        client = await stack.enter_async_context(
+            e2e.httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"}, timeout=e2e.httpx2.Timeout(60.0, read=300.0)))
+        streams = await stack.enter_async_context(e2e.streamable_http_client(endpoint, http_client=client))
+
+        async def roots(_ctx):
+            return ListRootsResult(roots=[Root(uri=out.resolve().as_uri())])
+
+        s = await stack.enter_async_context(ClientSession(streams[0], streams[1], list_roots_callback=roots))
+        await s.initialize()
+        await e2e.gui_tree(s, run, lambda r: e2e.by_id(r, "startScreen") is not None, "the attached GUI is up")
+        page = _load("c43d39held", "c43-d39-bindings.py").Cdp(port)
+
+        async def res(cid, params=None):
+            env = await rc(s, cid, params or {})
+            if env.get("status") != "ok":
+                raise RuntimeError(f"{cid}: {json.dumps(env)[:500]}")
+            return env.get("result") or {}
+
+        await res("project.create", {"name": "HeldViews", "onUnsaved": "fail"})
+        pal = (await res("colour.palette.list"))["palettes"][0]["id"]
+
+        async def colour(name: str, rgba: str) -> str:
+            return (await res("colour.swatch.create", {"paletteId": pal, "name": name, "kind": "solid", "value": {"rgba": rgba}}))["colourId"]
+
+        sheet, red, green, ink = [await colour(*c) for c in (("sheet", "#F0E8D0FF"), ("near", "#C04020FF"), ("far", "#20A060FF"), ("ink", "#602080FF"))]
+        await res("colour.current.set", {"colourId": ink})
+
+        async def element(name: str, box: tuple, fill: str, z: float) -> str:
+            el = (await res("element.create", {"type": "drawing", "name": name}))["elementIds"][0]
+            await res("element.drawing.create", {"elementId": el, "name": "1", "exposeFrom": 1, "exposeTo": 24})
+            made = await res("draw.rectangle.add", {"elementId": el, "frame": 1, "from": {"x": box[0], "y": box[1]}, "to": {"x": box[2], "y": box[3]}, "layer": "new", "thickness": 4})
+            await res("colour.paint.apply", {"objectIds": made["zoneIds"], "colourId": fill})
+            if z:
+                await res("anim.transform.set", {"nodeIds": [el], "target": "static", "position": {"z": z}})
+            return el
+
+        # The sheet under everything; the children each in their half of the view; the mask over a part of the near one.
+        back = await element("Sheet", (-900, -600, 900, 600), sheet, 0)
+        boxes = {"near": (-260, -120, -60, 80), "far": (90, -120, 330, 100), "mask": (-300, -160, -110, 40)}
+        ids = {"near": await element("Near", boxes["near"], red, 3), "far": await element("Far", boxes["far"], green, -4)}
+        ids["mask"] = await element("Mask", boxes["mask"], red, 0)
+        hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
+        await hide(False)
+        pen = (await res("draw.pen.list"))["currentBrushPenId"]
+        await res("draw.pen.set", {"penId": pen, "minSize": 16, "maxSize": 16, "smoothness": 0})
+        for panel in (VIEW, "properties"):
+            await res("window.panel.set", {"panelId": panel, "visible": True, "floating": False, "focus": True})
+        await res("view.active.set", {"viewId": VIEW})
+        await asyncio.sleep(1.5)
+
+        async def summary() -> dict:
+            node = c42.find(((await e2e.tree(s)).get("result") or {}).get("root") or {}, lambda n: n.get("id") == f"{VIEW}.canvas") or {}
+            try:
+                return json.loads(node.get("value") or "{}")
+            except json.JSONDecodeError:
+                return {}
+
+        async def capture() -> bytes:
+            png = c42.png_of(await rc(s, "inspect.screenshot", {"target": VIEW}))
+            if not png:
+                raise RuntimeError("no capture of the Camera view")
+            return png
+
+        async def rest() -> bytes:
+            """The view's own pixels, once two captures in a row are the same."""
+            last = b""
+            for _ in range(40):
+                png = await capture()
+                if png == last:
+                    return png
+                last = png
+                await asyncio.sleep(0.35)
+            raise RuntimeError("the Camera view did not settle")
+
+        def rect(ident: str) -> dict:
+            got = page.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']'); if (!e) return null;"
+                          " const b = e.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height, dpr: window.devicePixelRatio || 1}; })()"
+                          % json.dumps(ident))
+            if not got:
+                raise RuntimeError(f"no {ident}")
+            return got
+
+        def slider(ident: str, to: float) -> list:
+            got = page.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']'); if (!e) return null;"
+                          " e.scrollIntoView({block: 'center', inline: 'nearest'}); const b = e.getBoundingClientRect();"
+                          " const at = (p) => b.x + 8 + p * (b.width - 16), y = b.y + b.height / 2;"
+                          " const x = at((Number(e.value) - Number(e.min)) / (Number(e.max) - Number(e.min)));"
+                          " return {x, y, to: at(%f), dpr: window.devicePixelRatio || 1, top: document.elementFromPoint(x, y) === e}; })()" % (json.dumps(ident), to))
+            if not got or not got["top"]:
+                raise RuntimeError(f"the slider {ident} is absent or covered: {got}")
+            k = got["dpr"]
+            return [((got["x"] + (got["to"] - got["x"]) * i / 10) * k, got["y"] * k) for i in range(11)]
+
+        async def effect(ty: str, params: dict, children: list) -> str:
+            fx = (await res("fx.create", {"type": ty, "childIds": children, "startFrame": 1, "duration": 24, "params": params}))["effectIds"][0]
+            if ty == "clipping":
+                await res("fx.paramElement.add", {"effectId": fx, "slot": "mask", "elementIds": [ids["mask"]]})
+                await hide(True)
+            return fx
+
+        async def position() -> int:
+            return (await res("edit.history.get", {}))["position"]
+
+        async def case(label: str, spec: dict) -> None:
+            start = await position()
+            kind = spec["kind"]
+            await res("edit.selection.set", {"context": "staging", "ids": []})
+            both = [ids["near"], ids["far"]]
+            name = f"{backend}-{label.replace(' ', '-')}"
+            row = {"name": f"{label} ({backend})", "file": name, "kind": kind}
+            if kind == "shadow":
+                fx = await effect("dropShadow", {"colour": SHADE, "opacity": 100, "hideElements": spec["part"] == "inside"}, both)
+                await res("app.context.set", {"elementId": fx, "frame": 4})
+                await res("anim.tool.set", {"tool": "transform"})
+            elif kind == "slider":
+                fx = await effect(spec["type"], spec["start"], both)
+                await res("app.context.set", {"elementId": fx, "frame": 4})
+                await res("tool.active.set", {"toolId": "grabber"})
+                page.js("document.querySelector('[data-tt-id=\"properties.page.element\"]').click()")
+            else:
+                await effect(*SCOPES[spec["scope"]], both)
+                await res("app.context.set", {"elementId": ids[spec["on"]], "frame": 4})
+                if kind == "tool":
+                    await res("tool.active.set", {"toolId": spec["tool"]})
+                else:
+                    await res("edit.selection.set", {"context": "staging", "ids": [ids[spec["on"]]]})
+                    await res("anim.tool.set", {"tool": "transform"})
+            await res("view.transform.reset", {"viewId": VIEW})
+            await asyncio.sleep(0.8)
+            canvas = rect(f"{VIEW}.canvas")
+            k = canvas["dpr"]
+            client = lambda pts: [((canvas["x"] + x) * k, (canvas["y"] + y) * k) for x, y in pts]  # noqa: E731
+            run_to = lambda a, by: [(a[0] + by[0] * i / 12, a[1] + by[1] * i / 12) for i in range(13)]  # noqa: E731
+            seen = await summary()
+            if kind == "shadow":
+                handles = (seen.get("shadow") or {}).get("handles") or []
+                want = {"corner": ("corner", 1), "side": ("side", 1), "skew": ("skew", 0)}.get(spec["part"])
+                if want:
+                    at = next((h["at"] for h in handles if (h["kind"], h["index"]) == want), None)
+                    by = {"corner": (34, -22), "side": (40, 5), "skew": (36, 3)}[spec["part"]]
+                else:
+                    cs = [h["at"] for h in handles if h["kind"] == "corner"]
+                    at = [sum(c[i] for c in cs) / len(cs) for i in (0, 1)] if cs else None
+                    by = (46, 30)
+                if at is None:
+                    raise RuntimeError(f"{label}: the shadow's handles are not shown: {seen.get('shadow')}")
+                path = client(run_to(at, by))
+            elif kind == "slider":
+                path = slider(f"properties.effect.{spec['param']}.slider", spec["to"])
+            else:
+                m = (await res("draw.viewMapping.get", {"view": VIEW}))["drawingToView"]
+                b = boxes[spec["on"]]
+                centre = c42.apply(m, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+                if kind == "move":
+                    path = client(run_to(centre, (30, -18)))
+                else:
+                    a, z = c42.apply(m, b[0] + 30, b[1] - 20), c42.apply(m, b[2] + 16, b[3] - 40)
+                    bend = 26 if spec["tool"] == "brush" else 0
+                    path = client([(a[0] + (z[0] - a[0]) * i / 12, a[1] + (z[1] - a[1]) * i / 12 - bend * (1 - (i / 6 - 1) ** 2)) for i in range(13)])
+                    row["way"] = spec["scope"] == "clip"
+            (out / f"{name}-before.png").write_bytes(await rest())
+            before = await position()
+            times: dict = {}
+            th = threading.Thread(target=e6.os_drag, args=(e2e.APP_PID["pid"], path, 0.6, HOLD, times))
+            th.start()
+            held = None
+            while th.is_alive() and "error" not in times:
+                if held is None and "press" in times and time.monotonic() - times["press"] > 0.6 + 1.0:
+                    png = await capture()
+                    held = png if "release" not in times else None
+                    row["effects"] = (await summary()).get("effects") if "release" not in times else None
+                await asyncio.sleep(0.05)
+            th.join()
+            if held is None:
+                raise RuntimeError(f"{row['name']}: no capture while the press was held: {times}")
+            (out / f"{name}-held.png").write_bytes(held)
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < 15.0 and await position() == before:
+                await asyncio.sleep(0.1)
+            row["steps"] = await position() - before
+            await asyncio.sleep(0.5)
+            (out / f"{name}-released.png").write_bytes(await rest())
+            after = await summary()
+            row["backend"], row["lastError"] = after.get("backend"), after.get("lastError")
+            if kind == "shadow" and spec["part"] == "inside":
+                from PIL import Image
+                width = Image.open(out / f"{name}-held.png").size[0]
+                cameraX = [p[0] for p in after["cameraFrame"]]
+                row["halves"] = [round(width * (sum(cameraX) / 2) / canvas["w"]), list(bytes.fromhex(SHADE[1:7]))]
+                row["ground"] = list(bytes.fromhex("F0E8D0"))
+            rows.append(judge(row, out))
+            run.check(row["steps"] == 1, f"{row['name']}: the release made one step", row["steps"])
+            run.check(row["backend"] == backend and not row["lastError"], f"{row['name']}: drawn by that back end, no error", [row["backend"], row["lastError"]])
+            run.check((row["effects"] or {}).get("shows") == "tree", f"{row['name']}: the view draws the effects itself", row["effects"])
+            run.check(row["ok"], row["name"], {x: row.get(x) for x in ("worst", "over", "judged", "controlWorst", "oneMap", "ways", "wayPixels")})
+            for _ in range(await position() - start):
+                await res("edit.undo", {})
+
+        for label, spec in case_list().items():
+            if only is not None and only not in label:
+                continue
+            try:
+                await case(label, spec)
+            except Exception as ex:  # noqa: BLE001 - a case that did not run is a failure with its reason
+                run.check(False, f"{label} ({backend}) ran", repr(ex))
+                while (await res("edit.history.get", {}))["position"] > 0 and (await res("fx.list", {})).get("effects"):
+                    await res("edit.undo", {})
+        del back
+    return rows
+
+
+def one(app: str, out: Path, backend: str, run, only: str | None) -> list:
+    user = Path(tempfile.mkdtemp(prefix="tt-c72b-held-"))
+    (user / "Settings").mkdir(parents=True)
+    seed = {"agent.policy.defaults": {"policy": "autonomous", "maxJobs": 2, "maxBatchSteps": 1000, "maxInlineImagePx": 4096,
+                                      "maxInlineBytes": 52428800, "askInApp": True, "letAgentMoveView": True, "highlightAgentChanges": True}}
+    (user / "Settings" / "preferences.json").write_text(
+        json.dumps({"format": "toontown-settings", "kind": "preferences", "formatVersion": "1.0", "data": seed}), encoding="utf-8")
+    discovery = user / "discovery.json"
+    port = 9241 if backend == "webgl2" else 9242
+    env = {**os.environ, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={port}",
+           "WEBVIEW2_USER_DATA_FOLDER": str(user / "webview2")}
+    with open(user / "app.log", "ab") as log:
+        proc = subprocess.Popen([app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery),
+                                 "--canvas-backend", backend], stdout=log, stderr=subprocess.STDOUT, env=env)
+        e2e.APP_PID["pid"] = proc.pid
+        try:
+            d = e2e.wait_discovery(discovery, proc)
+            return asyncio.run(session_run(d["endpoint"], d["token"], run, out, backend, only, port))
+        finally:
+            e2e.stop(proc)
+
+
+def show(rows: list) -> None:
+    for r in rows:
+        extra = f", one map {r['oneMap']} for ways {r.get('ways')}" if "oneMap" in r else ""
+        print(f"{'ok   ' if r['ok'] else 'FAIL '}{r['name']}: {r['judged']}: worst {r['worst']} ({r['over']} px over {HELD}; "
+              f"{r['worstAnywhere']} anywhere), control {r['controlWorst']} ({r['controlOver']} px){extra}")
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--recheck":
+        out = Path(args[1])
+        rows = [judge(r, out) for r in json.loads((out / "rows.json").read_text(encoding="utf-8"))]
+        show(rows)
+        return 0 if rows and all(r["ok"] for r in rows) else 1
+    backends, only = ["webgl2", "webgpu"], None
+    if "--backend" in args:
+        i = args.index("--backend")
+        backends = args[i + 1:i + 2]
+        del args[i:i + 2]
+    if "--case" in args:
+        i = args.index("--case")
+        only = args[i + 1]
+        del args[i:i + 2]
+    if len(args) != 2 or not backends or any(b not in ("webgl2", "webgpu") for b in backends) or sys.platform != "win32":
+        print(__doc__)
+        return 2
+    e6.dpi_aware()
+    app, out = args[0], Path(args[1]).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    run = e2e.Run(out)
+    rows: list = []
+    started = time.monotonic()
+    for backend in backends:
+        try:
+            rows += one(app, out, backend, run, only)
+        except BaseException as ex:  # noqa: BLE001 - reported as a failure with its text
+            while isinstance(ex, BaseExceptionGroup):
+                ex = ex.exceptions[0]
+            run.check(False, f"the {backend} session ran", repr(ex))
+    want = len(backends) * len([c for c in case_list() if only is None or only in c])
+    run.check(len(rows) == want, f"{want} rows ran", len(rows))
+    manifest = {"kind": "toontown.c72b.held-views", "platform": sys.platform, "backends": backends, "bound": HELD,
+                "seconds": round(time.monotonic() - started, 1), "rows": len(rows), "failures": run.failures}
+    (out / "rows.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    show(rows)
+    print(json.dumps({k: v for k, v in manifest.items() if k != "failures"}, indent=1), len(run.failures), "failures")
+    return 1 if run.failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

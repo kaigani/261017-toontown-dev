@@ -4,7 +4,7 @@
 
 import { IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { showHeld, type HeldFill, type MappedMesh } from './fillPaint';
-import { drawFrame, entryParts, type LayerOps } from './layers';
+import { copyInView, drawFrame, entryParts, type LayerOps } from './layers';
 import { DRAWING_PREFIX, VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import {
   packPreviews as packPreviewsOf,
@@ -145,7 +145,7 @@ fn image(q: vec2f) -> vec4f {
 }`;
 
 const VIEW_WGSL = /* wgsl */ `
-struct V { size: vec4f, m0: vec4f, m1: vec4f };
+struct V { size: vec4f, m0: vec4f, m1: vec4f, mult: vec4f, add: vec4f };
 @group(0) @binding(0) var<uniform> v: V;
 struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f };
 @vertex fn vs(@location(0) p0: vec2f, @location(1) c: vec4f) -> VOut {
@@ -164,7 +164,14 @@ struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f };
   o.col = c;
   return o;
 }
-@fragment fn fs(i: VOut) -> @location(0) vec4f { return vec4f(i.col.rgb * i.col.a, i.col.a); }`;
+@fragment fn fs(i: VOut) -> @location(0) vec4f {
+  var c = i.col;
+  // An effect's colour on ink held under it (M7 C7.2b).
+  if (v.m1.z > 0.0 && c.a > 0.0) {
+    c = floor(clamp(c * v.mult + v.add, vec4f(0.0), vec4f(1.0)) * 255.0 + 0.5) / 255.0;
+  }
+  return vec4f(c.rgb * c.a, c.a);
+}`;
 
 const COMP_WGSL = /* wgsl */ `
 struct C { alpha: vec4f };
@@ -916,7 +923,9 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       const anchoredData = an?.tris.float32 ?? null;
       const anchoredAt = movingAt + pad(movingData?.byteLength ?? 0);
       const gestureAt = anchoredAt + pad(anchoredData?.byteLength ?? 0);
-      const need = gestureAt + pad(gestureData?.byteLength ?? 0);
+      const ink = redraw && input.held && input.held.vertexCount > 0 ? input.held.float32 : null;
+      const inkAt = gestureAt + pad(gestureData?.byteLength ?? 0);
+      const need = inkAt + pad(ink?.byteLength ?? 0);
       const layout = `${String(overlayAt)}/${String(movingAt)}/${String(anchoredAt)}`;
       if (need > viewBuffer.size) {
         viewBuffer.destroy();
@@ -939,6 +948,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       written = { grid, overlay: over, moving: mv?.tris ?? null, anchored: an?.tris ?? null, layout };
       // The gesture's own feedback: small, written every frame it is drawn.
       if (gestureData) device.queue.writeBuffer(viewBuffer, gestureAt, gestureData);
+      if (ink) device.queue.writeBuffer(viewBuffer, inkAt, ink);
       // Passes already encoded name the buffer they were encoded with: a smaller one is written and destroyed after the
       // frame is submitted.
       const outgrown: GPUBuffer[] = [];
@@ -972,11 +982,24 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         pass.setViewport(0, 0, port[0], port[1], 0, 1);
         return pass;
       };
-      const viewTris = (data: Float32Array | null, offset: number, set = pl, m: Affine = IDENTITY) => {
+      const viewTris = (
+        data: Float32Array | null,
+        offset: number,
+        set = pl,
+        m: Affine = IDENTITY,
+        size: readonly [number, number] = [input.width, input.height],
+        fx: DrawColour | null = null,
+      ) => {
         if (!data || !pass) return;
         const u = nextSlot((f) => {
-          f[0] = input.width;
-          f[1] = input.height;
+          f[0] = size[0];
+          f[1] = size[1];
+          if (fx) {
+            const c = unitColour(fx);
+            f[10] = 1;
+            f.set(c.mult, 12);
+            f.set(c.add, 16);
+          }
           f[4] = m[0];
           f[5] = m[1];
           f[6] = m[2];
@@ -1147,6 +1170,21 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         else picture();
         if (group.resolve) scopeDevice.plain(group.resolve.createView(), alpha);
       };
+      /** Opens the pass a drawing at `alpha` goes into. */
+      const paintAt = (alpha: number): Target => {
+        const r = region();
+        if (alpha >= 1 && !r) {
+          flushGroup();
+          return scene;
+        }
+        if (groupAlpha !== alpha) {
+          flushGroup();
+          port = [r?.w ?? W, r?.h ?? H];
+          begin(group.attachment('clear'));
+          groupAlpha = alpha;
+        }
+        return group;
+      };
       const ops: LayerOps = {
         background(c) {
           const a = c[3] / 255;
@@ -1164,19 +1202,11 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
             found.whole && !how?.mask
               ? Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1)
               : 1;
-          const r = region();
-          const straight = alpha >= 1 && !r;
-          if (straight) flushGroup();
-          else if (groupAlpha !== alpha) {
-            flushGroup();
-            port = [r?.w ?? W, r?.h ?? H];
-            begin(group.attachment('clear'));
-            groupAlpha = alpha;
-          }
+          const target = paintAt(alpha);
           for (const p of found.parts) {
             const d = drawings.get(p.key);
             if (!d) continue;
-            const stencil = found.whole && d.def ? (straight ? scene : group) : null;
+            const stencil = found.whole && d.def ? target : null;
             drawMeshes(d, toClip(p.toView), e.tint, p.kind, p.data, stencil, how?.colour ?? null);
           }
         },
@@ -1250,7 +1280,29 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         counters.staticRedraws++;
         counters.drawn = 0;
       } else counters.staticReuses++;
-      drawFrame(input.scene, ops, (id) => drawings.has(id), redraw, input.effects?.mode);
+      drawFrame(
+        input.scene,
+        ops,
+        (id) => drawings.has(id),
+        redraw,
+        input.effects?.mode,
+        ink &&
+          ((_e, how) => {
+            paintAt(1);
+            // A scope's region holds the view in its middle.
+            const r = region() ?? { margin: [0, 0], w: W, h: H };
+            const [a, b, c, d, e, f] = copyInView(how.copy, input.cameraToView) ?? IDENTITY;
+            const [px, py] = [input.width / W, input.height / H];
+            viewTris(
+              ink,
+              inkAt,
+              pl,
+              [a, b, c, d, e + r.margin[0] * px, f + r.margin[1] * py],
+              [r.w * px, r.h * py],
+              how.colour,
+            );
+          }),
+      );
       (pass as GPURenderPassEncoder | null)?.end();
       device.queue.writeBuffer(uniforms, 0, staging, 0, (slot * DRAW_STRIDE) / 4);
       for (const b of outgrown) device.queue.writeBuffer(b, 0, staging, 0, b.size / 4);

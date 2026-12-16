@@ -11,6 +11,7 @@ import { useHost, type HostApi } from '../ipc';
 import { useActions, type ActionsApi } from '../shell/actionsApi';
 import { useDialogs, type DialogsApi } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
+import { effectLayoutRows, layoutEffects } from './effectLayout';
 import { layoutProblems, type LayoutProblem } from './layoutRules';
 
 interface Row {
@@ -300,6 +301,8 @@ async function runChecks(
       return r;
     });
 
+  const effectTools = { run, row, click, gone, settled, layoutProblems, actions };
+  const effects = await layoutEffects(effectTools);
   const skeletonId = await run('anim.skeleton.create', {}).then((r) => String(r['skeletonId']));
   for (const percent of [100, 150]) {
     const at = ` at ${String(percent)} percent`;
@@ -359,6 +362,7 @@ async function runChecks(
     await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await click('properties.page.element');
     await chooser(`Properties, a skeleton's bone colour${at}`, BONE_COLOUR);
+    await effectLayoutRows(effectTools, effects, at);
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });
     await row(`Colour panel${at}`, async () => layoutProblems(await settled('colour'), false));
   }

@@ -61,6 +61,9 @@ export interface FrameInput {
   /** A scene view's gesture feedback (a drag's own line), drawn last over everything and uploaded every frame: small,
    *  kept apart so the overlay's cached triangles are not joined with it at every drag frame (F-40 step 3). */
   gesture?: ViewTris | null;
+  /** A drawing tool's ink on a drawing that stands under effects (M7 design note 5 §7.5), in view pixels: drawn over that
+   *  drawing wherever the tree has it, through the same effects, with the static layers. Null when it is layer 9's. */
+  held?: ViewTris | null;
   /** What is drawn of the scene's effects (M7 design note 5 §7.4): absent, the kernel's tree; `plain`, the scene without
    *  them; `picture`, the final renderer's picture (`setEffectPicture`), made when camera output pixels lay in device
    *  pixels as `made` says. */

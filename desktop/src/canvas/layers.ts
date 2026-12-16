@@ -121,8 +121,7 @@ export function entryParts(
   has: (key: string) => boolean,
 ): { whole: boolean; parts: EntryPart[] } | null {
   const c = input.cameraToView;
-  const back = how?.copy && c ? invert(c) : null;
-  const copied = how?.copy && c && back ? compose(c, compose(how.copy, back)) : null;
+  const copied = copyInView(how?.copy, c);
   const part = (key: string, toView: Affine, kind = 0, data: Float32Array | null = null): EntryPart => ({
     key,
     toView: copied ? compose(copied, toView) : toView,
@@ -155,6 +154,40 @@ export function entryParts(
   return { whole: true, parts: [part(key, toView)] };
 }
 
+/** The ink a drawing tool holds, in the place of the drawing it is made on (M7 design note 5 §7.5). */
+export type HeldInk = (e: SceneEntry, how: Drawn) => void;
+
+/**
+ * Where the current drawing stands in a picture with effects (M7 design note 5 §7.5): `under` when anything of the tree
+ * changes how it is drawn, so ink held over it must go through the same; `hidden` when part of what is drawn on it may
+ * not be seen: in a clip, as a mask, or with its own picture hidden.
+ */
+export function currentUnder(scene: Scene | null): { under: boolean; hidden: boolean } {
+  const out = { under: false, hidden: false };
+  const walk = (draws: readonly SceneDraw[], scoped: boolean, clipped: boolean) => {
+    for (const d of draws) {
+      if (d.kind === 'particles') continue;
+      if (d.kind === 'entry') {
+        const e = scene?.entries[d.entry];
+        if (e?.role !== 'current' || e.outline) continue;
+        if (scoped || d.colour || d.copy.length > 0) out.under = true;
+        if (clipped || e.effectOnly || d.colour?.mult[3] === 0) out.hidden = true;
+        continue;
+      }
+      if (d.kind === 'clip') walk(d.mask, true, true);
+      walk(d.draws, true, clipped || d.kind === 'clip');
+    }
+  };
+  walk(scene?.draws ?? [], false, false);
+  return out;
+}
+
+/** The map of a copy in the view, after the entry's own mapping; null without a copy. */
+export function copyInView(copy: Affine | null | undefined, cameraToView: Affine | null): Affine | null {
+  const back = copy && cameraToView ? invert(cameraToView) : null;
+  return copy && cameraToView && back ? compose(cameraToView, compose(copy, back)) : null;
+}
+
 /** The picture with its effects: the tree as it stands, each scope an image of its own. */
 function drawTree(
   draws: readonly SceneDraw[],
@@ -163,23 +196,26 @@ function drawTree(
   isResident: (key: string) => boolean,
   matrices: Map<string, Affine>,
   mask: boolean,
+  held: HeldInk | null,
 ): void {
   for (const d of draws) {
     if (d.kind === 'particles') continue;
     if (d.kind === 'entry') {
       const e = entries[d.entry];
-      if (e && isResident(residentKey(e)))
-        ops.drawing(e, { colour: d.colour, copy: copyMap(d.copy, matrices), mask });
+      if (!e) continue;
+      const how = { colour: d.colour, copy: copyMap(d.copy, matrices), mask };
+      if (isResident(residentKey(e))) ops.drawing(e, how);
+      if (held && e.role === 'current' && !e.outline) held(e, how);
       continue;
     }
     if (d.kind === 'shadowPass') matrices.set(d.effectId, d.matrix);
     if (d.kind === 'clip') {
       ops.begin(d, 'mask');
-      drawTree(d.mask, entries, ops, isResident, matrices, true);
+      drawTree(d.mask, entries, ops, isResident, matrices, true, held);
       ops.end(d, 'mask');
     }
     ops.begin(d, 'content');
-    drawTree(d.draws, entries, ops, isResident, matrices, mask);
+    drawTree(d.draws, entries, ops, isResident, matrices, mask, held);
     ops.end(d, 'content');
   }
 }
@@ -187,7 +223,7 @@ function drawTree(
 /**
  * Draws one frame. `staticLayers` false reuses the cached static layers (only the overlay changed); `isResident`
  * (by resident key) skips drawings whose geometry has not arrived yet. `effects`: what the view shows of the scene's
- * effects, as `FrameInput.effects`.
+ * effects, as `FrameInput.effects`; `held` draws a tool's ink after the current drawing, wherever the tree has it.
  */
 export function drawFrame(
   scene: Scene | null,
@@ -195,6 +231,7 @@ export function drawFrame(
   isResident: (key: string) => boolean,
   staticLayers: boolean,
   effects: 'tree' | 'plain' | 'picture' = 'tree',
+  held: HeldInk | null = null,
 ): void {
   if (staticLayers) {
     ops.background(scene?.background ?? [240, 240, 240, 255]);
@@ -204,7 +241,7 @@ export function drawFrame(
       if (tree || effects === 'picture') {
         // Form 1.11: the kernel's tree, the current drawing already forward, or the picture; the selection's outlines
         // over it.
-        if (tree) drawTree(tree, scene.entries, ops, isResident, new Map(), false);
+        if (tree) drawTree(tree, scene.entries, ops, isResident, new Map(), false, held);
         else ops.picture();
         for (const e of scene.entries) if (e.outline && isResident(residentKey(e))) ops.drawing(e);
       } else {

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
 import { apply, compose, type Affine } from './geometry';
-import { copyMap, drawFrame, type Drawn, type LayerOps } from './layers';
+import { copyInView, copyMap, currentUnder, drawFrame, type Drawn, type LayerOps } from './layers';
 import { parseSceneAnswer, residentKey, type Matrix, type Scene, type SceneEntry } from './scene';
 import { drawsOf, MAX_DRAWS, MAX_NESTING, type SceneDraw } from './sceneDraws';
 
@@ -160,6 +160,79 @@ describe('the walk of the tree', () => {
     drawFrame({ ...s, entries: [...s.entries, outline] }, r.ops, (k) => k !== missing, true);
     expect(r.calls).not.toContain('draw mask');
     expect(r.calls.slice(-3)).toEqual(['outline', 'static', 'overlay']);
+  });
+
+  /** The answer with entry `i` as the current drawing. */
+  const withCurrent = (i: number): Scene => {
+    const s = scene('camera-1.11-effects.json');
+    const entries = s.entries.map((e, k): SceneEntry => ({
+      ...e,
+      role: k === i ? 'current' : 'staticUnder',
+    }));
+    return { ...s, entries };
+  };
+
+  it('draws held ink after the current drawing wherever the tree has it, as that drawing is drawn (§7.5)', () => {
+    const s = withCurrent(1);
+    const r = recorder();
+    const held: { how: Drawn; after: Drawn | undefined }[] = [];
+    drawFrame(
+      s,
+      r.ops,
+      () => true,
+      true,
+      'tree',
+      (_e, how) => {
+        r.calls.push('held');
+        held.push({ how, after: r.drawn.at(-1)?.how });
+      },
+    );
+    expect(r.calls.filter((c) => !c.startsWith('grid')).slice(7, 14)).toEqual([
+      'clip content {',
+      'shadowPass content {',
+      'draw',
+      'held',
+      '} shadowPass content',
+      'draw',
+      'held',
+    ]);
+    // Each through the copy and the colour of the drawing it lies on.
+    expect(held).toHaveLength(2);
+    for (const h of held) expect(h.how).toEqual(h.after);
+    const toView: Affine = [2, 0, 0, 2, 30, 40];
+    const copy = held[1]?.how.copy ?? null;
+    const p = copy && apply(copy, 35, 30);
+    const seen = copyInView(copy, toView);
+    expect(seen && p && apply(seen, 100, 100)).toEqual(p && apply(toView, p[0], p[1]));
+  });
+
+  it('holds ink on a drawing that has not arrived, and none without the tree', () => {
+    const asked = (mode: 'tree' | 'plain' | 'picture') => {
+      let n = 0;
+      drawFrame(
+        withCurrent(1),
+        recorder().ops,
+        () => false,
+        true,
+        mode,
+        () => n++,
+      );
+      return n;
+    };
+    expect([asked('tree'), asked('plain'), asked('picture')]).toEqual([2, 0, 0]);
+  });
+
+  it('says whether the current drawing stands under effects and may be hidden', () => {
+    // Entry 0 is the clip's mask, 1 is in the clip, 2 has a colour of its own outside every scope.
+    expect([0, 1, 2].map((i) => currentUnder(withCurrent(i)))).toEqual([
+      { under: true, hidden: true },
+      { under: true, hidden: true },
+      { under: true, hidden: false },
+    ]);
+    expect(currentUnder(null)).toEqual({ under: false, hidden: false });
+    const s = withCurrent(2);
+    const bare = s.draws?.filter((d) => d.kind === 'entry').map((d) => ({ ...d, colour: null })) ?? null;
+    expect(currentUnder({ ...s, draws: bare })).toEqual({ under: false, hidden: false });
   });
 
   it('without a tree an entry that is only an effect’s is not drawn', () => {
