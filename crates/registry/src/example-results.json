@@ -99,7 +99,7 @@
               {
                 "kind": "overwrite",
                 "path": "/tmp/Short.animpkg",
-                "bytes": 28449
+                "bytes": 28445
               }
             ],
             "category": "overwrite",
@@ -5715,7 +5715,7 @@
                         "simulationStart": -19,
                         "firstFrame": 1,
                         "duration": 24,
-                        "maxParticles": 1500,
+                        "maxParticles": 0,
                         "lifetimeFrames": -1,
                         "fade": true,
                         "areaWidth": 1400.0,
@@ -5773,7 +5773,7 @@
                         "simulationStart": 5,
                         "firstFrame": 25,
                         "duration": 24,
-                        "maxParticles": 40,
+                        "maxParticles": 0,
                         "lifetimeFrames": -1,
                         "fade": true,
                         "areaWidth": 1400.0,
@@ -5877,7 +5877,7 @@
                         "simulationStart": -19,
                         "firstFrame": 1,
                         "duration": 48,
-                        "maxParticles": 3000,
+                        "maxParticles": 0,
                         "lifetimeFrames": -1,
                         "fade": true,
                         "areaWidth": 1400.0,
@@ -6476,7 +6476,7 @@
           ],
           "blobs": {}
         },
-        "bytes": 25890,
+        "bytes": 25883,
         "objectCount": 7
       },
       "varies": [
@@ -10584,6 +10584,308 @@
       "varies": []
     }
   ],
+  "fx.block.add": [
+    {
+      "title": "Hail from frame 12 on in the Snow effect",
+      "result": {
+        "blockId": "blk_01K7JJN800RXHD55052GG3NDRM",
+        "startFrame": 12,
+        "duration": 13
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.defaults.apply": [
+    {
+      "title": "The Snow effect's first block as a new snow block is",
+      "result": {
+        "block": {
+          "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+          "index": 0,
+          "type": "snow",
+          "variant": null,
+          "presetId": null,
+          "seed": 184467,
+          "spriteSetId": null,
+          "static": {
+            "background": "transparent",
+            "simulationStart": -19,
+            "firstFrame": 1,
+            "duration": 24,
+            "maxParticles": 1500,
+            "lifetimeFrames": -1,
+            "fade": true,
+            "areaWidth": 1600.0,
+            "areaHeight": 1200.0,
+            "areaDepth": 600.0,
+            "floorLevel": 170.0
+          },
+          "dynamic": {
+            "bounciness": {
+              "value": 0.0
+            },
+            "directionEW": {
+              "value": 0.0
+            },
+            "directionFB": {
+              "value": 0.0
+            },
+            "directionNS": {
+              "value": -1000.0
+            },
+            "intensity": {
+              "value": 5.0
+            },
+            "scale": {
+              "value": 100.0
+            },
+            "speedMax": {
+              "value": 6.0
+            },
+            "speedMin": {
+              "value": 3.0
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.get": [
+    {
+      "title": "The block of the Snow effect at frame 6",
+      "result": {
+        "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+        "index": 0,
+        "type": "snow",
+        "variant": null,
+        "presetId": "builtin.snow.normal",
+        "seed": 184467,
+        "spriteSetId": null,
+        "static": {
+          "background": "transparent",
+          "simulationStart": -19,
+          "firstFrame": 1,
+          "duration": 24,
+          "maxParticles": 0,
+          "lifetimeFrames": -1,
+          "fade": true,
+          "areaWidth": 1400.0,
+          "areaHeight": 1000.0,
+          "areaDepth": 600.0,
+          "floorLevel": 0.0
+        },
+        "dynamic": {
+          "bounciness": {
+            "value": 0.0
+          },
+          "directionEW": {
+            "value": 150.0
+          },
+          "directionFB": {
+            "value": 0.0
+          },
+          "directionNS": {
+            "value": -1000.0
+          },
+          "intensity": {
+            "keyframes": [
+              {
+                "frame": 1,
+                "value": 20.0
+              },
+              {
+                "frame": 24,
+                "value": 60.0
+              }
+            ]
+          },
+          "scale": {
+            "value": 100.0
+          },
+          "speedMax": {
+            "value": 5.0
+          },
+          "speedMin": {
+            "value": 2.0
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.list": [
+    {
+      "title": "The blocks of the Snow effect",
+      "result": {
+        "blocks": [
+          {
+            "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+            "index": 0,
+            "type": "snow",
+            "variant": null,
+            "presetId": "builtin.snow.normal",
+            "seed": 184467,
+            "firstFrame": 1,
+            "duration": 24,
+            "animated": true
+          },
+          {
+            "id": "blk_01K742SG2HA6NWCNFE7TT60BEF",
+            "index": 1,
+            "type": "fog",
+            "variant": null,
+            "presetId": "builtin.fog.normal",
+            "seed": 7,
+            "firstFrame": 25,
+            "duration": 24,
+            "animated": true
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.remove": [
+    {
+      "title": "The block of the Snow effect at frame 30",
+      "result": {
+        "mergedIntoBlockId": "blk_01K742SG2GAF82J6A55D2DPMT0"
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.seed.set": [
+    {
+      "title": "Another snowfall of the same kind",
+      "result": {
+        "seed": 1173223628
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.set": [
+    {
+      "title": "The Snow effect's first block with a pre-roll of 40 frames",
+      "result": {
+        "block": {
+          "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+          "index": 0,
+          "type": "snow",
+          "variant": null,
+          "presetId": "builtin.snow.normal",
+          "seed": 184467,
+          "spriteSetId": null,
+          "static": {
+            "background": "transparent",
+            "simulationStart": -39,
+            "firstFrame": 1,
+            "duration": 24,
+            "maxParticles": 0,
+            "lifetimeFrames": -1,
+            "fade": true,
+            "areaWidth": 1400.0,
+            "areaHeight": 1000.0,
+            "areaDepth": 600.0,
+            "floorLevel": 0.0
+          },
+          "dynamic": {
+            "bounciness": {
+              "value": 0.0
+            },
+            "directionEW": {
+              "value": 150.0
+            },
+            "directionFB": {
+              "value": 0.0
+            },
+            "directionNS": {
+              "value": -1000.0
+            },
+            "intensity": {
+              "keyframes": [
+                {
+                  "frame": 1,
+                  "value": 20.0
+                },
+                {
+                  "frame": 24,
+                  "value": 60.0
+                }
+              ]
+            },
+            "scale": {
+              "value": 100.0
+            },
+            "speedMax": {
+              "value": 5.0
+            },
+            "speedMin": {
+              "value": 2.0
+            }
+          }
+        },
+        "clamped": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.type.set": [
+    {
+      "title": "The Snow effect's first block as rain",
+      "result": {
+        "block": {
+          "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+          "index": 0,
+          "type": "rain",
+          "variant": null,
+          "presetId": null,
+          "seed": 184467,
+          "spriteSetId": null,
+          "static": {
+            "background": "transparent",
+            "simulationStart": -19,
+            "firstFrame": 1,
+            "duration": 24,
+            "maxParticles": 1500,
+            "lifetimeFrames": -1,
+            "fade": false,
+            "areaWidth": 1600.0,
+            "areaHeight": 1200.0,
+            "areaDepth": 600.0,
+            "floorLevel": 0.0
+          },
+          "dynamic": {
+            "bounciness": {
+              "value": 0.0
+            },
+            "directionEW": {
+              "value": 0.0
+            },
+            "directionFB": {
+              "value": 0.0
+            },
+            "directionNS": {
+              "value": -1000.0
+            },
+            "intensity": {
+              "value": 30.0
+            },
+            "scale": {
+              "value": 100.0
+            },
+            "speedMax": {
+              "value": 36.0
+            },
+            "speedMin": {
+              "value": 28.0
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
   "fx.create": [
     {
       "title": "A Colour Transform over Bob that halves its opacity",
@@ -10915,7 +11217,7 @@
             "startFrame": 1,
             "duration": 48,
             "loops": 1,
-            "animated": false,
+            "animated": true,
             "paramElementIds": [
               "el_01K742SG1N7SQGF0AQF87N7SEP"
             ]
@@ -10928,7 +11230,7 @@
             "startFrame": 1,
             "duration": 48,
             "loops": 1,
-            "animated": false,
+            "animated": true,
             "paramElementIds": []
           }
         ]
@@ -11118,6 +11420,57 @@
       "varies": []
     }
   ],
+  "fx.particles.get": [
+    {
+      "title": "The first two particles of the Snow effect at frame 6",
+      "result": {
+        "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+        "seed": 184467,
+        "frame": 6,
+        "count": 399,
+        "truncated": true,
+        "particles": [
+          {
+            "index": 0,
+            "pos": {
+              "x": 18.204253163551677,
+              "y": 891.6059615101913,
+              "z": -111.10644475135638
+            },
+            "vel": {
+              "x": -0.007799070520445123,
+              "y": -4.268086654503344,
+              "z": -0.32046448899750185
+            },
+            "size": 1.1349637308431104,
+            "rotation": 225.5630389350483,
+            "alpha": 1.0,
+            "age": 26,
+            "variant": 0
+          },
+          {
+            "index": 8,
+            "pos": {
+              "x": -347.36104981342305,
+              "y": 872.4239355966106,
+              "z": -78.7575197176316
+            },
+            "vel": {
+              "x": -0.17975113385560718,
+              "y": -4.915653936027551,
+              "z": -0.45447073258713694
+            },
+            "size": 0.915557724455405,
+            "rotation": 279.96729802392,
+            "alpha": 1.0,
+            "age": 26,
+            "variant": 0
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
   "fx.preset.apply": [
     {
       "title": "Fade out with the Fade effect",
@@ -11133,6 +11486,35 @@
           "addBlue": 0,
           "addAlpha": 0,
           "flatten": true
+        }
+      },
+      "varies": []
+    },
+    {
+      "title": "Heavy snow in the Snow effect's block at frame 6",
+      "result": {
+        "effectId": "el_01K742SG1M9CJZV12YYC0CWB8B",
+        "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+        "values": {
+          "background": "transparent",
+          "simulationStart": -240,
+          "firstFrame": 1,
+          "duration": 24,
+          "maxParticles": 3000,
+          "lifetimeFrames": -1,
+          "fade": true,
+          "areaWidth": 1600.0,
+          "areaHeight": 1200.0,
+          "areaDepth": 600.0,
+          "floorLevel": 170.0,
+          "intensity": 14.0,
+          "scale": 115.0,
+          "bounciness": 0.0,
+          "speedMin": 4.0,
+          "speedMax": 8.0,
+          "directionEW": 0.0,
+          "directionNS": -1000.0,
+          "directionFB": 0.0
         }
       },
       "varies": []
@@ -11453,6 +11835,158 @@
       "varies": []
     }
   ],
+  "fx.spriteSet.get": [
+    {
+      "title": "The pictures of the snowflakes set",
+      "result": {
+        "id": "builtin.sprites.snow.flakes",
+        "name": "Snowflakes",
+        "variants": [
+          {
+            "index": 0
+          },
+          {
+            "index": 1
+          },
+          {
+            "index": 2
+          },
+          {
+            "index": 3
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.spriteSet.list": [
+    {
+      "title": "The sprite sets for snow",
+      "result": {
+        "spriteSets": [
+          {
+            "id": "builtin.sprites.snow.flakes",
+            "name": "Snowflakes",
+            "particleTypes": [
+              "snow"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.snow.soft",
+            "name": "Soft Snow",
+            "particleTypes": [
+              "snow"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.snow.cartoon",
+            "name": "Cartoon Snow",
+            "particleTypes": [
+              "snow",
+              "hail"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.stars",
+            "name": "Falling Stars",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "magic"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.petals",
+            "name": "Petals",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.leaves",
+            "name": "Autumn Leaves",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.falling.sweets",
+            "name": "Sweets",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.coins",
+            "name": "Coins",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.confetti",
+            "name": "Confetti",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "explosion"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.falling.hearts",
+            "name": "Hearts",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "magic"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.lights",
+            "name": "Light Glows",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "magic",
+              "celestial"
+            ],
+            "variantCount": 3
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
   "fx.timing.set": [
     {
       "title": "The Fade effect 24 frames long, its keyframes in proportion",
@@ -11532,476 +12066,9 @@
   "fx.types.list": [
     {
       "title": "Every effect type with its parameters",
-      "result": {
-        "types": [
-          {
-            "type": "skeleton",
-            "displayName": "Skeleton",
-            "flags": {
-              "compositing": false,
-              "transform": true,
-              "loopable": true,
-              "sequenced": false,
-              "animatable": false
-            },
-            "slots": [
-              "bones",
-              "skin"
-            ],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {}
-            },
-            "particleTypes": null
-          },
-          {
-            "type": "colourTransform",
-            "displayName": "Colour Transform",
-            "flags": {
-              "compositing": false,
-              "transform": false,
-              "loopable": true,
-              "sequenced": false,
-              "animatable": true
-            },
-            "slots": [],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "multRed": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 1.0,
-                  "default": 1.0,
-                  "animatable": true,
-                  "description": "Factor of the red channel."
-                },
-                "multGreen": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 1.0,
-                  "default": 1.0,
-                  "animatable": true,
-                  "description": "Factor of the green channel."
-                },
-                "multBlue": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 1.0,
-                  "default": 1.0,
-                  "animatable": true,
-                  "description": "Factor of the blue channel."
-                },
-                "multAlpha": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 1.0,
-                  "default": 1.0,
-                  "animatable": true,
-                  "description": "Factor of the opacity."
-                },
-                "addRed": {
-                  "type": "integer",
-                  "minimum": -255,
-                  "maximum": 255,
-                  "default": 0,
-                  "animatable": true,
-                  "description": "Added to red after the factor."
-                },
-                "addGreen": {
-                  "type": "integer",
-                  "minimum": -255,
-                  "maximum": 255,
-                  "default": 0,
-                  "animatable": true,
-                  "description": "Added to green after the factor."
-                },
-                "addBlue": {
-                  "type": "integer",
-                  "minimum": -255,
-                  "maximum": 255,
-                  "default": 0,
-                  "animatable": true,
-                  "description": "Added to blue after the factor."
-                },
-                "addAlpha": {
-                  "type": "integer",
-                  "minimum": -255,
-                  "maximum": 255,
-                  "default": 0,
-                  "animatable": true,
-                  "description": "Added to the opacity after the factor."
-                },
-                "flatten": {
-                  "type": "boolean",
-                  "default": false,
-                  "animatable": false,
-                  "description": "Make one picture of the elements first, then change that."
-                }
-              }
-            },
-            "particleTypes": null
-          },
-          {
-            "type": "clipping",
-            "displayName": "Clipping",
-            "flags": {
-              "compositing": true,
-              "transform": false,
-              "loopable": true,
-              "sequenced": false,
-              "animatable": false
-            },
-            "slots": [
-              "mask"
-            ],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "inverted": {
-                  "type": "boolean",
-                  "default": false,
-                  "animatable": false,
-                  "description": "Show the elements outside the mask instead of inside it."
-                }
-              }
-            },
-            "particleTypes": null
-          },
-          {
-            "type": "dropShadow",
-            "displayName": "Drop Shadow",
-            "flags": {
-              "compositing": false,
-              "transform": false,
-              "loopable": true,
-              "sequenced": false,
-              "animatable": false
-            },
-            "slots": [],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "parentColourTransformMode": {
-                  "enum": [
-                    "drawingsOnly",
-                    "drawingsAndShadow",
-                    "shadowOnly"
-                  ],
-                  "default": "drawingsOnly",
-                  "animatable": false,
-                  "description": "What a Colour Transform above the effect changes."
-                },
-                "colour": {
-                  "type": "string",
-                  "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
-                  "default": "#000000FF",
-                  "animatable": false,
-                  "description": "The shadow's colour; its alpha is ignored."
-                },
-                "opacity": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100,
-                  "unit": "percent",
-                  "default": 50,
-                  "animatable": false,
-                  "description": "The shadow's opacity."
-                },
-                "hideElements": {
-                  "type": "boolean",
-                  "default": false,
-                  "animatable": false,
-                  "description": "Draw the shadow without the elements."
-                },
-                "transform": {
-                  "type": "object",
-                  "required": [
-                    "xAxis",
-                    "yAxis",
-                    "origin"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "xAxis": {
-                      "type": "object",
-                      "required": [
-                        "x",
-                        "y"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "x": {
-                          "type": "number",
-                          "minimum": -1000000.0,
-                          "maximum": 1000000.0
-                        },
-                        "y": {
-                          "type": "number",
-                          "minimum": -1000000.0,
-                          "maximum": 1000000.0
-                        }
-                      }
-                    },
-                    "yAxis": {
-                      "type": "object",
-                      "required": [
-                        "x",
-                        "y"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "x": {
-                          "type": "number",
-                          "minimum": -1000000.0,
-                          "maximum": 1000000.0
-                        },
-                        "y": {
-                          "type": "number",
-                          "minimum": -1000000.0,
-                          "maximum": 1000000.0
-                        }
-                      }
-                    },
-                    "origin": {
-                      "type": "object",
-                      "required": [
-                        "x",
-                        "y"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "x": {
-                          "type": "number",
-                          "minimum": -1000000.0,
-                          "maximum": 1000000.0
-                        },
-                        "y": {
-                          "type": "number",
-                          "minimum": -1000000.0,
-                          "maximum": 1000000.0
-                        }
-                      }
-                    }
-                  },
-                  "unit": "fields",
-                  "default": {
-                    "xAxis": {
-                      "x": 1.0,
-                      "y": 0.0
-                    },
-                    "yAxis": {
-                      "x": 0.0,
-                      "y": 1.0
-                    },
-                    "origin": {
-                      "x": 0.2,
-                      "y": -0.2
-                    }
-                  },
-                  "animatable": false,
-                  "description": "The shadow's place, scale and skew in the effect's space."
-                }
-              }
-            },
-            "particleTypes": null
-          },
-          {
-            "type": "blur",
-            "displayName": "Blur",
-            "flags": {
-              "compositing": true,
-              "transform": false,
-              "loopable": true,
-              "sequenced": false,
-              "animatable": true
-            },
-            "slots": [],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "radial": {
-                  "type": "boolean",
-                  "default": true,
-                  "animatable": false,
-                  "description": "Blur alike in all directions (off: along the angle)."
-                },
-                "radius": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 100.0,
-                  "unit": "pixels",
-                  "default": 4.0,
-                  "animatable": true,
-                  "description": "Strength, in pixels of the full output size."
-                },
-                "angle": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 360.0,
-                  "unit": "degrees",
-                  "default": 0.0,
-                  "animatable": true,
-                  "description": "Direction when not radial: 0 east, counter-clockwise."
-                }
-              }
-            },
-            "particleTypes": null
-          },
-          {
-            "type": "shake",
-            "displayName": "Shake",
-            "flags": {
-              "compositing": false,
-              "transform": true,
-              "loopable": true,
-              "sequenced": false,
-              "animatable": true
-            },
-            "slots": [],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "axis": {
-                  "enum": [
-                    "x",
-                    "y",
-                    "xy",
-                    "z",
-                    "xyz"
-                  ],
-                  "default": "xy",
-                  "animatable": false,
-                  "description": "The directions the elements move in."
-                },
-                "waveTime": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 999,
-                  "unit": "frames",
-                  "default": 4,
-                  "animatable": false,
-                  "description": "Frames of one full swing."
-                },
-                "decayHalfLifeFrames": {
-                  "type": "number",
-                  "minimum": 0.1,
-                  "maximum": 999.0,
-                  "unit": "frames",
-                  "default": 6.0,
-                  "animatable": false,
-                  "description": "Frames until the swing is half as wide."
-                },
-                "amplitude": {
-                  "type": "number",
-                  "minimum": 0.0,
-                  "maximum": 100.0,
-                  "unit": "fields",
-                  "default": 0.5,
-                  "animatable": true,
-                  "description": "Widest displacement; each keyframe is a new jolt."
-                }
-              }
-            },
-            "particleTypes": null
-          },
-          {
-            "type": "natureParticles",
-            "displayName": "Natural-phenomena Particles",
-            "flags": {
-              "compositing": false,
-              "transform": false,
-              "loopable": false,
-              "sequenced": true,
-              "animatable": true
-            },
-            "slots": [
-              "sprites"
-            ],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {}
-            },
-            "particleTypes": [
-              {
-                "type": "rain",
-                "maxParticles": 3000
-              },
-              {
-                "type": "snow",
-                "maxParticles": 3000
-              },
-              {
-                "type": "hail",
-                "maxParticles": 3000
-              },
-              {
-                "type": "fog",
-                "maxParticles": 50
-              },
-              {
-                "type": "cloud",
-                "maxParticles": 50
-              },
-              {
-                "type": "eruption",
-                "maxParticles": 3000
-              }
-            ]
-          },
-          {
-            "type": "actionParticles",
-            "displayName": "Action Particles",
-            "flags": {
-              "compositing": false,
-              "transform": false,
-              "loopable": false,
-              "sequenced": true,
-              "animatable": true
-            },
-            "slots": [
-              "sprites"
-            ],
-            "paramsSchema": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {}
-            },
-            "particleTypes": [
-              {
-                "type": "shatter",
-                "maxParticles": 3000
-              },
-              {
-                "type": "magic",
-                "maxParticles": 3000
-              },
-              {
-                "type": "explosion",
-                "maxParticles": 3000
-              },
-              {
-                "type": "splash",
-                "maxParticles": 3000
-              },
-              {
-                "type": "fire",
-                "maxParticles": 3000
-              },
-              {
-                "type": "celestial",
-                "maxParticles": 3000
-              }
-            ]
-          }
-        ]
+      "resultDigest": {
+        "bytes": 51086,
+        "sha256": "6c9d88f0830b1ba7114f9d6764ccccfd229dcb9e67e69e5407e2d138268d938b"
       },
       "varies": []
     },

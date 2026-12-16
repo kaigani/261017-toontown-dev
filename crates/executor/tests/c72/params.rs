@@ -79,7 +79,6 @@ fn wrong_names_kinds_and_effects_are_refused_with_the_place() {
     assert_eq!(one(&el("Bob")), "fx.notFound");
     assert_eq!(one(&el("Nobody")), "fx.notFound");
     assert_eq!(one(&el("Rig")), "fx.wrongType");
-    assert_eq!(one(&el("Snow")), "command.notImplemented");
     // A Clipping has nothing to animate.
     assert_eq!(refused(&h, "fx.keyframe.add", json!({ "effectId": el("Clip"), "frame": 1 })).0, "fx.wrongType");
     assert_eq!(

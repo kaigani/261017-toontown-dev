@@ -33,7 +33,7 @@
         "simulationStart": -19,
         "firstFrame": 1,
         "duration": 48,
-        "maxParticles": 3000,
+        "maxParticles": 0,
         "lifetimeFrames": -1,
         "fade": true,
         "areaWidth": 1400,

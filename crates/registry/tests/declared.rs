@@ -248,7 +248,8 @@ fn owning_section_examples_validate() {
         }
     }
     println!("section examples validated: {checked}");
-    assert!(checked > 60, "{checked}");
+    // It falls as later checkpoints implement stubs (M7 C7.3a: 57).
+    assert!(checked > 40, "{checked}");
 }
 
 /// Every placeholder node names the spec issue that justifies it (C12-R3-01), and that issue is about its family.

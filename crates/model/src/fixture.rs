@@ -113,16 +113,16 @@ fn channel(ids: &mut Ids, name: &str, keys: &[(u32, f64)]) -> Value {
     json!({"id": id, "type": "channel", "rev": 1, "name": name, "curveType": "spline", "keys": keys})
 }
 
-/// A particle block no particle is born in: the sample's pictures are of its other elements.
-fn block(ids: &mut Ids, ty: &str, first: u32, duration: u32, seed: u32, max: u32) -> Value {
+/// A particle block that may hold no particle: the sample's pictures are of its other elements.
+fn block(ids: &mut Ids, ty: &str, first: u32, duration: u32, seed: u32) -> Value {
     let v = |x: f64| json!({"value": x});
     json!({
         "id": ids.next(ObjectType::ParticleBlock), "type": "particleBlock", "rev": 1, "particleType": ty,
         "variant": null, "presetId": format!("builtin.{ty}.normal"), "seed": seed, "spriteSetId": null,
         "static": {"background": "transparent", "simulationStart": i64::from(first) - 20, "firstFrame": first,
-                   "duration": duration, "maxParticles": max, "lifetimeFrames": -1, "fade": true,
+                   "duration": duration, "maxParticles": 0, "lifetimeFrames": -1, "fade": true,
                    "areaWidth": 1400, "areaHeight": 1000, "areaDepth": 600, "floorLevel": 0},
-        "dynamic": {"intensity": {"keyframes": [{"frame": first, "value": 0}, {"frame": first + duration - 1, "value": 0}]},
+        "dynamic": {"intensity": {"keyframes": [{"frame": first, "value": 20}, {"frame": first + duration - 1, "value": 60}]},
                     "scale": v(100.0), "bounciness": v(0.0), "speedMin": v(2.0), "speedMax": v(5.0),
                     "directionEW": v(150.0), "directionNS": v(-1000.0), "directionFB": v(0.0)}
     })
@@ -406,12 +406,12 @@ pub fn sample_parts(seed: u64) -> Result<DocumentParts, Vec<ModelError>> {
         merge(
             common(&nature, "Snow", "particleNature", false),
             json!({"params": {},
-            "blocks": [block(&mut ids, "snow", 1, 24, 184_467, 1500), block(&mut ids, "fog", 25, 24, 7, 40)]}),
+            "blocks": [block(&mut ids, "snow", 1, 24, 184_467), block(&mut ids, "fog", 25, 24, 7)]}),
         ),
         merge(common(&sprites, "Snow-sprites", "effectParameter", false), json!({"slot": "sprites"})),
         merge(
             common(&impact, "Boom", "particleImpact", false),
-            json!({"params": {}, "blocks": [block(&mut ids, "explosion", 1, 48, 99, 3000)]}),
+            json!({"params": {}, "blocks": [block(&mut ids, "explosion", 1, 48, 99)]}),
         ),
     ];
     let image_bank_json = json!({"id": image_bank, "type": "drawingBank", "rev": 1, "drawings": [{"id": image_drawing, "type": "drawing"}]});

@@ -763,6 +763,10 @@ impl Walk<'_, '_, '_> {
         let Some((block, input, sprites)) = particles::shown(self.doc, e, Some(n), self.req.frame)? else {
             return Ok(None);
         };
+        // One that may hold no particle draws nothing, as a drawing element without a drawing.
+        if block.fixed.max_particles == 0 && block.fixed.background == ParticleBackground::Transparent {
+            return Ok(None);
+        }
         let included = self.req.overrides.include.contains(&n.id);
         let live = !self.excluded.contains(&n.id)
             && (included || !self.hidden.contains(&n.id))

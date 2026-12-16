@@ -6653,11 +6653,11 @@ export const COMMAND_INDEX = {
     result: "fx.particles.get.result",
     examples: [
       {
-        effectId: "scene:#1",
-        frame: 1,
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
+        frame: 6,
+        limit: 2,
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preset.apply": {
     kind: "action",
@@ -6669,6 +6669,11 @@ export const COMMAND_INDEX = {
       {
         presetId: "builtin.colour.fadeOut",
         effectId: "scene:\"Intro\"/element:\"Fade\"",
+      },
+      {
+        presetId: "builtin.snow.heavy",
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
+        frame: 6,
       },
     ],
   },
@@ -7012,10 +7017,9 @@ export const COMMAND_INDEX = {
     result: "fx.spriteSet.get.result",
     examples: [
       {
-        spriteSetId: "scene:#1",
+        spriteSetId: "builtin.sprites.snow.flakes",
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.spriteSet.list": {
     kind: "query",
@@ -7024,9 +7028,10 @@ export const COMMAND_INDEX = {
     params: "fx.spriteSet.list.params",
     result: "fx.spriteSet.list.result",
     examples: [
-      {},
+      {
+        particleType: "snow",
+      },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.timing.set": {
     kind: "action",
@@ -55360,7 +55365,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: null,
       },
       presetId: {
-        description: "A preset to start from.",
+        description: "A preset to start from: it sets the type and the variant, and the other members stand over its own.",
         type: [
           "string",
           "null",
@@ -55495,7 +55500,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: {},
       },
       presetId: {
-        description: "A preset to start from.",
+        description: "A preset to start from; of a particle effect without `blocks`, its one block's.",
         type: [
           "string",
           "null",
@@ -57245,155 +57250,250 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "clamped",
     ],
   },
+  "fx.particles.get.Space": {
+    description: "The space an answer's places are in.",
+    oneOf: [
+      {
+        description: "The block's region, in particle units, 100 a field: from the middle of its bottom.",
+        type: "string",
+        const: "effect",
+      },
+      {
+        description: "The scene's, in fields.",
+        type: "string",
+        const: "scene",
+      },
+    ],
+  },
+  "fx.particles.get.Field": {
+    description: "A part of a particle.",
+    oneOf: [
+      {
+        description: "Where it is.",
+        type: "string",
+        const: "pos",
+      },
+      {
+        description: "How far it goes a frame.",
+        type: "string",
+        const: "vel",
+      },
+      {
+        description: "Its size.",
+        type: "string",
+        const: "size",
+      },
+      {
+        description: "Its turn.",
+        type: "string",
+        const: "rotation",
+      },
+      {
+        description: "Its opacity.",
+        type: "string",
+        const: "alpha",
+      },
+      {
+        description: "Its age.",
+        type: "string",
+        const: "age",
+      },
+      {
+        description: "Its sprite.",
+        type: "string",
+        const: "variant",
+      },
+    ],
+  },
   "fx.particles.get.params": {
-    title: "fx.particles.get parameters",
+    title: "ParticlesParams",
+    description: "`fx.particles.get` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The particle effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
+        description: "The frame, one the block shows; with `blockId` also one of its pre-roll.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The block (default: the one that shows the frame).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       space: {
-        type: "string",
-        enum: [
-          "effect",
-          "scene",
-        ],
+        description: "What `pos` and `vel` are measured in.",
+        $ref: "#/$defs/fx.particles.get.Space",
         default: "effect",
       },
       limit: {
+        description: "The most particles answered, 1 to 3000.",
         type: "integer",
-        minimum: 1,
-        maximum: 3000,
+        maximum: 9223372036854775807n,
         default: 3000,
+        minimum: -9223372036854775808n,
       },
       fields: {
-        type: "array",
+        description: "The parts of each particle answered beside its `index` (default: all of them).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
-          type: "string",
-          maxLength: 65536,
+          $ref: "#/$defs/fx.particles.get.Field",
         },
-        maxItems: 100000,
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
       "frame",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; frame: int; blockId?: id; space?: enum \"effect\"|\"scene\" = \"effect\"; limit?: int = 3000 (1–3000); fields?: [string]`",
+  },
+  "fx.particles.get.Particle": {
+    description: "One particle.",
+    type: "object",
+    properties: {
+      index: {
+        description: "Its number in the block: the same particle has the same one at every frame.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
+      pos: {
+        description: "Where it is.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.particles.get.Place3",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
+      vel: {
+        description: "How far it goes a frame.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.particles.get.Place3",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
+      size: {
+        description: "Its size with the block's scale: 1 is the sprite's own.",
+        type: [
+          "number",
+          "null",
+        ],
+      },
+      rotation: {
+        description: "Degrees, counter-clockwise.",
+        type: [
+          "number",
+          "null",
+        ],
+      },
+      alpha: {
+        description: "Opacity, 0 to 1.",
+        type: [
+          "number",
+          "null",
+        ],
+      },
+      age: {
+        description: "Frames since its birth.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      variant: {
+        description: "Which of the block's sprites, from 0.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "index",
+    ],
+  },
+  "fx.particles.get.Place3": {
+    description: "A point or a direction.",
+    type: "object",
+    properties: {
+      x: {
+        description: "East.",
+        type: "number",
+      },
+      y: {
+        description: "North.",
+        type: "number",
+      },
+      z: {
+        description: "To the front.",
+        type: "number",
+      },
+    },
+    required: [
+      "x",
+      "y",
+      "z",
+    ],
   },
   "fx.particles.get.result": {
-    title: "fx.particles.get result",
+    title: "Snapshot",
+    description: "The particles of a block at a frame.",
     type: "object",
     properties: {
       blockId: {
+        description: "The block.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       seed: {
-        type: "number",
+        description: "What its random choices come from.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       frame: {
+        description: "The frame.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       count: {
-        type: "number",
+        description: "How many particles there are.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       truncated: {
+        description: "Whether `particles` holds fewer.",
         type: "boolean",
       },
       particles: {
+        description: "By `index`.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            index: {
-              type: "number",
-            },
-            pos: {
-              type: "object",
-              properties: {
-                x: {
-                  type: "number",
-                },
-                y: {
-                  type: "number",
-                },
-                z: {
-                  type: "number",
-                },
-              },
-              required: [
-                "x",
-                "y",
-                "z",
-              ],
-              additionalProperties: false,
-            },
-            vel: {
-              type: "object",
-              properties: {
-                x: {
-                  type: "number",
-                },
-                y: {
-                  type: "number",
-                },
-                z: {
-                  type: "number",
-                },
-              },
-              required: [
-                "x",
-                "y",
-                "z",
-              ],
-              additionalProperties: false,
-            },
-            size: {
-              type: "number",
-            },
-            rotation: {
-              type: "number",
-            },
-            alpha: {
-              type: "boolean",
-            },
-            age: {
-              type: "number",
-            },
-            variant: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          required: [
-            "index",
-            "pos",
-            "vel",
-            "size",
-            "rotation",
-            "alpha",
-            "age",
-            "variant",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.particles.get.Particle",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -57404,8 +57504,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "truncated",
       "particles",
     ],
-    "x-spec": "`{blockId, seed, frame, count, truncated: bool, particles: [{index, pos: {x,y,z}, vel: {x,y,z}, size, rotation, alpha, age, variant}]}`",
-    additionalProperties: false,
   },
   "fx.preset.apply.params": {
     title: "ApplyParams",
@@ -57570,7 +57668,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: [],
       },
       static: {
-        description: "Values of parameters that take no keyframes; the ones left out keep the effect's.",
+        description: "Values of parameters that take no keyframes; the ones left out keep the effect's. A particle preset's\n`simulationStart` is counted from the block's first frame as 1, and what it leaves out gets its type's default.",
         type: "object",
         additionalProperties: true,
         default: {},
@@ -57600,14 +57698,14 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: null,
       },
       seed: {
-        description: "Particle presets: a fixed seed.",
+        description: "Particle presets: a fixed seed, 0 to 4294967295.",
         type: [
           "integer",
           "null",
         ],
-        maximum: 2147483647,
-        minimum: 0,
         default: null,
+        minimum: 0,
+        maximum: 4294967295,
       },
       version: {
         description: "The version of this form: 1.",
@@ -57730,7 +57828,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       frame: {
-        description: "From the effect's start: 1 is its first frame.",
+        description: "From the effect's or block's start: 1 is its first frame.",
         type: "integer",
         maximum: 100000,
         minimum: 1,
@@ -57740,7 +57838,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "number",
       },
       interpolation: {
-        description: "The way to the next keyframe (default: the one new keyframes get).",
+        description: "The way to the next keyframe (default: the one new keyframes get; a particle preset's is always linear).",
         anyOf: [
           {
             $ref: "#/$defs/fx.preset.create.Easing",
@@ -58100,7 +58198,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       frame: {
-        description: "From the effect's start: 1 is its first frame.",
+        description: "From the effect's or block's start: 1 is its first frame.",
         type: "integer",
         maximum: 100000,
         minimum: 1,
@@ -58110,7 +58208,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "number",
       },
       interpolation: {
-        description: "The way to the next keyframe (default: the one new keyframes get).",
+        description: "The way to the next keyframe (default: the one new keyframes get; a particle preset's is always linear).",
         anyOf: [
           {
             $ref: "#/$defs/fx.preset.get.Easing",
@@ -58221,7 +58319,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: [],
       },
       static: {
-        description: "Values of parameters that take no keyframes; the ones left out keep the effect's.",
+        description: "Values of parameters that take no keyframes; the ones left out keep the effect's. A particle preset's\n`simulationStart` is counted from the block's first frame as 1, and what it leaves out gets its type's default.",
         type: "object",
         additionalProperties: true,
         default: {},
@@ -58251,14 +58349,14 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: null,
       },
       seed: {
-        description: "Particle presets: a fixed seed.",
+        description: "Particle presets: a fixed seed, 0 to 4294967295.",
         type: [
           "integer",
           "null",
         ],
-        maximum: 2147483647,
-        minimum: 0,
         default: null,
+        minimum: 0,
+        maximum: 4294967295,
       },
       version: {
         description: "The version of this form: 1.",
@@ -59030,7 +59128,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         $ref: "#/$defs/fx.renderList.get.Quality",
       },
       includeParticles: {
-        description: "Add a row per particle.",
+        description: "After the row of a particle block, a row for each of its particles, back to front.",
         type: "boolean",
         default: false,
       },
@@ -59131,6 +59229,11 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         description: "A drawing that holds text only.",
         type: "string",
         const: "text",
+      },
+      {
+        description: "The particles of a block; with `includeParticles` then each of them, in a row of its own.",
+        type: "string",
+        const: "particles",
       },
       {
         description: "What follows, to the matching `scopeEnd`, is drawn as one image that the effect changes.",
@@ -59498,59 +59601,66 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "fx.spriteSet.get.params": {
-    title: "fx.spriteSet.get parameters",
+    title: "SetGetParams",
+    description: "`fx.spriteSet.get` parameters.",
     type: "object",
     properties: {
       spriteSetId: {
+        description: "The set (`fx.spriteSet.list`).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       includeThumbnails: {
+        description: "Draw each variant, 96 x 96 pixels.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "spriteSetId",
     ],
-    additionalProperties: false,
-    "x-spec": "`spriteSetId: id; includeThumbnails?: bool = false`",
+  },
+  "fx.spriteSet.get.Variant": {
+    description: "A picture of a set.",
+    type: "object",
+    properties: {
+      index: {
+        description: "Its number, from 0: a particle's `variant`.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      thumbnail: {
+        description: "A PNG in base64, in the set's own colours.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+    },
+    required: [
+      "index",
+    ],
   },
   "fx.spriteSet.get.result": {
-    title: "fx.spriteSet.get result",
+    title: "SetOut",
+    description: "A sprite set.",
     type: "object",
     properties: {
       id: {
+        description: "The set.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "Its name.",
         type: "string",
-        maxLength: 65536,
       },
       variants: {
+        description: "Its pictures.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            index: {
-              type: "number",
-            },
-            thumbnail: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          required: [
-            "index",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.spriteSet.get.Variant",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -59558,68 +59668,137 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "name",
       "variants",
     ],
-    "x-spec": "`{id, name, variants: [{index, thumbnail?}]}`",
-    additionalProperties: false,
   },
   "fx.spriteSet.list.params": {
-    title: "fx.spriteSet.list parameters",
+    title: "SetListParams",
+    description: "`fx.spriteSet.list` parameters.",
     type: "object",
     properties: {
       particleType: {
-        type: "string",
-        maxLength: 65536,
+        description: "Only the sets a particle type may use.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`particleType?: string`",
+  },
+  "fx.spriteSet.list.SetSummary": {
+    description: "A sprite set of `fx.spriteSet.list`.",
+    type: "object",
+    properties: {
+      id: {
+        description: "The set, for a block's `spriteSetId`.",
+        type: "string",
+      },
+      name: {
+        description: "Its name.",
+        type: "string",
+      },
+      particleTypes: {
+        description: "The particle types that may use it.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/fx.spriteSet.list.ParticleType",
+        },
+      },
+      variantCount: {
+        description: "How many pictures it has.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "id",
+      "name",
+      "particleTypes",
+      "variantCount",
+    ],
+  },
+  "fx.spriteSet.list.ParticleType": {
+    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
+    oneOf: [
+      {
+        description: "Nature: rain.",
+        type: "string",
+        const: "rain",
+      },
+      {
+        description: "Nature: snow.",
+        type: "string",
+        const: "snow",
+      },
+      {
+        description: "Nature: hail.",
+        type: "string",
+        const: "hail",
+      },
+      {
+        description: "Nature: fog.",
+        type: "string",
+        const: "fog",
+      },
+      {
+        description: "Nature: cloud.",
+        type: "string",
+        const: "cloud",
+      },
+      {
+        description: "Nature: eruption.",
+        type: "string",
+        const: "eruption",
+      },
+      {
+        description: "Action: shatter.",
+        type: "string",
+        const: "shatter",
+      },
+      {
+        description: "Action: magic.",
+        type: "string",
+        const: "magic",
+      },
+      {
+        description: "Action: explosion.",
+        type: "string",
+        const: "explosion",
+      },
+      {
+        description: "Action: splash.",
+        type: "string",
+        const: "splash",
+      },
+      {
+        description: "Action: fire.",
+        type: "string",
+        const: "fire",
+      },
+      {
+        description: "Action: celestial.",
+        type: "string",
+        const: "celestial",
+      },
+    ],
   },
   "fx.spriteSet.list.result": {
-    title: "fx.spriteSet.list result",
+    title: "SetList",
+    description: "`{spriteSets}`.",
     type: "object",
     properties: {
       spriteSets: {
+        description: "In the order they are offered in.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            particleTypes: {
-              type: "array",
-              items: {
-                type: "string",
-                maxLength: 65536,
-              },
-              maxItems: 100000,
-            },
-            variantCount: {
-              type: "number",
-            },
-          },
-          required: [
-            "id",
-            "name",
-            "particleTypes",
-            "variantCount",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.spriteSet.list.SetSummary",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "spriteSets",
     ],
-    "x-spec": "`{spriteSets: [{id, name, particleTypes, variantCount}]}`",
-    additionalProperties: false,
   },
   "fx.timing.set.params": {
     title: "TimingParams",
@@ -59866,6 +60045,13 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       paramsSchema: {
         description: "A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit`\nbeside the usual members. The frames have no default.",
       },
+      spriteSets: {
+        description: "The sprite sets a block of it may use, its own first (`fx.spriteSet.list`).",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
       constants: {
         description: "The numbers of its behaviour that no command changes.",
         type: "array",
@@ -59879,6 +60065,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "maxParticles",
       "variants",
       "paramsSchema",
+      "spriteSets",
       "constants",
     ],
   },
@@ -60213,6 +60400,13 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       paramsSchema: {
         description: "A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit`\nbeside the usual members. The frames have no default.",
       },
+      spriteSets: {
+        description: "The sprite sets a block of it may use, its own first (`fx.spriteSet.list`).",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
       constants: {
         description: "The numbers of its behaviour that no command changes.",
         type: "array",
@@ -60226,6 +60420,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "maxParticles",
       "variants",
       "paramsSchema",
+      "spriteSets",
       "constants",
     ],
   },
@@ -62177,8 +62372,19 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "array",
         items: true,
       },
+      particles: {
+        description: "For a particle effect, its block at the frame; the transform is the effect's, its bounds hold them all.",
+        anyOf: [
+          {
+            $ref: "#/$defs/inspect.frame.describe.Particles",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
       kind: {
-        description: "`drawing`, `image` (full detail).",
+        description: "`drawing`, `image`, a particle effect's type (full detail).",
         type: [
           "string",
           "null",
@@ -62322,6 +62528,25 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "y",
       "width",
       "height",
+    ],
+  },
+  "inspect.frame.describe.Particles": {
+    description: "The particle block an effect shows.",
+    type: "object",
+    properties: {
+      blockId: {
+        type: "string",
+      },
+      count: {
+        description: "How many particles there are at the frame.",
+        type: "integer",
+        format: "uint",
+        minimum: 0,
+      },
+    },
+    required: [
+      "blockId",
+      "count",
     ],
   },
   "inspect.frame.describe.Omitted": {
@@ -62543,7 +62768,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       kind: {
-        description: "`zone`, `brush`, `pencil`, `text`, `bitmap`.",
+        description: "`zone`, `brush`, `pencil`, `text`, `bitmap`; `particles` for a particle effect, which is then the object.",
         type: "string",
       },
       colourId: {
@@ -99606,7 +99831,7 @@ export interface fx_create_BlockSpec {
   type?: string | null;
   /** The variant (default: the type's). */
   variant?: string | null;
-  /** A preset to start from. */
+  /** A preset to start from: it sets the type and the variant, and the other members stand over its own. */
   presetId?: string | null;
   /** The seed, 0 to 4294967295 (default: a new one). */
   seed?: number | bigint | null;
@@ -99642,7 +99867,7 @@ export interface fx_create_params {
   loops?: number | bigint | null;
   /** Parameter values as in `fx.params.set`; a plain value stands over a preset's animation. */
   params?: Record<string, unknown>;
-  /** A preset to start from. */
+  /** A preset to start from; of a particle effect without `blocks`, its one block's. */
   presetId?: string | null;
   /** The blocks of a particle effect, one after the other from its first frame (default: one block of the type's first particle type over the whole bar, which `params` then sets). */
   blocks?: fx_create_BlockSpec[] | null;
@@ -100162,42 +100387,72 @@ export interface fx_params_set_result {
   clamped: string[];
 }
 
+/** The space an answer's places are in. */
+export type fx_particles_get_Space = 'effect' | 'scene';
+
+/** A part of a particle. */
+export type fx_particles_get_Field = 'pos' | 'vel' | 'size' | 'rotation' | 'alpha' | 'age' | 'variant';
+
+/** `fx.particles.get` parameters. */
 export interface fx_particles_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The particle effect. */
   effectId: string;
+  /** The frame, one the block shows; with `blockId` also one of its pre-roll. */
   frame: number | bigint;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
-  space?: 'effect' | 'scene';
-  limit?: number;
-  fields?: string[];
+  /** The block (default: the one that shows the frame). */
+  blockId?: string | null;
+  /** What `pos` and `vel` are measured in. */
+  space?: fx_particles_get_Space;
+  /** The most particles answered, 1 to 3000. */
+  limit?: number | bigint;
+  /** The parts of each particle answered beside its `index` (default: all of them). */
+  fields?: fx_particles_get_Field[] | null;
 }
 
+/** One particle. */
+export interface fx_particles_get_Particle {
+  /** Its number in the block: the same particle has the same one at every frame. */
+  index: number | bigint;
+  /** Where it is. */
+  pos?: fx_particles_get_Place3 | null;
+  /** How far it goes a frame. */
+  vel?: fx_particles_get_Place3 | null;
+  /** Its size with the block's scale: 1 is the sprite's own. */
+  size?: number | null;
+  /** Degrees, counter-clockwise. */
+  rotation?: number | null;
+  /** Opacity, 0 to 1. */
+  alpha?: number | null;
+  /** Frames since its birth. */
+  age?: number | null;
+  /** Which of the block's sprites, from 0. */
+  variant?: number | null;
+}
+
+/** A point or a direction. */
+export interface fx_particles_get_Place3 {
+  /** East. */
+  x: number;
+  /** North. */
+  y: number;
+  /** To the front. */
+  z: number;
+}
+
+/** The particles of a block at a frame. */
 export interface fx_particles_get_result {
-  /** object ID or path reference (10 §3) */
+  /** The block. */
   blockId: string;
+  /** What its random choices come from. */
   seed: number;
+  /** The frame. */
   frame: number | bigint;
+  /** How many particles there are. */
   count: number;
+  /** Whether `particles` holds fewer. */
   truncated: boolean;
-  particles: ({
-    index: number;
-    pos: {
-      x: number;
-      y: number;
-      z: number;
-    };
-    vel: {
-      x: number;
-      y: number;
-      z: number;
-    };
-    size: number;
-    rotation: number;
-    alpha: boolean;
-    age: number;
-    variant: string;
-  })[];
+  /** By `index`. */
+  particles: fx_particles_get_Particle[];
 }
 
 /** `fx.preset.apply` parameters. */
@@ -100252,7 +100507,7 @@ export interface fx_preset_create_Preset {
   variant?: string | null;
   /** Words to filter by. */
   tags?: string[];
-  /** Values of parameters that take no keyframes; the ones left out keep the effect's. */
+  /** Values of parameters that take no keyframes; the ones left out keep the effect's. A particle preset's `simulationStart` is counted from the block's first frame as 1, and what it leaves out gets its type's default. */
   static?: Record<string, unknown>;
   /** Values or keyframes of parameters that do. */
   dynamic?: Record<string, fx_preset_create_Motion>;
@@ -100260,7 +100515,7 @@ export interface fx_preset_create_Preset {
   spriteSetId?: string | null;
   /** Particle presets: the background. */
   background?: string | null;
-  /** Particle presets: a fixed seed. */
+  /** Particle presets: a fixed seed, 0 to 4294967295. */
   seed?: number | null;
   /** The version of this form: 1. */
   version?: number;
@@ -100285,11 +100540,11 @@ export type fx_preset_create_Motion = {
 
 /** One keyframe of a preset. */
 export interface fx_preset_create_PresetKey {
-  /** From the effect's start: 1 is its first frame. */
+  /** From the effect's or block's start: 1 is its first frame. */
   frame: number;
   /** The value. */
   value: number;
-  /** The way to the next keyframe (default: the one new keyframes get). */
+  /** The way to the next keyframe (default: the one new keyframes get; a particle preset's is always linear). */
   interpolation?: fx_preset_create_Easing | null;
 }
 
@@ -100378,11 +100633,11 @@ export type fx_preset_get_Motion = {
 
 /** One keyframe of a preset. */
 export interface fx_preset_get_PresetKey {
-  /** From the effect's start: 1 is its first frame. */
+  /** From the effect's or block's start: 1 is its first frame. */
   frame: number;
   /** The value. */
   value: number;
-  /** The way to the next keyframe (default: the one new keyframes get). */
+  /** The way to the next keyframe (default: the one new keyframes get; a particle preset's is always linear). */
   interpolation?: fx_preset_get_Easing | null;
 }
 
@@ -100405,7 +100660,7 @@ export interface fx_preset_get_result {
   variant?: string | null;
   /** Words to filter by. */
   tags?: string[];
-  /** Values of parameters that take no keyframes; the ones left out keep the effect's. */
+  /** Values of parameters that take no keyframes; the ones left out keep the effect's. A particle preset's `simulationStart` is counted from the block's first frame as 1, and what it leaves out gets its type's default. */
   static?: Record<string, unknown>;
   /** Values or keyframes of parameters that do. */
   dynamic?: Record<string, fx_preset_get_Motion>;
@@ -100413,7 +100668,7 @@ export interface fx_preset_get_result {
   spriteSetId?: string | null;
   /** Particle presets: the background. */
   background?: string | null;
-  /** Particle presets: a fixed seed. */
+  /** Particle presets: a fixed seed, 0 to 4294967295. */
   seed?: number | null;
   /** The version of this form: 1. */
   version?: number;
@@ -100623,7 +100878,7 @@ export interface fx_renderList_get_params {
   frame: number | bigint;
   /** `final`: what a final render draws; `draft`: what the views draw, the all-effects switch honoured. */
   quality?: fx_renderList_get_Quality;
-  /** Add a row per particle. */
+  /** After the row of a particle block, a row for each of its particles, back to front. */
   includeParticles?: boolean;
 }
 
@@ -100650,7 +100905,7 @@ export interface fx_renderList_get_RenderItem {
 }
 
 /** What an item is. */
-export type fx_renderList_get_ItemKind = 'vector' | 'bitmap' | 'text' | 'scopeBegin' | 'scopeEnd';
+export type fx_renderList_get_ItemKind = 'vector' | 'bitmap' | 'text' | 'particles' | 'scopeBegin' | 'scopeEnd';
 
 /** A scope's operation. */
 export type fx_renderList_get_ScopeName = 'clip' | 'flatten' | 'blur' | 'shadowPass';
@@ -100764,34 +101019,57 @@ export interface fx_simulation_run_result {
   jobId: string;
 }
 
+/** `fx.spriteSet.get` parameters. */
 export interface fx_spriteSet_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The set (`fx.spriteSet.list`). */
   spriteSetId: string;
+  /** Draw each variant, 96 x 96 pixels. */
   includeThumbnails?: boolean;
 }
 
+/** A picture of a set. */
+export interface fx_spriteSet_get_Variant {
+  /** Its number, from 0: a particle's `variant`. */
+  index: number;
+  /** A PNG in base64, in the set's own colours. */
+  thumbnail?: string | null;
+}
+
+/** A sprite set. */
 export interface fx_spriteSet_get_result {
-  /** object ID or path reference (10 §3) */
+  /** The set. */
   id: string;
+  /** Its name. */
   name: string;
-  variants: ({
-    index: number;
-    thumbnail?: string;
-  })[];
+  /** Its pictures. */
+  variants: fx_spriteSet_get_Variant[];
 }
 
+/** `fx.spriteSet.list` parameters. */
 export interface fx_spriteSet_list_params {
-  particleType?: string;
+  /** Only the sets a particle type may use. */
+  particleType?: string | null;
 }
 
+/** A sprite set of `fx.spriteSet.list`. */
+export interface fx_spriteSet_list_SetSummary {
+  /** The set, for a block's `spriteSetId`. */
+  id: string;
+  /** Its name. */
+  name: string;
+  /** The particle types that may use it. */
+  particleTypes: fx_spriteSet_list_ParticleType[];
+  /** How many pictures it has. */
+  variantCount: number;
+}
+
+/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
+export type fx_spriteSet_list_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
+
+/** `{spriteSets}`. */
 export interface fx_spriteSet_list_result {
-  spriteSets: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    name: string;
-    particleTypes: string[];
-    variantCount: number;
-  })[];
+  /** In the order they are offered in. */
+  spriteSets: fx_spriteSet_list_SetSummary[];
 }
 
 /** `fx.timing.set` parameters. */
@@ -100860,6 +101138,8 @@ export interface fx_types_get_ParticleTypeInfo {
   variants: string[];
   /** A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit` beside the usual members. The frames have no default. */
   paramsSchema: unknown;
+  /** The sprite sets a block of it may use, its own first (`fx.spriteSet.list`). */
+  spriteSets: string[];
   /** The numbers of its behaviour that no command changes. */
   constants: fx_types_get_TypeConstant[];
 }
@@ -100947,6 +101227,8 @@ export interface fx_types_list_ParticleTypeInfo {
   variants: string[];
   /** A JSON Schema of a block's settings and keyframed values, each with the type's default; `animatable` and `unit` beside the usual members. The frames have no default. */
   paramsSchema: unknown;
+  /** The sprite sets a block of it may use, its own first (`fx.spriteSet.list`). */
+  spriteSets: string[];
   /** The numbers of its behaviour that no command changes. */
   constants: fx_types_list_TypeConstant[];
 }
@@ -101387,7 +101669,9 @@ export interface inspect_frame_describe_Described {
   opacity: number;
   /** The effects acting on it at the frame, the nearest first: `{effectId, type}`. */
   effects: unknown[];
-  /** `drawing`, `image` (full detail). */
+  /** For a particle effect, its block at the frame; the transform is the effect's, its bounds hold them all. */
+  particles?: inspect_frame_describe_Particles | null;
+  /** `drawing`, `image`, a particle effect's type (full detail). */
   kind?: string | null;
   /** `normal`, `foreground`, `background`, `envelope` (full detail). */
   role?: string | null;
@@ -101429,6 +101713,13 @@ export interface inspect_frame_describe_Box2 {
   y: number;
   width: number;
   height: number;
+}
+
+/** The particle block an effect shows. */
+export interface inspect_frame_describe_Particles {
+  blockId: string;
+  /** How many particles there are at the frame. */
+  count: number | bigint;
 }
 
 /** An element of the frame that is not drawn. */
@@ -101492,7 +101783,7 @@ export interface inspect_hitTest_HitOut {
   drawingId: string;
   layerId?: string | null;
   objectId: string;
-  /** `zone`, `brush`, `pencil`, `text`, `bitmap`. */
+  /** `zone`, `brush`, `pencil`, `text`, `bitmap`; `particles` for a particle effect, which is then the object. */
   kind: string;
   colourId?: string | null;
 }

@@ -309,7 +309,7 @@ fn broken(
                     rings
                 }
                 [only] => drawing(only)
-                    .and_then(|d| tt_vector::drawing::drawing_bounds(d, false))
+                    .map_or(Ok(None), |d| crate::fonts_gate::drawing_bounds(d, false))?
                     .map_or_else(Vec::new, |bounds| cells(bounds, input)),
                 [] => Vec::new(),
             };

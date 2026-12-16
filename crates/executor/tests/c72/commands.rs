@@ -95,7 +95,7 @@ fn creation_holds_its_bounds() {
     assert_eq!(no(json!({ "parentId": el("Soft"), "index": 2 })), ("arg.invalid".into(), "/index".into()));
     assert_eq!(no(json!({ "blocks": [] })), ("fx.wrongType".into(), "/blocks".into()));
     let particles = json!({ "type": "natureParticles", "blocks": [] });
-    assert_eq!(refused(&h, "fx.create", particles).0, "command.notImplemented");
+    assert_eq!(refused(&h, "fx.create", particles), ("arg.invalid".into(), "/blocks".into()));
     let most = ok(&h, "fx.create", json!({ "type": "blur", "count": 99, "name": "x" }));
     assert_eq!(most["effectIds"].as_array().unwrap().len(), 99);
     ok(&h, "edit.undo", json!({}));
