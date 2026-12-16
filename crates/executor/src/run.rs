@@ -733,9 +733,11 @@ fn commit(
     let mut undo_ref = None;
     let mut events = Vec::new();
     let cache = s.planar.clone();
+    let previews = s.previews.clone();
     {
         let p = s.project.as_mut().ok_or_else(no_project)?;
         for t in txns {
+            let previewed = crate::commands::fx_preview::reached(&previews, p.generation, &t.before, &t.after);
             let drawing = drawing_events(&t.changes, t.rev, command, &t.before, &t.after, &cache);
             let colour_replay = if matches!(t.kind, TxnKind::Undo(_) | TxnKind::Redo(_)) {
                 crate::commands::colour_model::replay_events(&t.before, &t.after)
@@ -817,6 +819,7 @@ fn commit(
             // An undo or redo announces the colour model it changed, as the forward call did (ruling G-17 item 1).
             events.extend(colour_replay);
             events.extend(effects.into_iter().map(|e| ("fx.changed", e)));
+            events.extend(previewed.map(|e| ("fx.preview.invalidated", e)));
             if let Some(a) = replayed_anim {
                 events.push(("anim.changed", a));
             }
@@ -1839,6 +1842,11 @@ impl Core {
         let saved = self.session.clone();
         let was = self.simulating;
         self.simulating = true;
+        // What the simulated calls do to the preview's frames is discarded too.
+        if let Some(s) = self.session.as_mut() {
+            let copy = crate::preview_cache::lock(&s.previews).copy();
+            s.previews = std::sync::Arc::new(std::sync::Mutex::new(copy));
+        }
         let out = f(self);
         self.simulating = was;
         self.session = saved;

@@ -334,6 +334,8 @@ pub struct DrawingSettings {
     pub recording: RecordOptions,
     /// The renderer options without a 01 §7.3 key (06 §6.9; SI-265; M7 C7.2).
     pub renderer: crate::commands::fx_view::RendererOptions,
+    /// The effect preview's settings (06 §5.2: remembered; no 01 §7.3 key, as the renderer's; M7 C7.3).
+    pub effect_preview: crate::commands::fx_preview::PreviewOptions,
 }
 
 /// The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64;
@@ -415,6 +417,7 @@ impl Default for DrawingSettings {
             staging: StagingDisplay::default(),
             recording: RecordOptions::default(),
             renderer: crate::commands::fx_view::RendererOptions::default(),
+            effect_preview: crate::commands::fx_preview::PreviewOptions::default(),
         }
     }
 }

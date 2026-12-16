@@ -141,6 +141,31 @@ pub(crate) fn at(
     Ok(state)
 }
 
+/// Simulates `block` from its first step to `frame` whatever is kept, and keeps the states an ordinary request does;
+/// `each` sees the state after each step and says whether to go on.
+///
+/// # Errors
+/// [`Stopped`] when `each` says so.
+pub(crate) fn whole(
+    runs: &SharedRuns,
+    block: &Arc<Block>,
+    frame: i32,
+    each: &mut dyn FnMut(&Simulation) -> bool,
+) -> Result<(), Stopped> {
+    let to = i64::from(frame);
+    let mut state = Simulation::new(Arc::clone(block));
+    while state.frame() < to {
+        state.step();
+        if state.frame().rem_euclid(EVERY) == 0 || state.frame() == to {
+            lock(runs).keep(block, Arc::new(state.clone()));
+        }
+        if !each(&state) {
+            return Err(Stopped);
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use tt_fx::types::{Kind, variants};

@@ -54,5 +54,10 @@ stats_alloc = "0.1.10"
 name = "c71a_r2_file"
 required-features = ["test-hooks"]
 
+# A test of the effect preview holds its job within a frame.
+[[test]]
+name = "c73_preview"
+required-features = ["test-hooks"]
+
 [lints]
 workspace = true

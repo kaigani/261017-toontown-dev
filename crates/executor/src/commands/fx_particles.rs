@@ -147,7 +147,7 @@ pub(crate) struct Snapshot {
 }
 
 /// The block a call names, by itself or by a frame it shows.
-fn asked(cx: &Cx, effect: &str, block: Option<&str>, frame: i64) -> Result<Open, CommandError> {
+pub(crate) fn asked(cx: &Cx, effect: &str, block: Option<&str>, frame: i64) -> Result<Open, CommandError> {
     let Some(b) = block else { return open_at(cx, effect, frame) };
     let (id, _) = effect_id(cx, effect, "/effectId")?;
     let open = open_block(cx, b, "/blockId")?;

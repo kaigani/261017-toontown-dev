@@ -44,6 +44,8 @@ pub struct Timings {
 pub(crate) fn tick(core: &mut Core, force_autosave: bool) -> Timings {
     let mut t = Timings::default();
     let Some(s) = core.session_mut() else { return t };
+    // The frames of a project that was closed or replaced are let go.
+    crate::preview_cache::lock(&s.previews).of(s.project.as_ref().map_or(0, |p| p.generation));
     let now = Instant::now();
     let m = s.env.maintenance;
     if force_autosave || s.env.last_heartbeat.is_none_or(|t| now.duration_since(t) >= m.heartbeat) {

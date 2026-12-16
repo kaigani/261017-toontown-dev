@@ -56,6 +56,7 @@ mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
 mod particles;
+mod preview_cache;
 mod persistence;
 /// The interactive-target rule for a person's contextual edits from keys, panels and menus (ruling D-83 item 3).
 pub(crate) mod person;
@@ -366,6 +367,31 @@ impl ExecutorHandle {
     #[must_use]
     pub fn wait_pictures_held(&self, n: usize, timeout: Duration) -> bool {
         self.pictures.gate.wait_held(n, timeout)
+    }
+
+    /// The effect preview's job waits between what a frame is rendered from and its pixels, until `false`.
+    pub fn hold_preview(&self, hold: bool) {
+        let _ = Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                crate::preview_cache::lock(&s.previews).held = hold;
+            }
+        });
+    }
+
+    /// Waits until the effect preview's job has begun a frame; false after `timeout`.
+    #[must_use]
+    pub fn wait_preview_begun(&self, timeout: Duration) -> bool {
+        let until = std::time::Instant::now() + timeout;
+        while std::time::Instant::now() < until {
+            let begun = Poster(self.tx.clone()).run(self.config.budget, |core| {
+                core.session_mut().is_some_and(|s| crate::preview_cache::lock(&s.previews).begun())
+            });
+            if begun.unwrap_or(false) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        false
     }
 
     /// The next picture made off the document thread panics in its work.

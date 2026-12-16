@@ -256,6 +256,24 @@ pub(crate) fn stepped(
     Ok(Stepped { places, broken })
 }
 
+/// Simulates a block from its first step to a frame (`fx.simulation.run`); `each` sees how many particles there are
+/// after each step and says whether to go on. `false`: it was stopped.
+///
+/// # Errors
+/// As [`stepped`].
+pub(crate) fn simulated_whole(
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+    input: &Arc<engine::Block>,
+    frame: i32,
+    each: &mut dyn FnMut(usize) -> bool,
+) -> Result<bool, CommandError> {
+    let (input, _) = whole(doc, cache, sprites, input)?;
+    let runs = Arc::clone(&crate::planar::lock(cache).runs);
+    Ok(crate::runs::whole(&runs, &input, frame, &mut |s| each(s.count())).is_ok())
+}
+
 impl Swarm {
     /// Whether its particles at its frame need no step: the document thread, which never steps a block (ruling G-31
     /// item 7), asks before it draws one.

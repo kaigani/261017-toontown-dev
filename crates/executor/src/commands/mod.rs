@@ -66,6 +66,7 @@ pub(crate) mod fx_keyframes;
 pub(crate) mod fx_params;
 pub(crate) mod fx_particles;
 pub(crate) mod fx_preset;
+pub mod fx_preview;
 pub(crate) mod fx_preset_block;
 pub(crate) mod fx_slots;
 pub(crate) mod fx_values;
@@ -172,6 +173,18 @@ pub(crate) static ALL: &[&Command] = &[
     &fx_slots::FX_ALL_EFFECTS_SET,
     &fx_slots::FX_ALL_EFFECTS_GET,
     &fx_slots::FX_ALL_EFFECTS_CHANGED,
+    &fx_preview::FX_PREVIEW_OPEN,
+    &fx_preview::FX_PREVIEW_CLOSE,
+    &fx_preview::FX_PREVIEW_OPTIONS_GET,
+    &fx_preview::FX_PREVIEW_OPTIONS_SET,
+    &fx_preview::FX_PREVIEW_RENDER,
+    &fx_preview::FX_PREVIEW_STOP,
+    &fx_preview::FX_PREVIEW_CACHE_DELETE,
+    &fx_preview::FX_PREVIEW_STATUS_GET,
+    &fx_preview::FX_PREVIEW_FRAME_GET,
+    &fx_preview::FX_PREVIEW_FRAME_RENDERED,
+    &fx_preview::FX_PREVIEW_INVALIDATED,
+    &fx_preview::FX_SIMULATION_RUN,
     &fx_view::FX_RENDER_LIST_GET,
     &fx_view::FX_HIT_TEST_RUN,
     &fx_view::FX_RENDERER_OPTIONS_GET,

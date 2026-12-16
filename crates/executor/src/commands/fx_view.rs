@@ -642,8 +642,10 @@ pub(crate) fn fx_renderer_options_set(cx: &mut Cx, p: OptionsSetParams) -> Resul
     if !keyed.is_empty() {
         super::prefs::stage(cx, keyed)?;
     }
-    if own != cx.ui().drawing().renderer {
+    let was = cx.ui().drawing().renderer;
+    if own != was {
         cx.ui_mut().drawing_mut().renderer = own;
+        super::fx_preview::options_changed(cx, &was);
         let now = options(cx);
         let changed =
             now.into_iter().filter(|(k, v)| !KEYED.iter().any(|(n, _, _)| n == k) && before.get(k) != Some(v));

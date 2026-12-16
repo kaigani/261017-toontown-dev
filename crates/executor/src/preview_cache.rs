@@ -6,6 +6,7 @@
 //! taken and commits judged on the document thread, so there is no moment between the two.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
@@ -34,15 +35,38 @@ pub(crate) struct Picture {
     pub pixels: Arc<Vec<u8>>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Kept {
     picture: Picture,
     used: u64,
 }
 
 /// The right to keep one frame, until a change reaches its scene.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct Ticket(u64);
+#[derive(Debug, Clone)]
+pub(crate) struct Ticket {
+    number: u64,
+    lost: Arc<AtomicBool>,
+}
+
+impl Ticket {
+    /// Whether a change reached the scene: the frame would be out of date, so its renderer stops.
+    pub(crate) fn lost(&self) -> bool {
+        self.lost.load(Ordering::Acquire)
+    }
+}
+
+/// A frame being rendered.
+#[derive(Debug)]
+struct Making {
+    scene: Id,
+    lost: Arc<AtomicBool>,
+}
+
+impl Drop for Making {
+    fn drop(&mut self) {
+        self.lost.store(true, Ordering::Release);
+    }
+}
 
 /// The pictures of the open project.
 #[derive(Debug, Default)]
@@ -50,9 +74,12 @@ pub(crate) struct Previews {
     /// The opening of the project they belong to ([`crate::session::OpenProject::generation`]).
     generation: u64,
     pictures: BTreeMap<Key, Kept>,
-    making: BTreeMap<Ticket, Id>,
+    making: BTreeMap<u64, Making>,
     bytes: u64,
     tick: u64,
+    /// A test holds the renderer between a frame's start and its pixels.
+    #[cfg(feature = "test-hooks")]
+    pub held: bool,
 }
 
 /// The pictures, shared by the session's invocations and the job that makes them.
@@ -67,44 +94,61 @@ impl Previews {
     /// Forgets another project's pictures.
     pub(crate) fn of(&mut self, generation: u64) -> &mut Self {
         if self.generation != generation {
-            *self = Self { generation, tick: self.tick, ..Self::default() };
+            self.pictures.clear();
+            self.making.clear();
+            self.bytes = 0;
+            self.generation = generation;
         }
         self
+    }
+
+    /// The same pictures for a session that only simulates: what it does to them stays with it.
+    pub(crate) fn copy(&self) -> Self {
+        Self {
+            generation: self.generation,
+            pictures: self.pictures.clone(),
+            bytes: self.bytes,
+            tick: self.tick,
+            ..Self::default()
+        }
     }
 
     /// A frame of a scene is about to be rendered from the document as it is.
     pub(crate) fn begin(&mut self, scene: &Id) -> Ticket {
         self.tick += 1;
-        let t = Ticket(self.tick);
-        self.making.insert(t, scene.clone());
-        t
+        let lost = Arc::new(AtomicBool::new(false));
+        self.making.insert(self.tick, Making { scene: scene.clone(), lost: Arc::clone(&lost) });
+        Ticket { number: self.tick, lost }
     }
 
     /// A frame that will not be finished.
-    pub(crate) fn give_up(&mut self, t: Ticket) {
-        self.making.remove(&t);
+    pub(crate) fn give_up(&mut self, t: &Ticket) {
+        self.making.remove(&t.number);
     }
 
-    /// Keeps a finished frame; `false` when the scene changed since its ticket was taken.
-    pub(crate) fn keep(&mut self, t: Ticket, key: Key, picture: Picture, budget: u64) -> bool {
-        if self.making.remove(&t).is_none() {
-            return false;
+    /// Keeps a finished frame, and gives the ones that had to go for it; `None` when the scene changed since its ticket
+    /// was taken.
+    pub(crate) fn keep(&mut self, t: &Ticket, key: Key, picture: Picture, budget: u64) -> Option<Vec<Key>> {
+        if self.making.remove(&t.number).is_none() {
+            return None;
         }
         self.tick += 1;
         self.bytes += size_of(&picture);
         if let Some(old) = self.pictures.insert(key, Kept { picture, used: self.tick }) {
             self.bytes = self.bytes.saturating_sub(size_of(&old.picture));
         }
-        self.fit(budget);
-        true
+        Some(self.fit(budget))
     }
 
-    /// Drops the pictures used least recently until they fit.
-    pub(crate) fn fit(&mut self, budget: u64) {
+    /// Drops the pictures used least recently until they fit; which.
+    pub(crate) fn fit(&mut self, budget: u64) -> Vec<Key> {
+        let mut gone = Vec::new();
         while self.bytes > budget || self.pictures.len() > MAX_PICTURES {
             let Some(key) = self.pictures.iter().min_by_key(|(_, k)| k.used).map(|(key, _)| key.clone()) else { break };
             self.drop_one(&key);
+            gone.push(key);
         }
+        gone
     }
 
     fn drop_one(&mut self, key: &Key) {
@@ -137,6 +181,12 @@ impl Previews {
         std::mem::take(&mut self.bytes)
     }
 
+    /// Whether a frame is being rendered.
+    #[cfg(feature = "test-hooks")]
+    pub(crate) fn begun(&self) -> bool {
+        !self.making.is_empty()
+    }
+
     /// Whether a commit has to be judged.
     pub(crate) fn watching(&self) -> bool {
         !(self.pictures.is_empty() && self.making.is_empty())
@@ -144,7 +194,7 @@ impl Previews {
 
     /// Drops what a change reaches; the scenes that lost a picture.
     pub(crate) fn changed(&mut self, reach: &Reach) -> BTreeSet<Id> {
-        self.making.retain(|_, scene| !reach.holds(scene));
+        self.making.retain(|_, m| !reach.holds(&m.scene));
         let gone: Vec<Key> = self.pictures.keys().filter(|k| reach.holds(&k.scene)).cloned().collect();
         gone.iter().for_each(|k| self.drop_one(k));
         gone.into_iter().map(|k| k.scene).collect()
@@ -295,20 +345,20 @@ mod tests {
         let (mut p, s) = (Previews::default(), id(1));
         for frame in 1..=4 {
             let t = p.begin(&s);
-            assert!(p.keep(t, key(&s, frame), picture(100), 400));
+            assert!(p.keep(&t, key(&s, frame), picture(100), 400).is_some());
         }
         assert!(p.get(&key(&s, 1)).is_some());
         let t = p.begin(&s);
-        assert!(p.keep(t, key(&s, 5), picture(150), 400));
+        assert!(p.keep(&t, key(&s, 5), picture(150), 400).is_some());
         assert_eq!(p.frames(&s).iter().map(|f| f.1).collect::<Vec<_>>(), [1, 4, 5]);
         assert_eq!(p.bytes(), 350);
         // The same frame again takes the place of the older one.
         let t = p.begin(&s);
-        assert!(p.keep(t, key(&s, 5), picture(50), 400));
+        assert!(p.keep(&t, key(&s, 5), picture(50), 400).is_some());
         assert_eq!(p.bytes(), 250);
         // One that is larger than the budget alone is not kept, and takes the others with it.
         let t = p.begin(&s);
-        assert!(p.keep(t, key(&s, 6), picture(401), 400));
+        assert!(p.keep(&t, key(&s, 6), picture(401), 400).is_some());
         assert_eq!((p.frames(&s).len(), p.bytes()), (0, 0));
     }
 
@@ -318,18 +368,19 @@ mod tests {
         let (mut p, a, b) = (Previews::default(), id(1), id(2));
         for s in [&a, &b] {
             let t = p.begin(s);
-            assert!(p.keep(t, key(s, 1), picture(10), 400));
+            assert!(p.keep(&t, key(s, 1), picture(10), 400).is_some());
         }
         let (of_a, of_b) = (p.begin(&a), p.begin(&b));
         assert_eq!(p.changed(&Reach::Scenes([a.clone()].into())), [a.clone()].into());
-        assert!(!p.keep(of_a, key(&a, 2), picture(10), 400));
-        assert!(p.keep(of_b, key(&b, 2), picture(10), 400));
+        assert!(of_a.lost() && !of_b.lost(), "its renderer stops");
+        assert!(p.keep(&of_a, key(&a, 2), picture(10), 400).is_none());
+        assert!(p.keep(&of_b, key(&b, 2), picture(10), 400).is_some());
         assert_eq!((p.frames(&a).len(), p.frames(&b).len(), p.bytes()), (0, 2, 20));
         assert!(p.changed(&Reach::Scenes(BTreeSet::new())).is_empty());
         assert_eq!(p.changed(&Reach::All), [b].into());
         assert!(!p.watching());
         // Another project has none of them.
         let t = p.begin(&a);
-        assert!(!p.of(7).keep(t, key(&a, 1), picture(10), 400));
+        assert!(p.of(7).keep(&t, key(&a, 1), picture(10), 400).is_none());
     }
 }
