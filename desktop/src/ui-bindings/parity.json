@@ -33332,6 +33332,10 @@
     },
     {
       "command": "tool.options.get",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "tool.options.get",
       "file": "desktop/src/panels/TextPanel.tsx"
     },
     {
@@ -41562,6 +41566,7 @@
       "command": "tool.options.changed",
       "files": [
         "desktop/src-tauri/src/menu.rs",
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
@@ -41572,6 +41577,7 @@
     {
       "command": "tool.options.get",
       "files": [
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx"
       ]

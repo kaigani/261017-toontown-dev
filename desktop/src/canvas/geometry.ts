@@ -158,9 +158,8 @@ export class ViewTris {
   }
 
   /** A filled disc. */
-  disc(cx: number, cy: number, r: number, c: Rgba) {
+  disc(cx: number, cy: number, r: number, c: Rgba, n = Math.max(8, Math.min(64, Math.ceil(r * 1.5)))) {
     if (!(r > 0)) return;
-    const n = Math.max(8, Math.min(64, Math.ceil(r * 1.5)));
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2;
       const a1 = ((i + 1) / n) * Math.PI * 2;
@@ -176,8 +175,8 @@ export class ViewTris {
     }
   }
 
-  /** A polyline with round joins and caps. */
-  polyline(points: readonly [number, number][], width: number, c: Rgba, closed = false) {
+  /** A polyline with round joins and caps; `fine` draws them within a fiftieth of a pixel (a shape's few corners). */
+  polyline(points: readonly [number, number][], width: number, c: Rgba, closed = false, fine = false) {
     const n = points.length;
     if (n === 0) return;
     for (let i = 0; i + 1 < n; i++) {
@@ -190,7 +189,9 @@ export class ViewTris {
       const q = points[0];
       if (p && q) this.line(p[0], p[1], q[0], q[1], width, c);
     }
-    if (width > 2) for (const p of points) this.disc(p[0], p[1], width / 2, c);
+    const r = width / 2;
+    const sides = fine ? Math.min(256, Math.max(8, Math.ceil(16 * Math.sqrt(r)))) : undefined;
+    if (width > 2) for (const p of points) this.disc(p[0], p[1], r, c, sides);
   }
 
   /** A dashed polyline (the lasso, SI-138). */

@@ -334,7 +334,7 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
       const [x0, y0, x1, y1] = box();
       if (x0 === x1 || y0 === y1) return null;
       const corners = [inView(x0, y0), inView(x1, y0), inView(x1, y1), inView(x0, y1)];
-      t.polyline(corners, Math.max(1, style.width), style.ink, true);
+      t.polyline(corners, Math.max(1, style.width), style.ink, true, true);
       break;
     }
     case 'ellipse': {
@@ -366,12 +366,12 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
         const len = Math.hypot(x1 - x, y1 - y);
         [x1, y1] = [x + len * Math.cos(turn), y + len * Math.sin(turn)];
       }
-      t.polyline([first, inView(x1, y1)], Math.max(1, style.width), style.ink);
+      t.polyline([first, inView(x1, y1)], Math.max(1, style.width), style.ink, false, true);
       break;
     }
     case 'closeGap':
       if (first[0] === last[0] && first[1] === last[1]) return null;
-      t.polyline([first, last], Math.max(1, style.width), style.ink);
+      t.polyline([first, last], Math.max(1, style.width), style.ink, false, true);
       break;
     case 'select':
       // The lasso with the alternate modifier (02 §7.1.1).

@@ -16,7 +16,8 @@ back ends unless one is named, each in an application of its own. The cases:
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
 the release once the view rests. Judged, the largest difference in a channel:
 
-- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels. A brush
+- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels (a brush
+  stroke under a blur: `FITTED`; the paths' marks are off, they wait for the release by M6's design). A brush
   stroke is smoothed by its release (M4) and a shape's corners are joined by it, so these are judged off the line's own
   edges, as `row["judged"]` says. A line that a mask may hide is shown over the view while it is held, 1 px thin in the
   accent colour, and goes at the release: its pixels are left out, and it must have been there.
@@ -59,6 +60,8 @@ from mcp.types import ListRootsResult, Root  # noqa: E402
 
 VIEW = "cameraView"
 HELD = 2
+#: A brush stroke under a blur: the release fits the stroke's curve (M4), and the blur spreads that edge inwards.
+FITTED = 8
 #: The thin line's colour (`input.ts` `ACCENT`) and how near a pixel lies to it to count as it.
 ACCENT = (32, 128, 255)
 SHADE = "#203050FF"
@@ -94,14 +97,22 @@ def case_list() -> dict:
     return out
 
 
-def box_of(px, colour, levels: int = 3):
-    """The bounds of the pixels of one flat colour; None when there are too few."""
+def silhouettes(px, colour, levels: int = 3):
+    """The bounds of the near (left) and the far (right) patch of one flat colour; None when there are not two."""
     import numpy as np
     at = np.abs(px - np.array(colour)).max(axis=2) <= levels
-    ys, xs = np.nonzero(at)
-    if len(xs) < 200:
+    cols = np.flatnonzero(at.sum(axis=0) > 20)
+    if len(cols) < 40:
         return None
-    return [int(np.quantile(xs, 0.002)), int(np.quantile(ys, 0.002)), int(np.quantile(xs, 0.998)), int(np.quantile(ys, 0.998))]
+    gaps = np.diff(cols)
+    k = int(gaps.argmax())
+    if gaps[k] < 8:
+        return None
+    out = {}
+    for side, (a, b) in (("near", (cols[0], cols[k])), ("far", (cols[k + 1], cols[-1]))):
+        rows = np.flatnonzero(at[:, a:b + 1].sum(axis=1) > 20)
+        out[side] = [int(a), int(rows[0]), int(b), int(rows[-1])]
+    return out
 
 
 def judge(row: dict, out: Path) -> dict:
@@ -111,41 +122,44 @@ def judge(row: dict, out: Path) -> dict:
     keep = np.ones(off.shape, dtype=bool)
     row["judged"] = "every pixel"
     if row.get("way"):
-        # The thin line: its colour in the held picture, and not in the released one; one pixel around it for its smoothing.
-        near = np.abs(cap["held"] - np.array(ACCENT)).max(axis=2) <= 90
-        row["wayPixels"] = int((near & (off > 8)).sum())
-        keep &= ~spread(near & (off > 8), 2)
+        # The thin line: where the held picture is the released one with the line's colour laid over it, by any share.
+        to = np.array(ACCENT) - cap["released"]
+        by = cap["held"] - cap["released"]
+        share = np.clip((by * to).sum(axis=2) / np.maximum((to * to).sum(axis=2), 1), 0, 1)
+        rest = np.abs(by - share[..., None] * to).max(axis=2)
+        line = (rest <= HELD) & (share > 0.02)
+        row["wayPixels"] = int((line & (off > 8)).sum())
+        keep &= ~line
         row["judged"] = "every pixel but the thin line's"
     if row.get("edges"):
         keep &= ~views.edges(cap["released"]) & ~views.edges(cap["held"])
         row["judged"] += ", inside shapes"
     got = off[keep]
-    row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > HELD).sum())
+    bound = row.get("bound", HELD)
+    row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > bound).sum())
     row["worstAnywhere"] = int(off.max())
     control = np.abs(cap["before"] - cap["released"]).max(axis=2)[keep]
     row["controlWorst"], row["controlOver"] = int(control.max()), int((control > HELD).sum())
-    row["ok"] = (row["worst"] <= HELD and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
+    row["ok"] = (row["worst"] <= bound and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
                  and (not row.get("way") or row["wayPixels"] > 20))
-    if row.get("halves"):
-        # Each child's silhouette lies in its own half of the view. Its way on the screen, and the picture that one map
-        # for both would give: the far one moved as the near one is.
-        cut, shade = row["halves"]
-        sides = {"near": slice(0, cut), "far": slice(cut, None)}
-        way = {}
-        for side, cols in sides.items():
-            a, b = (box_of(cap[k][:, cols], shade) for k in ("before", "released"))
-            if a is None or b is None:
-                row["ok"], row["oneMap"] = False, f"no silhouette of the {side} child"
-                return row
-            way[side] = [b[0] - a[0], b[1] - a[1]]
-            row[f"{side}Box"] = a
+    if row.get("shade"):
+        # Each child's silhouette with its way on the screen, and the picture that one map for both would give: the far
+        # one moved as the near one is. The near child stands left of the far one, with a gap between them.
+        shade = row["shade"]
+        was, now = (silhouettes(cap[k], shade) for k in ("before", "held"))
+        if was is None or now is None:
+            row["ok"], row["oneMap"] = False, "no two silhouettes"
+            return row
+        way = {side: [now[side][0] - was[side][0], now[side][1] - was[side][1]] for side in ("near", "far")}
         row["ways"] = way
         # The far silhouette where it was, moved by each child's way, against the held one; the handles' lines and the
         # pixels along the edge, which a whole number of pixels may miss, left out.
-        x0, y0, x1, y1 = row["farBox"]
-        want = cap["held"][:, sides["far"]]
+        x0, y0, x1, y1 = was["far"]
+        cut = (now["near"][2] + now["far"][0]) // 2
+        want = cap["held"]
         held = np.abs(want - np.array(shade)).max(axis=2) <= 3
-        marks = spread(~held & (np.abs(want - np.array(row["ground"])).max(axis=2) > 3), 1)
+        held[:, :cut] = False
+        marks = spread((np.abs(want - np.array(shade)).max(axis=2) > 3) & (np.abs(want - np.array(row["ground"])).max(axis=2) > 3), 1)
         off_by = {}
         for side, (dx, dy) in way.items():
             put = np.zeros_like(held)
@@ -204,6 +218,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
         # A key at the frame beforehand, so a move's release makes no new mark (a first key's place on the path).
         await res("anim.transform.set", {"nodeIds": list(ids.values()), "frame": 4, "relative": True, "position": {"x": 0, "y": 0, "z": 0}})
+        # The current place's mark on a path waits for the release by design (M6 C6.1b); these rows are about effects.
+        await res("anim.display.pivotPath.set", {"enabled": False})
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
         pen = (await res("tool.pen.list"))["currentBrushPenId"]
@@ -331,6 +347,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                     bend = 26 if spec["tool"] == "brush" else 0
                     path = client([(a[0] + (z[0] - a[0]) * i / 12, a[1] + (z[1] - a[1]) * i / 12 - bend * (1 - (i / 6 - 1) ** 2)) for i in range(13)])
                     row["way"], row["edges"] = spec["scope"] == "clip", True
+                    if (spec["tool"], spec["scope"]) == ("brush", "blur"):
+                        row["bound"] = FITTED
             (out / f"{name}-before.png").write_bytes(await rest())
             before = await position()
             times: dict = {}
@@ -356,10 +374,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             after = await summary()
             row["backend"], row["lastError"] = after.get("backend"), after.get("lastError")
             if kind == "shadow" and spec["part"] == "inside":
-                from PIL import Image
-                width = Image.open(out / f"{name}-held.png").size[0]
-                cameraX = [p[0] for p in after["cameraFrame"]]
-                row["halves"] = [round(width * (sum(cameraX) / 2) / canvas["w"]), list(bytes.fromhex(SHADE[1:7]))]
+                row["shade"] = list(bytes.fromhex(SHADE[1:7]))
                 row["ground"] = list(bytes.fromhex("F0E8D0"))
             rows.append(judge(row, out))
             run.check(row["steps"] == 1, f"{row['name']}: the release made one step", row["steps"])
