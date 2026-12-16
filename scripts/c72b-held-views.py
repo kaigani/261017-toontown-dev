@@ -11,15 +11,14 @@ back ends unless one is named, each in an application of its own. The cases:
   slant handle. With the inside, each child's silhouette moves by its own distance on the screen (condition 3).
 - `slider …`: a parameter's slider on the effect's page.
 - `<tool> under <effect>`: a rectangle, a line or a brush stroke drawn on a child of the effect, and on a clip's mask.
-- `move under <effect>`: a child of the effect, and a clip's mask, moved with the Transform tool.
+- `move under <effect>`: a child of the effect, and a clip's mask, moved with the Select tool.
 
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
 the release once the view rests. Judged, the largest difference in a channel:
 
-- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels (a brush
-  stroke under a blur: `FITTED`; the paths' marks are off, they wait for the release by M6's design). A brush
-  stroke is smoothed by its release (M4) and a shape's corners are joined by it, so these are judged off the line's own
-  edges, as `row["judged"]` says. A line that a mask may hide is shown over the view while it is held, 1 px thin in the
+- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels. A
+  brush stroke is fitted by its release (M4) and a shape's corners are joined by it, so an edge of these may stand up to
+  one pixel aside: each picture's pixel lies in the range of the other's within one pixel of it (`outside`). A line that a mask may hide is shown over the view while it is held, 1 px thin in the
   accent colour, and goes at the release: its pixels are left out, and it must have been there.
 - **moved**: the control. The picture before, which is what a view shows that holds nothing, must fail the same judgement.
 - **one map for both children** (the shadow's inside): the far child's silhouette moved by the near child's distance must
@@ -60,8 +59,6 @@ from mcp.types import ListRootsResult, Root  # noqa: E402
 
 VIEW = "cameraView"
 HELD = 2
-#: A brush stroke under a blur: the release fits the stroke's curve (M4), and the blur spreads that edge inwards.
-FITTED = 8
 #: The thin line's colour (`input.ts` `ACCENT`) and how near a pixel lies to it to count as it.
 ACCENT = (32, 128, 255)
 SHADE = "#203050FF"
@@ -115,10 +112,25 @@ def silhouettes(px, colour, levels: int = 3):
     return out
 
 
+def outside(a, b):
+    """How far each pixel of either picture lies outside what the other shows within one pixel of it."""
+    import numpy as np
+
+    def one(p, q):
+        pad = np.pad(q, ((1, 1), (1, 1), (0, 0)), mode="edge")
+        h, w = q.shape[:2]
+        near = np.stack([pad[1 + y:1 + y + h, 1 + x:1 + x + w] for y in (-1, 0, 1) for x in (-1, 0, 1)])
+        return np.maximum(near.min(axis=0) - p, p - near.max(axis=0)).max(axis=2)
+
+    return np.maximum(0, np.maximum(one(a, b), one(b, a)))
+
+
 def judge(row: dict, out: Path) -> dict:
     import numpy as np
     cap = {k: image((out / f"{row['file']}-{k}.png").read_bytes()) for k in ("before", "held", "released")}
-    off = np.abs(cap["held"] - cap["released"]).max(axis=2)
+    differ = outside if row.get("edges") else lambda a, b: np.abs(a - b).max(axis=2)
+    plain = np.abs(cap["held"] - cap["released"]).max(axis=2)
+    off = differ(cap["held"], cap["released"])
     keep = np.ones(off.shape, dtype=bool)
     row["judged"] = "every pixel"
     if row.get("way"):
@@ -128,19 +140,18 @@ def judge(row: dict, out: Path) -> dict:
         share = np.clip((by * to).sum(axis=2) / np.maximum((to * to).sum(axis=2), 1), 0, 1)
         rest = np.abs(by - share[..., None] * to).max(axis=2)
         line = (rest <= HELD) & (share > 0.02)
-        row["wayPixels"] = int((line & (off > 8)).sum())
-        keep &= ~line
+        row["wayPixels"] = int((line & (plain > 8)).sum())
+        keep &= ~spread(line & (plain > 0), 1)
         row["judged"] = "every pixel but the thin line's"
     if row.get("edges"):
-        keep &= ~views.edges(cap["released"]) & ~views.edges(cap["held"])
-        row["judged"] += ", inside shapes"
+        # A stroke's edge may stand a part of a pixel aside: the release fits the curve (M4).
+        row["judged"] += ", an edge to one pixel"
     got = off[keep]
-    bound = row.get("bound", HELD)
-    row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > bound).sum())
-    row["worstAnywhere"] = int(off.max())
-    control = np.abs(cap["before"] - cap["released"]).max(axis=2)[keep]
+    row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > HELD).sum())
+    row["worstAnywhere"] = int(plain.max())
+    control = differ(cap["before"], cap["released"])[keep]
     row["controlWorst"], row["controlOver"] = int(control.max()), int((control > HELD).sum())
-    row["ok"] = (row["worst"] <= bound and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
+    row["ok"] = (row["worst"] <= HELD and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
                  and (not row.get("way") or row["wayPixels"] > 20))
     if row.get("shade"):
         # Each child's silhouette with its way on the screen, and the picture that one map for both would give: the far
@@ -216,10 +227,6 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         boxes = {"near": (-260, -120, -60, 80), "far": (90, -120, 330, 100), "mask": (-300, -160, -110, 40)}
         ids = {"near": await element("Near", boxes["near"], red, 3), "far": await element("Far", boxes["far"], green, -4)}
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
-        # A key at the frame beforehand, so a move's release makes no new mark (a first key's place on the path).
-        await res("anim.transform.set", {"nodeIds": list(ids.values()), "frame": 4, "relative": True, "position": {"x": 0, "y": 0, "z": 0}})
-        # The current place's mark on a path waits for the release by design (M6 C6.1b); these rows are about effects.
-        await res("anim.display.pivotPath.set", {"enabled": False})
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
         pen = (await res("tool.pen.list"))["currentBrushPenId"]
@@ -307,7 +314,9 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                     await res("tool.active.set", {"toolId": spec["tool"]})
                 else:
                     await res("edit.selection.set", {"context": "staging", "ids": [ids[spec["on"]]]})
-                    await res("anim.tool.set", {"tool": "transform"})
+                    # Select moves the static place, so there is no path: a path's keyframe marks follow at the release (M6
+                    # C6.1b), and these rows are about effects.
+                    await res("anim.tool.set", {"tool": "select"})
             canvas = rect(f"{VIEW}.canvas")
             if not framed:
                 # The whole camera frame in the view, so the children's handles and outlines are inside it.
@@ -347,8 +356,6 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                     bend = 26 if spec["tool"] == "brush" else 0
                     path = client([(a[0] + (z[0] - a[0]) * i / 12, a[1] + (z[1] - a[1]) * i / 12 - bend * (1 - (i / 6 - 1) ** 2)) for i in range(13)])
                     row["way"], row["edges"] = spec["scope"] == "clip", True
-                    if (spec["tool"], spec["scope"]) == ("brush", "blur"):
-                        row["bound"] = FITTED
             (out / f"{name}-before.png").write_bytes(await rest())
             before = await position()
             times: dict = {}
