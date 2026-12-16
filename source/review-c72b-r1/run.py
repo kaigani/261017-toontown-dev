@@ -23,7 +23,7 @@ def reach(t,ident):
     for _ in range(60):
         r=t.rect(ident);x,y=t.centre(ident)
         if r['width'] and r['y']>=0 and r['bottom']<=t.js('innerHeight') and t.js('(()=>{let e='+t.q(ident)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):return
-        box=t.rect('properties');t.move(box['x']+box['width']/2,min(box['bottom']-30,t.js('innerHeight')-30))
+        prefs=ident.startswith(('pref.','preferences.'));box=t.rect('preferences' if prefs else 'properties');t.move(box['right']-80 if prefs else box['x']+box['width']/2,min(box['bottom']-80,t.js('innerHeight')-80))
         L.front(t.handle);D.u32.mouse_event(0x0800,0,0,ctypes.c_ulong(-120 if r['y']>100 else 120),0);time.sleep(.08)
     raise RuntimeError('physical wheel could not reveal '+ident)
 

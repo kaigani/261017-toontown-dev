@@ -142,6 +142,33 @@ async def presets(t):
     await context('delete');click_text(t,'Delete');await asyncio.sleep(.4);t.check('user preset deleted',not any(p['id']==item['id'] for p in (await c('fx.preset.list',{}))['presets']))
     reach(t,prefix+'.menu');t.click(prefix+'.menu');await asyncio.sleep(.3);t.click(prefix+'.contextMenu.import');await t.file(export);t.rec('imported',await c('fx.preset.list',{}));t.check('exported preset imported',any(p['source']=='user' and p['name']=='Live Renamed' for p in (await c('fx.preset.list',{}))['presets']))
 
+async def options(t):
+    c=t.c;await effect(t,'blur',{'radius':30});await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]})
+    for route in ['palette','menu','agent']:
+        for enabled in [False,True]:
+            if route=='palette':t.click('effectTools.allEffects')
+            elif route=='menu':D.choose_menu(['View','Staging Display','Effects in Views'])
+            else:await c('fx.allEffects.set',{'enabled':enabled})
+            await asyncio.sleep(.4);state=await c('fx.allEffects.get',{});pressed=t.js(t.q('effectTools.allEffects')+'.getAttribute("aria-pressed")');menu=D.native_item(['View','Staging Display','Effects in Views']);checked=bool(D.u32.GetMenuState(menu[0],menu[1],0x400)&8)
+            t.check(route+' '+str(enabled)+' synchronized',state['enabled']==enabled and pressed==str(enabled).lower() and checked==enabled)
+            if not enabled:off=await pic(t)
+    await c('edit.undo',{});await asyncio.sleep(.7);t.check('effects off equals scene without effects',off==await pic(t))
+    D.choose_menu(['File','Preferences']);await asyncio.sleep(.5);t.click('preferences.category.display');await asyncio.sleep(.6)
+    controls=t.js('[...document.querySelectorAll("input[data-tt-id],select[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("pref.display.")||e.dataset.ttId.startsWith("preferences.renderer.")).map(e=>({id:e.dataset.ttId,type:e.type,value:e.value,checked:e.checked,disabled:e.disabled,options:e.options?[...e.options].map(o=>({value:o.value,text:o.text})):null}))')
+    t.rec('displayControls',controls);t.rec('displayText',t.js('document.body.innerText'));t.rec('capabilities',await c('fx.renderer.capabilities.get',{}));changes=[]
+    import re
+    for row in controls:
+        if row['disabled'] or not re.search('antialias|smooth|filterTexture|centreline|bitmap|renderer',row['id'],re.I):continue
+        ident=row['id'];reach(t,ident)
+        if row['type']=='checkbox':t.click(ident);wanted=not row['checked']
+        elif row['type']=='select-one':
+            choices=[o['value'] for o in row['options'] if o['value']!=row['value']];wanted=choices[0];t.select(ident,wanted)
+        elif row['type']=='text':wanted=float(row['value'])+1;t.typefield(ident,str(wanted));L.key(0x0d,h=t.handle)
+        else:continue
+        changes.append({'id':ident,'wanted':wanted})
+    t.rec('stagedChanges',changes);await t.shot('displayOptions','preferences');t.click('preferences.submit');await asyncio.sleep(.6)
+    t.rec('rendererAfter',await c('fx.renderer.options.get',{}));keys=[r['id'][5:] for r in changes if r['id'].startswith('pref.')];t.rec('preferencesAfter',await c('prefs.get',{'keys':keys}))
+
 async def pictures(t):
     c=t.c;rows=[]
     specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
@@ -264,6 +291,7 @@ async def run_case(t,n):
         t.rec('drawingTooltip',t.js(t.q('effectTools.blur')+'.title'));t.click('effectTools.blur');await asyncio.sleep(.6);t.rec('drawingWarning',t.js('document.body.innerText'));t.rec('drawingModal',(await c('app.state.get',{})).get('modal'));L.key(0x5a,0x11,h=t.handle)
     elif n==2:await timeline(t)
     elif n==10:await presets(t)
+    elif n==13:await options(t)
     elif n==3:
         for ty in TYPES:
             await reopened(t);fx=await effect(t,ty)
@@ -424,5 +452,7 @@ async def run_case(t,n):
     elif n==16:
         await c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.6)
         t.click('xsheet.header.'+t.ids['Bob'],right=True);t.rec('headerMenu',t.tree('xsheet.headerMenu'));L.key(0x1b,h=t.handle)
-        r=t.rect('xsheet.grid');t.move(r['right']-12,r['y']+12);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.3);t.rec('emptyGridMenu',t.tree('xsheet.gridMenu'));await t.shot('sheetMenus',None);L.key(0x1b,h=t.handle)
+        for el in (await c('element.list',{}))['elements']:
+            if el['type']=='drawing':await c('xsheet.columnWidth.set',{'elementId':el['id'],'width':40})
+        await asyncio.sleep(.4);r=t.rect('xsheet.grid');t.move(min(r['right'],t.js('innerWidth'))-12,r['y']+12);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.3);t.rec('emptyGridMenu',t.tree('xsheet.gridMenu'));await t.shot('sheetMenus',None);L.key(0x1b,h=t.handle)
     else:raise RuntimeError('case not implemented')
