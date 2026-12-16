@@ -306,11 +306,9 @@ async def run_step(t,n):
         await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.5);t.click('pref.drawing.onionSkin.previousColour.chooser');r=t.rect('colourChooser.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('chooserAlpha',t.tree('colourChooser'));t.click('colourChooser.cancel');t.click('preferences.cancel')
         t.menu('tintBlend');await asyncio.sleep(.4);r=t.rect('colour.tintBlend.colour.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('tintAlpha',t.tree('colour.tintBlend'));t.click('colour.tintBlend.cancel')
     elif n==23:
-        await opened(t);colourdrag(t);main(t);await t.shot('pending-panel','colour');t.rec('pendingPanel',t.tree('colour'));t.click('colour.showNames');await t.shot('pending-grid','colour');t.rec('pendingGrid',t.tree('colour'));t.click('colour.showNames');editor(t);t.click('colourEditor.ok');await asyncio.sleep(.1);main(t)
-        frames=[]
-        for k in range(10):
-            frames.append(t.js('({time:performance.now(),chip:'+t.q(t.sw('Red'))+'.querySelector(".chip").style.background})'));await t.shot('frame'+str(k),'colour');await asyncio.sleep(.017)
-        t.rec('tenFrames',frames);t.rec('committed',await get(t));t.rec('frameCaptureCause','CDP captureScreenshot returns sequential snapshots; the physical-click helper waits 350 ms before returning. These ten samples cannot establish the first ten display frames after OK, so that clause is NOT DONE.')
+        from native_frames import Frames
+        await opened(t);colourdrag(t);want=tuple(round(value(t,a)) for a in 'rgb');main(t);await t.shot('pending-panel','colour');t.rec('pendingPanel',t.tree('colour'));t.click('colour.showNames');await t.shot('pending-grid','colour');t.rec('pendingGrid',t.tree('colour'));t.click('colour.showNames')
+        r=t.rect('colour');chip=t.js(t.q(t.sw('Red'))+'.querySelector(".chip").getBoundingClientRect().toJSON()');origin=D.wintypes.POINT();D.u32.ClientToScreen(t.mainhandle,ctypes.byref(origin));ratio=t.js('devicePixelRatio');rect=[round(origin.x+r['x']*ratio),round(origin.y+r['y']*ratio),round(r['width']*ratio),round(r['height']*ratio)];point=(round((chip['x']+chip['width']/2-r['x'])*ratio),round((chip['y']+chip['height']/2-r['y'])*ratio));frames=Frames(rect);frames.start();editor(t);t.move(*t.centre('colourEditor.ok'));button(True,h=t.handle);released=time.perf_counter();button(False,h=t.handle);await asyncio.sleep(.5);result=frames.finish(released,OUT,'step23',point);t.rec('tenFrames',result);t.check('ten compositor frames retain pending chip',all(max(abs(a-b) for a,b in zip(row['sample'],want))<=2 for row in result),{'expected':want,'frames':result});main(t);t.rec('committed',await get(t))
     elif n==24:
         from review_live import move_screen
         for k,action in enumerate(('Close Project','New Project','Open')):

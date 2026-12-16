@@ -51,6 +51,10 @@
     "13": {
       "status": "DONE",
       "note": "Choosers opened in Preferences, Element Colours, marker dialog and Properties at 100 and 150 percent diagnostic zoom. Pointer OK/Cancel, Escape ownership and retained staged text checked."
+    },
+    "14": {
+      "status": "DONE",
+      "note": "Both tint dialogs captured, labels and blend chip inspected, live preview and Cancel restoration checked. The diagnostic scaling helper changes only the main window; no editor 150 percent capture is claimed."
     }
   },
   "findings": [
