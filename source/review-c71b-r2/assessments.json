@@ -3,6 +3,10 @@
     "1": {
       "status": "DONE",
       "note": "Real Night and Day selections redraw both views. Forty interior samples (solids, two per gradient and all texture quarters in each view/style) match independent values within 6/255. WebGL2 backend."
+    },
+    "2": {
+      "status": "DONE",
+      "note": "Night values survive hide/show, frame navigation, an agent edit of Green, save, close and reopen. Render and Camera comparisons recorded."
     }
   },
   "findings": []

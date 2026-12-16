@@ -3,8 +3,9 @@ from review_live import D, Test, key, text, front, button, OUT, FILES
 from helpers import main, editor, opened, fields, value, typed, tabto, drag, colourdrag, get, hist, capture, close, mapping, summary, handles, pick
 from PIL import Image
 
-async def layout(t):
-    await t.c('workspace.layout.set',{'layout':{'centralPanel':'drawingView','corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':330}],'bottom':[{'tabs':['cameraView'],'current':'cameraView','size':330}]},'floating':[],'toolPalettes':[{'id':'drawingTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}})
+async def layout(t,central='drawingView'):
+    other='cameraView' if central=='drawingView' else 'drawingView'
+    await t.c('workspace.layout.set',{'layout':{'centralPanel':central,'corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':330}],'bottom':[{'tabs':[other],'current':other,'size':330}]},'floating':[],'toolPalettes':[{'id':'drawingTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':central,'corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}})
     for view in ('drawingView','cameraView'):
         await t.c('view.zoom.set',{'viewId':view,'zoom':.7})
     await asyncio.sleep(1)
@@ -56,7 +57,7 @@ async def run_step(t,n):
             for view in ('drawingView','cameraView'):
                 ss,_=await pixels(t,style,view);await expected(t,ss,i[style])
     elif n==2:
-        await layout(t);t.select('colour.style',i['night'])
+        await layout(t,'cameraView');t.select('colour.style',i['night'])
         await c('window.panel.set',{'panelId':'drawingView','visible':False});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True})
         for label in ('hide-show','frame-back','edit','save','reopen'):
             if label=='frame-back':await c('app.context.set',{'frame':2});await c('app.context.set',{'frame':1})
@@ -64,8 +65,11 @@ async def run_step(t,n):
             if label=='save':await c('project.saveAs',{'path':str(FILES/'night.animpkg'),'onExists':'overwrite'})
             if label=='reopen':await c('project.close',{'onUnsaved':'discard'});await c('project.open',{'path':str(FILES/'night.animpkg'),'onUnsaved':'discard'})
             ss,_=await pixels(t,label);await expected(t,ss,i['night'])
-        t.rec('render',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step02-render.png'),'onConflict':'overwrite'}))
-        await pixels(t,'camera','cameraView')
+        rendered=t.rec('render',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step02-render.png'),'onConflict':'overwrite'}))
+        ss,_=await pixels(t,'camera','cameraView');im=Image.open(rendered['path']).convert('RGB');comparison=[]
+        for name,s in ss.items():
+            x,y=inv(rendered['imageToCamera'],s['drawing'][0]/100,s['drawing'][1]/100);rgb=im.getpixel((round(x),round(y)));comparison.append({'sample':name,'camera':s['rgb'],'render':rgb,'delta':max(abs(a-b) for a,b in zip(rgb,s['rgb']))})
+        t.check('frame equals Camera',all(r['delta']<=6 for r in comparison),comparison)
     elif n==3:
         await layout(t);scene=(await c('storyline.currentScene.get',{}))['sceneId']
         s2=(await c('storyline.scene.create',{'name':'Night scene','makeCurrent':False}))['sceneId']
