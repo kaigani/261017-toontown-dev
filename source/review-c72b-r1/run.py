@@ -90,7 +90,11 @@ async def main(n):
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':False}}
     (user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8',newline='\n')
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237';os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
-    proc=L.M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json','webgl2');e.APP_PID['pid']=proc.pid
+    if n==12:
+        import subprocess
+        proc=subprocess.Popen([str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-metrics','--canvas-backend','webgl2','--canvas-effect-bytes','0'],stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
+    else:proc=L.M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json','webgl2')
+    e.APP_PID['pid']=proc.pid
     test=None
     try:
         disc=e.wait_discovery(work/'discovery.json',proc)

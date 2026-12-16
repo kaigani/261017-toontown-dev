@@ -52,14 +52,18 @@ async def shadow_drag(t,part,click=None):
     t.check('shadow '+part+' picture actually moved',before!=aa)
 
 async def place(t,width):
-    await t.c('view.transform.reset',{'viewId':'cameraView'});zoom=1
-    for _ in range(4):
-        await asyncio.sleep(.3);(x0,y0),(x1,y1)=summary(t)['cameraFrame'];zoom*=width/(x1-x0)
-        await t.c('view.zoom.set',{'viewId':'cameraView','zoom':zoom})
+    await t.c('view.transform.reset',{'viewId':'cameraView'});await asyncio.sleep(.5)
+    await t.c('view.zoom.set',{'viewId':'cameraView','zoom':width/1920})
+    for _ in range(30):
+        await asyncio.sleep(.2);(x0,y0),(x1,y1)=summary(t)['cameraFrame']
+        if abs(x1-x0-width)<.02:break
+    else:raise RuntimeError('Camera frame did not reach requested width '+str(width)+'; actual '+str(x1-x0))
     for _ in range(3):
         await asyncio.sleep(.3);(x0,y0),_=summary(t)['cameraFrame']
         await t.c('view.pan.set',{'viewId':'cameraView','by':{'x':round(x0)-x0,'y':round(y0)-y0}})
-    await asyncio.sleep(.5);return summary(t)['cameraFrame'][0]
+    await asyncio.sleep(.5);(x0,y0),(x1,y1)=summary(t)['cameraFrame']
+    t.check('camera width '+str(width)+' aligned',abs(x1-x0-width)<.02 and max(abs(v-round(v)) for v in (x0,y0))<.02)
+    return [x0,y0]
 
 def inner_mask(a):
     edge=np.zeros(a.shape[:2],dtype=bool)
@@ -111,7 +115,7 @@ async def release_frames(t,name):
     # Passive readback at each display callback; WebGL2 retains its drawing buffer.
     t.js('window.__reviewFrames={go:true,rows:[]};(()=>{const c='+t.q('cameraView.canvas')+';function next(now){if(!window.__reviewFrames.go)return;window.__reviewFrames.rows.push({now,png:c.toDataURL("image/png"),summary:JSON.parse(c.getAttribute("data-tt-value"))});requestAnimationFrame(next)}requestAnimationFrame(next)})()')
     await asyncio.sleep(.10);release=time.perf_counter();L.button(False,h=t.handle);await asyncio.sleep(.40)
-    rows=t.js('window.__reviewFrames.go=false;window.__reviewFrames.rows.map(x=>({now:x.now,png:x.png,rev:x.summary.documentRev,effects:x.summary.effects}))')
+    rows=t.js('window.__reviewFrames.go=false;window.__reviewFrames.rows.map(x=>({now:x.now,png:x.png,rev:x.summary.drawings?.map(d=>d.rev)||[],effects:x.summary.effects}))')
     t.js('delete window.__reviewFrames')
     ims=[Image.open(io.BytesIO(base64.b64decode(r['png'].split(',')[1]))).convert('RGB') for r in rows]
     if not ims:raise RuntimeError('no display-frame readbacks')
@@ -154,6 +158,16 @@ async def working(t):
         path=OUT/f'step09-{scope}.png';out.save(path,optimize=True)
         if path.stat().st_size>=300000:raise RuntimeError('release contact sheet exceeds 300 kB')
         t.out.setdefault('captures',[]).append(path.name)
+    sheets=[]
+    for name,typ,on in [('shadow-transform','dropShadow','Bob'),('mask-transform','clipping','Mask')]:
+        await reopened(t);await effect(t,typ);await c('app.context.set',{'elementId':t.ids[on],'frame':4});await c('edit.selection.set',{'context':'staging','ids':[t.ids[on]]});await c('anim.tool.set',{'tool':'select'});await asyncio.sleep(.5)
+        m=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-200,-50);r=t.rect('cameraView.canvas');a=[r['x']+pt[0],r['y']+pt[1]]
+        p=await position(t);t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+30*k/12,a[1]-18*k/12,h=t.handle)
+        await asyncio.sleep(.5);sheets.append(await release_frames(t,name));t.check(name+' committed once',await position(t)==p+1)
+    out=Image.new('RGB',(max(im.width for im in sheets),sum(im.height for im in sheets)),(255,255,255));y=0
+    for im in sheets:out.paste(im,(0,y));y+=im.height
+    path=OUT/'step09-transforms.png';out.save(path,optimize=True);t.out.setdefault('captures',[]).append(path.name)
 
 async def run_case(t,n):
     c=t.c

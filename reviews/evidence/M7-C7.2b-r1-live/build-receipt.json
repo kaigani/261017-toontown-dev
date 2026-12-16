@@ -1,0 +1,17 @@
+{
+  "productHead": "2a8a5e2b",
+  "checkoutHeadAtStart": "9847883d",
+  "machine": "k-AI",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "binaryBytes": 78446592,
+  "binarySha256": "3d7f1850fd7490d8d6410c0b0b5992aa1982546240e884a159fee710f6afd782",
+  "buildExit": 0,
+  "commands": [
+    "pnpm install --frozen-lockfile",
+    "npm --prefix desktop run build:diagnostics",
+    "cargo build --release -p tt-desktop --features m0-diagnostics,tauri/custom-protocol -j 4"
+  ],
+  "buildSeconds": 312,
+  "backend": "webgl2",
+  "input": "foreground checked before input; physical scan-code keys; 12 moves per drag"
+}
