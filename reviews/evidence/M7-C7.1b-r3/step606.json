@@ -1,0 +1,97 @@
+{
+  "step": 606,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "first editor wholly on screen",
+      "pass": false,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800HAN3772ZZXKREB40",
+    "day": "sty_01K7JJN80180HQ1TWPHHC9BQME",
+    "night": "sty_01K7JJN802MFVC4HXKGTH1CKM6",
+    "Red": "col_01K7JJN803GF9MGZDTXZBYCZKM",
+    "Green": "col_01K7JJN804T000CMX7933EQQTF",
+    "Glass": "col_01K7JJN805HPW8EHMQ21T8SAD3",
+    "Fade": "col_01K7JJN806Z3ZMQ0S7SW4K114C",
+    "Glow": "col_01K7JJN807HG15P1R10VJY9RJD",
+    "Tex": "col_01K7JJN808R7P6GN4VD4KM735T",
+    "el": "el_01K7JJN800PSQRSQ07X3T7VF06",
+    "drawing": "dr_01K7JJN800CYZG3ZP5FQN9QT5Z",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_NHE0C0AZGE5KETNJK3AHYJPM9N",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_7RQW3RZ3J0AP91B86FN4R231SF",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_AP78RPX8R0YR40R350ZCP2EYQC",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_15TBKX6R8VV0B8AEMPN2X3768B",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_XFMDRWAZGHGQQ3H3SRHXJQA441"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "mainBounds": [
+    1220,
+    826,
+    2516,
+    1685
+  ],
+  "editorBounds": [
+    1560,
+    480,
+    1936,
+    1119
+  ],
+  "screen": [
+    1920,
+    1080
+  ],
+  "captures": [],
+  "pixelSamples": {
+    "first-place": {
+      "chips": {},
+      "size": [
+        360,
+        600
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600
+      }
+    }
+  },
+  "clientScreenOrigin": [
+    1568,
+    511
+  ],
+  "cancelClientRect": {
+    "x": 250.671875,
+    "y": 549,
+    "width": 55.984375,
+    "height": 23,
+    "top": 549,
+    "right": 306.65625,
+    "bottom": 572,
+    "left": 250.671875
+  }
+}
