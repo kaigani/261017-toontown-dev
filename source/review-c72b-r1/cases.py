@@ -286,6 +286,7 @@ async def run_case(t,n):
         await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});m=(await c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView']
         points={'Bob':D.c42.apply(m,-220,-70),'empty':D.c42.apply(m,20,-70)}
         for name,pt in points.items():
+            if name=='empty':await c('element.visibility.set',{'elementIds':[t.ids['Background']],'scope':'scene','visible':False})
             await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.5);r=t.rect('cameraView.canvas');t.move(r['x']+pt[0],r['y']+pt[1]);L.button(True,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5)
             st=await c('app.state.get',{});t.rec(name+'Pick',st);selection=st['selection']['ids'];t.check(name+' click picks content',t.ids['Bob'] in selection if name=='Bob' else len(selection)==0)
     elif n==9:await working(t)
@@ -333,4 +334,16 @@ async def run_case(t,n):
         await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7);t.rec('overlays',summary(t));await t.shot('fallbackOverlays',None)
         await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.4);held(t,'properties.effect.radius.slider',.7);await asyncio.sleep(.4);t.rec('dragLabel',summary(t)['effects']);t.check('fallback says not updated during drag','not updated while you drag' in (summary(t)['effects']['label'] or ''));L.button(False,h=t.handle);await asyncio.sleep(.7)
         await c('fx.allEffects.set',{'enabled':False});await asyncio.sleep(.6);t.rec('causeEnded',summary(t)['effects']);t.check('fallback normal picture returns',summary(t)['effects']['label'] is None)
+    elif n==11:
+        import socket
+        fx=await effect(t,'blur',{'radius':{'keyframes':[{'frame':1,'value':4},{'frame':24,'value':36}]}})
+        await c('fx.create',{'type':'dropShadow','childIds':[fx],'params':{'opacity':70},'duration':24})
+        shake=(await c('fx.create',{'type':'shake','childIds':[t.ids['Peg']],'params':{'amplitude':.5,'waveTime':8},'duration':8}))['effectIds'][0]
+        await c('anim.loop.set',{'nodeId':shake,'loops':3});await c('app.context.set',{'elementId':fx,'frame':1});t.click('properties.page.element');await c('playback.loop.set',{'enabled':True})
+        before=await pic(t);start=len(t.page.calls);await c('playback.start',{'fromFrame':1});await asyncio.sleep(.25)
+        rows=[]
+        for _ in range(8):
+            rows.append({'state':await c('playback.state.get',{}),'page':t.js(t.q('properties.effect.radius')+'.value')});await asyncio.sleep(.25)
+        during=await pic(t);calls=t.page.calls[start:];t.check('picture changes during playback',before!=during);t.check('effect page no per-frame reads',not any(x.get('command') in ['fx.get','fx.params.get'] for x in calls))
+        await c('playback.stop',{});await asyncio.sleep(.7);after=await c('playback.state.get',{});t.rec('playback',{'machine':socket.gethostname(),'samples':rows,'after':after,'frameMetrics':summary(t)['metrics']['frameMs'],'pageReadsWhilePlaying':[x for x in calls if x.get('command') in ['fx.get','fx.params.get']]});t.check('page still during play',len({x['page'] for x in rows})==1);t.rec('pageAfterStop',t.js(t.q('properties.effect.radius')+'.value'))
     else:raise RuntimeError('case not implemented')
