@@ -1,0 +1,95 @@
+{
+  "step": 324,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "geometry persists",
+      "pass": true,
+      "detail": {
+        "before": [
+          582,
+          191,
+          998,
+          801
+        ],
+        "after": [
+          582,
+          191,
+          998,
+          800
+        ],
+        "outerFrameRoundingTolerancePx": 1
+      }
+    }
+  ],
+  "before": {
+    "entries": [],
+    "position": 0,
+    "cleanPosition": 0,
+    "total": 0
+  },
+  "reopenedBounds": [
+    582,
+    191,
+    998,
+    800
+  ],
+  "rememberedFields": [
+    {
+      "id": "colourEditor.field.h",
+      "value": "24"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "value": "100"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "value": "100"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "value": "255"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "value": "100"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "value": "255"
+    }
+  ],
+  "captures": [
+    "step324-remembered.png"
+  ],
+  "pixelSamples": {
+    "remembered": {
+      "chips": {},
+      "size": [
+        385,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 385,
+        "height": 596,
+        "top": 0,
+        "right": 385,
+        "bottom": 596,
+        "left": 0
+      }
+    }
+  },
+  "after": {
+    "entries": [],
+    "position": 0,
+    "cleanPosition": 0,
+    "total": 0
+  }
+}

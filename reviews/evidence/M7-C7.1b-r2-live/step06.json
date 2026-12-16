@@ -1,0 +1,4448 @@
+{
+  "step": 6,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "empty closes",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "day": "sty_01K7JJN8013M6JGCEG2H3XX1ZA",
+    "night": "sty_01K7JJN802JPW9M4WK5QXHJ7T5",
+    "Red": "col_01K7JJN803PXY7PN1RGF2WFTXK",
+    "Green": "col_01K7JJN804WT0XZ4H6KJ0ZNJSF",
+    "Glass": "col_01K7JJN805ARCR9AH5K52P6MWR",
+    "Fade": "col_01K7JJN8067P6QZQZBH0VAGZM9",
+    "Glow": "col_01K7JJN807R3A707KGXCHFRF1R",
+    "Tex": "col_01K7JJN808E0WSBX6N1034EKB0",
+    "el": "el_01K7JJN800PQ89N8SDA43TVZVV",
+    "drawing": "dr_01K7JJN800TMBKK09JJT7XZ5JY",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_K0DDXPCQYCBXCCPNNCXTWREMEB",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_TRB0MXPEAWF3R8PX1Q1QM5WW8K",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_5DBZC2R8GG7Z1EH0SBVR7Z2Y9J",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_BJ3F993YE7M41X6XYCGY19JB5Y",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_D47YQ5YP8XXKWE492ZGJRQAJ49"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "mapping": [
+    1.0,
+    0.0,
+    0.0,
+    -1.0,
+    451.5,
+    343.5
+  ],
+  "gestures": [
+    {
+      "from": [
+        437.578125,
+        427.5
+      ],
+      "to": [
+        437.578125,
+        427.5
+      ],
+      "waypoints": 12,
+      "foregroundChecked": true
+    }
+  ],
+  "dropperCurrent": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "colourId": "col_01K7JJN804WT0XZ4H6KJ0ZNJSF",
+    "styleId": "sty_01K7JJN8013M6JGCEG2H3XX1ZA",
+    "swatch": {
+      "colourId": "col_01K7JJN804WT0XZ4H6KJ0ZNJSF",
+      "type": "swatch",
+      "rev": 3,
+      "name": "Green",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#00FF00FF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#006000FF"
+        }
+      }
+    }
+  },
+  "dropperRed": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803PXY7PN1RGF2WFTXK",
+      "type": "swatch",
+      "rev": 18,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#A5283AFF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#A5283AFF"
+    }
+  },
+  "dropperHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.154Z",
+        "objectCount": 5
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.159Z",
+        "objectCount": 4
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:24.801Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 17,
+    "cleanPosition": 0,
+    "total": 17
+  },
+  "dropperTarget": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "Green",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 38,
+        "top": 93,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 22,
+        "top": 93,
+        "right": 342,
+        "bottom": 115,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 115,
+        "width": 324,
+        "height": 16,
+        "top": 115,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 337,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 347,
+        "bottom": 129,
+        "left": 337
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 145,
+        "width": 340,
+        "height": 162,
+        "top": 145,
+        "right": 350,
+        "bottom": 307,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "120",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 323,
+        "height": 22,
+        "top": 311,
+        "right": 350,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 341,
+        "width": 340,
+        "height": 124,
+        "top": 341,
+        "right": 350,
+        "bottom": 465,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "120",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 140,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 28,
+        "bottom": 407.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 140,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 28,
+        "bottom": 434.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 140,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 203,
+        "bottom": 380.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 315,
+        "bottom": 384,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 203,
+        "bottom": 407.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 315,
+        "bottom": 411,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 203,
+        "bottom": 434.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 315,
+        "bottom": 438,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 442.5,
+        "width": 210.84375,
+        "height": 22,
+        "top": 442.5,
+        "right": 258,
+        "bottom": 464.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 262,
+        "y": 442,
+        "width": 88,
+        "height": 23,
+        "top": 442,
+        "right": 350,
+        "bottom": 465,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 74,
+        "bottom": 499,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 140,
+        "bottom": 499,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 525,
+        "width": 13,
+        "height": 13,
+        "top": 525,
+        "right": 27,
+        "bottom": 538,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 563,
+        "width": 55.984375,
+        "height": 23,
+        "top": 563,
+        "right": 306.65625,
+        "bottom": 586,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 563,
+        "width": 35.34375,
+        "height": 23,
+        "top": 563,
+        "right": 350,
+        "bottom": 586,
+        "left": 314.65625
+      }
+    }
+  ],
+  "addCurrent": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "colourId": "col_01K7JJN800QQJJ4E7EK9R60HG8",
+    "styleId": "sty_01K7JJN8013M6JGCEG2H3XX1ZA",
+    "swatch": {
+      "colourId": "col_01K7JJN800QQJJ4E7EK9R60HG8",
+      "type": "swatch",
+      "rev": 19,
+      "name": "New 1",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#A5283AFF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#A5283AFF"
+        }
+      }
+    }
+  },
+  "addRed": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803PXY7PN1RGF2WFTXK",
+      "type": "swatch",
+      "rev": 20,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#A54149FF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#A54149FF"
+    }
+  },
+  "addHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.154Z",
+        "objectCount": 5
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.159Z",
+        "objectCount": 4
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:24.801Z",
+        "objectCount": 1
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Add Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.829Z",
+        "objectCount": 2
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.836Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 19,
+    "cleanPosition": 0,
+    "total": 19
+  },
+  "addTarget": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "New 1",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 38,
+        "top": 93,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 22,
+        "top": 93,
+        "right": 342,
+        "bottom": 115,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 115,
+        "width": 324,
+        "height": 16,
+        "top": 115,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 337,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 347,
+        "bottom": 129,
+        "left": 337
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 145,
+        "width": 340,
+        "height": 162,
+        "top": 145,
+        "right": 350,
+        "bottom": 307,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "351",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 323,
+        "height": 22,
+        "top": 311,
+        "right": 350,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 341,
+        "width": 340,
+        "height": 124,
+        "top": 341,
+        "right": 350,
+        "bottom": 465,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "351",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 140,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 28,
+        "bottom": 407.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "76",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 140,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 28,
+        "bottom": 434.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "65",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 140,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 203,
+        "bottom": 380.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "165",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 315,
+        "bottom": 384,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 203,
+        "bottom": 407.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "40",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 315,
+        "bottom": 411,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 203,
+        "bottom": 434.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "58",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 315,
+        "bottom": 438,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 442.5,
+        "width": 210.84375,
+        "height": 22,
+        "top": 442.5,
+        "right": 258,
+        "bottom": 464.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 262,
+        "y": 442,
+        "width": 88,
+        "height": 23,
+        "top": 442,
+        "right": 350,
+        "bottom": 465,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 74,
+        "bottom": 499,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 140,
+        "bottom": 499,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 525,
+        "width": 13,
+        "height": 13,
+        "top": 525,
+        "right": 27,
+        "bottom": 538,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 563,
+        "width": 55.984375,
+        "height": 23,
+        "top": 563,
+        "right": 306.65625,
+        "bottom": 586,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 563,
+        "width": 35.34375,
+        "height": 23,
+        "top": 563,
+        "right": 350,
+        "bottom": 586,
+        "left": 314.65625
+      }
+    }
+  ],
+  "paletteCurrent": {
+    "paletteId": "pal_01K7JJN800ZVPEP30QEV8EP88G",
+    "colourId": "col_01K7JJN80211DSY0MPHHX3NHVR",
+    "styleId": "sty_01K7JJN8019B8PYYKJBHSD369E",
+    "swatch": {
+      "colourId": "col_01K7JJN80211DSY0MPHHX3NHVR",
+      "type": "swatch",
+      "rev": 16,
+      "name": "Blue",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8019B8PYYKJBHSD369E": {
+          "rgba": "#0000FFFF"
+        }
+      }
+    }
+  },
+  "paletteRed": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803PXY7PN1RGF2WFTXK",
+      "type": "swatch",
+      "rev": 21,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#A55A42FF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#A55A42FF"
+    }
+  },
+  "paletteHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.154Z",
+        "objectCount": 5
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.159Z",
+        "objectCount": 4
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:24.801Z",
+        "objectCount": 1
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Add Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.829Z",
+        "objectCount": 2
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.836Z",
+        "objectCount": 1
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:45.103Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 20,
+    "cleanPosition": 0,
+    "total": 20
+  },
+  "paletteTarget": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "Blue",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 38,
+        "top": 93,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 22,
+        "top": 93,
+        "right": 342,
+        "bottom": 115,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 115,
+        "width": 324,
+        "height": 16,
+        "top": 115,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 337,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 347,
+        "bottom": 129,
+        "left": 337
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 145,
+        "width": 340,
+        "height": 162,
+        "top": 145,
+        "right": 350,
+        "bottom": 307,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "240",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 323,
+        "height": 22,
+        "top": 311,
+        "right": 350,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 341,
+        "width": 340,
+        "height": 124,
+        "top": 341,
+        "right": 350,
+        "bottom": 465,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "240",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 140,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 28,
+        "bottom": 407.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 140,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 28,
+        "bottom": 434.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 140,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 203,
+        "bottom": 380.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 315,
+        "bottom": 384,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 203,
+        "bottom": 407.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 315,
+        "bottom": 411,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 203,
+        "bottom": 434.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 315,
+        "bottom": 438,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 442.5,
+        "width": 210.84375,
+        "height": 22,
+        "top": 442.5,
+        "right": 258,
+        "bottom": 464.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 262,
+        "y": 442,
+        "width": 88,
+        "height": 23,
+        "top": 442,
+        "right": 350,
+        "bottom": 465,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 74,
+        "bottom": 499,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 140,
+        "bottom": 499,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 525,
+        "width": 13,
+        "height": 13,
+        "top": 525,
+        "right": 27,
+        "bottom": 538,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 563,
+        "width": 55.984375,
+        "height": 23,
+        "top": 563,
+        "right": 306.65625,
+        "bottom": 586,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 563,
+        "width": 35.34375,
+        "height": 23,
+        "top": 563,
+        "right": 350,
+        "bottom": 586,
+        "left": 314.65625
+      }
+    }
+  ],
+  "agentCurrent": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "colourId": "col_01K7JJN804WT0XZ4H6KJ0ZNJSF",
+    "styleId": "sty_01K7JJN8013M6JGCEG2H3XX1ZA",
+    "swatch": {
+      "colourId": "col_01K7JJN804WT0XZ4H6KJ0ZNJSF",
+      "type": "swatch",
+      "rev": 3,
+      "name": "Green",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#00FF00FF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#006000FF"
+        }
+      }
+    }
+  },
+  "agentRed": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803PXY7PN1RGF2WFTXK",
+      "type": "swatch",
+      "rev": 22,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#A5733AFF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#A5733AFF"
+    }
+  },
+  "agentHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.154Z",
+        "objectCount": 5
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.159Z",
+        "objectCount": 4
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:24.801Z",
+        "objectCount": 1
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Add Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.829Z",
+        "objectCount": 2
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.836Z",
+        "objectCount": 1
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:45.103Z",
+        "objectCount": 1
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:55.056Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 21,
+    "cleanPosition": 0,
+    "total": 21
+  },
+  "agentTarget": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "Green",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 38,
+        "top": 93,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 22,
+        "top": 93,
+        "right": 342,
+        "bottom": 115,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 115,
+        "width": 324,
+        "height": 16,
+        "top": 115,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 337,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 347,
+        "bottom": 129,
+        "left": 337
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 145,
+        "width": 340,
+        "height": 162,
+        "top": 145,
+        "right": 350,
+        "bottom": 307,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "120",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 323,
+        "height": 22,
+        "top": 311,
+        "right": 350,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 341,
+        "width": 340,
+        "height": 124,
+        "top": 341,
+        "right": 350,
+        "bottom": 465,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "120",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 140,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 28,
+        "bottom": 407.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 140,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 28,
+        "bottom": 434.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 140,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 203,
+        "bottom": 380.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 315,
+        "bottom": 384,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 203,
+        "bottom": 407.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 315,
+        "bottom": 411,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 203,
+        "bottom": 434.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 315,
+        "bottom": 438,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 442.5,
+        "width": 210.84375,
+        "height": 22,
+        "top": 442.5,
+        "right": 258,
+        "bottom": 464.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 262,
+        "y": 442,
+        "width": 88,
+        "height": 23,
+        "top": 442,
+        "right": 350,
+        "bottom": 465,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 74,
+        "bottom": 499,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 140,
+        "bottom": 499,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 525,
+        "width": 13,
+        "height": 13,
+        "top": 525,
+        "right": 27,
+        "bottom": 538,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 563,
+        "width": 55.984375,
+        "height": 23,
+        "top": 563,
+        "right": 306.65625,
+        "bottom": 586,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 563,
+        "width": 35.34375,
+        "height": 23,
+        "top": 563,
+        "right": 350,
+        "bottom": 586,
+        "left": 314.65625
+      }
+    }
+  ],
+  "emptyCurrent": {
+    "paletteId": "pal_01K7JJN800V9MVJ1RA2CR7F95A",
+    "colourId": null,
+    "styleId": "sty_01K7JJN801Y005C31QGSAEAZ6X",
+    "swatch": null
+  },
+  "emptyRed": {
+    "paletteId": "pal_01K7JJN800XBV5KFNMMFRFN6JP",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803PXY7PN1RGF2WFTXK",
+      "type": "swatch",
+      "rev": 23,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN8013M6JGCEG2H3XX1ZA": {
+          "rgba": "#A78C3AFF"
+        },
+        "sty_01K7JJN802JPW9M4WK5QXHJ7T5": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#A78C3AFF"
+    }
+  },
+  "emptyHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.154Z",
+        "objectCount": 5
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.159Z",
+        "objectCount": 4
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:24.801Z",
+        "objectCount": 1
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Add Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.829Z",
+        "objectCount": 2
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.836Z",
+        "objectCount": 1
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:45.103Z",
+        "objectCount": 1
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:55.056Z",
+        "objectCount": 1
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:37:04.970Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 22,
+    "cleanPosition": 0,
+    "total": 22
+  },
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.594Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.659Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.729Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.798Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.908Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:14.958Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.004Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.047Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.093Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.147Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.187Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.228Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.269Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:15.307Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.154Z",
+        "objectCount": 5
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-067e08",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:36:17.159Z",
+        "objectCount": 4
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:24.801Z",
+        "objectCount": 1
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Add Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.829Z",
+        "objectCount": 2
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:34.836Z",
+        "objectCount": 1
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:45.103Z",
+        "objectCount": 1
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:36:55.056Z",
+        "objectCount": 1
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "Edit Colour",
+        "source": "user",
+        "time": "2026-12-16T03:37:04.970Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 22,
+    "cleanPosition": 0,
+    "total": 22
+  }
+}

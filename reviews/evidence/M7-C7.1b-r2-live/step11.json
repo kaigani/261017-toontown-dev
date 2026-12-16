@@ -1,0 +1,2578 @@
+{
+  "step": 11,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN800A680G3JJ56NPYC0G",
+    "day": "sty_01K7JJN801FPDT7V6QKK880Q6W",
+    "night": "sty_01K7JJN8022QDS1VNGVESKDGKS",
+    "Red": "col_01K7JJN803N97Y0E59QG15BQP1",
+    "Green": "col_01K7JJN804S780TRRXWQN32HZF",
+    "Glass": "col_01K7JJN805XCZXPKH4GZHGNXXN",
+    "Fade": "col_01K7JJN806ZVGV1ESK22BFRWGQ",
+    "Glow": "col_01K7JJN8079MA14125AZTCK20M",
+    "Tex": "col_01K7JJN808Y6AQ3WJ5JFP0KDV7",
+    "el": "el_01K7JJN800MP00XA6VWNRZG73B",
+    "drawing": "dr_01K7JJN8005T061QQYJMTACY2J",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_0BA2JZVF0QB54SRBZR6NJEBA03",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_P6RJFFDXBCYAC035B9X5ZV7AHG",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_V0XP9Z2CT5SDQVX1A7HA0CGMJS",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_XKBS6NFV6XJZ7JY3ARD0NYQZNG",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_Y3SYRXGM20M00HW7ANXTHZ57PW"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.637Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.687Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.737Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.806Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.902Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.941Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.980Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.013Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.069Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.109Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.148Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.186Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.223Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.263Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "RedControls": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "Red",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 38,
+        "top": 93,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 22,
+        "top": 93,
+        "right": 342,
+        "bottom": 115,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 115,
+        "width": 324,
+        "height": 16,
+        "top": 115,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 337,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 347,
+        "bottom": 129,
+        "left": 337
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 145,
+        "width": 340,
+        "height": 162,
+        "top": 145,
+        "right": 350,
+        "bottom": 307,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 323,
+        "height": 22,
+        "top": 311,
+        "right": 350,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 341,
+        "width": 340,
+        "height": 124,
+        "top": 341,
+        "right": 350,
+        "bottom": 465,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 140,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 28,
+        "bottom": 407.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 140,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 28,
+        "bottom": 434.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 140,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 203,
+        "bottom": 380.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 315,
+        "bottom": 384,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 203,
+        "bottom": 407.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 315,
+        "bottom": 411,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 203,
+        "bottom": 434.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 315,
+        "bottom": 438,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 442.5,
+        "width": 210.84375,
+        "height": 22,
+        "top": 442.5,
+        "right": 258,
+        "bottom": 464.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 262,
+        "y": 442,
+        "width": 88,
+        "height": 23,
+        "top": 442,
+        "right": 350,
+        "bottom": 465,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 74,
+        "bottom": 499,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 140,
+        "bottom": 499,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 525,
+        "width": 13,
+        "height": 13,
+        "top": 525,
+        "right": 27,
+        "bottom": 538,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 563,
+        "width": 55.984375,
+        "height": 23,
+        "top": 563,
+        "right": 306.65625,
+        "bottom": 586,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 563,
+        "width": 35.34375,
+        "height": 23,
+        "top": 563,
+        "right": 350,
+        "bottom": 586,
+        "left": 314.65625
+      }
+    }
+  ],
+  "captures": [
+    "step11-Red.png",
+    "step11-Red-minimum.png",
+    "step11-Fade.png",
+    "step11-Fade-minimum.png",
+    "step11-Tex.png",
+    "step11-Tex-minimum.png"
+  ],
+  "pixelSamples": {
+    "Red": {
+      "chips": {},
+      "size": [
+        360,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    "Red-minimum": {
+      "chips": {},
+      "size": [
+        300,
+        440
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440
+      }
+    },
+    "Fade": {
+      "chips": {},
+      "size": [
+        360,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    "Fade-minimum": {
+      "chips": {},
+      "size": [
+        300,
+        440
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440
+      }
+    },
+    "Tex": {
+      "chips": {},
+      "size": [
+        360,
+        348
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 348,
+        "top": 0,
+        "right": 360,
+        "bottom": 348,
+        "left": 0
+      }
+    },
+    "Tex-minimum": {
+      "chips": {},
+      "size": [
+        300,
+        440
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440
+      }
+    }
+  },
+  "RedMinViewport": {
+    "w": 300,
+    "h": 440
+  },
+  "RedReachable": [
+    {
+      "id": "colourEditor.name",
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 224.65625,
+        "height": 23,
+        "top": 10,
+        "right": 275,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 248,
+        "height": 22,
+        "top": 311,
+        "right": 275,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 85.5,
+        "height": 23,
+        "top": 361,
+        "right": 137.5,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 85.5,
+        "height": 23,
+        "top": 388,
+        "right": 137.5,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 85.5,
+        "height": 23,
+        "top": 415,
+        "right": 137.5,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "rect": {
+        "x": 189.5,
+        "y": 361,
+        "width": 85.5,
+        "height": 23,
+        "top": 361,
+        "right": 275,
+        "bottom": 384,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "rect": {
+        "x": 189.5,
+        "y": 388,
+        "width": 85.5,
+        "height": 23,
+        "top": 388,
+        "right": 275,
+        "bottom": 411,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "rect": {
+        "x": 189.5,
+        "y": 415,
+        "width": 85.5,
+        "height": 23,
+        "top": 415,
+        "right": 275,
+        "bottom": 438,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "rect": {
+        "x": 47.15625,
+        "y": 286.5,
+        "width": 143.234375,
+        "height": 22,
+        "top": 286.5,
+        "right": 190.390625,
+        "bottom": 308.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "rect": {
+        "x": 194.390625,
+        "y": 286,
+        "width": 80.609375,
+        "height": 23,
+        "top": 286,
+        "right": 275,
+        "bottom": 309,
+        "left": 194.390625
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "rect": {
+        "x": 76,
+        "y": 317,
+        "width": 64,
+        "height": 26,
+        "top": 317,
+        "right": 140,
+        "bottom": 343,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "rect": {
+        "x": 14,
+        "y": 369,
+        "width": 13,
+        "height": 13,
+        "top": 369,
+        "right": 27,
+        "bottom": 382,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "rect": {
+        "x": 175.671875,
+        "y": 407,
+        "width": 55.984375,
+        "height": 23,
+        "top": 407,
+        "right": 231.65625,
+        "bottom": 430,
+        "left": 175.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "rect": {
+        "x": 239.65625,
+        "y": 407,
+        "width": 35.34375,
+        "height": 23,
+        "top": 407,
+        "right": 275,
+        "bottom": 430,
+        "left": 239.65625
+      }
+    }
+  ],
+  "FadeControls": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name Kind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "Fade",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 38,
+        "top": 93,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 93,
+        "width": 324,
+        "height": 22,
+        "top": 93,
+        "right": 342,
+        "bottom": 115,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "Click to add a stop with the colour there",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 115,
+        "width": 324,
+        "height": 16,
+        "top": 115,
+        "right": 342,
+        "bottom": 131,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "Stop at 0%",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "true",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "Stop at 100%",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 337,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 347,
+        "bottom": 129,
+        "left": 337
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 145,
+        "width": 340,
+        "height": 162,
+        "top": 145,
+        "right": 350,
+        "bottom": 307,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 323,
+        "height": 22,
+        "top": 311,
+        "right": 350,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 341,
+        "width": 340,
+        "height": 124,
+        "top": 341,
+        "right": 350,
+        "bottom": 465,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 140,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 28,
+        "bottom": 407.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 140,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 28,
+        "bottom": 434.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 140,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 203,
+        "bottom": 380.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 361,
+        "width": 88,
+        "height": 23,
+        "top": 361,
+        "right": 315,
+        "bottom": 384,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 394.5,
+        "width": 13,
+        "height": 13,
+        "top": 394.5,
+        "right": 203,
+        "bottom": 407.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 388,
+        "width": 88,
+        "height": 23,
+        "top": 388,
+        "right": 315,
+        "bottom": 411,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190,
+        "y": 421.5,
+        "width": 13,
+        "height": 13,
+        "top": 421.5,
+        "right": 203,
+        "bottom": 434.5,
+        "left": 190
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 227,
+        "y": 415,
+        "width": 88,
+        "height": 23,
+        "top": 415,
+        "right": 315,
+        "bottom": 438,
+        "left": 227
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 442.5,
+        "width": 210.84375,
+        "height": 22,
+        "top": 442.5,
+        "right": 258,
+        "bottom": 464.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 262,
+        "y": 442,
+        "width": 88,
+        "height": 23,
+        "top": 442,
+        "right": 350,
+        "bottom": 465,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 74,
+        "bottom": 499,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 473,
+        "width": 64,
+        "height": 26,
+        "top": 473,
+        "right": 140,
+        "bottom": 499,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 525,
+        "width": 13,
+        "height": 13,
+        "top": 525,
+        "right": 27,
+        "bottom": 538,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 563,
+        "width": 55.984375,
+        "height": 23,
+        "top": 563,
+        "right": 306.65625,
+        "bottom": 586,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 563,
+        "width": 35.34375,
+        "height": 23,
+        "top": 563,
+        "right": 350,
+        "bottom": 586,
+        "left": 314.65625
+      }
+    }
+  ],
+  "FadeMinViewport": {
+    "w": 300,
+    "h": 440
+  },
+  "FadeReachable": [
+    {
+      "id": "colourEditor.name",
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 224.65625,
+        "height": 23,
+        "top": 10,
+        "right": 275,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "rect": {
+        "x": 39.265625,
+        "y": 41,
+        "width": 88,
+        "height": 25,
+        "top": 41,
+        "right": 127.265625,
+        "bottom": 66,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "rect": {
+        "x": 180.15625,
+        "y": 41,
+        "width": 73,
+        "height": 25,
+        "top": 41,
+        "right": 253.15625,
+        "bottom": 66,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "rect": {
+        "x": 13,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 23,
+        "bottom": 129,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "rect": {
+        "x": 262,
+        "y": 117,
+        "width": 10,
+        "height": 12,
+        "top": 117,
+        "right": 272,
+        "bottom": 129,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "rect": {
+        "x": 27,
+        "y": 311,
+        "width": 248,
+        "height": 22,
+        "top": 311,
+        "right": 275,
+        "bottom": 333,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "rect": {
+        "x": 15,
+        "y": 367.5,
+        "width": 13,
+        "height": 13,
+        "top": 367.5,
+        "right": 28,
+        "bottom": 380.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "rect": {
+        "x": 52,
+        "y": 361,
+        "width": 85.5,
+        "height": 23,
+        "top": 361,
+        "right": 137.5,
+        "bottom": 384,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "rect": {
+        "x": 52,
+        "y": 388,
+        "width": 85.5,
+        "height": 23,
+        "top": 388,
+        "right": 137.5,
+        "bottom": 411,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "rect": {
+        "x": 52,
+        "y": 415,
+        "width": 85.5,
+        "height": 23,
+        "top": 415,
+        "right": 137.5,
+        "bottom": 438,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "rect": {
+        "x": 189.5,
+        "y": 361,
+        "width": 85.5,
+        "height": 23,
+        "top": 361,
+        "right": 275,
+        "bottom": 384,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "rect": {
+        "x": 189.5,
+        "y": 388,
+        "width": 85.5,
+        "height": 23,
+        "top": 388,
+        "right": 275,
+        "bottom": 411,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "rect": {
+        "x": 189.5,
+        "y": 415,
+        "width": 85.5,
+        "height": 23,
+        "top": 415,
+        "right": 275,
+        "bottom": 438,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "rect": {
+        "x": 47.15625,
+        "y": 286.5,
+        "width": 143.234375,
+        "height": 22,
+        "top": 286.5,
+        "right": 190.390625,
+        "bottom": 308.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "rect": {
+        "x": 194.390625,
+        "y": 286,
+        "width": 80.609375,
+        "height": 23,
+        "top": 286,
+        "right": 275,
+        "bottom": 309,
+        "left": 194.390625
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "rect": {
+        "x": 76,
+        "y": 317,
+        "width": 64,
+        "height": 26,
+        "top": 317,
+        "right": 140,
+        "bottom": 343,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "rect": {
+        "x": 14,
+        "y": 369,
+        "width": 13,
+        "height": 13,
+        "top": 369,
+        "right": 27,
+        "bottom": 382,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "rect": {
+        "x": 175.671875,
+        "y": 407,
+        "width": 55.984375,
+        "height": 23,
+        "top": 407,
+        "right": 231.65625,
+        "bottom": 430,
+        "left": 175.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "rect": {
+        "x": 239.65625,
+        "y": 407,
+        "width": 35.34375,
+        "height": 23,
+        "top": 407,
+        "right": 275,
+        "bottom": 430,
+        "left": 239.65625
+      }
+    }
+  ],
+  "TexControls": [
+    {
+      "id": "textureProperties",
+      "text": "Name Width and height: 64 \u00d7 32 pixels Tile (zones painted afterwards repeat the image; off stretches it) Deformable by bonesImageReplace image\u2026CancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 348,
+        "top": 0,
+        "right": 360,
+        "bottom": 348,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.name",
+      "text": "",
+      "value": "Tex",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "textureProperties.size",
+      "text": "Width and height: 64 \u00d7 32 pixels",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 54,
+        "width": 340,
+        "height": 17,
+        "top": 54,
+        "right": 350,
+        "bottom": 71,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.preview",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 53.734375,
+        "y": 163,
+        "width": 130,
+        "height": 130,
+        "top": 163,
+        "right": 183.734375,
+        "bottom": 293,
+        "left": 53.734375
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "text": "Replace image\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 191.734375,
+        "y": 270,
+        "width": 110.90625,
+        "height": 23,
+        "top": 270,
+        "right": 302.640625,
+        "bottom": 293,
+        "left": 191.734375
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 315,
+        "width": 55.984375,
+        "height": 23,
+        "top": 315,
+        "right": 306.65625,
+        "bottom": 338,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 315,
+        "width": 35.34375,
+        "height": 23,
+        "top": 315,
+        "right": 350,
+        "bottom": 338,
+        "left": 314.65625
+      }
+    }
+  ],
+  "TexMinViewport": {
+    "w": 300,
+    "h": 440
+  },
+  "TexReachable": [
+    {
+      "id": "textureProperties.name",
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 239.65625,
+        "height": 23,
+        "top": 10,
+        "right": 290,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "rect": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "rect": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "rect": {
+        "x": 10,
+        "y": 301,
+        "width": 110.90625,
+        "height": 23,
+        "top": 301,
+        "right": 120.90625,
+        "bottom": 324,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "rect": {
+        "x": 190.671875,
+        "y": 346,
+        "width": 55.984375,
+        "height": 23,
+        "top": 346,
+        "right": 246.65625,
+        "bottom": 369,
+        "left": 190.671875
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "rect": {
+        "x": 254.65625,
+        "y": 346,
+        "width": 35.34375,
+        "height": 23,
+        "top": 346,
+        "right": 290,
+        "bottom": 369,
+        "left": 254.65625
+      }
+    }
+  ],
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.637Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.687Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.737Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.806Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.902Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.941Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:35.980Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.013Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.069Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.109Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.148Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.186Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.223Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-e3ae27",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:44:36.263Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  }
+}

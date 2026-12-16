@@ -1,0 +1,23 @@
+{
+  "productHead": "f267204f",
+  "reviewBase": "6ebab249",
+  "done": 25,
+  "notDone": {
+    "3": "Two-scene exercise blocked: storyline.scene.create returns command.notImplemented, assigned to M9 C9.2. No second scene can be constructed through that registered command, so the scene-switch/undo scenario is not completed."
+  },
+  "severityCounts": {
+    "P1": 0,
+    "P2": 1,
+    "P3": 0
+  },
+  "reportLines": 123,
+  "largestEvidence": {
+    "bytes": 215211,
+    "file": "step13.json"
+  },
+  "freeDiskGiB": 363.2,
+  "productFilesChanged": false,
+  "textUtf8LfNoBom": true,
+  "credentialPatternCheck": "passed",
+  "ownedApplicationProcessesRemaining": 0
+}

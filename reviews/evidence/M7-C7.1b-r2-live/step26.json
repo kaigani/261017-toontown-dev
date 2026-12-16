@@ -1,0 +1,6480 @@
+{
+  "step": 26,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "ten strokes make ten steps",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "fully covered brush strokes erase in one step",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "ten strokes undo to start",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "chooser Previous restores field",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "import question 1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "import question 2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "import question 3",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "import question 4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "import question 5",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800326E1HF3YYH0VKH5",
+    "day": "sty_01K7JJN80163ZGWBX90T36FQ3K",
+    "night": "sty_01K7JJN8024B5NCY58VZ2FGW9D",
+    "Red": "col_01K7JJN803QPGS39SVQJSK8Q7J",
+    "Green": "col_01K7JJN804V7ZCCG9TXACD12BY",
+    "Glass": "col_01K7JJN805SHABY7690RBMPVTX",
+    "Fade": "col_01K7JJN806VN4GT4RMR3QM7JVJ",
+    "Glow": "col_01K7JJN8075W7YJSY3T2B3MAZB",
+    "Tex": "col_01K7JJN8089JT5EMBCQE6ZFRC5",
+    "el": "el_01K7JJN8007VX1W3AKME8ZSTHG",
+    "drawing": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_ZKH02371065Q10J3AM7RZBT0FK",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_6XX1AXJS7A7FE7QCXKQQEKRRPE",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_D0YA88VT4V9DXGRJKCDGJDF34K",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_WP42610FW2F437EJD7KKTWBSCQ",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_YJRXNQX45QVSN1WC8H1XBPVVEQ"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.097Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.140Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.178Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.228Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.293Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.330Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.363Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.392Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.429Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.461Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.498Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.531Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.589Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "tenStrokes": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.097Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.140Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.178Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.228Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.293Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.330Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.363Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.392Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.429Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.461Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.498Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.531Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.589Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:20.124Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:21.313Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:22.510Z",
+        "objectCount": 3
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:23.694Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:24.884Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:26.085Z",
+        "objectCount": 3
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:27.275Z",
+        "objectCount": 3
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:28.472Z",
+        "objectCount": 3
+      },
+      {
+        "index": 23,
+        "stepId": "u-23",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:29.651Z",
+        "objectCount": 3
+      },
+      {
+        "index": 24,
+        "stepId": "u-24",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:30.845Z",
+        "objectCount": 3
+      }
+    ],
+    "position": 24,
+    "cleanPosition": 0,
+    "total": 24
+  },
+  "drawn-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          202,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          322,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          416,
+          344
+        ],
+        "rgb": [
+          191,
+          0,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          466,
+          344
+        ],
+        "rgb": [
+          64,
+          0,
+          191
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          536,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          586,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          656,
+          364
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          706,
+          364
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          656,
+          324
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          706,
+          324
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      451.5,
+      343.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+          "rev": 25,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 11,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 57126548,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "brush",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          451.5,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.stroke.add",
+            "params": {
+              "kind": "brush",
+              "points": [
+                {
+                  "x": 155.421875,
+                  "y": 140.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 156.421875,
+                  "y": 140.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 156.421875,
+                  "y": 141.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 157.421875,
+                  "y": 141.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 158.421875,
+                  "y": 142.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 158.421875,
+                  "y": 142.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 159.421875,
+                  "y": 143.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 160.421875,
+                  "y": 144.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 160.421875,
+                  "y": 144.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 161.421875,
+                  "y": 144.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 162.421875,
+                  "y": 145.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 162.421875,
+                  "y": 145.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 163.421875,
+                  "y": 146.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 164.421875,
+                  "y": 147.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 164.421875,
+                  "y": 147.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 165.421875,
+                  "y": 148.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 165.421875,
+                  "y": 148.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 166.421875,
+                  "y": 149.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 167.421875,
+                  "y": 149.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 167.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 168.421875,
+                  "y": 151.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 169.421875,
+                  "y": 151.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 169.421875,
+                  "y": 151.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 170.421875,
+                  "y": 152.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 171.421875,
+                  "y": 153.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 171.421875,
+                  "y": 153.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 172.421875,
+                  "y": 154.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 173.421875,
+                  "y": 154.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 173.421875,
+                  "y": 154.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 174.421875,
+                  "y": 155.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 175.421875,
+                  "y": 155.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 175.421875,
+                  "y": 156.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 176.421875,
+                  "y": 157.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 177.421875,
+                  "y": 157.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 177.421875,
+                  "y": 158.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 178.421875,
+                  "y": 158.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 178.421875,
+                  "y": 159.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 179.421875,
+                  "y": 159.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 180.421875,
+                  "y": 160.5,
+                  "pressure": 1
+                }
+              ],
+              "fit": true,
+              "penId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRK",
+              "colourId": "col_01K7JJN803QPGS39SVQJSK8Q7J",
+              "layer": "auto",
+              "symmetry": true
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 606.921875,
+          "y": 203,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 631.921875,
+          "y": 183,
+          "modifiers": [],
+          "dt": 11,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-drawn-drawingView.png"
+  },
+  "mapping": [
+    1.0,
+    0.0,
+    0.0,
+    -1.0,
+    451.5,
+    343.5
+  ],
+  "gestures": [
+    {
+      "from": [
+        317.578125,
+        427.5
+      ],
+      "to": [
+        317.578125,
+        427.5
+      ],
+      "waypoints": 12,
+      "foregroundChecked": true
+    }
+  ],
+  "filled-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          202,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          322,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          416,
+          344
+        ],
+        "rgb": [
+          191,
+          0,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          466,
+          344
+        ],
+        "rgb": [
+          64,
+          0,
+          191
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          536,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          586,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          656,
+          364
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          706,
+          364
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          656,
+          324
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          706,
+          324
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      451.5,
+      343.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+          "rev": 26,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 13,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 57126548,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "paint",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          451.5,
+          343.5
+        ],
+        "eventCount": 38,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "colour.paint.apply",
+            "params": {
+              "points": [
+                {
+                  "x": -249.578125,
+                  "y": 0.5
+                }
+              ],
+              "space": "drawing",
+              "view": "drawingView",
+              "colourId": "col_01K7JJN804V7ZCCG9TXACD12BY",
+              "gapClosing": "off"
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 201.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 201.921875,
+          "y": 343,
+          "modifiers": [],
+          "dt": 13,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-filled-drawingView.png"
+  },
+  "eraserPens": {
+    "pens": [
+      {
+        "penId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRP",
+        "name": "Eraser 1",
+        "type": "eraser",
+        "tipShape": "round",
+        "minSize": 10.0,
+        "maxSize": 10.0,
+        "smoothness": 3,
+        "tipAngle": 0.0
+      },
+      {
+        "penId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRQ",
+        "name": "Eraser 2",
+        "type": "eraser",
+        "tipShape": "round",
+        "minSize": 20.0,
+        "maxSize": 20.0,
+        "smoothness": 3,
+        "tipAngle": 0.0
+      },
+      {
+        "penId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRR",
+        "name": "Eraser 3",
+        "type": "eraser",
+        "tipShape": "round",
+        "minSize": 40.0,
+        "maxSize": 40.0,
+        "smoothness": 3,
+        "tipAngle": 0.0
+      }
+    ],
+    "currentBrushPenId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRK",
+    "currentEraserPenId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRQ"
+  },
+  "eraseBefore": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.097Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.140Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.178Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.228Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.293Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.330Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.363Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.392Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.429Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.461Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.498Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.531Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.589Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:20.124Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:21.313Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:22.510Z",
+        "objectCount": 3
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:23.694Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:24.884Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:26.085Z",
+        "objectCount": 3
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:27.275Z",
+        "objectCount": 3
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:28.472Z",
+        "objectCount": 3
+      },
+      {
+        "index": 23,
+        "stepId": "u-23",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:29.651Z",
+        "objectCount": 3
+      },
+      {
+        "index": 24,
+        "stepId": "u-24",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:30.845Z",
+        "objectCount": 3
+      },
+      {
+        "index": 25,
+        "stepId": "u-25",
+        "label": "Paint",
+        "source": "user",
+        "time": "2026-12-16T04:30:32.595Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 24,
+    "cleanPosition": 0,
+    "total": 25
+  },
+  "eraseAfter": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.097Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.140Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.178Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.228Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.293Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.330Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.363Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.392Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.429Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.461Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.498Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.531Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.589Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:20.124Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:21.313Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:22.510Z",
+        "objectCount": 3
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:23.694Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:24.884Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:26.085Z",
+        "objectCount": 3
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:27.275Z",
+        "objectCount": 3
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:28.472Z",
+        "objectCount": 3
+      },
+      {
+        "index": 23,
+        "stepId": "u-23",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:29.651Z",
+        "objectCount": 3
+      },
+      {
+        "index": 24,
+        "stepId": "u-24",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:30.845Z",
+        "objectCount": 3
+      },
+      {
+        "index": 25,
+        "stepId": "u-26",
+        "label": "Eraser Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:35.031Z",
+        "objectCount": 21
+      }
+    ],
+    "position": 25,
+    "cleanPosition": 0,
+    "total": 25
+  },
+  "erased-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          202,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          322,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          416,
+          344
+        ],
+        "rgb": [
+          191,
+          0,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          466,
+          344
+        ],
+        "rgb": [
+          64,
+          0,
+          191
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          536,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          586,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          656,
+          364
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          706,
+          364
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          656,
+          324
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          706,
+          324
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      451.5,
+      343.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+          "rev": 28,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 15,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 57121148,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "eraser",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          451.5,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.erase.apply",
+            "params": {
+              "path": [
+                {
+                  "x": -269.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -255.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -242.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -228.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -214.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -200.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -186.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -172.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -158.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -144.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -130.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -117.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -103.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -96.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -82.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -68.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -54.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -40.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -26.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -12.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 1.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 14.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 28.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 42.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 56.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 70.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 84.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 98.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 105.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 119.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 132.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 146.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 160.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 174.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 188.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 202.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 216.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 230.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 230.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                }
+              ],
+              "penId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRR"
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 181.921875,
+          "y": 193,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 681.921875,
+          "y": 193,
+          "modifiers": [],
+          "dt": 7,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-erased-drawingView.png"
+  },
+  "erase-undone-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          202,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          322,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          416,
+          344
+        ],
+        "rgb": [
+          191,
+          0,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          466,
+          344
+        ],
+        "rgb": [
+          64,
+          0,
+          191
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          536,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          586,
+          344
+        ],
+        "rgb": [
+          155,
+          155,
+          155
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          656,
+          364
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          706,
+          364
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          656,
+          324
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          706,
+          324
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      451.5,
+      343.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+          "rev": 29,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 16,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 57126548,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "eraser",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          451.5,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "draw.erase.apply",
+            "params": {
+              "path": [
+                {
+                  "x": -269.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -255.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -242.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -228.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -214.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -200.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -186.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -172.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -158.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -144.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -130.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -117.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -103.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -96.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -82.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -68.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -54.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -40.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -26.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": -12.578125,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 1.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 14.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 28.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 42.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 56.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 70.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 84.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 98.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 105.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 119.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 132.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 146.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 160.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 174.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 188.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 202.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 216.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 230.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                },
+                {
+                  "x": 230.421875,
+                  "y": 150.5,
+                  "pressure": 1
+                }
+              ],
+              "penId": "pen_01M9YHV1SWRK4DE1GNP2DY1XRR"
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 181.921875,
+          "y": 193,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 681.921875,
+          "y": 193,
+          "modifiers": [],
+          "dt": 7,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step26-erase-undone-drawingView.png"
+  },
+  "strokesUndone": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.097Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.140Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.178Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.228Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.293Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.330Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.363Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.392Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.429Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.461Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.498Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.531Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.589Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:20.124Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:21.313Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:22.510Z",
+        "objectCount": 3
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:23.694Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:24.884Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:26.085Z",
+        "objectCount": 3
+      },
+      {
+        "index": 21,
+        "stepId": "u-21",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:27.275Z",
+        "objectCount": 3
+      },
+      {
+        "index": 22,
+        "stepId": "u-22",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:28.472Z",
+        "objectCount": 3
+      },
+      {
+        "index": 23,
+        "stepId": "u-23",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:29.651Z",
+        "objectCount": 3
+      },
+      {
+        "index": 24,
+        "stepId": "u-24",
+        "label": "Brush Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:30.845Z",
+        "objectCount": 3
+      },
+      {
+        "index": 25,
+        "stepId": "u-26",
+        "label": "Eraser Tool",
+        "source": "user",
+        "time": "2026-12-16T04:30:35.031Z",
+        "objectCount": 21
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 25
+  },
+  "playing-cameraView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          154,
+          179
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          288,
+          179
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          394,
+          179
+        ],
+        "rgb": [
+          180,
+          0,
+          75
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          450,
+          179
+        ],
+        "rgb": [
+          53,
+          0,
+          202
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          529,
+          179
+        ],
+        "rgb": [
+          175,
+          175,
+          175
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          585,
+          179
+        ],
+        "rgb": [
+          136,
+          136,
+          136
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          663,
+          201
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          719,
+          201
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          663,
+          156
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          719,
+          156
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      1.1199999999999999,
+      0.0,
+      0.0,
+      -1.1199999999999999,
+      433.6808510638299,
+      178.50000000000006
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+          "rev": 39,
+          "bucket": 1
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -254.9999999999999,
+          -199.49999999999994
+        ],
+        [
+          1089,
+          556.5
+        ]
+      ],
+      "coloursDrawn": 27,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 27450620,
+      "lastError": null
+    },
+    "capture": "step26-playing-cameraView.png"
+  },
+  "playbackEnd": {
+    "playing": false,
+    "mode": "scene",
+    "sceneId": "sc_01M9YHV1SWRK4DE1GNP2DY1XRT",
+    "frame": 48,
+    "range": {
+      "mode": "free",
+      "start": 1,
+      "end": 48,
+      "sceneLength": 48
+    },
+    "rate": {
+      "setting": "project",
+      "fps": 24.0
+    },
+    "loop": false,
+    "forceRate": false,
+    "sound": false,
+    "scrubbing": false,
+    "measuredFps": 0.0,
+    "droppedFrames": 0
+  },
+  "workspaces": [
+    {
+      "name": "Default",
+      "builtIn": true,
+      "modified": false,
+      "position": 1,
+      "current": false
+    },
+    {
+      "name": "Staging",
+      "builtIn": true,
+      "modified": true,
+      "position": 2,
+      "current": true
+    },
+    {
+      "name": "Drawing",
+      "builtIn": true,
+      "modified": false,
+      "position": 3,
+      "current": false
+    },
+    {
+      "name": "Focused drawing",
+      "builtIn": true,
+      "modified": false,
+      "position": 4,
+      "current": false
+    }
+  ],
+  "nativeMenuActive": false,
+  "dialog-Project Properties": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n70%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n70%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nColour opened\nScene-1 \u00b7 frame 48\n1 selected\nAgent: mcp\nProject Properties\nFrame rate\nCamera width\nCamera height\n Set as default for new projects\nCancel\nOK",
+  "dialog-Preferences": "tline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nColour opened\nScene-1 \u00b7 frame 48\n1 selected\nAgent: mcp\nPreferences\nGeneral\nFiles and safety\nNew-project defaults\nInterface\nDrawing aids\nDisplay\nTablet\nStaging\nTiming\nEdit\nAgent access\nKeyboard\nTips\nuser.name\nAuthor name stamped into templates created afterwards; empty uses the operating system account's full name.\nuser.copyright\nCopyright owner stamped into new templates.\nlibrary.globalPath\nLocation of the global library; empty uses the per-user application library folder. Must be an existing writable folder.\ngeneral.startup.behaviour\nstartScreen\nlastProject\nopenDialog\nnewDialog\nnewDefaultProject\nWhat happens at launch and after Close. Takes effect at the next launch.\ngeneral.language\nen\nInterface language (installed localisations). Takes effect after a restart.\ngeneral.recentProjects.maxCount\nLength of the recent-projects list.\ngeneral.workspace.autoSave\nSave the current workspace automatically before switching workspace and at quit.\nRestore defaults\nCancel\nOK",
+  "dialog-Rename": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n70%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n70%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nColour opened\nScene-1 \u00b7 frame 48\n1 selected\nAgent: mcp\nRename Element\nName \nCancel\nOK",
+  "nativeMenuChecks": [
+    {
+      "after": "Alt+N",
+      "active": false
+    },
+    {
+      "after": "Alt+N",
+      "active": false
+    },
+    {
+      "after": "Alt+N",
+      "active": false
+    },
+    {
+      "after": "Alt+N",
+      "active": false
+    },
+    {
+      "after": "Alt+N",
+      "active": false
+    }
+  ],
+  "captures": [
+    "step26-import1.png",
+    "step26-import2.png",
+    "step26-import3.png",
+    "step26-import4.png",
+    "step26-import5.png"
+  ],
+  "pixelSamples": {
+    "import1": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glow": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Tex": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          153,
+          153
+        ],
+        "Green": [
+          153,
+          153,
+          153
+        ]
+      }
+    },
+    "import2": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glow": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Tex": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          153,
+          153
+        ],
+        "Green": [
+          153,
+          153,
+          153
+        ]
+      }
+    },
+    "import3": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glow": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Tex": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          153,
+          153
+        ],
+        "Green": [
+          153,
+          153,
+          153
+        ]
+      }
+    },
+    "import4": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glow": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Tex": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          153,
+          153
+        ],
+        "Green": [
+          153,
+          153,
+          153
+        ]
+      }
+    },
+    "import5": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Glow": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ],
+        "Tex": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              153,
+              153,
+              153
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          153,
+          153
+        ],
+        "Green": [
+          153,
+          153,
+          153
+        ]
+      }
+    }
+  },
+  "endState": {
+    "project": {
+      "id": "pr_01M9YHV1SVZ96V4DZQTXG9XEDB",
+      "name": "Rev Live B",
+      "path": null,
+      "dirty": true,
+      "globalLibraryDirty": false,
+      "readOnly": false
+    },
+    "scene": {
+      "id": "sc_01M9YHV1SWRK4DE1GNP2DY1XRT",
+      "name": "Scene-1",
+      "frameCount": 48
+    },
+    "frame": 48,
+    "element": {
+      "id": "el_01K7JJN8007VX1W3AKME8ZSTHG",
+      "name": "Rectangles",
+      "type": "drawing"
+    },
+    "drawing": {
+      "id": "dr_01K7JJN800EXFW0NGAH7TQA83Q",
+      "name": "1"
+    },
+    "mode": "drawing",
+    "activeView": {
+      "viewId": "drawingView",
+      "panelId": "drawingView",
+      "type": "drawing"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+      "context": "timeline",
+      "ids": [
+        "el_01K7JJN8007VX1W3AKME8ZSTHG"
+      ],
+      "kinds": [
+        "element"
+      ]
+    },
+    "workspace": {
+      "name": "Staging",
+      "modified": false
+    },
+    "playback": {
+      "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+      {
+        "sessionId": "s1-9b27f1",
+        "name": "mcp",
+        "acting": false
+      }
+    ],
+    "fullScreen": false,
+    "agent": {
+      "sessionId": "s1-9b27f1",
+      "client": "mcp",
+      "policy": "autonomous",
+      "scopes": [
+        "read",
+        "edit",
+        "ui",
+        "input",
+        "files.read",
+        "files.write",
+        "prefs",
+        "library.global"
+      ],
+      "paused": false,
+      "limits": {
+        "policy": "autonomous",
+        "maxJobs": 2,
+        "maxBatchSteps": 1000,
+        "maxInlineImagePx": 2048,
+        "maxInlineBytes": 52428800,
+        "askInApp": true,
+        "letAgentMoveView": true,
+        "highlightAgentChanges": true
+      }
+    }
+  },
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.097Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.140Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.178Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.228Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.293Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.330Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.363Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.392Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.429Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.461Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.498Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.531Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:17.589Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-27",
+        "label": "Set Exposures",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:39.134Z",
+        "objectCount": 1
+      },
+      {
+        "index": 16,
+        "stepId": "u-28",
+        "label": "Move Element",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:39.143Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-29",
+        "label": "Move Element",
+        "source": "agent",
+        "agentSessionId": "s1-9b27f1",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:30:39.148Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 17,
+    "cleanPosition": 0,
+    "total": 17
+  }
+}
