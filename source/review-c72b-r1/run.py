@@ -17,6 +17,7 @@ def reach(t,ident):
 async def fixture(t):
     c=t.c
     await c('project.create',{'name':'Effects Review','cameraWidth':1920,'cameraHeight':1080,'onUnsaved':'discard'})
+    await c('fx.allEffects.set',{'enabled':True})
     t.rec('initial',await c('app.state.get',{}))
     pal=(await c('colour.palette.list',{}))['palettes'][0]['id']
     cols={}
