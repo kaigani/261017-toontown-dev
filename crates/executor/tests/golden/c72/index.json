@@ -89,6 +89,16 @@
     "sha256": "74c1138069f5fb2799179b3424c4abcb6f4a5b46b89d6b94662b240989b34f1d",
     "bytes": 8131
   },
+  "shake-of-the-camera": {
+    "frame": 3,
+    "sha256": "8bb7643f5868b96c41746aef06894401b66fb20980b83a1fd5e70a3097e6c58f",
+    "bytes": 10388
+  },
+  "shake-of-the-camera-and-all": {
+    "frame": 3,
+    "sha256": "dc9d28a437606dbe1bb73b68c5ec47adfb116a84ba6e8c99d842e0149a7595f6",
+    "bytes": 9999
+  },
   "shake-three-frames-later": {
     "frame": 16,
     "sha256": "f6d31cc50896258a2921b003bd87500af95b528f7644748b6d0cef7ca0389d20",

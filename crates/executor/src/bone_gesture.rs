@@ -637,12 +637,7 @@ fn create(cx: &Cx, chain: &Chain, p0: Point, pn: Point, mods: Mods) -> Result<Ve
         .scene_of(skin)
         .and_then(|s| doc.scene(s))
         .and_then(|sc| tt_anim::hierarchy::parents(sc.tree()).get(skin).cloned().flatten());
-    let plane = match &parent {
-        Some(p) => camera_view::element_to_view(cx, chain, p)?,
-        None => crate::commands::render_list::plane_to_pixel(&chain.view, &tt_anim::matrix::Mat4::IDENTITY)
-            .map(|a| camera_view::compose(&chain.output_to_view, &a.0)),
-    };
-    let Some(m) = plane else { return Ok(Vec::new()) };
+    let Some(m) = camera_view::parent_to_view(cx, chain, skin)? else { return Ok(Vec::new()) };
     let (Some(a), Some(b)) = (view_to_sk(&m, p0), view_to_sk(&m, pn)) else { return Ok(Vec::new()) };
     let scene = doc.scene(&chain.scene).map(|s| s.name().clone()).unwrap_or_default();
     let taken = |n: &str| doc.elements().any(|e| doc.scene_of(e.id()) == Some(&chain.scene) && e.name() == n);

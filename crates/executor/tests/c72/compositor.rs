@@ -230,6 +230,114 @@ fn a_shake_moves_what_is_under_it() {
     assert_eq!(hits(&h, 1, -1.4, 0.0), ["Low"], "at rest on its first frame");
 }
 
+/// The current camera under a peg under a Shake, with `beside` under the Shake too.
+fn shaken_camera(h: &ExecutorHandle, beside: &[&str], params: Value) -> String {
+    let camera = ok(h, "anim.camera.current.get", json!({}))["cameraId"].clone();
+    let peg =
+        ok(h, "element.create", json!({ "type": "peg", "name": "Tripod", "sceneId": INTRO }))["elementIds"][0].clone();
+    ok(h, "element.parent.set", json!({ "elementIds": [camera], "parentId": peg }));
+    let of: Vec<&str> = std::iter::once("Tripod").chain(beside.iter().copied()).collect();
+    over(h, "shake", "Jolt", &of, params)
+}
+
+fn point(h: &ExecutorHandle, command: &str, p: Value) -> [f64; 2] {
+    let r = ok(h, command, p);
+    let p = r.get("point").unwrap_or_else(|| &r["points"][0]);
+    ["x", "y"].map(|k| p[k].as_f64().unwrap())
+}
+
+/// 06 §2.4, §3.6 (ruling G-35 item 1): a Shake moves a camera under it, through a peg, so what stands outside moves in
+/// the picture, depth included; a click, a conversion and the Camera view find it where the picture shows it.
+#[test]
+fn a_shake_moves_the_camera_under_it() {
+    let (h, [low, _]) = squares();
+    let fx = shaken_camera(&h, &[], json!({ "axis": "x", "amplitude": 3, "waveTime": 8 }));
+    let dx = derived(&h, &fx, 3)["dx"].as_f64().unwrap();
+    assert!(dx > 2.0, "{dx}");
+    near(&row(&h, 3, "Low")["worldMatrix"][3], 0.0, 0.0, "the square stands still");
+    let img = picture(&h, 3);
+    is(at(&img, -dx - 1.4, 0.0), low, 0, "the picture moves the other way");
+    is(at(&img, 1.4, 0.0), CLEAR, 0, "nothing where it was");
+    assert_eq!(hits(&h, 3, 1.4, 0.0), ["Low"], "a scene point names what stands there");
+    let image = |x: f64| {
+        let p =
+            json!({ "space": "image", "point": { "x": 960.0 + 160.0 * x, "y": 540 }, "sceneId": INTRO, "frame": 3 });
+        ok(&h, "inspect.hitTest", p)["hits"].as_array().unwrap().len()
+    };
+    assert_eq!((image(-dx - 1.4), image(1.4)), (1, 0), "an image point, what is seen there");
+
+    // Each way from a drawing to the picture: the conversion, the Camera view's, and the scene it draws.
+    ok(&h, "app.context.set", json!({ "elementId": el("Low"), "frame": 3 }));
+    let corner = json!({ "x": 150, "y": 150 });
+    let px = point(
+        &h,
+        "inspect.coordinates.convert",
+        json!({ "from": "drawing", "to": "image", "elementId": el("Low"), "frame": 3, "points": [corner] }),
+    );
+    assert!((px[0] - (960.0 + 160.0 * (1.5 - dx))).abs() < 0.01, "{px:?}, {dx}");
+    let in_view = |from: &str, to: &str, p: [f64; 2]| {
+        let p = json!({ "viewId": "cameraView", "from": from, "to": to, "point": { "x": p[0], "y": p[1] } });
+        point(&h, "view.coordinates.convert", p)
+    };
+    let of_scene = |h: &ExecutorHandle| {
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let id = ok(h, "element.get", json!({ "elementId": el("Low") }))["id"].clone();
+        let m = s["entries"].as_array().unwrap().iter().find(|e| e["elementId"] == id).unwrap()["matrix"].clone();
+        let apply = |m: &Value, p: [f64; 2]| {
+            let v = |i: usize| m[i].as_f64().unwrap();
+            [v(0) * p[0] + v(2) * p[1] + v(4), v(1) * p[0] + v(3) * p[1] + v(5)]
+        };
+        apply(&s["camera"]["cameraToView"], apply(&m, [150.0, 150.0]))
+    };
+    let same = |a: [f64; 2], b: [f64; 2], what: &str| {
+        assert!((a[0] - b[0]).abs() < 1e-6 && (a[1] - b[1]).abs() < 1e-6, "{what}: {a:?}, {b:?}");
+    };
+    let seen = in_view("drawing", "view", [150.0, 150.0]);
+    same(seen, of_scene(&h), "the Camera view");
+    same(in_view("view", "drawing", seen), [150.0, 150.0], "and back");
+    // Without effects the views and their conversions hold still; a final picture does not.
+    ok(&h, "fx.allEffects.set", json!({ "enabled": false }));
+    let still = in_view("drawing", "view", [150.0, 150.0]);
+    same(still, of_scene(&h), "the Camera view without effects");
+    assert!((still[0] - seen[0]).abs() > 1.0, "{still:?}, {seen:?}");
+    assert!(picture(&h, 3).rgba == img.rgba);
+
+    // What the camera's own reads give is where it stands.
+    let camera = ok(&h, "anim.camera.get", json!({ "frame": 3 }));
+    near(&camera["worldPosition"]["x"], 0.0, 0.0, "the camera's place");
+}
+
+/// The same Shake over the camera and the drawing moves neither in the picture; along Z it changes the size of what
+/// stands outside.
+#[test]
+fn a_shake_around_the_camera_and_the_drawing_shows_nothing() {
+    let (h, [low, _]) = squares();
+    let before = picture(&h, 3);
+    let fx = shaken_camera(&h, &["Top", "Low"], json!({ "axis": "xyz", "amplitude": 2, "waveTime": 8 }));
+    assert!(derived(&h, &fx, 3)["dz"].as_f64().unwrap() > 1.0);
+    let after = picture(&h, 3);
+    assert_eq!(apart(&before, &after, 0..4), (0, 0), "levels, pixels");
+    ok(&h, "app.context.set", json!({ "elementId": el("Low"), "frame": 3 }));
+    let p = json!({ "viewId": "cameraView", "from": "drawing", "to": "view", "point": { "x": 150, "y": 0 } });
+    let seen = point(&h, "view.coordinates.convert", p.clone());
+    ok(&h, "fx.allEffects.set", json!({ "enabled": false }));
+    let still = point(&h, "view.coordinates.convert", p);
+    assert!((seen[0] - still[0]).abs() < 1e-6 && (seen[1] - still[1]).abs() < 1e-6, "{seen:?}, {still:?}");
+    let image =
+        json!({ "from": "drawing", "to": "image", "elementId": el("Low"), "frame": 3, "points": [{ "x": 0, "y": 0 }] });
+    let at_the_centre = point(&h, "inspect.coordinates.convert", image);
+    assert!((at_the_centre[0] - 960.0).abs() < 1e-6 && (at_the_centre[1] - 540.0).abs() < 1e-6, "{at_the_centre:?}");
+
+    let (h, _) = squares();
+    let fx = shaken_camera(&h, &[], json!({ "axis": "z", "amplitude": 4, "waveTime": 8 }));
+    let dz = derived(&h, &fx, 3)["dz"].as_f64().unwrap();
+    // The camera stands 16 fields off: further away everything is smaller.
+    let edge = 1.5 * 16.0 / (16.0 + dz);
+    let img = picture(&h, 3);
+    is(at(&img, edge - 0.06, 0.0), low, 0, "inside the smaller square");
+    is(at(&img, edge + 0.06, 0.0), CLEAR, 0, "outside it");
+}
+
 // ----- spans, loops, the switch -------------------------------------------------------------------------------------
 
 /// 06 §2.6: outside its span an effect does nothing, and its mask's elements are still not drawn.

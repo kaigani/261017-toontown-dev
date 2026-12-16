@@ -398,6 +398,15 @@ under a flattening parent, and `fx.params.get` reports `parentColourTransformMod
 - Shake's displacement `d(t)` (06 §3.6 line 401) is computed with `tt_anim::num::sin_deg` (never std trigonometry),
   in fields, per enabled axis, and appended as a translation in the effect's local space. `fx.shake.displacement.get`
   reads the same function. `z` changes depth and so the perspective scale, as 05 §2.6 does for any Z.
+- A camera under a Shake is moved by it, through pegs, as a drawing is (ruling G-35 item 1). One function,
+  `render_tree::picture_camera`, gives the camera a picture is drawn through: the evaluator's, displaced by the active
+  Shakes above it, `z` included. Renders, the contact sheet, the render list, hit tests, the conversions to and from a
+  picture's spaces and the Camera view's chain take it from there; a blur's radius is in pixels of the output size
+  (§4.4) and needs no camera. With the effects switch off, drafts and the views have no displacement.
+  - Between an element's own spaces and the picture's (`inspect.coordinates.convert`, the Camera view's pointer), the
+    element too stands where the picture shows it. A scene point stays the evaluator's, because a command that takes
+    scene points writes the document, which no effect moves.
+  - What the camera's and the pegs' handles, paths and read-backs show is undisplaced: where they stand.
 - The shadow transform is an affine in effect-local space (fields); the compositor appends it to each member's world
   matrix for the silhouette pass. A singular transform (zero determinant) draws no silhouette and adds the warning
   `fx.shadowDegenerate` (proposed code; SI-261 lists it).

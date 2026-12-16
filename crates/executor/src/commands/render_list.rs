@@ -369,9 +369,7 @@ pub(crate) fn build(
         })?,
     };
     let f = f64::from(req.frame);
-    let mut view = ev.camera(&camera, f).map_err(eval_error)?;
-    view.width = f64::from(req.width);
-    view.height = f64::from(req.height);
+    let view = render_tree::picture_camera(doc, ev, &camera, f, req.effects, (req.width, req.height))?;
     let mut excluded = BTreeSet::new();
     if !req.overrides.exclude.is_empty() {
         excluded_subtrees(scene.tree(), &req.overrides.exclude, false, &mut excluded);

@@ -130,6 +130,17 @@ fn shaken(h: &ExecutorHandle) {
     over(h, "shake", "Jolt", &ALL, params);
 }
 
+/// The camera on a peg under a shake, with `of` under the shake too.
+fn shaken_camera(h: &ExecutorHandle, of: &[&str]) {
+    base(h);
+    let camera = ok(h, "anim.camera.current.get", json!({}))["cameraId"].clone();
+    let peg =
+        ok(h, "element.create", json!({ "type": "peg", "name": "Tripod", "sceneId": INTRO }))["elementIds"][0].clone();
+    ok(h, "element.parent.set", json!({ "elementIds": [camera], "parentId": peg }));
+    let of: Vec<&str> = std::iter::once("Tripod").chain(of.iter().copied()).collect();
+    over(h, "shake", "Jolt", &of, json!({ "axis": "xyz", "waveTime": 8, "amplitude": 2 }));
+}
+
 /// Every effect over the last.
 fn nested(h: &ExecutorHandle) {
     clipped(h, false);
@@ -206,6 +217,8 @@ fn cases() -> Vec<Case> {
         ("shadow-both", |h| shadowed(h, "drawingsAndShadow"), 1),
         ("shake-at-a-jolt", shaken, 13),
         ("shake-three-frames-later", shaken, 16),
+        ("shake-of-the-camera", |h| shaken_camera(h, &["Glass"]), 3),
+        ("shake-of-the-camera-and-all", |h| shaken_camera(h, &ALL), 3),
         ("every-effect-nested", nested, 3),
         ("thirty-two-deep", deep, 1),
     ]
@@ -230,8 +243,12 @@ fn effect_goldens_match_byte_for_byte() {
         let png = shot(&h, frame);
         assert_eq!(sha(&shot(&h, frame)), sha(&png), "{name}: a second render");
         if let Some(other) = seen.insert(sha(&png), name) {
-            // A radius of 0 changes nothing.
-            assert_eq!((name, other), ("blur-radius-0", "base"), "{name} is the same picture as {other}");
+            // A radius of 0 changes nothing, and a shake of the camera with all it sees moves nothing.
+            assert!(
+                matches!(name, "blur-radius-0" | "shake-of-the-camera-and-all"),
+                "{name} is the picture of {other}"
+            );
+            assert_eq!(other, "base", "{name}");
         }
         let file = dir().join(format!("{name}.png"));
         if update {

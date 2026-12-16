@@ -875,6 +875,13 @@ fn singular(what: &str) -> CommandError {
     agent_only = "agents convert between coordinate spaces (11 §7.5 convert_coordinates)",
 )]
 pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Result<Points, CommandError> {
+    converted(cx, p, true)
+}
+
+/// [`inspect_coordinates_convert`] through a picture with its effects or, as the views may draw it, without. Between
+/// an element's own spaces and the picture's, the element stands where the picture shows it: moved by the Shakes above
+/// it. To and from the scene it stands where the evaluator has it, which is where a command's scene points go.
+fn converted(cx: &Cx, p: ConvertParams, effects: bool) -> Result<Points, CommandError> {
     // View space is the Drawing view's pixels (SI-109; M4 C4.2): view points pass through drawing space with the one
     // mapping (design note 6), so `view` converts to and from every other space.
     let (vf, vt) = (p.from == "view", p.to == "view");
@@ -904,7 +911,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
             pts
         } else {
             let q = ConvertParams { from, to, points: pts, view: None, ..p };
-            inspect_coordinates_convert(cx, q)?.points
+            converted(cx, q, effects)?.points
         };
         let out = if vt {
             inner
@@ -948,7 +955,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
             pts
         } else {
             let q = ConvertParams { from, to, points: pts, view: None, frame, ..p };
-            inspect_coordinates_convert(cx, q)?.points
+            converted(cx, q, super::anim_display::effects_shown(cx))?.points
         };
         let out = if vt {
             inner
@@ -987,7 +994,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
             pts
         } else {
             let q = ConvertParams { from, to, points: pts, view: None, ..p };
-            inspect_coordinates_convert(cx, q)?.points
+            converted(cx, q, effects)?.points
         };
         let out = if vt {
             inner
@@ -1010,8 +1017,9 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
     if p.points.iter().any(|q| !(q.x.is_finite() && q.y.is_finite() && q.z.is_none_or(f64::is_finite))) {
         return Err(super::common::invalid("/points", "points must be finite"));
     }
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE, true)?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE, effects)?;
     let needs_element = |s: CSpace| matches!(s, CSpace::Drawing | CSpace::Local | CSpace::Parent);
+    let of_picture = |s: CSpace| matches!(s, CSpace::Image | CSpace::Camera | CSpace::CameraNormalized);
     let (world, parent) = if needs_element(from) || needs_element(to) {
         let r = p.element_id.as_deref().ok_or_else(|| {
             super::common::invalid("/elementId", "the drawing, local and parent spaces need elementId")
@@ -1021,7 +1029,12 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
         let f = f64::from(list.frame);
         let w = ev.world(&id, f).map_err(super::anim_common::eval_error)?;
         let pw = ev.parent_world(&id, f).map_err(super::anim_common::eval_error)?;
-        (Some(w), Some(pw))
+        let shift = if effects && (of_picture(from) || of_picture(to)) {
+            super::render_tree::shift_above(&doc, &mut ev, &id, f)?
+        } else {
+            [0.0; 3]
+        };
+        (Some(render_list::moved_by(&w, shift)), Some(render_list::moved_by(&pw, shift)))
     } else {
         (None, None)
     };

@@ -10,21 +10,23 @@
 //!
 //! Outside its span an effect does nothing, but what stands under its parameter elements is never content.
 
+use tt_anim::camera::CameraView;
 use tt_anim::eval::Evaluator;
 use tt_anim::matrix::Mat4;
 use tt_anim::node::NodeData;
 use tt_model::Id;
+use tt_model::document::Document;
 use tt_model::entities::effect::{
     AxesTransform, BlurParams, ClippingParams, ColourTransformParams, DropShadowParams, ParentColourTransformMode,
     ShakeAxis, ShakeParams,
 };
-use tt_model::entities::element::{Element, ElementType};
+use tt_model::entities::element::{Element, ElementType, ParamSlot};
 use tt_registry::CommandError;
 use tt_render::scope::ColourTransform;
 use tt_vector::geom::{Affine, Rect};
 
 use super::anim_common::eval_error;
-use super::render_list::DEPTH_TIE;
+use super::render_list::{DEPTH_TIE, moved_by};
 use super::render_skin::SkinPlacement;
 
 /// What an effect does to its sub-tree at a frame.
@@ -123,6 +125,57 @@ pub(crate) fn shake(data: &NodeData, p: &ShakeParams, t: f64) -> [f64; 3] {
 pub(crate) fn turned(world: &Mat4, d: [f64; 3]) -> [f64; 3] {
     let (o, p) = (world.translation(), world.apply(d));
     [p[0] - o[0], p[1] - o[1], p[2] - o[2]]
+}
+
+/// How far the Shakes above node `id` displace it at scene frame `frame` (fields, the scene's space): what the walk of
+/// the render list adds to it on its way down.
+///
+/// # Errors
+/// The evaluator's typed refusals.
+pub(crate) fn shift_above(
+    doc: &Document,
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    frame: f64,
+) -> Result<[f64; 3], CommandError> {
+    let mut shift = [0.0; 3];
+    let mut below = id.clone();
+    for above in super::anim_bone::ancestors(doc, id).unwrap_or_default() {
+        // A parameter element (a mask, sprites) is not content: its effect does not move it.
+        let parameter =
+            doc.element(&below).is_some_and(|e| matches!(e.slot(), Some(ParamSlot::Mask | ParamSlot::Sprites)));
+        if let Some(e) = doc.element(&above)
+            && *e.element_type() == ElementType::Shake
+            && !parameter
+            && in_span(e, frame)
+            && let Look::Shake(d) = look(ev, e, frame)?
+        {
+            let d = turned(&ev.world(&above, frame).map_err(eval_error)?, d);
+            shift = [shift[0] + d[0], shift[1] + d[1], shift[2] + d[2]];
+        }
+        below = above;
+    }
+    Ok(shift)
+}
+
+/// The view a frame `width x height` pixels large is drawn through: the camera where it stands, moved by the Shakes
+/// above it (06 §2.4, §3.6) unless `effects` are off. Everything that reads the picture's projection reads it here;
+/// the evaluator's own camera is where it stands without them, which its handles, its path and the read-backs show.
+///
+/// # Errors
+/// The evaluator's typed refusals.
+pub(crate) fn picture_camera(
+    doc: &Document,
+    ev: &mut Evaluator<'_, CommandError>,
+    camera: &Id,
+    frame: f64,
+    effects: bool,
+    (width, height): (u32, u32),
+) -> Result<CameraView, CommandError> {
+    let still = ev.camera(camera, frame).map_err(eval_error)?;
+    let world = ev.world(camera, frame).map_err(eval_error)?;
+    let shift = if effects { shift_above(doc, ev, camera, frame)? } else { [0.0; 3] };
+    Ok(CameraView::new(&moved_by(&world, shift), still.fov, f64::from(width), f64::from(height)))
 }
 
 /// A shadow transform (fields, the effect's own space) as a map of the scene, for an effect with world matrix `world`;

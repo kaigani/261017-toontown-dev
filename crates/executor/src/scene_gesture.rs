@@ -1687,7 +1687,9 @@ pub(crate) fn parent_delta(cx: &Cx, chain: &Chain, node: &Id, a: Point, b: Point
     let mut ev = evaluator(doc, "moving in the Camera view");
     let f = f64::from(chain.frame);
     let world = ev.world(node, f).map_err(eval_error)?;
-    let depth = chain.view.project(world.translation()).depth;
+    let effects = crate::commands::anim_display::effects_shown(cx);
+    let shift = if effects { crate::commands::render_tree::shift_above(doc, &mut ev, node, f)? } else { [0.0; 3] };
+    let depth = chain.view.project(crate::commands::render_list::moved_by(&world, shift).translation()).depth;
     if depth <= tt_anim::camera::NEAR_PLANE {
         return Err(camera_view::behind(node));
     }

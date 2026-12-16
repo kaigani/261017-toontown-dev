@@ -8,11 +8,14 @@
 
 use serde_json::json;
 use tt_anim::camera::CameraView;
+use tt_anim::eval::Evaluator;
+use tt_anim::matrix::Mat4;
 use tt_model::Id;
 use tt_registry::CommandError;
 
 use crate::commands::anim_common::{eval_error, evaluator};
-use crate::commands::render_list::{DU_PER_FIELD, plane_to_pixel};
+use crate::commands::render_list::{DU_PER_FIELD, moved_by, plane_to_pixel};
+use crate::commands::render_tree;
 use crate::cx::Cx;
 use crate::shell::{self, Point, ViewType, ViewWindow};
 
@@ -70,7 +73,8 @@ pub(crate) struct Chain {
     pub frame: u32,
     /// The current camera.
     pub camera: Id,
-    /// The camera at the frame, at the output size.
+    /// The camera the picture is drawn through at the frame, at the output size: with the Shakes above it, unless the
+    /// views draw no effects.
     pub view: CameraView,
     /// Output size in pixels.
     pub width: u32,
@@ -130,9 +134,8 @@ pub(crate) fn chain_at(cx: &Cx, w: &ViewWindow, frame: u32) -> Result<Chain, Com
     let frame = frame.max(1);
     let (width, height) = crate::commands::render::output_size(doc, None, None, 1.0)?;
     let mut ev = evaluator(doc, "mapping the Camera view");
-    let mut view = ev.camera(&camera, f64::from(frame)).map_err(eval_error)?;
-    view.width = f64::from(width);
-    view.height = f64::from(height);
+    let effects = crate::commands::anim_display::effects_shown(cx);
+    let view = render_tree::picture_camera(doc, &mut ev, &camera, f64::from(frame), effects, (width, height))?;
     let (image_to_camera, pixels_per_field) = image_to_camera(&view, width, height);
     let camera_to_view = shell::doc_to_view_matrix(&w.transform(), w.size, pixels_per_field);
     let output_to_view = compose(&camera_to_view, &image_to_camera);
@@ -161,15 +164,39 @@ pub(crate) fn pixels_per_unit(cx: &Cx, w: &ViewWindow) -> f64 {
 }
 
 /// An element's plane: drawing units → output pixels at the chain's frame (`None` when the plane is at or behind the
-/// near plane), the final renderer's matrix.
+/// near plane), the final renderer's matrix: where the view shows it, moved by the Shakes above it.
 ///
 /// # Errors
 /// The evaluator's refusals.
 pub(crate) fn element_to_output(cx: &Cx, chain: &Chain, element: &Id) -> Result<Option<Matrix>, CommandError> {
-    let doc = cx.document()?;
-    let mut ev = evaluator(doc, "mapping the Camera view");
+    let mut ev = evaluator(cx.document()?, "mapping the Camera view");
     let world = ev.world(element, f64::from(chain.frame)).map_err(eval_error)?;
-    Ok(plane_to_pixel(&chain.view, &world).map(|a| a.0))
+    shown_plane(cx, chain, &mut ev, element, &world)
+}
+
+/// [`element_to_output`] for a plane with world matrix `world` that stands where `element` does in the tree.
+fn shown_plane(
+    cx: &Cx,
+    chain: &Chain,
+    ev: &mut Evaluator<'_, CommandError>,
+    element: &Id,
+    world: &Mat4,
+) -> Result<Option<Matrix>, CommandError> {
+    let effects = crate::commands::anim_display::effects_shown(cx);
+    let shift =
+        if effects { render_tree::shift_above(cx.document()?, ev, element, f64::from(chain.frame))? } else { [0.0; 3] };
+    Ok(plane_to_pixel(&chain.view, &moved_by(world, shift)).map(|a| a.0))
+}
+
+/// The space an element stands in (its parent's): drawing units → view pixels of the Camera view (`None` behind the
+/// near plane), where the view shows what is put beside it.
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn parent_to_view(cx: &Cx, chain: &Chain, element: &Id) -> Result<Option<Matrix>, CommandError> {
+    let mut ev = evaluator(cx.document()?, "mapping the Camera view");
+    let world = ev.parent_world(element, f64::from(chain.frame)).map_err(eval_error)?;
+    Ok(shown_plane(cx, chain, &mut ev, element, &world)?.map(|m| compose(&chain.output_to_view, &m)))
 }
 
 /// An element's plane: drawing units → view pixels of the Camera view (`None` behind the near plane).
