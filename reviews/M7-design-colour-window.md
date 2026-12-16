@@ -320,7 +320,8 @@ It belongs to the main window: it stays above it when the person clicks a swatch
 `layoutRules.ts`, diagnostics builds only). The application opens every window, dialog and chooser of C7.1 and judges each
 control in it: at least 8 px a side; a visible name beside, above or under it, or its shown group's; wholly inside its
 window once scrolled to; nothing over its middle. The editor is judged for a solid, a gradient and a texture at its first
-and its least size, the main window at 100 and 150 percent. The last row puts the first build's defects back and must
+and its least size, the main window at 100 and 150 percent, and the chooser also in the Properties panel floating 260 and
+160 wide (ruling G-34 item 5). The last row puts the first build's defects back and must
 fail. It runs in CI's GUI timing job.
 
 ### 4.4 The chooser for colour fields
@@ -344,7 +345,9 @@ As built (C7.1b step 3d):
   one `anim.skeleton.set` (ruling F-132 item 3 still holds; its three tests now drive the chooser).
 - A field without alpha shows no Alpha and gets `#RRGGBB`.
 - **Where it opens** (ruling G-28 item 4 (d); `chooserPlacement.ts`): under its chip, else above it, else beside neither,
-  always wholly inside the window; taller than the window, it scrolls in itself. It is drawn on the page, not inside the
+  always wholly inside the window; taller than the window, it scrolls in itself. It is 280 wide, and never wider than
+  the window less its gap of 4 on each side (ruling G-34 item 5: a floating panel may be 160 wide). Under 240 its
+  components stand in one column; what still does not fit is scrolled to. It is drawn on the page, not inside the
   field's box, so no dialog, dock or scrolled list cuts it.
 - The scene background has no field in the window yet. Its command, `storyline.scene.set`, is the storyline view's,
   and its field takes the chooser when that view is built.

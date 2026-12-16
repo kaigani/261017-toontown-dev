@@ -2,7 +2,8 @@
 // build only; desktop/src-tauri/src/timing_check.rs). The window opens each one through its own actions, in the running
 // application with its own styles, and judges every control by `layoutRules.ts`: it has a size, a visible name and a
 // place in its window. The main window is judged at 100 and at 150 percent. The colour editor's window judges itself and
-// leaves the answer with the host, where this one reads it. A control case must fail: the tint dialog with its names
+// leaves the answer with the host, where this one reads it. So does the Properties panel in its floating window, whose
+// colour chooser is judged at 260 and at 160 wide, the least a float has (ruling G-34 item 5). A control case must fail: the tint dialog with its names
 // taken away, and its chip with no size (both defects of C7.1b's first build). Not product code.
 import { useEffect, useRef } from 'react';
 
@@ -22,6 +23,7 @@ interface Row {
   expects?: string[];
 }
 
+/** What another window found of itself. */
 interface EditorAnswer {
   kind: string;
   name: string;
@@ -106,6 +108,40 @@ async function judgeEditor(host: HostApi, stopped: () => boolean) {
       ...(root ? layoutProblems(root) : { controls: 0, problems: [] }),
     };
     await host.layoutCheckPut(answer);
+    await pause(150);
+  }
+}
+
+const BONE_COLOUR = 'properties.skeleton.boneColour';
+
+/** The Properties panel in its floating window: the colour chooser opened over and over, its answer left for the main
+ *  window with the width it was judged at. */
+async function judgeFloat(host: HostApi, stopped: () => boolean) {
+  for (let beat = 0; !stopped(); beat += 1) {
+    try {
+      (await until('properties.page.element', () => el('properties.page.element'))).click();
+      const chip = await until(`${BONE_COLOUR}, enabled`, () => {
+        const found = el(BONE_COLOUR);
+        return found instanceof HTMLButtonElement && !found.disabled ? found : null;
+      });
+      const width = window.innerWidth;
+      chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      chip.click();
+      const judged = layoutProblems(await settled('colourChooser'));
+      (await until('colourChooser.cancel', () => el('colourChooser.cancel'))).click();
+      // Resized meanwhile: judged again at its new width.
+      if (window.innerWidth === width)
+        await host.layoutCheckPut({
+          kind: 'float',
+          name: '',
+          beat,
+          width,
+          height: window.innerHeight,
+          ...judged,
+        });
+    } catch {
+      // Not there yet: the main window says what it waited for.
+    }
     await pause(150);
   }
 }
@@ -283,12 +319,25 @@ async function runChecks(
     await run('window.panel.set', { panelId: 'properties', visible: true, focus: true });
     await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await click('properties.page.element');
-    await chooser(`Properties, a skeleton's bone colour${at}`, 'properties.skeleton.boneColour');
+    await chooser(`Properties, a skeleton's bone colour${at}`, BONE_COLOUR);
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });
     await row(`Colour panel${at}`, async () => layoutProblems(await settled('colour'), false));
   }
   await host.layoutCheckView({ zoom: 1 });
   await pause(400);
+
+  // The chooser in a floating panel, at a narrow width and at the least one.
+  for (const width of [260, 160]) {
+    await row(`Colour chooser, in a float ${String(width)} wide`, async () => {
+      const geometry = { x: 120, y: 120, width, height: 480 };
+      await run('window.panel.set', { panelId: 'properties', visible: true, floating: true, geometry });
+      return until(`the float to be ${String(width)} wide with its chooser open`, async () => {
+        const a = (await host.layoutCheckGet()) as EditorAnswer | null;
+        return a?.kind === 'float' && Math.abs(a.width - width) <= 2 ? a : null;
+      });
+    });
+  }
+  await run('window.panel.set', { panelId: 'properties', visible: true, floating: false });
 
   // The controls: the defects of earlier builds, put back for one look each.
   const control = async (css: string, expects: LayoutProblem['rule'][], look: () => Promise<void>) => {
@@ -321,7 +370,7 @@ async function runChecks(
   return rows;
 }
 
-export default function LayoutCheck({ editor }: { editor: boolean }) {
+export default function LayoutCheck({ editor, float }: { editor: boolean; float?: string | undefined }) {
   const host = useHost();
   const actions = useActions();
   const dialogs = useDialogs();
@@ -339,6 +388,10 @@ export default function LayoutCheck({ editor }: { editor: boolean }) {
         await judgeEditor(host, () => life.stopped);
         return;
       }
+      if (float !== undefined) {
+        if (float === 'properties') await judgeFloat(host, () => life.stopped);
+        return;
+      }
       const { actions: act, dialogs: open } = latest.current;
       const rows = await runChecks(host, act, open, plan.image).catch((e: unknown): Row[] => [
         {
@@ -354,6 +407,6 @@ export default function LayoutCheck({ editor }: { editor: boolean }) {
     return () => {
       life.stopped = true;
     };
-  }, [editor, host]);
+  }, [editor, float, host]);
   return null;
 }

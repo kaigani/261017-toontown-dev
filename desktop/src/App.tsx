@@ -152,9 +152,9 @@ function ShellWithActions({
       ) : (
         <Window />
       )}
-      {LayoutCheck && !floatPanel && (
+      {LayoutCheck && (
         <Suspense fallback={null}>
-          <LayoutCheck editor={surface === 'colourEditor'} />
+          <LayoutCheck editor={surface === 'colourEditor'} float={floatPanel} />
         </Suspense>
       )}
     </ActionsProvider>

@@ -1350,7 +1350,8 @@ button.colour-chip:focus-visible {
   border: 1px solid var(--tt-border);
 }
 
-/* Placed by `placeChooser`, inside the window; a window smaller than it scrolls it. */
+/* Placed by `placeChooser`, inside the window; never wider than the window less the gap it keeps on each side
+   (`GAP`; ruling G-34 item 5), and a window smaller than it scrolls it. */
 .colour-chooser-popover {
   position: fixed;
   z-index: 60;
@@ -1359,11 +1360,25 @@ button.colour-chip:focus-visible {
   gap: 6px;
   box-sizing: border-box;
   width: 280px;
+  max-width: calc(100vw - 8px);
   overflow: auto;
   padding: 8px;
   background: var(--tt-surface);
   border: 1px solid var(--tt-border);
   box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+}
+
+/* A floating panel narrower than two columns of components: one column, so each field keeps room for its number. */
+@media (max-width: 239px) {
+  .colour-chooser-popover .colour-editor-model {
+    grid-template-rows: none;
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+  }
+
+  .colour-chooser-popover .colour-editor-alpha {
+    grid-row: auto;
+  }
 }
 
 /* The Colour panel (M7 design note 3 §3): the selectors and buttons on top, the swatch list filling the rest (it

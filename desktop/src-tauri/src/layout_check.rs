@@ -1,8 +1,8 @@
 //! M7 C7.1b (ruling G-28 item 4): the layout check of the colour surfaces, `toontown --layout-check <out.json>`. A
 //! diagnostics build only (`m0-diagnostics`). The host opens the kernel's sample document, as `--timing-check` does, and
 //! the windows judge themselves (`desktop/src/diagnostics/LayoutCheck.tsx`): every control of every dialog and window
-//! of C7.1 has a size, a visible name and a place in its window. The colour editor's window leaves its answer here and
-//! the main window reads it. The report goes through `timing_check_report`, which writes it and exits.
+//! of C7.1 has a size, a visible name and a place in its window. The colour editor's window and a floating panel's leave
+//! their answers here and the main window reads them. The report goes through `timing_check_report`, which writes it and exits.
 
 use std::sync::Mutex;
 
@@ -20,7 +20,7 @@ pub struct LayoutCheckPlan {
     pub image: Option<String>,
 }
 
-/// The colour editor window's last answer.
+/// The last answer of a window other than the main one.
 static EDITOR: Mutex<Value> = Mutex::new(Value::Null);
 
 /// The plan when the app was started with `--layout-check`, otherwise `null`.

@@ -5,7 +5,8 @@ Usage: python scripts/c71b-layout-check.py <toontown diagnostics build> <out dir
 The application's windows open the colour editor (a solid, a gradient, a texture; at its first and at its least size),
 the colour chooser in each place it has, both tint dialogs and the Colour panel's dialogs, and judge every control
 (`desktop/src/diagnostics/LayoutCheck.tsx`, `layoutRules.ts`): it has a size, a visible name, and a place wholly inside
-its window with nothing over its middle. The main window is judged at 100 and at 150 percent. The last row is a control
+its window with nothing over its middle. The main window is judged at 100 and at 150 percent, and the colour chooser
+also in a floating panel 260 and 160 wide (ruling G-34 item 5). The last row is a control
 that must find the first build's defects, put back for it.
 
 Output: `report.json` (the window's rows) and `manifest.json` (kind `toontown.c71b.layout`). Exit 0 when every row holds.
