@@ -485,6 +485,45 @@ fn clipboard_for(h: &ExecutorHandle, id: &str) {
 /// inside a tool result (a text summary and the structured envelope), so the bound leaves room for that wrapper.
 const ANSWER_CAP: usize = (1 << 20) - 8 * 1024;
 
+/// The curves and constants that differ between two states of a document without an `anim.changed` that names them, as
+/// `element name: channel` (05 §19.4). An element that came or went is the element events'.
+fn unannounced(
+    was: Option<&tt_model::document::Document>,
+    now: Option<&tt_model::document::Document>,
+    rx: &std::sync::mpsc::Receiver<tt_executor::Event>,
+) -> Vec<String> {
+    let said: Vec<Value> = rx.try_iter().filter(|e| e.name == "anim.changed").map(|e| e.payload).collect();
+    let (Some(was), Some(now)) = (was, now) else { return Vec::new() };
+    let mut out = Vec::new();
+    for a in now.elements() {
+        let Some(b) = was.element(a.id()) else { continue };
+        let names = |list: &str, v: &str| {
+            said.iter().any(|p| p[list].as_array().is_some_and(|l| l.iter().any(|x| x.as_str() == Some(v))))
+        };
+        let (old, new) = (b.channels().clone().unwrap_or_default(), a.channels().clone().unwrap_or_default());
+        let mut changed: Vec<&str> =
+            old.keys().chain(new.keys()).filter(|c| old.get(*c) != new.get(*c)).map(String::as_str).collect();
+        let (old_bone, new_bone) = (b.bone().as_ref(), a.bone().as_ref());
+        let loops = |e: &tt_model::entities::element::Element| (*e.loops(), *e.loop_type(), *e.cycle_length());
+        // A parameter that took or lost its curve is named by the curve.
+        let params = old.keys().eq(new.keys()) && b.params() != a.params();
+        let constants = [
+            (params, "params"),
+            (b.camera() != a.camera(), "camera"),
+            (old_bone.map(|x| &x.rest) != new_bone.map(|x| &x.rest), "bone.rest"),
+            (old_bone.map(|x| &x.influence) != new_bone.map(|x| &x.influence), "bone.influence"),
+            (b.skeleton() != a.skeleton(), "skeleton"),
+            (b.transform().as_ref().map(|t| t.offset) != a.transform().as_ref().map(|t| t.offset), "transform"),
+            (b.transform().as_ref().map(|t| t.lock_depth) != a.transform().as_ref().map(|t| t.lock_depth), "options"),
+            (loops(b) != loops(a), "loop"),
+        ];
+        changed.extend(constants.iter().filter(|c| c.0).map(|c| c.1));
+        changed.retain(|c| !(names("nodeIds", a.id().as_str()) && names("channels", c)));
+        out.extend(changed.iter().map(|c| format!("{}: {c}", a.name())));
+    }
+    out
+}
+
 #[test]
 fn every_example_runs_on_the_fixture_under_the_watchdog() {
     let registry = tt_executor::registry().unwrap();
@@ -521,6 +560,7 @@ fn every_example_runs_on_the_fixture_under_the_watchdog() {
             if e.id().starts_with("agent.") {
                 agent_placeholders(&h, &dir, &mut params);
             }
+            let (was, rx) = (h.snapshot().unwrap(), h.subscribe());
             let t = Instant::now();
             let env = h.invoke(Invocation::user(e.id(), params));
             crate::common::timing::record("c12_kernel_state.rs:439", t.elapsed(), Duration::from_secs(30));
@@ -541,6 +581,11 @@ fn every_example_runs_on_the_fixture_under_the_watchdog() {
                     if env.status != Status::Ok {
                         failures.push(format!("{} example `{}` failed: {:?}", e.id(), ex.title, env.error));
                     } else {
+                        // Ruling G-40 item 2: whatever a command did to an element's curves or constants, its events say.
+                        let silent = unannounced(was.as_ref(), h.snapshot().unwrap().as_ref(), &rx);
+                        if !silent.is_empty() {
+                            failures.push(format!("{} example `{}`: changed in silence: {silent:?}", e.id(), ex.title));
+                        }
                         // C1.4 r2 (CI schema-failure adjudication): every successful example's result matches its
                         // declared result schema and the envelope its schema, on every OS (portable paths above);
                         // a job example must finish `succeeded` (the job table checks its final result against

@@ -2400,7 +2400,6 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
                     }
                 }
                 ops.push(op("replace", "/channels", Some(next)));
-                super::anim_common::emit_static(cx, id, &["channels"]);
             }
         }
         if i64::from(nl) != loops {

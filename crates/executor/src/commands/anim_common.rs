@@ -2,7 +2,7 @@
 //! staged edit of an element's `channels`, and evaluator set-up. Command frames are scene frames (05 §19.1.4); keys are
 //! stored in local frames (05 §1.6).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -12,8 +12,8 @@ use tt_anim::exposure as x;
 use tt_anim::node::NodeData;
 use tt_model::change::PatchOp;
 use tt_model::document::{Document, EntryKey};
-use tt_model::entities::channel::{CurveType, Easing, Key};
-use tt_model::entities::element::{Element, ElementType};
+use tt_model::entities::channel::{CurveType, Easing, Key, MotionPoint};
+use tt_model::entities::element::{Element, ElementType, Transform};
 use tt_model::{Id, ObjectType};
 use tt_registry::CommandError;
 
@@ -659,6 +659,40 @@ impl ChannelEdit {
         self.changed = names.into_iter().filter(|n| was.get(*n) != self.typed.get(*n)).cloned().collect();
     }
 
+    /// Records the frames of the keys and points that differ between the changed channels as read and now; every one of
+    /// a channel that is new, gone or of another curve type.
+    fn touch_changed(&mut self) {
+        let mut frames: BTreeSet<u32> = BTreeSet::new();
+        for name in &self.changed {
+            let was = self.src.channels().as_ref().and_then(|m| m.get(name));
+            let now = self.typed.get(name);
+            let whole = was.map(|c| *c.curve_type()) != now.map(|c| *c.curve_type());
+            for (a, b) in [(was, now), (now, was)] {
+                let keys: HashMap<&str, &Key> =
+                    b.into_iter().flat_map(|c| c.keys().iter().flatten()).map(|k| (k.id().as_str(), k)).collect();
+                let points: HashMap<&str, &MotionPoint> =
+                    b.into_iter().flat_map(|c| c.points().iter().flatten()).map(|p| (p.id().as_str(), p)).collect();
+                for k in a.into_iter().flat_map(|c| c.keys().iter().flatten()) {
+                    if whole || keys.get(k.id().as_str()) != Some(&k) {
+                        frames.insert(*k.frame());
+                    }
+                }
+                let mut last = None;
+                for p in a.into_iter().flat_map(|c| c.points().iter().flatten()) {
+                    last = (*p.frame()).or(last);
+                    // A control point without a frame lies between two keyframes: the one before it stands for it, and
+                    // the reach of `position` covers the one after.
+                    if whole || points.get(p.id().as_str()) != Some(&p) {
+                        frames.extend(last);
+                    }
+                }
+            }
+        }
+        for f in frames {
+            self.touch(f);
+        }
+    }
+
     /// Adds what is left to write over `now`, the element this edit's changes are already staged in part on.
     pub(crate) fn write_over(
         &mut self,
@@ -813,15 +847,112 @@ pub(crate) fn emit_changed(cx: &mut Cx, data: &NodeData, edit: &ChannelEdit) {
     if edit.changed.is_empty() {
         return;
     }
-    let frames = match edit.affected(&data.bar) {
-        Some((a, b)) => json!({ "from": data.bar.scene(a), "to": data.bar.scene(b) }),
-        None => Value::Null,
-    };
+    let span = edit.affected(&data.bar).map(|(a, b)| (data.bar.scene(a), data.bar.scene(b)));
+    cx.emit("anim.changed", changed_payload(edit, span));
+}
+
+/// The `anim.changed` payload of one element's curves.
+fn changed_payload(edit: &ChannelEdit, span: Option<(f64, f64)>) -> Value {
     let mut payload = json!({ "nodeIds": [edit.id.as_str()], "channels": edit.changed.iter().collect::<Vec<_>>() });
-    if !frames.is_null() {
-        payload["frames"] = frames;
+    if let Some((from, to)) = span {
+        payload["frames"] = json!({ "from": from, "to": to });
     }
-    cx.emit("anim.changed", payload);
+    payload
+}
+
+/// What a step did to the curves and the constants of the elements it changed, as `anim.changed` payloads: read from the
+/// documents before and after it, so a command that writes one without the function commands' own event is announced all
+/// the same (05 §19.4; ruling G-40 item 2). The union with what the commands announced is the step's one event.
+pub(crate) fn animation_events(
+    changes: &[crate::types::ChangeRecord],
+    before: &Document,
+    after: &Document,
+) -> Vec<Value> {
+    let mut elements: BTreeSet<Id> = BTreeSet::new();
+    for c in changes {
+        if let Some(l) = after.locate(&c.id).or_else(|| before.locate(&c.id))
+            && let EntryKey::Element(id) = &l.entry
+            && !elements.contains(id)
+        {
+            elements.insert(id.clone());
+        }
+    }
+    let mut out = Vec::new();
+    // The length of an element without a bar is its scene's, which walks every element: once a scene and document.
+    let mut lengths: BTreeMap<(Id, bool), u64> = BTreeMap::new();
+    for id in elements {
+        // An element the step made or took away is the element events'.
+        let (Some(b), Some(a)) = (before.element(&id), after.element(&id)) else { continue };
+        let constants = changed_constants(b, a);
+        if !constants.is_empty() {
+            // A constant holds at every frame: no `frames`.
+            out.push(json!({ "nodeIds": [id.as_str()], "channels": constants }));
+        }
+        if b.channels() == a.channels() {
+            continue;
+        }
+        let Ok(mut edit) = ChannelEdit::read(before, &id) else { continue };
+        edit.adopt(a);
+        edit.touch_changed();
+        if edit.changed.is_empty() {
+            continue;
+        }
+        let mut bar = |doc: &Document, e: &Element, now: bool| {
+            let length = match e.duration() {
+                Some(_) => 0,
+                None => {
+                    let scene = super::timing::scene_of(doc, &id).ok()?;
+                    *lengths.entry((scene.id().clone(), now)).or_insert_with(|| doc.scene_length(scene))
+                }
+            };
+            Some(tt_anim::timing::Bar::of(e, length))
+        };
+        // Where the bar changed with the curves, every frame may.
+        let span = match (bar(before, b, false), bar(after, a, true)) {
+            (Some(was), Some(now)) if was == now => edit.affected(&now).map(|(lo, hi)| (now.scene(lo), now.scene(hi))),
+            _ => None,
+        };
+        out.push(changed_payload(&edit, span));
+    }
+    out
+}
+
+/// The values outside its curves that differ between two states of an element, by the names the commands that own them
+/// use. A parameter that went from a curve to its constant, or back, is named by its curve.
+fn changed_constants(was: &Element, now: &Element) -> Vec<&'static str> {
+    let mut names = Vec::new();
+    if let (Some(a), Some(b)) = (was.transform(), now.transform()) {
+        let pose = |t: &Transform| (t.offset, t.rotation, t.skew, t.scale, t.rotation_pivot, t.scale_pivot, t.pivot);
+        if pose(a) != pose(b) {
+            names.push("transform");
+        }
+        let options = |t: &Transform| {
+            (
+                (t.keep_proportions, t.rotate_about_pivot, t.apply_pivot_to),
+                (t.use_child_drawing_pivot, t.lock_depth, t.orient_to_path),
+            )
+        };
+        if options(a) != options(b) {
+            names.push("options");
+        }
+    }
+    let curve = |e: &Element, name: &str| e.channels().as_ref().is_some_and(|m| m.contains_key(name));
+    let params = match (was.params(), now.params()) {
+        (Some(a), Some(b)) => a.keys().chain(b.keys()).any(|k| a.get(k) != b.get(k) && curve(was, k) == curve(now, k)),
+        (a, b) => a != b,
+    };
+    let runs = |e: &Element| (*e.loops(), *e.loop_type(), *e.cycle_length(), *e.position_loop());
+    let (bone, bone_now) = (was.bone().as_ref(), now.bone().as_ref());
+    let others = [
+        (params, "params"),
+        (was.camera() != now.camera(), "camera"),
+        (bone.map(|b| &b.rest) != bone_now.map(|b| &b.rest), "bone.rest"),
+        (bone.map(|b| &b.influence) != bone_now.map(|b| &b.influence), "bone.influence"),
+        (was.skeleton() != now.skeleton(), "skeleton"),
+        (runs(was) != runs(now), "loop"),
+    ];
+    names.extend(others.into_iter().filter(|(differs, _)| *differs).map(|(_, name)| name));
+    names
 }
 
 /// The channels that changed with the ones a call named, for its answer; `None` when there are none.

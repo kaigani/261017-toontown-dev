@@ -23,3 +23,5 @@ mod c72a_keyframes;
 mod c72a_params;
 #[path = "c72/output_pixels.rs"]
 mod c72a_output_pixels;
+#[path = "c72/change_events.rs"]
+mod c72a_change_events;

@@ -2234,6 +2234,11 @@ impl Core {
         // Pending saves are written only now that every step succeeded, and before anything commits; a failed write
         // rolls the invocation back (C13-R1-01).
         // One `anim.changed` per undo step (05 §19.4); the step keeps it for its undo and redo.
+        for t in txns.iter().filter(|t| !matches!(t.kind, TxnKind::Undo(_) | TxnKind::Redo(_))) {
+            let done = crate::commands::anim_common::animation_events(&t.changes, &t.before, &t.after);
+            effects
+                .extend(done.into_iter().map(|payload| Effect::Event(Event { name: "anim.changed".into(), payload })));
+        }
         crate::commands::anim_camera::coalesce_changed(&mut effects);
         let anim = effects.iter().find_map(|e| match e {
             Effect::Event(ev) if ev.name == "anim.changed" => Some(ev.payload.clone()),
