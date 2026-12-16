@@ -325,4 +325,12 @@ async def run_case(t,n):
             p=await position(t);field(t,'properties.effect.transform.skew',value);t.check('shadow skew '+str(value)+' refused',await position(t)==p);L.key(0x1b,h=t.handle)
         t.click('properties.effect.transform.reset');await asyncio.sleep(.4);t.rec('reset',await c('fx.params.get',{'effectId':fx,'frame':4}))
         t.click('properties.effect.colour');t.rec('chooserBefore',t.tree('colourChooser'));t.typefield('colourChooser.field.r','40');L.key(0x0d,h=t.handle);t.typefield('colourChooser.field.g','80');L.key(0x0d,h=t.handle);t.typefield('colourChooser.field.b','120');L.key(0x0d,h=t.handle);t.click('colourChooser.ok');await asyncio.sleep(.6);t.rec('chosen',await c('fx.params.get',{'effectId':fx,'frame':4}));await t.shot('shadowFields','properties')
+    elif n==12:
+        await reopened(t);fx=await effect(t,'blur',{'radius':36});x0,y0=map(round,await place(t,640));await asyncio.sleep(1)
+        data=await pic(t);view=np.asarray(Image.open(io.BytesIO(data)).convert('RGB'),dtype=np.int16);shown=summary(t);t.rec('fallback',shown)
+        t.check('fallback label with reason',shown['effects']['shows']=='picture' and 'more memory' in shown['effects']['label'])
+        path=RUNTIME/'fallback-final.png';await c('render.frame.run',{'frame':4,'width':640,'output':'file','path':str(path),'onConflict':'overwrite'});final=np.asarray(Image.open(path).convert('RGB'),dtype=np.int16);h,w=final.shape[:2];a=final[3:h-3,3:w-3];b=view[y0+3:y0+h-3,x0+3:x0+w-3];off=np.abs(a-b).max(axis=2);t.check('fallback renderer within 2',int(off.max())<=2,{'worst':int(off.max()),'pixels':int(off.size)})
+        await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7);t.rec('overlays',summary(t));await t.shot('fallbackOverlays',None)
+        await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.4);held(t,'properties.effect.radius.slider',.7);await asyncio.sleep(.4);t.rec('dragLabel',summary(t)['effects']);t.check('fallback says not updated during drag','not updated while you drag' in (summary(t)['effects']['label'] or ''));L.button(False,h=t.handle);await asyncio.sleep(.7)
+        await c('fx.allEffects.set',{'enabled':False});await asyncio.sleep(.6);t.rec('causeEnded',summary(t)['effects']);t.check('fallback normal picture returns',summary(t)['effects']['label'] is None)
     else:raise RuntimeError('case not implemented')
