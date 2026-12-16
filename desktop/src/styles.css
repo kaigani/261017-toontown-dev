@@ -601,10 +601,11 @@ select:focus-visible {
 }
 
 /* An effect's number (M7 design note 5 §5.1): the label, the slider, the field and the function editor's control in one
-   line at the panel's default width; in a narrower one the slider takes a line of its own. */
+   line at the panel's default width, in a group too, where the label gives way to the slider's 120 pixels; in a narrower
+   panel the slider takes a line of its own. */
 .effect-row {
   display: grid;
-  grid-template-columns: 88px minmax(120px, 1fr) 58px 34px;
+  grid-template-columns: minmax(52px, 88px) minmax(120px, 1fr) 58px 34px;
   align-items: center;
   gap: 2px 6px;
   margin: 4px 0;
@@ -614,11 +615,26 @@ select:focus-visible {
   width: 100%;
   box-sizing: border-box;
 }
+.effect-row > input[type='range'] {
+  /* The browser's own margin would stand beside the whole width. */
+  margin-inline: 0;
+}
 .effect-row > .field-problem {
+  /* Under the whole row: what stands after it in the row keeps its place. */
+  order: 1;
   grid-column: 1 / -1;
 }
 .effect-page {
   container-type: inline-size;
+}
+/* A group is never wider than the page, whatever is in it. */
+.effect-page fieldset {
+  min-inline-size: 0;
+}
+@container (max-width: 199px) {
+  .effect-page .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @container (max-width: 310px) {
   .effect-row {

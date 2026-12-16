@@ -160,8 +160,37 @@ export function planScopes(
   walk(draws, [0, 0], 0);
   const round = (n: number) => Math.ceil(n / IMAGE_STEP) * IMAGE_STEP;
   const capacity: [number, number] = images === 0 ? [w, h] : [round(widest[0]), round(widest[1])];
-  const pixels = capacity[0] * capacity[1];
-  return { of, images, capacity, bytes: images * pixels * 4 + Math.max(0, pixels - w * h) * groupPixel };
+  return { of, images, capacity, bytes: imageBytes(images, capacity, w, h, groupPixel) };
+}
+
+function imageBytes(
+  images: number,
+  [cw, ch]: readonly [number, number],
+  w: number,
+  h: number,
+  groupPixel: number,
+): number {
+  return images * cw * ch * 4 + Math.max(0, cw * ch - w * h) * groupPixel;
+}
+
+/**
+ * The plan with the images that are there already (`held`, their size) where they serve: large enough, at most twice the
+ * pixels it asks for, and under `most` bytes in all. A slider on a blur's radius asks for another size at every few
+ * moves, and new images cost a WebGPU view the frames until its device has answered: 69 redraws in 6 s, of 341.
+ */
+export function keepImages(
+  plan: ScopesPlan,
+  held: readonly [number, number],
+  w: number,
+  h: number,
+  groupPixel: number,
+  most: number,
+): ScopesPlan {
+  const [cw, ch] = plan.capacity;
+  if (plan.images === 0 || held[0] < cw || held[1] < ch || held[0] * held[1] > 2 * cw * ch) return plan;
+  const capacity: [number, number] = [held[0], held[1]];
+  const bytes = imageBytes(plan.images, capacity, w, h, groupPixel);
+  return bytes < most ? { ...plan, capacity, bytes } : plan;
 }
 
 /** What a finished image is put through on its way onto what is below it. */

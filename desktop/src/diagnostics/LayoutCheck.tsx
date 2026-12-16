@@ -13,7 +13,7 @@ import { useDialogs, type DialogsApi } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
 import { judgeForm, shownForm } from './editorForm';
 import { effectLayoutRows, layoutEffects } from './effectLayout';
-import { layoutProblems, type LayoutProblem } from './layoutRules';
+import { layoutProblems, type LayoutProblem, sideways } from './layoutRules';
 import { el, pause, until } from './waiting';
 
 interface Row {
@@ -357,6 +357,14 @@ async function runChecks(
         'colour.tintBlend',
         ask('colour.tintDialog.open', { mode: 'blend' }),
       ),
+  );
+  await control('.effect-row { min-width: 400px }', ['sideways'], () =>
+    row('Control: an effect page wider than its panel', async () => {
+      await run('window.panel.set', { panelId: 'properties', visible: true, focus: true });
+      await run('app.context.set', { elementId: effects.ids[3] ?? '', frame: 1 });
+      await click('properties.page.element');
+      return { controls: 0, problems: sideways(await settled('properties.effect')) };
+    }),
   );
   await control('.tt-dockview { isolation: auto !important }', ['covered'], () =>
     row("Control: the layout's dividers above a menu", () => Promise.resolve(dividersUnder())),

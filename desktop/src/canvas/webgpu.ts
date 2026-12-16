@@ -17,8 +17,8 @@ import {
 } from './gradientStops';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
 import { type SceneEntry } from './scene';
-import type { DrawColour } from './sceneDraws';
-import { planScopes, ScopeStack, type Region, type ScopesPlan } from './scopes';
+import type { DrawColour, SceneDraw } from './sceneDraws';
+import { keepImages, MAX_SCOPE_BYTES, planScopes, ScopeStack, type Region, type ScopesPlan } from './scopes';
 import { drawingToClip, KEEP_SCOPES, SHADE_OPACITY, toDevicePixels } from './webgl2';
 import { deviceToPicture } from './webgl2Picture';
 import { createGpuPicture } from './webgpuPicture';
@@ -599,6 +599,18 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
   let plain = 0;
   /** The least need the device has refused: that much or more is not asked of it again; and whether it is answering. */
   let refusedBytes = Infinity;
+  /** The bound `scopesFit` was asked with last: images that are kept stay under it. */
+  let mostBytes = MAX_SCOPE_BYTES;
+  /** What the scopes need, in the images that are there where they serve (one rule for the question and the frame). */
+  const planFor = (draws: readonly SceneDraw[], toDevice: Affine, w: number, h: number): ScopesPlan =>
+    keepImages(
+      planScopes(draws, toDevice, w, h, group.pixelBytes()),
+      scopes.held(),
+      w,
+      h,
+      group.pixelBytes(),
+      mostBytes,
+    );
   let reserving = false;
   const still = createGpuPicture(device, format, uniformLayout, premul);
   const groupOf = (m: GpuMesh): GPUBindGroup | null => {
@@ -828,13 +840,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     scopesFit(draws, cameraToView, width, height, most) {
       const [W, H] = [canvas.width, canvas.height];
       if (!draws || W < 1 || H < 1 || width < 1 || height < 1) return 'none';
-      const plan = planScopes(
-        draws,
-        toDevicePixels(cameraToView, W / width, H / height),
-        W,
-        H,
-        group.pixelBytes(),
-      );
+      mostBytes = Math.min(most, refusedBytes);
+      const plan = planFor(draws, toDevicePixels(cameraToView, W / width, H / height), W, H);
       if (plan.images === 0) return 'none';
       if (reserving) return 'pending';
       const [w, h] = plan.capacity;
@@ -886,7 +893,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       // A picture with effects (form 1.11): what its scopes need, and the group as large as the widest of them.
       const toDevice = toDevicePixels(input.cameraToView, W / input.width, H / input.height);
       const draws = redraw && !input.effects ? (input.scene?.draws ?? null) : null;
-      const plan: ScopesPlan | null = draws ? planScopes(draws, toDevice, W, H, group.pixelBytes()) : null;
+      const plan: ScopesPlan | null = draws ? planFor(draws, toDevice, W, H) : null;
       if (redraw) {
         const [w, h] = plan?.capacity ?? [W, H];
         group.ensure(w, h);

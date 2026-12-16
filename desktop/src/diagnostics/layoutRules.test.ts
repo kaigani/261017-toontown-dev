@@ -2,7 +2,7 @@
 // (`data-box="left top right bottom"`) and what lies at a point is the last element in the page whose box holds it.
 // The check itself runs in the application (`LayoutCheck.tsx`), whose last row puts the first build's defects back.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { layoutProblems } from './layoutRules';
+import { layoutProblems, sideways } from './layoutRules';
 
 const rectOf = (el: Element | null): DOMRect => {
   const [l = 0, t = 0, r = 0, b = 0] = (el?.closest('[data-box]')?.getAttribute('data-box') ?? '')
@@ -59,6 +59,24 @@ function broken(html: string): string[] {
 }
 
 const field = (box: string, more = '') => `<input data-tt-id="f" data-box="${box}" ${more}>`;
+
+describe('a page that must be scrolled sideways', () => {
+  it.each([
+    [314, 'auto', []],
+    [315, 'auto', []],
+    [320, 'auto', ['p: sideways, 320 wide in 314']],
+    // Nothing scrolls sideways there.
+    [320, 'visible', []],
+  ])('%i px of a page in a panel of 314, overflow %s', (wide, overflow, expected) => {
+    document.body.innerHTML = `<div id="s" style="overflow-x: ${overflow}; overflow-y: ${overflow}"><div data-tt-id="p"></div></div>`;
+    const panel = document.getElementById('s');
+    const root = panel?.firstElementChild;
+    if (!panel || !root) throw new Error('no panel');
+    Object.defineProperty(panel, 'scrollWidth', { value: wide });
+    Object.defineProperty(panel, 'clientWidth', { value: 314 });
+    expect(sideways(root).map((p) => `${p.id}: ${p.rule}, ${p.detail}`)).toEqual(expected);
+  });
+});
 
 describe('the layout check', () => {
   it.each([
