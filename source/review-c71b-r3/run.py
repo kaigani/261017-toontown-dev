@@ -120,8 +120,18 @@ async def run(t,n):
             await c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':24});await c('app.context.set',{'elementId':el,'frame':1})
             x=-350+(k%10)*70;y=50+(k//10)*70;rr=await c('draw.rectangle.add',{'from':{'x':x,'y':y},'to':{'x':x+60,'y':y+60},'layer':'new'});await c('colour.paint.apply',{'objectIds':rr['zoneIds'],'colourId':sw['colourId']})
             if k==35:
-                await c('prefs.set',{'values':{'display.bitmapPreviewMaxSize':256}});await c('prefs.set',{'values':{'display.bitmapPreviewMaxSize':0}})
-        await c('view.zoom.set',{'viewId':'cameraView','zoom':.8});await c('view.pan.set',{'viewId':'cameraView','centre':{'x':0,'y':1.8}});await asyncio.sleep(6)
+                for side in (256,0):
+                    await c('ui.preferences.open',{'category':'display'});await asyncio.sleep(.5);t.typefield('preferences.search','bitmapPreviewMaxSize');await asyncio.sleep(.25)
+                    typed(t,'pref.display.bitmapPreviewMaxSize',side);t.click('preferences.submit');await asyncio.sleep(.2)
+        await c('view.zoom.set',{'viewId':'cameraView','zoom':.8});await c('view.pan.set',{'viewId':'cameraView','centre':{'x':0,'y':1.8}})
+        started=time.monotonic()
+        for _ in range(45):
+            await asyncio.sleep(1);t.js('innerWidth');last={}
+            for row in observer.result():
+                if row.get('ok') and row.get('image') in images:last[row['image']]=row['maxSide']
+            if len(last)==40 and min(last.values())>=1024:break
+        t.rec('fortyWaitSeconds',time.monotonic()-started);t.rec('fortySettledSides',last);t.check('all forty requested at least 1024',len(last)==40 and min(last.values())>=1024)
+        t.rec('finalPreference',await c('prefs.get',{'keys':['display.bitmapPreviewMaxSize']}))
         pts={f'Large{k:02}-{q}':[-350+(k%10)*70+15+(q%2)*30,50+(k//10)*70+15+(q//2)*30] for k in range(40) for q in range(4)}
         ss,_=await pixels(t,'forty',view='cameraView',points=pts);checks=[]
         for k in range(40):
@@ -171,7 +181,7 @@ async def run(t,n):
         async def reset(state):
             main(t);L.key(0x1b,h=t.handle)
             if state=='empty':await c('project.open',{'path':str(saved),'onUnsaved':'discard'})
-            else:await c('project.close',{'onUnsaved':'discard'})
+            elif (await c('app.state.get',{})).get('project'):await c('project.close',{'onUnsaved':'discard'})
             await asyncio.sleep(.35)
             if t.js('!!'+t.q('start.name')):t.click('start.name');L.key(0x1b,h=t.handle)
         for state in ('empty','no-palette'):
@@ -217,7 +227,7 @@ async def run(t,n):
             ss,_=await pixels(t,'night',view);await expected(t,ss,i['night'])
         t.select('colour.style',i['day']);await held_case(t,'Tex',2,'texture')
         await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.6);t.click('pref.drawing.onionSkin.previousColour.chooser');typed(t,'colourChooser.field.r',17);t.click('colourChooser.ok');t.click('preferences.cancel')
-        before=await get(t);base=(await hist(t,'tintBefore'))['position'];t.menu('tintBlend');typed(t,'colour.tintBlend.colour.field.b',255);t.click('colour.tintBlend.ok');await asyncio.sleep(.6)
+        before=await get(t);base=(await hist(t,'tintBefore'))['position'];t.menu('tintBlend');typed(t,'colour.tintBlend.colour.field.b',255);t.click('colour.tintBlend.submit');await asyncio.sleep(.6)
         t.check('tint OK one step',(await hist(t,'tintAfter'))['position']==base+1);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.6);t.check('tint undo restores',content(await get(t))==content(before))
         await opened(t);typed(t,'colourEditor.field.g',63);main(t);native_menu(t,['File','Close Project']);await asyncio.sleep(.8)
         t.rec('closeQuestion',t.tree('message'));t.rec('closeRed',await get(t));t.check('close asks after commit',bool(t.tree('message')) and (await get(t))['resolved']['rgba']=='#FF3F00FF');t.click('message.cancel')
