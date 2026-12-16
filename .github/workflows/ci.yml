@@ -342,7 +342,9 @@ jobs:
 
       - name: Seeded topology properties (256 cases each)
         run: |
-          cargo test --locked -p tt-executor --test c24_oracle_routes --test c24_route_domains --test c24_r1_topology --test c24_topology
+          # M7 (rulings G-8, G-26): `c24_route_domains` and `c24_r1_topology` run in `m3 properties release`, whole and in
+          # debug as here: this job passed its 55 minutes on a slow Windows runner (run 49688211350).
+          cargo test --locked -p tt-executor --test c24_oracle_routes --test c24_topology
           cargo test --locked -p tt-vector --test c24_r1_properties --test c24_properties
 
       # M3 C3.4 round 4 budget: builder debug binaries moved whole out of `check` (skipped there by exact name).
@@ -648,7 +650,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -666,6 +668,11 @@ jobs:
 
       - name: Evaluator properties, 4096 cases
         run: TT_C32_CASES=4096 cargo test --release --locked -p tt-anim --test c32_maths --test c32_passage
+
+      # Moved whole out of `check properties` (M7, rulings G-8 and G-26): same profile, same cases, about 18 minutes of
+      # tests on a slow Windows runner and the cold build.
+      - name: Seeded topology properties, route domains and round 1 (debug, 256 cases each)
+        run: cargo test --locked -p tt-executor --test c24_route_domains --test c24_r1_topology
 
   # End-to-end scenario E2 (paint by id, 11 §14.8; M2 C2.4 readiness item 3) through the official Python SDK against the
   # release binary: vectorize, validate, paint by ID, recolour, render, undo/redo, save/open, `--run` replay from the
