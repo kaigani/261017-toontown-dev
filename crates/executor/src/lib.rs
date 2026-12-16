@@ -108,7 +108,7 @@ pub use tt_persist::fsx::{is_secret_token, random_token, secret_token};
 pub use tt_persist::host::set_memory_mb as set_machine_memory_mb;
 pub use tt_persist::settings::UserDirs;
 /// The registry types hosts need without depending on the registry crate (M4 C4.1).
-pub use tt_registry::{CommandError, Status as DeclarationStatus};
+pub use tt_registry::{CommandError, Scope, Status as DeclarationStatus};
 pub use types::{
     BatchRequest, BatchStep, ChangeRecord, Envelope, Invocation, InvokeOptions, OpenOptions, Origin, Status, UndoRef,
     UnsavedPolicy, Warning,
