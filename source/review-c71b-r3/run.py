@@ -178,7 +178,13 @@ async def run(t,n):
         else:await opened(t)
         r=bounds(t);t.rec('mainBounds',mainbounds);t.rec('editorBounds',r);t.rec('screen',[D.u32.GetSystemMetrics(0),D.u32.GetSystemMetrics(1)])
         t.check('first editor wholly on screen',r[0]>=0 and r[1]>=0 and r[2]<=D.u32.GetSystemMetrics(0) and r[3]<=D.u32.GetSystemMetrics(1))
-        await t.shot('first-place',None);await close(t)
+        await t.shot('first-place',None)
+        if n==606:
+            from PIL import ImageGrab
+            at=D.wintypes.POINT();D.u32.ClientToScreen(t.handle,ctypes.byref(at));t.rec('clientScreenOrigin',[at.x,at.y]);t.rec('cancelClientRect',t.rect('colourEditor.cancel'))
+            ImageGrab.grab(bbox=(max(0,r[0]-15),max(0,r[1]-15),min(D.u32.GetSystemMetrics(0),r[2]),min(D.u32.GetSystemMetrics(1),r[3]))).save(L.OUT/'step606-native.png')
+            L.key(0x73,0x12,h=t.handle);await asyncio.sleep(.7);main(t)
+        else:await close(t)
     elif n==7:
         await c('draw.selection.set',{'by':'ids','ids':[],'mode':'replace'})
         for sw in (await c('colour.swatch.list',{'paletteId':i['pal']}))['swatches']:await c('colour.swatch.delete',{'colourId':sw['colourId']})
@@ -234,7 +240,7 @@ async def run(t,n):
         await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.6);t.click('pref.drawing.onionSkin.previousColour.chooser');typed(t,'colourChooser.field.r',17);t.click('colourChooser.ok');t.click('preferences.cancel')
         before=await get(t);base=(await hist(t,'tintBefore'))['position'];t.menu('tintBlend');typed(t,'colour.tintBlend.colour.field.b',255);t.click('colour.tintBlend.submit');await asyncio.sleep(.6)
         t.check('tint OK one step',(await hist(t,'tintAfter'))['position']==base+1);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.6);t.check('tint undo restores',content(await get(t))==content(before))
-        await opened(t);typed(t,'colourEditor.field.g',63);main(t);native_menu(t,['File','Close Project']);await asyncio.sleep(.8)
+        await opened(t);typed(t,'colourEditor.field.g',63);main(t);titleclose(t);await asyncio.sleep(.8)
         t.rec('closeQuestion',t.tree('message'));t.rec('closeRed',await get(t));t.check('close asks after commit',bool(t.tree('message')) and (await get(t))['resolved']['rgba']=='#FF3F00FF');t.click('message.cancel')
     else:raise RuntimeError('case not implemented')
 L.run=run
