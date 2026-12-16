@@ -17,7 +17,7 @@ use tt_vector::geom::P;
 
 use crate::camera_view::{self, Chain, Matrix};
 use crate::commands::anim_common::{eval_error, evaluator};
-use crate::commands::render_list::{self, Overrides, RenderList, Request, Verdict};
+use crate::commands::render_list::{self, Entry, Overrides, RenderList, Request, Verdict};
 use crate::cx::Cx;
 use crate::gesture::{Gesture, HANDLE_PX, InputSpace, Mods, ROTATE_PX};
 use crate::scene_mapping::SceneMapping;
@@ -374,9 +374,25 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<std::rc::Rc<RenderList>, Comman
 /// The Camera view's shown elements and their boxes in view pixels (drawn or around the frame), front-most last: one
 /// function for the furniture drawn and the furniture hit.
 pub(crate) fn camera_boxes(chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4])> {
+    boxes_where(chain, list, |en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame))
+}
+
+/// The boxes the furniture stands on and a press on it finds: the shown ones, and a selected element's that shapes a
+/// clip or only casts a shadow (M7 design note 5 §7.5). It is moved by its handles as any element is, though neither a
+/// click nor a rubber band finds what the picture does not show (06 §6.8).
+pub(crate) fn furniture_boxes(cx: &Cx, chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4])> {
+    let selected = editable_selected(cx);
+    boxes_where(chain, list, |en| match en.verdict {
+        Verdict::Drawn | Verdict::OutOfFrame => true,
+        Verdict::Mask | Verdict::ShadowOnly => selected.contains(&en.id),
+        _ => false,
+    })
+}
+
+fn boxes_where(chain: &Chain, list: &RenderList, shown: impl Fn(&Entry) -> bool) -> Vec<(Id, [f64; 4])> {
     list.entries
         .iter()
-        .filter(|en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame))
+        .filter(|en| shown(en))
         .filter_map(|en| {
             let (t, b) = (en.to_pixel?, en.bounds?);
             Some((en.id.clone(), rect_of(&camera_view::compose(&chain.output_to_view, &t.0), &b)))
@@ -739,6 +755,10 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let sel = match &shadow {
         Some(s) => vec![s.effect.clone()],
         None => editable_selected(cx),
+    };
+    let boxes = match (&m, &list) {
+        (SceneMapping::Camera(chain), Some(list)) => furniture_boxes(cx, chain, list),
+        _ => boxes,
     };
     let bbox = match &shadow {
         Some(_) => None,

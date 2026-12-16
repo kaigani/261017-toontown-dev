@@ -197,11 +197,13 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 await res("anim.transform.set", {"nodeIds": [el], "target": "static", "position": {"z": z}})
             return el
 
-        # The sheet under everything; the children each in their half of the view; the mask over a part of the near one.
-        back = await element("Sheet", (-900, -600, 900, 600), sheet, 0)
+        # The sheet behind everything, the far child and its shadow too; the children each in their half of the view; the mask over a part of the near one.
+        back = await element("Sheet", (-2400, -1600, 2400, 1600), sheet, -8)
         boxes = {"near": (-260, -120, -60, 80), "far": (90, -120, 330, 100), "mask": (-300, -160, -110, 40)}
         ids = {"near": await element("Near", boxes["near"], red, 3), "far": await element("Far", boxes["far"], green, -4)}
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
+        # A key at the frame beforehand, so a move's release makes no new mark (a first key's place on the path).
+        await res("anim.transform.set", {"nodeIds": list(ids.values()), "frame": 4, "relative": True, "position": {"x": 0, "y": 0, "z": 0}})
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
         pen = (await res("tool.pen.list"))["currentBrushPenId"]
@@ -328,7 +330,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                     a, z = c42.apply(m, b[0] + 30, b[1] - 20), c42.apply(m, b[2] + 16, b[3] - 40)
                     bend = 26 if spec["tool"] == "brush" else 0
                     path = client([(a[0] + (z[0] - a[0]) * i / 12, a[1] + (z[1] - a[1]) * i / 12 - bend * (1 - (i / 6 - 1) ** 2)) for i in range(13)])
-                    row["way"] = spec["scope"] == "clip"
+                    row["way"], row["edges"] = spec["scope"] == "clip", True
             (out / f"{name}-before.png").write_bytes(await rest())
             before = await position()
             times: dict = {}

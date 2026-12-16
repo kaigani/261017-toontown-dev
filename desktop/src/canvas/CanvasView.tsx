@@ -33,7 +33,10 @@ import {
   gestureOverlay,
   gestureWay,
   gestureRecord,
+  heldBy,
+  heldTool,
   type DomSample,
+  type HeldBy,
   type OverlayStyle,
   type WireEvent,
 } from './input';
@@ -266,11 +269,26 @@ export function CanvasView({
       if (standing?.of !== sc) standing = { of: sc, ...currentUnder(sc) };
       return standing;
     };
-    const gestureDrawn = (points: readonly [number, number][]) => {
-      overlay = gestureOverlay(points, style);
+    /** The feedback of the gesture whose points these are, as the kernel will read it: the drawing tool in use with what
+     *  the press held, or a scene tool's rubber band once the press is known to have grabbed nothing. */
+    const gestureDrawn = (points: readonly [number, number][], by: HeldBy | null, named?: string) => {
+      const vt = model?.scene?.viewType ?? windowType.current;
+      const sceneTools = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+      const band =
+        pressGrab?.['kind'] === 'empty' && (pressTool === 'scene:select' || pressTool === 'scene:transform');
+      const tool = sceneTools ? (band ? 'select' : '') : by ? heldTool(named ?? style.tool, by) : style.tool;
+      const drawn: OverlayStyle = {
+        tool,
+        ink: style.ink,
+        width: inkWidth(tool),
+        map: d2v,
+        constrain: by?.constrain ?? false,
+        alternate: !sceneTools && (by?.alternate ?? false),
+      };
+      overlay = gestureOverlay(points, drawn);
       inkHeld =
-        overlay && drawsInk(style.tool)
-          ? { of: overlay, way: stands(model?.scene ?? null).hidden ? gestureWay(points, style) : null }
+        overlay && drawsInk(tool)
+          ? { of: overlay, way: stands(model?.scene ?? null).hidden ? gestureWay(points, drawn) : null }
           : null;
     };
     // The Motion tool's drag preview (design note 10 §4): the dragged point's path, drawn over the view until the drag
@@ -435,15 +453,24 @@ export function CanvasView({
     // The last committed gesture's record (C42B-R1-03; SI-141 item 9), as JSON text: written once per commit and
     // spliced into the summary, so a long gesture is not serialised again every frame.
     let lastRecord = '';
-    const refreshStyle = () => {
-      const zoom = scaleOf(d2v);
-      const tool = style.tool;
-      const width =
+    // The fixed thickness of the tools that have one (02 §13.2); without it the pen's greatest size.
+    let fixedThickness: { tool: string; thickness: number | null } = { tool: '', thickness: null };
+    let thicknessAsked = 0;
+    const SHAPES = ['pencil', 'polyline', 'rectangle', 'ellipse', 'line'];
+    /** A tool's ink width in view pixels: what the kernel will draw it with (`gesture::thickness`). */
+    const inkWidth = (tool: string): number => {
+      const fixed = SHAPES.includes(tool) && fixedThickness.tool === tool ? fixedThickness.thickness : null;
+      const size =
         tool === 'eraser'
-          ? penSizes.eraser * zoom
-          : ['brush', 'pencil', 'polyline'].includes(tool)
-            ? penSizes.brush * zoom
-            : 1;
+          ? penSizes.eraser
+          : tool === 'brush' || SHAPES.includes(tool)
+            ? penSizes.brush
+            : null;
+      return size === null ? 1 : (fixed ?? size) * scaleOf(d2v);
+    };
+    const refreshStyle = () => {
+      const tool = style.tool;
+      const width = inkWidth(tool);
       // The current colour from `colour.current.changed`, else the scene answer's (a canvas that mounts after it was
       // chosen; D-85 item 2).
       const colourId = currentColour ?? model?.scene?.currentColour ?? null;
@@ -478,6 +505,20 @@ export function CanvasView({
         }
         collector.multi = style.tool === 'polyline';
         refreshStyle();
+        const tool = style.tool;
+        // The newest question's answer holds: reads may answer out of order.
+        const asked = ++thicknessAsked;
+        if (!SHAPES.includes(tool)) return;
+        void engine
+          .run('tool.options.get', { toolId: tool })
+          .done.then((got) => {
+            if (asked !== thicknessAsked) return;
+            const o = (got.result as { options?: Record<string, unknown> } | undefined)?.options;
+            const t = o?.['thicknessSource'] === 'fixed' ? o['thickness'] : null;
+            fixedThickness = { tool, thickness: typeof t === 'number' ? t : null };
+            refreshStyle();
+          })
+          .catch(() => undefined);
       });
       void engine.run('tool.pen.list', {}).done.then((env) => {
         const r = env.result as
@@ -637,6 +678,8 @@ export function CanvasView({
     let pressGrab: Record<string, unknown> | null = null;
     /** The tool the press acts with, as the kernel answered it (`scene:record` for a recording). */
     let pressTool: unknown = null;
+    /** The gesture in progress moves the view and has no feedback of its own. */
+    let navigates = false;
     /** The newest place of the pressed pointer, for a press whose answer is still to come. */
     let movedTo: [number, number] | null = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
@@ -915,7 +958,12 @@ export function CanvasView({
           adoptGeneration(event.generation);
           model?.setGeneration(event.generation);
         }
-        if (event.name === 'tool.active.changed' || event.name === 'tool.pen.changed') refreshTool();
+        if (
+          event.name === 'tool.active.changed' ||
+          event.name === 'tool.pen.changed' ||
+          event.name === 'tool.options.changed'
+        )
+          refreshTool();
         // The arrangement changed (a workspace switch, a panel moved): the canvas may have moved without being resized,
         // which the resize observer does not see; its presence is reported again once laid out (CI run 44442647850:
         // "no window shows `drawingView`" after the Drawing workspace was selected, the view on screen).
@@ -1686,7 +1734,13 @@ export function CanvasView({
           playing.points.push([e['x'], e['y']]);
       }
       playing.shown = end;
-      gestureDrawn(playing.points);
+      const asked = playing.input.request;
+      const pressed = events[0]?.['modifiers'];
+      gestureDrawn(
+        playing.points,
+        heldBy(asked['pointerType'], Array.isArray(pressed) ? pressed : []),
+        typeof asked['tool'] === 'string' ? asked['tool'] : undefined,
+      );
       if (playing.shown < events.length) return;
       const done = playing;
       playing = null;
@@ -1738,8 +1792,11 @@ export function CanvasView({
       // C61C-R1-01): the Grabber chosen last, or the temporary pan; the Zoom tool chosen last. They draw no stroke.
       const navPan = spaceHeld || (!sceneFamily && style.tool === 'grabber');
       const navZoom = !spaceHeld && !sceneFamily && style.tool === 'zoom';
-      if (navPan || navZoom) overlay = null;
-      else gestureDrawn(collector.points);
+      navigates = navPan || navZoom;
+      pressGrab = null;
+      pressTool = null;
+      if (navigates) overlay = null;
+      else gestureDrawn(collector.points, collector.by);
       // Which preview this drag takes (preview note §3).
       const s = sample(e);
       endPreview();
@@ -2067,7 +2124,8 @@ export function CanvasView({
       metrics?.sample(performance.now());
       const list = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
       collector.move((list.length > 0 ? list : [e]).map(sample));
-      if (overlay) gestureDrawn(collector.points);
+      // Drawn at every move: at the press a shape or a marquee has no extent yet, and so nothing to show.
+      if (!navigates) gestureDrawn(collector.points, collector.by);
       if (previewKind === 'envelope' || previewKind === 'reposition') {
         // The preview's map (design note 4 §6): the kernel's rule in drawing units through the press mapping; the
         // marquee of a Perspective drag off its handles stays.

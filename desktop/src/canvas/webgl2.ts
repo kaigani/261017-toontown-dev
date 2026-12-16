@@ -746,6 +746,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     m: Affine = IDENTITY,
     buf = viewBuf,
     fx: DrawColour | null = null,
+    /** The bound target, for ink that covers each sample once however its triangles overlap; null: no stencil. */
+    once: Target | null = null,
   ) => {
     if (!t || t.vertexCount === 0) return;
     gl.useProgram(viewProg);
@@ -763,7 +765,14 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       gl.bufferData(gl.ARRAY_BUFFER, t.float32, gl.STREAM_DRAW);
       buf.uploaded = t;
     }
+    if (once) {
+      gl.enable(gl.STENCIL_TEST);
+      gl.stencilMask(0xff);
+      gl.stencilFunc(gl.NOTEQUAL, once.nextRef(), 0xff);
+      gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, t.vertexCount);
+    if (once) gl.disable(gl.STENCIL_TEST);
     gl.bindVertexArray(null);
   };
 
@@ -1165,7 +1174,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
         input.effects?.mode,
         ink &&
           ((_e, how) => {
-            paintAt(1);
+            const target = paintAt(1);
             // A scope's region holds the view in its middle.
             const r = region() ?? { margin: [0, 0], w: W, h: H };
             const [a, b, c, d, e, f] = copyInView(how.copy, input.cameraToView) ?? IDENTITY;
@@ -1177,6 +1186,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
               [a, b, c, d, e + r.margin[0] * px, f + r.margin[1] * py],
               heldBuf,
               how.colour,
+              target,
             );
           }),
       );

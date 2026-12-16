@@ -12,6 +12,8 @@ mod support;
 
 #[path = "c72b/corpus.rs"]
 mod c72b_corpus;
+#[path = "c72b/masks.rs"]
+mod c72b_masks;
 #[path = "c72b/pictures.rs"]
 mod c72b_pictures;
 #[path = "c72b/preview.rs"]

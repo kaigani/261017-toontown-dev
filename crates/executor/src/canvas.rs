@@ -1520,12 +1520,20 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let mut skeletons: Vec<SceneSkeleton> = Vec::new();
     // The current element is shown when the composition places it and would draw its ink (rulings D-79, D-80): the
     // verdicts drawn and out of frame, a hidden element kept visible by its selection, and also an exposed drawing with
-    // nothing visible yet or no drawing at the frame (round 1 live probe l3b 7: a new text box in an empty drawing).
+    // nothing visible yet or no drawing at the frame (round 1 live probe l3b 7: a new text box in an empty drawing), and
+    // what shapes a clip or only casts a shadow (M7 design note 5 §7.5: a mask is drawn on in this view, its way shown).
     out.current_shown = list.entries.iter().any(|en| {
         current.as_ref() == Some(&en.id)
             && en.to_pixel.is_some()
-            && (matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::Empty | Verdict::NoDrawing)
-                || (en.verdict == Verdict::Hidden && kept.contains(&en.id) && display.keep_selection_visible))
+            && (matches!(
+                en.verdict,
+                Verdict::Drawn
+                    | Verdict::OutOfFrame
+                    | Verdict::Empty
+                    | Verdict::NoDrawing
+                    | Verdict::Mask
+                    | Verdict::ShadowOnly
+            ) || (en.verdict == Verdict::Hidden && kept.contains(&en.id) && display.keep_selection_visible))
     });
     // Form 1.11 (§24): what a clip's mask holds and what only casts a shadow is an entry too, drawn where `draws` says.
     let used = list.shown.as_ref().map(crate::effect_scene::Shown::used).unwrap_or_default();
@@ -1675,7 +1683,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     }));
     // Form 1.3: the display options' overlays (design note 2 §5), in camera output pixels, and the scene tool's
     // furniture in view pixels (design note 2 §4), from the boxes the view shows.
-    let shown = crate::scene_gesture::camera_boxes(&chain, &list);
+    let shown = crate::scene_gesture::furniture_boxes(cx, &chain, &list);
     let mapping = crate::scene_mapping::SceneMapping::Camera(Box::new(chain));
     let mut staging = crate::scene_overlay::build(cx, &mapping, [w.size.width, w.size.height])?;
     staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &shown)?;

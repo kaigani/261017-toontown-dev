@@ -9,6 +9,8 @@ import {
   drawsInk,
   gestureOverlay,
   gestureWay,
+  heldBy,
+  heldTool,
   gestureRecord,
   kindOf,
   POLYLINE_CLOSE_PX,
@@ -159,6 +161,85 @@ describe('the overlay of every tool (SI-138)', () => {
     const ink = gestureOverlay(drag, { tool: 'brush', ink: [255, 0, 0, 255], width: 6 });
     expect(Array.from(ink?.data.slice(2, 6) ?? [])).toEqual([1, 0, 0, 1]);
     expect(gestureOverlay([], { tool: 'brush', ink: [0, 0, 0, 255], width: 1 })).toBeNull();
+  });
+});
+
+// What a shape shows while it is held is the shape the release makes (M7 C7.2b, design note 5 §7.5): the box rule and the
+// angle rule are the kernel's (`draw_shapes::drag_box`, `constrainAngle`), in the drawing's own axes.
+describe('a held shape is the released one', () => {
+  const ink: [number, number, number, number] = [0, 0, 0, 255];
+  /** The outline's extent in view pixels, its width taken off. */
+  const extent = (t: ReturnType<typeof gestureOverlay>, width = 4): number[] => {
+    const d = t?.float32 ?? new Float32Array();
+    const [xs, ys] = [0, 1].map((k) => Array.from(d).filter((_, i) => i % 6 === k));
+    const ends = [
+      Math.min(...(xs ?? [])),
+      Math.min(...(ys ?? [])),
+      Math.max(...(xs ?? [])),
+      Math.max(...(ys ?? [])),
+    ];
+    return ends.map((v, i) => Math.round(v + (i < 2 ? width / 2 : -width / 2)));
+  };
+  const drag: [number, number][] = [
+    [100, 100],
+    [160, 130],
+  ];
+  it.each([
+    ['plain', {}, [100, 100, 160, 130]],
+    ['squared', { constrain: true }, [100, 100, 160, 160]],
+    ['from the centre', { alternate: true }, [40, 70, 160, 130]],
+    ['both', { constrain: true, alternate: true }, [40, 40, 160, 160]],
+  ] as const)('a rectangle and an ellipse, %s', (_name, by, want) => {
+    for (const tool of ['rectangle', 'ellipse'])
+      expect(extent(gestureOverlay(drag, { tool, ink, width: 4, ...by }))).toEqual(want);
+  });
+  it('the squared box keeps the directions of the drag', () => {
+    const back: [number, number][] = [
+      [100, 100],
+      [40, 130],
+    ];
+    expect(extent(gestureOverlay(back, { tool: 'rectangle', ink, width: 4, constrain: true }))).toEqual([
+      40, 100, 100, 160,
+    ]);
+  });
+  it('a rectangle is upright in its drawing: in a view turned by an eighth it shows turned', () => {
+    const r = Math.SQRT1_2;
+    // A drag along the view's x axis is a square's diagonal in the drawing: the corners lie above and below it.
+    const level: [number, number][] = [
+      [100, 100],
+      [200, 100],
+    ];
+    const map: [number, number, number, number, number, number] = [r, r, -r, r, 0, 0];
+    expect(extent(gestureOverlay(level, { tool: 'rectangle', ink, width: 4, map }))).toEqual([
+      100, 50, 200, 150,
+    ]);
+  });
+  it('a line snaps to eighths of a turn with its length kept; a continued line shows nothing', () => {
+    const near: [number, number][] = [
+      [100, 100],
+      [200, 108],
+    ];
+    const t = gestureOverlay(near, { tool: 'line', ink, width: 4, constrain: true });
+    expect(extent(t)).toEqual([100, 100, 200, 100]);
+    expect(gestureOverlay(near, { tool: 'line', ink, width: 4, alternate: true })).toBeNull();
+  });
+  it('a press shows nothing until it has an extent, a drag always does', () => {
+    for (const tool of ['rectangle', 'ellipse', 'line', 'select', 'cutter', 'closeGap']) {
+      expect(gestureOverlay([[5, 5]], { tool, ink, width: 4 })).toBeNull();
+      expect(gestureOverlay(drag, { tool, ink, width: 4 })).not.toBeNull();
+    }
+  });
+  it('the tool in use follows the pen’s end and the modifiers of the press (02 §5.2)', () => {
+    const c = new GestureCollector('drawingView');
+    expect(c.by).toBeNull();
+    c.down(s(10, 20, 100, { pointerType: 'pen', pressure: 0.3, shiftKey: true }));
+    c.move([s(12, 22, 104, { pointerType: 'pen', pressure: 0.6, altKey: true })]);
+    expect(c.by).toEqual({ kind: 'pen', constrain: true, alternate: false, tempSelect: false });
+    expect(heldTool('rectangle', heldBy('penEraser', []))).toBe('eraser');
+    expect(heldTool('rectangle', heldBy('mouse', ['ctrl']))).toBe('select');
+    expect(heldTool('cutter', heldBy('mouse', ['ctrl']))).toBe('cutter');
+    expect(heldTool('brush', heldBy('mouse', ['alt']))).toBe('dropper');
+    expect(heldTool('rectangle', heldBy('mouse', ['alt', 'shift']))).toBe('rectangle');
   });
 });
 

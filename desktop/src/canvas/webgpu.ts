@@ -382,6 +382,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       meshOnce: GPURenderPipeline;
       meshAny: GPURenderPipeline;
       view: GPURenderPipeline;
+      /** Held ink in a pass with a stencil: each sample once, however its triangles overlap. */
+      viewOnce: GPURenderPipeline;
       anchor: GPURenderPipeline;
       compBlend: GPURenderPipeline;
       compCopy: GPURenderPipeline;
@@ -422,34 +424,36 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       failOp: 'keep',
       depthFailOp: 'keep',
     });
-    const meshStencil = (once: boolean) =>
-      meshPipelineWith({
-        format: 'stencil8',
-        stencilFront: stencilFace(once),
-        stencilBack: stencilFace(once),
-        stencilReadMask: 0xff,
-        stencilWriteMask: 0xff,
-      });
+    const stencilState = (once: boolean): GPUDepthStencilState => ({
+      format: 'stencil8',
+      stencilFront: stencilFace(once),
+      stencilBack: stencilFace(once),
+      stencilReadMask: 0xff,
+      stencilWriteMask: 0xff,
+    });
+    const meshStencil = (once: boolean) => meshPipelineWith(stencilState(once));
     const meshOnce = meshStencil(true);
     const meshAny = meshStencil(false);
-    const viewPipeline = device.createRenderPipeline({
-      layout: device.createPipelineLayout({ bindGroupLayouts: [uniformLayout] }),
-      vertex: {
-        module: viewModule,
-        entryPoint: 'vs',
-        buffers: [
-          {
-            arrayStride: 24,
-            attributes: [
-              { shaderLocation: 0, offset: 0, format: 'float32x2' },
-              { shaderLocation: 1, offset: 8, format: 'float32x4' },
-            ],
-          },
-        ],
-      },
-      fragment: { module: viewModule, entryPoint: 'fs', targets: [{ format, blend: premul }] },
-      multisample: { count },
-    });
+    const viewPipelineWith = (depthStencil?: GPUDepthStencilState) =>
+      device.createRenderPipeline({
+        layout: device.createPipelineLayout({ bindGroupLayouts: [uniformLayout] }),
+        vertex: {
+          module: viewModule,
+          entryPoint: 'vs',
+          buffers: [
+            {
+              arrayStride: 24,
+              attributes: [
+                { shaderLocation: 0, offset: 0, format: 'float32x2' },
+                { shaderLocation: 1, offset: 8, format: 'float32x4' },
+              ],
+            },
+          ],
+        },
+        fragment: { module: viewModule, entryPoint: 'fs', targets: [{ format, blend: premul }] },
+        multisample: { count },
+        ...(depthStencil ? { depthStencil } : {}),
+      });
     const anchorPipeline = device.createRenderPipeline({
       layout: device.createPipelineLayout({ bindGroupLayouts: [uniformLayout] }),
       vertex: {
@@ -486,7 +490,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       mesh: meshPipeline,
       meshOnce,
       meshAny,
-      view: viewPipeline,
+      view: viewPipelineWith(),
+      viewOnce: viewPipelineWith(stencilState(true)),
       anchor: anchorPipeline,
       compBlend,
       compCopy,
@@ -982,6 +987,16 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         pass.setViewport(0, 0, port[0], port[1], 0, 1);
         return pass;
       };
+      /** A pass on `t` with its stencil, kept or cleared (F-125). */
+      const stencilPass = (t: Target, clear: boolean) => {
+        pass?.end();
+        pass = encoder.beginRenderPass({
+          colorAttachments: [t.attachment('load')],
+          depthStencilAttachment: t.stencilAttachment(clear),
+        });
+        pass.setViewport(0, 0, port[0], port[1], 0, 1);
+        return pass;
+      };
       const viewTris = (
         data: Float32Array | null,
         offset: number,
@@ -989,6 +1004,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         m: Affine = IDENTITY,
         size: readonly [number, number] = [input.width, input.height],
         fx: DrawColour | null = null,
+        /** The pass's target, for ink that covers each sample once; null: no stencil. */
+        once: Target | null = null,
       ) => {
         if (!data || !pass) return;
         const u = nextSlot((f) => {
@@ -1007,10 +1024,18 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           f[8] = m[4];
           f[9] = m[5];
         });
-        pass.setPipeline(set.view);
-        pass.setBindGroup(0, uniformGroup, [u]);
-        pass.setVertexBuffer(0, viewBuffer, offset, data.byteLength);
-        pass.draw(data.length / 6);
+        let p: GPURenderPassEncoder = pass;
+        if (once) {
+          const clear = once.ref >= 255;
+          p = stencilPass(once, clear);
+          once.ref = clear ? 1 : once.ref + 1;
+          p.setStencilReference(once.ref);
+        }
+        p.setPipeline(once ? set.viewOnce : set.view);
+        p.setBindGroup(0, uniformGroup, [u]);
+        p.setVertexBuffer(0, viewBuffer, offset, data.byteLength);
+        p.draw(data.length / 6);
+        if (once) begin(once.attachment('load'));
       };
       const anchoredTris = (set: typeof pl) => {
         if (!anchoredData || !an || !pass) return;
@@ -1039,16 +1064,6 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         pass.setBindGroup(0, uniformGroup, [u]);
         pass.setBindGroup(1, t.group);
         pass.draw(3);
-      };
-      /** A pass on `t` with its stencil, kept or cleared (F-125). */
-      const stencilPass = (t: Target, clear: boolean) => {
-        pass?.end();
-        pass = encoder.beginRenderPass({
-          colorAttachments: [t.attachment('load')],
-          depthStencilAttachment: t.stencilAttachment(clear),
-        });
-        pass.setViewport(0, 0, port[0], port[1], 0, 1);
-        return pass;
       };
       const drawMeshes = (
         d: GpuDrawing,
@@ -1288,7 +1303,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         input.effects?.mode,
         ink &&
           ((_e, how) => {
-            paintAt(1);
+            const target = paintAt(1);
             // A scope's region holds the view in its middle.
             const r = region() ?? { margin: [0, 0], w: W, h: H };
             const [a, b, c, d, e, f] = copyInView(how.copy, input.cameraToView) ?? IDENTITY;
@@ -1300,6 +1315,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
               [a, b, c, d, e + r.margin[0] * px, f + r.margin[1] * py],
               [r.w * px, r.h * py],
               how.colour,
+              target,
             );
           }),
       );
