@@ -144,9 +144,11 @@ export function TextureProperties({
     const params = { colourId: target.colourId, styleId: target.styleId, ...changed };
     let r: string | null;
     if (leaving.current) {
-      const env = await actions.run('colour.swatch.set', params, () => true, target.session);
+      const env = await actions.run('colour.swatch.set', params, () => true, {
+        editorSession: target.session,
+      });
       r = env.status === 'ok' ? null : (env.error?.message ?? 'the engine gave no reason');
-    } else r = await actions.submitTyped('colour.swatch.set', params, target.session);
+    } else r = await actions.submitTyped('colour.swatch.set', params, { editorSession: target.session });
     sent.current = r === null;
     return r;
   };

@@ -3821,7 +3821,35 @@
       }
     },
     {
+      "id": "properties.effect.transform.scaleX.slider",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
       "id": "properties.effect.transform.scaleY",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.transform.scaleY.slider",
       "surface": "float:properties:dropShadow",
       "commands": [
         "fx.dropShadow.transform.set"
@@ -3846,6 +3874,17 @@
       }
     },
     {
+      "id": "properties.effect.transform.skew.slider",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "skew": 0
+      }
+    },
+    {
       "id": "properties.effect.transform.x",
       "surface": "float:properties:dropShadow",
       "commands": [
@@ -3860,7 +3899,35 @@
       }
     },
     {
+      "id": "properties.effect.transform.x.slider",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
       "id": "properties.effect.transform.y",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.dropShadow.transform.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.transform.y.slider",
       "surface": "float:properties:dropShadow",
       "commands": [
         "fx.dropShadow.transform.set"
@@ -39192,7 +39259,6 @@
     {
       "command": "gesture.targetChanged",
       "files": [
-        "desktop/src/effects/EffectFields.tsx",
         "desktop/src/shell/refusals.ts"
       ]
     },

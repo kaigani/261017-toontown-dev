@@ -161,7 +161,20 @@ const type = (id: string, value: string) => {
   fireEvent.change(f, { target: { value } });
   fireEvent.keyDown(f, { key: 'Enter' });
 };
-const previews = (h: ScriptedHost) => sent(h, 'fx_preview').map((p) => p['value']);
+const calls = (h: ScriptedHost) => sent(h, 'fx_preview').map((p) => p['value']);
+const isPress = (v: unknown) => (v as { press?: unknown } | null)?.press === true;
+/** The values held and the drops, without the presses. */
+const previews = (h: ScriptedHost) => calls(h).filter((v) => !isPress(v));
+const presses = (h: ScriptedHost) => calls(h).filter(isPress);
+/** The press each release of `command` named. */
+const released = (h: ScriptedHost, command = 'fx.params.set') =>
+  h.sent.filter((s) => s.command === command).map((s) => s.effectPress ?? null);
+const slide = (id: string, ...to: string[]) => {
+  const s = el(id, HTMLInputElement);
+  fireEvent.pointerDown(s);
+  for (const value of to) fireEvent.change(s, { target: { value } });
+  return s;
+};
 const settle = () =>
   act(async () => {
     await new Promise((r) => setTimeout(r, 30));
@@ -237,25 +250,147 @@ describe("an effect's page (06 §2.11, §3)", () => {
     expect(s.value).toBe('10');
   });
 
-  it('a value changed elsewhere under a drag: nothing is sent, and the window says so (E-23)', async () => {
+  it('the press is told before the first move and the release names it; the kernel judges (G-46 item 1)', async () => {
     const { h, values } = await page('blur');
-    const s = el('properties.effect.radius.slider', HTMLInputElement);
-    fireEvent.pointerDown(s);
-    fireEvent.change(s, { target: { value: '40' } });
+    h.handlers['fx.params.set'] = (_p, call) =>
+      call.effectPress === 1
+        ? fail('gesture.targetChanged', 'the effect changed during the drag', { reason: 'value' })
+        : ok({});
+    const s = slide('properties.effect.radius.slider', '40');
+    await settle();
+    expect(calls(h)).toEqual([
+      { effectId: 'el_fx', frame: 5, press: true },
+      { effectId: 'el_fx', frame: 5, values: { radius: 40 } },
+    ]);
+    // Another caller's change reaches the page: the thumb stays with the person, and the release is sent all the same.
     values['radius'] = 22;
     act(() => {
       h.event('doc.changed', {});
     });
+    await settle();
+    expect(s.value).toBe('40');
+    fireEvent.pointerUp(s);
     await waitFor(() => {
-      expect(s.value).toBe('22');
+      expect(el('properties.effect.radius.slider.problem', HTMLElement).textContent).toContain(
+        'what you dragged changed meanwhile; nothing was changed',
+      );
     });
+    expect(sent(h, 'fx.params.set')).toEqual([{ effectId: 'el_fx', frame: 5, values: { radius: 40 } }]);
+    expect(released(h)).toEqual([1]);
+    expect(s.value).toBe('22');
+    // The next drag has a press of its own, and the line goes with it.
+    slide('properties.effect.radius.slider', '30');
+    fireEvent.pointerUp(s);
+    await waitFor(() => {
+      expect(released(h)).toEqual([1, 2]);
+    });
+    expect(document.querySelector('[data-tt-id="properties.effect.radius.slider.problem"]')).toBeNull();
+  });
+
+  it('back at the value it began from, a drag sends nothing; after another caller’s change it asks the kernel', async () => {
+    const { h, values } = await page('blur');
+    const s = slide('properties.effect.radius.slider', '40', '10');
     fireEvent.pointerUp(s);
     await settle();
     expect(sent(h, 'fx.params.set')).toEqual([]);
     expect(previews(h).pop()).toBeNull();
-    expect(el('properties.effect.radius.slider.problem', HTMLElement).textContent).toContain(
-      'what you dragged changed meanwhile; nothing was changed',
-    );
+    slide('properties.effect.radius.slider', '40');
+    values['radius'] = 22;
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    await settle();
+    fireEvent.change(s, { target: { value: '10' } });
+    fireEvent.pointerUp(s);
+    await settle();
+    expect(sent(h, 'fx.params.set')).toEqual([{ effectId: 'el_fx', frame: 5, values: { radius: 10 } }]);
+    expect(released(h)).toEqual([2]);
+  });
+
+  it('keys held on a slider are one press and one release', async () => {
+    const { h } = await page('blur');
+    const s = el('properties.effect.radius.slider', HTMLInputElement);
+    s.focus();
+    for (const v of ['11', '12', '13']) {
+      fireEvent.keyDown(s, { key: 'ArrowRight' });
+      fireEvent.change(s, { target: { value: v } });
+    }
+    fireEvent.keyUp(s, { key: 'ArrowRight' });
+    await settle();
+    expect(presses(h)).toHaveLength(1);
+    expect(sent(h, 'fx.params.set')).toEqual([{ effectId: 'el_fx', frame: 5, values: { radius: 13 } }]);
+    expect(released(h)).toEqual([1]);
+    fireEvent.keyDown(s, { key: 'ArrowRight' });
+    fireEvent.change(s, { target: { value: '14' } });
+    fireEvent.keyUp(s, { key: 'ArrowRight' });
+    await settle();
+    expect(released(h)).toEqual([1, 2]);
+  });
+
+  it('a value typed and left by pressing a slider goes before the press', async () => {
+    const { h } = await page('colourTransform');
+    const f = el('properties.effect.multRed', HTMLInputElement);
+    f.focus();
+    fireEvent.change(f, { target: { value: '0.5' } });
+    const s = el('properties.effect.multGreen.slider', HTMLInputElement);
+    fireEvent.pointerDown(s);
+    fireEvent.blur(f);
+    fireEvent.change(s, { target: { value: '0.25' } });
+    fireEvent.pointerUp(s);
+    await waitFor(() => {
+      expect(sent(h, 'fx.params.set')).toHaveLength(2);
+    });
+    expect(
+      h.sent
+        .filter(
+          (c) => c.command === 'fx.params.set' || (c.command === 'fx_preview' && isPress(c.params['value'])),
+        )
+        .map((c) => [c.command, c.effectPress ?? null]),
+    ).toEqual([
+      ['fx.params.set', null],
+      ['fx_preview', null],
+      ['fx.params.set', 1],
+    ]);
+  });
+
+  it("a shadow's numbers slide: its transform held, one commit at the release, and no scale of 0 (G-46 item 3)", async () => {
+    const { h, values } = await page('dropShadow');
+    for (const [part, from, to, held] of [
+      ['x', '-12', '12', { offset: { x: 1.5, y: -0.25 } }],
+      ['y', '-12', '12', { offset: { x: 0.5, y: 1.5 } }],
+      ['scaleX', '-4', '4', { scale: { x: 1.5, y: 1 } }],
+      ['scaleY', '-4', '4', { scale: { x: 1, y: 1.5 } }],
+      ['skew', '-80', '80', { skew: 1.5 }],
+    ] as const) {
+      const id = `properties.effect.transform.${part}.slider`;
+      const s = slide(id, '1.5');
+      expect([s.min, s.max], part).toEqual([from, to]);
+      await settle();
+      expect(previews(h).pop(), part).toEqual({ effectId: 'el_fx', frame: 5, transform: held });
+      fireEvent.pointerUp(s);
+      await waitFor(() => {
+        expect(sent(h, 'fx.dropShadow.transform.set').pop(), part).toEqual({ effectId: 'el_fx', ...held });
+      });
+      values['transform'] = { xAxis: { x: 1, y: 0 }, yAxis: { x: 0, y: 1 }, origin: { x: 0.5, y: -0.25 } };
+      fireEvent.blur(s);
+      act(() => {
+        h.event('app.state.changed', { changed: ['frame'], state: state(5) });
+      });
+      await settle();
+    }
+    expect(released(h, 'fx.dropShadow.transform.set')).toEqual([1, 2, 3, 4, 5]);
+    const s = slide('properties.effect.transform.scaleX.slider', '0.05', '0');
+    expect(s.value).toBe('-0.05');
+    fireEvent.change(s, { target: { value: '-0.1' } });
+    fireEvent.change(s, { target: { value: '0' } });
+    expect(s.value).toBe('0.05');
+    fireEvent.pointerUp(s);
+    await waitFor(() => {
+      expect(sent(h, 'fx.dropShadow.transform.set').pop()).toEqual({
+        effectId: 'el_fx',
+        scale: { x: 0.05, y: 1 },
+      });
+    });
   });
 
   it('a refused release shows the value the kernel has', async () => {
@@ -438,13 +573,67 @@ describe('the model', () => {
 });
 
 describe('the held value', () => {
+  const turn = () =>
+    act(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+    });
+
+  it('a press, its values and its release keep their order; a release names its own press', async () => {
+    const log: string[] = [];
+    const answers: ((n: number | null) => void)[] = [];
+    const held = new HeldEffect((v) => {
+      log.push(
+        v === null ? 'drop' : 'press' in v ? 'press' : 'values' in v ? String(v.values['radius']) : '?',
+      );
+      return new Promise((r) => {
+        answers.push(r);
+      });
+    });
+    const commit = (name: string) => (press: number) => {
+      log.push(`${name} ${String(press)}`);
+      return Promise.resolve(null);
+    };
+    const v = (radius: number) => ({ effectId: 'e', frame: 1, values: { radius } });
+    held.press('e', 1);
+    held.hold(v(1));
+    held.hold(v(2));
+    void held.release(commit('first'));
+    // The next drag is begun before the kernel has answered a thing.
+    held.press('e', 1);
+    held.hold(v(3));
+    void held.release(commit('second'));
+    await turn();
+    expect(log).toEqual(['press']);
+    answers[0]?.(7);
+    await turn();
+    expect(log).toEqual(['press', 'first 7', 'press']);
+    answers[1]?.(8);
+    await turn();
+    expect(log).toEqual(['press', 'first 7', 'press', 'second 8']);
+  });
+
+  it('a press the kernel refused has no number: the release is sent with none, for the kernel to refuse', async () => {
+    const held = new HeldEffect(() => Promise.reject(new Error('another frame')));
+    const named: number[] = [];
+    held.press('e', 1);
+    expect(
+      await held.release((press) => {
+        named.push(press);
+        return Promise.resolve('refused');
+      }),
+    ).toBe('refused');
+    expect(named).toEqual([0]);
+  });
+
   it('one call at a time, the newest only; a release waits for the one on its way and sends none after it', async () => {
     const calls: unknown[] = [];
     const answers: (() => void)[] = [];
     const held = new HeldEffect((v) => {
       calls.push(v);
       return new Promise((r) => {
-        answers.push(r);
+        answers.push(() => {
+          r(null);
+        });
       });
     });
     const v = (radius: number) => ({ effectId: 'e', frame: 1, values: { radius } });
@@ -459,8 +648,9 @@ describe('the held value', () => {
     expect(calls).toEqual([v(1), v(3)]);
     held.hold(v(4));
     let done = false;
-    const released = held.release().then(() => {
+    const released = held.release(() => {
       done = true;
+      return Promise.resolve(null);
     });
     await Promise.resolve();
     expect(done).toBe(false);
@@ -482,7 +672,12 @@ describe('the held value', () => {
     const held = new HeldEffect(
       () =>
         new Promise((take, refuse) => {
-          answers.push({ take, refuse });
+          answers.push({
+            take: () => {
+              take(null);
+            },
+            refuse,
+          });
         }),
       (e) => refused.push(e),
     );

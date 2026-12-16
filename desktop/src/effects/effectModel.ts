@@ -216,16 +216,56 @@ export function shadowParts(transform: unknown): ShadowParts {
   };
 }
 
+const OFFSET = { min: -12, max: 12, step: 0.05 };
+const SCALE = { min: -4, max: 4, step: 0.05, skips: 0 };
+
 /** One of the shadow's fields: what it sends to `fx.dropShadow.transform.set`. */
 export const SHADOW_FIELDS: readonly {
   readonly part: keyof ShadowParts;
   readonly label: string;
   readonly params: (v: number, now: ShadowParts) => Record<string, unknown>;
   readonly range: NumericRange;
+  /** The slider's own range (ruling G-46 item 3): the field and the kernel take more. A scale never stays at `skips`. */
+  readonly slider: {
+    readonly min: number;
+    readonly max: number;
+    readonly step: number;
+    readonly skips?: number;
+  };
 }[] = [
-  { part: 'x', label: 'Offset X (fields)', params: (v, n) => ({ offset: { x: v, y: n.y } }), range: {} },
-  { part: 'y', label: 'Offset Y (fields)', params: (v, n) => ({ offset: { x: n.x, y: v } }), range: {} },
-  { part: 'scaleX', label: 'Scale X', params: (v, n) => ({ scale: { x: v, y: n.scaleY } }), range: {} },
-  { part: 'scaleY', label: 'Scale Y', params: (v, n) => ({ scale: { x: n.scaleX, y: v } }), range: {} },
-  { part: 'skew', label: 'Skew (°)', params: (v) => ({ skew: v }), range: { min: -89, max: 89 } },
+  {
+    part: 'x',
+    label: 'Offset X (fields)',
+    params: (v, n) => ({ offset: { x: v, y: n.y } }),
+    range: {},
+    slider: OFFSET,
+  },
+  {
+    part: 'y',
+    label: 'Offset Y (fields)',
+    params: (v, n) => ({ offset: { x: n.x, y: v } }),
+    range: {},
+    slider: OFFSET,
+  },
+  {
+    part: 'scaleX',
+    label: 'Scale X',
+    params: (v, n) => ({ scale: { x: v, y: n.scaleY } }),
+    range: {},
+    slider: SCALE,
+  },
+  {
+    part: 'scaleY',
+    label: 'Scale Y',
+    params: (v, n) => ({ scale: { x: n.scaleX, y: v } }),
+    range: {},
+    slider: SCALE,
+  },
+  {
+    part: 'skew',
+    label: 'Skew (°)',
+    params: (v) => ({ skew: v }),
+    range: { min: -89, max: 89 },
+    slider: { min: -80, max: 80, step: 1 },
+  },
 ];

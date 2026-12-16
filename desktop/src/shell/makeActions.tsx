@@ -8,6 +8,7 @@ import { colourFlow } from '../colour/colourFlows';
 import { effectFlow } from '../effects/effectFlows';
 import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
+import type { Beside } from '../ipc/engine';
 import type { ShellServices } from '../state/context';
 import type { AppState } from '../state/types';
 import { BUSY_AFTER_MS, DISCARDING, isQuery, type ActionsApi, type Busy } from './actionsApi';
@@ -82,13 +83,13 @@ export function makeActions(
     command: string,
     params: Record<string, unknown> = {},
     handled: readonly string[] | ((code: string) => boolean) = [],
-    editorSession: number | null = null,
+    beside: Beside = {},
   ): Promise<Envelope> => {
     const isHandled = typeof handled === 'function' ? handled : (code: string) => handled.includes(code);
     const query = isQuery(command);
     const running = services.engine.run(command, params, {
       cancellable: !query,
-      ...(editorSession === null ? {} : { editorSession }),
+      ...beside,
     });
     const busy = { shown: false };
     const timer = query
@@ -116,9 +117,9 @@ export function makeActions(
   const sendTyped = async (
     command: string,
     params: Record<string, unknown>,
-    editorSession: number | null = null,
+    beside: Beside = {},
   ): Promise<{ env: Envelope; refusal: string | null }> => {
-    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code), editorSession);
+    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code), beside);
     if (env.status !== 'error' || ENGINE_FAILURES.has(env.error?.code ?? '')) {
       return {
         env,
@@ -793,7 +794,6 @@ export function makeActions(
     perform,
     run,
     refused: (error, commandId) => messages.refused(error, commandId),
-    submitTyped: async (command, params, editorSession) =>
-      (await sendTyped(command, params, editorSession)).refusal,
+    submitTyped: async (command, params, beside) => (await sendTyped(command, params, beside)).refusal,
   };
 }
