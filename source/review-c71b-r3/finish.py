@@ -12,6 +12,10 @@ for name in ('step03-error.png','step05-error.png','step606-error.png','step07-e
     target=(out/name).resolve()
     assert target.parent==out.resolve()
     target.unlink(missing_ok=True)
+for name in ('step06.json','step606.json'):
+    target=out/name;j=json.loads(target.read_text(encoding='utf-8'))
+    j['captures']=[p for p in j.get('captures',[]) if (out/p).is_file()]
+    target.write_text(json.dumps(j,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n')
 paths=subprocess.check_output(['git','diff','--name-only','e4219674'],cwd=root,text=True).splitlines()
 paths+=subprocess.check_output(['git','ls-files','--others','--exclude-standard'],cwd=root,text=True).splitlines()
 owned=sorted(set(p for p in paths if p.startswith('reviews/evidence/M7-C7.1b-r3/') and (root/p).is_file()))
