@@ -19,6 +19,10 @@
     "5": {
       "status": "DONE",
       "note": "Pending Red commits when Green is clicked. Editor follows Green and Down to Glass; panel retains keyboard focus and one Edit Colour step is recorded."
+    },
+    "6": {
+      "status": "DONE",
+      "note": "Retarget paths exercised: Dropper, Add Colour, palette list, agent current.set and empty palette. Old swatch commits and the editor follows or closes."
     }
   },
   "findings": []

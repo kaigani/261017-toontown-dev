@@ -46,7 +46,12 @@ class Test:
         r=self.rect(id);x,y=self.centre(id)
         hit=self.js('(()=>{let e='+self.q(id)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()')
         if not hit or not r['width']:raise RuntimeError('control centre not reachable: '+id)
-        self.move(x,y);button(True,right,h=self.handle);button(False,right,h=self.handle)
+        self.move(x,y)
+        p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p));D.u32.WindowFromPoint.restype=D.wintypes.HWND;D.u32.GetAncestor.restype=D.wintypes.HWND
+        under=D.u32.GetAncestor(D.u32.WindowFromPoint(p),2)
+        if under!=self.handle:
+            rr=D.wintypes.RECT();D.u32.GetWindowRect(under,ctypes.byref(rr));raise RuntimeError('control covered by another OS window: '+id+' target '+str(self.handle)+' under '+str(under)+' bounds '+str([rr.left,rr.top,rr.right,rr.bottom]))
+        button(True,right,h=self.handle);button(False,right,h=self.handle)
         if double:time.sleep(.07);button(True,h=self.handle);button(False,h=self.handle)
         time.sleep(.35)
     def drag(self,a,b):
@@ -63,6 +68,8 @@ class Test:
         self.click(id)
         for _ in range(abs(moves)):key(0x28 if moves>0 else 0x26,h=self.handle)
         key(0x0d,h=self.handle);time.sleep(.6)
+        actual=self.js(self.q(id)+'.value')
+        if actual!=value:raise RuntimeError('real selector input had no effect: '+id+' expected '+value+' actual '+str(actual)+' moves '+str(moves)+' focus '+str(self.js('document.activeElement.dataset.ttId')))
     def menu(self,item=None):
         self.click('colour.menuButton');time.sleep(.25)
         rows=self.tree('colour.contextMenu.')
@@ -154,7 +161,7 @@ class Test:
             self.ids[name+'Zone']=r['zoneIds'][0];await c('colour.paint.apply',{'objectIds':[r['zoneIds'][0]],'colourId':self.ids[name]})
         await c('colour.palette.select',{'paletteId':self.ids['pal']});await c('colour.style.select',{'paletteId':self.ids['pal'],'styleId':self.ids['day']});await c('colour.current.set',{'colourId':self.ids['Red']})
         await c('draw.selection.set',{'by':'ids','ids':[],'mode':'replace'});await c('tool.active.set',{'toolId':'select'});await c('colour.swatchNames.set',{'visible':True})
-        await c('workspace.layout.set',{'layout':{'centralPanel':'drawingView','corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':490}]},'floating':[],'toolPalettes':[{'id':'drawingTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}})
+        await c('workspace.layout.set',{'layout':{'centralPanel':'drawingView','corners':'sides','docks':{'right':[{'tabs':['colour'],'current':'colour','size':260}]},'floating':[],'toolPalettes':[{'id':'drawingTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}})
         await c('view.active.set',{'viewId':'drawingView'});await c('view.zoom.set',{'viewId':'drawingView','zoom':1});await asyncio.sleep(1.3)
         self.rec('ids',self.ids);self.rec('dpr',self.js('devicePixelRatio'));self.rec('dpi',D.u32.GetDpiForWindow(front()))
     def sw(self,name):return 'colour.swatch.'+self.ids.get(name,name)

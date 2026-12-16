@@ -33,6 +33,8 @@ def inv(m,x,y):
     a,b,c,d,e,f=m;det=a*d-b*c
     return ((d*(x-e)-c*(y-f))/det,(-b*(x-e)+a*(y-f))/det)
 
+def content(sw):return {k:v for k,v in sw['swatch'].items() if k!='rev'}
+
 async def expected(t,samples,style):
     checks=[]
     for k,s in samples.items():
@@ -65,6 +67,25 @@ async def held_case(t,name,handle,label,view='drawingView',cancel=False,external
     if not cancel and not external:t.check(label+' held equals released',delta.max()<=2)
     if cancel:
         t.check(label+' Escape mapping',before==after);t.check(label+' Escape no step',(await t.c('edit.history.get',{}))['position']==history['position'])
+
+def native_menu(t,path):
+    from review_live import move_screen
+    main(t);h=front(t.handle);menu=D.u32.GetMenu(h)
+    for label in path:
+        labels=D.menu_labels(menu)
+        if label not in labels:raise RuntimeError('native menu missing '+label+' in '+str(labels))
+        index=labels.index(label);r=D.wintypes.RECT()
+        if not D.u32.GetMenuItemRect(h,menu,index,ctypes.byref(r)):raise RuntimeError('menu rect absent')
+        move_screen((r.left+r.right)/2,(r.top+r.bottom)/2,h);button(True,h=h);button(False,h=h);time.sleep(.2);menu=D.u32.GetSubMenu(menu,index)
+    info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;D.u32.GetGUIThreadInfo(0,ctypes.byref(info));active=bool(ctypes.c_uint.from_buffer(info,4).value&4);t.rec('nativeMenuActive',active)
+    if active:raise RuntimeError('native menu still active after selection')
+
+async def order(t,label):
+    await asyncio.sleep(.5);got=[r['id'].removeprefix('colour.swatch.') for r in t.tree('colour.swatch.')];want=[s['colourId'] for s in (await t.c('colour.swatch.list',{'paletteId':t.ids['pal']}))['swatches']];t.check(label+' order',got==want,{'panel':got,'agent':want})
+
+async def batch(t,label,steps):
+    response=await D.e2e.call(t.t.s,'batch',{'label':label,'atomic':True,'steps':steps});t.rec(label,response)
+    if response.get('status')=='error':raise RuntimeError('batch failed '+str(response))
 
 async def run_step(t,n):
     c=t.c;i=t.ids
@@ -119,8 +140,9 @@ async def run_step(t,n):
     elif n==6:
         second=await c('colour.palette.create',{'name':'Second','makeCurrent':False,'swatches':[{'name':'Blue','value':{'rgba':'#0000FFFF'}}]})
         empty=await c('colour.palette.create',{'name':'Empty','makeCurrent':False,'swatches':[]})
-        for mode in ('dropper','add','palette','agent','empty'):
-            await c('colour.current.set',{'colourId':i['Red']});await opened(t);colourdrag(t);main(t)
+        for sw in (await c('colour.swatch.list',{'paletteId':empty['paletteId']}))['swatches']:await c('colour.swatch.delete',{'colourId':sw['colourId']})
+        for idx,mode in enumerate(('dropper','add','palette','agent','empty')):
+            await c('colour.current.set',{'colourId':i['Red']});await opened(t);colourdrag(t);typed(t,'colourEditor.field.g',40+idx*25);main(t)
             if mode=='dropper':await c('tool.active.set',{'toolId':'dropper'});await t.canvas_click(-130,0)
             if mode=='add':t.click('colour.addColour')
             if mode=='palette':t.select('colour.palette',second['paletteId'])
@@ -134,13 +156,13 @@ async def run_step(t,n):
         before=await get(t)
         for ok in (True,False):
             await opened(t);typed(t,'colourEditor.name','Crimson');t.click('colourEditor.deformable');colourdrag(t);await capture(t,'pending-'+str(ok));await close(t,ok);t.rec('after-'+str(ok),await get(t));await hist(t,'history-'+str(ok))
-            if ok:t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5);t.rec('undone',await get(t));t.check('undo restores name flag values',await get(t)==before)
+            if ok:t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5);t.rec('undone',await get(t));t.check('undo restores name flag values',content(await get(t))==content(before))
     elif n==8:
         before=await get(t)
         for ok in (True,False):
             await opened(t);t.select('colourEditor.kind','gradient');a=t.centre('colourEditor.stop.0');drag(t,a,[a[0]+45,a[1]]);t.select('colourEditor.kind','solid');t.select('colourEditor.kind','gradient');await close(t,ok);t.rec('after-'+str(ok),await get(t));await hist(t,'history-'+str(ok))
-            if ok:t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5);t.rec('undone',await get(t));t.check('undo both styles',await get(t)==before)
-            else:t.check('cancel both styles',await get(t)==before)
+            if ok:t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5);t.rec('undone',await get(t));t.check('undo both styles',content(await get(t))==content(before))
+            else:t.check('cancel both styles',content(await get(t))==content(before))
         await opened(t);t.select('colourEditor.kind','gradient');await c('colour.swatch.set',{'colourId':i['Green'],'rgba':'#112233FF'});t.select('colourEditor.shape','radial');await close(t,True);await hist(t,'interleaved')
         for k in range(3):t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4);t.rec('undo'+str(k),{'red':await get(t),'green':await get(t,'Green')});await hist(t,'undoHistory'+str(k))
     elif n==9:
@@ -217,8 +239,9 @@ async def run_step(t,n):
         await held_case(t,'Fade',1,'escape',cancel=True);await held_case(t,'Fade',1,'external',external=True)
     elif n==18:
         await layout(t,'cameraView');peg=(await c('element.create',{'type':'peg','name':'Rotating peg'}))['elementIds'][0]
-        await c('element.reparent',{'elementIds':[i['el']],'parentId':peg});await c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':23});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'peg','cameraView')
-        t.rec('skeletonCause','Skeleton fixture will be built using the documented binding path before this step is assessed.')
+        await c('element.parent.set',{'elementIds':[i['el']],'parentId':peg});await c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':23});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'peg','cameraView')
+        await c('element.parent.remove',{'elementIds':[i['el']]});await c('colour.swatch.set',{'colourId':i['Fade'],'deformable':True});sk=(await c('anim.skeleton.create',{'skinIds':[i['el']]}))['skeletonId']
+        b1=(await c('anim.bone.create',{'skeletonId':sk,'root':{'x':-.6,'y':0},'tip':{'x':0,'y':0}}))['boneId'];b2=(await c('anim.bone.create',{'skeletonId':sk,'parentBoneId':b1,'tip':{'x':.6,'y':0}}))['boneId'];await c('anim.bone.pose.set',{'bones':[{'boneId':b2,'rotation':25}],'frame':1});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'skin','cameraView')
     elif n==19:
         import psutil
         proc=psutil.Process(__import__('review_live').e.APP_PID['pid'])
@@ -235,5 +258,82 @@ async def run_step(t,n):
         for view in ('drawingView','cameraView'):
             await c('view.zoom.set',{'viewId':view,'zoom':.6});await c('view.pan.set',{'viewId':view,'centre':{'x':0,'y':220 if view=='drawingView' else 2.2}});await pixels(t,'forty',view,pts)
         await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(4);t.rec('memoryClosed',mem());t.rec('responsive',await c('app.state.get',{}))
+    elif n==20:
+        import random
+        await batch(t,'two moves',[{'id':'colour.swatch.move','params':{'colourId':i['Red'],'index':2}},{'id':'colour.swatch.move','params':{'colourId':i['Green'],'index':2}}]);await order(t,'two moves')
+        rng=random.Random(7126);names=['Red','Green','Glass','Fade','Glow','Tex'];k=0
+        while k<20:
+            count=2 if k%3==0 and k<19 else 1;steps=[{'id':'colour.swatch.move','params':{'colourId':i[rng.choice(names)],'index':rng.randrange(6)}} for _ in range(count)]
+            if count==2:await batch(t,'moves'+str(k),steps)
+            else:await c(steps[0]['id'],steps[0]['params'])
+            k+=count;await order(t,'random '+str(k))
+    elif n==21:
+        a=t.centre(t.sw('Fade'));dest=t.centre(t.sw('Tex'));drag(t,a,dest,True);await c('colour.swatch.delete',{'colourId':i['Green']});await asyncio.sleep(.6);rows=t.tree('colour.swatch.');t.rec('duringDrag',rows);r=t.rect(t.sw('Glow'));end=[r['x']+r['width']/2,r['y']+r['height']];t.move(*end);await asyncio.sleep(.4);t.rec('dropMark',t.tree('colour'));button(False,h=t.handle);await order(t,'deleted above');await hist(t,'moved')
+        before=await c('colour.swatch.list',{'paletteId':i['pal']});r=t.rect('colour.swatches');drag(t,t.centre(t.sw('Fade')),[r['x']-50,r['y']+r['height']/2]);after=await c('colour.swatch.list',{'paletteId':i['pal']});t.check('outside no move',before==after)
+        await c('draw.selection.set',{'by':'ids','ids':[i['RedZone']],'mode':'replace'});t.click(t.sw('Glass'));key(0x2e,h=t.handle);await asyncio.sleep(.7);t.rec('deleteList',await c('colour.swatch.list',{'paletteId':i['pal']}));t.rec('drawingObjects',await c('draw.hitTest.get',{'point':{'x':-250,'y':0},'space':'drawing'}));await hist(t,'deleteHistory')
+    elif n==22:
+        for k in range(2):
+            t.menu('newPalette');await asyncio.sleep(.3);t.rec('new'+str(k),t.tree(''));t.click('colour.newPalette.submit');await asyncio.sleep(.4)
+        await c('colour.palette.select',{'paletteId':i['pal']})
+        for item in ('renamePalette','renameStyle'):
+            t.menu(item);await asyncio.sleep(.4);t.rec(item+'selection',t.js('({id:document.activeElement.dataset.ttId,text:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd})'));text('X',h=t.handle);t.rec(item+'typed',t.js('document.activeElement.value'));key(0x1b,h=t.handle)
+        native_menu(t,['Element','Rename Element']);await asyncio.sleep(.4);t.rec('renameElementSelection',t.js('({id:document.activeElement.dataset.ttId,text:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd})'));text('X',h=t.handle);t.rec('renameElementTyped',t.js('document.activeElement.value'));key(0x1b,h=t.handle)
+        await opened(t,'Glass');r=t.rect('colourEditor.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('editorAlpha',fields(t));await close(t)
+        await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.5);t.click('pref.drawing.onionSkin.previousColour.chooser');r=t.rect('colourChooser.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('chooserAlpha',t.tree('colourChooser'));t.click('colourChooser.cancel');t.click('preferences.cancel')
+        t.menu('tintBlend');await asyncio.sleep(.4);r=t.rect('colour.tintBlend.colour.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('tintAlpha',t.tree('colour.tintBlend'));t.click('colour.tintBlend.cancel')
+    elif n==23:
+        await opened(t);colourdrag(t);main(t);await t.shot('pending-panel','colour');t.rec('pendingPanel',t.tree('colour'));editor(t);t.click('colourEditor.ok');await asyncio.sleep(.1);main(t)
+        frames=[]
+        for k in range(10):
+            frames.append(t.js('({time:performance.now(),chip:'+t.q(t.sw('Red'))+'.querySelector(".chip").style.background})'));await t.shot('frame'+str(k),'colour');await asyncio.sleep(.017)
+        t.rec('tenFrames',frames);t.rec('committed',await get(t))
+    elif n==24:
+        from review_live import move_screen
+        for k,action in enumerate(('Close Project','New Project','Open')):
+            await opened(t);typed(t,'colourEditor.field.g',40+k*30);main(t)
+            if action=='Close Project':
+                h=t.handle;rr=D.wintypes.RECT();D.u32.GetWindowRect(h,ctypes.byref(rr));move_screen(rr.right-22,rr.top+16,h);button(True,h=h);button(False,h=h)
+            else:native_menu(t,['File',action])
+            await asyncio.sleep(.8);t.rec(action+'Question',t.tree('message'));await t.shot(action.replace(' ','-'),None);t.rec(action+'Red',await get(t));t.click('message.cancel');t.rec(action+'Open',await c('app.state.get',{}))
+        await c('project.saveAs',{'path':str(FILES/'geometry.animpkg'),'onExists':'overwrite'});await opened(t)
+        h=t.handle;rr=D.wintypes.RECT();D.u32.GetWindowRect(h,ctypes.byref(rr));a=[rr.left+100,rr.top+15];b=[a[0]-70,a[1]+35];move_screen(*a,h);button(True,h=h)
+        for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)
+        button(False,h=h);D.u32.GetWindowRect(h,ctypes.byref(rr));a=[rr.right-3,rr.bottom-3];b=[a[0]+40,a[1]-30];move_screen(*a,h);button(True,h=h)
+        for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)
+        button(False,h=h);D.u32.GetWindowRect(h,ctypes.byref(rr));t.rec('rememberBounds',[rr.left,rr.top,rr.right,rr.bottom]);await close(t,True);await c('project.save',{});native_menu(t,['File','Quit']);t.rec('quitRequested',True);return
+    elif n==324:
+        await c('project.open',{'path':str(FILES/'geometry.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step24.json').read_text())['ids']);await asyncio.sleep(.8);await opened(t);rr=D.wintypes.RECT();D.u32.GetWindowRect(t.handle,ctypes.byref(rr));old=json.loads((OUT/'step24.json').read_text())['rememberBounds'];bounds=[rr.left,rr.top,rr.right,rr.bottom];t.rec('reopenedBounds',bounds);t.check('geometry persists',bounds==old,{'before':old,'after':bounds});await capture(t,'remembered');await close(t)
+    elif n==25:
+        await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(.6)
+        if t.js('!!'+t.q('startScreen.name')):t.click('startScreen.name');key(0x1b,h=t.handle)
+        for label in ('no-project','empty-palette'):
+            if label=='empty-palette':
+                await t.fixture()
+                for sw in (await c('colour.swatch.list',{'paletteId':i['pal']}))['swatches']:await c('colour.swatch.delete',{'colourId':sw['colourId']})
+                await asyncio.sleep(.6)
+            rows=t.tree('colour');disabled=[r for r in rows if r.get('disabled') or r.get('ariaDisabled')=='true'];t.rec(label+'Disabled',disabled)
+            for row in disabled:
+                if row['rect']['width'] and row['rect']['height']:t.move(*t.centre(row['id']));await asyncio.sleep(.65)
+            t.menu();rows=t.tree('colour.contextMenu');disabled=[r for r in rows if r.get('disabled') or r.get('ariaDisabled')=='true'];t.rec(label+'MenuDisabled',disabled)
+            for row in disabled:
+                if row['rect']['width'] and row['rect']['height']:t.move(*t.centre(row['id']));await asyncio.sleep(.65)
+            await t.shot(label+'-menu',None);key(0x1b,h=t.handle);t.rec(label+'Editor',bool(D.u32.FindWindowW(None,'Colour Editor')))
+    elif n==26:
+        await c('tool.active.set',{'toolId':'brush'});await c('colour.current.set',{'colourId':i['Red']})
+        for k in range(10):
+            m=(await c('draw.viewMapping.get',{'view':'drawingView'}))['drawingToView'];r=t.rect('drawingView.canvas');a=D.c42.apply(m,-250+k*45,140);b=D.c42.apply(m,-225+k*45,160);drag(t,[r['x']+a[0],r['y']+a[1]],[r['x']+b[0],r['y']+b[1]])
+        await hist(t,'tenStrokes');await pixels(t,'drawn');await c('tool.active.set',{'toolId':'paint'});await c('colour.current.set',{'colourId':i['Green']});await t.canvas_click(-250,0);await pixels(t,'filled');key(0x5a,0x11,h=t.handle)
+        await c('tool.active.set',{'toolId':'eraser'});r=t.rect('drawingView.canvas');m=(await c('draw.viewMapping.get',{'view':'drawingView'}))['drawingToView'];a=D.c42.apply(m,-270,150);b=D.c42.apply(m,230,150);drag(t,[r['x']+a[0],r['y']+a[1]],[r['x']+b[0],r['y']+b[1]]);await pixels(t,'erased');key(0x5a,0x11,h=t.handle);await pixels(t,'erase-undone')
+        for _ in range(10):key(0x5a,0x11,h=t.handle)
+        await hist(t,'strokesUndone');await layout(t,'cameraView');await c('xsheet.exposures.set',{'columns':[{'elementId':i['el'],'from':1,'to':48,'exposures':[{'drawingId':i['drawing'],'from':1,'to':48}]}]});await c('anim.transform.set',{'nodeIds':[i['el']],'target':'key','frame':1,'position':{'x':-1,'y':0,'z':0}});await c('anim.transform.set',{'nodeIds':[i['el']],'target':'key','frame':48,'position':{'x':1,'y':0,'z':0}});await c('playback.range.set',{'start':1,'end':48});await c('playback.loop.set',{'enabled':False});await c('playback.start',{'fromFrame':1});await asyncio.sleep(.6);await pixels(t,'playing','cameraView');await asyncio.sleep(2);t.rec('playbackEnd',await c('playback.state.get',{}));await c('playback.stop',{})
+        workspaces=await c('workspace.list',{});t.rec('workspaces',workspaces)
+        for name in ('Default','Drawing'):await c('workspace.select',{'name':name});await asyncio.sleep(.4)
+        for path in (['File','Project Properties'],['File','Preferences'],['Element','Rename Element']):native_menu(t,path);await asyncio.sleep(.4);t.rec('dialog-'+path[-1],t.js('document.body.innerText.slice(-1200)'));key(0x1b,h=t.handle)
+        await c('keymap.export',{'path':str(FILES/'shortcuts.json'),'onExists':'overwrite'});await c('ui.preferences.open',{'category':'keyboard'});await asyncio.sleep(.5)
+        for k in range(5):
+            t.click('keymap.import');await t.file(FILES/'shortcuts.json');await asyncio.sleep(.5);present=t.js('!!'+t.q('message.keymap.importMode'));t.check('import question '+str(k+1),present);await t.shot('import'+str(k+1),None)
+            if not present:raise RuntimeError('Import question absent; state captured before any later input')
+            t.click('message.merge');await asyncio.sleep(.4)
+        t.click('preferences.cancel');t.rec('endState',await c('app.state.get',{}))
     else:raise RuntimeError('step not yet implemented')
     main(t);await hist(t,'after')

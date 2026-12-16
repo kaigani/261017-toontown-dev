@@ -9,7 +9,7 @@ def editor(t):
     t.page=t.edpage;t.handle=D.u32.FindWindowW(None,'Colour Editor')
     if not t.handle:raise RuntimeError('editor window absent')
 async def opened(t,name='Red',double=False):
-    main(t);t.click(t.sw(name),double=double)
+    main(t);await asyncio.sleep(.7);t.click(t.sw(name),double=double)
     if not double:t.click('colour.editColour')
     await asyncio.sleep(3);t.edpage=D.Cdp(D.CDP_PORT,surface='colourEditor');editor(t)
 def fields(t):return t.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("colourEditor.field.")).map(e=>({id:e.dataset.ttId,value:e.value}))')
