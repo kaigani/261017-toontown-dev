@@ -55,6 +55,10 @@
     "14": {
       "status": "DONE",
       "note": "Both tint dialogs captured, labels and blend chip inspected, live preview and Cancel restoration checked. The diagnostic scaling helper changes only the main window; no editor 150 percent capture is claimed."
+    },
+    "15": {
+      "status": "DONE",
+      "note": "Texture quarters sampled in both views at fit, 400 and 25 percent. Small tiled and untiled mappings and the final rendered frame captured."
     }
   },
   "findings": [

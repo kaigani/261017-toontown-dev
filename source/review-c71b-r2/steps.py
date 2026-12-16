@@ -237,7 +237,7 @@ async def run_step(t,n):
         t.rec('scaling','Main-window captures repeated at 150 percent through the builder diagnostic zoom helper. It only changes the main window; no editor 150 percent capture is claimed.')
     elif n==15:
         await layout(t)
-        pts={'Tex0':[205,-20],'Tex1':[255,-20],'Tex2':[205,20],'Tex3':[255,20]}
+        pts={'Tex0':[205,-10],'Tex1':[255,-10],'Tex2':[205,10],'Tex3':[255,10]}
         rendered=t.rec('initialRender',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step15-initial-render.png'),'onConflict':'overwrite'}));renderim=Image.open(rendered['path']).convert('RGB')
         for view in ('drawingView','cameraView'):
             for label,zoom in [('fit',.7),('400',4),('25',.25)]:
@@ -267,7 +267,9 @@ async def run_step(t,n):
         await c('element.parent.remove',{'elementIds':[i['el']]});await c('colour.swatch.set',{'colourId':i['Fade'],'deformable':True});sk=(await c('anim.skeleton.create',{'skinIds':[i['el']]}))['skeletonId']
         b1=(await c('anim.bone.create',{'skeletonId':sk,'root':{'x':-.6,'y':0},'tip':{'x':0,'y':0}}))['boneId'];b2=(await c('anim.bone.create',{'skeletonId':sk,'parentBoneId':b1,'tip':{'x':.6,'y':0}}))['boneId'];await c('anim.bone.pose.set',{'bones':[{'boneId':b2,'rotation':25}],'frame':1});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'skin','cameraView')
     elif n==19:
-        import psutil
+        import psutil, shutil
+        free=shutil.disk_usage(FILES).free;t.rec('freeDiskGiB',round(free/1073741824,1))
+        if free<120_000_000_000:raise RuntimeError('free disk below required floor')
         proc=psutil.Process(__import__('review_live').e.APP_PID['pid'])
         def mem():return {'mainRssMiB':round(proc.memory_info().rss/1048576,1),'treeRssMiB':round(sum(p.memory_info().rss for p in [proc]+proc.children(recursive=True) if p.is_running())/1048576,1)}
         t.rec('memoryStart',mem());await layout(t)
@@ -280,7 +282,12 @@ async def run_step(t,n):
         await asyncio.sleep(3);t.rec('memoryLoaded',mem())
         pts={f'Large{k:02}-{q}':[-350+(k%10)*70+15+(q%2)*30,100+(k//10)*70+15+(q//2)*30] for k in range(40) for q in range(4)}
         for view in ('drawingView','cameraView'):
-            await c('view.zoom.set',{'viewId':view,'zoom':.6});await c('view.pan.set',{'viewId':view,'centre':{'x':0,'y':220 if view=='drawingView' else 2.2}});await pixels(t,'forty',view,pts)
+            await c('view.zoom.set',{'viewId':view,'zoom':.5});await c('view.pan.set',{'viewId':view,'centre':{'x':0,'y':220 if view=='drawingView' else 2.2}});ss,_=await pixels(t,'forty',view,pts);checks=[]
+            for k in range(40):
+                cols=[((k*31)%256,30,200),(20,(k*37)%256,60),(200,140,(k*43)%256),(50,210,120)]
+                for q in range(4):
+                    actual=ss[f'Large{k:02}-{q}']['rgb'];want=cols[[2,3,0,1][q]];checks.append({'shape':k,'quarter':q,'actual':actual,'expected':want,'pass':actual is not None and max(abs(a-b) for a,b in zip(actual,want))<=6})
+            t.check(view+' every image has four correct quarters',all(r['pass'] for r in checks),checks)
         await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(4);t.rec('memoryClosed',mem());t.rec('responsive',await c('app.state.get',{}))
     elif n==20:
         import random

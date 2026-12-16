@@ -1,0 +1,4036 @@
+{
+  "step": 15,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "drawingView fit equals final frame",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "view": [
+            0,
+            0,
+            255
+          ],
+          "render": [
+            0,
+            0,
+            255
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "view": [
+            255,
+            255,
+            0
+          ],
+          "render": [
+            255,
+            255,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "view": [
+            255,
+            0,
+            0
+          ],
+          "render": [
+            255,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "view": [
+            0,
+            255,
+            0
+          ],
+          "render": [
+            0,
+            255,
+            0
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "drawingView 400 equals final frame",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "view": [
+            0,
+            0,
+            255
+          ],
+          "render": [
+            0,
+            0,
+            255
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "view": [
+            255,
+            255,
+            0
+          ],
+          "render": [
+            255,
+            255,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "view": [
+            255,
+            0,
+            0
+          ],
+          "render": [
+            255,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "view": [
+            0,
+            255,
+            0
+          ],
+          "render": [
+            0,
+            255,
+            0
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "drawingView 25 equals final frame",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "view": [
+            0,
+            0,
+            255
+          ],
+          "render": [
+            0,
+            0,
+            255
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "view": [
+            255,
+            255,
+            0
+          ],
+          "render": [
+            255,
+            255,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "view": [
+            255,
+            0,
+            0
+          ],
+          "render": [
+            255,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "view": [
+            0,
+            255,
+            0
+          ],
+          "render": [
+            0,
+            255,
+            0
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "cameraView fit equals final frame",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "view": [
+            0,
+            0,
+            255
+          ],
+          "render": [
+            0,
+            0,
+            255
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "view": [
+            255,
+            255,
+            0
+          ],
+          "render": [
+            255,
+            255,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "view": [
+            255,
+            0,
+            0
+          ],
+          "render": [
+            255,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "view": [
+            0,
+            255,
+            0
+          ],
+          "render": [
+            0,
+            255,
+            0
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "cameraView 400 equals final frame",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "view": [
+            0,
+            0,
+            255
+          ],
+          "render": [
+            0,
+            0,
+            255
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "view": [
+            255,
+            255,
+            0
+          ],
+          "render": [
+            255,
+            255,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "view": [
+            255,
+            0,
+            0
+          ],
+          "render": [
+            255,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "view": [
+            0,
+            255,
+            0
+          ],
+          "render": [
+            0,
+            255,
+            0
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "cameraView 25 equals final frame",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "view": [
+            0,
+            0,
+            255
+          ],
+          "render": [
+            0,
+            0,
+            255
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "view": [
+            255,
+            255,
+            0
+          ],
+          "render": [
+            255,
+            255,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "view": [
+            255,
+            0,
+            0
+          ],
+          "render": [
+            255,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "view": [
+            0,
+            255,
+            0
+          ],
+          "render": [
+            0,
+            255,
+            0
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex4",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex5",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex6",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex7",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex8",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex9",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex10",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex11",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex12",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex13",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex14",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex15",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex4",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex5",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex6",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex7",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex8",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex9",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex10",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex11",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex12",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex13",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex14",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex15",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "drawingView tile off outside one copy empty",
+      "pass": true,
+      "detail": {
+        "outside": {
+          "Tex4": {
+            "drawing": [
+              242.5,
+              30
+            ],
+            "xy": [
+              430,
+              148
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex5": {
+            "drawing": [
+              267.5,
+              30
+            ],
+            "xy": [
+              454,
+              148
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex6": {
+            "drawing": [
+              242.5,
+              10
+            ],
+            "xy": [
+              430,
+              168
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex7": {
+            "drawing": [
+              267.5,
+              10
+            ],
+            "xy": [
+              454,
+              168
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex8": {
+            "drawing": [
+              192.5,
+              -10
+            ],
+            "xy": [
+              380,
+              188
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex9": {
+            "drawing": [
+              217.5,
+              -10
+            ],
+            "xy": [
+              404,
+              188
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex10": {
+            "drawing": [
+              192.5,
+              -30
+            ],
+            "xy": [
+              380,
+              208
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex11": {
+            "drawing": [
+              217.5,
+              -30
+            ],
+            "xy": [
+              404,
+              208
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex12": {
+            "drawing": [
+              242.5,
+              -10
+            ],
+            "xy": [
+              430,
+              188
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex13": {
+            "drawing": [
+              267.5,
+              -10
+            ],
+            "xy": [
+              454,
+              188
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex14": {
+            "drawing": [
+              242.5,
+              -30
+            ],
+            "xy": [
+              430,
+              208
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          },
+          "Tex15": {
+            "drawing": [
+              267.5,
+              -30
+            ],
+            "xy": [
+              454,
+              208
+            ],
+            "rgb": [
+              240,
+              240,
+              240
+            ]
+          }
+        },
+        "empty": {
+          "drawing": [
+            290,
+            60
+          ],
+          "xy": [
+            477,
+            118
+          ],
+          "rgb": [
+            240,
+            240,
+            240
+          ]
+        }
+      }
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Tex0",
+          "expected": [
+            255,
+            0,
+            0
+          ],
+          "actual": [
+            255,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "actual": [
+            0,
+            255,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            0,
+            0,
+            255
+          ],
+          "actual": [
+            0,
+            0,
+            255
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            255,
+            255,
+            0
+          ],
+          "actual": [
+            255,
+            255,
+            0
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "cameraView tile off outside one copy empty",
+      "pass": true,
+      "detail": {
+        "outside": {
+          "Tex4": {
+            "drawing": [
+              242.5,
+              30
+            ],
+            "xy": [
+              437,
+              80
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex5": {
+            "drawing": [
+              267.5,
+              30
+            ],
+            "xy": [
+              477,
+              80
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex6": {
+            "drawing": [
+              242.5,
+              10
+            ],
+            "xy": [
+              437,
+              112
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex7": {
+            "drawing": [
+              267.5,
+              10
+            ],
+            "xy": [
+              477,
+              112
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex8": {
+            "drawing": [
+              192.5,
+              -10
+            ],
+            "xy": [
+              357,
+              144
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex9": {
+            "drawing": [
+              217.5,
+              -10
+            ],
+            "xy": [
+              397,
+              144
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex10": {
+            "drawing": [
+              192.5,
+              -30
+            ],
+            "xy": [
+              357,
+              176
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex11": {
+            "drawing": [
+              217.5,
+              -30
+            ],
+            "xy": [
+              397,
+              176
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex12": {
+            "drawing": [
+              242.5,
+              -10
+            ],
+            "xy": [
+              437,
+              144
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex13": {
+            "drawing": [
+              267.5,
+              -10
+            ],
+            "xy": [
+              477,
+              144
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex14": {
+            "drawing": [
+              242.5,
+              -30
+            ],
+            "xy": [
+              437,
+              176
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          "Tex15": {
+            "drawing": [
+              267.5,
+              -30
+            ],
+            "xy": [
+              477,
+              176
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "empty": {
+          "drawing": [
+            290,
+            60
+          ],
+          "xy": [
+            513,
+            32
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        }
+      }
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800RVJ6XR34398HGMAR",
+    "day": "sty_01K7JJN801PNAVWB7A5WWJG48W",
+    "night": "sty_01K7JJN802F30CK7E9A5JBZR1P",
+    "Red": "col_01K7JJN803QHR9DVKMJRADS7KR",
+    "Green": "col_01K7JJN804YSP9YHNNQXYT0YR6",
+    "Glass": "col_01K7JJN8058QYABC2744049ERD",
+    "Fade": "col_01K7JJN80638KG1N1Y1KGEQ4SA",
+    "Glow": "col_01K7JJN8072Y29DH1B5QJA2G5Q",
+    "Tex": "col_01K7JJN808H3PC4AFCC60XET1N",
+    "el": "el_01K7JJN800KMGNAKASQ2A5Z3Z1",
+    "drawing": "dr_01K7JJN800D3H2FG58018S0J6G",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_APCKA9XSD16Z33BDJN0QBTB8GF",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_7DQWQ38EKY0EP3R0KVB0PMJAC6",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_4E00M59X6JAJ8P113SB32CVPE9",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_R5RVFB7QQS3R1GDQ5Z1Y07D7VT",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_PR0CPMC9P9S4XB19XB9T51DP07"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.742Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.795Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.848Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.905Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.995Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.035Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.110Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.147Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.194Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.231Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.276Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.316Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.354Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "initialRender": {
+    "mimeType": "image/png",
+    "width": 960,
+    "height": 540,
+    "bytes": 5969,
+    "sha256": "7980d58fa65b2a3ffbf8e89b1500cb1c8d961a091a24ce071919060c57e48113",
+    "path": "C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\reviews\\evidence\\M7-C7.1b-r2-live\\step15-initial-render.png",
+    "documentRevision": 15,
+    "frame": 1,
+    "renderMs": 10,
+    "imageToCamera": [
+      0.012499999999999999,
+      0.0,
+      0.0,
+      -0.012499999999999999,
+      -5.999999999999999,
+      3.3749999999999996
+    ],
+    "warnings": []
+  },
+  "fit-drawingView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          205,
+          -10
+        ],
+        "xy": [
+          400,
+          186
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -10
+        ],
+        "xy": [
+          434,
+          186
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          10
+        ],
+        "xy": [
+          400,
+          172
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          10
+        ],
+        "xy": [
+          434,
+          172
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      0.7,
+      0.0,
+      0.0,
+      -0.7,
+      256.0,
+      178.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 1,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 27439832,
+      "lastError": null
+    },
+    "capture": "step15-fit-drawingView.png"
+  },
+  "400-drawingView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          205,
+          -10
+        ],
+        "xy": [
+          317,
+          218
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -10
+        ],
+        "xy": [
+          517,
+          218
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          10
+        ],
+        "xy": [
+          317,
+          138
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          10
+        ],
+        "xy": [
+          517,
+          138
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      4.0,
+      0.0,
+      0.0,
+      -4.0,
+      -503.0,
+      178.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 15,
+          "bucket": 2
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 1,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 27483272,
+      "lastError": null
+    },
+    "capture": "step15-400-drawingView.png"
+  },
+  "25-drawingView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          205,
+          -10
+        ],
+        "xy": [
+          411,
+          181
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -10
+        ],
+        "xy": [
+          423,
+          181
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          10
+        ],
+        "xy": [
+          411,
+          176
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          10
+        ],
+        "xy": [
+          423,
+          176
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      0.25,
+      0.0,
+      0.0,
+      -0.25,
+      359.5,
+      178.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 15,
+          "bucket": -2
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 1,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 27419432,
+      "lastError": null
+    },
+    "capture": "step15-25-drawingView.png"
+  },
+  "fit-cameraView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          205,
+          -10
+        ],
+        "xy": [
+          389,
+          139
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -10
+        ],
+        "xy": [
+          445,
+          139
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          10
+        ],
+        "xy": [
+          389,
+          116
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          10
+        ],
+        "xy": [
+          445,
+          116
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      1.1199999999999999,
+      0.0,
+      0.0,
+      -1.1199999999999999,
+      159.4000000000001,
+      127.50000000000006
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 15,
+          "bucket": 1
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -512.5999999999999,
+          -250.49999999999994
+        ],
+        [
+          831.4000000000001,
+          505.50000000000006
+        ]
+      ],
+      "coloursDrawn": 2,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 19624364,
+      "lastError": null
+    },
+    "capture": "step15-fit-cameraView.png"
+  },
+  "400-cameraView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          205,
+          -10
+        ],
+        "xy": [
+          257,
+          192
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -10
+        ],
+        "xy": [
+          577,
+          192
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          10
+        ],
+        "xy": [
+          257,
+          64
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          10
+        ],
+        "xy": [
+          577,
+          64
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      6.3999999999999995,
+      0.0,
+      0.0,
+      -6.3999999999999995,
+      -1055.0000000000005,
+      127.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 15,
+          "bucket": 3
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -4895,
+          -2032.4999999999995
+        ],
+        [
+          2784.999999999999,
+          2287.4999999999995
+        ]
+      ],
+      "coloursDrawn": 3,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 19681592,
+      "lastError": null
+    },
+    "capture": "step15-400-cameraView.png"
+  },
+  "25-cameraView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          205,
+          -10
+        ],
+        "xy": [
+          407,
+          132
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -10
+        ],
+        "xy": [
+          427,
+          132
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          10
+        ],
+        "xy": [
+          407,
+          124
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          10
+        ],
+        "xy": [
+          427,
+          124
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "mapping": [
+      0.39999999999999997,
+      0.0,
+      0.0,
+      -0.39999999999999997,
+      325.0,
+      127.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 15,
+          "bucket": -1
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          85.00000000000003,
+          -7.499999999999972
+        ],
+        [
+          565,
+          262.5
+        ]
+      ],
+      "coloursDrawn": 4,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 19596536,
+      "lastError": null
+    },
+    "capture": "step15-25-cameraView.png"
+  },
+  "tileMapping": {
+    "colourId": "col_01K7JJN808H3PC4AFCC60XET1N",
+    "kind": "texture",
+    "matrix": [
+      64.0,
+      0.0,
+      0.0,
+      -32.0,
+      180.0,
+      40.0
+    ],
+    "texture": {
+      "origin": {
+        "x": 180.0,
+        "y": 40.0
+      },
+      "xAxis": {
+        "x": 64.0,
+        "y": 0.0
+      },
+      "yAxis": {
+        "x": 0.0,
+        "y": -32.0
+      },
+      "tile": true
+    }
+  },
+  "tileTrue-drawingView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          192.5,
+          30
+        ],
+        "xy": [
+          380,
+          148
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          217.5,
+          30
+        ],
+        "xy": [
+          404,
+          148
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          192.5,
+          10
+        ],
+        "xy": [
+          380,
+          168
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          217.5,
+          10
+        ],
+        "xy": [
+          404,
+          168
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex4": {
+        "drawing": [
+          242.5,
+          30
+        ],
+        "xy": [
+          430,
+          148
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex5": {
+        "drawing": [
+          267.5,
+          30
+        ],
+        "xy": [
+          454,
+          148
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex6": {
+        "drawing": [
+          242.5,
+          10
+        ],
+        "xy": [
+          430,
+          168
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex7": {
+        "drawing": [
+          267.5,
+          10
+        ],
+        "xy": [
+          454,
+          168
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex8": {
+        "drawing": [
+          192.5,
+          -10
+        ],
+        "xy": [
+          380,
+          188
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex9": {
+        "drawing": [
+          217.5,
+          -10
+        ],
+        "xy": [
+          404,
+          188
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex10": {
+        "drawing": [
+          192.5,
+          -30
+        ],
+        "xy": [
+          380,
+          208
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex11": {
+        "drawing": [
+          217.5,
+          -30
+        ],
+        "xy": [
+          404,
+          208
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex12": {
+        "drawing": [
+          242.5,
+          -10
+        ],
+        "xy": [
+          430,
+          188
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex13": {
+        "drawing": [
+          267.5,
+          -10
+        ],
+        "xy": [
+          454,
+          188
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex14": {
+        "drawing": [
+          242.5,
+          -30
+        ],
+        "xy": [
+          430,
+          208
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex15": {
+        "drawing": [
+          267.5,
+          -30
+        ],
+        "xy": [
+          454,
+          208
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Empty": {
+        "drawing": [
+          290,
+          60
+        ],
+        "xy": [
+          477,
+          118
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      }
+    },
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      187.0,
+      178.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 18,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 4,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 27439832,
+      "lastError": null
+    },
+    "capture": "step15-tileTrue-drawingView.png"
+  },
+  "tileTrue-cameraView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          192.5,
+          30
+        ],
+        "xy": [
+          357,
+          80
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          217.5,
+          30
+        ],
+        "xy": [
+          397,
+          80
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          192.5,
+          10
+        ],
+        "xy": [
+          357,
+          112
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          217.5,
+          10
+        ],
+        "xy": [
+          397,
+          112
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex4": {
+        "drawing": [
+          242.5,
+          30
+        ],
+        "xy": [
+          437,
+          80
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex5": {
+        "drawing": [
+          267.5,
+          30
+        ],
+        "xy": [
+          477,
+          80
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex6": {
+        "drawing": [
+          242.5,
+          10
+        ],
+        "xy": [
+          437,
+          112
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex7": {
+        "drawing": [
+          267.5,
+          10
+        ],
+        "xy": [
+          477,
+          112
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex8": {
+        "drawing": [
+          192.5,
+          -10
+        ],
+        "xy": [
+          357,
+          144
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex9": {
+        "drawing": [
+          217.5,
+          -10
+        ],
+        "xy": [
+          397,
+          144
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex10": {
+        "drawing": [
+          192.5,
+          -30
+        ],
+        "xy": [
+          357,
+          176
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex11": {
+        "drawing": [
+          217.5,
+          -30
+        ],
+        "xy": [
+          397,
+          176
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex12": {
+        "drawing": [
+          242.5,
+          -10
+        ],
+        "xy": [
+          437,
+          144
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex13": {
+        "drawing": [
+          267.5,
+          -10
+        ],
+        "xy": [
+          477,
+          144
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex14": {
+        "drawing": [
+          242.5,
+          -30
+        ],
+        "xy": [
+          437,
+          176
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex15": {
+        "drawing": [
+          267.5,
+          -30
+        ],
+        "xy": [
+          477,
+          176
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Empty": {
+        "drawing": [
+          290,
+          60
+        ],
+        "xy": [
+          513,
+          32
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "mapping": [
+      1.5999999999999999,
+      0.0,
+      0.0,
+      -1.5999999999999999,
+      49.0,
+      127.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 18,
+          "bucket": 1
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -910.9999999999999,
+          -412.4999999999999
+        ],
+        [
+          1008.9999999999999,
+          667.4999999999999
+        ]
+      ],
+      "coloursDrawn": 8,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 19624364,
+      "lastError": null
+    },
+    "capture": "step15-tileTrue-cameraView.png"
+  },
+  "tileFalse-drawingView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          192.5,
+          30
+        ],
+        "xy": [
+          380,
+          148
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          217.5,
+          30
+        ],
+        "xy": [
+          404,
+          148
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          192.5,
+          10
+        ],
+        "xy": [
+          380,
+          168
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          217.5,
+          10
+        ],
+        "xy": [
+          404,
+          168
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex4": {
+        "drawing": [
+          242.5,
+          30
+        ],
+        "xy": [
+          430,
+          148
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex5": {
+        "drawing": [
+          267.5,
+          30
+        ],
+        "xy": [
+          454,
+          148
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex6": {
+        "drawing": [
+          242.5,
+          10
+        ],
+        "xy": [
+          430,
+          168
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex7": {
+        "drawing": [
+          267.5,
+          10
+        ],
+        "xy": [
+          454,
+          168
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex8": {
+        "drawing": [
+          192.5,
+          -10
+        ],
+        "xy": [
+          380,
+          188
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex9": {
+        "drawing": [
+          217.5,
+          -10
+        ],
+        "xy": [
+          404,
+          188
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex10": {
+        "drawing": [
+          192.5,
+          -30
+        ],
+        "xy": [
+          380,
+          208
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex11": {
+        "drawing": [
+          217.5,
+          -30
+        ],
+        "xy": [
+          404,
+          208
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex12": {
+        "drawing": [
+          242.5,
+          -10
+        ],
+        "xy": [
+          430,
+          188
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex13": {
+        "drawing": [
+          267.5,
+          -10
+        ],
+        "xy": [
+          454,
+          188
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex14": {
+        "drawing": [
+          242.5,
+          -30
+        ],
+        "xy": [
+          430,
+          208
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Tex15": {
+        "drawing": [
+          267.5,
+          -30
+        ],
+        "xy": [
+          454,
+          208
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      },
+      "Empty": {
+        "drawing": [
+          290,
+          60
+        ],
+        "xy": [
+          477,
+          118
+        ],
+        "rgb": [
+          240,
+          240,
+          240
+        ]
+      }
+    },
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      187.0,
+      178.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 18,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 5,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 27439832,
+      "lastError": null
+    },
+    "capture": "step15-tileFalse-drawingView.png"
+  },
+  "tileFalse-cameraView": {
+    "samples": {
+      "Tex0": {
+        "drawing": [
+          192.5,
+          30
+        ],
+        "xy": [
+          357,
+          80
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          217.5,
+          30
+        ],
+        "xy": [
+          397,
+          80
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          192.5,
+          10
+        ],
+        "xy": [
+          357,
+          112
+        ],
+        "rgb": [
+          0,
+          0,
+          255
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          217.5,
+          10
+        ],
+        "xy": [
+          397,
+          112
+        ],
+        "rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "Tex4": {
+        "drawing": [
+          242.5,
+          30
+        ],
+        "xy": [
+          437,
+          80
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex5": {
+        "drawing": [
+          267.5,
+          30
+        ],
+        "xy": [
+          477,
+          80
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex6": {
+        "drawing": [
+          242.5,
+          10
+        ],
+        "xy": [
+          437,
+          112
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex7": {
+        "drawing": [
+          267.5,
+          10
+        ],
+        "xy": [
+          477,
+          112
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex8": {
+        "drawing": [
+          192.5,
+          -10
+        ],
+        "xy": [
+          357,
+          144
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex9": {
+        "drawing": [
+          217.5,
+          -10
+        ],
+        "xy": [
+          397,
+          144
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex10": {
+        "drawing": [
+          192.5,
+          -30
+        ],
+        "xy": [
+          357,
+          176
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex11": {
+        "drawing": [
+          217.5,
+          -30
+        ],
+        "xy": [
+          397,
+          176
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex12": {
+        "drawing": [
+          242.5,
+          -10
+        ],
+        "xy": [
+          437,
+          144
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex13": {
+        "drawing": [
+          267.5,
+          -10
+        ],
+        "xy": [
+          477,
+          144
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex14": {
+        "drawing": [
+          242.5,
+          -30
+        ],
+        "xy": [
+          437,
+          176
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex15": {
+        "drawing": [
+          267.5,
+          -30
+        ],
+        "xy": [
+          477,
+          176
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Empty": {
+        "drawing": [
+          290,
+          60
+        ],
+        "xy": [
+          513,
+          32
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "mapping": [
+      1.5999999999999999,
+      0.0,
+      0.0,
+      -1.5999999999999999,
+      49.0,
+      127.5
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800D3H2FG58018S0J6G",
+          "rev": 18,
+          "bucket": 1
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -910.9999999999999,
+          -412.4999999999999
+        ],
+        [
+          1008.9999999999999,
+          667.4999999999999
+        ]
+      ],
+      "coloursDrawn": 9,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 19624364,
+      "lastError": null
+    },
+    "capture": "step15-tileFalse-cameraView.png"
+  },
+  "render": {
+    "mimeType": "image/png",
+    "width": 960,
+    "height": 540,
+    "bytes": 5889,
+    "sha256": "d197e1feb0cc453237a326e56074909fa6245b0b138ada7697fb656943174bb1",
+    "path": "C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\reviews\\evidence\\M7-C7.1b-r2-live\\step15-render.png",
+    "documentRevision": 19,
+    "frame": 1,
+    "renderMs": 7,
+    "imageToCamera": [
+      0.012499999999999999,
+      0.0,
+      0.0,
+      -0.012499999999999999,
+      -5.999999999999999,
+      3.3749999999999996
+    ],
+    "warnings": []
+  },
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.742Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.795Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.848Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.905Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:58.995Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.035Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.110Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.147Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.194Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.231Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.276Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.316Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:55:59.354Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Edit Texture",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:56:05.786Z",
+        "objectCount": 1
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:56:05.792Z",
+        "objectCount": 2
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Fill Mapping",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:56:05.806Z",
+        "objectCount": 2
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Edit Texture",
+        "source": "agent",
+        "agentSessionId": "s1-444706",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:56:07.182Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 18,
+    "cleanPosition": 0,
+    "total": 18
+  }
+}
