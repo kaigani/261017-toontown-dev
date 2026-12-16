@@ -94,7 +94,7 @@ impl FxType {
         }
     }
 
-    const fn display_name(self) -> &'static str {
+    pub(crate) const fn display_name(self) -> &'static str {
         match self {
             Self::Skeleton => "Skeleton",
             Self::ColourTransform => "Colour Transform",
@@ -207,7 +207,7 @@ pub(crate) struct Param {
     pub domain: Domain,
     pub unit: Option<&'static str>,
     pub animatable: bool,
-    about: &'static str,
+    pub(crate) about: &'static str,
 }
 
 const fn param(name: &'static str, domain: Domain, unit: Option<&'static str>, about: &'static str) -> Param {

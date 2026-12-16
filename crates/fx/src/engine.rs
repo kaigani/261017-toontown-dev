@@ -89,8 +89,6 @@ impl Block {
 pub(crate) struct Step<'a> {
     pub block: &'a Block,
     pub values: Values,
-    /// The first step of the simulation.
-    pub first: bool,
 }
 
 /// One particle group of a type (06 line 636): how many are born a step, how, and what is done to them.
@@ -174,11 +172,10 @@ impl Simulation {
 
     /// One step.
     pub fn step(&mut self) {
-        let first = self.frame < i64::from(self.block.start);
         self.frame += 1;
         let block = Arc::clone(&self.block);
         let at = i32::try_from(self.frame).unwrap_or(i32::MAX);
-        let step = Step { block: &block, values: block.at(at), first };
+        let step = Step { block: &block, values: block.at(at) };
         let cap = usize::try_from(block.max_particles).unwrap_or(usize::MAX);
         let rules = block.kind.rules();
         let mut alive = self.count();

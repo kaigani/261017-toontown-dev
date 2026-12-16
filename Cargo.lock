@@ -4878,6 +4878,7 @@ dependencies = [
  "trybuild",
  "tt-anim",
  "tt-colour",
+ "tt-fx",
  "tt-io",
  "tt-model",
  "tt-persist",
