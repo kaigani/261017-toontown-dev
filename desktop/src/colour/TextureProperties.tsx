@@ -4,8 +4,11 @@
 // fields are a draft: OK sends one `colour.swatch.set` with every changed field (the kernel's step "Edit Texture"),
 // then closes; a refusal stays on the form with its message. Cancel closes and sends nothing. Closing the window any other
 // way, or selecting another swatch, commits the form as it does a colour's edit (03 §6.2, §6.3): the editor's commit asks
-// this page's (`formCommitRef`). No live preview: 03 asks for none, and Tile applies only to zones painted afterwards.
-import { useEffect, useState, type RefObject } from 'react';
+// this page's (`formCommitRef`). A change elsewhere of a field the draft touches drops the whole draft with the editor's
+// line; a change of another field is shown and the draft kept (design note 3 §4.2 condition 3; ruling G-34 item 2). The
+// swatch is read once more before a commit, so a change whose event is still on its way is not written over.
+// No live preview: 03 asks for none, and Tile applies only to zones painted afterwards.
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
 import type { ColourEditorTarget } from '../ipc';
 import { useActions } from '../shell/actionsApi';
@@ -13,11 +16,14 @@ import { FieldRefusal } from '../shell/FieldRefusal';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { chooseImage } from './colourFlows';
+import { DROPPED_LINE } from './useColourEditor';
 
 interface Facts {
   name: string;
   deformable: boolean;
   tile: boolean;
+  /** The current style's image, by its content: another image is another name. */
+  image: string | null;
   width: number | null;
   height: number | null;
   thumbnail: string | null;
@@ -36,10 +42,30 @@ function factsOf(v: unknown, styleId: string): Facts | null {
     name: sw['name'],
     deformable: sw['deformable'] === true,
     tile: value?.['tile'] !== false,
+    image: typeof value?.['image'] === 'string' ? value['image'] : null,
     width: num(r['width']),
     height: num(r['height']),
     thumbnail: typeof r['thumbnail'] === 'string' ? r['thumbnail'] : null,
   };
+}
+
+/** The fields the person changed, not yet sent; `image` is the path of the file chosen. */
+interface Draft {
+  readonly name?: string;
+  readonly deformable?: boolean;
+  readonly tile?: boolean;
+  readonly image?: string;
+}
+const FIELDS = ['name', 'deformable', 'tile', 'image'] as const;
+const NO_DRAFT: Draft = {};
+
+/** What the draft changes of the texture: a field put back to the swatch's own value is not sent. */
+function changesOf(draft: Draft, facts: Facts | null): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const f of FIELDS)
+    if (draft[f] !== undefined && (f === 'image' || (facts !== null && draft[f] !== facts[f])))
+      out[f] = draft[f];
+  return out;
 }
 
 const fileName = (path: string) => path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
@@ -56,54 +82,83 @@ export function TextureProperties({
   const { engine } = useShell();
   const actions = useActions();
   const gate = useReadGate();
-  const [facts, setFacts] = useState<Facts | null>(null);
-  const [name, setName] = useState<string | null>(null);
-  const [tile, setTile] = useState<boolean | null>(null);
-  const [deformable, setDeformable] = useState<boolean | null>(null);
-  const [image, setImage] = useState<string | null>(null);
+  const [facts, setFactsShown] = useState<Facts | null>(null);
+  const [draft, setDraftShown] = useState<Draft>(NO_DRAFT);
   const [refusal, setRefusal] = useState<string | null>(null);
+  const [line, setLine] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The same two as they are now, for work that waits for an answer.
+  const now = useRef<{ facts: Facts | null; draft: Draft }>({ facts: null, draft: NO_DRAFT });
+  const setDraft = useCallback((d: Draft) => {
+    now.current.draft = d;
+    setDraftShown(d);
+  }, []);
+  const change = (d: Draft) => {
+    setDraft({ ...now.current.draft, ...d });
+    setRefusal(null);
+    setLine(null);
+  };
+  // This form's own commit is out or done: what it changed is not a change elsewhere.
+  const sent = useRef(false);
 
-  // Read again whenever the editor's own read of the swatch changes (`version`): a change elsewhere is shown, the
-  // draft kept.
-  useEffect(() => {
+  /** Reads the texture. Answers whether the draft still stands: when a field it touches was changed elsewhere, the
+   *  draft is dropped with its line. A read that a newer one overtook answers what the newer one finds. */
+  const newest = useRef<Promise<boolean>>(Promise.resolve(true));
+  const read = useCallback((): Promise<boolean> => {
     const live = gate();
-    void engine
+    newest.current = engine
       .run('colour.swatch.get', { colourId: target.colourId, thumbnail: true, thumbnailSize: 128 })
-      .done.then((env) => {
-        if (live() && env.status === 'ok') setFacts(factsOf(env.result, target.styleId));
-      })
-      .catch(() => undefined);
-  }, [engine, gate, target.colourId, target.styleId, version]);
+      .done.catch(() => null)
+      .then((env) => {
+        if (!live()) return newest.current;
+        const next = env?.status === 'ok' ? factsOf(env.result, target.styleId) : null;
+        if (next === null) return true;
+        const { facts: was, draft: d } = now.current;
+        now.current.facts = next;
+        setFactsShown(next);
+        if (sent.current || was === null) return true;
+        if (!FIELDS.some((f) => d[f] !== undefined && was[f] !== next[f])) return true;
+        setDraft(NO_DRAFT);
+        setRefusal(null);
+        setLine(DROPPED_LINE);
+        return false;
+      });
+    return newest.current;
+  }, [engine, gate, setDraft, target.colourId, target.styleId]);
 
-  const changed: Record<string, unknown> = {};
-  if (facts) {
-    if (name !== null && name !== facts.name) changed['name'] = name;
-    if (tile !== null && tile !== facts.tile) changed['tile'] = tile;
-    if (deformable !== null && deformable !== facts.deformable) changed['deformable'] = deformable;
-  }
-  if (image !== null) changed['image'] = image;
+  // Read again whenever the editor's own read of the swatch changes (`version`).
+  useEffect(() => {
+    void read();
+  }, [read, version]);
 
-  const send = () =>
-    actions.submitTyped(
+  /** Sends what the draft changes, if anything: the refusal's line, or null. */
+  const send = async (): Promise<string | null> => {
+    const changed = changesOf(now.current.draft, now.current.facts);
+    if (Object.keys(changed).length === 0) return null;
+    sent.current = true;
+    const r = await actions.submitTyped(
       'colour.swatch.set',
       { colourId: target.colourId, styleId: target.styleId, ...changed },
       target.session,
     );
+    sent.current = r === null;
+    return r;
+  };
   const ok = async () => {
     if (busy) return;
-    if (Object.keys(changed).length > 0) {
-      setBusy(true);
-      const r = await send();
-      setBusy(false);
-      setRefusal(r);
-      if (r !== null) return;
-    }
+    setBusy(true);
+    const stands = await read();
+    const r = stands ? await send() : null;
+    setBusy(false);
+    setRefusal(r);
+    if (!stands || r !== null) return;
     await actions.run('colour.editor.close', { commit: false });
   };
-  // Sent by OK already (`busy`) or with nothing changed: nothing is left to commit.
+  // Sent by OK already (`busy`): nothing is left to commit.
   useEffect(() => {
-    formCommitRef.current = () => (busy || Object.keys(changed).length === 0 ? Promise.resolve() : send());
+    formCommitRef.current = async () => {
+      if (!busy && (await read())) await send();
+    };
     return () => {
       formCommitRef.current = null;
     };
@@ -121,11 +176,10 @@ export function TextureProperties({
           data-tt-role="textField"
           data-tt-id="textureProperties.name"
           data-tt-gui-only="typing"
-          value={name ?? facts?.name ?? ''}
+          value={draft.name ?? facts?.name ?? ''}
           disabled={!facts}
           onChange={(e) => {
-            setName(e.target.value);
-            setRefusal(null);
+            change({ name: e.target.value });
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') void ok();
@@ -141,10 +195,10 @@ export function TextureProperties({
           data-tt-role="checkbox"
           data-tt-id="textureProperties.tile"
           data-tt-gui-only="typing"
-          checked={tile ?? facts?.tile ?? true}
+          checked={draft.tile ?? facts?.tile ?? true}
           disabled={!facts}
           onChange={(e) => {
-            setTile(e.target.checked);
+            change({ tile: e.target.checked });
           }}
         />{' '}
         Tile (zones painted afterwards repeat the image; off stretches it)
@@ -155,10 +209,10 @@ export function TextureProperties({
           data-tt-role="checkbox"
           data-tt-id="textureProperties.deformable"
           data-tt-gui-only="typing"
-          checked={deformable ?? facts?.deformable ?? false}
+          checked={draft.deformable ?? facts?.deformable ?? false}
           disabled={!facts}
           onChange={(e) => {
-            setDeformable(e.target.checked);
+            change({ deformable: e.target.checked });
           }}
         />{' '}
         Deformable by bones
@@ -185,22 +239,29 @@ export function TextureProperties({
           disabled={!facts}
           onClick={() => {
             void chooseImage(engine, 'Replace Image').then((path) => {
-              if (path) {
-                setImage(path);
-                setRefusal(null);
-              }
+              if (path) change({ image: path });
             });
           }}
         >
           Replace image…
         </button>
-        {image !== null && (
+        {draft.image !== undefined && (
           <p data-tt-role="text" data-tt-id="textureProperties.newImage">
-            New image: {fileName(image)} (applied at OK)
+            New image: {fileName(draft.image)} (applied at OK)
           </p>
         )}
       </div>
       <FieldRefusal id="textureProperties" text={refusal} />
+      {line !== null && (
+        <p
+          className="colour-editor-line"
+          role="status"
+          data-tt-role="text"
+          data-tt-id="textureProperties.line"
+        >
+          {line}
+        </p>
+      )}
       <div className="dialog-buttons">
         <button
           type="button"

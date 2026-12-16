@@ -356,6 +356,10 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
 - A refusal, such as `colour.imageLoadFailed`, stays on the form with its message.
 - The title bar's close, an agent's `colour.editor.close {commit: true}` and selecting another swatch commit the form's
   changes in one step, as they do a colour's edit (03 lines 477 and 488). The first build dropped them.
+- A change elsewhere follows condition 3 of section 4.2 (ruling G-34 item 2). When a field the draft touches was changed
+  elsewhere, the whole draft is dropped with the editor's line; a chosen replacement touches the image. A change of
+  another field is shown and the draft kept. The form reads the swatch once more before it sends, so a change whose
+  event is still on its way is not written over. The first build kept the draft always and wrote over the change.
 - Replace image uses Add Texture's file choice and its remembered folder (`chooseImage`). The new image is named on the
   form and applied at OK.
 

@@ -1,6 +1,7 @@
 // M7 design note 3 §4.5 (03 §6.6): texture properties, in the editor's window on a texture swatch. The fields are a
 // draft; OK sends one colour.swatch.set with every changed field and closes; OK with nothing changed only closes; a
-// refusal keeps the form open with its message; Cancel sends nothing.
+// refusal keeps the form open with its message; Cancel sends nothing. A change elsewhere of a field the draft touches
+// drops the draft with the editor's line; a change of another field keeps it (ruling G-34 item 2).
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -67,7 +68,17 @@ function mount(refuse = false) {
       <App surface="colourEditor" />
     </HostProvider>,
   );
-  return h;
+  /** Another writer changes the texture; `told`: its event has arrived. */
+  const elsewhere = (patch: { name?: string; deformable?: boolean; image?: string }, told = true) => {
+    if (patch.name !== undefined) swatch.name = patch.name;
+    if (patch.deformable !== undefined) swatch.deformable = patch.deformable;
+    if (patch.image !== undefined) swatch.values.sty_day.image = patch.image;
+    if (!told) return;
+    act(() => {
+      h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: 'col_wood', change: 'edited' });
+    });
+  };
+  return Object.assign(h, { elsewhere });
 }
 
 const el = (id: string) => {
@@ -162,6 +173,88 @@ describe('texture properties (design note 3 §4.5)', () => {
       });
       cleanup();
     }
+  });
+
+  const field = (id: string) => el(`textureProperties.${id}`) as HTMLInputElement;
+  const typeName = (name: string) => {
+    act(() => {
+      fireEvent.change(field('name'), { target: { value: name } });
+    });
+  };
+  const replace = async (h: ReturnType<typeof mount>) => {
+    h.picked = 'C:/art/oak.png';
+    act(() => {
+      field('replace').click();
+    });
+    await waitFor(() => {
+      expect(field('newImage').textContent).toContain('oak.png');
+    });
+  };
+  const line = () => document.querySelector('[data-tt-id="textureProperties.line"]')?.textContent ?? null;
+
+  it('a change elsewhere of a field the draft touches drops the draft with the line (G-34 item 2)', async () => {
+    // The name; and the image, which a chosen replacement touches.
+    for (const image of [false, true]) {
+      const h = mount();
+      await loaded();
+      if (image) await replace(h);
+      else typeName('Oak');
+      act(() => {
+        field('tile').click();
+      });
+      h.elsewhere(image ? { image: 'textures/new.png' } : { name: 'Beech' });
+      await waitFor(() => {
+        expect(line()).toContain('changed elsewhere');
+      });
+      expect(field('name').value).toBe(image ? 'Wood' : 'Beech');
+      expect(field('tile').checked).toBe(true);
+      expect(document.querySelector('[data-tt-id="textureProperties.newImage"]')).toBeNull();
+      // Nothing is left to send.
+      act(() => {
+        field('ok').click();
+      });
+      await waitFor(() => {
+        expect(h.editorDone).toBe(1);
+      });
+      expect(sent(h, 'colour.swatch.set')).toEqual([]);
+      cleanup();
+    }
+  });
+
+  it('a change elsewhere of another field is shown and the draft kept', async () => {
+    const h = mount();
+    await loaded();
+    typeName('Oak');
+    await replace(h);
+    h.elsewhere({ deformable: true });
+    await waitFor(() => {
+      expect(field('deformable').checked).toBe(true);
+    });
+    expect([field('name').value, line()]).toEqual(['Oak', null]);
+    act(() => {
+      field('ok').click();
+    });
+    await waitFor(() => {
+      expect(h.editorDone).toBe(1);
+    });
+    expect(sent(h, 'colour.swatch.set')).toEqual([
+      { colourId: 'col_wood', styleId: 'sty_day', name: 'Oak', image: 'C:/art/oak.png' },
+    ]);
+  });
+
+  it('a change whose event is still on its way is not written over by OK', async () => {
+    const h = mount();
+    await loaded();
+    typeName('Oak');
+    h.elsewhere({ name: 'Beech' }, false);
+    act(() => {
+      field('ok').click();
+    });
+    await waitFor(() => {
+      expect(line()).toContain('changed elsewhere');
+    });
+    expect(field('name').value).toBe('Beech');
+    expect([sent(h, 'colour.swatch.set'), sent(h, 'colour.editor.close')]).toEqual([[], []]);
   });
 
   it('a refusal keeps the form open with its message; Cancel then sends nothing more', async () => {
