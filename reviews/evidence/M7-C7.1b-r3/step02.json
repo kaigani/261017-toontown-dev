@@ -1,0 +1,257 @@
+{
+  "step": 2,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "same field drops",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "unrelated swatch keeps draft",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "image conflict drops whole draft",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800G9VVDNV87V1WRDC3",
+    "day": "sty_01K7JJN8014JD3QYNJ015FFTKA",
+    "night": "sty_01K7JJN802JGX2HE9E93EGW5SH",
+    "Red": "col_01K7JJN803E0CEAG6A7XEDSY5P",
+    "Green": "col_01K7JJN8045ZGPFKCVZ6BGN54J",
+    "Glass": "col_01K7JJN805CA3JNDA33VNPCT6C",
+    "Fade": "col_01K7JJN80644AZBV6VPC18CV2G",
+    "Glow": "col_01K7JJN807VJ1RYZ0E619D8WYD",
+    "Tex": "col_01K7JJN808047GF03DV3P83D9E",
+    "el": "el_01K7JJN800TMVSQREWWSAATQ4C",
+    "drawing": "dr_01K7JJN800X2NDN4YC51B3H9YB",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_2EE37M98NYHFBSPCMCB8QF4DQH",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_VST6RS0D88T2K7DT1MXBSEC14W",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_2R968JATPTFCVXJTV4P6XPPCBA",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_0Y1J80SXQ6Q42D4R1QVQW3MD8Q",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_HATAZXD2V8YR1PKG531PACATDP"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "conflictBody": "Name\n\nWidth and height: 64 \u00d7 32 pixels\n\n Tile (zones painted afterwards repeat the image; off stretches it)\n Deformable by bones\nImage\nReplace image\u2026\n\nThe colour was changed elsewhere; your edit was dropped.\n\nCancel\nOK",
+  "textureControls": [
+    {
+      "id": "textureProperties",
+      "text": "Name Width and height: 64 \u00d7 32 pixels Tile (zones painted afterwards repeat the image; off stretches it) Deformable by bonesImageReplace image\u2026CancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.name",
+      "text": "",
+      "value": "Kept Draft",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "textureProperties.size",
+      "text": "Width and height: 64 \u00d7 32 pixels",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 54,
+        "width": 340,
+        "height": 17,
+        "top": 54,
+        "right": 350,
+        "bottom": 71,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.preview",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 53.734375,
+        "y": 163,
+        "width": 130,
+        "height": 130,
+        "top": 163,
+        "right": 183.734375,
+        "bottom": 293,
+        "left": 53.734375
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "text": "Replace image\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 191.734375,
+        "y": 270,
+        "width": 110.90625,
+        "height": 23,
+        "top": 270,
+        "right": 302.640625,
+        "bottom": 293,
+        "left": 191.734375
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 301,
+        "width": 55.984375,
+        "height": 23,
+        "top": 301,
+        "right": 306.65625,
+        "bottom": 324,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 301,
+        "width": 35.34375,
+        "height": 23,
+        "top": 301,
+        "right": 350,
+        "bottom": 324,
+        "left": 314.65625
+      }
+    }
+  ],
+  "imageConflictBody": "Name\n\nWidth and height: 64 \u00d7 32 pixels\n\n Tile (zones painted afterwards repeat the image; off stretches it)\n Deformable by bones\nImage\nReplace image\u2026\n\nThe colour was changed elsewhere; your edit was dropped.\n\nCancel\nOK",
+  "captures": [
+    "step02-draft.png"
+  ],
+  "pixelSamples": {
+    "draft": {
+      "chips": {},
+      "size": [
+        360,
+        600
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600
+      }
+    }
+  }
+}
