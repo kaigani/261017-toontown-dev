@@ -11,6 +11,8 @@ back ends unless one is named, each in an application of its own. The cases:
   slant handle. With the inside, each child's silhouette moves by its own distance on the screen (condition 3).
 - `slider …`: a parameter's slider on the effect's page.
 - `<tool> under <effect>`: a rectangle, a line or a brush stroke drawn on a child of the effect, and on a clip's mask.
+- `first <tool> under <effect>`: the same on a child whose drawing is empty, so the press finds nothing of it in the view (ruling
+  G-46 item 2), under a Blur, a Clipping and a Colour Transform.
 - `move under <effect>`: a child of the effect, and a clip's mask, moved with the Select tool.
 
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
@@ -82,6 +84,9 @@ def case_list() -> dict:
         ("shadow opacity", "dropShadow", {"colour": SHADE, "opacity": 100}, "opacity", 0.3),
         ("colour multiply", "colourTransform", {"multRed": 1.0}, "multRed", 0.2),
         ("flatten alpha", "colourTransform", {"multAlpha": 1.0, "flatten": True}, "multAlpha", 0.35),
+        ("shadow offset", "dropShadow", {"colour": SHADE, "opacity": 80}, "transform.x", 0.54),
+        ("shadow scale", "dropShadow", {"colour": SHADE, "opacity": 80}, "transform.scaleY", 0.66),
+        ("shadow skew", "dropShadow", {"colour": SHADE, "opacity": 80}, "transform.skew", 0.6),
         ("shake amplitude", "shake", {"axis": "xy", "amplitude": 0.0, "waveTime": 8}, "amplitude", 0.2),
     ):
         out[f"slider {name}"] = {"kind": "slider", "type": ty, "start": start, "param": param, "to": to}
@@ -89,6 +94,9 @@ def case_list() -> dict:
         for tool in ("rectangle", "line", "brush"):
             out[f"{tool} under {scope}"] = {"kind": "tool", "tool": tool, "scope": scope, "on": "near"}
         out[f"move under {scope}"] = {"kind": "move", "scope": scope, "on": "near"}
+    for scope in ("blur", "clip", "colour"):
+        for tool in ("rectangle", "brush"):
+            out[f"first {tool} under {scope}"] = {"kind": "tool", "tool": tool, "scope": scope, "on": "fresh"}
     out["rectangle on the mask"] = {"kind": "tool", "tool": "rectangle", "scope": "clip", "on": "mask"}
     out["move of the mask"] = {"kind": "move", "scope": "clip", "on": "mask"}
     return out
@@ -213,9 +221,13 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         sheet, red, green, ink = [await colour(*c) for c in (("sheet", "#F0E8D0FF"), ("near", "#C04020FF"), ("far", "#20A060FF"), ("ink", "#602080FF"))]
         await res("colour.current.set", {"colourId": ink})
 
-        async def element(name: str, box: tuple, fill: str, z: float) -> str:
+        async def element(name: str, box: tuple, fill: str | None, z: float) -> str:
             el = (await res("element.create", {"type": "drawing", "name": name}))["elementIds"][0]
             await res("element.drawing.create", {"elementId": el, "name": "1", "exposeFrom": 1, "exposeTo": 24})
+            if fill is None:
+                # An empty drawing: only its place.
+                await res("anim.transform.set", {"nodeIds": [el], "target": "static", "position": {"z": z}})
+                return el
             made = await res("draw.rectangle.add", {"elementId": el, "frame": 1, "from": {"x": box[0], "y": box[1]}, "to": {"x": box[2], "y": box[3]}, "layer": "new", "thickness": 4})
             await res("colour.paint.apply", {"objectIds": made["zoneIds"], "colourId": fill})
             if z:
@@ -224,9 +236,11 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
 
         # The sheet behind everything, the far child and its shadow too; the children each in their half of the view; the mask over a part of the near one.
         back = await element("Sheet", (-2400, -1600, 2400, 1600), sheet, -8)
-        boxes = {"near": (-260, -120, -60, 80), "far": (90, -120, 330, 100), "mask": (-300, -160, -110, 40)}
+        # The fresh one has no drawing: its box is where the tools go, across the mask's right edge.
+        boxes = {"near": (-260, -120, -60, 80), "far": (90, -120, 330, 100), "mask": (-300, -160, -110, 40), "fresh": (-250, -80, -70, 100)}
         ids = {"near": await element("Near", boxes["near"], red, 3), "far": await element("Far", boxes["far"], green, -4)}
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
+        ids["fresh"] = await element("Fresh", boxes["fresh"], None, 4)
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
         pen = (await res("tool.pen.list"))["currentBrushPenId"]
@@ -308,7 +322,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 await res("tool.active.set", {"toolId": "grabber"})
                 page.js("document.querySelector('[data-tt-id=\"properties.page.element\"]').click()")
             else:
-                await effect(*SCOPES[spec["scope"]], both)
+                await effect(*SCOPES[spec["scope"]], both + ([ids["fresh"]] if spec["on"] == "fresh" else []))
                 await res("app.context.set", {"elementId": ids[spec["on"]], "frame": 4})
                 if kind == "tool":
                     await res("tool.active.set", {"toolId": spec["tool"]})

@@ -55,6 +55,15 @@ project's close. It names its frame and scene, and a list of another frame or sc
 someone else the release is compared with what the press saw, and refused with a visible line when it differs (the
 gesture rule, E-23).
 
+*The kernel compares, not the window* (ruling G-46 item 1). A slider's press asks `fx_preview {effectId, frame, press: true}` and gets a number.
+The kernel keeps, under that number, the effect as it was found: its values, animation, frames and what the scene gestures compare, without
+revisions, so a change and its undo are no change. That stays when the hold is cleared, until the release or the next press. The release
+is the ordinary command with the number beside it, host data as the colour editor's session is: no parameter, and no MCP client can name
+one. In the release's own call the kernel refuses (`gesture.targetChanged`) an effect that differs from the press's, another current
+frame, or a press it no longer knows, and changes nothing. A later move makes no new comparison point, and another effect's change refuses nothing.
+A slider held by a key follows the same rule. The window sends press, values and release in their order, one at a time (`HeldEffect`), and
+compares nothing itself.
+
 ## 3. Creating effects
 
 **The Effect tools palette** (`effectTools`; live, owner text removed). Its buttons are commands, not modes:
@@ -123,13 +132,19 @@ parameter can be animated come from `fx.types.get`, so a field and the kernel's 
   slider previews while it moves and commits once at the release; a slider moved by keys commits when the key is
   released. A field whose bounds are far apart for a slider (Wave Time and Half-life, to 999) has a slider to 60 and the
   field to the bound.
+- **The shadow's numbers** (ruling G-46 item 3): Offset X and Y, Scale X and Y and Skew are sliders too. A move holds `fx.dropShadow.transform.set` through
+  `fx_preview`, as a handle's drag does, and the release is one commit under the rule of §2. The sliders reach -12 to 12 fields, -4 to 4 without
+  resting on 0, and -80 to 80 degrees; the fields keep their own bounds.
 - **Refused values**: the shared numeric field (D-61) goes back to the kernel's value and says the allowed least and most under
   it. A slide that came to nothing says why under its row as well as on the status line, because a panel in a window of its
   own has none.
 - **Outside the effect's span** the page shows the nearest frame's values and says which frame they are from. An edit goes there
   (06 line 248).
 - **During playback** the page reads nothing for a frame; it reads once when playback stops (E-84 item 3). It joins the allow-list
-  of `playbackRenders.test.tsx` with that reason.
+  of `playbackRenders.test.tsx` with that reason. The preset grid below the fields does not change with the frame and does not render for it.
+  *Found by that test:* every surface that shows commands rendered again when any other surface's answers changed, because they share one map of
+  answers. A surface now renders for its own references only (`shell/useAvailability.ts`), and the keyframe button asks for the frame its values
+  are of, so a played frame asks the kernel nothing.
 
 ### 5.2 Keyframes and the function editor
 
@@ -176,6 +191,16 @@ active. The kernel gives the furniture in the scene answer, as it gives the tran
 
 - **Constrain** keeps a move or a skew on one axis, and a corner's scale on one factor for both. Escape or a secondary click
   cancels; nothing is sent.
+- *The secondary click* (ruling G-46 item 5). While the first button is down a browser tells a second one as a move whose `buttons` hold both, not as a
+  press, and the menu event comes after it. The Camera, Top and Side views now have one rule for whatever a scene tool holds:
+  the secondary press cancels it as Escape does, no menu opens, and the first button's release sends nothing. For each gesture:
+
+  | Held | What the spec names as its cancel | Before | Now |
+  |---|---|---|---|
+  | a shadow's handle | Escape or a secondary click (06 line 349) | the drag went on; its release committed | cancelled |
+  | the transform box and the other scene tools | Escape (05 line 399) | the same | cancelled |
+  | the bone tools, the motion points | no secondary click named | the same | cancelled, by the same rule |
+  | a drawing tool's stroke, a pan, a zoom | nothing | the stroke or pan goes on, no menu | unchanged |
 - The release sends one `fx.dropShadow.transform.set {effectId, matrix}`.
 - **A click inside the box** (G-30 condition 4) is a press and release that `gesture::is_click_path` calls a click. It picks what is under
   it, as a click inside the transform box does: M4's rule, "a click picks content, also inside the selection's box"
@@ -365,6 +390,10 @@ says "Effects not shown" with the refusal's line. An empty picture, or one of an
   is itself a mask, or is made wholly clear by a colour: the window does not read back which pixels a mask hides.
   Held ink covers each sample once, by the stencil that skins use, so a half-clear colour does not darken where its triangles overlap. An
   element the picture does not show itself (a mask's, one that only casts a shadow) keeps its box and handles while it is selected.
+- *The first stroke* (ruling G-46 item 2). A current drawing that has nothing to draw yet (new, empty at this frame, or not exposed) keeps its place
+  in the tree: a stand, `{current: true, copy?, colour?}` without an `entry`, in its scopes, also inside a mask. Held ink goes there, and nothing else
+  draws for it. It is sent only when an effect acts on the scene and the current drawing has no entry, so every other answer is unchanged
+  (`docs/canvas-format.md` §24.1, R31).
 - The Drawing view shows no effects, so nothing changes there.
 
 ### 7.6 Budgets (measured with the code, then stated; F-39, G-21 item 2)
@@ -429,6 +458,10 @@ Every command that rasterises, its worst case found, and what another caller wai
 mostly the search through 1,200 strokes, as before this milestone; a press in the Camera view does the same search on the document thread and
 keeps it (a note for M11).
 
+**When the project changes meanwhile** (ruling G-46 item 4): a picture made of a project that was closed or replaced is not the answer. The call is planned
+again on the document thread and its work runs off it again, within the same time limit and keeping its place among the two. The
+document thread never makes such a picture itself.
+
 **What still holds the thread:** a picture inside `edit.batch` is made in place, because a batch is one step of the document from its
 first command to its last. The motion blur's running sum, which would shorten its 6.4 s, is an M11 item (G-31).
 
@@ -451,13 +484,16 @@ lists.
 | The answer's tree | `c72b_window` (one new builder binary, `check properties`): every scope, spans, loops, effects off, current on top, skins in a shadow, bounds; the same list as `fx.renderList.get {quality: draft}` |
 | The preview | the window's answer with a preview equals the one after the commit, for every parameter; cleared by each of §2's causes, one test each; with a preview held, each other answer of §2 equals the one before it, byte for byte |
 | Shadow handles | kernel gesture tests for each handle, constrained and not; three-way rows (D-32); the argument sweep's gesture cases |
+| The press and its release | a change after the last move, while a preview is out, with a move after it, and a change with its undo; another effect's change; another frame; a press replaced; both commands; no agent's call names a press |
+| The secondary click | `secondaryClick.test.tsx`: the mounted view, the browser's own order of events on both systems; a drawing tool as the control |
+| The first stroke | `c72b_window`, `first_stroke`: ten scenes, each with two kinds of empty drawing, the stand where the stroke's entry comes; a corpus file; pixel rows under a Blur, a Clipping and a Colour Transform |
 | The walk | Vitest with the recording back end; format corpus, valid and invalid |
 | **The pixels** | `scripts/c72b-effect-views.py`, both back ends with no fallback: each scope alone, every scope nested, at three zooms, over fills, strokes and translucent areas, against the final renderer, at §7.3's tolerances. Controls that must fail: the effect off, the blur at half its radius, the silhouette without its opacity. A slider's held picture against the released one |
 | The fallback | both causes, started and ended through the hooks; the label is in the view, the picture is the final renderer's, the overlays are over it; a refusal of the final renderer |
 | Working under an effect | pixel rows for a stroke under each scope, held against released, and a move of a mask's element |
 | Pages, palette, presets | Vitest for each field, refusal and reason; D-39 rows for each control in a new `effects` share of `colour gui` (G-4), OS and MCP forms; D-44 flows for Save as Preset and its conflict, Rename, Delete, Import, Export |
 | Layout | every page, the palette, the preset grid and the dialogs join `--layout-check` at 100 and 150 percent, at the panel's default width; captures of each, looked at, in the handoff |
-| Playback | `playbackRenders.test.tsx`; the answer's budget with effects |
+| Playback | `playbackRenders.test.tsx`, with the default arrangement and with an effect's page shown; the answer's budget with effects |
 
 ## 10. Order of work
 

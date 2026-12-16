@@ -866,6 +866,46 @@ class Table:
             raise RuntimeError(times["error"])
         return f"a real drag through {len(pts)} points" + (f" with {'+'.join(mods)} held" if mods else "")
 
+    async def cancelled_gesture(self, view: str, by: tuple, at) -> str:
+        """A real drag from `at` by `by` (view pixels), the secondary button clicked while the first is down, the drag
+        moved on and let go (ruling G-46 item 5). Both buttons are let go whatever happens. Fails when a menu opens."""
+        box = self.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                          " if (!e) return null; const b = e.getBoundingClientRect(), x = b.x + %f, y = b.y + %f;"
+                          " return {x, y, dpr: window.devicePixelRatio || 1,"
+                          " reachable: e.contains(document.elementFromPoint(x, y))}; })()" % (json.dumps(f"{view}.canvas"), *at))
+        if not box or not box["reachable"]:
+            raise RuntimeError(f"the point {at} of {view} is absent or covered: {box}")
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        to = lambda f: u32.SetCursorPos(int(origin.x + (box["x"] + by[0] * f) * box["dpr"]),  # noqa: E731
+                                        int(origin.y + (box["y"] + by[1] * f) * box["dpr"]))
+        menu = lambda: self.cdp.js("document.querySelector('[role=menu]')?.getAttribute('data-tt-id') ?? null")  # noqa: E731
+        to(0)
+        time.sleep(0.15)
+        e6._send_button(True)
+        try:
+            for i in range(1, 7):
+                time.sleep(0.04)
+                to(i / 8)
+            await asyncio.sleep(0.4)
+            _send_right(True)
+            time.sleep(0.06)
+            _send_right(False)
+            await asyncio.sleep(0.4)
+            opened = menu()
+            for i in (7, 8):
+                time.sleep(0.04)
+                to(i / 8)
+        finally:
+            _send_right(False)
+            e6._send_button(False)
+        await asyncio.sleep(0.4)
+        opened = opened or menu()
+        if opened:
+            raise RuntimeError(f"the secondary click of a cancelled drag opened {opened}")
+        return f"a real drag from {[round(c) for c in at]} in {view}, the secondary button clicked while it was held, then let go; no menu"
+
     async def press_key(self, action) -> str:
         # ("key", vk, keys) or ("key", vk, keys, view) or ("key", vk, keys, view, mods): the canvas focused before the
         # key (D-83 item 3: the Camera view), and the modifier keys held (M5 E-82 item 7: Alt+Shift+.).
@@ -3997,6 +4037,24 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "disabled": None, "osOnly": True, "family": "scene", "after": peg_only_off,
                  "mcpReason": "the status line is the window's: an agent's press answers the refusal to the agent"})
 
+    # Ruling G-46 item 5 (M7 C7.2b): a secondary click while a scene tool holds something cancels it as Escape does. The
+    # same press without it commits: the rows above and below, and the three-way rows, drag these same places.
+    second_reason = "the secondary click during a drag is the person's; an agent's gesture is sent whole"
+
+    async def transform_tool():
+        await cmd("anim.tool.set", {"tool": "transform"})
+        await asyncio.sleep(0.4)
+
+    async def box_cancelled():
+        return await t.cancelled_gesture("cameraView", (40, -20), hand["centre"])
+
+    rows.append({"name": "Camera view › the transform box held, a secondary click: cancelled, nothing sent, no menu",
+                 "spec": "05 line 399 (cancel), 06 line 349; ruling G-46 item 5",
+                 "action": ("none",), "custom": box_cancelled, "expect": None, "label": None,
+                 "setup": tree_setup(camera_unsqueezed, plain_display, detach_ann, ann_square, ann_box_centre, transform_tool),
+                 "state": ann_static_and_status, "effect": lambda b, a, k: a["static"] == b["static"],
+                 "disabled": None, "osOnly": True, "family": "scene", "mcpReason": second_reason})
+
     # ----- M6 C6.3b (05 §13.4; design note 13 §8): the bone tools' gestures in the Camera view, in both forms: a real drag
     # (the OS form) and an agent's pointer gesture played by the window (the MCP form); the commands each commits are
     # the window's record (the canvas summary's lastGesture), checked against the gesture table's row for the tool
@@ -4162,6 +4220,15 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "expect": (command, {}), "match": match, "undoOf": command,
                      "setup": scene_setup(rigged(tool, selected, zone)), "state": rig_state, "effect": effect,
                      "after": rig_gone, "disabled": None, "family": "scene"})
+
+    async def tip_cancelled():
+        return await t.cancelled_gesture("cameraView", (30, -40), await handle_at("boneTip"))
+
+    rows.append({"name": "Camera view › a bone's tip handle held (Bone setup), a secondary click: cancelled, nothing sent, no menu",
+                 "spec": "05 §13.4; ruling G-46 item 5", "action": ("none",), "custom": tip_cancelled, "expect": None,
+                 "label": None, "setup": scene_setup(rigged("boneSetup", "hand")), "state": rig_state,
+                 "effect": lambda b, a, k: a["bones"] == b["bones"], "after": rig_gone, "disabled": None,
+                 "osOnly": True, "family": "scene", "mcpReason": second_reason})
 
     # Ruling F-113 (SI-246): after an Alt drag with the Bone creator, Windows' menu bar does not take the next key: a real
     # Alt drag, then the real key Shift+R in the Camera view changes the tool (with the menu bar awake the key would go
@@ -7601,6 +7668,19 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "mcpReason": "the page shown is the window's answer to the person's own click; an agent's selection "
                               "changes no page (F-101 item 2)"})
 
+    async def point_cancelled():
+        at = (await motion_key_point())[0]
+        return await t.cancelled_gesture("topView", (24, 8), at)
+
+    async def path_state():
+        return {"points": json.dumps((await cmd("anim.path.get", {"nodeId": ctx["p"]})).get("points") or [], sort_keys=True)}
+
+    rows.append({"name": "Top view › a motion point held, a secondary click: cancelled, nothing sent, no menu",
+                 "spec": "05 §9.4; ruling G-46 item 5", "action": ("none",), "custom": point_cancelled, "expect": None,
+                 "label": None, "setup": motion_click_setup(), "state": path_state,
+                 "effect": lambda b, a, k: a == b, "after": motion_click_after, "disabled": None, "osOnly": True,
+                 "family": "scene", "mcpReason": second_reason})
+
     # Ruling F-107 item 1 (SI-245; 05 lines 702, 457): two motion points selected by real clicks in the Top view (a click
     # on the keyframe at 6, a Shift-click on the one at 12), then the Tension slider: both change, one step; and Delete:
     # both removed.
@@ -9952,6 +10032,8 @@ FX_SHADOW = (
     ("scaleY", "Scale Y", "0.5", {"scale": {"x": 1, "y": 0.5}}, None),
     ("skew", "Skew", "20", {"skew": 20}, "95"),
 )
+#: Their sliders (ruling G-46 item 3): the least and the most, and the share of the way a row slides to.
+FX_SHADOW_SLIDERS = {"x": (-12, 12, 0.56), "y": (-12, 12, 0.45), "scaleX": (-4, 4, 0.72), "scaleY": (-4, 4, 0.56), "skew": (-80, 80, 0.6)}
 
 
 async def effects_rows(t: Table, bob: str) -> list:
@@ -10211,8 +10293,9 @@ async def effects_rows(t: Table, bob: str) -> list:
                          "effect": (lambda p_: lambda b, a, k: a["curve"] == [ctx["fx"], p_]
                                     and present("functionEditor"))(param)})
 
-    # Escape while the slider is held gives the value back; another's change of the same value meanwhile ends the drag
-    # with a line under it (E-23): nothing is sent by either.
+    # Escape while the slider is held gives the value back and sends nothing. After another's change of the same effect
+    # meanwhile the release is sent with its press, and the kernel refuses it with a line under the slider (E-23; ruling
+    # G-46 item 1): the other's value stays and no step of the person's is made.
     async def escape_held():
         key(0x1B)
         await asyncio.sleep(0.3)
@@ -10224,8 +10307,9 @@ async def effects_rows(t: Table, bob: str) -> list:
         await cmd("fx.params.set", {"effectId": ctx["fx"], "values": {"radius": 55}, "frame": 5})
         await asyncio.sleep(0.8)
     rows.append({**on_page, "name": "Effect page › Radius (slider, the value changed meanwhile)",
-                 "spec": f"{set_spec}; E-23", "custom": slid("radius", 0.7, agent_changes),
-                 "setup": effect("blur", {"radius": 30}), "expect": None,
+                 "spec": f"{set_spec}; E-23; ruling G-46 item 1", "custom": slid("radius", 0.7, agent_changes),
+                 "setup": effect("blur", {"radius": 30}), "expect": ("fx.params.set", {}),
+                 "sentMatch": lambda sent, b: [c.get("command") for c in sent] == ["fx.params.set"],
                  "expectSteps": [["Change Effect Parameters", "agent"]],
                  "effect": lambda b, a, k: a["values"]["radius"] == 55 and present("properties.effect.radius.slider.problem")})
 
@@ -10276,12 +10360,38 @@ async def effects_rows(t: Table, bob: str) -> list:
     # ----- a shadow's place (06 §3.4; design note 5 §6) ----------------------------------------------------------------
     move_spec = f"{spec_line('fx.dropShadow.transform.set')}; 06 §3.4"
     moved = lambda b, a, k: a["values"]["transform"] != b["values"]["transform"]  # noqa: E731
+
+    def shadow_slid(sends, lo, hi, to):
+        """One command with the typed row's members; the slid number near `to`, the other of a pair as it was."""
+        (member, typed_), = sends.items()
+        rest = {"offset": 0, "scale": 1}.get(member)
+
+        def match(sent, before):
+            if [c.get("command") for c in sent] != ["fx.dropShadow.transform.set"]:
+                return False
+            p = dict(sent[0].get("params") or {})
+            got = p.pop(member, None)
+            if p != {"effectId": ctx["fx"]}:
+                return False
+            near = lambda v: num(v) and abs((v - lo) / (hi - lo) - to) <= 0.06  # noqa: E731
+            if rest is None:
+                return near(got)
+            other = next(k for k, v in typed_.items() if v == rest)
+            return isinstance(got, dict) and set(got) == {"x", "y"} and got[other] == rest and near(got["y" if other == "x" else "x"])
+        return match
+
     for part, label, text, sends, bad in FX_SHADOW:
         ident = f"properties.effect.transform.{part}"
         rows.append({**on_page, "name": f"Effect page › {label} (typed)", "spec": move_spec, "custom": typed(ident, text),
                      "setup": effect("dropShadow", {"transform": {"xAxis": {"x": 1, "y": 0}, "yAxis": {"x": 0, "y": 1},
                                                                   "origin": {"x": 0, "y": 0}}}),
                      "expect": (lambda s_: lambda b: ("fx.dropShadow.transform.set", {"effectId": ctx["fx"], **s_}))(sends),
+                     "undoOf": "fx.dropShadow.transform.set", "effect": moved})
+        lo, hi, to = FX_SHADOW_SLIDERS[part]
+        rows.append({**on_page, "name": f"Effect page › {label} (slider)", "spec": f"{move_spec}; ruling G-46 item 3",
+                     "custom": slid(f"transform.{part}", to), "setup": effect("dropShadow", {"transform": {
+                         "xAxis": {"x": 1, "y": 0}, "yAxis": {"x": 0, "y": 1}, "origin": {"x": 0, "y": 0}}}),
+                     "expect": ("fx.dropShadow.transform.set", {}), "sentMatch": shadow_slid(sends, lo, hi, to),
                      "undoOf": "fx.dropShadow.transform.set", "effect": moved})
         for kind, wrong in (("invalid", "abc"), ("out of range", bad)) if bad else ():
             rows.append({**on_page, "name": f"Effect page › {label} ({kind})", "spec": f"{move_spec}; D-61",
@@ -10295,6 +10405,52 @@ async def effects_rows(t: Table, bob: str) -> list:
                                                               "origin": {"x": 3, "y": 1}}}),
                  "expect": lambda b: ("fx.dropShadow.transform.set", {"effectId": ctx["fx"], "reset": True}),
                  "undoOf": "fx.dropShadow.transform.set", "effect": moved})
+
+    # A handle of the shadow held in the Camera view, a secondary click: cancelled (06 line 349; ruling G-46 item 5).
+    async def shadow_seen():
+        await cmd("window.panel.set", {"panelId": "cameraView", "visible": True, "floating": False, "focus": True})
+        await cmd("view.active.set", {"viewId": "cameraView"})
+        await cmd("view.transform.reset", {"viewId": "cameraView"})
+        await cmd("anim.tool.set", {"tool": "transform"})
+        await asyncio.sleep(0.6)
+
+    def shadow_handles():
+        v = t.cdp.js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]')?.getAttribute('data-tt-value') ?? '{}'")
+        try:
+            return (json.loads(v or "{}").get("shadow") or {}).get("handles") or []
+        except ValueError:
+            return []
+
+    async def shadow_over_square():
+        made = await cmd("element.create", {"type": "drawing", "name": "D39 Cast"})
+        ctx["cast"] = (made.get("elementIds") or [None])[0]
+        await cmd("element.drawing.create", {"elementId": ctx["cast"], "name": "1", "exposeFrom": 1, "exposeTo": 24})
+        await cmd("draw.rectangle.add", {"elementId": ctx["cast"], "frame": 5, "from": {"x": -60, "y": -40}, "to": {"x": 60, "y": 40},
+                                         "layer": "new"})
+        await effect("dropShadow")()
+        await cmd("element.parent.set", {"elementIds": [ctx["cast"]], "parentId": ctx["fx"]})
+        await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 5})
+        await shadow_seen()
+
+    async def cast_gone():
+        with contextlib.suppress(Exception):
+            await cmd("element.delete", {"elementIds": [ctx["cast"]]})
+        with contextlib.suppress(Exception):
+            await cmd("anim.tool.set", {"tool": "select"})
+
+    async def handle_cancelled():
+        for _ in range(40):
+            corner = next((h["at"] for h in shadow_handles() if h["kind"] == "corner" and h["index"] == 1), None)
+            if corner:
+                return await t.cancelled_gesture("cameraView", (34, -22), corner)
+            await asyncio.sleep(0.25)
+        raise RuntimeError("the Camera view shows no handles of the shadow")
+
+    rows.append({**base, "name": "Camera view › a shadow's handle held, a secondary click: cancelled, nothing sent, no menu",
+                 "spec": "06 line 349; ruling G-46 item 5", "action": ("none",), "custom": handle_cancelled,
+                 "setup": shadow_over_square, "after": cast_gone, "expect": None, "label": None, "osOnly": True,
+                 "mcpReason": "the secondary click during a drag is the person's; an agent's gesture is sent whole",
+                 "effect": lambda b, a, k: a["values"] == b["values"] and bool(b["values"].get("transform"))})
 
     # ----- the keyframe buttons and the loops (06 §2.6, §4.1) ----------------------------------------------------------
     rows.append({**on_page, "name": "Effect page › Add Keyframe", "spec": f"{spec_line('fx.keyframe.add')}; 06 §4.1",

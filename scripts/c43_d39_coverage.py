@@ -606,6 +606,8 @@ COVERAGE: dict[str, dict] = {
        for p, (label, options) in FX_CHOICES.items() for v, choice in options.items()},
     **{f"properties.effect.transform.{p}": {"rows": [f"Effect page › {label} (typed)"]} for p, label in (
         ("x", "Offset X"), ("y", "Offset Y"), ("scaleX", "Scale X"), ("scaleY", "Scale Y"), ("skew", "Skew"))},
+    **{f"properties.effect.transform.{p}.slider": {"rows": [f"Effect page › {label} (slider)"]} for p, label in (
+        ("x", "Offset X"), ("y", "Offset Y"), ("scaleX", "Scale X"), ("scaleY", "Scale Y"), ("skew", "Skew"))},
     "properties.effect.transform.reset": {"rows": ["Effect page › Reset Position"]},
     "properties.effect.key": {"rows": ["Effect page › Add Keyframe", "Effect page › Remove Keyframe"]},
     "properties.effect.key.previous": {"rows": ["Effect page › Previous keyframe"]},
