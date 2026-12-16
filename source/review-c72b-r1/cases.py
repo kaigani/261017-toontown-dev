@@ -455,4 +455,17 @@ async def run_case(t,n):
         for el in (await c('element.list',{}))['elements']:
             if el['type']=='drawing':await c('xsheet.columnWidth.set',{'elementId':el['id'],'width':40})
         await asyncio.sleep(.4);r=t.rect('xsheet.grid');t.move(min(r['right'],t.js('innerWidth'))-12,r['y']+12);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.3);t.rec('emptyGridMenu',t.tree('xsheet.gridMenu'));await t.shot('sheetMenus',None);L.key(0x1b,h=t.handle)
+    elif n==17:
+        for route in ['native','row']:
+            await reopened(t);await c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});t.click('properties.page.toolOptions')
+            if route=='native':D.choose_menu(['Element','Add','Blur'])
+            else:
+                await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4);t.click('timeline.row.'+t.ids['Bob'],right=True);t.click('timeline.rowMenu.timeline.row.add.blur')
+            await asyncio.sleep(.6);t.rec(route+'current',await c('app.state.get',{}));t.rec(route+'page',t.tree('properties'));t.check(route+' creation shows effect page',t.js('!!'+t.q('properties.effect')));await t.shot(route+'Page','properties')
+    elif n==22:
+        fx=(await c('fx.create',{'type':'clipping','duration':24}))['effectIds'][0];await c('app.context.set',{'elementId':fx,'frame':4});await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await c('timeline.effectParameterRows.set',{'elementId':fx,'visible':True});await asyncio.sleep(.7)
+        t.click('effectTools.parameterRows');await asyncio.sleep(.5);before=await c('fx.paramRows.get',{});t.rec('hidden',before)
+        await c('project.saveAs',{'path':str(RUNTIME/'rows.animpkg'),'onExists':'overwrite'});await c('project.open',{'path':str(RUNTIME/'rows.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(1)
+        after=await c('fx.paramRows.get',{});t.rec('reopened',after);t.check('parameter visibility persists',before==after)
+        await c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.5);t.click('effectTools.parameterRows');await asyncio.sleep(.5);t.rec('shown',await c('fx.paramRows.get',{}));t.check('parameter rows toggle on',next(r for r in (await c('fx.paramRows.get',{}))['effects'] if r['effectId']==fx)['visible']);await t.shot('timeline',None)
     else:raise RuntimeError('case not implemented')
