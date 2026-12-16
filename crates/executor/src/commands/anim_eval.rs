@@ -20,6 +20,8 @@ use tt_vector::geom::Rect;
 use super::anim_common::{
     P2, P3, check_channel, eval_error, evaluable, evaluator, frame_invalid, node, node_id, not_found, scene_frame,
 };
+use super::render_list::moved_by;
+use super::render_tree::{output_camera, shift_above};
 use super::timing::err;
 use crate::app::AppContext;
 use crate::cx::Cx;
@@ -267,6 +269,11 @@ fn world_corners(world: &Mat4, r: &Rect) -> [[f64; 3]; 4] {
     [at(r.min_x, r.min_y), at(r.max_x, r.min_y), at(r.max_x, r.max_y), at(r.min_x, r.max_y)]
 }
 
+/// A point of the scene displaced by `d` fields.
+fn shifted(p: [f64; 3], d: [f64; 3]) -> [f64; 3] {
+    [p[0] + d[0], p[1] + d[1], p[2] + d[2]]
+}
+
 fn screen_part(view: &CameraView, world: &Mat4, corners: Option<&[[f64; 3]; 4]>, shown: bool) -> ScreenPart {
     let origin = world.translation();
     let projected = view.project(origin);
@@ -381,14 +388,18 @@ fn node_eval(
     let camera = camera.cloned().or_else(|| scene_camera(doc, id));
     let screen = match camera.filter(|_| want_screen) {
         Some(c) => {
-            let view = ev.camera(&c, frame).map_err(eval_error)?;
+            // Output pixels are the picture's: the camera and the element where the Shakes above each have them (05
+            // line 70; ruling G-40 item 1). The world part and the bounds stay where the element is without them.
+            let view = output_camera(doc, ev, &c, frame)?;
+            let shift = shift_above(doc, ev, id, frame)?;
             let content_kind = e.element_type().is_cell_based();
             let shown = if content_kind {
                 corners.is_some() && !hidden(doc, e) && *e.element_type() != ElementType::Annotation
             } else {
                 true
             };
-            Some(screen_part(&view, &world, corners.as_ref(), shown))
+            let corners = corners.map(|c| c.map(|p| shifted(p, shift)));
+            Some(screen_part(&view, &moved_by(&world, shift), corners.as_ref(), shown))
         }
         None => None,
     };
@@ -522,7 +533,8 @@ pub(crate) fn anim_projection_get(cx: &mut Cx, p: ProjectionParams) -> Result<Pr
         }
     };
     let mut ev = evaluator(&doc, "projecting");
-    let view = ev.camera(&camera, frame).map_err(eval_error)?;
+    // The picture's camera (ruling G-40 item 1): a given point is one of the scene's, and nothing displaces it.
+    let view = output_camera(&doc, &mut ev, &camera, frame)?;
     let mut points = Vec::new();
     for q in p.points.iter().flatten() {
         ev.charge(1)?;
@@ -542,7 +554,8 @@ pub(crate) fn anim_projection_get(cx: &mut Cx, p: ProjectionParams) -> Result<Pr
         let id = node_id(cx, r)?;
         evaluable(&doc, &id)?;
         let e = node(&doc, &id)?;
-        let world = ev.world(&id, frame).map_err(eval_error)?;
+        let shift = shift_above(&doc, &mut ev, &id, frame)?;
+        let world = moved_by(&ev.world(&id, frame).map_err(eval_error)?, shift);
         let corners = content_box(&doc, e, frame, &mut memo)?.map(|c| world_corners(&world, &c));
         let shown = if e.element_type().is_cell_based() {
             corners.is_some() && !hidden(&doc, e) && *e.element_type() != ElementType::Annotation

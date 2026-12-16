@@ -178,6 +178,20 @@ pub(crate) fn picture_camera(
     Ok(CameraView::new(&moved_by(&world, shift), still.fov, f64::from(width), f64::from(height)))
 }
 
+/// [`picture_camera`] of a whole output picture: what a point of the scene's output pixel is asked of (05 line 70).
+///
+/// # Errors
+/// The evaluator's typed refusals.
+pub(crate) fn output_camera(
+    doc: &Document,
+    ev: &mut Evaluator<'_, CommandError>,
+    camera: &Id,
+    frame: f64,
+) -> Result<CameraView, CommandError> {
+    let still = ev.camera(camera, frame).map_err(eval_error)?;
+    picture_camera(doc, ev, camera, frame, true, (still.width as u32, still.height as u32))
+}
+
 /// A shadow transform (fields, the effect's own space) as a map of the scene, for an effect with world matrix `world`;
 /// `None` when it flattens the shadow to a line or a point.
 pub(crate) fn shadow_map(world: &Mat4, t: &AxesTransform) -> Option<Mat4> {

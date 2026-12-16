@@ -21,3 +21,5 @@ mod c72a_goldens;
 mod c72a_keyframes;
 #[path = "c72/params.rs"]
 mod c72a_params;
+#[path = "c72/output_pixels.rs"]
+mod c72a_output_pixels;
