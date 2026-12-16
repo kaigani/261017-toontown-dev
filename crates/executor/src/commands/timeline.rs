@@ -547,6 +547,35 @@ pub(crate) struct RowKeyframe {
     segment_after: String,
 }
 
+/// When the effect of a row acts in the interactive views (06 §2.7: a row whose effect does nothing has a dimmed icon).
+#[derive(Debug, Serialize, JsonSchema)]
+pub(crate) struct RowEffect {
+    /// Whether it acts at `currentFrame`.
+    active: bool,
+    /// The frames it acts at; `null` when it acts at none.
+    frames: Option<RowSpan>,
+    /// Why it does not act at `currentFrame`: `switchedOff` (`fx.allEffects.set`), `hidden` (itself or a row above it),
+    /// `parametersHidden` (one of its parameter elements), `outsideItsFrames`.
+    why: Option<&'static str>,
+}
+
+/// Frames, both ends included.
+#[derive(Debug, Clone, Copy, Serialize, JsonSchema)]
+pub(crate) struct RowSpan {
+    start: u32,
+    end: u32,
+}
+
+impl RowEffect {
+    fn at(frame: u32, shown: bool, hidden: bool, parameters_hidden: bool, span: RowSpan) -> Self {
+        let never = [(!shown, "switchedOff"), (hidden, "hidden"), (parameters_hidden, "parametersHidden")];
+        let never = never.into_iter().find(|(is, _)| *is).map(|(_, why)| why);
+        let outside = (frame < span.start || frame > span.end).then_some("outsideItsFrames");
+        let why = never.or(outside);
+        Self { active: why.is_none(), frames: never.is_none().then_some(span), why }
+    }
+}
+
 /// One Timeline row (04 §17.5).
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -565,6 +594,9 @@ pub(crate) struct Row {
     bar: Option<RowBar>,
     keyframes: Vec<RowKeyframe>,
     child_keyframe_frames: Vec<u32>,
+    /// Of an effect: when it acts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    effect: Option<RowEffect>,
     /// Sound clips (M8; empty until then).
     #[serde(skip_serializing_if = "Option::is_none")]
     clips: Option<Vec<Value>>,
@@ -692,6 +724,16 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
     // grew with the square of the rows; the CI ratio of 1,000 to 10 elements caught it on macOS, run 45139823182). With
     // the reported `len` above that is two walks per query, a constant.
     let scene_length = doc.scene_length(sc);
+    let (frame, effects_shown) = (cx.app().frame, super::anim_display::effects_shown(cx));
+    // The effects with a hidden parameter element, whether or not the parameter rows are listed.
+    let hidden_slots: BTreeSet<&Id> = placed
+        .iter()
+        .filter(|q| {
+            doc.element(&q.id)
+                .is_some_and(|e| *e.element_type() == ElementType::EffectParameter && !*e.visible_in_scene())
+        })
+        .filter_map(|q| q.parent.as_ref())
+        .collect();
     let mut hidden: BTreeMap<Id, bool> = BTreeMap::new();
     let mut parent_of: BTreeMap<Id, Option<Id>> = BTreeMap::new();
     let mut keyed: BTreeMap<Id, Vec<u32>> = BTreeMap::new();
@@ -747,6 +789,12 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
             bar,
             keyframes,
             child_keyframe_frames: Vec::new(),
+            effect: e.element_type().is_effect().then(|| {
+                let start = e.start().unwrap_or(1);
+                let span = RowSpan { start, end: start.saturating_add(e.duration().unwrap_or(1).max(1) - 1) };
+                let off = hidden_slots.contains(&q.id);
+                RowEffect::at(frame, effects_shown, parent_hidden || !*e.visible_in_scene(), off, span)
+            }),
             clips: (*e.element_type() == ElementType::Sound).then(Vec::new),
         });
     }

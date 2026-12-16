@@ -141,3 +141,55 @@ fn a_sound_dropped_on_a_mask_is_refused_with_the_reason_and_nothing_moves() {
     assert_eq!(steps_now(), before);
     assert_eq!(parent(&h, &steps), Value::Null);
 }
+
+/// An effect's row says when it acts and why it does not (06 §2.7; design note 5 §4, ruling G-43), and the picture agrees.
+#[test]
+fn an_effects_row_says_when_it_acts() {
+    let h = squares();
+    let (clip, mask) = clip(&h);
+    ok(&h, "element.timing.set", json!({ "elementIds": [clip], "start": 5, "duration": 8 }));
+    let says = |frame: i64| {
+        ok(&h, "timeline.currentFrame.set", json!({ "frame": frame }));
+        let r = rows(&h).into_iter().find(|r| r["elementId"] == json!(clip)).unwrap();
+        r["effect"].clone()
+    };
+    let span = json!({ "start": 5, "end": 12 });
+    for (frame, active) in [(4, false), (5, true), (12, true), (13, false)] {
+        let why = if active { Value::Null } else { json!("outsideItsFrames") };
+        assert_eq!(says(frame), json!({ "active": active, "frames": span, "why": why }), "{frame}");
+        let d = ok(&h, "fx.params.get", json!({ "effectId": clip, "frame": frame }))["derived"]["active"].clone();
+        assert_eq!(d, json!(active), "fx.params.get at {frame}");
+    }
+    let never = |why: &str| json!({ "active": false, "frames": null, "why": why });
+    let show = |id: &str, on: bool| {
+        let p = json!({ "elementIds": [id], "scope": "scene", "visible": on });
+        ok(&h, "element.visibility.set", p);
+    };
+    show(&mask, false);
+    assert_eq!(says(6), never("parametersHidden"));
+    // Also while the parameter rows are not listed.
+    ok(&h, "timeline.effectParameterRows.set", json!({ "visible": false }));
+    assert!(rows(&h).iter().all(|r| r["elementId"] != json!(mask)));
+    assert_eq!(says(6), never("parametersHidden"));
+    show(&clip, false);
+    assert_eq!(says(6), never("hidden"));
+    show(&mask, true);
+    show(&clip, true);
+    let told = h.subscribe();
+    ok(&h, "fx.allEffects.set", json!({ "enabled": false }));
+    let told = told.try_iter().any(|e| e.name == "anim.display.changed" && e.payload["option"] == "effects");
+    assert!(told, "the window reads the rows again at this");
+    assert_eq!(says(6), never("switchedOff"));
+    ok(&h, "fx.allEffects.set", json!({ "enabled": true }));
+    assert_eq!(says(6)["active"], json!(true));
+    // Under a hidden parent.
+    let peg = ok(&h, "element.create", json!({ "sceneId": INTRO, "type": "peg", "name": "Over" }));
+    let peg = peg["elementIds"][0].as_str().unwrap().to_owned();
+    ok(&h, "element.parent.set", json!({ "elementIds": [clip], "parentId": peg }));
+    show(&peg, false);
+    assert_eq!(says(6), never("hidden"));
+    // Nothing but an effect has it.
+    assert!(
+        rows(&h).iter().filter(|r| r["type"] == "drawing" || r["type"] == "peg").all(|r| r.get("effect").is_none())
+    );
+}

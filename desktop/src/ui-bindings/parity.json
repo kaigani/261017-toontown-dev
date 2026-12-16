@@ -36503,7 +36503,8 @@
       "command": "anim.display.changed",
       "files": [
         "desktop/src/panels/MotionRecordingPanel.tsx",
-        "desktop/src/state/store.ts"
+        "desktop/src/state/store.ts",
+        "desktop/src/timeline/TimelinePanel.tsx"
       ]
     },
     {
@@ -38997,8 +38998,7 @@
       "files": [
         "desktop/src-tauri/src/menu_model.rs",
         "desktop/src/canvas/viewMenus.ts",
-        "desktop/src/effects/EffectToolButtons.tsx",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/effects/EffectToolButtons.tsx"
       ]
     },
     {

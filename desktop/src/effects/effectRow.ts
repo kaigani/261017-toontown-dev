@@ -1,5 +1,5 @@
 // Whether an effect's row in the Timeline shows its icon dimmed (06 §2.7: "when the effect or its parameter elements are
-// inactive"; M7 C7.2b, design note 5 §4), and the rows' rules for effects. From what the rows and the switch say; pure.
+// inactive"; M7 C7.2b, design note 5 §4), and the rows' rules for effects. From what the rows say; pure.
 import type { TimelineRow } from '../timeline/model';
 
 /** The types with keyframes of their own (`fx.types.get`: parameters that can be animated), and the parameter the
@@ -10,19 +10,19 @@ export const KEYED_EFFECTS: ReadonlyMap<string, string> = new Map([
   ['shake', 'amplitude'],
 ]);
 
-/** Why the effect of `row` does nothing in the views at `frame`, or null when it acts. A parameter row the Timeline does
- *  not show counts as active: its state is not in the rows. */
-export function whyInactive(
-  row: TimelineRow,
-  rows: readonly TimelineRow[],
-  frame: number,
-  effectsShown: boolean,
-): string | null {
-  if (!effectsShown) return 'Effects in Views is off.';
-  if (!row.visibleInScene || row.hiddenByParent) return 'It is hidden.';
-  if (rows.some((r) => r.type === 'effectParameter' && r.parentId === row.elementId && !r.visibleInScene))
-    return 'Its parameter row is hidden.';
-  if (row.bar && (frame < row.bar.start || frame > row.bar.end)) return 'It is not at this frame.';
+const WHY: ReadonlyMap<string, string> = new Map([
+  ['switchedOff', 'Effects in Views is off.'],
+  ['hidden', 'It is hidden.'],
+  ['parametersHidden', 'Its parameter row is hidden.'],
+]);
+
+/** Why the effect of `row` does nothing in the views at `frame`, or null when it acts: the kernel's row says at which
+ *  frames it acts, so the playhead can move without another read. */
+export function whyInactive(row: TimelineRow, frame: number): string | null {
+  const acts = row.effect;
+  if (!acts) return null;
+  if (!acts.frames) return WHY.get(acts.why ?? '') ?? 'It does nothing now.';
+  if (frame < acts.frames.start || frame > acts.frames.end) return 'It is not at this frame.';
   return null;
 }
 

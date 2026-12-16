@@ -383,7 +383,9 @@ export function TimelinePanel() {
   // and read everything twice at each change of the frames in view (each step of a zoom; plan §6.2's budgets).
   const readAllRef = useRef(readAll);
   const readSelectionRef = useRef(readSelection);
+  const readRowsRef = useRef(readRows);
   useEffect(() => {
+    readRowsRef.current = readRows;
     readAllRef.current = readAll;
     readSelectionRef.current = readSelection;
   });
@@ -439,6 +441,9 @@ export function TimelinePanel() {
           if (typeof f === 'number') frameNotice(f);
         }
         if (REREAD.has(e.name)) readAll();
+        // The rows say which effects act: not one does while Effects in Views is off (06 §2.9).
+        if (e.name === 'anim.display.changed' && obj(e.payload)['option'] === 'effects')
+          readRowsRef.current();
         if (SELECTION.has(e.name)) readSelection();
         // An app-state change of fields the rows do not depend on moves the playhead (each playback frame) and reads
         // the selection again; any other field reads everything again.
@@ -898,8 +903,6 @@ export function TimelinePanel() {
     .map((r) => r.elementId)
     .join('|');
   const pathAvailability = usePathAvailability(onScreen);
-  // Effects in Views (06 §2.9), as the kernel marks its toggle; until it has answered, on (the kernel's default).
-  const effectsShown = useAvailability(EFFECTS_SWITCH)(EFFECTS_REF)?.checked !== false;
 
   return (
     <div
@@ -1116,9 +1119,7 @@ export function TimelinePanel() {
                       visible: !r.visibleInScene,
                     })
                   }
-                  {...(hasEffectIcon(r.type)
-                    ? { effect: { idle: whyInactive(r, rows?.rows ?? [], currentFrame, effectsShown) } }
-                    : {})}
+                  {...(hasEffectIcon(r.type) ? { effect: { idle: whyInactive(r, currentFrame) } } : {})}
                   {...(TRANSFORMABLE.has(r.type)
                     ? {
                         path: {
@@ -1270,8 +1271,6 @@ function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number,
 }
 
 /** A row's motion-path switch reference: the state left open for the kernel to complete (O-10). */
-const EFFECTS_REF: CommandRef = { commandId: 'fx.allEffects.set', params: {} };
-const EFFECTS_SWITCH: readonly CommandRef[] = [EFFECTS_REF];
 
 const pathRef = (elementId: string): CommandRef => ({
   commandId: 'anim.node.pathDisplay.set',

@@ -14146,7 +14146,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1FGTQ1G2HBTRT3T0FR",
@@ -14196,7 +14204,15 @@
             "childKeyframeFrames": [
               1,
               24
-            ]
+            ],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
@@ -14214,7 +14230,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1J3M0SDFTX818N3V2K",
@@ -14243,7 +14267,15 @@
                 "segmentAfter": "interpolated"
               }
             ],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
@@ -14261,7 +14293,15 @@
               "loops": 2
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1M9CJZV12YYC0CWB8B",
@@ -14279,7 +14319,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1N7SQGF0AQF87N7SEP",
@@ -14315,7 +14363,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           }
         ]
       },
@@ -14585,7 +14641,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1FGTQ1G2HBTRT3T0FR",
@@ -14635,7 +14699,15 @@
             "childKeyframeFrames": [
               1,
               24
-            ]
+            ],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
@@ -14653,7 +14725,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1J3M0SDFTX818N3V2K",
@@ -14682,7 +14762,15 @@
                 "segmentAfter": "interpolated"
               }
             ],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
@@ -14700,7 +14788,15 @@
               "loops": 2
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1M9CJZV12YYC0CWB8B",
@@ -14718,7 +14814,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1N7SQGF0AQF87N7SEP",
@@ -14754,7 +14858,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           }
         ]
       },

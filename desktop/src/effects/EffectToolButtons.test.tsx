@@ -162,7 +162,10 @@ describe('the Effect tools palette (06 §2.5)', () => {
 });
 
 describe("an effect's icon in the Timeline (06 §2.7)", () => {
-  const timeline = async (shown: { on: boolean }) => {
+  const acts = { active: true, frames: { start: 1, end: 24 }, why: null };
+  const never = (why: string) => ({ active: false, frames: null, why });
+  let switchedOn = true;
+  const timeline = async () => {
     const h = createScriptedHost({
       'app.state.get': () => ok(state('staging', null)),
       'timeline.rows.list': () =>
@@ -171,7 +174,11 @@ describe("an effect's icon in the Timeline (06 §2.7)", () => {
           sceneLength: 24,
           currentFrame: 5,
           playbackRange: { mode: 'auto', start: 1, end: 24 },
-          rows: [row('el_a', 'blur', true), row('el_b', 'clipping', false), row('el_c', 'drawing', true)],
+          rows: [
+            { ...row('el_a', 'blur', true), effect: switchedOn ? acts : never('switchedOff') },
+            { ...row('el_b', 'clipping', false), effect: never('hidden') },
+            row('el_c', 'drawing', true),
+          ],
         }),
       'timeline.view.set': () => ok({ zoomLevel: 6, firstFrame: 1, lastFrame: 40 }),
       'cell.selection.get': () =>
@@ -181,8 +188,6 @@ describe("an effect's icon in the Timeline (06 §2.7)", () => {
       'timeline.frameLabel.get': (p) =>
         ok({ labels: (Array.isArray(p['frames']) ? (p['frames'] as number[]) : []).map(String) }),
     });
-    h.available = (ref) =>
-      ref.commandId === 'fx.allEffects.set' ? { enabled: true, checked: shown.on } : { enabled: true };
     render(
       <HostProvider api={createHostApi(h)}>
         <App floatPanel="timeline" />
@@ -195,15 +200,30 @@ describe("an effect's icon in the Timeline (06 §2.7)", () => {
   const label = (id: string) => el(`timeline.row.${id}.effect`).getAttribute('data-tt-label');
 
   it('is plain when the effect acts, dimmed with the reason when not; a drawing has none', async () => {
-    await timeline({ on: true });
+    await timeline();
     expect(label('el_a')).toBe('active');
     expect(label('el_b')).toBe('inactive: It is hidden.');
     expect(el('timeline.row.el_b.effect').querySelector('.dim')).not.toBeNull();
     expect(document.querySelector('[data-tt-id="timeline.row.el_c.effect"]')).toBeNull();
   });
 
-  it('the switch of all effects dims every one', async () => {
-    await timeline({ on: false });
-    expect(label('el_a')).toBe('inactive: Effects in Views is off.');
+  it('the switch of all effects dims every one: the rows are read again at its event', async () => {
+    const h = await timeline();
+    expect(label('el_a')).toBe('active');
+    const read = () => sent(h, 'timeline.rows.list').length;
+    const before = read();
+    switchedOn = false;
+    act(() => {
+      h.event('anim.display.changed', { option: 'onionSkin', value: true });
+    });
+    await settle();
+    expect(read()).toBe(before);
+    act(() => {
+      h.event('anim.display.changed', { option: 'effects', value: false });
+    });
+    await waitFor(() => {
+      expect(label('el_a')).toBe('inactive: Effects in Views is off.');
+    });
+    switchedOn = true;
   });
 });

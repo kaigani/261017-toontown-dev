@@ -11,8 +11,10 @@ import { useHost, type HostApi } from '../ipc';
 import { useActions, type ActionsApi } from '../shell/actionsApi';
 import { useDialogs, type DialogsApi } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
+import { judgeForm, shownForm } from './editorForm';
 import { effectLayoutRows, layoutEffects } from './effectLayout';
 import { layoutProblems, type LayoutProblem } from './layoutRules';
+import { el, pause, until } from './waiting';
 
 interface Row {
   name: string;
@@ -28,28 +30,13 @@ interface Row {
 interface EditorAnswer {
   kind: string;
   name: string;
+  /** When the window was made: its beats are its own, and the editor's is made anew when it was closed. */
+  shownAt?: number;
   beat: number;
   width: number;
   height: number;
   controls: number;
   problems: LayoutProblem[];
-}
-
-const BOUND_MS = 20_000;
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const el = (id: string) => document.querySelector<HTMLElement>(`[data-tt-id="${id}"]`);
-
-async function until<T>(
-  what: string,
-  f: () => T | null | undefined | false | Promise<T | null | undefined | false>,
-) {
-  const end = performance.now() + BOUND_MS;
-  for (;;) {
-    const v = await f();
-    if (v) return v;
-    if (performance.now() > end) throw new Error(`waited for ${what}`);
-    await pause(50);
-  }
 }
 
 /** The element, once its box has not changed for a few frames. */
@@ -91,63 +78,24 @@ function dividersUnder(): { controls: number; problems: LayoutProblem[] } {
   return { controls, problems };
 }
 
-/** With its name refused, the editor's messages and buttons are all in the window as it is: nothing is scrolled to see
- *  them (ruling G-37 item 3). The name is put back. */
-async function refusedButtons(prefix: 'colourEditor' | 'textureProperties'): Promise<LayoutProblem[]> {
-  const name = el(`${prefix}.name`);
-  if (!(name instanceof HTMLInputElement)) return [];
-  const was = name.value;
-  const type = (text: string) => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(name, text);
-    name.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  const refusal = prefix === 'colourEditor' ? `${prefix}.name.refusal` : `${prefix}.refusal`;
-  type('');
-  await pause(50);
-  // The editor asks when the name is accepted; Texture Properties at OK, which an empty name cannot pass.
-  if (prefix === 'colourEditor')
-    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  else el(`${prefix}.ok`)?.click();
-  await until(refusal, () => el(refusal));
-  await pause(100);
-  const problems = ['cancel', 'ok', ...(prefix === 'textureProperties' ? ['refusal'] : [])].flatMap(
-    (part): LayoutProblem[] => {
-      const id = `${prefix}.${part}`;
-      const r = el(id)?.getBoundingClientRect();
-      const inside = r && r.top >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
-      return inside ? [] : [{ id, rule: 'outside', detail: 'out of the window while a name is refused' }];
-    },
-  );
-  type(was);
-  await until(`${refusal} to go`, () => el(refusal) === null);
-  return problems;
-}
-
-/** The colour editor's window: its own answer, over and over, for the main window to read. */
+/** The colour editor's window: its own answer, over and over, for the main window to read. An answer is of one form,
+ *  shown from its start to its end. */
 async function judgeEditor(host: HostApi, stopped: () => boolean) {
   for (let beat = 0; !stopped(); beat += 1) {
-    const texture = el('textureProperties');
-    const root = texture ?? el('colourEditor');
-    const name = el(texture ? 'textureProperties.name' : 'colourEditor.name');
-    const kind = texture
-      ? 'texture'
-      : ((el('colourEditor.kind') as HTMLSelectElement | null)?.value ?? 'none');
-    const refused = root
-      ? await refusedButtons(texture ? 'textureProperties' : 'colourEditor').catch((e: unknown) => [
-          { id: 'name', rule: 'outside' as const, detail: e instanceof Error ? e.message : String(e) },
-        ])
-      : [];
-    const judged = root ? layoutProblems(root) : { controls: 0, problems: [] };
-    const answer: EditorAnswer = {
-      kind,
-      name: name instanceof HTMLInputElement ? name.value : '',
-      beat,
-      width: window.innerWidth,
-      height: window.innerHeight,
-      controls: judged.controls,
-      problems: [...judged.problems, ...refused],
-    };
-    await host.layoutCheckPut(answer);
+    const form = shownForm();
+    const judged = form && (await judgeForm(form));
+    if (judged) {
+      const answer: EditorAnswer = {
+        kind: form.kind,
+        name: form.name,
+        shownAt: performance.timeOrigin,
+        beat,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        ...judged,
+      };
+      await host.layoutCheckPut(answer);
+    }
     await pause(150);
   }
 }
@@ -265,7 +213,8 @@ async function runChecks(
         beat = start?.beat ?? -1;
         return until(`the editor to show ${name}`, async () => {
           const a = (await host.layoutCheckGet()) as EditorAnswer | null;
-          return a && a.beat > beat + 1 && a.kind === kind && a.name === name ? a : null;
+          const later = a && (a.shownAt !== start?.shownAt || a.beat > beat + 1);
+          return later && a.kind === kind && a.name === name ? a : null;
         });
       });
     }
