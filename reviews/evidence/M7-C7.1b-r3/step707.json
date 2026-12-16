@@ -1,0 +1,386 @@
+{
+  "step": 707,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN800NMHF8C91WDCFAK4F",
+    "day": "sty_01K7JJN801BRR1GA39STN7S0DA",
+    "night": "sty_01K7JJN8020GS0EFNCNW684ASR",
+    "Red": "col_01K7JJN803WGN9GBCCWRATD47E",
+    "Green": "col_01K7JJN804PH978S6E0TM5WNRJ",
+    "Glass": "col_01K7JJN805JC54ZMZTS1PRTAER",
+    "Fade": "col_01K7JJN806HV6Z1BVN8E9RQDK7",
+    "Glow": "col_01K7JJN807JKFCTS9VFZCQHGZ4",
+    "Tex": "col_01K7JJN808YJ7NV59QW55JBD95",
+    "el": "el_01K7JJN800KTCQAKJP8PQCA3P7",
+    "drawing": "dr_01K7JJN800GYTAQAAYTJPCBP95",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_ETDKTJBVK82YP5ASAZ8CPBB1NX",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_SXP74D5T2F11ZJ5JKF97X2CV46",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_6E202R6T9K9J4BPHS06CP3SM7H",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_V6SNAWZ20RY4VKA76C20TGB1XD",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_Q2QY24ZWM52BCSDNYFTJ4JCXQF"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "no-paletteCurrent": null,
+  "no-paletteControls": [
+    {
+      "id": "colour",
+      "text": "Colour",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1002,
+        "y": 44,
+        "width": 278,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 1002
+      }
+    },
+    {
+      "id": "colour.palette",
+      "text": "",
+      "value": "",
+      "title": "No project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 1044,
+        "bottom": 120,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.style",
+      "text": "",
+      "value": "",
+      "title": "No project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1048,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 1086,
+        "bottom": 120,
+        "left": 1048
+      }
+    },
+    {
+      "id": "colour.menuButton",
+      "text": "\u22ef",
+      "value": "",
+      "title": "Colour menu",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1090,
+        "y": 95,
+        "width": 29,
+        "height": 25,
+        "top": 95,
+        "right": 1119,
+        "bottom": 120,
+        "left": 1090
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 124,
+        "width": 83.578125,
+        "height": 23,
+        "top": 124,
+        "right": 1089.578125,
+        "bottom": 147,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1093.578125,
+        "y": 124,
+        "width": 96.171875,
+        "height": 23,
+        "top": 124,
+        "right": 1189.75,
+        "bottom": 147,
+        "left": 1093.578125
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 151,
+        "width": 91.1875,
+        "height": 23,
+        "top": 151,
+        "right": 1097.1875,
+        "bottom": 174,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1101.1875,
+        "y": 151,
+        "width": 96.9375,
+        "height": 23,
+        "top": 151,
+        "right": 1198.125,
+        "bottom": 174,
+        "left": 1101.1875
+      }
+    },
+    {
+      "id": "colour.showNames",
+      "text": "Hide Names",
+      "value": "",
+      "title": "Hide Names",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "true",
+      "rect": {
+        "x": 1006,
+        "y": 178,
+        "width": 88.25,
+        "height": 23,
+        "top": 178,
+        "right": 1094.25,
+        "bottom": 201,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.usage",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 205,
+        "width": 270,
+        "height": 15.59375,
+        "top": 205,
+        "right": 1276,
+        "bottom": 220.59375,
+        "left": 1006
+      }
+    }
+  ],
+  "no-palettecolour.contextMenu.addColour": {
+    "disabled": false,
+    "title": "Add Colour \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.addColourAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.addTexture": {
+    "disabled": false,
+    "title": "Add Texture\u2026 \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.addTextureAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.editColour": {
+    "disabled": false,
+    "title": "Edit Colour\u2026 \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.editColourAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.deleteColour": {
+    "disabled": false,
+    "title": "Delete Colour \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.deleteColourAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.replaceUses": {
+    "disabled": false,
+    "title": "Replace Uses of This Colour With\u2026 \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.replaceUsesAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.showNames": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "no-palettecolour.contextMenu.showNamesAfter": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp",
+  "no-palettecolour.contextMenu.newPalette": {
+    "disabled": false,
+    "title": "New Palette\u2026 \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.newPaletteAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.duplicatePalette": {
+    "disabled": false,
+    "title": "Duplicate Palette \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.duplicatePaletteAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.renamePalette": {
+    "disabled": false,
+    "title": "Rename Palette\u2026 \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.renamePaletteAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.deletePalette": {
+    "disabled": false,
+    "title": "Delete Palette\u2026 \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.deletePaletteAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.importPalette": {
+    "disabled": false,
+    "title": "Import Palette\u2026 \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.importPaletteAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.exportPalette": {
+    "disabled": false,
+    "title": "Export Palette\u2026 \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.exportPaletteAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.autoUpdate": {
+    "disabled": false,
+    "title": "Auto Colour Update \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.autoUpdateAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.duplicateStyle": {
+    "disabled": false,
+    "title": "Duplicate Style \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.duplicateStyleAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.renameStyle": {
+    "disabled": false,
+    "title": "Rename Style\u2026 \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.renameStyleAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.deleteStyle": {
+    "disabled": false,
+    "title": "Delete Style \u2014 No project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.deleteStyleAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.tintOffset": {
+    "disabled": false,
+    "title": "Tint Offset\u2026 \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.tintOffsetAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.tintBlend": {
+    "disabled": false,
+    "title": "Tint Blend\u2026 \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.tintBlendAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.missing": {
+    "disabled": false,
+    "title": "List Missing Colours \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.missingAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "no-palettecolour.contextMenu.recover": {
+    "disabled": false,
+    "title": "Recover Colours \u2014 no project is open",
+    "aria": "true"
+  },
+  "no-palettecolour.contextMenu.recoverAfter": "Edit Colour\u2026\nNo project is open\nDelete Colour\nNo project is open\nReplace Uses of This Colour With\u2026\nNo project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nNo project is open\nRename Palette\u2026\nNo project is open\nDelete Palette\u2026\nNo project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nNo project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nNo project is open\nRename Style\u2026\nNo project is open\nDelete Style\nNo project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open",
+  "captures": [
+    "step707-no-palette.png"
+  ],
+  "pixelSamples": {
+    "no-palette": {
+      "chips": {},
+      "size": [
+        278,
+        727
+      ],
+      "clip": {
+        "x": 1002,
+        "y": 44,
+        "width": 278,
+        "height": 727,
+        "top": 44,
+        "right": 1280,
+        "bottom": 771,
+        "left": 1002
+      }
+    }
+  }
+}

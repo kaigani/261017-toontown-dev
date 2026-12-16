@@ -185,19 +185,21 @@ async def run(t,n):
             ImageGrab.grab(bbox=(max(0,r[0]-15),max(0,r[1]-15),min(D.u32.GetSystemMetrics(0),r[2]),min(D.u32.GetSystemMetrics(1),r[3]))).save(L.OUT/'step606-native.png')
             L.key(0x73,0x12,h=t.handle);await asyncio.sleep(.7);main(t)
         else:await close(t)
-    elif n==7:
+    elif n in (7,707):
         await c('draw.selection.set',{'by':'ids','ids':[],'mode':'replace'})
+        await c('element.delete',{'elementIds':[i['el']]})
         for sw in (await c('colour.swatch.list',{'paletteId':i['pal']}))['swatches']:await c('colour.swatch.delete',{'colourId':sw['colourId']})
         saved=L.FILES/'empty.animpkg';await c('project.saveAs',{'path':str(saved),'onExists':'overwrite'})
         async def reset(state):
             main(t);L.key(0x1b,h=t.handle)
-            if state=='empty':await c('project.open',{'path':str(saved),'onUnsaved':'discard'})
-            elif (await c('app.state.get',{})).get('project'):await c('project.close',{'onUnsaved':'discard'})
+            if (await c('app.state.get',{})).get('project'):
+                await c('project.saveAs',{'path':str(L.FILES/'scratch.animpkg'),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'fail'})
+            if state=='empty':await c('project.open',{'path':str(saved),'onUnsaved':'fail'})
             await asyncio.sleep(.35)
             if t.js('!!'+t.q('start.name')):t.click('start.name');L.key(0x1b,h=t.handle)
-        for state in ('empty','no-palette'):
+        for state in (('empty',) if n==7 else ('no-palette',)):
             await reset(state)
-            await asyncio.sleep(.6);t.rec(state+'Current',await c('colour.current.get',{}));t.rec(state+'Controls',t.tree('colour'))
+            await asyncio.sleep(.6);t.rec(state+'Current',await c('colour.current.get',{}) if state=='empty' else None);t.rec(state+'Controls',t.tree('colour'))
             ids=t.js('[...document.querySelectorAll("[data-tt-id^=colour]")].filter(e=>e.matches("button,select,input")).map(e=>e.dataset.ttId)')
             for ident in ids:
                 if ident=='colour.menuButton':continue
@@ -238,6 +240,7 @@ async def run(t,n):
             ss,_=await pixels(t,'night',view);await expected(t,ss,i['night'])
         t.select('colour.style',i['day']);await held_case(t,'Tex',2,'texture')
         await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.6);t.click('pref.drawing.onionSkin.previousColour.chooser');typed(t,'colourChooser.field.r',17);t.click('colourChooser.ok');t.click('preferences.cancel')
+        await c('draw.selection.set',{'by':'ids','ids':[],'mode':'replace'});t.click(t.sw('Red'))
         before=await get(t);base=(await hist(t,'tintBefore'))['position'];t.menu('tintBlend');typed(t,'colour.tintBlend.colour.field.b',255);t.click('colour.tintBlend.submit');await asyncio.sleep(.6)
         t.check('tint OK one step',(await hist(t,'tintAfter'))['position']==base+1);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.6);t.check('tint undo restores',content(await get(t))==content(before))
         await opened(t);typed(t,'colourEditor.field.g',63);main(t);titleclose(t);await asyncio.sleep(.8)
