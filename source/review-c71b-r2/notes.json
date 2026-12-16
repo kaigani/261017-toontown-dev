@@ -1,0 +1,12 @@
+{
+ "1":"Real Night and Day selections redraw both views. Forty interior samples (solids, two per gradient and all texture quarters in each view/style) match independent values within 6/255. WebGL2 backend.",
+ "2":"Night values survive hide/show, frame navigation, an agent edit of Green, save, close and reopen. Render and Camera comparisons recorded.",
+ "3":"Switched between Day and Night scenes showing the drawing; both views follow. Real list-focus Ctrl+Z restores the preceding style.",
+ "4":"Previous and next onion drawings and real Dropper selection checked under Night.",
+ "5":"Pending Red commits when Green is clicked. Editor follows Green and Down to Glass; panel retains keyboard focus and one Edit Colour step is recorded.",
+ "6":"Retarget paths exercised: Dropper, Add Colour, palette list, agent current.set and empty palette. Old swatch commits and the editor follows or closes.",
+ "7":"Name, Deformable and value edited together with OK and Cancel. Histories and full swatches recorded; real Ctrl+Z checks restoration.",
+ "8":"Kind conversion sequence with stop drag, OK, undo and Cancel tested in both styles. Three interleaved steps undone individually with state reads.",
+ "9":"Empty-name blur/OK and duplicate-name behavior captured, including focus and the actual field message.",
+ "10":"External deletion and external set with pending edits exercised; preview clearing, notices and responsiveness captured."
+}
