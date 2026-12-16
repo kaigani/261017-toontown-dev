@@ -575,11 +575,16 @@ pub struct Availability {
 /// implemented), then, for a complete reference, the common addressing check of the point-taking commands
 /// (`crate::addressing::check`, the conversion the pipeline makes first) and the command's declared precheck, the same
 /// function the pipeline runs before the handler. Nothing else of the pipeline runs; a panicking precheck is contained.
+///
+/// An incomplete reference (`dialog`: a person enters the rest, 01 §0) is asked of its precheck too, and only a refusal of
+/// a parameter it already gives counts (its `pointer`): nothing a person enters changes that one, so the item is
+/// disabled before the dialog opens (Rename of a built-in preset; ruling G-47 item 8).
 fn unavailable(
     registry: &tt_registry::Registry,
     cx: &crate::cx::Cx,
     command_id: &str,
-    params: Option<&Value>,
+    params: &Value,
+    dialog: bool,
 ) -> Option<String> {
     let Some(entry) = registry.get(command_id) else { return Some(format!("`{command_id}` is not registered")) };
     if entry.spec.kind == Kind::Event {
@@ -599,18 +604,25 @@ fn unavailable(
         return Some(format!("arrives with {owner}"));
     }
     // The common addressing check of the point-taking commands (C43A-R1-03): the conversion the call makes first.
-    if let Some(params) = params
-        && let Err(e) = crate::addressing::check(cx, command_id, params)
-    {
+    if !dialog && let Err(e) = crate::addressing::check(cx, command_id, params) {
         return Some(e.message);
     }
-    let (Some(pre), Some(params)) = (entry.command.and_then(|c| c.decl.precheck), params) else { return None };
+    let pre = entry.command.and_then(|c| c.decl.precheck)?;
     let any: &dyn std::any::Any = cx;
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pre(any, params))) {
         Ok(Ok(())) => None,
+        Ok(Err(e)) if dialog && !names_a_given_parameter(&e, params) => None,
         Ok(Err(e)) => Some(e.message),
+        Err(_) if dialog => None,
         Err(_) => Some(format!("internal: the precheck of `{command_id}` failed unexpectedly")),
     }
+}
+
+/// Whether a refusal's `pointer` is of a parameter `params` holds.
+fn names_a_given_parameter(e: &CommandError, params: &Value) -> bool {
+    let pointer = e.details.get("pointer").and_then(Value::as_str);
+    let first = pointer.and_then(|p| p.strip_prefix('/')).and_then(|p| p.split('/').next());
+    first.is_some_and(|name| params.get(name).is_some())
 }
 
 /// References one availability request evaluates at most (ruling O-23).
@@ -686,11 +698,10 @@ pub(crate) fn availability_in(
         _ => None,
     };
     let (params, _, dialog) = complete(registry, s, command_id, params);
-    // The static checks first; a complete reference that passes them is then asked of its handler (C41-R3-03). A
-    // reference with required parameters missing is completed by a dialog (01 §0): its refusals depend on what the
-    // user enters, so only the static checks apply to it.
-    let reason =
-        nudge_refused.or_else(|| unavailable(registry, cx, command_id, if dialog { None } else { Some(&params) }));
+    // The static checks first; a reference that passes them is then asked of its precheck (C41-R3-03). A reference with
+    // required parameters missing is completed by a dialog (01 §0): most of its refusals depend on what the user enters,
+    // so of those only a refusal of a parameter it already gives counts (ruling G-47 item 8).
+    let reason = nudge_refused.or_else(|| unavailable(registry, cx, command_id, &params, dialog));
     let label = match command_id {
         "edit.undo" => history_label(s, true),
         "edit.redo" => history_label(s, false),
