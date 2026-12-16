@@ -59,6 +59,7 @@ async def effect(t,ty,params=None):
         await t.c('fx.paramElement.add',{'effectId':fx,'slot':'mask','elementIds':[t.ids['Mask']]})
         await t.c('element.visibility.set',{'elementIds':[t.ids['Mask']],'scope':'scene','visible':True})
     await t.c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.6)
+    t.click('properties.page.element');await asyncio.sleep(.3)
     return fx
 
 async def position(t):return (await t.c('edit.history.get',{}))['position']

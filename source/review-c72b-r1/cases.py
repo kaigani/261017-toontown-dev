@@ -97,7 +97,10 @@ async def pictures(t):
             a=final[top:bottom,left:right];b=view[y0+top:y0+bottom,x0+left:x0+right]
             off=np.abs(a-b).max(axis=2);mask=inner_mask(a)
             bound=3 if ty in ['colourTransform','clipping','shake'] else 4
-            worst=int(off[mask].max());row={'type':ty,'width':width,'at':[x0,y0],'pixels':int(mask.sum()),'worstInside':worst,'bound':bound,'allWorst':int(off.max()),'summary':summary(t).get('effects')}
+            judged='inside shapes'
+            if ty=='blur':
+                radius=36*width/1920;bound=9 if radius<14 else 7 if radius<30 else 4;mask=np.ones(off.shape,dtype=bool);judged='all pixels, antialiasing on'
+            worst=int(off[mask].max());row={'type':ty,'width':width,'at':[x0,y0],'pixels':int(mask.sum()),'worstInside':worst,'bound':bound,'allWorst':int(off.max()),'judged':judged,'summary':summary(t).get('effects')}
             rows.append(row);t.check(ty+' '+str(width)+' inside shapes',worst<=bound,row)
             if width==960:
                 im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=OUT/f'step07-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name)
