@@ -40,7 +40,7 @@ fn the_picture_is_the_captures() {
     let scene = scene(&h);
     let back: Vec<f64> = scene["background"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
     let mut drawn = 0;
-    for (a, b) in p.pixels.chunks_exact(4).zip(shot.chunks_exact(4)) {
+    for (a, b) in p.pixels.as_chunks::<4>().0.iter().zip(shot.as_chunks::<4>().0) {
         drawn += usize::from(a[3] > 0);
         for c in 0..3 {
             let over = f64::from(a[c]) + back[c] * (255.0 - f64::from(a[3])) / 255.0;
@@ -52,7 +52,7 @@ fn the_picture_is_the_captures() {
     assert_eq!((&bytes[..4], bytes[8], bytes.len()), (&b"TTPX"[..], 7, 40 + p.pixels.len()));
     // A denser screen's picture is of the same view.
     let dense = picture(&h, 2.0);
-    let of = |p: &ViewPicture| p.pixels.chunks_exact(4).map(|c| u64::from(c[3])).sum::<u64>() as f64;
+    let of = |p: &ViewPicture| p.pixels.as_chunks::<4>().0.iter().map(|c| u64::from(c[3])).sum::<u64>() as f64;
     assert!((of(&dense) / of(&p) - 4.0).abs() < 0.05, "{} and {}", of(&dense), of(&p));
 }
 

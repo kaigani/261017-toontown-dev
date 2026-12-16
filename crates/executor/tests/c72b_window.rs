@@ -1,7 +1,8 @@
 //! M7 C7.2b builder tests of what the kernel gives the window for effects (design note
 //! `reviews/M7-design-effects-window.md` §9; `docs/canvas-format.md` §24): one binary with a module per area. Every test
 //! module is named `c72b_*`, so `check` skips the binary with one `--skip c72b_` (it runs in `check properties`).
-//! Builder-owned.
+//! Builder-owned. Some tests hold a picture at a gate, so the binary needs the dev-only hooks, as `c61p_commit_path`.
+#![cfg(feature = "test-hooks")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
 
 mod common;
