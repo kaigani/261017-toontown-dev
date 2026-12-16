@@ -12,7 +12,9 @@ use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder, WindowEvent,
+};
 
 use crate::host::Host;
 
@@ -180,7 +182,6 @@ fn open_window(app: &AppHandle) {
         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
         // Built hidden, as a float is: shown once it has its own geometry and no menu bar.
         .visible(false);
-    let first = if remembered.is_none() { first_place(app) } else { None };
     builder = match remembered {
         Some((x, y, w, h)) => builder.position(f64::from(x), f64::from(y)).inner_size(f64::from(w), f64::from(h)),
         None => builder.inner_size(SIZE.0, SIZE.1).center(),
@@ -196,9 +197,10 @@ fn open_window(app: &AppHandle) {
                 let _ = win.remove_menu();
             }
             crate::capture::harden(&win);
-            // Placed while it is still hidden.
-            if let Some(at) = first {
-                let _ = win.set_position(at);
+            // Placed while it is still hidden, by the size it has with its frame. Without a screen to place it on it
+            // stays at the first one's centre.
+            if remembered.is_none() {
+                let _ = put_first(app, &win);
             }
             let _ = win.show();
             let _ = win.set_focus();
@@ -258,31 +260,45 @@ fn beside_the_panel((x, y): (f64, f64), width: f64) -> (f64, f64) {
     ((x + width - PANEL_COLUMN - SIZE.0 - 24.0).max(x), y + 96.0)
 }
 
-/// `place` moved so the editor's window lies on `screen`, the one the main window is on (one left of or above the first
-/// screen has negative coordinates; ruling G-34 item 6). A screen smaller than the editor shows its top left corner.
-fn on_the_screen(place: (f64, f64), screen: Rect) -> (f64, f64) {
-    let (x, y, w, h) = screen;
-    (place.0.min(x + w - SIZE.0).max(x), place.1.min(y + h - SIZE.1).max(y))
+/// The editor window's outer size and its frame around the content, both in pixels of a screen with scale `to`: what the
+/// window measured where it was built, at scale `built`, taken to the screen it goes to (ruling G-41 item 1).
+fn outer_size(outer: (f64, f64), inner: (f64, f64), built: f64, to: f64) -> ((f64, f64), (f64, f64)) {
+    let edge = |o: f64, i: f64| ((o - i).max(0.0) * to / built).ceil();
+    let frame = (edge(outer.0, inner.0), edge(outer.1, inner.1));
+    ((SIZE.0 * to + frame.0, SIZE.1 * to + frame.1), frame)
 }
 
-/// The first place of the editor ([`beside_the_panel`], [`on_the_screen`]), in physical pixels: the screens of a
-/// machine may have different scales, and one logical place then names a point on each.
-fn first_place(app: &AppHandle) -> Option<PhysicalPosition<i32>> {
-    let main = app.get_webview_window("main")?;
-    let scale = main.scale_factor().ok()?;
-    let pos = main.outer_position().ok()?;
-    let size = main.outer_size().ok()?;
+/// A window of the size `outer` moved from `place` so that all of it lies on the usable part `work` of the screen the
+/// main window is on (one left of or above the first screen has negative coordinates; rulings G-34 item 6 and G-41
+/// item 1), as `(x, y, height)`. One larger than `work` starts at its top left corner, no higher than it is, so the
+/// buttons at the bottom stay on it.
+fn on_the_screen(place: (f64, f64), outer: (f64, f64), work: Rect) -> (f64, f64, f64) {
+    let (x, y, w, h) = work;
+    let height = outer.1.min(h);
+    (place.0.min(x + w - outer.0).max(x), place.1.min(y + h - height).max(y), height)
+}
+
+/// Puts the editor, built and still hidden, at its first place ([`beside_the_panel`], [`on_the_screen`]): computed in
+/// physical pixels of the main window's screen, since the screens of a machine may have different scales.
+fn put_first(app: &AppHandle, win: &tauri::WebviewWindow) -> tauri::Result<()> {
+    let Some(main) = app.get_webview_window("main") else { return Ok(()) };
+    let Some(screen) = main.current_monitor()? else { return Ok(()) };
+    let scale = screen.scale_factor();
+    let (pos, size) = (main.outer_position()?, main.outer_size()?);
     let lg = |v: f64| v / scale;
-    let mut place = beside_the_panel((lg(f64::from(pos.x)), lg(f64::from(pos.y))), lg(f64::from(size.width)));
-    if let Ok(Some(m)) = main.current_monitor() {
-        let (p, z) = (m.position(), m.size());
-        place = on_the_screen(
-            place,
-            (lg(f64::from(p.x)), lg(f64::from(p.y)), lg(f64::from(z.width)), lg(f64::from(z.height))),
-        );
+    let beside = beside_the_panel((lg(f64::from(pos.x)), lg(f64::from(pos.y))), lg(f64::from(size.width)));
+    let pair = |s: tauri::PhysicalSize<u32>| (f64::from(s.width), f64::from(s.height));
+    let (outer, frame) = outer_size(pair(win.outer_size()?), pair(win.inner_size()?), win.scale_factor()?, scale);
+    let (p, z) = (screen.work_area().position, pair(screen.work_area().size));
+    let work = (f64::from(p.x), f64::from(p.y), z.0, z.1);
+    let (x, y, height) = on_the_screen((beside.0 * scale, beside.1 * scale), outer, work);
+    win.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32))?;
+    if height < outer.1 {
+        let content = ((height - frame.1) / scale).max(1.0);
+        win.set_min_size(Some(LogicalSize::new(MIN_SIZE.0, MIN_SIZE.1.min(content))))?;
+        win.set_size(LogicalSize::new(SIZE.0, content))?;
     }
-    let px = |v: f64| (v * scale).round() as i32;
-    Some(PhysicalPosition::new(px(place.0), px(place.1)))
+    Ok(())
 }
 
 fn close_in_kernel(app: &AppHandle, commit: bool) {
@@ -366,31 +382,66 @@ mod tests {
         assert_eq!(beside_the_panel((100.0, 50.0), 600.0), (100.0, 146.0));
     }
 
-    /// Ruling G-34 item 6: with the main window on a screen left of or above the first one, the editor opens there too.
+    /// Rulings G-34 item 6 and G-41 item 1: with its frame the editor lies wholly on the usable part of the main window's
+    /// screen, whichever side the taskbar is on, also on a screen left of or above the first one, at either scale.
     #[test]
-    fn the_first_place_is_on_the_main_windows_screen() {
-        let left: Rect = (-1600.0, 0.0, 1600.0, 900.0);
-        for home in [(0.0, 0.0, 1920.0, 1080.0), left, (0.0, -1200.0, 1920.0, 1200.0), (1920.0, 0.0, 1280.0, 1024.0)] {
-            // Filling its screen; near each corner; hanging over an edge.
-            for (dx, dy, w) in [
-                (0.0, 0.0, home.2),
-                (-8.0, -8.0, home.2 + 16.0),
-                (300.0, 200.0, 900.0),
-                (-200.0, home.3 - 400.0, 900.0),
-                (home.2 - 500.0, -100.0, 900.0),
+    fn the_first_place_is_wholly_on_the_usable_screen() {
+        let (bar, first) = (48.0, (0.0, 0.0, 1920.0, 1080.0));
+        let screens: [Rect; 4] =
+            [first, (-2560.0, -300.0, 2560.0, 1440.0), (0.0, -1200.0, 1920.0, 1200.0), (1920.0, 0.0, 1600.0, 1100.0)];
+        for (sx, sy, sw, sh) in screens {
+            for work in [
+                (sx, sy, sw, sh - bar),
+                (sx, sy + bar, sw, sh - bar),
+                (sx + bar, sy, sw - bar, sh),
+                (sx, sy, sw - bar, sh),
             ] {
-                let (x, y) = on_the_screen(beside_the_panel((home.0 + dx, home.1 + dy), w), home);
-                let inside =
-                    x >= home.0 && y >= home.1 && x + SIZE.0 <= home.0 + home.2 && y + SIZE.1 <= home.1 + home.3;
-                assert!(inside, "{home:?}, the window at {dx} {dy}: the editor at {x} {y}");
+                for (scale, built) in [(1.0, 1.0), (1.5, 1.5), (1.5, 1.0), (1.0, 1.5)] {
+                    // As the window measures where it was built: 16 by 39 pixels of frame at scale 1.
+                    let inner = (SIZE.0 * built, SIZE.1 * built);
+                    let (outer, frame) =
+                        outer_size((inner.0 + 16.0 * built, inner.1 + 39.0 * built), inner, built, scale);
+                    assert!(
+                        (frame.0 - 16.0 * scale).abs() <= 1.0 && (frame.1 - 39.0 * scale).abs() <= 1.0,
+                        "{frame:?}"
+                    );
+                    assert_eq!((outer.0 - frame.0, outer.1 - frame.1), (360.0 * scale, 600.0 * scale));
+                    // The main window filling its screen; hanging over each edge; over the corner at the bottom right.
+                    for (dx, dy, w) in [
+                        (0.0, 0.0, sw),
+                        (-8.0, -8.0, sw + 16.0),
+                        (300.0, 200.0, 900.0),
+                        (-200.0, sh - 400.0, 900.0),
+                        (sw - 500.0, -100.0, 900.0),
+                        (sw - 700.0, sh - 254.0, 1296.0),
+                    ] {
+                        let (x, y) = beside_the_panel(((sx + dx) / scale, (sy + dy) / scale), w / scale);
+                        let (x, y, h) = on_the_screen((x * scale, y * scale), outer, work);
+                        let inside = x >= work.0
+                            && y >= work.1
+                            && x + outer.0 <= work.0 + work.2
+                            && y + h <= work.1 + work.3
+                            && h == outer.1;
+                        assert!(
+                            inside,
+                            "{work:?} at {scale}, the window at {dx} {dy}: the editor at {x} {y}, {h} high"
+                        );
+                    }
+                }
             }
         }
+        // The closure's own case: the main window over the corner of a screen with the taskbar below.
+        let beside = beside_the_panel((1220.0, 826.0), 1296.0);
+        assert_eq!(on_the_screen(beside, (376.0, 639.0), (0.0, 0.0, 1920.0, 1032.0)), (1544.0, 393.0, 639.0));
         // Where it fits, it stays beside the panel: nothing is moved.
-        let beside = beside_the_panel((left.0, left.1), left.2);
+        let beside = beside_the_panel((-1600.0, 0.0), 1600.0);
         assert!(beside.0 < 0.0);
-        assert_eq!(on_the_screen(beside, left), beside);
-        // A screen smaller than the editor shows its title bar.
-        assert_eq!(on_the_screen((90.0, 96.0), (0.0, 0.0, 300.0, 400.0)), (0.0, 0.0));
+        let left = (-1600.0, 0.0, 1600.0, 900.0);
+        assert_eq!(on_the_screen(beside, (376.0, 639.0), left), (beside.0, beside.1, 639.0));
+        // A usable part smaller than the window: from its top left corner, and no higher than it is.
+        for work in [(0.0, 0.0, 300.0, 400.0), (-1280.0, 28.0, 360.0, 600.0)] {
+            assert_eq!(on_the_screen((90.0, 96.0), (376.0, 639.0), work), (work.0, work.1, work.3));
+        }
     }
 
     #[test]
