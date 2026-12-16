@@ -185,12 +185,16 @@ export function createStore(engine: EngineApi): Store {
     const asked = watched;
     try {
       const list = await engine.availability(asked);
+      const before = state.slices.availability as Record<string, Availability> | undefined;
       const map: Record<string, Availability> = {};
       list.forEach((a, i) => {
         const ref = asked[i];
-        if (ref) map[refKey(ref)] = a;
+        if (!ref) return;
+        const key = refKey(ref);
+        const old = before?.[key];
+        // An answer that says the same keeps its reference: only the surfaces it changes for render.
+        map[key] = old ? kept(old, a) : a;
       });
-      const before = state.slices.availability as Record<string, Availability> | undefined;
       const next = before === undefined ? map : kept(before, map);
       if (next !== before) set({ ...state, slices: { ...state.slices, availability: next } });
     } catch {

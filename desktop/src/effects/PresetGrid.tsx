@@ -1,7 +1,7 @@
 // The presets of the current effect's type as buttons, a picture over a name (06 §3.7; M7 C7.2b, design note 5 §5.3).
 // A click applies one, a step of its own; the buttons' menu and the grid's hold the rest. The pictures are the kernel's,
 // read for the buttons in view only and read again when the kernel says that a preset changed.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import type { EngineApi } from '../ipc';
 import { useActions } from '../shell/actionsApi';
@@ -95,7 +95,8 @@ function PresetButton(props: {
   );
 }
 
-export function PresetGrid({ effectId, type }: { effectId: string; type: string }) {
+/** Memoised: the page around it follows every played frame, the presets do not (E-84 item 3). */
+export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectId: string; type: string }) {
   useRenderProbe('PresetGrid');
   const { engine } = useShell();
   const actions = useActions();
@@ -220,4 +221,4 @@ export function PresetGrid({ effectId, type }: { effectId: string; type: string 
       )}
     </fieldset>
   );
-}
+});
