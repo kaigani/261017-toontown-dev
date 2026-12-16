@@ -75,6 +75,37 @@ def inner_mask(a):
         for x in range(7):wide|=pad[y:y+edge.shape[0],x:x+edge.shape[1]]
     return ~wide
 
+def rowpoint(t,element):
+    ident='timeline.row.'+element
+    for _ in range(50):
+        area=t.rect('timeline.layers');exists=t.js('!!'+t.q(ident))
+        if exists:
+            r=t.rect(ident)
+            if r['y']>=area['y'] and r['bottom']<=area['bottom']:return [r['right']-24,r['y']+r['height']/2]
+        t.move(area['x']+area['width']/2,area['y']+area['height']/2);L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(120 if exists and r['y']<area['y'] else -120),0);time.sleep(.08)
+    raise RuntimeError('cannot physically reveal Timeline row '+element)
+
+async def timeline(t):
+    c=t.c
+    for ty in TYPES:
+        await reopened(t);fx=(await c('fx.create',{'type':ty,'duration':24}))['effectIds'][0];await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.5)
+        a=rowpoint(t,t.ids['Bob']);b=rowpoint(t,fx);t.drag(a,b);await asyncio.sleep(.6)
+        els=(await c('element.list',{}))['elements'];t.check(ty+' row parents Bob',next(x for x in els if x['id']==t.ids['Bob'])['parentId']==fx)
+        ident='timeline.row.'+fx+'.effect';t.rec(ty+'icon',t.tree(ident));t.check(ty+' icon active',t.js(t.q(ident)+'.getAttribute("data-tt-label")')=='active')
+        for reason,change,restore in [('hidden',('element.visibility.set',{'elementIds':[fx],'scope':'scene','visible':False}),('element.visibility.set',{'elementIds':[fx],'scope':'scene','visible':True})),('outside',('element.timing.set',{'elementIds':[fx],'start':12,'duration':12}),('element.timing.set',{'elementIds':[fx],'start':1,'duration':24})),('switch',('fx.allEffects.set',{'enabled':False}),('fx.allEffects.set',{'enabled':True}))]:
+            await c(*change);await asyncio.sleep(.3);t.rec(ty+reason,t.js(t.q(ident)+'.getAttribute("data-tt-label")'));t.check(ty+' inactive '+reason,t.js(t.q(ident)+'.getAttribute("data-tt-label")').startswith('inactive:'));await c(*restore);await asyncio.sleep(.3)
+            t.check(ty+' active after '+reason,t.js(t.q(ident)+'.getAttribute("data-tt-label")')=='active')
+    # Mask attachment, removal, rejected sound and saved parameter-row display.
+    await reopened(t);fx=(await c('fx.create',{'type':'clipping','duration':24}))['effectIds'][0];slot=(await c('fx.get',{'effectId':fx}))['slots'][0]['elementId']
+    await c('timeline.effectParameterRows.set',{'elementId':fx,'visible':True});await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.5)
+    t.drag(rowpoint(t,t.ids['Ann']),rowpoint(t,slot));await asyncio.sleep(.5);t.check('drawing enters mask',t.ids['Ann'] in (await c('fx.get',{'effectId':fx}))['slots'][0]['attachedIds'])
+    t.drag(rowpoint(t,t.ids['Ann']),rowpoint(t,t.ids['Peg']));await asyncio.sleep(.5);t.check('drawing leaves mask',t.ids['Ann'] not in (await c('fx.get',{'effectId':fx}))['slots'][0]['attachedIds'])
+    await c('element.visibility.set',{'elementIds':[slot],'scope':'scene','visible':False});await asyncio.sleep(.3);t.rec('maskHiddenIcon',t.js(t.q('timeline.row.'+fx+'.effect')+'.getAttribute("data-tt-label")'));await c('element.visibility.set',{'elementIds':[slot],'scope':'scene','visible':True})
+    sound=(await c('element.create',{'type':'sound','name':'Empty Sound'}))['elementIds'][0];await asyncio.sleep(.4);a=rowpoint(t,sound);b=rowpoint(t,slot);t.move(*a);L.button(True,h=t.handle)
+    for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h=t.handle)
+    await asyncio.sleep(.5);t.rec('soundBeforeDrop',{'drop':t.js(t.q('timeline.layers')+'.getAttribute("data-tt-drop")'),'cursor':t.js('getComputedStyle('+t.q('timeline.layers')+').cursor'),'body':t.js('document.body.innerText.slice(-800)')});L.button(False,h=t.handle);await asyncio.sleep(.5);t.rec('soundAfterDrop',t.js('document.body.innerText.slice(-800)'));t.check('sound not attached',sound not in (await c('fx.get',{'effectId':fx}))['slots'][0]['attachedIds'])
+    await c('app.context.set',{'elementId':fx,'frame':4});t.click('effectTools.parameterRows');await asyncio.sleep(.3);t.rec('rowsHidden',await c('timeline.rows.list',{}));await c('project.saveAs',{'path':str(RUNTIME/'rows.animpkg'),'onExists':'overwrite'});await c('project.open',{'path':str(RUNTIME/'rows.animpkg'),'onUnsaved':'fail'});t.rec('rowsReopened',await c('timeline.rows.list',{}));t.click('effectTools.parameterRows');await asyncio.sleep(.3);t.rec('rowsShown',await c('timeline.rows.list',{}));await t.shot('timeline',None)
+
 async def pictures(t):
     c=t.c;rows=[]
     specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
@@ -195,6 +226,7 @@ async def run_case(t,n):
         await c('app.mode.set',{'mode':'drawing'})
         await c('view.active.set',{'viewId':'drawingView'});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await asyncio.sleep(.7)
         t.rec('drawingTooltip',t.js(t.q('effectTools.blur')+'.title'));t.click('effectTools.blur');await asyncio.sleep(.6);t.rec('drawingWarning',t.js('document.body.innerText'));t.rec('drawingModal',(await c('app.state.get',{})).get('modal'));L.key(0x5a,0x11,h=t.handle)
+    elif n==2:await timeline(t)
     elif n==3:
         for ty in TYPES:
             await reopened(t);fx=await effect(t,ty)
