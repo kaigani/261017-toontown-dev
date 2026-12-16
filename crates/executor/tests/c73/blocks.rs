@@ -73,6 +73,9 @@ fn a_split_keeps_the_old_blocks_values_and_gives_the_new_one_defaults() {
     set(&h, &id, 41, json!({ "intensity": 10 }));
     assert_eq!(keyframes(&h, &id), [5, 21, 41]);
     let was: Vec<Value> = (1..=30).map(|f| at(&h, &id, f)).collect();
+    let particles = |f: i64| ok(&h, "fx.particles.get", json!({ "effectId": id, "frame": f }))["particles"].clone();
+    let alive = [1, 12, 24, 30].map(particles);
+    assert!(alive[3].as_array().is_some_and(|p| p.len() > 100));
     let seed = blocks(&h, &id)[0]["seed"].clone();
 
     let call = json!({ "effectId": id, "frame": 31 });
@@ -85,6 +88,7 @@ fn a_split_keeps_the_old_blocks_values_and_gives_the_new_one_defaults() {
     for (f, v) in (1..=30).zip(&was) {
         assert_eq!(&at(&h, &id, f), v, "frame {f}");
     }
+    assert_eq!([1, 12, 24, 30].map(particles), alive, "its picture is as it was");
     let new = blocks(&h, &id)[1].clone();
     assert_eq!(new["type"], "snow");
     assert_ne!(new["seed"], seed, "a seed of its own");
