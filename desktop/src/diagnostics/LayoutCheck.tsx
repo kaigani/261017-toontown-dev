@@ -363,6 +363,8 @@ async function runChecks(
     await click('properties.page.element');
     await chooser(`Properties, a skeleton's bone colour${at}`, BONE_COLOUR);
     await effectLayoutRows(effectTools, effects, at);
+    // The skeleton again: the floating panel below shows its page.
+    await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });
     await row(`Colour panel${at}`, async () => layoutProblems(await settled('colour'), false));
   }
