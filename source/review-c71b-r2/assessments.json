@@ -10,7 +10,7 @@
     },
     "3": {
       "status": "NOT DONE",
-      "note": "Two-scene exercise blocked: storyline.scene.create and storyline.currentScene.get return command.notImplemented, assigned to M9 C9.2. No second scene can be constructed through these registered commands. Single-scene real undo is checked separately in step 8."
+      "note": "Two-scene exercise blocked: storyline.scene.create returns command.notImplemented, assigned to M9 C9.2. No second scene can be constructed through that registered command, so the scene-switch/undo scenario is not completed."
     },
     "4": {
       "status": "DONE",
@@ -30,15 +30,15 @@
     },
     "8": {
       "status": "DONE",
-      "note": "Kind conversion sequence with stop drag, OK, undo and Cancel tested in both styles. Three interleaved steps undone individually with state reads."
+      "note": "Kind/stop sequence, OK and one undo restore both styles; Cancel restores both styles and the 14 applied history entries. Its immediate kind changes truncate the prior redo entry (position/total 14/15 to 14/14); note 3 section 4.2 does not decide redo preservation, so this is an observation. Interleaved Green edit produces three steps, undone through linear/edited Green, linear/original Green, then solid/original Green."
     },
     "9": {
       "status": "DONE",
-      "note": "Empty-name blur/OK and duplicate-name behavior captured, including focus and the actual field message."
+      "note": "Empty-name blur shows a reason; OK keeps the editor open and focuses Name, retaining Red. The inline error pushes OK below the initial viewport; real Tab scrolls it into view. Duplicate name Green is accepted without a refusal message."
     },
     "10": {
       "status": "DONE",
-      "note": "External deletion and external set with pending edits exercised; preview clearing, notices and responsiveness captured."
+      "note": "External deletion and set clear the pending preview and remain responsive. External set shows its dropped-edit notice. The deletion notice is present in the editor before closure, verified by animation-frame text and native captures in step310.json; the initially suspected missing-notice finding is withdrawn."
     },
     "11": {
       "status": "DONE",
@@ -98,7 +98,7 @@
     },
     "25": {
       "status": "DONE",
-      "note": "Every disabled panel/menu control was focused into view and hovered, with a reason in both states. The editor is absent in both states. Empty-palette Delete Colour wrongly remains enabled and opens a missing-colourId error (C71B-R2L-02)."
+      "note": "Every disabled panel/menu control was focused into view and hovered, with a reason in both states. The editor is absent in both states. Empty-palette Delete Colour wrongly remains enabled and opens a missing-colourId error (C71B-R2L-01)."
     },
     "26": {
       "status": "DONE",
@@ -111,5 +111,27 @@
       "title": "Delete Colour remains enabled without a selected swatch",
       "body": "Requirement: spec 03_colour.md line 229 lists Edit Colour and Delete Colour as enabled when \"A swatch is selected\".\n\nReproduce: select Rev Colours, delete its six swatches through the agent interface, and read colour.current.get / colour.swatch.list: colourId is null and the list is empty. Delete Colour remains enabled, with title \"Delete Colour\"; a real click opens \"invalid parameters for colour.swatch.delete: /colourId: required\" and makes no history step. Expected a disabled Delete Colour control with its reason. Evidence: reviews/evidence/M7-C7.1b-r2-live/step25.json (emptyState and emptyDeleteMessage), step25-empty-palette.png and step25-empty-delete-result.png."
     }
-  ]
+  ],
+  "closure": {
+    "R1S-01": "closed (step 20)",
+    "R1S-02": "closed (step 13)",
+    "R1S-03": "closed (step 21)",
+    "R1S-04": "closed (step 21)",
+    "R1S-05": "closed (step 21)",
+    "R1S-06": "closed (step 12)",
+    "R1S-07": "closed (step 22)",
+    "R1S-08": "closed (step 22)",
+    "R1S-09": "closed (step 22)",
+    "R1S-10": "closed (step 23)",
+    "R1A-01": "closed (step 21)",
+    "R1A-02": "closed (step 21)",
+    "R1A-03": "closed (step 1)",
+    "R1A-04": "closed (step 22)",
+    "R1A-05": "closed (step 25)",
+    "R1B-01": "closed (step 13)",
+    "R1B-02": "closed (step 6)",
+    "R1B-03": "closed (step 8)",
+    "R1B-04": "closed (step 16)"
+  },
+  "notCovered": "Two-scene style switching is blocked by the registered M9 C9.2 scene-create command (step 3). The separate editor at actual 150 percent display scaling, other operating systems, multiple monitors, memory decay beyond 20 seconds, deferred/open spec issues, and CI/kernel-suite certification are not covered. Main-window chooser and tint captures use the diagnostics 150 percent zoom helper without changing display settings."
 }
