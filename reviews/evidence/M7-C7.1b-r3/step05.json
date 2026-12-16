@@ -1,0 +1,1200 @@
+{
+  "step": 5,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "260 reachable colourChooser.slider",
+      "pass": true,
+      "detail": {
+        "x": 30,
+        "y": 252,
+        "width": 217,
+        "height": 22,
+        "top": 252,
+        "right": 247,
+        "bottom": 274,
+        "left": 30
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.axis.h",
+      "pass": true,
+      "detail": {
+        "x": 18,
+        "y": 306.5,
+        "width": 13,
+        "height": 13,
+        "top": 306.5,
+        "right": 31,
+        "bottom": 319.5,
+        "left": 18
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.field.h",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 300,
+        "width": 70,
+        "height": 23,
+        "top": 300,
+        "right": 125,
+        "bottom": 323,
+        "left": 55
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.field.s",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 327,
+        "width": 70,
+        "height": 23,
+        "top": 327,
+        "right": 125,
+        "bottom": 350,
+        "left": 55
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.field.v",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 354,
+        "width": 70,
+        "height": 23,
+        "top": 354,
+        "right": 125,
+        "bottom": 377,
+        "left": 55
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.field.r",
+      "pass": true,
+      "detail": {
+        "x": 177,
+        "y": 300,
+        "width": 70,
+        "height": 23,
+        "top": 300,
+        "right": 247,
+        "bottom": 323,
+        "left": 177
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.field.g",
+      "pass": true,
+      "detail": {
+        "x": 177,
+        "y": 327,
+        "width": 70,
+        "height": 23,
+        "top": 327,
+        "right": 247,
+        "bottom": 350,
+        "left": 177
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.field.b",
+      "pass": true,
+      "detail": {
+        "x": 177,
+        "y": 354,
+        "width": 70,
+        "height": 23,
+        "top": 354,
+        "right": 247,
+        "bottom": 377,
+        "left": 177
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.previousChip",
+      "pass": true,
+      "detail": {
+        "x": 79,
+        "y": 383,
+        "width": 64,
+        "height": 26,
+        "top": 383,
+        "right": 143,
+        "bottom": 409,
+        "left": 79
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.cancel",
+      "pass": true,
+      "detail": {
+        "x": 147.671875,
+        "y": 444,
+        "width": 55.984375,
+        "height": 23,
+        "top": 444,
+        "right": 203.65625,
+        "bottom": 467,
+        "left": 147.671875
+      }
+    },
+    {
+      "check": "260 reachable colourChooser.ok",
+      "pass": true,
+      "detail": {
+        "x": 211.65625,
+        "y": 444,
+        "width": 35.34375,
+        "height": 23,
+        "top": 444,
+        "right": 247,
+        "bottom": 467,
+        "left": 211.65625
+      }
+    },
+    {
+      "check": "260 OK Cancel clicked",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "160 reachable colourChooser.slider",
+      "pass": true,
+      "detail": {
+        "x": 30,
+        "y": 179,
+        "width": 102,
+        "height": 22,
+        "top": 179,
+        "right": 132,
+        "bottom": 201,
+        "left": 30
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.axis.h",
+      "pass": true,
+      "detail": {
+        "x": 18,
+        "y": 233.5,
+        "width": 13,
+        "height": 13,
+        "top": 233.5,
+        "right": 31,
+        "bottom": 246.5,
+        "left": 18
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.field.h",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 227,
+        "width": 77,
+        "height": 23,
+        "top": 227,
+        "right": 132,
+        "bottom": 250,
+        "left": 55
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.field.s",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 254,
+        "width": 77,
+        "height": 23,
+        "top": 254,
+        "right": 132,
+        "bottom": 277,
+        "left": 55
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.field.v",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 281,
+        "width": 77,
+        "height": 23,
+        "top": 281,
+        "right": 132,
+        "bottom": 304,
+        "left": 55
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.field.r",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 328,
+        "width": 77,
+        "height": 23,
+        "top": 328,
+        "right": 132,
+        "bottom": 351,
+        "left": 55
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.field.g",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 355,
+        "width": 77,
+        "height": 23,
+        "top": 355,
+        "right": 132,
+        "bottom": 378,
+        "left": 55
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.field.b",
+      "pass": true,
+      "detail": {
+        "x": 55,
+        "y": 382,
+        "width": 77,
+        "height": 23,
+        "top": 382,
+        "right": 132,
+        "bottom": 405,
+        "left": 55
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.previousChip",
+      "pass": true,
+      "detail": {
+        "x": 73.5,
+        "y": 411,
+        "width": 58.5,
+        "height": 26,
+        "top": 411,
+        "right": 132,
+        "bottom": 437,
+        "left": 73.5
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.cancel",
+      "pass": true,
+      "detail": {
+        "x": 32.671875,
+        "y": 452,
+        "width": 55.984375,
+        "height": 23,
+        "top": 452,
+        "right": 88.65625,
+        "bottom": 475,
+        "left": 32.671875
+      }
+    },
+    {
+      "check": "160 reachable colourChooser.ok",
+      "pass": true,
+      "detail": {
+        "x": 96.65625,
+        "y": 452,
+        "width": 35.34375,
+        "height": 23,
+        "top": 452,
+        "right": 132,
+        "bottom": 475,
+        "left": 96.65625
+      }
+    },
+    {
+      "check": "160 OK Cancel clicked",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800VTZH0YN89SCJPFAP",
+    "day": "sty_01K7JJN8016QJ17SE563GKZVQY",
+    "night": "sty_01K7JJN802PSWEHE0MRVFEX4D7",
+    "Red": "col_01K7JJN803N7R52YPSFB1BX273",
+    "Green": "col_01K7JJN804QQBHPDQP8M6Q5VH2",
+    "Glass": "col_01K7JJN805GABYNSEA9N97W9XR",
+    "Fade": "col_01K7JJN806FTPWN33B4Y1KBKNW",
+    "Glow": "col_01K7JJN8071T9B87HK7CN1G0HF",
+    "Tex": "col_01K7JJN808DKFEDPGEBRYFFPCR",
+    "el": "el_01K7JJN800N9BVSVM6G5D7SCSZ",
+    "drawing": "dr_01K7JJN800EANMHH2FKCR2K9TH",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_WARWTJ9VCW0EHZ1ASES5ZZ3DQW",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_D78EBDN4N5S5XRZSKYHG31VJWH",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_NWW8QKAY2G8T6NPN1ZY9Y2AAAK",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_7FB2PS7V2EGCH77Z6HKZ2T6526",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_Y3EX89K0DF0RHWYZ18A2VEH76M"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "floatTarget260": {
+    "title": "Properties",
+    "url": "http://tauri.localhost/index.html?panel=properties"
+  },
+  "chooser260": [
+    {
+      "id": "colourChooser",
+      "text": "HHSVHSVRGBRGBNewPreviousCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 4,
+        "y": 49.015625,
+        "width": 252,
+        "height": 399,
+        "top": 49.015625,
+        "right": 256,
+        "bottom": 448.015625,
+        "left": 4
+      }
+    },
+    {
+      "id": "colourChooser.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 13,
+        "y": 58.015625,
+        "width": 234,
+        "height": 162,
+        "top": 58.015625,
+        "right": 247,
+        "bottom": 220.015625,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourChooser.slider",
+      "text": "",
+      "value": "210",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 30,
+        "y": 224.015625,
+        "width": 217,
+        "height": 22,
+        "top": 224.015625,
+        "right": 247,
+        "bottom": 246.015625,
+        "left": 30
+      }
+    },
+    {
+      "id": "colourChooser.model",
+      "text": "HSVHSVRGBRGB",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 13,
+        "y": 252.015625,
+        "width": 234,
+        "height": 97,
+        "top": 252.015625,
+        "right": 247,
+        "bottom": 349.015625,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourChooser.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 278.515625,
+        "width": 13,
+        "height": 13,
+        "top": 278.515625,
+        "right": 31,
+        "bottom": 291.515625,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.h",
+      "text": "",
+      "value": "210",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 272.015625,
+        "width": 70,
+        "height": 23,
+        "top": 272.015625,
+        "right": 125,
+        "bottom": 295.015625,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 305.515625,
+        "width": 13,
+        "height": 13,
+        "top": 305.515625,
+        "right": 31,
+        "bottom": 318.515625,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.s",
+      "text": "",
+      "value": "37",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 299.015625,
+        "width": 70,
+        "height": 23,
+        "top": 299.015625,
+        "right": 125,
+        "bottom": 322.015625,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 332.515625,
+        "width": 13,
+        "height": 13,
+        "top": 332.515625,
+        "right": 31,
+        "bottom": 345.515625,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.v",
+      "text": "",
+      "value": "78",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 326.015625,
+        "width": 70,
+        "height": 23,
+        "top": 326.015625,
+        "right": 125,
+        "bottom": 349.015625,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 140,
+        "y": 278.515625,
+        "width": 13,
+        "height": 13,
+        "top": 278.515625,
+        "right": 153,
+        "bottom": 291.515625,
+        "left": 140
+      }
+    },
+    {
+      "id": "colourChooser.field.r",
+      "text": "",
+      "value": "127",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 177,
+        "y": 272.015625,
+        "width": 70,
+        "height": 23,
+        "top": 272.015625,
+        "right": 247,
+        "bottom": 295.015625,
+        "left": 177
+      }
+    },
+    {
+      "id": "colourChooser.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 140,
+        "y": 305.515625,
+        "width": 13,
+        "height": 13,
+        "top": 305.515625,
+        "right": 153,
+        "bottom": 318.515625,
+        "left": 140
+      }
+    },
+    {
+      "id": "colourChooser.field.g",
+      "text": "",
+      "value": "163",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 177,
+        "y": 299.015625,
+        "width": 70,
+        "height": 23,
+        "top": 299.015625,
+        "right": 247,
+        "bottom": 322.015625,
+        "left": 177
+      }
+    },
+    {
+      "id": "colourChooser.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 140,
+        "y": 332.515625,
+        "width": 13,
+        "height": 13,
+        "top": 332.515625,
+        "right": 153,
+        "bottom": 345.515625,
+        "left": 140
+      }
+    },
+    {
+      "id": "colourChooser.field.b",
+      "text": "",
+      "value": "200",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 177,
+        "y": 326.015625,
+        "width": 70,
+        "height": 23,
+        "top": 326.015625,
+        "right": 247,
+        "bottom": 349.015625,
+        "left": 177
+      }
+    },
+    {
+      "id": "colourChooser.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 13,
+        "y": 355.015625,
+        "width": 64,
+        "height": 26,
+        "top": 355.015625,
+        "right": 77,
+        "bottom": 381.015625,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourChooser.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous colour: go back to it",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 79,
+        "y": 355.015625,
+        "width": 64,
+        "height": 26,
+        "top": 355.015625,
+        "right": 143,
+        "bottom": 381.015625,
+        "left": 79
+      }
+    },
+    {
+      "id": "colourChooser.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 147.671875,
+        "y": 416.015625,
+        "width": 55.984375,
+        "height": 23,
+        "top": 416.015625,
+        "right": 203.65625,
+        "bottom": 439.015625,
+        "left": 147.671875
+      }
+    },
+    {
+      "id": "colourChooser.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 211.65625,
+        "y": 416.015625,
+        "width": 35.34375,
+        "height": 23,
+        "top": 416.015625,
+        "right": 247,
+        "bottom": 439.015625,
+        "left": 211.65625
+      }
+    }
+  ],
+  "viewport260": {
+    "w": 260,
+    "h": 480
+  },
+  "captures": [
+    "step05-float-260.png",
+    "step05-float-160.png"
+  ],
+  "pixelSamples": {
+    "float-260": {
+      "chips": {},
+      "size": [
+        260,
+        480
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 260,
+        "height": 480
+      }
+    },
+    "float-160": {
+      "chips": {},
+      "size": [
+        160,
+        480
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 160,
+        "height": 480
+      }
+    }
+  },
+  "floatTarget160": {
+    "title": "Properties",
+    "url": "http://tauri.localhost/index.html?panel=properties"
+  },
+  "chooser160": [
+    {
+      "id": "colourChooser",
+      "text": "HHSVHSVRGBRGBNewPreviousCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 4,
+        "y": 4,
+        "width": 152,
+        "height": 472,
+        "top": 4,
+        "right": 156,
+        "bottom": 476,
+        "left": 4
+      }
+    },
+    {
+      "id": "colourChooser.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 13,
+        "y": 13,
+        "width": 119,
+        "height": 162,
+        "top": 13,
+        "right": 132,
+        "bottom": 175,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourChooser.slider",
+      "text": "",
+      "value": "210",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 30,
+        "y": 179,
+        "width": 102,
+        "height": 22,
+        "top": 179,
+        "right": 132,
+        "bottom": 201,
+        "left": 30
+      }
+    },
+    {
+      "id": "colourChooser.model",
+      "text": "HSVHSVRGBRGB",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 13,
+        "y": 207,
+        "width": 119,
+        "height": 198,
+        "top": 207,
+        "right": 132,
+        "bottom": 405,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourChooser.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 233.5,
+        "width": 13,
+        "height": 13,
+        "top": 233.5,
+        "right": 31,
+        "bottom": 246.5,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.h",
+      "text": "",
+      "value": "210",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 227,
+        "width": 77,
+        "height": 23,
+        "top": 227,
+        "right": 132,
+        "bottom": 250,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 260.5,
+        "width": 13,
+        "height": 13,
+        "top": 260.5,
+        "right": 31,
+        "bottom": 273.5,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.s",
+      "text": "",
+      "value": "37",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 254,
+        "width": 77,
+        "height": 23,
+        "top": 254,
+        "right": 132,
+        "bottom": 277,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 287.5,
+        "width": 13,
+        "height": 13,
+        "top": 287.5,
+        "right": 31,
+        "bottom": 300.5,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.v",
+      "text": "",
+      "value": "78",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 281,
+        "width": 77,
+        "height": 23,
+        "top": 281,
+        "right": 132,
+        "bottom": 304,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 334.5,
+        "width": 13,
+        "height": 13,
+        "top": 334.5,
+        "right": 31,
+        "bottom": 347.5,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.r",
+      "text": "",
+      "value": "127",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 328,
+        "width": 77,
+        "height": 23,
+        "top": 328,
+        "right": 132,
+        "bottom": 351,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 361.5,
+        "width": 13,
+        "height": 13,
+        "top": 361.5,
+        "right": 31,
+        "bottom": 374.5,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.g",
+      "text": "",
+      "value": "163",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 355,
+        "width": 77,
+        "height": 23,
+        "top": 355,
+        "right": 132,
+        "bottom": 378,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 388.5,
+        "width": 13,
+        "height": 13,
+        "top": 388.5,
+        "right": 31,
+        "bottom": 401.5,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourChooser.field.b",
+      "text": "",
+      "value": "200",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 55,
+        "y": 382,
+        "width": 77,
+        "height": 23,
+        "top": 382,
+        "right": 132,
+        "bottom": 405,
+        "left": 55
+      }
+    },
+    {
+      "id": "colourChooser.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 13,
+        "y": 411,
+        "width": 58.5,
+        "height": 26,
+        "top": 411,
+        "right": 71.5,
+        "bottom": 437,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourChooser.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous colour: go back to it",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 73.5,
+        "y": 411,
+        "width": 58.5,
+        "height": 26,
+        "top": 411,
+        "right": 132,
+        "bottom": 437,
+        "left": 73.5
+      }
+    },
+    {
+      "id": "colourChooser.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 32.671875,
+        "y": 472,
+        "width": 55.984375,
+        "height": 23,
+        "top": 472,
+        "right": 88.65625,
+        "bottom": 495,
+        "left": 32.671875
+      }
+    },
+    {
+      "id": "colourChooser.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 96.65625,
+        "y": 472,
+        "width": 35.34375,
+        "height": 23,
+        "top": 472,
+        "right": 132,
+        "bottom": 495,
+        "left": 96.65625
+      }
+    }
+  ],
+  "viewport160": {
+    "w": 160,
+    "h": 480
+  }
+}

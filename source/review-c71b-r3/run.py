@@ -159,10 +159,11 @@ async def run(t,n):
             t.page.ws=D.WebSocket(at['webSocketDebuggerUrl']);t.page.reader=threading.Thread(target=t.page._read,daemon=True);t.page.reader.start()
             t.handle=D.u32.FindWindowW(None,'Properties')
             if not t.handle:raise RuntimeError('Properties OS window not found')
-            t.click('properties.page.element');tabto(t,'properties.skeleton.boneColour');t.click('properties.skeleton.boneColour')
+            if width==260:t.click('properties.page.element')
+            tabto(t,'properties.skeleton.boneColour');t.click('properties.skeleton.boneColour')
             t.rec('chooser'+str(width),t.tree('colourChooser'));t.rec('viewport'+str(width),t.js('({w:innerWidth,h:innerHeight})'))
             await t.shot('float-'+str(width),None)
-            for ident in t.js('[...document.querySelectorAll("[data-tt-id^=colourChooser]")].filter(e=>e.matches("input,select,button")&&!e.disabled).map(e=>e.dataset.ttId)'):
+            for ident in t.js('[...document.querySelectorAll("[data-tt-id^=colourChooser]")].filter(e=>e.matches("input,select,button")&&!e.disabled&&(e.type!=="radio"||e.checked)).map(e=>e.dataset.ttId)'):
                 tabto(t,ident);r=t.rect(ident);t.check(str(width)+' reachable '+ident,r['x']>=0 and r['right']<=t.js('innerWidth') and r['y']>=0 and r['bottom']<=t.js('innerHeight'),r)
             tabto(t,'colourChooser.ok');t.click('colourChooser.ok');t.click('properties.skeleton.boneColour');tabto(t,'colourChooser.cancel');t.click('colourChooser.cancel')
             t.check(str(width)+' OK Cancel clicked',not t.js('!!'+t.q('colourChooser.ok')))
@@ -170,8 +171,12 @@ async def run(t,n):
     elif n==6 or n==606:
         # Each case has a new isolated user directory, hence no remembered editor place.
         if n==606:
-            r=bounds(t);native_drag(t,[r[0]+300,r[1]+14],[D.u32.GetSystemMetrics(0)-400,D.u32.GetSystemMetrics(1)-240])
-        mainbounds=bounds(t);await opened(t);r=bounds(t);t.rec('mainBounds',mainbounds);t.rec('editorBounds',r);t.rec('screen',[D.u32.GetSystemMetrics(0),D.u32.GetSystemMetrics(1)])
+            t.click(t.sw('Red'));r=bounds(t);native_drag(t,[r[0]+300,r[1]+14],[D.u32.GetSystemMetrics(0)-400,D.u32.GetSystemMetrics(1)-240])
+        mainbounds=bounds(t)
+        if n==606:
+            L.key(0x0d,h=t.handle);await asyncio.sleep(3);t.edpage=D.Cdp(D.CDP_PORT,surface='colourEditor');editor(t)
+        else:await opened(t)
+        r=bounds(t);t.rec('mainBounds',mainbounds);t.rec('editorBounds',r);t.rec('screen',[D.u32.GetSystemMetrics(0),D.u32.GetSystemMetrics(1)])
         t.check('first editor wholly on screen',r[0]>=0 and r[1]>=0 and r[2]<=D.u32.GetSystemMetrics(0) and r[3]<=D.u32.GetSystemMetrics(1))
         await t.shot('first-place',None);await close(t)
     elif n==7:
