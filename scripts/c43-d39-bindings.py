@@ -3772,6 +3772,34 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "family": "scene", "osOnly": True,
                  "mcpReason": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"})
 
+    async def unsqueezed(view):
+        # Ruling F-147 (M6 handoff r4 §11): a row with real input sets the layout it needs. The rows before can leave a
+        # scene view docked in the right area beside two others (a strip of 330 x 66 pixels on this layout), panned and
+        # zoomed, and its targets then lie outside its canvas. The view goes to the central area, current, active and
+        # in its first transform, and the scene views that would share its place are hidden.
+        panels = {p.get("panelId"): p for p in (await cmd("window.panel.list", {})) or []}
+        there = panels.get(view) or {}
+        if there.get("area") != "central" or there.get("floating"):
+            await cmd("window.panel.move", {"panelId": view, "area": "central", "position": "tab"})
+        for other in ("topView", "sideView"):
+            if other != view and (panels.get(other) or {}).get("visible"):
+                await cmd("window.panel.set", {"panelId": other, "visible": False})
+        await cmd("window.panel.set", {"panelId": view, "visible": True, "focus": True})
+        await cmd("view.active.set", {"viewId": view})
+        await cmd("view.transform.reset", {"viewId": view})
+        await asyncio.sleep(0.6)
+
+    async def camera_unsqueezed():
+        await unsqueezed("cameraView")
+
+    async def top_unsqueezed():
+        await unsqueezed("topView")
+
+    async def top_back():
+        # As the rows after expect it: the Camera view in the middle again (the central area holds one view).
+        await camera_unsqueezed()
+        await drawing_mode()
+
     # F-81 item 3 (round 1's step 3): after a real pan and a real zoom of the Top view, the picked element moves by a real
     # Select drag from inside its furniture box: the drag's place is the panned and zoomed view's.
     async def real_pan_and_zoom():
@@ -3828,10 +3856,10 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": "05 §5.1, §3.1; ruling F-81 item 3 (round 1's step 3)",
                  "action": ("gesture", "topView", "select", box_drag, []),
                  "expect": ("anim.transform.set", {}), "match": has({}), "label": "Move Element",
-                 "setup": tree_setup(staging_mode, real_pan_and_zoom, pick_sample_ann), "state": ann_state,
+                 "setup": tree_setup(staging_mode, top_unsqueezed, real_pan_and_zoom, pick_sample_ann), "state": ann_state,
                  "effect": lambda b, a, k: a["position"] != b["position"] and a["rev"] == (b["rev"] or 0) + 1
                  and a["view"] == b["view"],
-                 "after": drawing_mode, "disabled": None, "family": "scene", "osOnly": True,
+                 "after": top_back, "disabled": None, "family": "scene", "osOnly": True,
                  "mcpReason": "the pan, the zoom and the drag are the person's real input on the panned view; an agent "
                               "moves an element with anim.transform.set"})
 
@@ -3867,6 +3895,12 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         st["seen"] = dict(attach_seen)
         return st
 
+    async def scene_tool_announced():
+        # Select chosen after the mode, as `scene_ready` does: the Camera view has the scene menu then (SI-148).
+        await cmd("anim.tool.set", {"tool": "transform"})
+        await cmd("anim.tool.set", {"tool": "select"})
+        await asyncio.sleep(0.4)
+
     async def first_top():
         # The first node at the top level: no peg or effect comes before it at its level (attach to next object).
         order = (await tree_state())["order"]
@@ -3878,7 +3912,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": f"{spec_line('anim.hierarchy.attach')}; O-10 (disabled with the precheck's reason); "
                          "ruling F-47 item 3",
                  "action": ("none",), "custom": attach_disabled_flow, "expect": None, "label": None,
-                 "setup": tree_setup(first_top), "state": attach_state,
+                 "setup": tree_setup(staging_mode, camera_unsqueezed, scene_tool_announced, first_top), "state": attach_state,
                  "effect": lambda b, a, k: a["rows"] == b["rows"] and a["seen"].get("disabled") == "true"
                  and " — " in (a["seen"].get("title") or ""),
                  "disabled": None, "osOnly": True, "family": "scene",
@@ -3945,7 +3979,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                          "status line says why",
                  "spec": "05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)",
                  "action": ("gesture", "cameraView", "select", ann_points, []), "expect": None, "label": None,
-                 "setup": status_cleared(tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, peg_only_on)),
+                 "setup": status_cleared(tree_setup(camera_unsqueezed, plain_display, detach_ann, ann_square,
+                                                    ann_box_centre, peg_only_on)),
                  "state": ann_static_and_status,
                  "effect": lambda b, a, k: a["static"] == b["static"] and "no parent peg" in (a["status"] or ""),
                  "disabled": None, "osOnly": True, "family": "scene", "after": peg_only_off,
@@ -3975,6 +4010,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     def rigged(tool, selected="hand", zone=False, lock=None):
         async def go():
             bone_rig.clear()
+            if getattr(t, "cdp", None) is not None:
+                await camera_unsqueezed()
             made = await cmd("element.create", {"type": "drawing"})
             bone_rig["skin"] = (made.get("elementIds") or [None])[0]
             await cmd("element.drawing.create", {"elementId": bone_rig["skin"], "name": "1", "exposeFrom": 1, "exposeTo": 24})
@@ -4283,21 +4320,6 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # a real drag from inside Ann's box in the Camera view (a recording acts there only: the Top and Side views refuse
     # it, `orthographicView`), about 0.75 s long: the release records one anim.record.run (one step, "Record Motion"),
     # a key on each recorded frame.
-    async def camera_unsqueezed():
-        # Ruling F-147 (handoff r4 §11): a recording row sets the layout it needs. A row before can leave the Camera view
-        # docked in the right area beside a shown Top view (a strip of 330 x 66 pixels on this layout), where Ann's box
-        # does not fit and the rotation handle above it lies outside the canvas. The Camera view goes back to the central
-        # area, current and active, and the Top view is hidden.
-        panels = {p.get("panelId"): p for p in (await cmd("window.panel.list", {})) or []}
-        camera = panels.get("cameraView") or {}
-        if camera.get("area") != "central" or camera.get("floating"):
-            await cmd("window.panel.move", {"panelId": "cameraView", "area": "central", "position": "tab"})
-        if (panels.get("topView") or {}).get("visible"):
-            await cmd("window.panel.set", {"panelId": "topView", "visible": False})
-        await cmd("window.panel.set", {"panelId": "cameraView", "visible": True, "focus": True})
-        await cmd("view.active.set", {"viewId": "cameraView"})
-        await asyncio.sleep(0.6)
-
     async def record_tool_chosen():
         await cmd("window.toolbar.set", {"toolbarId": "animationTools", "visible": True})
         await asyncio.sleep(0.6)
@@ -4720,13 +4742,21 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     checklist = sorted(i.split(".", 1)[1] for i in (r["id"] for r in json.loads(
         (ROOT / "desktop/src/ui-bindings/parity.json").read_text(encoding="utf-8"))["dom"]) if i.startswith("panelChecklist."))
     # The central view's item is disabled: it is never hidden or floated (prechecks.rs `window_panel_set`; the checklist
-    # shows the kernel's reason), so its row is the Vitest's disabled item, not a toggle here.
+    # shows the kernel's reason), so its row is the Vitest's disabled item, not a toggle here. The rows put the Camera
+    # view in the middle first: a row before may have left another view there.
+    async def camera_central():
+        camera = (await panel_list()).get("cameraView") or {}
+        if camera.get("area") != "central" or camera.get("floating"):
+            await cmd("window.panel.move", {"panelId": "cameraView", "area": "central", "position": "tab"})
+        await cmd("window.panel.set", {"panelId": "cameraView", "visible": True})
+        await asyncio.sleep(0.5)
+
     for pid in (p_ for p_ in checklist if p_ != "cameraView"):
         tab = "tab.cameraView"
         rows.append({"name": f"dock tab menu › {pid}", "spec": f"{spec_line('window.panel.set')}; 01 §5.4 lines 387-388",
                      "action": ("context", tab, f"panelChecklist.{pid}"),
                      "expect": (lambda p_: lambda b: ("window.panel.set", {"panelId": p_, "visible": not front_shown(b, p_)}))(pid),
-                     "label": None, "setup": None, "state": panel_list, "toggle": True,
+                     "label": None, "setup": camera_central, "state": panel_list, "toggle": True,
                      "effect": (lambda p_: lambda b, a, k: (a.get(p_) or {}) != (b.get(p_) or {}))(pid), "disabled": None,
                      "osOnly": True,
                      "mcpReason": "the checklist opens with a secondary click on a tab; its reference is the Window menu's "
@@ -5211,6 +5241,14 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     async def forget_second():
         await close_second()
         second.pop("id", None)
+        # A click on the indicator opens and closes its popover; left open it lies over the Timeline and the views, and
+        # the rows after this one meet it instead.
+        for _ in range(5):
+            await asyncio.sleep(0.5)  # the indicator's text, and its place, change with the session that went
+            if not t.cdp.js("!!document.querySelector('[data-tt-id=\"agent.popover\"]')"):
+                return
+            t.click("agent.toggle")
+        raise RuntimeError("the agent popover stays open")
     rows.append({"name": "agent indicator › Stop", "spec": f"{spec_line('agent.session.disconnect')}; 11 §6.4",
                  "action": ("none",), "custom": popover_flow("stop"),
                  "expect": lambda b: ("agent.session.disconnect", {"sessionId": second["id"]}), "label": None,
@@ -8625,6 +8663,12 @@ async def custom_row(t: Table, r: dict, own_action: bool = False) -> None:
 _OWN_CUSTOM_ROW = custom_row
 
 
+def person_sent(t: Table) -> list:
+    """What the window sent, without its reads: queries, and the references of `Table.PAGE_READS` (as `observed`)."""
+    return [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"
+            and (c.get("command"), c.get("params") or {}) not in Table.PAGE_READS]
+
+
 async def _row_late(t: Table, r: dict, expect) -> None:
     rec = {"name": r["name"], "spec": r["spec"], "action": list(r["action"])}
     try:
@@ -8634,7 +8678,7 @@ async def _row_late(t: Table, r: dict, expect) -> None:
         pos = await t.position()
         t.clear()
         how = await t.do(r["action"])
-        sent = [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"]
+        sent = person_sent(t)
         want = expect(before)
         after = await r["state"]()
         steps = [list(s) for s in await t.steps_since(pos)] if after else []
@@ -8990,7 +9034,7 @@ async def menu_bounds_row(t: Table, bob) -> None:
                 cx, cy = screen_of(geo, *centre(last["box"]))
                 click_screen(cx, cy)
                 await asyncio.sleep(1.0)
-                sent = [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"]
+                sent = person_sent(t)
                 want = [{"command": last["command"], "params": last["params"]}]
                 gone = t.cdp.js("!document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')" % json.dumps(menu_id))
                 ok = (boxes_ok and all(checks.values()) and not last["disabled"] and sent == want and bool(gone))
@@ -9177,7 +9221,7 @@ async def recent_hint_row(t: Table) -> None:
             key(0x1B)
             time.sleep(0.5)
             after = line()
-            sent = [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"]
+            sent = person_sent(t)
             ok = want is not None and shown == want and after == before and sent == []
             rec.update({"form": "os", "expected": want, "shownWhileHighlighted": shown, "before": before, "afterClose": after,
                         "sent": sent, "ok": ok})
@@ -9215,9 +9259,10 @@ async def menu_description_row(t: Table) -> None:
     rec = {"name": "View › a highlighted item's description", "spec": "01 §9.1 (the description segment); rulings F-55 to F-57"}
     try:
         # The disabled item: the first of View's own or of a submenu's that the tree shows so, with its reason. One is
-        # sure: Centre on Pointer needs the pointer over the active view, and it is over one view at most.
+        # sure: Centre on Pointer, at a view the pointer was never over (a view keeps its pointer's last place, so the
+        # rows before this one may have left one at the Camera and the Drawing view).
         found, tree = [], {}
-        for view_id in (None, "cameraView", "drawingView"):
+        for view_id in (None, "cameraView", "drawingView", "sideView", "topView"):
             if view_id:
                 await e2e.run_cmd(t.s, "view.active.set", {"viewId": view_id})
             for _ in range(20):
@@ -9301,7 +9346,7 @@ async def menu_description_row(t: Table) -> None:
             key(0x1B)
             time.sleep(0.5)
             after = (shown(), await kernel())
-            sent = [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"]
+            sent = person_sent(t)
             ok = (want_status is not None and on_status == (want_status, want_status)
                   and want_off is not None and on_off == (want_off, want_off)
                   and after == (before, quiet) and sent == [])
