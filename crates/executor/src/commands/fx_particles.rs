@@ -6,7 +6,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tt_anim::matrix::Mat4;
 use tt_fx::engine::Place;
-use tt_model::document::Document;
 use tt_model::entities::effect::ParticleType;
 use tt_registry::{CommandError, command};
 use tt_render::Item;
@@ -190,7 +189,7 @@ pub(crate) fn fx_particles_get(cx: &mut Cx, p: ParticlesParams) -> Result<Snapsh
 fn snapshot(cx: &Cx, p: &ParticlesParams) -> Result<Snapshot, CommandError> {
     let open = asked(cx, &p.effect_id, p.block_id.as_deref(), p.frame)?;
     let doc = cx.document()?;
-    let mut places = simulated(doc, &open, p.frame)?;
+    let mut places = simulated(cx, &open, p.frame)?;
     places.sort_by_key(index);
     let to_scene = match p.space {
         Space::Effect => None,
@@ -220,11 +219,13 @@ fn snapshot(cx: &Cx, p: &ParticlesParams) -> Result<Snapshot, CommandError> {
 ///
 /// # Errors
 /// `command.timeout` when the caller no longer waits.
-fn simulated(doc: &Document, open: &Open, frame: i64) -> Result<Vec<Place>, CommandError> {
+fn simulated(cx: &Cx, open: &Open, frame: i64) -> Result<Vec<Place>, CommandError> {
+    let doc = cx.document()?;
     let node = doc.scenes().find_map(|s| tt_anim::hierarchy::find(s.tree(), &open.effect));
     let of = particles::of_block(doc, element(doc, &open.effect)?, node, open.block()?, open.at);
-    let Some((input, _)) = of else { return Ok(Vec::new()) };
-    particles::places(&input, i32::try_from(frame).unwrap_or(i32::MAX))
+    let Some((input, sprites)) = of else { return Ok(Vec::new()) };
+    let frame = i32::try_from(frame).unwrap_or(i32::MAX);
+    Ok(particles::stepped(doc, &cx.planar_cache(), &sprites, &input, frame)?.places)
 }
 
 /// How many particles an open block has at a frame (`fx.params.get`, 06 §8.3); none where it is not shown.
@@ -232,7 +233,7 @@ fn simulated(doc: &Document, open: &Open, frame: i64) -> Result<Vec<Place>, Comm
 /// # Errors
 /// As [`simulated`].
 pub(crate) fn live_count(cx: &Cx, open: &Open, frame: i64) -> Result<usize, CommandError> {
-    if open.block()?.shows(frame) { Ok(simulated(cx.document()?, open, frame)?.len()) } else { Ok(0) }
+    if open.block()?.shows(frame) { Ok(simulated(cx, open, frame)?.len()) } else { Ok(0) }
 }
 
 /// A particle's number in its block: each group's births are numbered for themselves, at most eight groups a type.
@@ -303,7 +304,8 @@ pub(crate) struct SetList {
     agent_only = "agents choose a block's `spriteSetId` (06 §8.1 item 3); the window offers the sets in C7.3b",
 )]
 pub(crate) fn fx_sprite_set_list(_cx: &mut Cx, p: SetListParams) -> Result<SetList, CommandError> {
-    let ty = p.particle_type.as_deref().map(|t| super::fx_block::particle_type_named(t, "/particleType")).transpose()?;
+    let ty =
+        p.particle_type.as_deref().map(|t| super::fx_block::particle_type_named(t, "/particleType")).transpose()?;
     let sets = sprites::sets().iter().filter(|s| ty.is_none_or(|t| s.fits(t)));
     Ok(SetList {
         sprite_sets: sets
@@ -396,8 +398,12 @@ fn thumbnail(set: &SpriteSet, variant: usize) -> Result<String, CommandError> {
     let s = (side - 2.0 * EDGE) / w.max(h).max(1e-6);
     let (x, y) = ((bounds.min_x + bounds.max_x) / 2.0, (bounds.min_y + bounds.max_y) / 2.0);
     let transform = [s, 0.0, 0.0, -s, side / 2.0 - s * x, side / 2.0 + s * y];
-    let scene =
-        tt_render::Scene { width: SIDE, height: SIDE, background: [0; 4], items: vec![Item::Layer { transform, items }] };
+    let scene = tt_render::Scene {
+        width: SIDE,
+        height: SIDE,
+        background: [0; 4],
+        items: vec![Item::Layer { transform, items }],
+    };
     let failed = |e: String| err("render.failed", e, json!({}));
     let pixels = tt_render::render(&scene, &mut |_| Ok(())).map_err(|e| failed(e.to_string()))?;
     let png = tt_render::encode_png(&pixels, SIDE, SIDE).map_err(|e| failed(e.to_string()))?;

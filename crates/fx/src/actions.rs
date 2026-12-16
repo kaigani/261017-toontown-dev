@@ -1,7 +1,7 @@
 //! What is done to the particles every step, in their type's order (06 §4.4). Emission is the engine's
 //! ([`crate::engine`]); everything here is one pass over a group, in birth order.
 
-use tt_anim::num::{atan2_deg, sin_deg};
+use tt_anim::num::{atan2_deg, cos_deg, sin_deg};
 
 use crate::domain::{Domain, V3, add, dot, length, scale, sub, unit};
 
@@ -26,13 +26,13 @@ pub struct Particle {
     pub spin: f64,
     /// Opacity before the fades, 0 to 1.
     pub alpha: f64,
-    /// Steps since its birth.
+    /// Steps since its birth and the age it was born with (06 §4.2's starting age).
     pub age: u32,
     /// What drag is divided by.
     pub mass: f64,
     /// The sprite variant.
     pub variant: u32,
-    /// Where its own sway starts, in degrees.
+    /// Where its own sway or twinkle starts, in degrees; on a path, the part of the way it has gone, 0 to 1.
     pub phase: f64,
     /// How often it has struck a surface.
     pub bounces: u32,
@@ -128,6 +128,31 @@ pub enum Action {
         /// A particle rests at its next strike after this many.
         most: u32,
     },
+    /// Takes a particle around a middle, on the ellipse of two directions at right angles.
+    Orbit {
+        /// The middle.
+        centre: V3,
+        /// One half axis.
+        u: V3,
+        /// The other.
+        v: V3,
+    },
+    /// Takes a particle along a broken line at its own speed, turned along the line.
+    Path([V3; PATH]),
+    /// Makes it larger or smaller by a factor a step, up to a bound.
+    Grow {
+        /// The factor.
+        by: f64,
+        /// The size it does not pass.
+        most: f64,
+    },
+    /// Opacity swings between a least one and 1, each particle in its own time.
+    Twinkle {
+        /// The least opacity.
+        least: f64,
+        /// Frames of a swing.
+        period: f64,
+    },
     /// Holds the speed between two bounds.
     SpeedLimit {
         /// The least speed, for what moves at all.
@@ -160,6 +185,33 @@ pub enum Action {
         /// The axes it is done for.
         axes: [bool; 3],
     },
+}
+
+/// The points of a [`Action::Path`].
+pub const PATH: usize = 9;
+
+/// The place a part of the way along a broken line whose points stand evenly, and the direction there. Past an end it
+/// goes straight on.
+#[must_use]
+pub fn along(path: &[V3; PATH], t: f64) -> (V3, V3) {
+    let legs = (PATH - 1) as f64;
+    let leg = (t * legs).clamp(0.0, legs - 1.0) as usize;
+    let (a, b) = (path[leg], path[leg + 1]);
+    let way = sub(b, a);
+    (add(a, scale(way, t * legs - leg as f64)), way)
+}
+
+/// The velocity that takes `p` one step around a middle: a turn by as many degrees as its speed covers of the mean
+/// half axis. What stands off the plane of the two keeps its distance.
+fn orbit(p: &Particle, centre: V3, u: V3, v: V3) -> V3 {
+    let (uu, vv) = (dot(u, u), dot(v, v));
+    let mean = f64::midpoint(uu.sqrt(), vv.sqrt()).max(1.0);
+    let from = sub(p.pos, centre);
+    let part = |axis: V3, square: f64| if square > 0.0 { dot(from, axis) / square } else { 0.0 };
+    let (a, b) = (part(u, uu), part(v, vv));
+    let turn = p.speed / mean * 180.0 / std::f64::consts::PI;
+    let (sin, cos) = (sin_deg(turn), cos_deg(turn));
+    add(scale(u, a * cos - b * sin - a), scale(v, a * sin + b * cos - b))
 }
 
 fn bounce(p: &mut Particle, surface: &Domain, keep: f64, friction: f64, cutoff: f64, rest: f64, most: u32) {
@@ -231,6 +283,22 @@ impl Action {
                         p.vel = add(p.vel, scale(d, strength));
                     }
                 }
+            }
+            Self::Orbit { centre, u, v } => p.vel = orbit(p, centre, u, v),
+            Self::Path(path) => {
+                let span = length(sub(path[PATH - 1], path[0])).max(1.0);
+                p.phase += p.speed / span;
+                let (to, way) = along(&path, p.phase);
+                p.vel = sub(to, p.pos);
+                p.rotation = heading(way).unwrap_or(p.rotation);
+            }
+            Self::Grow { by, most } => {
+                p.size =
+                    if by > 1.0 { (p.size * by).min(most.max(p.size)) } else { (p.size * by).max(most.min(p.size)) };
+            }
+            Self::Twinkle { least, period } => {
+                let swing = f64::midpoint(1.0, sin_deg(p.phase + 360.0 * f64::from(p.age) / period));
+                p.alpha = least + (1.0 - least) * swing;
             }
             Self::Bounce { surface, restitution, friction, cutoff, rest, most } => {
                 bounce(p, &surface, restitution, friction, cutoff, rest, most);

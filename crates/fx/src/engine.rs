@@ -62,6 +62,9 @@ pub struct Block {
     pub floor: f64,
     /// The sprite variants a birth chooses from.
     pub variants: u32,
+    /// A shatter's pieces: the middle of each, in the effect's own space, the nearest to the impact point first. Empty
+    /// for every other type.
+    pub pieces: Arc<[V3]>,
     /// The values of the frames from `values_from` on; before them the first holds, after them the last. Never empty.
     pub values: Arc<[Values]>,
     /// The frame of the first of `values`.
@@ -74,6 +77,12 @@ impl Block {
     pub fn at(&self, frame: i32) -> Values {
         let i = usize::try_from(i64::from(frame) - i64::from(self.values_from)).unwrap_or(0);
         self.values.get(i).or_else(|| self.values.last()).copied().unwrap_or_else(|| self.kind.defaults().values)
+    }
+
+    /// Where a shatter is struck and a burst starts: the region's middle.
+    #[must_use]
+    pub fn middle(&self) -> V3 {
+        [0.0, self.area[1] / 2.0, 0.0]
     }
 
     /// The region's least and greatest corner.
@@ -89,18 +98,59 @@ impl Block {
 pub(crate) struct Step<'a> {
     pub block: &'a Block,
     pub values: Values,
+    /// The frame of the step.
+    pub frame: i32,
+    /// Whether it is the simulation's first.
+    pub first: bool,
+    /// The age its group's particles may reach; below 0 any.
+    pub life: i32,
+}
+
+/// Where a group's births come from.
+pub(crate) enum Source {
+    /// So many a step; a part of one is kept for the next.
+    Rate {
+        /// Births of this step.
+        rate: fn(&Step) -> f64,
+        /// A new particle, from its own stream.
+        birth: fn(&Step, &mut Rng) -> Particle,
+    },
+    /// Every piece at the simulation's first step, in the block's order.
+    Pieces(fn(&Step, V3, &mut Rng) -> Particle),
+    /// From the particles of an earlier group as the step before left them: a rocket's stars, a meteor's trail.
+    Of {
+        /// The group they come from; one before this one.
+        group: usize,
+        /// How many one of them bears in this step.
+        births: fn(&Step, &Particle) -> u32,
+        /// Whether one that bears any is gone with it.
+        ends: bool,
+        /// A new particle, from its parent and its own stream.
+        birth: fn(&Step, &Particle, &mut Rng) -> Particle,
+    },
 }
 
 /// One particle group of a type (06 line 636): how many are born a step, how, and what is done to them.
 pub(crate) struct Rule {
-    /// Births of this step; a part of one is kept for the next.
-    pub rate: fn(&Step) -> f64,
-    /// A new particle, from its own stream.
-    pub birth: fn(&Step, &mut Rng) -> Particle,
+    /// Who is born.
+    pub source: Source,
     /// The actions after the emission, in order.
     pub actions: fn(&Step) -> Vec<Action>,
     /// Frames a landed particle stays when particles do not fade.
     pub rest: u32,
+    /// The most frames the group's particles live, whatever the block's lifetime; `None` for the block's alone, and
+    /// below 0 for no end by age at all.
+    pub life: Option<i32>,
+}
+
+impl Rule {
+    /// The age its particles may reach in a block; below 0 any.
+    fn life(&self, block: &Block) -> i32 {
+        match self.life {
+            Some(most) if most < 0 || block.lifetime < 0 || block.lifetime > most => most,
+            _ => block.lifetime,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -129,7 +179,7 @@ pub struct Place {
     pub rotation: f64,
     /// Opacity with the fades.
     pub alpha: f64,
-    /// Steps since its birth.
+    /// Steps since its birth and the age it was born with (06 §4.2's starting age).
     pub age: u32,
     /// The sprite variant.
     pub variant: u32,
@@ -173,26 +223,63 @@ impl Simulation {
         self.frame += 1;
         let block = Arc::clone(&self.block);
         let at = i32::try_from(self.frame).unwrap_or(i32::MAX);
-        let step = Step { block: &block, values: block.at(at) };
+        let first = self.frame == i64::from(block.start);
+        let values = block.at(at);
+        let step = |rule: &Rule| Step { block: &block, values, frame: at, first, life: rule.life(&block) };
         let cap = usize::try_from(block.max_particles).unwrap_or(usize::MAX);
         let rules = block.kind.rules();
         let mut alive = self.count();
-        for (g, (rule, group)) in (0_u32..).zip(rules.iter().zip(&mut self.groups)) {
-            group.carry += (rule.rate)(&step).max(0.0);
-            while group.carry >= 1.0 {
-                group.carry -= 1.0;
+        for (g, (n, rule)) in (0_u32..).zip(rules.iter().enumerate()) {
+            let step = step(rule);
+            let (before, rest) = self.groups.split_at_mut(n);
+            let Some(group) = rest.first_mut() else { break };
+            // A birth over the cap is discarded and keeps its number, so a higher cap does not change who the first are.
+            let bear = |group: &mut Group, alive: &mut usize, birth: &dyn Fn(&mut Rng) -> Particle| {
                 let number = group.born;
                 group.born += 1;
-                if alive < cap {
-                    let mut rng = Rng::birth(block.seed, block.index, g, number);
-                    let born = (rule.birth)(&step, &mut rng);
+                if *alive < cap {
+                    let born = birth(&mut Rng::birth(block.seed, block.index, g, number));
                     group.alive.push(Particle { number, ..born });
-                    alive += 1;
+                    *alive += 1;
+                }
+            };
+            match rule.source {
+                Source::Rate { rate, birth } => {
+                    group.carry += rate(&step).max(0.0);
+                    while group.carry >= 1.0 {
+                        group.carry -= 1.0;
+                        bear(group, &mut alive, &|rng| birth(&step, rng));
+                    }
+                }
+                Source::Pieces(birth) => {
+                    if first && values.intensity > 0.0 {
+                        // A piece is drawn as itself: its variant is its place in the block's order.
+                        for (variant, at) in (0_u32..).zip(block.pieces.iter()) {
+                            bear(group, &mut alive, &|rng| Particle { variant, ..birth(&step, *at, rng) });
+                        }
+                    }
+                }
+                Source::Of { group: of, births, ends, birth } => {
+                    let Some(parents) = before.get_mut(of) else { continue };
+                    let bearing: Vec<(Particle, u32)> = parents
+                        .alive
+                        .iter()
+                        .filter_map(|p| Some((p.clone(), births(&step, p))).filter(|(_, n)| *n > 0))
+                        .collect();
+                    if ends {
+                        parents.alive.retain(|p| births(&step, p) == 0);
+                        alive -= bearing.len();
+                    }
+                    for (parent, count) in &bearing {
+                        for _ in 0..*count {
+                            bear(group, &mut alive, &|rng| birth(&step, parent, rng));
+                        }
+                    }
                 }
             }
         }
         for (rule, group) in rules.iter().zip(&mut self.groups) {
-            for action in (rule.actions)(&step) {
+            for action in (rule.actions)(&step(rule)) {
                 action.apply(&mut group.alive);
             }
         }
@@ -218,7 +305,8 @@ impl Simulation {
         let at = i32::try_from(self.frame).unwrap_or(i32::MAX);
         let scale = self.block.at(at).scale / 100.0;
         let mut out = Vec::with_capacity(self.count());
-        for (g, group) in (0_u32..).zip(&self.groups) {
+        for (g, (rule, group)) in (0_u32..).zip(self.block.kind.rules().iter().zip(&self.groups)) {
+            let life = rule.life(&self.block);
             out.extend(group.alive.iter().map(|p| Place {
                 group: g,
                 number: p.number,
@@ -226,7 +314,7 @@ impl Simulation {
                 vel: p.vel,
                 size: p.size * scale,
                 rotation: p.rotation,
-                alpha: if self.block.fade { p.alpha * faded(p, self.block.lifetime) } else { p.alpha },
+                alpha: if self.block.fade { p.alpha * faded(p, life) } else { p.alpha },
                 age: p.age,
                 variant: p.variant,
             }));

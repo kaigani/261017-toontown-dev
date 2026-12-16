@@ -9,6 +9,7 @@
 //! - [`actions`]: what a step does to the particles.
 //! - [`engine`]: a block's simulation, its checkpoints and its particles at a frame.
 //! - [`types`]: the twelve particle types.
+//! - [`shatter`]: the cells a picture breaks into.
 //!
 //! Frame N of a block is the same bytes however it is reached, on every system (06 §4.6): `+ - * /` and `sqrt` in a
 //! fixed order, the product's own sine, cosine and arc tangent, one thread a block, no hash-map order.
@@ -17,6 +18,7 @@ pub mod actions;
 pub mod domain;
 pub mod engine;
 pub mod rng;
+pub mod shatter;
 pub mod types;
 
 #[cfg(test)]

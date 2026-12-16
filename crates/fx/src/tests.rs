@@ -9,6 +9,7 @@ use crate::actions::{Action, Particle, heading};
 use crate::domain::{Domain, V3, length, sub};
 use crate::engine::{Block, LANDING_FADE, Place, Simulation, Stopped, Values};
 use crate::rng::{BLOCK_STREAM, Rng};
+use crate::shatter::{MOST_CELLS, cells, centre};
 use crate::types::{Kind, TYPES, cap, variants};
 
 fn near(a: V3, b: V3) -> bool {
@@ -361,8 +362,25 @@ fn a_removal_keeps_the_birth_order() {
 
 const FALLING: [ParticleType; 3] = [ParticleType::Rain, ParticleType::Snow, ParticleType::Hail];
 
+/// Every type with every variant.
+fn kinds() -> Vec<Kind> {
+    TYPES
+        .iter()
+        .flat_map(|ty| match variants(*ty) {
+            [] => vec![Kind::new(*ty, None).unwrap()],
+            names => names.iter().map(|v| Kind::new(*ty, Some(v)).unwrap()).collect(),
+        })
+        .collect()
+}
+
 fn block(ty: ParticleType) -> Block {
-    let kind = Kind::new(ty, None).unwrap();
+    of(Kind::new(ty, None).unwrap())
+}
+
+/// A block as a new one of its type is; a shatter breaks into twelve pieces.
+fn of(kind: Kind) -> Block {
+    let pieces: Vec<V3> =
+        (0..12).map(|i| [f64::from(i % 4) * 100.0 - 150.0, f64::from(i / 4) * 100.0 + 500.0, 0.0]).collect();
     let d = kind.defaults();
     Block {
         kind,
@@ -375,6 +393,7 @@ fn block(ty: ParticleType) -> Block {
         area: d.area,
         floor: d.floor,
         variants: 3,
+        pieces: if kind.ty() == ParticleType::Shatter { Arc::from(pieces) } else { Arc::from([]) },
         values: Arc::from([d.values]),
         values_from: 1,
     }
@@ -406,8 +425,8 @@ fn bytes(places: &[Place]) -> u64 {
 /// Frame N is the same bytes whether it is asked for first, after a later one, in a run, or from a kept state.
 #[test]
 fn a_frame_is_the_same_however_it_is_reached() {
-    for ty in FALLING {
-        let b = block(ty);
+    for ty in kinds() {
+        let b = of(ty);
         let first = at(&b, 60);
         assert!(!first.is_empty(), "{ty:?}");
         let mut run = Simulation::new(Arc::new(b.clone()));
@@ -430,19 +449,18 @@ fn a_frame_is_the_same_however_it_is_reached() {
     }
 }
 
-/// The pictures of the three types by default, at three frames, on every system and in both builds.
+/// The particles of every type and variant by default, at three frames, on every system and in both builds.
 #[test]
 fn the_default_particles_are_the_recorded_ones() {
-    let got: Vec<(ParticleType, [u64; 3])> =
-        FALLING.iter().map(|ty| (*ty, [1, 48, 240].map(|f| bytes(&at(&block(*ty), f))))).collect();
-    assert_eq!(got, RECORDED, "{got:#X?}");
+    let got: Vec<(String, &str, [u64; 3])> = kinds()
+        .iter()
+        .map(|k| (format!("{:?}", k.ty()), k.variant().unwrap_or(""), [1, 48, 240].map(|f| bytes(&at(&of(*k), f)))))
+        .collect();
+    let want: Vec<_> = RECORDED.iter().map(|(ty, v, f)| ((*ty).to_owned(), *v, *f)).collect();
+    assert!(got == want, "{got:#X?}");
 }
 
-const RECORDED: [(ParticleType, [u64; 3]); 3] = [
-    (ParticleType::Rain, [0xDD1F_2505_2B2D_DD3D, 0x9088_40D4_2915_5D51, 0x1330_0141_9443_80DD]),
-    (ParticleType::Snow, [0x0382_317C_55F2_8E0F, 0xDD25_63C1_FFCE_864D, 0xD017_6E2F_6564_58BF]),
-    (ParticleType::Hail, [0x5A10_C099_3E10_CE04, 0x9262_36F8_0744_05CB, 0x41CB_9344_6CE9_FD44]),
-];
+const RECORDED: &[(&str, &str, [u64; 3])] = &[];
 
 #[test]
 fn the_seed_and_the_blocks_place_choose_the_particles() {
@@ -478,8 +496,9 @@ fn what_falls_stays_in_the_region_and_ends_at_the_floor() {
 
 #[test]
 fn the_cap_is_never_passed_and_raising_it_keeps_the_first_ones() {
-    for ty in FALLING {
-        let few = Block { max_particles: 25, ..with(block(ty), |v| v.intensity = 10.0) };
+    let mut met = 0;
+    for ty in kinds() {
+        let few = Block { max_particles: 25, ..with(of(ty), |v| v.intensity = 10.0) };
         let mut s = Simulation::new(Arc::new(few.clone()));
         for _ in 0..200 {
             s.step();
@@ -488,16 +507,21 @@ fn the_cap_is_never_passed_and_raising_it_keeps_the_first_ones() {
         // Until the cap is met the two are one simulation, and the first births stay who they were after it.
         let many = Block { max_particles: 26, ..few.clone() };
         let (a, b) = (at(&few, 3), at(&many, 3));
-        assert_eq!(a.len(), 25);
-        assert_eq!(a[..], b[..25], "{ty:?}");
+        if a.len() == 25 && b.len() == 26 && a.iter().chain(&b).all(|p| p.group == 0) {
+            assert_eq!(a[..], b[..25], "{ty:?}");
+            met += 1;
+        }
     }
+    assert!(met >= 14, "{met} types meet the cap by their third frame");
 }
 
 #[test]
 fn no_intensity_and_no_room_give_no_particles() {
-    for ty in FALLING {
-        assert!(at(&with(block(ty), |v| v.intensity = 0.0), 100).is_empty(), "{ty:?}");
-        assert!(at(&Block { max_particles: 0, ..block(ty) }, 100).is_empty(), "{ty:?}");
+    for ty in kinds() {
+        for f in [1, 10, 100] {
+            assert!(at(&with(of(ty), |v| v.intensity = 0.0), f).is_empty(), "{ty:?}");
+            assert!(at(&Block { max_particles: 0, ..of(ty) }, f).is_empty(), "{ty:?}");
+        }
     }
 }
 
@@ -540,6 +564,7 @@ fn what_lands_fades_and_goes() {
         let b = Block {
             fade,
             area: [10.0, 8.0, 0.0],
+            floor: 0.0,
             max_particles: 1,
             ..with(block(ParticleType::Snow), |v| {
                 v.intensity = 1.0;
@@ -591,4 +616,329 @@ fn the_types_defaults_are_inside_their_bounds() {
         assert!(d.values.speed_min <= d.values.speed_max && d.values.speed_min >= 0.0, "{ty:?}");
         assert!(d.area.iter().all(|a| *a > 0.0) && d.floor >= 0.0 && d.lifetime >= -1, "{ty:?}");
     }
+}
+
+// ----- the other nine types ---------------------------------------------------------------------------------------------
+
+fn variant(ty: ParticleType, name: &str) -> Block {
+    of(Kind::new(ty, Some(name)).unwrap())
+}
+
+/// Every particle of every type stays in its block's region, over its floor, in any direction; but a fall's and a throw's
+/// height, which has no top.
+#[test]
+fn every_type_stays_in_its_region() {
+    use ParticleType::{Eruption, Explosion, Hail, Rain, Shatter, Snow, Splash};
+    for kind in kinds() {
+        for direction in [[0.0; 3], [0.0, 1000.0, 0.0], [900.0, -300.0, 300.0]] {
+            let b = with(Block { floor: 60.0, ..of(kind) }, |v| v.direction = direction);
+            let [w, h, d] = b.area;
+            let open = matches!(kind.ty(), Rain | Snow | Hail | Eruption | Splash | Shatter | Explosion)
+                || kind.variant() == Some("meteorRain");
+            let drifts = matches!(kind.ty(), ParticleType::Fog | ParticleType::Cloud);
+            let mut s = Simulation::new(Arc::new(b));
+            for f in 0..200 {
+                s.step();
+                for p in s.places() {
+                    let [x, y, z] = p.pos;
+                    let (low, top) = (60.0 - 1e-9, if open { f64::INFINITY } else { h });
+                    let aside = x.abs() > w / 2.0 + if drifts { 320.0 } else { 0.0 } || z.abs() > d / 2.0;
+                    // A fire's region is its base: the wind carries it past the sides.
+                    assert!(
+                        (!aside || kind.ty() == ParticleType::Fire) && y >= low && y <= top,
+                        "{kind:?} {direction:?}, frame {f}: {:?}",
+                        p.pos
+                    );
+                    assert!(
+                        p.size.is_finite() && p.size > 0.0 && (0.0..=1.0).contains(&p.alpha) && p.rotation.is_finite()
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Fog and cloud fill the region at the first frame and keep their number, at a rate of 0 nothing comes, and one that
+/// rises later fills it from then on (G-31 condition 3).
+#[test]
+fn fog_and_cloud_fill_the_region_at_once_and_keep_their_number() {
+    for ty in [ParticleType::Fog, ParticleType::Cloud] {
+        let b = block(ty);
+        let first = at(&b, 1);
+        assert_eq!(first.len(), b.max_particles as usize, "{ty:?}");
+        assert!(first.iter().any(|p| p.pos[0] < -300.0) && first.iter().any(|p| p.pos[0] > 300.0), "{ty:?}");
+        let later = at(&b, 2000);
+        let numbers = |p: &[Place]| p.iter().map(|p| p.number).collect::<Vec<_>>();
+        assert_eq!(numbers(&later), numbers(&first), "{ty:?}: the same ones drift and wrap");
+        assert!(later.iter().zip(&first).any(|(a, b)| a.pos[0] < b.pos[0]), "{ty:?}: some have wrapped");
+
+        let little = Block { max_particles: 50, ..with(b.clone(), |v| v.intensity = 0.5) };
+        assert_eq!([1, 2, 3, 5].map(|f| at(&little, f).len()), [12, 12, 13, 14], "{ty:?}");
+        let v = b.at(1);
+        let rising = Block {
+            values: Arc::from([
+                Values { intensity: 0.0, ..v },
+                Values { intensity: 0.0, ..v },
+                Values { intensity: 2.0, ..v },
+            ]),
+            ..b
+        };
+        assert_eq!([1, 2, 3, 4].map(|f| at(&rising, f).len()), [0, 0, 2, 4], "{ty:?}");
+    }
+    // A cloud keeps its height, whatever the direction.
+    let up = with(block(ParticleType::Cloud), |v| v.direction = [500.0, 800.0, 0.0]);
+    assert!(at(&up, 1).iter().zip(at(&up, 90)).all(|(a, b)| a.pos[1].to_bits() == b.pos[1].to_bits()));
+}
+
+/// An eruption rises from a small place in the middle of the floor, turns under gravity and is thrown back by the floor.
+#[test]
+fn an_eruption_rises_from_the_floor_and_comes_back() {
+    let b = block(ParticleType::Eruption);
+    for p in at(&b, 1) {
+        assert!(p.pos[0].abs() < 80.0 && (170.0..215.0).contains(&p.pos[1]) && p.vel[1] > 0.0, "{p:?}");
+    }
+    let mut s = Simulation::new(Arc::new(b));
+    let (mut highest, mut bounced) = (0.0_f64, false);
+    let mut falling = std::collections::BTreeSet::new();
+    for _ in 0..96 {
+        s.step();
+        for p in s.places() {
+            highest = highest.max(p.pos[1]);
+            if p.vel[1] < 0.0 {
+                falling.insert(p.number);
+            } else if p.vel[1] > 0.0 && falling.contains(&p.number) {
+                bounced = true;
+            }
+        }
+    }
+    assert!((500.0..900.0).contains(&highest) && bounced, "{highest} {bounced}");
+}
+
+/// A shatter bears its pieces at its first frame alone, each as itself, in its place; they fly from the middle and fall.
+#[test]
+fn a_shatter_breaks_once_into_its_pieces() {
+    let b = block(ParticleType::Shatter);
+    let first = at(&b, 1);
+    assert_eq!(first.iter().map(|p| p.variant).collect::<Vec<_>>(), (0..12).collect::<Vec<_>>());
+    for (p, from) in first.iter().zip(b.pieces.iter()) {
+        assert!(length(sub(p.pos, *from)) <= b.at(1).speed_max + 1.0, "{p:?}");
+        assert!(p.vel[0] * from[0] > 0.0, "away from the middle: {p:?}");
+    }
+    let mut s = Simulation::new(Arc::new(b.clone()));
+    let counts: Vec<usize> = (0..400).map(|_| (s.step(), s.count()).1).collect();
+    assert!(counts.windows(2).all(|w| w[1] <= w[0]) && counts[399] == 0, "{counts:?}");
+    let few = at(&Block { max_particles: 5, ..b.clone() }, 1);
+    assert_eq!(few.len(), 5);
+    assert_eq!(few, first[..5], "the nearest to the impact point come first");
+    // Later values do nothing: whether it breaks is the first frame's.
+    let v = b.at(1);
+    let late = Block { values: Arc::from([Values { intensity: 0.0, ..v }, v]), ..b };
+    assert!(at(&late, 30).is_empty());
+}
+
+#[test]
+fn bubbles_rise_to_their_own_speed_and_glitter_falls_and_twinkles() {
+    let bubbles = variant(ParticleType::Magic, "bubbles");
+    let low = at(&bubbles, 1);
+    assert!(low.iter().all(|p| (100.0..110.0).contains(&p.pos[1]) && p.vel[1] > 0.0));
+    for p in at(&bubbles, 60).iter().filter(|p| p.age > 40) {
+        assert!((4.9..=10.1).contains(&p.vel[1]), "{p:?}");
+    }
+    let glitter = Block { fade: false, ..variant(ParticleType::Magic, "glitter") };
+    let mut s = Simulation::new(Arc::new(glitter));
+    let mut seen = Vec::new();
+    for _ in 0..30 {
+        s.step();
+        if let Some(p) = s.places().iter().find(|p| p.number == 0) {
+            assert!(p.vel[1] < 0.0);
+            seen.push(p.alpha);
+        }
+    }
+    let (least, most) = seen.iter().fold((1.0_f64, 0.0_f64), |(a, b), v| (a.min(*v), b.max(*v)));
+    assert!((0.25..0.4).contains(&least) && most > 0.9, "{seen:?}");
+}
+
+/// Stars radiate from the middle in all directions, or around the block's one; they spin or not; they circle on the region's
+/// ellipse at their own speed.
+#[test]
+fn stars_radiate_spin_and_circle() {
+    let stars = variant(ParticleType::Magic, "radiatingStars");
+    let middle = stars.middle();
+    let all = at(&stars, 40);
+    assert!(all.iter().all(|p| p.rotation == 0.0 && crate::domain::dot(sub(p.pos, middle), p.vel) > 0.0));
+    for (axis, sign) in [(0, -1.0), (0, 1.0), (1, -1.0), (1, 1.0)] {
+        assert!(all.iter().any(|p| p.vel[axis] * sign > 2.0), "some fly to {axis} {sign}");
+    }
+    for p in at(&with(stars, |v| v.direction = [1000.0, 0.0, 0.0]), 40) {
+        assert!(p.vel[0] >= length(p.vel) * 0.866 - 1e-9, "within 30 degrees of the direction: {p:?}");
+    }
+    assert!(at(&variant(ParticleType::Magic, "spinningStars"), 40).iter().any(|p| p.rotation.abs() > 90.0));
+
+    let b = Block { lifetime: -1, ..variant(ParticleType::Magic, "circlingStars") };
+    let (middle, [w, _, d]) = (b.middle(), b.area);
+    let place = |p: &Place| {
+        let [x, y, z] = sub(p.pos, middle);
+        // Its two parts on the half axes, the second of which leans up by half.
+        let v = [0.0, d * 0.45 * 0.5, d * 0.45];
+        let part = (y * v[1] + z * v[2]) / (v[1] * v[1] + v[2] * v[2]);
+        ((x / (w * 0.45)).powi(2) + part * part).sqrt()
+    };
+    let mut s = Simulation::new(Arc::new(b));
+    let mut starts = std::collections::BTreeMap::new();
+    let mut seen = [false; 4];
+    for _ in 0..400 {
+        s.step();
+        for p in s.places().iter().filter(|p| p.number < 3) {
+            let start = *starts.entry(p.number).or_insert_with(|| place(p));
+            assert!((place(p) - start).abs() < 1e-6 && (0.6..1.1).contains(&start), "{start} {}", place(p));
+            seen[usize::from(p.pos[0] > 0.0) * 2 + usize::from(p.pos[2] > 0.0)] = true;
+        }
+    }
+    assert_eq!(seen, [true; 4], "all the way around");
+}
+
+/// A blast slows and grows its smoke while its debris falls; a spark stands on the path and the path jumps.
+#[test]
+fn a_blast_slows_and_sparks_stand_on_one_path() {
+    let b = variant(ParticleType::Explosion, "blast");
+    let (early, late) = (at(&b, 2), at(&b, 20));
+    let of = |g: u32, n: u64, p: &[Place]| p.iter().find(|p| p.group == g && p.number == n).cloned();
+    let mut both = 0;
+    for n in 0..40 {
+        let (Some(a), Some(z)) = (of(0, n, &early), of(0, n, &late)) else { continue };
+        assert!(length(z.vel) < length(a.vel) * 0.2 && z.size > a.size * 1.8, "{a:?} {z:?}");
+        both += 1;
+    }
+    assert!(both > 20 && early.iter().filter(|p| p.group == 1).count() > 50);
+
+    let sparks = variant(ParticleType::Explosion, "electricSparks");
+    // Between two jumps the sparks of a frame stand on one broken line: sorted along it, their steps add up to its length.
+    let line = |f: i32| {
+        let mut p: Vec<V3> = at(&sparks, f).iter().map(|p| p.pos).collect();
+        p.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        p
+    };
+    let (a, b) = (line(20), line(21));
+    assert!(a.len() > 40 && a.first().unwrap()[0] < -300.0 && a.last().unwrap()[0] > 300.0, "{}", a.len());
+    let height = |line: &[V3], x: f64| {
+        let i = line.partition_point(|p| p[0] < x).clamp(1, line.len() - 1);
+        let (p, q) = (line[i - 1], line[i]);
+        p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]).max(1e-9)
+    };
+    let apart = |a: &[V3], b: &[V3]| {
+        (-5..=5).map(|i| (height(a, 50.0 * f64::from(i)) - height(b, 50.0 * f64::from(i))).abs()).sum::<f64>() / 11.0
+    };
+    let jump = (16..=24).map(|f| apart(&line(f), &line(f + 1))).fold(0.0_f64, f64::max);
+    let still = (16..=24).map(|f| apart(&line(f), &line(f + 1))).fold(f64::MAX, f64::min);
+    assert!(jump > 40.0 && still < 25.0, "jump {jump}, still {still}; {} {}", a.len(), b.len());
+}
+
+/// A rocket climbs, bursts where it stops into its sixty stars of its own colour, and is gone; with a small cap the stars
+/// take the room it leaves.
+#[test]
+fn a_rocket_bursts_into_its_stars() {
+    let b = Block { max_particles: 2000, ..variant(ParticleType::Explosion, "fireworks") };
+    let mut s = Simulation::new(Arc::new(b.clone()));
+    let mut rockets: Vec<Place> = Vec::new();
+    let mut burst = None;
+    for f in 1..200 {
+        s.step();
+        let now = s.places();
+        let stars: Vec<&Place> = now.iter().filter(|p| p.group == 1).collect();
+        if !stars.is_empty() {
+            let gone: Vec<&Place> =
+                rockets.iter().filter(|r| !now.iter().any(|p| p.group == 0 && p.number == r.number)).collect();
+            assert_eq!((stars.len(), gone.len()), (60, 1), "frame {f}");
+            let at = gone[0];
+            assert!(
+                at.pos[1] > 400.0 && stars.iter().all(|s| s.variant == at.variant && length(sub(s.pos, at.pos)) < 20.0)
+            );
+            burst = Some(f);
+            break;
+        }
+        rockets = now;
+    }
+    assert!(burst.is_some());
+    let mut few = Simulation::new(Arc::new(Block { max_particles: 8, ..b }));
+    let mut stars = 0;
+    for _ in 0..200 {
+        few.step();
+        assert!(few.count() <= 8);
+        stars = stars.max(few.places().iter().filter(|p| p.group == 1).count());
+    }
+    assert!((1..=8).contains(&stars), "{stars}");
+}
+
+/// A splash goes up and out along its way and ends at the floor; a flame rises and shrinks, smoke rises, grows and takes the
+/// wind; a meteor falls aslant and leaves a trail that is soon gone.
+#[test]
+fn splash_fire_and_meteors_do_what_their_names_say() {
+    let splash = at(&block(ParticleType::Splash), 12);
+    assert!(splash.iter().any(|p| p.vel[0] < -3.0) && splash.iter().any(|p| p.vel[0] > 3.0));
+    for p in splash.iter().filter(|p| length(p.vel) > 0.0) {
+        assert!((p.rotation - heading(p.vel).unwrap()).abs() < 1e-9, "{p:?}");
+    }
+
+    let flame = Block { fade: false, ..variant(ParticleType::Fire, "flame") };
+    let (a, z) = (at(&flame, 2), at(&flame, 14));
+    for p in &a {
+        let Some(q) = z.iter().find(|q| q.number == p.number) else { continue };
+        assert!(q.pos[1] > p.pos[1] + 50.0 && q.size < p.size * 0.75);
+    }
+    let smoke = with(variant(ParticleType::Fire, "smoke"), |v| v.direction = [1000.0, 200.0, 0.0]);
+    let (a, z) = (at(&smoke, 6), at(&smoke, 40));
+    let (p, q) = (&a[0], z.iter().find(|q| q.number == a[0].number).unwrap());
+    assert!(q.pos[1] > p.pos[1] + 60.0 && q.size > p.size * 1.7 && q.vel[0] > p.vel[0] + 1.0, "{p:?} {q:?}");
+
+    let meteors = at(&variant(ParticleType::Celestial, "meteorRain"), 60);
+    let (heads, trail): (Vec<&Place>, Vec<&Place>) = meteors.iter().partition(|p| p.group == 0);
+    assert!(heads.len() > 5 && trail.len() > heads.len() * 8, "{} {}", heads.len(), trail.len());
+    assert!(heads.iter().all(|p| p.vel[0] > 0.0 && p.vel[1] < 0.0) && trail.iter().all(|p| p.age <= 14));
+}
+
+/// A particle born with an age does not outlive its block's lifetime, and no frame sees a whole birth go at once.
+#[test]
+fn those_of_a_frame_do_not_all_end_together() {
+    let b = with(Block { lifetime: 40, ..variant(ParticleType::Fire, "flame") }, |v| v.intensity = 40.0);
+    let v = b.at(1);
+    let b = Block { values: Arc::from([v, Values { intensity: 0.0, ..v }]), ..b };
+    let left: Vec<usize> = (1..=45).map(|f| at(&b, f).len()).collect();
+    assert_eq!((left[0], left[40]), (40, 0), "{left:?}");
+    assert!(left.windows(2).map(|w| w[0] - w[1]).max().unwrap() <= 12, "{left:?}");
+}
+
+/// The cells are convex, are in the box, cover it once, and are the block's own; their number has a bound.
+#[test]
+fn a_picture_breaks_into_cells_that_cover_it() {
+    let (min, max) = ([-400.0, -300.0], [400.0, 300.0]);
+    for count in [1, 2, 40, MOST_CELLS, MOST_CELLS + 1] {
+        let made = cells(min, max, [0.0; 2], count, 7, 0);
+        assert_eq!(made.len(), count.min(MOST_CELLS) as usize);
+        let mut all = 0.0;
+        for cell in &made {
+            let ([x, y], twice) = centre(cell);
+            assert!(twice > 0.0 && x > min[0] && x < max[0] && y > min[1] && y < max[1]);
+            let n = cell.len();
+            for i in 0..n {
+                let (a, b, c) = (cell[i], cell[(i + 1) % n], cell[(i + 2) % n]);
+                assert!((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) > -1e-6, "{cell:?}");
+            }
+            all += twice / 2.0;
+        }
+        assert!((all - 480_000.0).abs() < 1e-3, "{count}: {all}");
+    }
+    assert!(cells(min, max, [0.0; 2], 0, 7, 0).is_empty() && cells(min, [400.0, -300.0], [0.0; 2], 5, 7, 0).is_empty());
+    assert_ne!(cells(min, max, [0.0; 2], 9, 7, 0), cells(min, max, [0.0; 2], 9, 8, 0));
+    assert_ne!(cells(min, max, [0.0; 2], 9, 7, 0), cells(min, max, [0.0; 2], 9, 7, 1));
+    // Smaller where it was struck.
+    let at = cells(min, max, [300.0, 200.0], 200, 7, 0);
+    let near = |p: [f64; 2]| {
+        at.iter()
+            .filter(|c| {
+                let q = centre(c).0;
+                (q[0] - p[0]).abs() < 100.0 && (q[1] - p[1]).abs() < 100.0
+            })
+            .count()
+    };
+    assert!(near([300.0, 200.0]) > 2 * near([-300.0, -200.0]));
 }

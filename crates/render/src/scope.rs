@@ -8,8 +8,9 @@
 
 use tt_anim::num::{cos_deg, sin_deg};
 
-use crate::Item;
 pub use crate::bounds::fit;
+use crate::{El, Item, bounds};
+use vello_cpu::kurbo;
 
 /// The most bytes of offscreen images held at once in one render (768 MiB; ruling G-10 condition 4).
 pub const MAX_OFFSCREEN_BYTES: u64 = 805_306_368;
@@ -105,9 +106,48 @@ pub enum Node {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Batch {
     /// The pictures, each in a space of its own.
-    pub variants: Vec<Vec<Item>>,
+    pub variants: Vec<Variant>,
     /// Where they are drawn, back to front.
     pub places: Vec<Stamp>,
+}
+
+/// One picture of a [`Batch`].
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Variant {
+    /// What it draws, back to front.
+    pub items: Vec<Item>,
+    /// Only what is inside this outline is drawn (even-odd): a piece of a broken picture.
+    pub cut: Option<Vec<El>>,
+}
+
+impl Variant {
+    /// The part of a picture inside an outline. It keeps the items that can touch the outline's box.
+    #[must_use]
+    pub fn piece(picture: &[Item], outline: Vec<El>) -> Self {
+        let box_of = |item: &Item| bounds::reach(std::slice::from_ref(item), kurbo::Affine::IDENTITY);
+        let own = bounds::outline(&outline);
+        let met = |item: &&Item| match (box_of(item), own) {
+            (Some(a), Some(b)) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1,
+            _ => false,
+        };
+        Self { items: picture.iter().filter(met).cloned().collect(), cut: Some(outline) }
+    }
+
+    /// What it can touch.
+    pub(crate) fn reach(&self) -> Option<kurbo::Rect> {
+        let own = bounds::reach(&self.items, kurbo::Affine::IDENTITY);
+        match &self.cut {
+            None => own,
+            // Its box and not their common part, which may be empty: a piece of nothing is seldom.
+            Some(outline) => own.and_then(|_| bounds::outline(outline)),
+        }
+    }
+}
+
+impl From<Vec<Item>> for Variant {
+    fn from(items: Vec<Item>) -> Self {
+        Self { items, cut: None }
+    }
 }
 
 /// One place of a [`Batch`].

@@ -37,6 +37,11 @@ fn path(els: &[El], grow: f64, map: kurbo::Affine) -> Reach {
     own.map(|r| map.transform_rect_bbox(r.inflate(grow, grow)))
 }
 
+/// The box of an outline.
+pub(crate) fn outline(els: &[El]) -> Reach {
+    path(els, 0.0, kurbo::Affine::IDENTITY)
+}
+
 /// What `items` can touch under `map`. Joins and caps are round, so a stroke goes half its width past its path.
 pub(crate) fn reach(items: &[Item], map: kurbo::Affine) -> Reach {
     items.iter().fold(None, |all, item| {
@@ -52,7 +57,7 @@ pub(crate) fn reach(items: &[Item], map: kurbo::Affine) -> Reach {
 
 /// What a batch can touch: the box of every place, its own picture's through its map.
 fn batch(b: &Batch) -> Reach {
-    let own: Vec<Reach> = b.variants.iter().map(|v| reach(v, kurbo::Affine::IDENTITY)).collect();
+    let own: Vec<Reach> = b.variants.iter().map(crate::scope::Variant::reach).collect();
     b.places.iter().filter(|p| p.alpha > 0.0).fold(None, |all, p| {
         let one = usize::try_from(p.variant).ok().and_then(|i| own.get(i).copied().flatten());
         join(all, one.map(|r| kurbo::Affine::new(p.transform).transform_rect_bbox(r)))

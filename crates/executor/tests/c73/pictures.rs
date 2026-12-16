@@ -33,21 +33,46 @@ fn shot(h: &ExecutorHandle, frame: i64) -> Vec<u8> {
     tt_persist::b64::decode(ok(h, "render.frame.run", p)["data"].as_str().unwrap()).unwrap()
 }
 
-/// A look at every type: PNGs in the folder `TT_C73_LOOK` names. Not a check.
+/// Every type with every variant.
+fn kinds() -> Vec<(&'static str, Option<&'static str>)> {
+    let mut out: Vec<_> =
+        ["rain", "snow", "hail", "fog", "cloud", "eruption", "shatter", "splash"].map(|t| (t, None)).into();
+    for (ty, names) in [
+        ("magic", &["glitter", "bubbles", "radiatingStars", "spinningStars", "circlingStars"][..]),
+        ("explosion", &["blast", "electricSparks", "fireworks"]),
+        ("fire", &["flame", "smoke", "sparks"]),
+        ("celestial", &["fireBurst", "lightBurst", "meteorRain"]),
+    ] {
+        out.extend(names.iter().map(|n| (ty, Some(*n))));
+    }
+    out
+}
+
+/// A look at every type at three frames: PNGs in the folder `TT_C73_LOOK` names. Not a check.
 #[test]
 fn look() {
     let Ok(out) = std::env::var("TT_C73_LOOK") else { return };
-    for ty in ["rain", "snow", "hail"] {
+    let h = fixture();
+    clear(&h);
+    for f in [3, 44, 44, 100, 3, 3, 44, 1, 20] {
+        let started = std::time::Instant::now();
+        shot(&h, f);
+        println!("nothing {f}: {:?}", started.elapsed());
+    }
+    if out.is_empty() {
+        return;
+    }
+    for (ty, variant) in kinds() {
         let h = fixture();
         clear(&h);
-        let background = if ty == "hail" { "lightSkyGradient" } else { "darkSkyGradient" };
-        block(&h, ty, None, json!({ "background": background, "simulationStart": -60 }));
-        let p = json!({ "sceneId": INTRO, "frame": 30, "width": 1280, "height": 720 });
-        let started = std::time::Instant::now();
-        let data = ok(&h, "render.frame.run", p);
-        println!("{ty}: {:?}", started.elapsed());
-        let png = tt_persist::b64::decode(data["data"].as_str().unwrap()).unwrap();
-        std::fs::write(format!("{out}/{ty}.png"), png).unwrap();
-        let _ = shot(&h, 30);
+        let background =
+            if matches!(ty, "hail" | "fog" | "cloud" | "splash") { "lightSkyGradient" } else { "darkSkyGradient" };
+        block(&h, ty, variant, json!({ "background": background }));
+        let name = variant.map_or_else(|| ty.to_owned(), |v| format!("{ty}-{v}"));
+        for f in [3, 16, 44] {
+            let started = std::time::Instant::now();
+            std::fs::write(format!("{out}/{name}-{f:02}.png"), shot(&h, f)).unwrap();
+            println!("{name} {f}: {:?}", started.elapsed());
+        }
     }
 }

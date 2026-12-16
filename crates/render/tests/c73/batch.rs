@@ -47,7 +47,7 @@ fn at(x: f64, y: f64, turn: f64, size: f64, alpha: f32) -> Stamp {
 }
 
 fn batch(variants: Vec<Vec<Item>>, places: Vec<Stamp>) -> Node {
-    Node::Batch(Batch { variants, places })
+    Node::Batch(Batch { variants: variants.into_iter().map(Into::into).collect(), places })
 }
 
 /// The same picture as a drawing under a flatten with the alpha, which is how 06 makes one picture fade.

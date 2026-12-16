@@ -10,19 +10,22 @@ use std::sync::Arc;
 use tt_anim::camera::CameraView;
 use tt_anim::matrix::Mat4;
 use tt_fx::engine::{self, Place, Simulation, Values};
+use tt_fx::rng::{BLOCK_STREAM, Rng};
 use tt_fx::types::Kind;
 use tt_model::Id;
 use tt_model::document::Document;
-use tt_model::entities::effect::{DynamicParam, ParticleBackground};
+use tt_model::entities::effect::{DynamicParam, ParticleBackground, ParticleType};
 use tt_model::entities::element::{Element, ElementType, ParamSlot};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
 use tt_render::scope::{ColourTransform, Stamp};
 use tt_render::{El, Item, Paint, Rule};
+use tt_vector::geom::{Affine, P, Rect};
 
 use crate::commands::fx_blocks::{Block, Blocks, value_at};
 use crate::commands::render_list::plane_to_pixel;
 use crate::commands::render_tree::Key;
+use crate::planar::{SharedCache, drawing_zones};
 use crate::sprites::{self, SpriteSet};
 
 /// Particle units of a field (06 §4).
@@ -123,6 +126,7 @@ pub(crate) fn input(b: &Block, kind: Kind, index: usize, variants: usize) -> eng
         area: [f.area_width, f.area_height, f.area_depth],
         floor: f.floor_level,
         variants: u32::try_from(variants).unwrap_or(u32::MAX),
+        pieces: Arc::default(),
         values: (first..=last).map(at).collect(),
         values_from: i32::try_from(first).unwrap_or(i32::MAX),
     }
@@ -135,7 +139,9 @@ pub(crate) fn sprites_of(doc: &Document, e: &Element, node: Option<&TreeNode>, b
         return Sprites::Drawings(own.into());
     }
     let named = b.sprites.as_deref().and_then(sprites::set);
-    named.or_else(|| sprites::set(sprites::default_set(kind))).map_or_else(|| Sprites::Drawings(Arc::new([])), Sprites::Set)
+    named
+        .or_else(|| sprites::set(sprites::default_set(kind)))
+        .map_or_else(|| Sprites::Drawings(Arc::new([])), Sprites::Set)
 }
 
 /// The drawings under the effect's `sprites` (06 §3.8.6; design note §7): each distinct one the visible drawing and image
@@ -204,16 +210,124 @@ pub(crate) fn of_block(
     Some((Arc::new(input(b, kind, index, sprites.count())), sprites))
 }
 
-/// The particles of a block at a frame, in birth order.
+/// A block's particles at a frame, in birth order, and for a shatter the picture that breaks and its pieces.
+#[derive(Debug, Default)]
+pub(crate) struct Stepped {
+    pub places: Vec<Place>,
+    pub broken: Option<Broken>,
+}
+
+/// A picture in pieces (06 §3.8.6). A particle's variant is its piece's place in the list.
+#[derive(Debug)]
+pub(crate) struct Broken {
+    /// The variant of the block's artwork that breaks.
+    pub picture: u32,
+    /// The pieces, the nearest to the impact point first.
+    pub pieces: Vec<Piece>,
+}
+
+/// A piece: its outline, even-odd, in drawing units of the picture, and the point it turns about.
+#[derive(Debug)]
+pub(crate) struct Piece {
+    pub rings: Vec<Vec<P>>,
+    pub centre: P,
+}
+
+/// Steps a block to a frame. The work runs where the picture is made, off the document thread.
 ///
 /// # Errors
-/// `command.timeout` when the caller no longer waits.
-pub(crate) fn places(input: &Arc<engine::Block>, frame: i32) -> Result<Vec<Place>, CommandError> {
-    let mut s = Simulation::new(Arc::clone(input));
+/// `command.timeout` when the caller no longer waits; the planar map's errors for a shatter's second drawing.
+pub(crate) fn stepped(
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+    input: &Arc<engine::Block>,
+    frame: i32,
+) -> Result<Stepped, CommandError> {
+    let broken = broken(doc, cache, sprites, input)?;
+    let mut input = Arc::clone(input);
+    if let Some(b) = &broken {
+        let (middle, scale) = (input.middle(), input.at(input.start).scale / 100.0);
+        let at = |p: &Piece| [middle[0] + p.centre.x * scale, middle[1] + p.centre.y * scale, middle[2]];
+        let pieces = b.pieces.iter().map(at).collect();
+        input = Arc::new(engine::Block { pieces, ..(*input).clone() });
+    }
+    let mut s = Simulation::new(input);
     if s.run_to(frame, &mut tt_vector::work::cancel_requested).is_err() {
         crate::commands::render::observe_cancel()?;
     }
-    Ok(s.places())
+    Ok(Stepped { places: s.places(), broken })
+}
+
+/// What a shatter breaks and into what (06 §3.8.6): the first drawing attached, into the closed shapes of the second, or
+/// into cells where there is none; without drawings, a picture of the block's set that its seed chooses. `None` for
+/// every other type.
+fn broken(
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+    input: &engine::Block,
+) -> Result<Option<Broken>, CommandError> {
+    if input.kind.ty() != ParticleType::Shatter {
+        return Ok(None);
+    }
+    let drawing = |d: &Id| doc.drawing_shared(d);
+    let (picture, rings): (u32, Vec<Vec<Vec<P>>>) = match sprites {
+        Sprites::Set(set) => {
+            let picture = Rng::birth(input.seed, input.index, BLOCK_STREAM, 1).below(input.variants);
+            (picture, cells(set.items(usize::try_from(picture).unwrap_or(usize::MAX)).1, input))
+        }
+        Sprites::Drawings(drawings) => {
+            let rings = match &**drawings {
+                [_, shapes, ..] => {
+                    let mut rings = Vec::new();
+                    for layer in drawing(shapes).map_or_else(|| Ok(Vec::new()), |d| drawing_zones(cache, d))? {
+                        rings.extend((0..layer.map.zones.len()).map(|z| layer.map.zone_rings(z)));
+                    }
+                    rings
+                }
+                [only] => drawing(only)
+                    .and_then(|d| tt_vector::drawing::drawing_bounds(d, false))
+                    .map_or_else(Vec::new, |bounds| cells(bounds, input)),
+                [] => Vec::new(),
+            };
+            (0, rings)
+        }
+    };
+    let mut pieces: Vec<Piece> = rings
+        .into_iter()
+        .filter_map(|rings| {
+            let outer: Vec<[f64; 2]> = rings.first()?.iter().map(|p| [p.x, p.y]).collect();
+            let ([x, y], area) = tt_fx::shatter::centre(&outer);
+            (area > 0.0).then_some(Piece { rings, centre: P { x, y } })
+        })
+        .collect();
+    let far = |p: &Piece| p.centre.x * p.centre.x + p.centre.y * p.centre.y;
+    pieces.sort_by(|a, b| far(a).total_cmp(&far(b)));
+    Ok(Some(Broken { picture, pieces }))
+}
+
+/// As many cells of a picture's box as the block may hold pieces.
+fn cells(bounds: Rect, input: &engine::Block) -> Vec<Vec<Vec<P>>> {
+    let (min, max) = ([bounds.min_x, bounds.min_y], [bounds.max_x, bounds.max_y]);
+    tt_fx::shatter::cells(min, max, [0.0; 2], input.max_particles, input.seed, input.index)
+        .into_iter()
+        .map(|cell| vec![cell.into_iter().map(|[x, y]| P { x, y }).collect()])
+        .collect()
+}
+
+impl Piece {
+    /// Its outline as the renderer's path.
+    pub(crate) fn outline(&self) -> Vec<El> {
+        let mut out = Vec::new();
+        for ring in &self.rings {
+            for (i, p) in ring.iter().enumerate() {
+                out.push(if i == 0 { El::MoveTo(p.x, p.y) } else { El::LineTo(p.x, p.y) });
+            }
+            out.push(El::Close);
+        }
+        out
+    }
 }
 
 /// The particles back to front (06 §3.8.7) with the matrix of each, its sprite's plane → the scene: farther first, equal
@@ -223,7 +337,8 @@ pub(crate) fn ordered<'p>(places: &'p [Place], world: &Mat4) -> Vec<(&'p Place, 
         .iter()
         .map(|p| {
             let [x, y, z] = in_fields(p.pos);
-            let m = world.mul(&Mat4::translate(x, y, z)).mul(&Mat4::rotate(p.rotation)).mul(&Mat4::scale(p.size, p.size));
+            let m =
+                world.mul(&Mat4::translate(x, y, z)).mul(&Mat4::rotate(p.rotation)).mul(&Mat4::scale(p.size, p.size));
             (m.translation()[2], p, m)
         })
         .collect();
@@ -234,11 +349,18 @@ pub(crate) fn ordered<'p>(places: &'p [Place], world: &Mat4) -> Vec<(&'p Place, 
 }
 
 /// Where the particles are drawn, back to front.
-pub(crate) fn stamps(places: &[Place], world: &Mat4, view: &CameraView) -> Vec<Stamp> {
-    ordered(places, world)
+pub(crate) fn stamps(of: &Stepped, world: &Mat4, view: &CameraView) -> Vec<Stamp> {
+    let pieces = of.broken.as_ref().map(|b| &b.pieces);
+    ordered(&of.places, world)
         .into_iter()
         .filter_map(|(p, m)| {
-            let transform = plane_to_pixel(view, &m)?.0;
+            let mut to_pixel = plane_to_pixel(view, &m)?;
+            if let Some(pieces) = pieces {
+                // A piece keeps its picture's units and turns about its own middle.
+                let c = pieces.get(usize::try_from(p.variant).ok()?)?.centre;
+                to_pixel = to_pixel.then_after(&Affine([1.0, 0.0, 0.0, 1.0, -c.x, -c.y]));
+            }
+            let transform = to_pixel.0;
             let drawn = transform.iter().all(|v| v.is_finite()) && p.alpha > 0.0;
             drawn.then_some(Stamp { transform, variant: p.variant, alpha: p.alpha.min(1.0) as f32 })
         })

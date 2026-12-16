@@ -334,25 +334,32 @@ fn draw_batch(
     keep_going: &mut dyn FnMut(usize) -> Result<(), String>,
     counter: &mut usize,
 ) -> Result<(), RenderError> {
-    let boxes: Vec<_> = batch.variants.iter().map(|v| bounds::reach(v, kurbo::Affine::IDENTITY)).collect();
+    let boxes: Vec<_> = batch.variants.iter().map(scope::Variant::reach).collect();
     for p in &batch.places {
         let at = usize::try_from(p.variant).unwrap_or(usize::MAX);
-        let (Some(items), Some(Some(own))) = (batch.variants.get(at), boxes.get(at)) else { continue };
+        let (Some(scope::Variant { items, cut }), Some(Some(own))) = (batch.variants.get(at), boxes.get(at)) else {
+            continue;
+        };
         if p.alpha <= 0.0 {
             continue;
         }
         let to = base * kurbo::Affine::new(p.transform);
-        if p.alpha >= 1.0 {
+        if p.alpha >= 1.0 && cut.is_none() {
             draw_items(ctx, items, to, smooth, keep_going, counter)?;
             continue;
         }
-        // The layer is cut to whole pixels around the picture: its own edge stays the only one.
-        let b = to.transform_rect_bbox(*own).inflate(1.0, 1.0);
-        let b = kurbo::Rect::new(b.x0.floor(), b.y0.floor(), b.x1.ceil(), b.y1.ceil());
+        let outline = if let Some(cut) = cut {
+            ctx.set_fill_rule(PenikoFill::EvenOdd);
+            to * bez(cut)
+        } else {
+            // The layer is cut to whole pixels around the picture: its own edge stays the only one.
+            ctx.set_fill_rule(PenikoFill::NonZero);
+            let b = to.transform_rect_bbox(*own).inflate(1.0, 1.0);
+            kurbo::Shape::to_path(&kurbo::Rect::new(b.x0.floor(), b.y0.floor(), b.x1.ceil(), b.y1.ceil()), 0.1)
+        };
         ctx.set_transform(kurbo::Affine::IDENTITY);
         ctx.reset_paint_transform();
-        ctx.set_fill_rule(PenikoFill::NonZero);
-        ctx.push_layer(Some(&kurbo::Shape::to_path(&b, 0.1)), None, Some(p.alpha), None, None);
+        ctx.push_layer(Some(&outline), None, Some(p.alpha.min(1.0)), None, None);
         let drawn = draw_items(ctx, items, to, smooth, keep_going, counter);
         ctx.pop_layer();
         drawn?;

@@ -31,7 +31,7 @@ use tt_model::entities::element::{Element, ElementType, ParamSlot, Role};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
 use tt_render::Item;
-use tt_render::scope::{ColourTransform, Node, Scope, ScopeKind};
+use tt_render::scope::{Batch, ColourTransform, Node, Scope, ScopeKind, Stamp, Variant};
 use tt_vector::geom::{Affine, P, Rect};
 
 use super::anim_common::eval_error;
@@ -1092,7 +1092,7 @@ struct Painter<'p> {
     /// What [`Self::content`] answered for entries drawn again later.
     kept: BTreeMap<usize, (Vec<Item>, bool)>,
     /// The particles of each block drawn so far: a shadow's copy draws the same ones.
-    stepped: Vec<(Arc<tt_fx::engine::Block>, Arc<Vec<tt_fx::engine::Place>>)>,
+    stepped: Vec<(Arc<tt_fx::engine::Block>, Arc<particles::Stepped>)>,
     effects: Vec<Id>,
 }
 
@@ -1142,16 +1142,16 @@ impl Painter<'_> {
             out.push(Node::Items(sky));
         }
         let known = self.stepped.iter().find(|(of, _)| Arc::ptr_eq(of, &s.input)).map(|(_, p)| Arc::clone(p));
-        let places = match known {
+        let of = match known {
             Some(p) => p,
             None => {
-                let made = Arc::new(particles::places(&s.input, s.frame)?);
+                let made = Arc::new(particles::stepped(self.doc, self.cache, &s.sprites, &s.input, s.frame)?);
                 self.stepped.push((Arc::clone(&s.input), Arc::clone(&made)));
                 made
             }
         };
         let world = s.moved.map_or(s.world, |m| m.mul(&s.world));
-        let places = particles::stamps(&places, &world, &self.list.view);
+        let places = particles::stamps(&of, &world, &self.list.view);
         if places.is_empty() {
             return Ok(());
         }
@@ -1159,11 +1159,19 @@ impl Painter<'_> {
         for v in &mut variants {
             self.b.transform(v, &s.colour)?;
         }
+        let variants: Vec<Variant> = match &of.broken {
+            None => variants.into_iter().map(Variant::from).collect(),
+            Some(b) => {
+                let picture =
+                    usize::try_from(b.picture).ok().and_then(|i| variants.get(i)).map_or(&[][..], Vec::as_slice);
+                b.pieces.iter().map(|p| Variant::piece(picture, p.outline())).collect()
+            }
+        };
         // Each place draws its sprite whole (`reviews/M7-design-particles.md` §8).
-        let sizes: Vec<usize> = variants.iter().map(|v| elements(v)).collect();
-        let size = |p: &tt_render::scope::Stamp| usize::try_from(p.variant).ok().and_then(|v| sizes.get(v)).copied();
+        let sizes: Vec<usize> = variants.iter().map(|v| elements(&v.items)).collect();
+        let size = |p: &Stamp| usize::try_from(p.variant).ok().and_then(|v| sizes.get(v)).copied();
         self.b.charge(places.iter().filter_map(size).fold(0, usize::saturating_add))?;
-        out.push(Node::Batch(tt_render::scope::Batch { variants, places }));
+        out.push(Node::Batch(Batch { variants, places }));
         Ok(())
     }
 

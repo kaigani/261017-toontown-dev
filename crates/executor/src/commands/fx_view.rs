@@ -166,6 +166,7 @@ const MAX_ROWS: usize = 10_000;
 /// Walks what a frame draws into rows.
 struct Rows<'a> {
     doc: &'a Document,
+    cache: crate::planar::SharedCache,
     list: &'a RenderList,
     /// The world matrices of the effects with a scope.
     worlds: std::collections::BTreeMap<Id, Mat4>,
@@ -217,7 +218,8 @@ impl Rows<'_> {
         if !self.particles {
             return Ok(());
         }
-        let places = particles::places(&s.input, s.frame)?;
+        let of = particles::stepped(self.doc, &self.cache, &s.sprites, &s.input, s.frame)?;
+        let places = of.places;
         if self.out.len().saturating_add(places.len()) > MAX_ROWS {
             return Err(err(
                 "limit.exceeded",
@@ -227,7 +229,9 @@ impl Rows<'_> {
             .hint("fx.particles.get answers one block's particles"));
         }
         for (p, at) in particles::ordered(&places, &world) {
-            self.push(row(s.sprites.drawing(p.variant), &at));
+            // A shatter's particle is a piece of one drawing.
+            let variant = of.broken.as_ref().map_or(p.variant, |b| b.picture);
+            self.push(row(s.sprites.drawing(variant), &at));
         }
         Ok(())
     }
@@ -338,7 +342,8 @@ fn render_items(cx: &mut Cx, p: &RenderListParams) -> Result<RenderItems, Comman
         };
         cx.warn(&code, why, vec![of("effectId")]);
     }
-    let mut rows = Rows { doc: &doc, list: &list, worlds, particles: p.include_particles, out: Vec::new() };
+    let cache = cx.planar_cache();
+    let mut rows = Rows { doc: &doc, cache, list: &list, worlds, particles: p.include_particles, out: Vec::new() };
     rows.walk(&list.draws, false)?;
     Ok(RenderItems { items: rows.out })
 }

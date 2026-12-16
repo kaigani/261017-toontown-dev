@@ -1,6 +1,14 @@
 //! The particle types (06 §3.8.5): what each is by default, and its rules over the engine, one file a family.
 
+mod celestial;
+mod common;
+mod drifting;
+mod explosion;
 mod falling;
+mod fire;
+mod magic;
+mod shatter;
+mod thrown;
 
 use tt_model::entities::effect::ParticleType;
 
@@ -107,48 +115,66 @@ impl Kind {
         variants(self.ty).get(self.variant).copied()
     }
 
-    /// What a new block of the type has.
+    /// What a new block of the type and variant has.
     #[must_use]
     pub const fn defaults(&self) -> Defaults {
         const DOWN: [f64; 3] = [0.0, -1000.0, 0.0];
+        const EAST: [f64; 3] = [1000.0, 0.0, 0.0];
         const UP: [f64; 3] = [0.0, 1000.0, 0.0];
         const NONE: [f64; 3] = [0.0; 3];
-        match self.ty {
-            ParticleType::Rain => {
-                defaults(1500, -1, false, [1600.0, 1200.0, 600.0], 0.0, values(30.0, 0.0, [28.0, 36.0], DOWN))
+        const WEATHER: [f64; 3] = [1600.0, 1200.0, 600.0];
+        // The floor of a 16:9 picture whose width the region has: the region's bottom is under it.
+        const FLOOR: f64 = 170.0;
+        use ParticleType as T;
+        match (self.ty, self.variant) {
+            (T::Rain, _) => defaults(1500, -1, false, WEATHER, 0.0, values(30.0, 0.0, [28.0, 36.0], DOWN)),
+            (T::Snow, _) => defaults(1500, -1, true, WEATHER, FLOOR, values(5.0, 0.0, [3.0, 6.0], DOWN)),
+            (T::Hail, _) => defaults(800, -1, true, WEATHER, FLOOR, values(10.0, 35.0, [24.0, 32.0], DOWN)),
+            (T::Fog, _) => defaults(30, -1, false, [1700.0, 700.0, 400.0], 100.0, values(2.0, 0.0, [1.0, 3.0], EAST)),
+            (T::Cloud, _) => {
+                defaults(14, -1, false, [1700.0, 1100.0, 400.0], 650.0, values(1.0, 0.0, [1.0, 2.0], EAST))
             }
-            ParticleType::Snow => {
-                defaults(1500, -1, true, [1600.0, 1200.0, 600.0], 0.0, values(5.0, 0.0, [3.0, 6.0], DOWN))
+            (T::Eruption, _) => {
+                defaults(1200, 96, true, [1600.0, 1200.0, 1200.0], FLOOR, values(12.0, 30.0, [26.0, 38.0], UP))
             }
-            ParticleType::Hail => {
-                defaults(800, -1, true, [1600.0, 1200.0, 600.0], 0.0, values(10.0, 35.0, [24.0, 32.0], DOWN))
+            (T::Shatter, _) => {
+                defaults(400, -1, true, [1600.0, 1200.0, 1200.0], FLOOR, values(1.0, 25.0, [6.0, 18.0], NONE))
             }
-            ParticleType::Fog => {
-                defaults(30, -1, false, [1600.0, 500.0, 600.0], 0.0, values(2.0, 0.0, [1.0, 3.0], [1000.0, 0.0, 0.0]))
+            // Bubbles, radiating, spinning and circling stars; glitter.
+            (T::Magic, 1) => {
+                defaults(200, 120, true, [1200.0, 1200.0, 400.0], 100.0, values(1.0, 0.0, [5.0, 10.0], UP))
             }
-            ParticleType::Cloud => {
-                defaults(20, -1, false, [1900.0, 400.0, 600.0], 0.0, values(1.0, 0.0, [1.0, 2.0], [1000.0, 0.0, 0.0]))
+            (T::Magic, 2 | 3) => {
+                defaults(600, 48, true, [1200.0, 1200.0, 1200.0], 0.0, values(3.0, 0.0, [6.0, 12.0], NONE))
             }
-            ParticleType::Eruption => {
-                defaults(800, 96, true, [1200.0, 1200.0, 600.0], 0.0, values(12.0, 30.0, [26.0, 38.0], UP))
+            (T::Magic, 4) => defaults(40, 120, true, [900.0, 1200.0, 700.0], 0.0, values(0.4, 0.0, [12.0, 18.0], NONE)),
+            (T::Magic, _) => defaults(600, 48, true, [1200.0, 1200.0, 400.0], 0.0, values(5.0, 0.0, [2.0, 5.0], DOWN)),
+            // Electric sparks, fireworks; the blast.
+            (T::Explosion, 1) => {
+                defaults(300, 12, true, [1400.0, 1200.0, 200.0], 0.0, values(10.0, 0.0, [10.0, 30.0], NONE))
             }
-            ParticleType::Shatter => {
-                defaults(400, -1, true, [1600.0, 1200.0, 600.0], 0.0, values(1.0, 25.0, [6.0, 18.0], NONE))
+            (T::Explosion, 2) => {
+                defaults(1500, 48, true, [1600.0, 1200.0, 800.0], 100.0, values(6.0, 0.0, [8.0, 16.0], NONE))
             }
-            ParticleType::Magic => {
-                defaults(600, 48, true, [1000.0, 1000.0, 400.0], 0.0, values(8.0, 0.0, [2.0, 6.0], NONE))
+            (T::Explosion, _) => {
+                defaults(800, 30, true, [1600.0, 1200.0, 1600.0], FLOOR, values(6.0, 20.0, [12.0, 36.0], NONE))
             }
-            ParticleType::Explosion => {
-                defaults(800, 36, true, [1200.0, 1200.0, 600.0], 0.0, values(12.0, 20.0, [10.0, 30.0], NONE))
+            (T::Splash, _) => {
+                defaults(600, 48, true, [1400.0, 1200.0, 1200.0], 260.0, values(12.0, 10.0, [12.0, 24.0], UP))
             }
-            ParticleType::Splash => {
-                defaults(600, 48, true, [1000.0, 800.0, 400.0], 0.0, values(12.0, 10.0, [12.0, 24.0], UP))
+            // Smoke, sparks; the flame.
+            (T::Fire, 1) => defaults(200, 84, true, [160.0, 1200.0, 160.0], FLOOR, values(1.0, 0.0, [5.0, 9.0], UP)),
+            (T::Fire, 2) => defaults(400, 24, true, [400.0, 1200.0, 200.0], FLOOR, values(8.0, 0.0, [12.0, 28.0], UP)),
+            (T::Fire, _) => defaults(500, 30, true, [420.0, 1200.0, 120.0], 220.0, values(7.0, 0.0, [8.0, 15.0], UP)),
+            // Light burst, meteor rain; the fire burst.
+            (T::Celestial, 1) => {
+                defaults(600, 36, true, [1400.0, 1200.0, 1400.0], 0.0, values(3.0, 0.0, [8.0, 26.0], NONE))
             }
-            ParticleType::Fire => {
-                defaults(500, 30, true, [400.0, 800.0, 200.0], 0.0, values(8.0, 0.0, [6.0, 12.0], UP))
+            (T::Celestial, 2) => {
+                defaults(600, -1, true, [1600.0, 1200.0, 600.0], 0.0, values(8.0, 0.0, [26.0, 38.0], NONE))
             }
-            ParticleType::Celestial => {
-                defaults(600, 48, true, [1400.0, 1400.0, 600.0], 0.0, values(10.0, 0.0, [8.0, 20.0], NONE))
+            (T::Celestial, _) => {
+                defaults(600, 36, true, [1400.0, 1200.0, 1400.0], 0.0, values(4.0, 0.0, [10.0, 32.0], NONE))
             }
         }
     }
@@ -156,21 +182,57 @@ impl Kind {
     /// The type's own numbers.
     #[must_use]
     pub const fn constants(&self) -> &'static [Constant] {
-        match self.ty {
-            ParticleType::Rain => falling::RAIN_CONSTANTS,
-            ParticleType::Snow => falling::SNOW_CONSTANTS,
-            ParticleType::Hail => falling::HAIL_CONSTANTS,
-            _ => &[],
+        use ParticleType as T;
+        match (self.ty, self.variant) {
+            (T::Rain, _) => falling::RAIN_CONSTANTS,
+            (T::Snow, _) => falling::SNOW_CONSTANTS,
+            (T::Hail, _) => falling::HAIL_CONSTANTS,
+            (T::Fog | T::Cloud, _) => drifting::CONSTANTS,
+            (T::Eruption, _) => thrown::ERUPTION_CONSTANTS,
+            (T::Shatter, _) => shatter::CONSTANTS,
+            (T::Magic, 1) => magic::BUBBLE_CONSTANTS,
+            (T::Magic, 2) => magic::RADIATING_CONSTANTS,
+            (T::Magic, 3) => magic::SPINNING_CONSTANTS,
+            (T::Magic, 4) => magic::CIRCLING_CONSTANTS,
+            (T::Magic, _) => magic::GLITTER_CONSTANTS,
+            (T::Explosion, 1) => explosion::SPARK_CONSTANTS,
+            (T::Explosion, 2) => explosion::FIREWORK_CONSTANTS,
+            (T::Explosion, _) => explosion::BLAST_CONSTANTS,
+            (T::Splash, _) => thrown::SPLASH_CONSTANTS,
+            (T::Fire, 1) => fire::SMOKE_CONSTANTS,
+            (T::Fire, 2) => fire::SPARK_CONSTANTS,
+            (T::Fire, _) => fire::FLAME_CONSTANTS,
+            (T::Celestial, 2) => celestial::METEOR_CONSTANTS,
+            (T::Celestial, _) => celestial::BURST_CONSTANTS,
         }
     }
 
-    /// Its particle groups. The other types follow in the note's order of work (§13): until then they bear nothing.
+    /// Its particle groups.
     pub(crate) const fn rules(&self) -> &'static [Rule] {
-        match self.ty {
-            ParticleType::Rain => falling::RAIN,
-            ParticleType::Snow => falling::SNOW,
-            ParticleType::Hail => falling::HAIL,
-            _ => &[],
+        use ParticleType as T;
+        match (self.ty, self.variant) {
+            (T::Rain, _) => falling::RAIN,
+            (T::Snow, _) => falling::SNOW,
+            (T::Hail, _) => falling::HAIL,
+            (T::Fog, _) => drifting::FOG,
+            (T::Cloud, _) => drifting::CLOUD,
+            (T::Eruption, _) => thrown::ERUPTION,
+            (T::Shatter, _) => shatter::RULES,
+            (T::Magic, 1) => magic::BUBBLES,
+            (T::Magic, 2) => magic::RADIATING,
+            (T::Magic, 3) => magic::SPINNING,
+            (T::Magic, 4) => magic::CIRCLING,
+            (T::Magic, _) => magic::GLITTER,
+            (T::Explosion, 1) => explosion::SPARKS,
+            (T::Explosion, 2) => explosion::FIREWORKS,
+            (T::Explosion, _) => explosion::BLAST,
+            (T::Splash, _) => thrown::SPLASH,
+            (T::Fire, 1) => fire::SMOKE,
+            (T::Fire, 2) => fire::SPARKS,
+            (T::Fire, _) => fire::FLAME,
+            (T::Celestial, 1) => celestial::LIGHT,
+            (T::Celestial, 2) => celestial::METEORS,
+            (T::Celestial, _) => celestial::FIRE,
         }
     }
 }
