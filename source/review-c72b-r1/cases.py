@@ -1,0 +1,168 @@
+import asyncio, base64, io, json, time
+from pathlib import Path
+from PIL import Image
+import numpy as np
+from run import L,D,OUT,RUNTIME,effect,position,held,pic,reach
+
+TYPES=['colourTransform','clipping','dropShadow','blur','shake']
+SLIDERS={'colourTransform':'multRed','dropShadow':'opacity','blur':'radius','shake':'amplitude'}
+
+async def reopened(t):
+    await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(.6)
+
+def field(t,ident,value):
+    reach(t,ident);t.typefield(ident,str(value));L.key(0x0d,h=t.handle);time.sleep(.3)
+
+async def image_check(t,ty,a,b):
+    aa=np.asarray(Image.open(io.BytesIO(a)).convert('RGB'),dtype=np.int16);bb=np.asarray(Image.open(io.BytesIO(b)).convert('RGB'),dtype=np.int16)
+    diff=np.abs(aa-bb).max(axis=2)
+    result={'worst':int(diff.max()),'over2':int((diff>2).sum()),'pixels':int(diff.size)}
+    t.check(ty+' held equals released',result['worst']<=2,result)
+    # One compact paired artifact, both are actual window captures.
+    im=Image.new('RGB',(aa.shape[1]*2,aa.shape[0]));im.paste(Image.fromarray(aa.astype('uint8')),(0,0));im.paste(Image.fromarray(bb.astype('uint8')),(aa.shape[1],0))
+    path=OUT/f'step{t.n:02}-{ty}.png';im.save(path,optimize=True)
+    if path.stat().st_size>=300000:raise RuntimeError('capture exceeds 300 kB')
+    t.out.setdefault('captures',[]).append(path.name)
+
+def summary(t):return t.js('JSON.parse('+t.q('cameraView.canvas')+'.getAttribute("data-tt-value"))')
+
+async def shadow_drag(t,part,click=None):
+    await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.5)
+    seen=summary(t);t.rec('shadow'+part,seen.get('shadow'))
+    handles=seen['shadow']['handles']
+    if part=='inside':
+        cs=[h['at'] for h in handles if h['kind']=='corner'];at=[sum(p[k] for p in cs)/len(cs) for k in (0,1)]
+    else:at=next(h['at'] for h in handles if h['kind']==part and h['index']==1)
+    canvas=t.rect('cameraView.canvas');a=[canvas['x']+at[0],canvas['y']+at[1]];b=[a[0]+36,a[1]+20]
+    t.move(*a);L.button(True,h=t.handle)
+    for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h=t.handle)
+    await asyncio.sleep(.7);aa=await pic(t);L.button(False,h=t.handle);await asyncio.sleep(.7);bb=await pic(t)
+    await image_check(t,'shadow-'+part,aa,bb)
+
+async def place(t,width):
+    await t.c('view.transform.reset',{'viewId':'cameraView'});zoom=1
+    for _ in range(4):
+        await asyncio.sleep(.3);(x0,y0),(x1,y1)=summary(t)['cameraFrame'];zoom*=width/(x1-x0)
+        await t.c('view.zoom.set',{'viewId':'cameraView','zoom':zoom})
+    for _ in range(3):
+        await asyncio.sleep(.3);(x0,y0),_=summary(t)['cameraFrame']
+        await t.c('view.pan.set',{'viewId':'cameraView','by':{'x':round(x0)-x0,'y':round(y0)-y0}})
+    await asyncio.sleep(.5);return summary(t)['cameraFrame'][0]
+
+def inner_mask(a):
+    edge=np.zeros(a.shape[:2],dtype=bool)
+    edge[:-1,:]|=np.abs(a[:-1,:]-a[1:,:]).max(axis=2)>3
+    edge[:,:-1]|=np.abs(a[:,:-1]-a[:,1:]).max(axis=2)>3
+    pad=np.pad(edge,3,mode='constant',constant_values=True)
+    wide=np.zeros_like(edge)
+    for y in range(7):
+        for x in range(7):wide|=pad[y:y+edge.shape[0],x:x+edge.shape[1]]
+    return ~wide
+
+async def pictures(t):
+    c=t.c;rows=[]
+    specs={'colourTransform':{'multRed':.6,'addBlue':35},'clipping':{},'dropShadow':{'opacity':65,'colour':'#203040FF'},'blur':{'radius':36},'shake':{'amplitude':.8,'waveTime':8},'flatten':{'multAlpha':.5,'flatten':True},'nested':{}}
+    for ty,params in specs.items():
+        await reopened(t)
+        if ty=='nested':
+            inner=[t.ids['Peg'],t.ids['Ann']]
+            # Written order: flatten over shadow over clip over blur over Bob.
+            for typ,ps in [('blur',{'radius':12}),('clipping',{}),('dropShadow',{'opacity':65,'colour':'#203040FF'}),('colourTransform',{'multAlpha':.65,'flatten':True})]:
+                fx=(await c('fx.create',{'type':typ,'childIds':inner,'params':ps,'duration':24}))['effectIds'][0]
+                if typ=='clipping':
+                    await c('fx.paramElement.add',{'effectId':fx,'slot':'mask','elementIds':[t.ids['Mask']]});await c('element.visibility.set',{'elementIds':[t.ids['Mask']],'scope':'scene','visible':True})
+                inner=[fx]
+            cams=[x['id'] for x in (await c('element.list',{}))['elements'] if x['type']=='camera']
+            await c('fx.create',{'type':'shake','childIds':cams,'params':{'amplitude':.3},'duration':24})
+        else:await effect(t,'colourTransform' if ty=='flatten' else ty,params)
+        await c('tool.active.set',{'toolId':'grabber'});await c('edit.selection.set',{'context':'staging','ids':[]});await c('fx.renderer.options.set',{'values':{'interactiveAntialiasing':True}})
+        for width in [640,960,2560]:
+            x0,y0=await place(t,width);x0,y0=round(x0),round(y0)
+            data=await pic(t);view=np.asarray(Image.open(io.BytesIO(data)).convert('RGB'),dtype=np.int16)
+            path=RUNTIME/f'final-{ty}-{width}.png'
+            await c('render.frame.run',{'frame':4,'width':width,'output':'file','path':str(path),'onConflict':'overwrite'})
+            final=np.asarray(Image.open(path).convert('RGB'),dtype=np.int16)
+            h,w=view.shape[:2];left,top=max(0,-x0)+3,max(0,-y0)+3;right,bottom=min(final.shape[1],w-x0)-3,min(final.shape[0],h-y0)-3
+            a=final[top:bottom,left:right];b=view[y0+top:y0+bottom,x0+left:x0+right]
+            off=np.abs(a-b).max(axis=2);mask=inner_mask(a)
+            bound=3 if ty in ['colourTransform','clipping','shake'] else 4
+            worst=int(off[mask].max());row={'type':ty,'width':width,'at':[x0,y0],'pixels':int(mask.sum()),'worstInside':worst,'bound':bound,'allWorst':int(off.max()),'summary':summary(t).get('effects')}
+            rows.append(row);t.check(ty+' '+str(width)+' inside shapes',worst<=bound,row)
+            if width==960:
+                im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')),(0,0));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));out=OUT/f'step07-{ty}.png';im.save(out,optimize=True);t.out.setdefault('captures',[]).append(out.name)
+    t.rec('comparisons',rows)
+
+async def run_case(t,n):
+    c=t.c
+    if n==3:
+        for ty in TYPES:
+            await reopened(t);fx=await effect(t,ty)
+            facts=await c('fx.types.get',{'effectType':ty});t.rec(ty+'Schema',facts)
+            t.rec(ty+'Fields',t.tree('properties.effect'))
+            for name,schema in facts['paramsSchema']['properties'].items():
+                ident='properties.effect.'+name
+                present=t.js('!!'+t.q(ident));t.check(ty+' '+name+' present',present)
+                if not present:continue
+                if schema.get('type') not in ('number','integer'):continue
+                reach(t,ident)
+                info=t.js('(()=>{let e='+t.q(ident)+',s='+t.q(ident+'.slider')+';return {label:e.getAttribute("aria-label"),slider:s?{min:s.min,max:s.max,disabled:s.disabled,title:s.title}:null}})()')
+                t.rec(ty+'.'+name,info)
+                if info['slider'] and info['slider']['disabled']:
+                    t.check(ty+' disabled '+name+' reason',bool(info['slider']['title']));continue
+                low=schema.get('minimum');high=schema.get('maximum')
+                before=(await c('fx.params.get',{'effectId':fx,'frame':4}))
+                for value in [low-1,high+1] if low is not None and high is not None else []:
+                    p=await position(t);field(t,ident,value)
+                    t.check(ty+' '+name+' refuses '+str(value),await position(t)==p)
+                    t.rec(ty+'.'+name+'.'+str(value),{'typed':t.js(t.q(ident)+'.value'),'row':t.js(t.q(ident)+'.closest(".effect-row").innerText')})
+                    L.key(0x1b,h=t.handle)
+                slid=ident+'.slider'
+                if info['slider']:
+                    p=await position(t);held(t,slid,.37);t.check(ty+' '+name+' held no step',await position(t)==p)
+                    L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.4)
+                    t.check(ty+' '+name+' escape no step',await position(t)==p)
+                    t.check(ty+' '+name+' escape restores',(await c('fx.params.get',{'effectId':fx,'frame':4}))==before)
+                    p=await position(t);held(t,slid,.43);L.button(False,h=t.handle);await asyncio.sleep(.5)
+                    t.check(ty+' '+name+' release one step',await position(t)==p+1)
+                    reach(t,slid);t.click(slid);p=await position(t)
+                    # A held physical Right key must not commit until key-up.
+                    L.front(t.handle);inp=D.INPUT(type=1);inp.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(0x27,0),9,0,None);D.u32.SendInput(1,L.ctypes.byref(inp),L.ctypes.sizeof(inp));time.sleep(.3)
+                    t.check(ty+' '+name+' key-down no step',await position(t)==p)
+                    L.front(t.handle);inp.ki.dwFlags=11;D.u32.SendInput(1,L.ctypes.byref(inp),L.ctypes.sizeof(inp));await asyncio.sleep(.4)
+                    t.check(ty+' '+name+' key-up one step',await position(t)==p+1)
+            if ty=='dropShadow':
+                reach(t,'properties.effect.colour');t.click('properties.effect.colour');t.rec('shadowChooser',t.tree('colourChooser'));t.check('shadow chooser lacks alpha',not t.js('!!'+t.q('colourChooser.alpha')));t.click('colourChooser.cancel')
+            await t.shot(ty,'properties')
+    elif n==4:
+        for ty,param in SLIDERS.items():
+            await reopened(t);await effect(t,ty)
+            held(t,'properties.effect.'+param+'.slider',.45);a=await pic(t);L.button(False,h=t.handle);await asyncio.sleep(.8);b=await pic(t)
+            await image_check(t,ty,a,b)
+        await reopened(t);fx=await effect(t,'dropShadow');await c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.6)
+        await shadow_drag(t,'corner')
+    elif n==5:
+        for cause in ['sameEffect','undo','frame','delete']:
+            await reopened(t);fx=await effect(t,'blur',{'radius':4});ident='properties.effect.radius.slider'
+            baseline=await c('fx.params.get',{'effectId':fx,'frame':4});ss=await L.e.run_cmd(t.t.s,'inspect.screenshot',{})
+            rf=await c('render.frame.run',{'frame':4,'width':640,'output':'file','onConflict':'overwrite','path':str(RUNTIME/(cause+'-before.png'))})
+            p=await position(t);held(t,ident,.65)
+            t.check(cause+' committed params while held',await c('fx.params.get',{'effectId':fx,'frame':4})==baseline)
+            ss2=await L.e.run_cmd(t.t.s,'inspect.screenshot',{})
+            t.check(cause+' agent screenshot committed',D.c42.png_of(ss)==D.c42.png_of(ss2))
+            rf2=await c('render.frame.run',{'frame':4,'width':640,'output':'file','onConflict':'overwrite','path':str(RUNTIME/(cause+'-held.png'))})
+            t.check(cause+' final render committed',(RUNTIME/(cause+'-before.png')).read_bytes()==(RUNTIME/(cause+'-held.png')).read_bytes())
+            t.check(cause+' held no commit',await position(t)==p)
+            if cause=='sameEffect':await c('fx.params.set',{'effectId':fx,'frame':4,'values':{'radius':8}})
+            elif cause=='undo':await c('edit.undo',{})
+            elif cause=='frame':await c('timeline.currentFrame.set',{'frame':5})
+            else:await c('element.delete',{'elementIds':[fx]})
+            p=await position(t);await asyncio.sleep(.6);L.button(False,h=t.handle);await asyncio.sleep(.6)
+            t.check(cause+' stale release no step',await position(t)==p)
+            t.rec(cause+'Body',t.js('document.body.innerText'))
+            if cause=='sameEffect':await t.shot('conflict','properties')
+    elif n==7:await pictures(t)
+    elif n==8:
+        for part in ['side','corner','inside']:
+            await reopened(t);await effect(t,'dropShadow',{'opacity':100});await shadow_drag(t,part)
+        t.rec('clicksPending','click picking to be exercised separately')
+    else:raise RuntimeError('case not implemented')
