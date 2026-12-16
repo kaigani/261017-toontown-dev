@@ -47,6 +47,25 @@ async def expected(t,samples,style):
         got=s['rgb'];checks.append({'sample':k,'expected':want,'actual':got,'pass':got is not None and max(abs(a-b) for a,b in zip(got,want))<=6})
     t.check('samples match independently computed style',all(r['pass'] for r in checks),checks)
 
+async def held_case(t,name,handle,label,view='drawingView',cancel=False,external=False):
+    import numpy as np
+    await t.c('view.active.set',{'viewId':view});await t.c('tool.active.set',{'toolId':'editTexture'});await pick(t,name,view)
+    before=await mapping(t,name);history=await t.c('edit.history.get',{})
+    _,im0=await pixels(t,label+'-before',view);a=handles(t,view)[handle];b=[a[0]+24,a[1]-17];drag(t,a,b,True)
+    _,held=await pixels(t,label+'-held',view);t.rec(label+'HeldMapping',await mapping(t,name));t.check(label+' pending mapping unchanged',(await mapping(t,name))==before)
+    if cancel:key(0x1b,h=t.handle)
+    if external:
+        # A document change while the button is held, using the allowed interleaving path.
+        task=asyncio.create_task(t.c('colour.paint.apply',{'objectIds':[t.ids['GreenZone']],'colourId':t.ids['Glass']}));await asyncio.sleep(.3)
+    button(False,h=t.handle)
+    if external:t.rec(label+'External',await task)
+    await asyncio.sleep(.7);after=await mapping(t,name);_,released=await pixels(t,label+'-released',view)
+    aa=np.asarray(held,dtype=int);bb=np.asarray(released,dtype=int);delta=np.abs(aa-bb)
+    t.rec(label+'Comparison',{'maxChannelDifference':int(delta.max()),'changedPixels':int(np.any(np.asarray(im0)!=np.asarray(held),axis=2).sum()),'beforeMapping':before,'afterMapping':after,'historyBefore':history,'historyAfter':await t.c('edit.history.get',{}),'notice':t.js('document.body.innerText.slice(-1800)')})
+    if not cancel and not external:t.check(label+' held equals released',delta.max()<=2)
+    if cancel:
+        t.check(label+' Escape mapping',before==after);t.check(label+' Escape no step',(await t.c('edit.history.get',{}))['position']==history['position'])
+
 async def run_step(t,n):
     c=t.c;i=t.ids
     await hist(t,'before')
@@ -71,8 +90,7 @@ async def run_step(t,n):
             x,y=inv(rendered['imageToCamera'],s['drawing'][0]/100,s['drawing'][1]/100);rgb=im.getpixel((round(x),round(y)));comparison.append({'sample':name,'camera':s['rgb'],'render':rgb,'delta':max(abs(a-b) for a,b in zip(rgb,s['rgb']))})
         t.check('frame equals Camera',all(r['delta']<=6 for r in comparison),comparison)
     elif n==3:
-        await layout(t);scene=(await c('storyline.currentScene.get',{}))['sceneId']
-        s2=(await c('storyline.scene.create',{'name':'Night scene','makeCurrent':False}))['sceneId']
+        await layout(t);s2=(await c('storyline.scene.create',{'name':'Night scene','makeCurrent':False}))['sceneId'];scene=(await c('app.state.get',{}))['sceneId']
         el2=(await c('library.element.duplicate',{'elementId':i['el'],'targetSceneId':s2}))['elementIds'][0]
         await c('app.context.set',{'sceneId':s2,'elementId':el2,'frame':1});await c('colour.style.select',{'paletteId':i['pal'],'styleId':i['night']})
         for label,sid,el,sty in [('day-scene',scene,i['el'],'day'),('night-scene',s2,el2,'night')]:
@@ -93,7 +111,7 @@ async def run_step(t,n):
         await c('drawAid.onionSkinStyle.set',{'outline':False,'transparency':False,'colourShading':False});t.select('colour.style',i['night'])
         ss,_=await pixels(t,'onions',points={'Before':[-250,-110],'After':[-250,110]});t.check('neighbours Night',all(s['rgb']==(128,0,0) for s in ss.values()),ss)
         await c('tool.active.set',{'toolId':'dropper'});await t.canvas_click(-250,0)
-        t.rec('dropper',await c('colour.current.get',{}));t.rec('pickedNight',await c('colour.pick',{'x':-250,'y':0,'sceneId':(await c('storyline.currentScene.get',{}))['sceneId']}))
+        t.rec('dropper',await c('colour.current.get',{}));t.rec('pickedNight',await c('colour.pick',{'x':-250,'y':0}))
     elif n==5:
         await opened(t);colourdrag(t);pending=fields(t);main(t);t.click(t.sw('Green'));await asyncio.sleep(.8)
         t.rec('panelFocus',t.js('document.activeElement.dataset.ttId'));t.rec('redCommitted',await get(t));await hist(t,'retarget-history');editor(t);t.rec('target',t.tree('colourEditor'));await capture(t,'green')
@@ -180,5 +198,42 @@ async def run_step(t,n):
             t.menu(mode);await asyncio.sleep(.5);prefix='colour.'+mode;t.rec(mode+'Controls',t.tree(prefix));await t.shot(mode,None)
             typed(t,prefix+('.red' if mode=='tintOffset' else '.colour.field.b'),-100 if mode=='tintOffset' else 255);await asyncio.sleep(.5);await t.shot(mode+'-preview',None);t.click(prefix+'.cancel');await pixels(t,mode+'-cancel')
         t.rec('scaling','Display settings unchanged; diagnostic 150 percent method will be inspected before claiming coverage.')
+    elif n==15:
+        await layout(t)
+        pts={'Tex0':[205,-20],'Tex1':[255,-20],'Tex2':[205,20],'Tex3':[255,20]}
+        for view in ('drawingView','cameraView'):
+            for label,zoom in [('fit',.7),('400',4),('25',.25)]:
+                await c('view.zoom.set',{'viewId':view,'zoom':zoom});await c('view.pan.set',{'viewId':view,'centre':{'x':230 if view=='drawingView' else 2.3,'y':0}})
+                ss,_=await pixels(t,label,view,pts);await expected(t,ss,i['day'])
+        await c('colour.swatch.set',{'colourId':i['Tex'],'tile':True});await c('colour.paint.apply',{'objectIds':[i['TexZone']],'colourId':i['Tex']});mp=await mapping(t,'Tex');t.rec('tileMapping',mp)
+        mat=list(mp['matrix']);mat[0]=50;mat[3]=-40;await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat,'tile':True}})
+        for tile in (True,False):
+            await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat,'tile':tile}})
+            for view in ('drawingView','cameraView'):await c('view.zoom.set',{'viewId':view,'zoom':1});await pixels(t,'tile'+str(tile),view,pts)
+        t.rec('render',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step15-render.png'),'onConflict':'overwrite'}))
+    elif n==16:
+        for name,index,label in [('Fade',1,'linear'),('Glow',1,'radial'),('Tex',2,'corner'),('Tex',5,'side'),('Tex',8,'rotation')]:await held_case(t,name,index,label)
+    elif n==17:
+        await held_case(t,'Fade',1,'escape',cancel=True);await held_case(t,'Fade',1,'external',external=True)
+    elif n==18:
+        await layout(t,'cameraView');peg=(await c('element.create',{'type':'peg','name':'Rotating peg'}))['elementIds'][0]
+        await c('element.reparent',{'elementIds':[i['el']],'parentId':peg});await c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':23});await c('app.context.set',{'elementId':i['el'],'frame':1});await held_case(t,'Fade',1,'peg','cameraView')
+        t.rec('skeletonCause','Skeleton fixture will be built using the documented binding path before this step is assessed.')
+    elif n==19:
+        import psutil
+        proc=psutil.Process(__import__('review_live').e.APP_PID['pid'])
+        def mem():return {'mainRssMiB':round(proc.memory_info().rss/1048576,1),'treeRssMiB':round(sum(p.memory_info().rss for p in [proc]+proc.children(recursive=True) if p.is_running())/1048576,1)}
+        t.rec('memoryStart',mem());await layout(t)
+        for k in range(40):
+            im=Image.new('RGBA',(2048,2048));cols=[((k*31)%256,30,200,255),(20,(k*37)%256,60,255),(200,140,(k*43)%256,255),(50,210,120,255)]
+            for q,col in enumerate(cols):im.paste(col,((q%2)*1024,(q//2)*1024,(q%2+1)*1024,(q//2+1)*1024))
+            path=FILES/f'large{k:02}.png';im.save(path)
+            sw=await c('colour.swatch.create',{'paletteId':i['pal'],'name':f'Large {k:02}','kind':'texture','image':str(path),'tile':False})
+            x=-350+(k%10)*70;y=100+(k//10)*70;rr=await c('draw.rectangle.add',{'from':{'x':x,'y':y},'to':{'x':x+60,'y':y+60},'layer':'new'});await c('colour.paint.apply',{'objectIds':rr['zoneIds'],'colourId':sw['colourId']})
+        await asyncio.sleep(3);t.rec('memoryLoaded',mem())
+        pts={f'Large{k:02}-{q}':[-350+(k%10)*70+15+(q%2)*30,100+(k//10)*70+15+(q//2)*30] for k in range(40) for q in range(4)}
+        for view in ('drawingView','cameraView'):
+            await c('view.zoom.set',{'viewId':view,'zoom':.6});await c('view.pan.set',{'viewId':view,'centre':{'x':0,'y':220 if view=='drawingView' else 2.2}});await pixels(t,'forty',view,pts)
+        await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(4);t.rec('memoryClosed',mem());t.rec('responsive',await c('app.state.get',{}))
     else:raise RuntimeError('step not yet implemented')
     main(t);await hist(t,'after')

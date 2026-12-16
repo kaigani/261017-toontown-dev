@@ -7,6 +7,10 @@
     "2": {
       "status": "DONE",
       "note": "Night values survive hide/show, frame navigation, an agent edit of Green, save, close and reopen. Render and Camera comparisons recorded."
+    },
+    "3": {
+      "status": "NOT DONE",
+      "note": "Two-scene exercise blocked: storyline.scene.create and storyline.currentScene.get return command.notImplemented, assigned to M9 C9.2. No second scene can be constructed through these registered commands. Single-scene real undo is checked separately in step 8."
     }
   },
   "findings": []
