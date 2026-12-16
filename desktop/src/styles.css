@@ -1146,12 +1146,33 @@ select:focus-visible {
 /* The colour editor's controls (M7 design note 3 §4.3), in its own window and in the chooser's popover: the colour area
    with its marker and slider, the model's components in two columns (HSV, RGB) with Alpha under them, and the new and
    previous chips side by side. */
+/* The content scrolls; what it says and its buttons stay in the window, however low that is (ruling G-37 item 3). */
+.colour-editor-window .float-body {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .colour-editor {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  height: 100%;
   padding: 10px;
   box-sizing: border-box;
+}
+
+.colour-editor-body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.colour-editor > .dialog-buttons {
+  flex: none;
+  margin-top: 0;
 }
 
 .colour-editor-name {

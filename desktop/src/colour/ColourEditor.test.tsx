@@ -438,6 +438,10 @@ describe('the colour editor (G-5, the reduced form)', () => {
     await waitFor(() => {
       expect(document.body.textContent).toContain('a name cannot be empty');
     });
+    // The refusal is in what scrolls in a low window; the buttons are not, so it cannot push them out (G-37 item 3).
+    const scrolled = document.querySelector('.colour-editor-body');
+    expect(scrolled?.contains(el('colourEditor.name.refusal'))).toBe(true);
+    for (const id of ['ok', 'cancel']) expect(scrolled?.contains(el(`colourEditor.${id}`)), id).toBe(false);
     // OK keeps the editor open with the reason (ruling G-28 item 2).
     act(() => {
       el('colourEditor.ok').click();

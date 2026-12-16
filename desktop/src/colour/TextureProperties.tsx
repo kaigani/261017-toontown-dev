@@ -182,86 +182,89 @@ export function TextureProperties({
       : '—';
   return (
     <div className="colour-editor texture-properties" data-tt-role="group" data-tt-id="textureProperties">
-      <label className="colour-editor-name">
-        Name{' '}
-        <input
-          data-tt-role="textField"
-          data-tt-id="textureProperties.name"
-          data-tt-gui-only="typing"
-          value={draft.name ?? facts?.name ?? ''}
-          disabled={!facts}
-          onChange={(e) => {
-            change({ name: e.target.value });
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') void ok();
-          }}
-        />
-      </label>
-      <p data-tt-role="text" data-tt-id="textureProperties.size">
-        Width and height: {size}
-      </p>
-      <label>
-        <input
-          type="checkbox"
-          data-tt-role="checkbox"
-          data-tt-id="textureProperties.tile"
-          data-tt-gui-only="typing"
-          checked={draft.tile ?? facts?.tile ?? true}
-          disabled={!facts}
-          onChange={(e) => {
-            change({ tile: e.target.checked });
-          }}
-        />{' '}
-        Tile (zones painted afterwards repeat the image; off stretches it)
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          data-tt-role="checkbox"
-          data-tt-id="textureProperties.deformable"
-          data-tt-gui-only="typing"
-          checked={draft.deformable ?? facts?.deformable ?? false}
-          disabled={!facts}
-          onChange={(e) => {
-            change({ deformable: e.target.checked });
-          }}
-        />{' '}
-        Deformable by bones
-      </label>
-      <div className="texture-properties-preview">
-        <span>Image</span>
-        {facts?.thumbnail ? (
-          <img
-            data-tt-role="image"
-            data-tt-id="textureProperties.preview"
-            alt="The current style's image"
-            src={`data:image/png;base64,${facts.thumbnail}`}
-            width={128}
-            height={128}
+      {/* As in the colour editor: this scrolls, the refusal and the buttons stay (ruling G-37 item 3). */}
+      <div className="colour-editor-body">
+        <label className="colour-editor-name">
+          Name{' '}
+          <input
+            data-tt-role="textField"
+            data-tt-id="textureProperties.name"
+            data-tt-gui-only="typing"
+            value={draft.name ?? facts?.name ?? ''}
+            disabled={!facts}
+            onChange={(e) => {
+              change({ name: e.target.value });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void ok();
+            }}
           />
-        ) : (
-          <span data-tt-role="image" data-tt-id="textureProperties.preview" />
-        )}
-        <button
-          type="button"
-          data-tt-role="button"
-          data-tt-id="textureProperties.replace"
-          data-tt-gui-only="typing"
-          disabled={!facts}
-          onClick={() => {
-            void chooseImage(engine, 'Replace Image').then((path) => {
-              if (path) change({ image: path });
-            });
-          }}
-        >
-          Replace image…
-        </button>
-        {draft.image !== undefined && (
-          <p data-tt-role="text" data-tt-id="textureProperties.newImage">
-            New image: {fileName(draft.image)} (applied at OK)
-          </p>
-        )}
+        </label>
+        <p data-tt-role="text" data-tt-id="textureProperties.size">
+          Width and height: {size}
+        </p>
+        <label>
+          <input
+            type="checkbox"
+            data-tt-role="checkbox"
+            data-tt-id="textureProperties.tile"
+            data-tt-gui-only="typing"
+            checked={draft.tile ?? facts?.tile ?? true}
+            disabled={!facts}
+            onChange={(e) => {
+              change({ tile: e.target.checked });
+            }}
+          />{' '}
+          Tile (zones painted afterwards repeat the image; off stretches it)
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            data-tt-role="checkbox"
+            data-tt-id="textureProperties.deformable"
+            data-tt-gui-only="typing"
+            checked={draft.deformable ?? facts?.deformable ?? false}
+            disabled={!facts}
+            onChange={(e) => {
+              change({ deformable: e.target.checked });
+            }}
+          />{' '}
+          Deformable by bones
+        </label>
+        <div className="texture-properties-preview">
+          <span>Image</span>
+          {facts?.thumbnail ? (
+            <img
+              data-tt-role="image"
+              data-tt-id="textureProperties.preview"
+              alt="The current style's image"
+              src={`data:image/png;base64,${facts.thumbnail}`}
+              width={128}
+              height={128}
+            />
+          ) : (
+            <span data-tt-role="image" data-tt-id="textureProperties.preview" />
+          )}
+          <button
+            type="button"
+            data-tt-role="button"
+            data-tt-id="textureProperties.replace"
+            data-tt-gui-only="typing"
+            disabled={!facts}
+            onClick={() => {
+              void chooseImage(engine, 'Replace Image').then((path) => {
+                if (path) change({ image: path });
+              });
+            }}
+          >
+            Replace image…
+          </button>
+          {draft.image !== undefined && (
+            <p data-tt-role="text" data-tt-id="textureProperties.newImage">
+              New image: {fileName(draft.image)} (applied at OK)
+            </p>
+          )}
+        </div>
       </div>
       <FieldRefusal id="textureProperties" text={refusal} />
       {line !== null && (

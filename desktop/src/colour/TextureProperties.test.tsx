@@ -350,6 +350,11 @@ describe('texture properties (design note 3 §4.5)', () => {
     await waitFor(() => {
       expect(document.body.textContent).toContain('the image could not be read');
     });
+    // What scrolls in a low window leaves the refusal and the buttons where they are (G-37 item 3).
+    const scrolled = document.querySelector('.colour-editor-body');
+    expect(scrolled?.contains(el('textureProperties.name'))).toBe(true);
+    for (const id of ['refusal', 'ok', 'cancel'])
+      expect(scrolled?.contains(el(`textureProperties.${id}`)), id).toBe(false);
     expect(sent(h, 'colour.editor.close')).toEqual([]);
     act(() => {
       el('textureProperties.cancel').click();

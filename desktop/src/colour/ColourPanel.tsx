@@ -79,7 +79,7 @@ export function ColourPanel() {
       <button
         type="button"
         disabled={reason !== null}
-        title={reason ? reason : label}
+        title={reason ?? label}
         aria-pressed={key === 'names' ? namesShown : undefined}
         data-tt-role="button"
         data-tt-id={id}

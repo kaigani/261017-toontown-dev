@@ -322,7 +322,9 @@ It belongs to the main window: it stays above it when the person clicks a swatch
 control in it: at least 8 px a side; a visible name beside, above or under it, or its shown group's; wholly inside its
 window once scrolled to; nothing over its middle. The editor is judged for a solid, a gradient and a texture at its first
 and its least size, the main window at 100 and 150 percent, and the chooser also in the Properties panel floating 260 and
-160 wide (ruling G-34 item 5). The last row puts the first build's defects back and must
+160 wide (ruling G-34 item 5). In both forms of the editor's window the content scrolls and the messages and OK and Cancel
+under it do not (ruling G-37 item 3), so the check also has a name refused at both sizes and wants the two buttons in the
+window as it stands, with nothing scrolled. The last row puts the first build's defects back and must
 fail. It runs in CI's GUI timing job.
 
 ### 4.4 The chooser for colour fields

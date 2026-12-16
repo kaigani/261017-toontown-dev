@@ -90,6 +90,38 @@ function dividersUnder(): { controls: number; problems: LayoutProblem[] } {
   return { controls, problems };
 }
 
+/** With its name refused, the editor's messages and buttons are all in the window as it is: nothing is scrolled to see
+ *  them (ruling G-37 item 3). The name is put back. */
+async function refusedButtons(prefix: 'colourEditor' | 'textureProperties'): Promise<LayoutProblem[]> {
+  const name = el(`${prefix}.name`);
+  if (!(name instanceof HTMLInputElement)) return [];
+  const was = name.value;
+  const type = (text: string) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(name, text);
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const refusal = prefix === 'colourEditor' ? `${prefix}.name.refusal` : `${prefix}.refusal`;
+  type('');
+  await pause(50);
+  // The editor asks when the name is accepted; Texture Properties at OK, which an empty name cannot pass.
+  if (prefix === 'colourEditor')
+    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  else el(`${prefix}.ok`)?.click();
+  await until(refusal, () => el(refusal));
+  await pause(100);
+  const problems = ['cancel', 'ok', ...(prefix === 'textureProperties' ? ['refusal'] : [])].flatMap(
+    (part): LayoutProblem[] => {
+      const id = `${prefix}.${part}`;
+      const r = el(id)?.getBoundingClientRect();
+      const inside = r && r.top >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
+      return inside ? [] : [{ id, rule: 'outside', detail: 'out of the window while a name is refused' }];
+    },
+  );
+  type(was);
+  await until(`${refusal} to go`, () => el(refusal) === null);
+  return problems;
+}
+
 /** The colour editor's window: its own answer, over and over, for the main window to read. */
 async function judgeEditor(host: HostApi, stopped: () => boolean) {
   for (let beat = 0; !stopped(); beat += 1) {
@@ -99,13 +131,20 @@ async function judgeEditor(host: HostApi, stopped: () => boolean) {
     const kind = texture
       ? 'texture'
       : ((el('colourEditor.kind') as HTMLSelectElement | null)?.value ?? 'none');
+    const refused = root
+      ? await refusedButtons(texture ? 'textureProperties' : 'colourEditor').catch((e: unknown) => [
+          { id: 'name', rule: 'outside' as const, detail: e instanceof Error ? e.message : String(e) },
+        ])
+      : [];
+    const judged = root ? layoutProblems(root) : { controls: 0, problems: [] };
     const answer: EditorAnswer = {
       kind,
       name: name instanceof HTMLInputElement ? name.value : '',
       beat,
       width: window.innerWidth,
       height: window.innerHeight,
-      ...(root ? layoutProblems(root) : { controls: 0, problems: [] }),
+      controls: judged.controls,
+      problems: [...judged.problems, ...refused],
     };
     await host.layoutCheckPut(answer);
     await pause(150);

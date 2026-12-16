@@ -96,117 +96,120 @@ export function ColourEditor() {
     );
   return (
     <div className="colour-editor" data-tt-role="group" data-tt-id="colourEditor">
-      <label className="colour-editor-name">
-        Name{' '}
-        <input
-          ref={nameField}
-          data-tt-role="textField"
-          data-tt-id="colourEditor.name"
-          data-tt-gui-only="typing"
-          value={ed.name ?? ed.swatch?.name ?? ''}
-          disabled={!ed.swatch}
-          onChange={(e) => {
-            ed.typeName(e.target.value);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') ed.checkName();
-            if (e.key === 'Escape') {
-              e.stopPropagation();
-              ed.typeName(null);
-            }
-          }}
-          onBlur={() => {
-            ed.checkName();
-          }}
-        />
-      </label>
-      <FieldRefusal id="colourEditor.name" text={ed.nameRefusal} />
-      <div className="colour-editor-kinds">
-        <label>
-          Kind{' '}
-          <select
-            data-tt-role="comboBox"
-            data-tt-id="colourEditor.kind"
-            data-tt-command="colour.swatch.set"
-            value={gradient ? 'gradient' : 'solid'}
+      {/* What scrolls when the window is too low: the messages and the buttons under it stay (ruling G-37 item 3). */}
+      <div className="colour-editor-body">
+        <label className="colour-editor-name">
+          Name{' '}
+          <input
+            ref={nameField}
+            data-tt-role="textField"
+            data-tt-id="colourEditor.name"
+            data-tt-gui-only="typing"
+            value={ed.name ?? ed.swatch?.name ?? ''}
             disabled={!ed.swatch}
-            onChange={switchKind}
-          >
-            {option('colourEditor.kind', 'solid', 'solid', 'Solid')}
-            {option('colourEditor.kind', 'gradient', shape, 'Gradient')}
-          </select>
-        </label>
-        <label title={gradient ? undefined : SOLID_REASON}>
-          Shape{' '}
-          <select
-            data-tt-role="comboBox"
-            data-tt-id="colourEditor.shape"
-            data-tt-command="colour.swatch.set"
-            value={shape}
-            disabled={!gradient}
-            title={gradient ? undefined : SOLID_REASON}
-            onChange={switchKind}
-          >
-            {SHAPES.map(([kind, label]) => option('colourEditor.shape', kind, kind, label))}
-          </select>
-        </label>
-      </div>
-      <GradientBar
-        value={
-          shown?.kind === 'gradient'
-            ? shown
-            : {
-                kind: 'gradient',
-                stops: colour
-                  ? [
-                      { index: 0, position: 0, rgba: colour },
-                      { index: 1, position: 1, rgba: colour },
-                    ]
-                  : [],
+            onChange={(e) => {
+              ed.typeName(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') ed.checkName();
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                ed.typeName(null);
               }
-        }
-        selected={gradient ? stop : null}
-        disabled={disabled || !gradient}
-        disabledReason={gradient ? undefined : SOLID_REASON}
-        onSelect={setStop}
-        onChange={(v) => {
-          ed.edit(v);
-        }}
-      />
-      <ColourPickers
-        idPrefix="colourEditor"
-        colour={colour}
-        disabled={disabled}
-        onChange={(c) => {
-          if (shown) ed.edit(withColour(shown, stop, c));
-        }}
-      />
-      <div className="colour-editor-chips">
-        <ColourChip id="colourEditor.newChip" name="New" colour={colour} />
-        <PreviousChip
-          id="colourEditor.previousChip"
-          title="Previous: go back to the colour the editor opened with"
-          disabled={disabled || ed.opened === null}
-          colour={ed.opened ? editedColour(ed.opened, stop) : null}
-          onClick={() => {
-            ed.revert();
+            }}
+            onBlur={() => {
+              ed.checkName();
+            }}
+          />
+        </label>
+        <FieldRefusal id="colourEditor.name" text={ed.nameRefusal} />
+        <div className="colour-editor-kinds">
+          <label>
+            Kind{' '}
+            <select
+              data-tt-role="comboBox"
+              data-tt-id="colourEditor.kind"
+              data-tt-command="colour.swatch.set"
+              value={gradient ? 'gradient' : 'solid'}
+              disabled={!ed.swatch}
+              onChange={switchKind}
+            >
+              {option('colourEditor.kind', 'solid', 'solid', 'Solid')}
+              {option('colourEditor.kind', 'gradient', shape, 'Gradient')}
+            </select>
+          </label>
+          <label title={gradient ? undefined : SOLID_REASON}>
+            Shape{' '}
+            <select
+              data-tt-role="comboBox"
+              data-tt-id="colourEditor.shape"
+              data-tt-command="colour.swatch.set"
+              value={shape}
+              disabled={!gradient}
+              title={gradient ? undefined : SOLID_REASON}
+              onChange={switchKind}
+            >
+              {SHAPES.map(([kind, label]) => option('colourEditor.shape', kind, kind, label))}
+            </select>
+          </label>
+        </div>
+        <GradientBar
+          value={
+            shown?.kind === 'gradient'
+              ? shown
+              : {
+                  kind: 'gradient',
+                  stops: colour
+                    ? [
+                        { index: 0, position: 0, rgba: colour },
+                        { index: 1, position: 1, rgba: colour },
+                      ]
+                    : [],
+                }
+          }
+          selected={gradient ? stop : null}
+          disabled={disabled || !gradient}
+          disabledReason={gradient ? undefined : SOLID_REASON}
+          onSelect={setStop}
+          onChange={(v) => {
+            ed.edit(v);
           }}
         />
-      </div>
-      <label>
-        <input
-          type="checkbox"
-          data-tt-role="checkbox"
-          data-tt-id="colourEditor.deformable"
-          data-tt-gui-only="typing"
-          checked={ed.deformable ?? ed.swatch?.deformable ?? false}
-          disabled={!ed.swatch}
-          onChange={(e) => {
-            ed.setDeformable(e.target.checked);
+        <ColourPickers
+          idPrefix="colourEditor"
+          colour={colour}
+          disabled={disabled}
+          onChange={(c) => {
+            if (shown) ed.edit(withColour(shown, stop, c));
           }}
-        />{' '}
-        Deformable by bones
-      </label>
+        />
+        <div className="colour-editor-chips">
+          <ColourChip id="colourEditor.newChip" name="New" colour={colour} />
+          <PreviousChip
+            id="colourEditor.previousChip"
+            title="Previous: go back to the colour the editor opened with"
+            disabled={disabled || ed.opened === null}
+            colour={ed.opened ? editedColour(ed.opened, stop) : null}
+            onClick={() => {
+              ed.revert();
+            }}
+          />
+        </div>
+        <label>
+          <input
+            type="checkbox"
+            data-tt-role="checkbox"
+            data-tt-id="colourEditor.deformable"
+            data-tt-gui-only="typing"
+            checked={ed.deformable ?? ed.swatch?.deformable ?? false}
+            disabled={!ed.swatch}
+            onChange={(e) => {
+              ed.setDeformable(e.target.checked);
+            }}
+          />{' '}
+          Deformable by bones
+        </label>
+      </div>
       {ed.line !== null && (
         <p className="colour-editor-line" role="status" data-tt-role="text" data-tt-id="colourEditor.line">
           {ed.line}
