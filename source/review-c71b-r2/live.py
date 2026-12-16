@@ -73,7 +73,12 @@ class Test:
     def menu(self,item=None):
         self.click('colour.menuButton');time.sleep(.25)
         rows=self.tree('colour.contextMenu.')
-        if item:self.click('colour.contextMenu.'+item)
+        if item:
+            ident='colour.contextMenu.'+item
+            for _ in range(80):
+                if self.js('document.activeElement.dataset.ttId')==ident:break
+                key(0x28,h=self.handle)
+            self.click(ident)
         return rows
     def tree(self,prefix='colour'):
         return self.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith('+json.dumps(prefix)+')).map(e=>({id:e.dataset.ttId,text:e.dataset.ttLabel||e.textContent,value:e.value,title:e.title,disabled:e.disabled,ariaDisabled:e.getAttribute("aria-disabled"),selected:e.getAttribute("aria-selected"),pressed:e.getAttribute("aria-pressed"),background:e.querySelector(".chip")?.style.background,rect:e.getBoundingClientRect().toJSON()}))')

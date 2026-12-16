@@ -107,6 +107,9 @@ async def run_step(t,n):
     if n==13:
         import chooser_steps
         await chooser_steps.run(t);await hist(t,'after');return
+    if n==310:
+        from native_frames import Frames
+        await opened(t);colourdrag(t);origin=D.wintypes.POINT();D.u32.ClientToScreen(t.handle,ctypes.byref(origin));ratio=t.js('devicePixelRatio');rect=[origin.x,origin.y,round(t.js('innerWidth')*ratio),round(t.js('innerHeight')*ratio)];frames=Frames(rect);frames.start();sent=time.perf_counter();await c('colour.swatch.delete',{'colourId':i['Red']});answered=time.perf_counter();await asyncio.sleep(.5);t.rec('deletionFrames',frames.finish(sent,OUT,'step310',(15,15)));t.rec('commandMilliseconds',round((answered-sent)*1000,2));main(t);t.rec('noticeAfter',t.js('document.body.innerText.slice(-1000)'));t.rec('editorClosed',not D.u32.FindWindowW(None,'Colour Editor'));await hist(t,'after');return
     if n==1:
         await layout(t)
         for style in ('night','day'):
@@ -280,23 +283,24 @@ async def run_step(t,n):
         proc=psutil.Process(__import__('review_live').e.APP_PID['pid'])
         def mem():return {'mainRssMiB':round(proc.memory_info().rss/1048576,1),'treeRssMiB':round(sum(p.memory_info().rss for p in [proc]+proc.children(recursive=True) if p.is_running())/1048576,1)}
         t.rec('memoryStart',mem());t.rec('texturePreferences',await c('prefs.get',{'keys':['display.bitmapPreviewMaxSize','display.smoothBitmaps']}));await layout(t)
-        t.js('(()=>{const original=window.__TAURI_INTERNALS__.invoke;window.__r2ImageLoads=[];window.__TAURI_INTERNALS__.invoke=function(command,args,...rest){if(command!=="canvas_image")return original.call(this,command,args,...rest);const row={image:args.image,maxSide:args.maxSide};window.__r2ImageLoads.push(row);return original.call(this,command,args,...rest).then(value=>{row.ok=true;return value},error=>{row.refused=String(error);throw error})};return true})()')
+        from image_observer import Images
+        observer=Images(t.page)
         image_ids=[]
         for k in range(40):
             im=Image.new('RGBA',(2048,2048));cols=[((k*31)%256,30,200,255),(20,(k*37)%256,60,255),(200,140,(k*43)%256,255),(50,210,120,255)]
             for q,col in enumerate(cols):im.paste(col,((q%2)*1024,(q//2)*1024,(q%2+1)*1024,(q//2+1)*1024))
             path=FILES/f'large{k:02}.png';im.save(path)
-            sw=await c('colour.swatch.create',{'paletteId':i['pal'],'name':f'Large {k:02}','kind':'texture','image':str(path),'tile':False})
+            sw=await c('colour.swatch.create',{'paletteId':i['pal'],'name':f'Large {k:02}','kind':'texture','value':{'image':str(path),'tile':False}})
             image_ids.append((await c('colour.swatch.get',{'colourId':sw['colourId']}))['resolved']['image'])
-            x=-350+(k%10)*70;y=100+(k//10)*70;rr=await c('draw.rectangle.add',{'from':{'x':x,'y':y},'to':{'x':x+60,'y':y+60},'layer':'new'});await c('colour.paint.apply',{'objectIds':rr['zoneIds'],'colourId':sw['colourId']})
+            x=-350+(k%10)*70;y=50+(k//10)*70;rr=await c('draw.rectangle.add',{'from':{'x':x,'y':y},'to':{'x':x+60,'y':y+60},'layer':'new'});await c('colour.paint.apply',{'objectIds':rr['zoneIds'],'colourId':sw['colourId']})
         await asyncio.sleep(3);t.rec('memoryLoaded',mem())
-        pts={f'Large{k:02}-{q}':[-350+(k%10)*70+15+(q%2)*30,100+(k//10)*70+15+(q//2)*30] for k in range(40) for q in range(4)}
+        pts={f'Large{k:02}-{q}':[-350+(k%10)*70+15+(q%2)*30,50+(k//10)*70+15+(q//2)*30] for k in range(40) for q in range(4)}
         for view in ('drawingView','cameraView'):
-            await c('view.zoom.set',{'viewId':view,'zoom':.5});await c('view.pan.set',{'viewId':view,'centre':{'x':0,'y':220 if view=='drawingView' else 2.2}});ss,_=await pixels(t,'forty',view,pts);checks=[]
-            requests=t.js('window.__r2ImageLoads');t.rec('imageLoads',requests)
+            await c('view.zoom.set',{'viewId':view,'zoom':.5});await c('view.pan.set',{'viewId':view,'centre':{'x':0,'y':180 if view=='drawingView' else 1.8}});ss,_=await pixels(t,'forty',view,pts);checks=[]
+            requests=observer.result();t.rec('imageLoads',requests)
             for k in range(40):
                 cols=[((k*31)%256,30,200),(20,(k*37)%256,60),(200,140,(k*43)%256),(50,210,120)]
-                loads=[r for r in requests if r['image']==image_ids[k]];side=min([r['maxSide'] for r in loads],default=0)
+                loads=[r for r in requests if r.get('image')==image_ids[k]];side=min([r['maxSide'] for r in loads],default=0)
                 for q in range(4):
                     actual=ss[f'Large{k:02}-{q}']['rgb'];want=cols[[2,3,0,1][q]]
                     # The stated pixel tolerance applies only to full-size images. A one-pixel image is its mean.
@@ -304,7 +308,8 @@ async def run_step(t,n):
                     good=actual is not None and bool(loads) and all(r.get('ok') for r in loads) and (side not in (1,2048) or max(abs(a-b) for a,b in zip(actual,want))<=6)
                     checks.append({'shape':k,'quarter':q,'requestedSide':side,'actual':actual,'expectedFullOrMean':want,'pass':good})
             t.check(view+' every image loaded and sampled at its available detail',all(r['pass'] for r in checks),checks)
-        await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(4);t.rec('memoryClosed',mem());t.rec('responsive',await c('app.state.get',{}))
+            await c('view.active.set',{'viewId':view});await c('tool.active.set',{'toolId':'select'});m=(await c('draw.viewMapping.get',{'view':view}))['drawingToView'];pt=D.c42.apply(m,310,290);rect=t.rect(view+'.canvas');drag(t,[rect['x']+pt[0],rect['y']+pt[1]],[rect['x']+pt[0],rect['y']+pt[1]]);t.rec(view+'Usability',summary(t,view))
+        await c('project.saveAs',{'path':str(FILES/'stress.animpkg'),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'fail'});await asyncio.sleep(4);t.rec('memoryClosed4s',mem());await asyncio.sleep(16);t.rec('memoryClosed20s',mem());t.rec('responsive',await c('app.state.get',{}));return
     elif n==20:
         import random
         await batch(t,'two moves',[{'id':'colour.swatch.move','params':{'colourId':i['Red'],'index':2}},{'id':'colour.swatch.move','params':{'colourId':i['Green'],'index':2}}]);await order(t,'two moves')
@@ -349,7 +354,7 @@ async def run_step(t,n):
     elif n==324:
         await c('project.open',{'path':str(FILES/'geometry.animpkg'),'onUnsaved':'discard'});t.ids.update(json.loads((OUT/'step24.json').read_text())['ids']);await asyncio.sleep(.8);await opened(t);rr=D.wintypes.RECT();D.u32.GetWindowRect(t.handle,ctypes.byref(rr));old=json.loads((OUT/'step24.json').read_text())['rememberBounds'];bounds=[rr.left,rr.top,rr.right,rr.bottom];t.rec('reopenedBounds',bounds);t.check('geometry persists',bounds==old,{'before':old,'after':bounds});await capture(t,'remembered');await close(t)
     elif n==25:
-        await c('project.close',{'onUnsaved':'discard'});await asyncio.sleep(.6)
+        await c('project.saveAs',{'path':str(FILES/'disabled.animpkg'),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'fail'});await asyncio.sleep(.6)
         if t.js('!!'+t.q('startScreen')):t.click('start.name');key(0x1b,h=t.handle)
         for label in ('no-project','empty-palette'):
             if label=='empty-palette':
@@ -358,10 +363,15 @@ async def run_step(t,n):
                 await asyncio.sleep(.6)
             rows=t.tree('colour');disabled=[r for r in rows if r.get('disabled') or r.get('ariaDisabled')=='true'];t.rec(label+'Disabled',disabled)
             for row in disabled:
-                if row['rect']['width'] and row['rect']['height']:t.move(*t.centre(row['id']));await asyncio.sleep(.65)
+                if row['rect']['width'] and row['rect']['height']:
+                    t.move(*t.centre(row['id']));await asyncio.sleep(.65);t.out.setdefault('disabledHovers',[]).append({'state':label,'id':row['id'],'title':row.get('title'),'shownText':t.js('document.body.innerText.slice(-600)')})
             t.menu();rows=t.tree('colour.contextMenu');disabled=[r for r in rows if r.get('disabled') or r.get('ariaDisabled')=='true'];t.rec(label+'MenuDisabled',disabled)
             for row in disabled:
-                if row['rect']['width'] and row['rect']['height']:t.move(*t.centre(row['id']));await asyncio.sleep(.65)
+                if row['rect']['width'] and row['rect']['height']:
+                    for _ in range(80):
+                        if t.js('document.activeElement.dataset.ttId')==row['id']:break
+                        key(0x28,h=t.handle)
+                    t.move(*t.centre(row['id']));await asyncio.sleep(.65);t.out.setdefault('disabledHovers',[]).append({'state':label,'id':row['id'],'title':row.get('title'),'shownText':t.js('document.body.innerText.slice(-600)')})
             await t.shot(label+'-menu',None);key(0x1b,h=t.handle);t.rec(label+'Editor',bool(D.u32.FindWindowW(None,'Colour Editor')))
     elif n==26:
         await c('tool.active.set',{'toolId':'brush'});await c('colour.current.set',{'colourId':i['Red']})
