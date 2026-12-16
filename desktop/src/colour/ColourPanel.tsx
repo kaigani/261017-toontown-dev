@@ -14,7 +14,7 @@ import { useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import type { StoreState } from '../state/store';
 import type { AppState } from '../state/types';
-import { colourMenu } from './colourMenu';
+import { colourMenu, NO_SWATCH } from './colourMenu';
 import { chipBackground, styleUseText, type Swatch } from './colourModel';
 import { SwatchList } from './SwatchList';
 import { useColourPanel } from './useColourPanel';
@@ -59,6 +59,14 @@ export function ColourPanel() {
     const p = availability(ref)?.params;
     return typeof p === 'object' && p !== null ? (p as Record<string, unknown>) : { ...ref.params };
   };
+  // Edit Colour and Delete Colour need a selected swatch (03 §2.5; ruling G-37 item 1). With no project the kernel's
+  // own reason stands.
+  const noSwatch = palette && !colourId ? NO_SWATCH : null;
+  const why = (key: 'addColour' | 'addTexture' | 'edit' | 'del' | 'names'): string | null => {
+    const a = availability(refs[key]);
+    if ((key === 'edit' || key === 'del') && noSwatch) return noSwatch;
+    return enabledIn(a) ? null : (a?.reason ?? '');
+  };
   const button = (
     key: 'addColour' | 'addTexture' | 'edit' | 'del' | 'names',
     id: string,
@@ -66,12 +74,12 @@ export function ColourPanel() {
     perform = false,
   ) => {
     const ref = refs[key];
-    const a = availability(ref);
+    const reason = why(key);
     return (
       <button
         type="button"
-        disabled={!enabledIn(a)}
-        title={a?.reason ?? label}
+        disabled={reason !== null}
+        title={reason ? reason : label}
         aria-pressed={key === 'names' ? namesShown : undefined}
         data-tt-role="button"
         data-tt-id={id}
@@ -204,7 +212,7 @@ export function ColourPanel() {
           }}
           onDelete={() => {
             // The Delete Colour button's call, and nothing when the button is disabled (its tip says why).
-            if (enabledIn(availability(refs.del))) void actions.run('colour.swatch.delete', sent(refs.del));
+            if (why('del') === null) void actions.run('colour.swatch.delete', sent(refs.del));
           }}
           onMove={(s, index) => {
             void actions.run('colour.swatch.move', { colourId: s.colourId, index });
@@ -219,10 +227,16 @@ export function ColourPanel() {
           id="colour.contextMenu"
           label="Colour"
           at={menu}
-          groups={colourMenu(palette, styleId, colourId, (from) => {
-            // The dialog's flow: the call without `toColourId` (colourFlows.tsx).
-            void actions.perform('colour.recolour.apply', { fromColourId: from });
-          })}
+          groups={colourMenu(
+            palette,
+            styleId,
+            colourId,
+            (from) => {
+              // The dialog's flow: the call without `toColourId` (colourFlows.tsx).
+              void actions.perform('colour.recolour.apply', { fromColourId: from });
+            },
+            noList,
+          )}
           onClose={() => {
             setMenu(null);
           }}

@@ -9,7 +9,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
+import { COMMAND_DEFS, COMMAND_INDEX } from '../ipc/generated/commands';
 import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
+import { colourMenu, NO_SWATCH } from './colourMenu';
+import type { Palette } from './colourModel';
 import { ROW_HEIGHT } from './swatchLayout';
 
 afterEach(cleanup);
@@ -60,6 +63,8 @@ function palette(count = 3) {
 }
 
 let swatchCount = 3;
+/** `colour.current.get`'s colour. */
+let currentColour: string | null = 'col_0';
 let state: typeof STATE = STATE;
 /** The style `colour.swatch.list` answers for the current scene. */
 let listStyle = 'sty_day';
@@ -134,7 +139,7 @@ function mount(available?: ScriptedHost['available']): ScriptedHost {
       }),
     'colour.usage.list': (p) => usage(String(p['colourId'])),
     'colour.current.get': () =>
-      ok({ paletteId: 'pal_1', colourId: 'col_0', styleId: 'sty_day', swatch: null }),
+      ok({ paletteId: 'pal_1', colourId: currentColour, styleId: 'sty_day', swatch: null }),
     'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
   });
   if (available) h.available = available;
@@ -453,6 +458,61 @@ describe('the Colour panel (03 §2)', () => {
     await waitFor(() => {
       expect(sent(h, 'colour.swatch.delete')).toEqual([{ colourId: 'col_0' }]);
     });
+  });
+
+  it('Edit Colour and Delete Colour are disabled without a swatch, and say why (G-37 item 1)', async () => {
+    swatchCount = 0;
+    currentColour = null;
+    state = STATE;
+    try {
+      // The kernel's availability, asked without the id the call lacks, says nothing against it.
+      const h = mount();
+      await waitFor(() => {
+        expect(h.sent.some((s) => s.command === 'colour.swatch.list')).toBe(true);
+      });
+      for (const id of ['colour.editColour', 'colour.deleteColour']) {
+        await waitFor(() => {
+          const b = document.querySelector<HTMLButtonElement>(`[data-tt-id="${id}"]`);
+          expect([b?.disabled, b?.title], id).toEqual([true, NO_SWATCH]);
+        });
+      }
+      expect(document.querySelector<HTMLButtonElement>('[data-tt-id="colour.addColour"]')?.disabled).toBe(
+        false,
+      );
+    } finally {
+      swatchCount = 3;
+      currentColour = 'col_0';
+    }
+  });
+
+  it('no item of the colour menu is offered without an id its command needs (G-37 item 1)', () => {
+    const full = palette(2);
+    const empty = palette(0);
+    // What a person gives when the item is chosen (a name, a file, the palettes to write), and a toggle's next state,
+    // which the kernel completes.
+    const asked = new Set(['name', 'path', 'paletteIds', 'visible', 'enabled']);
+    const lacking = (...a: Parameters<typeof colourMenu>) =>
+      colourMenu(...a)
+        .flatMap((g) => g.items)
+        .filter((i) => i.unavailable === undefined)
+        .flatMap((i) => {
+          const of = COMMAND_INDEX[i.command as keyof typeof COMMAND_INDEX];
+          const schema = COMMAND_DEFS[of.params] as { required?: readonly string[] };
+          const missing = (schema.required ?? []).filter((k) => !(k in (i.params ?? {})) && !asked.has(k));
+          return missing.map((k) => `${i.id}: ${k}`);
+        });
+    expect(lacking(full as unknown as Palette, 'sty_day', 'col_0')).toEqual([]);
+    expect(lacking(empty as unknown as Palette, 'sty_day', null)).toEqual([]);
+    expect(lacking(null, null, null, undefined, 'No project is open')).toEqual([]);
+    const why = (id: string, ...a: Parameters<typeof colourMenu>) =>
+      colourMenu(...a)
+        .flatMap((g) => g.items)
+        .find((i) => i.id === id)?.unavailable;
+    expect(why('deleteColour', empty as unknown as Palette, 'sty_day', null)).toBe(NO_SWATCH);
+    expect(why('deleteColour', full as unknown as Palette, 'sty_day', 'col_0')).toBeUndefined();
+    expect(why('deletePalette', null, null, null, undefined, 'No project is open')).toBe(
+      'No project is open',
+    );
   });
 
   it('a refused list is disabled and says why, and Delete then sends nothing (G-27 item 4, G-25 item 5)', async () => {
