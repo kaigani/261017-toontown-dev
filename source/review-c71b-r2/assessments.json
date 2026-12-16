@@ -11,6 +11,10 @@
     "3": {
       "status": "NOT DONE",
       "note": "Two-scene exercise blocked: storyline.scene.create and storyline.currentScene.get return command.notImplemented, assigned to M9 C9.2. No second scene can be constructed through these registered commands. Single-scene real undo is checked separately in step 8."
+    },
+    "4": {
+      "status": "DONE",
+      "note": "Previous and next onion drawings and real Dropper selection checked under Night."
     }
   },
   "findings": []

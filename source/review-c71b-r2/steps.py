@@ -111,7 +111,7 @@ async def run_step(t,n):
         await c('drawAid.onionSkinStyle.set',{'outline':False,'transparency':False,'colourShading':False});t.select('colour.style',i['night'])
         ss,_=await pixels(t,'onions',points={'Before':[-250,-110],'After':[-250,110]});t.check('neighbours Night',all(s['rgb']==(128,0,0) for s in ss.values()),ss)
         await c('tool.active.set',{'toolId':'dropper'});await t.canvas_click(-250,0)
-        t.rec('dropper',await c('colour.current.get',{}));t.rec('pickedNight',await c('colour.pick',{'x':-250,'y':0}))
+        t.rec('dropper',await c('colour.current.get',{}));picked=t.rec('pickedNight',await c('colour.pick',{'point':{'x':-250,'y':0},'space':'drawing','drawingId':i['drawing']}));t.check('dropper Night rgba',picked['rgba']=='#800000FF')
     elif n==5:
         await opened(t);colourdrag(t);pending=fields(t);main(t);t.click(t.sw('Green'));await asyncio.sleep(.8)
         t.rec('panelFocus',t.js('document.activeElement.dataset.ttId'));t.rec('redCommitted',await get(t));await hist(t,'retarget-history');editor(t);t.rec('target',t.tree('colourEditor'));await capture(t,'green')
