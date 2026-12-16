@@ -78,6 +78,7 @@ class Test:
     def tree(self,prefix='colour'):
         return self.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith('+json.dumps(prefix)+')).map(e=>({id:e.dataset.ttId,text:e.dataset.ttLabel||e.textContent,value:e.value,title:e.title,disabled:e.disabled,ariaDisabled:e.getAttribute("aria-disabled"),selected:e.getAttribute("aria-selected"),pressed:e.getAttribute("aria-pressed"),background:e.querySelector(".chip")?.style.background,rect:e.getBoundingClientRect().toJSON()}))')
     async def shot(self,label,id='colour',native=False):
+        native=native or self.js('devicePixelRatio')!=1
         r=self.rect(id) if id else {'x':0,'y':0,'width':self.js('innerWidth'),'height':self.js('innerHeight')}
         if native:
             import io
@@ -195,7 +196,7 @@ async def main(n):
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':True}}
     if n not in (303,313,324):(user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8',newline='\n')
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237';os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
-    proc=M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json',None);e.APP_PID['pid']=proc.pid
+    proc=M.measure42.launch(str(ROOT/'target/release/toontown.exe'),user,work/'discovery.json','webgpu' if n in (316,318) else None);e.APP_PID['pid']=proc.pid
     test=None
     try:
         disc=e.wait_discovery(work/'discovery.json',proc)
@@ -229,6 +230,6 @@ async def main(n):
 async def run(t,n):
     sys.modules['review_live']=sys.modules[__name__]
     from steps import run_step
-    await run_step(t,n)
+    await run_step(t,n-300 if n in (316,318) else n)
 
 if __name__=='__main__':asyncio.run(main(int(sys.argv[1])))

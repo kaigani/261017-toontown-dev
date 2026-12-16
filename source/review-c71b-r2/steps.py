@@ -29,6 +29,12 @@ async def pixels(t,label,view='drawingView',points=None):
     t.rec(label+'-'+view,{'samples':samples,'mapping':m,'summary':summary(t,view),'capture':path.name})
     return samples,im
 
+async def canvas_pixels(t,label):
+    expr='new Promise(resolve=>requestAnimationFrame(()=>resolve('+t.q('drawingView.canvas')+'.querySelector("canvas").toDataURL("image/png"))))'
+    ans=t.page.call('Runtime.evaluate',{'expression':expr,'returnByValue':True,'awaitPromise':True});raw=base64.b64decode(ans['result']['result']['value'].split(',',1)[1]);p=OUT/f'step{t.n:02}-{label}-canvas.png'
+    if len(raw)>=300000:raise RuntimeError('canvas capture too large')
+    p.write_bytes(raw);im=Image.open(io.BytesIO(raw)).convert('RGB');r=t.rect('drawingView.canvas');m=(await t.c('draw.viewMapping.get',{'view':'drawingView'}))['drawingToView'];x,y=D.c42.apply(m,*t.ids['RedPoint']);rgb=im.getpixel((round(x*im.width/r['width']),round(y*im.height/r['height'])));t.rec(label+'Canvas',{'capture':p.name,'Red':rgb});return rgb
+
 def inv(m,x,y):
     a,b,c,d,e,f=m;det=a*d-b*c
     return ((d*(x-e)-c*(y-f))/det,(-b*(x-e)+a*(y-f))/det)
@@ -43,7 +49,9 @@ async def expected(t,samples,style):
         else:
             mp=await mapping(t,name);mat=mp.get('mapping',mp);mat=mat.get('matrix',mat) if isinstance(mat,dict) else mat
             x,y=inv(mat,*s['drawing'])
-            if name=='Tex':want=([(255,0,0),(0,255,0),(0,0,255),(255,255,0)] if style==t.ids['day'] else [(128,0,128),(0,128,128),(128,128,0),(200,80,40)])[int(x>=.5)+2*int(y>=.5)]
+            if name=='Tex':
+                if v.get('tile'):x%=1;y%=1
+                want=([(255,0,0),(0,255,0),(0,0,255),(255,255,0)] if style==t.ids['day'] else [(128,0,128),(0,128,128),(128,128,0),(200,80,40)])[int(x>=.5)+2*int(y>=.5)]
             else:
                 z=min(1,max(0,math.hypot(x-.5,y-.5)*2 if name=='Glow' else x));st=v['stops'];a,b=st[0]['rgba'],st[-1]['rgba'];want=tuple(round(int(a[j:j+2],16)*(1-z)+int(b[j:j+2],16)*z) for j in (1,3,5))
         got=s['rgb'];checks.append({'sample':k,'expected':want,'actual':got,'pass':got is not None and max(abs(a-b) for a,b in zip(got,want))<=6})
@@ -58,7 +66,7 @@ async def held_case(t,name,handle,label,view='drawingView',cancel=False,external
     if cancel:key(0x1b,h=t.handle)
     if external:
         # A document change while the button is held, using the allowed interleaving path.
-        task=asyncio.create_task(t.c('colour.paint.apply',{'objectIds':[t.ids['GreenZone']],'colourId':t.ids['Glass']}));await asyncio.sleep(.3)
+        task=asyncio.create_task(t.c('colour.paint.apply',{'objectIds':[t.ids['GreenZone']],'colourId':t.ids['Glass']}));await asyncio.sleep(.3);t.rec(label+'ExternalCompletedWhileHeld',task.done())
     button(False,h=t.handle)
     if external:t.rec(label+'External',await task)
     await asyncio.sleep(.7);after=await mapping(t,name);_,released=await pixels(t,label+'-released',view)
@@ -221,23 +229,33 @@ async def run_step(t,n):
         await c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});sk=(await c('anim.skeleton.create',{'name':'Skeleton'}))['skeletonId'];await c('app.context.set',{'elementId':sk,'frame':1});await asyncio.sleep(.5);t.click('properties.page.element');tabto(t,'properties.skeleton.boneColour');t.click('properties.skeleton.boneColour');await t.shot('properties',None);t.click('colourChooser.ok');t.click('properties.skeleton.boneColour');t.click('colourChooser.cancel');t.click('properties.skeleton.boneColour');key(0x1b,h=t.handle)
         t.rec('remainingCause','Marker dialog and Element Colours routes require locating their current menu controls; no claims made for these yet.')
     elif n==14:
-        await pixels(t,'original')
-        for mode in ('tintOffset','tintBlend'):
-            t.menu(mode);await asyncio.sleep(.5);prefix='colour.'+mode;t.rec(mode+'Controls',t.tree(prefix));await t.shot(mode,None)
-            typed(t,prefix+('.red' if mode=='tintOffset' else '.colour.field.b'),-100 if mode=='tintOffset' else 255);await asyncio.sleep(.5);await t.shot(mode+'-preview',None);t.click(prefix+'.cancel');await pixels(t,mode+'-cancel')
-        t.rec('scaling','Display settings unchanged; diagnostic 150 percent method will be inspected before claiming coverage.')
+        for percent in (100,150):
+            t.page.call('Runtime.evaluate',{'expression':'window.__TAURI_INTERNALS__.invoke("layout_check_view", {zoom:'+str(percent/100)+'})','awaitPromise':True,'returnByValue':True});await asyncio.sleep(.4);original=await canvas_pixels(t,'original'+str(percent))
+            for mode in ('tintOffset','tintBlend'):
+                label=mode+str(percent);t.menu(mode);await asyncio.sleep(.5);prefix='colour.'+mode;t.rec(label+'Controls',t.tree(prefix));await t.shot(label,None)
+                typed(t,prefix+('.red' if mode=='tintOffset' else '.colour.field.b'),-100 if mode=='tintOffset' else 255);await asyncio.sleep(.5);preview=await canvas_pixels(t,label+'-preview');await t.shot(label+'-preview',None);tabto(t,prefix+'.cancel');t.click(prefix+'.cancel');restored=await canvas_pixels(t,label+'-cancel');t.check(label+' Cancel restores',original==restored);t.check(label+' live preview',preview!=original,{'original':original,'preview':preview})
+        t.rec('scaling','Main-window captures repeated at 150 percent through the builder diagnostic zoom helper. It only changes the main window; no editor 150 percent capture is claimed.')
     elif n==15:
         await layout(t)
         pts={'Tex0':[205,-20],'Tex1':[255,-20],'Tex2':[205,20],'Tex3':[255,20]}
+        rendered=t.rec('initialRender',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step15-initial-render.png'),'onConflict':'overwrite'}));renderim=Image.open(rendered['path']).convert('RGB')
         for view in ('drawingView','cameraView'):
             for label,zoom in [('fit',.7),('400',4),('25',.25)]:
                 await c('view.zoom.set',{'viewId':view,'zoom':zoom});await c('view.pan.set',{'viewId':view,'centre':{'x':230 if view=='drawingView' else 2.3,'y':0}})
-                ss,_=await pixels(t,label,view,pts);await expected(t,ss,i['day'])
+                ss,_=await pixels(t,label,view,pts);await expected(t,ss,i['day']);comparison=[]
+                for name,s in ss.items():
+                    x,y=inv(rendered['imageToCamera'],s['drawing'][0]/100,s['drawing'][1]/100);rgb=renderim.getpixel((round(x),round(y)));comparison.append({'sample':name,'view':s['rgb'],'render':rgb,'delta':max(abs(a-b) for a,b in zip(rgb,s['rgb']))})
+                t.check(view+' '+label+' equals final frame',all(r['delta']<=6 for r in comparison),comparison)
         await c('colour.swatch.set',{'colourId':i['Tex'],'tile':True});await c('colour.paint.apply',{'objectIds':[i['TexZone']],'colourId':i['Tex']});mp=await mapping(t,'Tex');t.rec('tileMapping',mp)
         mat=list(mp['matrix']);mat[0]=50;mat[3]=-40;await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat}})
         for tile in (True,False):
             await c('colour.swatch.set',{'colourId':i['Tex'],'tile':tile});await c('colour.fillMapping.set',{'objectIds':[i['TexZone']],'mapping':{'matrix':mat}})
-            for view in ('drawingView','cameraView'):await c('view.zoom.set',{'viewId':view,'zoom':1});await pixels(t,'tile'+str(tile),view,pts)
+            tp={f'Tex{q+4*j}':[192.5+(q%2)*25+(j%2)*50,30-(q//2)*20-(j//2)*40] for j in range(4) for q in range(4)};tp['Empty']=[290,60]
+            for view in ('drawingView','cameraView'):
+                await c('view.zoom.set',{'viewId':view,'zoom':1});ss,_=await pixels(t,'tile'+str(tile),view,tp)
+                if tile:await expected(t,{k:v for k,v in ss.items() if k!='Empty'},i['day'])
+                else:
+                    await expected(t,{k:ss[k] for k in ('Tex0','Tex1','Tex2','Tex3')},i['day']);outside={k:v for k,v in ss.items() if k not in ('Tex0','Tex1','Tex2','Tex3','Empty')};t.check(view+' tile off outside one copy empty',all(v['rgb']==ss['Empty']['rgb'] for v in outside.values()),{'outside':outside,'empty':ss['Empty']})
         t.rec('render',await c('render.frame.run',{'frame':1,'width':960,'height':540,'output':'file','path':str(OUT/'step15-render.png'),'onConflict':'overwrite'}))
     elif n==16:
         for name,index,label in [('Fade',1,'linear'),('Glow',1,'radial'),('Tex',2,'corner'),('Tex',5,'side'),('Tex',8,'rotation')]:await held_case(t,name,index,label)
@@ -283,16 +301,16 @@ async def run_step(t,n):
         await c('colour.palette.select',{'paletteId':i['pal']})
         for item in ('renamePalette','renameStyle'):
             t.menu(item);await asyncio.sleep(.4);t.rec(item+'selection',t.js('({id:document.activeElement.dataset.ttId,text:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd})'));text('X',h=t.handle);t.rec(item+'typed',t.js('document.activeElement.value'));key(0x1b,h=t.handle)
-        native_menu(t,['Element','Rename Element']);await asyncio.sleep(.4);t.rec('renameElementSelection',t.js('({id:document.activeElement.dataset.ttId,text:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd})'));text('X',h=t.handle);t.rec('renameElementTyped',t.js('document.activeElement.value'));key(0x1b,h=t.handle)
+        await c('element.select',{'elementIds':[i['el']]});native_menu(t,['Element','Rename Element']);await asyncio.sleep(.4);t.rec('renameElementSelection',t.js('({id:document.activeElement.dataset.ttId,text:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd})'));text('X',h=t.handle);t.rec('renameElementTyped',t.js('document.activeElement.value'));key(0x1b,h=t.handle)
         await opened(t,'Glass');r=t.rect('colourEditor.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('editorAlpha',fields(t));await close(t)
         await c('ui.preferences.open',{'category':'drawingAids'});await asyncio.sleep(.5);t.click('pref.drawing.onionSkin.previousColour.chooser');r=t.rect('colourChooser.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('chooserAlpha',t.tree('colourChooser'));t.click('colourChooser.cancel');t.click('preferences.cancel')
         t.menu('tintBlend');await asyncio.sleep(.4);r=t.rect('colour.tintBlend.colour.alphaSlider');drag(t,[r['x']+r['width']*.8,r['y']+r['height']/2],[r['x']+r['width']*.3,r['y']+r['height']/2]);t.rec('tintAlpha',t.tree('colour.tintBlend'));t.click('colour.tintBlend.cancel')
     elif n==23:
-        await opened(t);colourdrag(t);main(t);await t.shot('pending-panel','colour');t.rec('pendingPanel',t.tree('colour'));editor(t);t.click('colourEditor.ok');await asyncio.sleep(.1);main(t)
+        await opened(t);colourdrag(t);main(t);await t.shot('pending-panel','colour');t.rec('pendingPanel',t.tree('colour'));t.click('colour.showNames');await t.shot('pending-grid','colour');t.rec('pendingGrid',t.tree('colour'));t.click('colour.showNames');editor(t);t.click('colourEditor.ok');await asyncio.sleep(.1);main(t)
         frames=[]
         for k in range(10):
             frames.append(t.js('({time:performance.now(),chip:'+t.q(t.sw('Red'))+'.querySelector(".chip").style.background})'));await t.shot('frame'+str(k),'colour');await asyncio.sleep(.017)
-        t.rec('tenFrames',frames);t.rec('committed',await get(t))
+        t.rec('tenFrames',frames);t.rec('committed',await get(t));t.rec('frameCaptureCause','CDP captureScreenshot returns sequential snapshots; the physical-click helper waits 350 ms before returning. These ten samples cannot establish the first ten display frames after OK, so that clause is NOT DONE.')
     elif n==24:
         from review_live import move_screen
         for k,action in enumerate(('Close Project','New Project','Open')):

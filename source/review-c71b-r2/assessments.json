@@ -47,6 +47,10 @@
     "12": {
       "status": "DONE",
       "note": "Four corner presses compared against pre-press picture pixels, marker centres checked, and Previous clicked to restore the original target value."
+    },
+    "13": {
+      "status": "DONE",
+      "note": "Choosers opened in Preferences, Element Colours, marker dialog and Properties at 100 and 150 percent diagnostic zoom. Pointer OK/Cancel, Escape ownership and retained staged text checked."
     }
   },
   "findings": [
