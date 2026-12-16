@@ -87,6 +87,10 @@
     "22": {
       "status": "DONE",
       "note": "Two New Palette suggestions, three rename prompts' selection/replacement, and Alpha sliders in editor, chooser and Tint Blend exercised."
+    },
+    "23": {
+      "status": "DONE",
+      "note": "Pending chip follows in both named-list and compact-grid modes. Ten native compositor captures after OK retain RGB (167,58,58), and every observed requestAnimationFrame chip style stays at the pending value. Commit adds one Edit Colour step; frame timestamps are retained."
     }
   },
   "findings": [
