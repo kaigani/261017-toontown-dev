@@ -1,10 +1,11 @@
-import json,hashlib,shutil,subprocess
+import json,hashlib,shutil,subprocess,ctypes
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 out=root/'reviews/evidence/M7-C7.1b-r3'
 runtime=(root/'source/review-c71b-r3/runtime').resolve()
 log=(runtime/'build.log').read_text(encoding='utf-8',errors='replace')
 receipt={'productFiles':'0142209a','reviewBase':'e4219674','frozenInstall':'Done in' in log,'diagnosticsBoundary':'IPC boundary (dist check): ok' in log,'releaseBuild':'Finished `release` profile' in log,'executableSha256':hashlib.sha256((root/'target/release/toontown.exe').read_bytes()).hexdigest(),'freeDiskBytesBeforeCleanup':shutil.disk_usage(root).free}
+receipt['monitorCount']=ctypes.windll.user32.GetSystemMetrics(80)
 (out/'build.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8',newline='\n')
 assert all(receipt[k] for k in ('frozenInstall','diagnosticsBoundary','releaseBuild'))
 for name in ('step03-error.png','step05-error.png','step606-error.png','step07-error.png','step606-first-place.png','step06-first-place.png','step07-empty.png','step707-no-palette.png','step08-error.png','step09-error.png'):
