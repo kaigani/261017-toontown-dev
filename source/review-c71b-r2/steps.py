@@ -169,7 +169,7 @@ async def run_step(t,n):
         await opened(t);t.select('colourEditor.kind','gradient');await c('colour.swatch.set',{'colourId':i['Green'],'rgba':'#112233FF'});t.select('colourEditor.shape','radialGradient');await close(t,True);await hist(t,'interleaved')
         for k in range(3):t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4);t.rec('undo'+str(k),{'red':await get(t),'green':await get(t,'Green')});await hist(t,'undoHistory'+str(k))
     elif n==9:
-        await opened(t);t.typefield('colourEditor.name','');key(9,h=t.handle);await asyncio.sleep(.5);await capture(t,'empty-blur');t.click('colourEditor.ok');t.rec('emptyFocus',t.js('document.activeElement.dataset.ttId'));t.rec('emptySwatch',await get(t));t.check('empty stays open',bool(D.u32.FindWindowW(None,'Colour Editor')))
+        await opened(t);t.typefield('colourEditor.name','');key(9,h=t.handle);await asyncio.sleep(.5);await capture(t,'empty-blur');tabto(t,'colourEditor.ok');t.click('colourEditor.ok');t.rec('emptyFocus',t.js('document.activeElement.dataset.ttId'));t.rec('emptySwatch',await get(t));t.check('empty stays open',bool(D.u32.FindWindowW(None,'Colour Editor')))
         typed(t,'colourEditor.name','Green');await capture(t,'duplicate');t.rec('duplicateBody',t.js('document.body.innerText'));t.click('colourEditor.ok');await asyncio.sleep(.5);main(t);t.rec('afterDuplicate',await get(t));t.rec('editorAfterDuplicate',bool(D.u32.FindWindowW(None,'Colour Editor')))
         if D.u32.FindWindowW(None,'Colour Editor'):editor(t);await close(t)
     elif n==10:
@@ -181,7 +181,10 @@ async def run_step(t,n):
     elif n==11:
         from review_live import move_screen
         for name in ('Red','Fade','Tex'):
-            await opened(t,name);prefix='textureProperties' if name=='Tex' else 'colourEditor';t.rec(name+'Controls',t.tree(prefix));await t.shot(name,prefix)
+            await opened(t,name)
+            h=t.handle;r=D.wintypes.RECT();D.u32.GetWindowRect(h,ctypes.byref(r));a=[r.right-3,r.bottom-3];b=[r.left+373,r.top+636];move_screen(*a,h);button(True,h=h)
+            for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)
+            button(False,h=h);await asyncio.sleep(.5);prefix='textureProperties' if name=='Tex' else 'colourEditor';t.rec(name+'Controls',t.tree(prefix));await t.shot(name,prefix)
             h=t.handle;r=D.wintypes.RECT();D.u32.GetWindowRect(h,ctypes.byref(r));a=[r.right-3,r.bottom-3];b=[r.left+260,r.top+260]
             move_screen(*a,h);button(True,h=h)
             for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)

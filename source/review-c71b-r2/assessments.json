@@ -31,6 +31,10 @@
     "8": {
       "status": "DONE",
       "note": "Kind conversion sequence with stop drag, OK, undo and Cancel tested in both styles. Three interleaved steps undone individually with state reads."
+    },
+    "9": {
+      "status": "DONE",
+      "note": "Empty-name blur/OK and duplicate-name behavior captured, including focus and the actual field message."
     }
   },
   "findings": []
