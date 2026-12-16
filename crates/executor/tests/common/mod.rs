@@ -48,6 +48,11 @@ pub fn run(h: &ExecutorHandle, id: &str, params: Value) -> Envelope {
 }
 
 pub fn ok(h: &ExecutorHandle, id: &str, params: Value) -> Value {
+    // A cold runner's first read of the system fonts can outlast one call's 20 s wait (E-43; runs 49349960212 and
+    // 49685466170, M7 merge note). A text this helper adds must be added, so the list is waited for first.
+    if id == "draw.text.add" {
+        let _ = tt_vector::fonts::ready_within(std::time::Duration::from_secs(300));
+    }
     let env = run(h, id, params.clone());
     // Ruling D-71 item 3: a failure names the call and prints its whole envelope; long parameters (a 100,000-character
     // text) are cut, so the log keeps the message.
