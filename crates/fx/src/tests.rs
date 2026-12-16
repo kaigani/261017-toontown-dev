@@ -27,12 +27,13 @@ fn a_births_stream_starts_at_the_stated_state() {
         (0, 1, 0, 0, [0xF192_64EC_81B7_7BD5, 0xA9D7_508C_3805_069E, 0xC6A1_B6A6_0DA6_36CC, 0xADD3_97E4_4508_E7BE]),
         (0, 0, 1, 0, [0xF7FB_34D9_ECCD_0982, 0xDDDB_A4ED_9430_46CC, 0xE5A2_CF49_9E8A_1260, 0x5A35_4763_03B7_6995]),
         (0, 0, 0, 1, [0x2B06_1942_0FA9_7989, 0x2D3A_682A_6758_7FC5, 0xFF6E_0D97_C059_DBFD, 0x26F4_EA26_1F68_19D8]),
-        (u32::MAX, u32::MAX, BLOCK_STREAM, u64::MAX, [
-            0x1781_D71C_2D81_1CB9,
-            0x3293_199B_6661_37AB,
-            0x5D95_3638_230A_2D4D,
-            0x7F4D_34A3_AEC0_16D0,
-        ]),
+        (
+            u32::MAX,
+            u32::MAX,
+            BLOCK_STREAM,
+            u64::MAX,
+            [0x1781_D71C_2D81_1CB9, 0x3293_199B_6661_37AB, 0x5D95_3638_230A_2D4D, 0x7F4D_34A3_AEC0_16D0],
+        ),
     ] {
         assert_eq!(Rng::birth(seed, block, group, birth).state(), state, "({seed}, {block}, {group}, {birth})");
     }
@@ -125,11 +126,7 @@ fn domains() -> [(&'static str, Domain, V3); 10] {
         ("point", Domain::Point([1.0, 2.0, 3.0]), [1.0, 2.0, 3.0]),
         ("line", Domain::Line([0.0; 3], [4.0, 2.0, 0.0]), [2.0, 1.0, 0.0]),
         ("triangle", Domain::Triangle([0.0; 3], [3.0, 0.0, 0.0], [0.0, 3.0, 0.0]), [1.0, 1.0, 0.0]),
-        (
-            "rectangle",
-            Domain::Rectangle { corner: [0.0; 3], u: [4.0, 0.0, 0.0], v: [0.0, 0.0, 2.0] },
-            [2.0, 0.0, 1.0],
-        ),
+        ("rectangle", Domain::Rectangle { corner: [0.0; 3], u: [4.0, 0.0, 0.0], v: [0.0, 0.0, 2.0] }, [2.0, 0.0, 1.0]),
         ("disc", Domain::Disc { centre: [0.0, 5.0, 0.0], normal: UP, radius: 2.0 }, [0.0, 5.0, 0.0]),
         ("plane", Domain::Plane { point: [1.0, 0.0, 0.0], normal: UP }, [1.0, 0.0, 0.0]),
         ("box", Domain::Box([-1.0, 0.0, 2.0], [1.0, 4.0, 4.0]), [0.0, 2.0, 3.0]),
@@ -186,11 +183,7 @@ fn a_domain_tells_inside_from_outside() {
         (Domain::Disc { centre: [0.0; 3], normal: UP, radius: 2.0 }, [1.4, 0.0, 1.4], [1.5, 0.0, 1.5]),
         (Domain::Plane { point: [0.0; 3], normal: UP }, [9.0, -1.0, 9.0], [0.0, 0.1, 0.0]),
         (Domain::Box([0.0; 3], [1.0; 3]), [1.0; 3], [1.0, 1.1, 1.0]),
-        (
-            Domain::Cylinder { from: [0.0; 3], to: [0.0, 4.0, 0.0], radius: 1.0 },
-            [0.7, 4.0, 0.7],
-            [0.8, 2.0, 0.8],
-        ),
+        (Domain::Cylinder { from: [0.0; 3], to: [0.0, 4.0, 0.0], radius: 1.0 }, [0.7, 4.0, 0.7], [0.8, 2.0, 0.8]),
         (Domain::Cone { tip: [0.0; 3], base: [0.0, 4.0, 0.0], radius: 1.0 }, [0.5, 2.0, 0.0], [0.6, 2.0, 0.0]),
         (Domain::Sphere { centre: [0.0; 3], radius: 2.0 }, [0.0, -2.0, 0.0], [1.2, 1.2, 1.2]),
     ] {
@@ -440,15 +433,16 @@ fn a_frame_is_the_same_however_it_is_reached() {
 /// The pictures of the three types by default, at three frames, on every system and in both builds.
 #[test]
 fn the_default_particles_are_the_recorded_ones() {
-    let got: Vec<(ParticleType, [u64; 3])> = FALLING
-        .iter()
-        .map(|ty| (*ty, [1, 48, 240].map(|f| bytes(&at(&block(*ty), f)))))
-        .collect();
+    let got: Vec<(ParticleType, [u64; 3])> =
+        FALLING.iter().map(|ty| (*ty, [1, 48, 240].map(|f| bytes(&at(&block(*ty), f))))).collect();
     assert_eq!(got, RECORDED, "{got:#X?}");
 }
 
-const RECORDED: [(ParticleType, [u64; 3]); 3] =
-    [(ParticleType::Rain, [0, 0, 0]), (ParticleType::Snow, [0, 0, 0]), (ParticleType::Hail, [0, 0, 0])];
+const RECORDED: [(ParticleType, [u64; 3]); 3] = [
+    (ParticleType::Rain, [0xDD1F_2505_2B2D_DD3D, 0x9088_40D4_2915_5D51, 0x1330_0141_9443_80DD]),
+    (ParticleType::Snow, [0x0382_317C_55F2_8E0F, 0xDD25_63C1_FFCE_864D, 0xD017_6E2F_6564_58BF]),
+    (ParticleType::Hail, [0x5A10_C099_3E10_CE04, 0x9262_36F8_0744_05CB, 0x41CB_9344_6CE9_FD44]),
+];
 
 #[test]
 fn the_seed_and_the_blocks_place_choose_the_particles() {
@@ -543,10 +537,15 @@ fn the_values_hold_before_the_first_and_after_the_last() {
 fn what_lands_fades_and_goes() {
     for fade in [true, false] {
         // One flake, born low.
-        let b = Block { fade, area: [10.0, 8.0, 0.0], max_particles: 1, ..with(block(ParticleType::Snow), |v| {
-            v.intensity = 1.0;
-            (v.speed_min, v.speed_max) = (4.0, 4.0);
-        }) };
+        let b = Block {
+            fade,
+            area: [10.0, 8.0, 0.0],
+            max_particles: 1,
+            ..with(block(ParticleType::Snow), |v| {
+                v.intensity = 1.0;
+                (v.speed_min, v.speed_max) = (4.0, 4.0);
+            })
+        };
         let mut s = Simulation::new(Arc::new(b));
         let mut seen = Vec::new();
         for _ in 0..60 {
