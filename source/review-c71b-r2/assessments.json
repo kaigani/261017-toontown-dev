@@ -27,6 +27,10 @@
     "7": {
       "status": "DONE",
       "note": "Name, Deformable and value edited together with OK and Cancel. Histories and full swatches recorded; real Ctrl+Z checks restoration."
+    },
+    "8": {
+      "status": "DONE",
+      "note": "Kind conversion sequence with stop drag, OK, undo and Cancel tested in both styles. Three interleaved steps undone individually with state reads."
     }
   },
   "findings": []

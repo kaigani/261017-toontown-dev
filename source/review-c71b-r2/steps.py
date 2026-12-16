@@ -166,7 +166,7 @@ async def run_step(t,n):
             await opened(t);t.select('colourEditor.kind','gradient');a=t.centre('colourEditor.stop.0');drag(t,a,[a[0]+45,a[1]]);t.select('colourEditor.kind','solid');t.select('colourEditor.kind','gradient');await close(t,ok);t.rec('after-'+str(ok),await get(t));await hist(t,'history-'+str(ok))
             if ok:t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5);t.rec('undone',await get(t));t.check('undo both styles',content(await get(t))==content(before))
             else:t.check('cancel both styles',content(await get(t))==content(before))
-        await opened(t);t.select('colourEditor.kind','gradient');await c('colour.swatch.set',{'colourId':i['Green'],'rgba':'#112233FF'});t.select('colourEditor.shape','radial');await close(t,True);await hist(t,'interleaved')
+        await opened(t);t.select('colourEditor.kind','gradient');await c('colour.swatch.set',{'colourId':i['Green'],'rgba':'#112233FF'});t.select('colourEditor.shape','radialGradient');await close(t,True);await hist(t,'interleaved')
         for k in range(3):t.click(t.sw('Red'));key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4);t.rec('undo'+str(k),{'red':await get(t),'green':await get(t,'Green')});await hist(t,'undoHistory'+str(k))
     elif n==9:
         await opened(t);t.typefield('colourEditor.name','');key(9,h=t.handle);await asyncio.sleep(.5);await capture(t,'empty-blur');t.click('colourEditor.ok');t.rec('emptyFocus',t.js('document.activeElement.dataset.ttId'));t.rec('emptySwatch',await get(t));t.check('empty stays open',bool(D.u32.FindWindowW(None,'Colour Editor')))
@@ -187,7 +187,7 @@ async def run_step(t,n):
             for k in range(1,13):move_screen(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h)
             button(False,h=h);await asyncio.sleep(.6);t.rec(name+'MinViewport',t.js('({w:innerWidth,h:innerHeight})'));await t.shot(name+'-minimum',None)
             # Read all field positions after real Tabs scroll each control into sight.
-            ids=[x['id'] for x in t.tree(prefix) if x['rect']['width'] and x['id'].endswith(('.ok','.cancel','.name','.deformable','.tile','.replace'))]
+            ids=t.js('[...document.querySelectorAll("input,select,button")].filter(e=>e.dataset.ttId&&!e.disabled).map(e=>e.dataset.ttId)')
             reached=[]
             for ident in ids:tabto(t,ident);reached.append({'id':ident,'rect':t.rect(ident)})
             t.rec(name+'Reachable',reached)
@@ -197,7 +197,7 @@ async def run_step(t,n):
         for k,(fx,fy) in enumerate(((.06,.06),(.94,.06),(.06,.94),(.94,.94))):
             r=t.rect('colourEditor.area');a=[r['x']+r['width']*fx,r['y']+r['height']*fy]
             raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png'})['result']['data']);im=Image.open(io.BytesIO(raw)).convert('RGB');want=im.getpixel((round(a[0]),round(a[1])))
-            t.move(*a);button(True,h=t.handle);button(False,h=t.handle);await asyncio.sleep(.3);got=[value(t,x) for x in 'rgb'];t.check('corner '+str(k)+' matches picture',max(abs(x-y) for x,y in zip(want,got))<=4,{'beforePixel':want,'chosen':got,'point':a});await capture(t,'corner'+str(k))
+            t.move(*a);button(True,h=t.handle);button(False,h=t.handle);await asyncio.sleep(.3);got=[value(t,x) for x in 'rgb'];t.check('corner '+str(k)+' matches picture',max(abs(x-y) for x,y in zip(want,got))<=4,{'beforePixel':want,'chosen':got,'point':a});marker=t.js('document.querySelector(".colour-editor-marker").getBoundingClientRect().toJSON()');t.check('corner '+str(k)+' marker',abs(marker['x']+marker['width']/2-a[0])<=2 and abs(marker['y']+marker['height']/2-a[1])<=2,marker);await capture(t,'corner'+str(k))
         t.click('colourEditor.previous');t.rec('restored',fields(t));t.check('previous restores',fields(t)==initial);await close(t,True);await hist(t,'previousHistory')
     elif n==13:
         async def chooser_case(label,opener,field,typed_id=None):
