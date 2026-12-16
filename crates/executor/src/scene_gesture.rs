@@ -686,6 +686,7 @@ fn pick_content(
     composition: Option<&crate::canvas::Scene>,
     v: Point,
 ) -> Result<Option<Id>, CommandError> {
+    use crate::commands::inspect::{Steps, hits_in};
     let doc = cx.document()?;
     match (m, list) {
         (SceneMapping::Camera(chain), Some(list)) => {
@@ -697,7 +698,7 @@ fn pick_content(
             });
             for q in std::iter::once(v).chain(ring) {
                 let o = camera_view::apply(&inv, q);
-                for h in crate::commands::inspect::hits_in(cx, doc, list, P::new(o.x, o.y), true)? {
+                for h in hits_in(cx, doc, list, P::new(o.x, o.y), true, Steps::Kept)? {
                     if let Ok(id) = Id::parse(h.element_id())
                         && !locked(doc, &id)
                     {

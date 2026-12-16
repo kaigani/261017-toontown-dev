@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use tt_anim::camera::CameraView;
 use tt_anim::matrix::Mat4;
-use tt_fx::engine::{self, Place, Simulation, Values};
+use tt_fx::engine::{self, Place, Stopped, Values};
 use tt_fx::rng::{BLOCK_STREAM, Rng};
 use tt_fx::types::Kind;
 use tt_model::Id;
@@ -244,19 +244,41 @@ pub(crate) fn stepped(
     input: &Arc<engine::Block>,
     frame: i32,
 ) -> Result<Stepped, CommandError> {
-    let broken = broken(doc, cache, sprites, input)?;
-    let mut input = Arc::clone(input);
-    if let Some(b) = &broken {
-        let (middle, scale) = (input.middle(), input.at(input.start).scale / 100.0);
-        let at = |p: &Piece| [middle[0] + p.centre.x * scale, middle[1] + p.centre.y * scale, middle[2]];
-        let pieces = b.pieces.iter().map(at).collect();
-        input = Arc::new(engine::Block { pieces, ..(*input).clone() });
+    let (input, broken) = whole(doc, cache, sprites, input)?;
+    let runs = Arc::clone(&crate::planar::lock(cache).runs);
+    let places = match crate::runs::at(&runs, &input, frame, &mut tt_vector::work::cancel_requested) {
+        Ok(state) => state.places(),
+        Err(Stopped) => {
+            crate::commands::render::observe_cancel()?;
+            Vec::new()
+        }
+    };
+    Ok(Stepped { places, broken })
+}
+
+impl Swarm {
+    /// Whether its particles at its frame need no step: the document thread, which never steps a block (ruling G-31
+    /// item 7), asks before it draws one.
+    pub(crate) fn ready(&self, doc: &Document, cache: &SharedCache) -> Result<bool, CommandError> {
+        let (input, _) = whole(doc, cache, &self.sprites, &self.input)?;
+        let runs = Arc::clone(&crate::planar::lock(cache).runs);
+        let ready = crate::runs::lock(&runs).ready(&input, self.frame);
+        Ok(ready)
     }
-    let mut s = Simulation::new(input);
-    if s.run_to(frame, &mut tt_vector::work::cancel_requested).is_err() {
-        crate::commands::render::observe_cancel()?;
-    }
-    Ok(Stepped { places: s.places(), broken })
+}
+
+/// What a block's simulation depends on, a shatter's pieces included.
+fn whole(
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+    input: &Arc<engine::Block>,
+) -> Result<(Arc<engine::Block>, Option<Broken>), CommandError> {
+    let Some(b) = broken(doc, cache, sprites, input)? else { return Ok((Arc::clone(input), None)) };
+    let (middle, scale) = (input.middle(), input.at(input.start).scale / 100.0);
+    let at = |p: &Piece| [middle[0] + p.centre.x * scale, middle[1] + p.centre.y * scale, middle[2]];
+    let pieces = b.pieces.iter().map(at).collect();
+    Ok((Arc::new(engine::Block { pieces, ..(**input).clone() }), Some(b)))
 }
 
 /// What a shatter breaks and into what (06 §3.8.6): the first drawing attached, into the closed shapes of the second, or

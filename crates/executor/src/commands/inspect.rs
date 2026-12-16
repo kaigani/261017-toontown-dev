@@ -12,13 +12,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use tt_anim::num::tidy;
 use tt_model::document::Document;
+use tt_model::entities::effect::ParticleBackground;
 use tt_model::entities::element::ElementType;
 use tt_registry::{CommandError, command};
-use tt_vector::geom::{Affine, P};
+use tt_vector::geom::{self, Affine, P};
 
 use super::common::{Point, Rect};
 use super::render;
-use super::render_list::{self, DU_PER_FIELD, Overrides, RenderList, Request, Verdict};
+use super::render_list::{self, Crowd, DU_PER_FIELD, Overrides, RenderList, Request, Thing, Verdict};
 use crate::cx::Cx;
 
 /// Description detail.
@@ -98,6 +99,15 @@ pub(crate) struct WorldTransform {
     skew: f64,
 }
 
+/// The particle block an effect shows.
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Particles {
+    block_id: String,
+    /// How many particles there are at the frame.
+    count: usize,
+}
+
 /// A visible element (11 §7.5).
 #[derive(Debug, Clone, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -113,7 +123,10 @@ pub(crate) struct Described {
     opacity: f64,
     /// The effects acting on it at the frame, the nearest first: `{effectId, type}`.
     effects: Vec<Value>,
-    /// `drawing`, `image` (full detail).
+    /// For a particle effect, its block at the frame; the transform is the effect's, its bounds hold them all.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    particles: Option<Particles>,
+    /// `drawing`, `image`, a particle effect's type (full detail).
     #[serde(skip_serializing_if = "Option::is_none")]
     kind: Option<String>,
     /// `normal`, `foreground`, `background`, `envelope` (full detail).
@@ -232,17 +245,99 @@ fn role_str(r: tt_model::entities::element::Role) -> &'static str {
     agent_only = "agents verify frames structurally (11 §7.5 describe_frame)",
 )]
 pub(crate) fn inspect_frame_describe(cx: &mut Cx, p: FrameParams) -> Result<Description, CommandError> {
+    cx.read_off(move |cx| described(cx, &p))
+}
+
+/// An element's place in the camera frame, from its box in output pixels.
+fn camera_bounds(list: &RenderList, px: &geom::Rect) -> CameraBounds {
+    let (w, h) = (f64::from(list.width), f64::from(list.height));
+    CameraBounds {
+        normalized: Box2 {
+            x: tidy(px.min_x / w),
+            y: tidy(px.min_y / h),
+            width: tidy((px.max_x - px.min_x) / w),
+            height: tidy((px.max_y - px.min_y) / h),
+        },
+        fields: Box2::of(&render_list::map_rect(&Affine(render::image_to_camera(list)), px)),
+        pixels: Box2::of(px),
+    }
+}
+
+fn world_transform(m: &tt_anim::matrix::Mat4) -> WorldTransform {
+    let d = m.decompose();
+    WorldTransform {
+        matrix: m.0.iter().map(|v| tidy(*v)).collect(),
+        position: d.position.map(tidy),
+        rotation: tidy(d.rotation),
+        scale: [tidy(d.sx), tidy(d.sy)],
+        skew: tidy(d.skew),
+    }
+}
+
+/// A particle block as an element of the frame: named once, with its count.
+fn crowd(
+    cx: &Cx,
+    doc: &Document,
+    list: &RenderList,
+    c: &Crowd,
+    full: bool,
+    effects: Vec<Value>,
+) -> Result<Result<Described, Omitted>, CommandError> {
+    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
+    let (id, s) = (&c.swarm.effect, &c.swarm);
+    let (count, held) = list.extent(doc, blobs, &cx.planar_cache(), c)?;
+    let element = doc.element(id);
+    let name = element.map(|e| e.name().clone()).unwrap_or_default();
+    let frame = geom::Rect { min_x: 0.0, min_y: 0.0, max_x: f64::from(list.width), max_y: f64::from(list.height) };
+    let sky = s.background != ParticleBackground::Transparent;
+    let px = if sky { Some(held.map_or(frame, |r| r.union(frame))) } else { held };
+    let seen = |r: &geom::Rect| r.max_x > 0.0 && r.min_x < frame.max_x && r.max_y > 0.0 && r.min_y < frame.max_y;
+    let Some(px) = px.filter(seen) else {
+        let why = if count == 0 { Verdict::Empty } else { Verdict::OutOfFrame };
+        return Ok(Err(Omitted {
+            element_id: id.as_str().to_owned(),
+            name,
+            reason: why.as_str().to_owned(),
+            drawing_id: None,
+        }));
+    };
+    Ok(Ok(Described {
+        element_id: id.as_str().to_owned(),
+        name,
+        drawing_id: None,
+        world_transform: world_transform(&s.world),
+        camera_bounds: camera_bounds(list, &px),
+        opacity: tidy(c.opacity),
+        effects,
+        particles: Some(Particles { block_id: s.block.as_str().to_owned(), count }),
+        kind: element.filter(|_| full).map(|e| e.element_type().as_str().to_owned()),
+        role: element.filter(|_| full).map(|e| role_str(*e.role()).to_owned()),
+        depth: full.then(|| tidy(s.world.translation()[2])),
+        drawing_to_image: None,
+        drawing_bounds: None,
+    }))
+}
+
+/// What a frame shows.
+fn described(cx: &Cx, p: &FrameParams) -> Result<Description, CommandError> {
     let overrides = render::overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
     let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, p.camera_id.as_deref(), &overrides, true)?;
     let full = p.detail == Detail::Full;
-    let to_cam = render::image_to_camera(&list);
-    let cam = Affine(to_cam);
-    let (w, h) = (f64::from(list.width), f64::from(list.height));
     let parents = doc.scene(&list.scene).map(|s| tt_anim::hierarchy::parents(s.tree())).unwrap_or_default();
     let mut elements = Vec::new();
     let mut omitted = Vec::new();
     let mut warnings = list.warnings.clone();
-    for en in &list.entries {
+    for thing in list.things() {
+        let en = match thing {
+            Thing::Entry(en) => en,
+            Thing::Crowd(c) => {
+                match crowd(cx, &doc, &list, c, full, above(&doc, &parents, &c.swarm.effect, &list.effects))? {
+                    Ok(d) => elements.push(d),
+                    Err(o) => omitted.push(o),
+                }
+                continue;
+            }
+        };
         let drawing_id = en.drawing.as_ref().map(|d| d.as_str().to_owned());
         if en.verdict != Verdict::Drawn {
             if en.verdict == Verdict::Empty {
@@ -259,31 +354,15 @@ pub(crate) fn inspect_frame_describe(cx: &mut Cx, p: FrameParams) -> Result<Desc
             continue;
         }
         let Some(px) = en.pixel_box else { continue };
-        let d = en.world.decompose();
-        let fields = render_list::map_rect(&cam, &px);
         elements.push(Described {
             element_id: en.id.as_str().to_owned(),
             name: en.name.clone(),
             drawing_id,
-            world_transform: WorldTransform {
-                matrix: en.world.0.iter().map(|v| tidy(*v)).collect(),
-                position: d.position.map(tidy),
-                rotation: tidy(d.rotation),
-                scale: [tidy(d.sx), tidy(d.sy)],
-                skew: tidy(d.skew),
-            },
-            camera_bounds: CameraBounds {
-                normalized: Box2 {
-                    x: tidy(px.min_x / w),
-                    y: tidy(px.min_y / h),
-                    width: tidy((px.max_x - px.min_x) / w),
-                    height: tidy((px.max_y - px.min_y) / h),
-                },
-                fields: Box2::of(&fields),
-                pixels: Box2::of(&px),
-            },
+            world_transform: world_transform(&en.world),
+            camera_bounds: camera_bounds(&list, &px),
             opacity: tidy(en.opacity),
             effects: above(&doc, &parents, &en.id, &list.effects),
+            particles: None,
             kind: full.then(|| en.kind.as_str().to_owned()),
             role: full.then(|| role_str(en.role).to_owned()),
             depth: full.then(|| tidy(en.z)),
@@ -359,7 +438,7 @@ pub(crate) struct HitOut {
     #[serde(skip_serializing_if = "Option::is_none")]
     layer_id: Option<String>,
     pub(crate) object_id: String,
-    /// `zone`, `brush`, `pencil`, `text`, `bitmap`.
+    /// `zone`, `brush`, `pencil`, `text`, `bitmap`; `particles` for a particle effect, which is then the object.
     pub(crate) kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     colour_id: Option<String>,
@@ -440,7 +519,8 @@ fn hit_test(cx: &mut Cx, p: &HitParams) -> Result<Hits, CommandError> {
                 return Err(super::common::invalid("/point", "the point must be finite"));
             }
             let pixel = view_to_output(&chain, crate::shell::Point { x: p.point.x, y: p.point.y })?;
-            let hits = image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), P::new(pixel.x, pixel.y), true)?;
+            let at = P::new(pixel.x, pixel.y);
+            let hits = image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), at, true, Steps::Made)?;
             return Ok(Hits { hits });
         }
         return view_hits(cx, p);
@@ -464,7 +544,7 @@ fn hit_test(cx: &mut Cx, p: &HitParams) -> Result<Hits, CommandError> {
         },
     };
     // One render list per query (each node evaluated once per frame, C33-R1).
-    let hits = hits_in(cx, &doc, &list, pixel, false)?;
+    let hits = hits_in(cx, &doc, &list, pixel, false, Steps::Made)?;
     Ok(Hits { hits })
 }
 
@@ -569,6 +649,15 @@ fn view_to_output(
     Ok(crate::camera_view::apply(&inv, v))
 }
 
+/// What a hit test does with a particle block whose state at the frame is not kept (ruling G-31 item 7).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Steps {
+    /// Steps it: a query on its caller's thread.
+    Made,
+    /// Passes it over: a gesture, on the document thread. What a view has drawn is kept.
+    Kept,
+}
+
 /// The objects under output pixel `pixel` of a frame, front-most first: each element's drawing at the point through
 /// its plane matrix. `around`: as a Camera view shows it, the elements outside the camera frame too (it shows the table
 /// around it) and without effects while the all-effects switch is off.
@@ -581,10 +670,11 @@ pub(crate) fn image_hits(
     frame: Option<u32>,
     pixel: P,
     around: bool,
+    steps: Steps,
 ) -> Result<Vec<HitOut>, CommandError> {
     let effects = !around || super::anim_display::effects_shown(cx);
     let (doc, list) = frame_list(cx, scene_id, frame, None, &Overrides::NONE, effects)?;
-    hits_in(cx, &doc, &list, pixel, around)
+    hits_in(cx, &doc, &list, pixel, around, steps)
 }
 
 /// The objects under output pixel `pixel` of a built render list, front-most first (see [`image_hits`]).
@@ -597,6 +687,7 @@ pub(crate) fn hits_in(
     list: &RenderList,
     pixel: P,
     around: bool,
+    steps: Steps,
 ) -> Result<Vec<HitOut>, CommandError> {
     let cache = cx.planar_cache();
     let mut hits = Vec::new();
@@ -604,7 +695,26 @@ pub(crate) fn hits_in(
     // What the effects above leave to be seen at the point (06 §6.8), asked only when something under them is hit.
     let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
     let mut sight = render_list::Sight::new(doc, blobs, &cache, list, pixel);
-    for en in list.entries.iter().rev().filter(|en| shown(en.verdict)) {
+    for thing in list.things().into_iter().rev() {
+        let en = match thing {
+            Thing::Entry(en) if shown(en.verdict) => en,
+            Thing::Entry(_) => continue,
+            Thing::Crowd(c) => {
+                let there = steps == Steps::Made || c.swarm.ready(doc, &cache)?;
+                if there && c.opacity > 0.0 && sight.covered(c)? && sight.through(&c.clips, &c.fades)? {
+                    let id = c.swarm.effect.as_str().to_owned();
+                    hits.push(HitOut {
+                        element_id: id.clone(),
+                        drawing_id: String::new(),
+                        layer_id: None,
+                        object_id: id,
+                        kind: "particles".to_owned(),
+                        colour_id: None,
+                    });
+                }
+                continue;
+            }
+        };
         let (Some(m), Some(did)) = (en.to_pixel, en.drawing.as_ref()) else { continue };
         let Some(d) = doc.drawing(did) else { continue };
         let q = match &en.skin {
@@ -634,7 +744,7 @@ pub(crate) fn hits_in(
         }
         let zones = crate::planar::drawing_zones(&cache, d)?;
         let found = super::colour::hits(d, &zones, q, 0.0, false)?;
-        if found.is_empty() || !sight.through(en)? {
+        if found.is_empty() || !sight.through(&en.clips, &en.fades)? {
             continue;
         }
         for hit in found {
@@ -690,11 +800,11 @@ pub(crate) fn hits_over(
         let mut out = Vec::with_capacity(points.len());
         for at in points {
             let pixel = view_to_output(&chain, *at)?;
-            out.push(hits_in(cx, &doc, &list, P::new(pixel.x, pixel.y), true)?);
+            out.push(hits_in(cx, &doc, &list, P::new(pixel.x, pixel.y), true, Steps::Made)?);
         }
-        return Ok((out, places(&mut list.entries.iter().rev().map(|e| e.id.as_str()))));
+        return Ok((out, places(&mut list.things().iter().rev().map(|t| t.id().as_str()))));
     }
-    let hits = points.iter().map(|at| view_hit_list(cx, Some(view), *at)).collect::<Result<_, _>>()?;
+    let hits = points.iter().map(|at| view_hit_list(cx, Some(view), *at, Steps::Made)).collect::<Result<_, _>>()?;
     Ok((hits, std::collections::BTreeMap::new()))
 }
 
@@ -723,19 +833,26 @@ fn view_hits(cx: &Cx, p: &HitParams) -> Result<Hits, CommandError> {
     if !(p.point.x.is_finite() && p.point.y.is_finite()) {
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
-    let hits = view_hit_list(cx, p.view.as_deref(), crate::shell::Point { x: p.point.x, y: p.point.y })?;
+    let at = crate::shell::Point { x: p.point.x, y: p.point.y };
+    let hits = view_hit_list(cx, p.view.as_deref(), at, Steps::Made)?;
     Ok(Hits { hits })
 }
 
 /// The objects of the Drawing view's current drawing under a view point, top-most first (`inspect.hitTest` in view
 /// space; the `pointer` tool's final hover).
-pub(crate) fn view_hit_list(cx: &Cx, view: Option<&str>, at: crate::shell::Point) -> Result<Vec<HitOut>, CommandError> {
+pub(crate) fn view_hit_list(
+    cx: &Cx,
+    view: Option<&str>,
+    at: crate::shell::Point,
+    steps: Steps,
+) -> Result<Vec<HitOut>, CommandError> {
     if let Some(w) = ortho_window(cx, view)? {
         return ortho_hits(cx, &w, at);
     }
     if let Some((_, chain)) = camera_window(cx, view)? {
         let pixel = view_to_output(&chain, at)?;
-        return image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), P::new(pixel.x, pixel.y), true);
+        let at = P::new(pixel.x, pixel.y);
+        return image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), at, true, steps);
     }
     let w = super::view::drawing_view(cx, view)?;
     let q = super::view::to_drawing(w, at);

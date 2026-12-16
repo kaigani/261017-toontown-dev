@@ -26,7 +26,7 @@ use tt_anim::eval::Evaluator;
 use tt_anim::matrix::Mat4;
 use tt_model::Id;
 use tt_model::document::Document;
-use tt_model::entities::effect::AxesTransform;
+use tt_model::entities::effect::{AxesTransform, ParticleBackground};
 use tt_model::entities::element::{Element, ElementType, ParamSlot, Role};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
@@ -133,6 +133,32 @@ pub(crate) struct Fade {
     pub draws: Vec<Draw>,
 }
 
+/// A particle block as `describe_frame` and the hit tests read it, with the scopes above it as an [`Entry`] has them.
+#[derive(Debug, Clone)]
+pub(crate) struct Crowd {
+    pub swarm: Swarm,
+    /// How many entries are behind it.
+    pub behind: usize,
+    pub opacity: f64,
+    pub fades: Vec<usize>,
+    pub clips: Vec<usize>,
+}
+
+/// One thing of a render list, in the order things are drawn in.
+pub(crate) enum Thing<'a> {
+    Entry(&'a Entry),
+    Crowd(&'a Crowd),
+}
+
+impl Thing<'_> {
+    pub(crate) const fn id(&self) -> &Id {
+        match self {
+            Self::Entry(en) => &en.id,
+            Self::Crowd(c) => &c.swarm.effect,
+        }
+    }
+}
+
 /// A clip of a render list.
 #[derive(Debug, Clone)]
 pub(crate) struct Clip {
@@ -152,6 +178,8 @@ pub(crate) struct RenderList {
     pub height: u32,
     /// Every content element of the composition, back to front; `verdict` says whether it is drawn.
     pub entries: Vec<Entry>,
+    /// The particle blocks drawn, back to front.
+    pub crowds: Vec<Crowd>,
     /// What is drawn, back to front: the drawn entries in the scopes of the effects above them.
     pub draws: Vec<Draw>,
     /// The clips, for a hit test: an element outside the frame has its own too.
@@ -416,7 +444,7 @@ pub(crate) fn build(
     render_tree::back_to_front(&mut draws);
     let Walk { mut entries, effects, shadows, warnings, view, .. } = walk;
     let scale = f64::from(req.width) / f64::from((*doc.project().camera_width()).max(1));
-    let (Marks { clips, fades, .. }, shown) = settle(&mut entries, &mut draws, shadows, &view, req, scale);
+    let (Marks { clips, fades, crowds, .. }, shown) = settle(&mut entries, &mut draws, shadows, &view, req, scale);
     Ok(RenderList {
         scene: req.scene.clone(),
         frame: req.frame,
@@ -425,6 +453,7 @@ pub(crate) fn build(
         width: req.width,
         height: req.height,
         entries,
+        crowds,
         draws,
         clips,
         fades,
@@ -494,6 +523,9 @@ struct Marks {
     cut: Vec<usize>,
     /// The flattened pictures around that fade.
     faded: Vec<usize>,
+    crowds: Vec<Crowd>,
+    /// The entries passed, in the order they are drawn in.
+    passed: usize,
 }
 
 impl Marks {
@@ -508,9 +540,19 @@ impl Marks {
                         en.clips = self.cut.iter().rev().copied().collect();
                         en.fades = self.faded.iter().rev().copied().collect();
                     }
+                    self.passed = self.passed.max(p.entry.saturating_add(1));
                     continue;
                 }
-                Draw::Particles(_) => continue,
+                Draw::Particles(s) => {
+                    self.crowds.push(Crowd {
+                        swarm: (**s).clone(),
+                        behind: self.passed,
+                        opacity: self.above.iter().rev().fold(s.colour.alpha(255.0), |a, t| t.alpha(a)) / 255.0,
+                        clips: self.cut.iter().rev().copied().collect(),
+                        fades: self.faded.iter().rev().copied().collect(),
+                    });
+                    continue;
+                }
                 Draw::Scope(g) => g,
             };
             match &g.kind {
@@ -905,6 +947,43 @@ pub(crate) fn picture(
     Ok(Picture { nodes, work: painter.b.work(), effects: painter.effects, warnings, smooth: true })
 }
 
+impl RenderList {
+    /// Everything that is listed, back to front.
+    pub(crate) fn things(&self) -> Vec<Thing<'_>> {
+        let mut crowds = self.crowds.iter().peekable();
+        let mut out = Vec::with_capacity(self.entries.len() + self.crowds.len());
+        for (i, en) in self.entries.iter().enumerate() {
+            while let Some(c) = crowds.next_if(|c| c.behind <= i) {
+                out.push(Thing::Crowd(c));
+            }
+            out.push(Thing::Entry(en));
+        }
+        out.extend(crowds.map(Thing::Crowd));
+        out
+    }
+
+    /// How many particles a block has at the frame, and the output pixels they are in, whole ones; `None` where none of
+    /// them is in front of the camera.
+    ///
+    /// # Errors
+    /// As [`picture`].
+    pub(crate) fn extent(
+        &self,
+        doc: &Document,
+        blobs: Option<&tt_persist::container::Blobs>,
+        cache: &crate::planar::SharedCache,
+        c: &Crowd,
+    ) -> Result<(usize, Option<Rect>), CommandError> {
+        const FAR: i32 = 1 << 24;
+        let mut swarm = c.swarm.clone();
+        swarm.background = ParticleBackground::Transparent;
+        let count = particles::stepped(doc, cache, &swarm.sprites, &swarm.input, swarm.frame)?.places.len();
+        let (mut nodes, _) = nodes_of(doc, blobs, cache, self, &[Draw::Particles(Box::new(swarm))], 0)?;
+        let [x0, y0, x1, y1] = tt_render::scope::fit(&mut nodes, [-FAR, -FAR, FAR, FAR]).map(f64::from);
+        Ok((count, (x0 < x1 && y0 < y1).then_some(Rect { min_x: x0, min_y: y0, max_x: x1, max_y: y1 })))
+    }
+}
+
 /// The nodes of `draws`, and the painter that made them.
 fn nodes_of<'p>(
     doc: &'p Document,
@@ -972,13 +1051,21 @@ impl<'a> Sight<'a> {
         Ok(Some(pixel.get(3).copied().unwrap_or(0)))
     }
 
-    /// Whether the scopes above `en` leave the pixel to be seen: each clip where its mask covers the pixel at all, or
+    /// Whether a particle of `c` or its background is at the pixel.
+    ///
+    /// # Errors
+    /// As [`picture`].
+    pub(crate) fn covered(&self, c: &Crowd) -> Result<bool, CommandError> {
+        Ok(self.alpha(&[Draw::Particles(Box::new(c.swarm.clone()))])?.is_some_and(|a| a > 0))
+    }
+
+    /// Whether the scopes above something, as an [`Entry`] has them, leave the pixel to be seen: each clip where its mask covers the pixel at all, or
     /// (inverted) does not cover it whole; each flattened picture where its colour transform does not make it clear.
     ///
     /// # Errors
     /// As [`picture`].
-    pub(crate) fn through(&mut self, en: &Entry) -> Result<bool, CommandError> {
-        for at in &en.clips {
+    pub(crate) fn through(&mut self, clips: &[usize], fades: &[usize]) -> Result<bool, CommandError> {
+        for at in clips {
             let Some(clip) = self.list.clips.get(*at) else { continue };
             let open = match self.clips.get(at) {
                 Some(o) => *o,
@@ -993,7 +1080,7 @@ impl<'a> Sight<'a> {
                 return Ok(false);
             }
         }
-        for at in &en.fades {
+        for at in fades {
             let Some(fade) = self.list.fades.get(*at) else { continue };
             let gone = match self.fades.get(at) {
                 Some(g) => *g,

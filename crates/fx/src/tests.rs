@@ -460,7 +460,30 @@ fn the_default_particles_are_the_recorded_ones() {
     assert!(got == want, "{got:#X?}");
 }
 
-const RECORDED: &[(&str, &str, [u64; 3])] = &[];
+const RECORDED: &[(&str, &str, [u64; 3])] = &[
+    ("Rain", "", [0x7824_2e57_09ce_f5f7, 0x1ac1_24b0_4cd8_01a1, 0x419b_f427_3183_db6f]),
+    ("Snow", "", [0xb084_ec43_20be_71f9, 0x680f_86f4_9a2d_8b69, 0x211d_2235_8016_13f5]),
+    ("Hail", "", [0x187d_2639_6181_76c6, 0x55be_2308_d33c_60bf, 0xadb4_77f6_d7a4_9347]),
+    ("Fog", "", [0x9d7a_b393_0b8d_6b45, 0xa395_7905_473e_4547, 0xb22d_b9e0_9e2b_209a]),
+    ("Cloud", "", [0x8468_80de_dd5e_e313, 0x0fd5_9250_c821_2021, 0xda28_4b8b_499b_c7bf]),
+    ("Eruption", "", [0x5f5c_9ac7_1e51_41e0, 0x109b_bb9b_6e4c_3229, 0x2865_b7d3_cd09_5883]),
+    ("Shatter", "", [0xf27d_4974_e3b9_9ec8, 0x9d96_5ddc_3a4e_5f6a, 0xaf63_bd4c_8601_b7df]),
+    ("Magic", "glitter", [0x07b6_fca2_124b_b0be, 0xdf01_fa75_4305_04d0, 0x20b8_3328_3024_0401]),
+    ("Magic", "bubbles", [0x8576_6ebe_6ccd_e829, 0x4d7a_6fcf_babd_6df1, 0x91f4_6676_057b_40aa]),
+    ("Magic", "radiatingStars", [0x50c8_f841_ebd6_f33b, 0x2473_0d23_ed40_2481, 0x610a_1d73_536f_5f4a]),
+    ("Magic", "spinningStars", [0x74ec_6f54_87c6_16a3, 0x7049_46f1_182e_9648, 0x53eb_8a39_59d0_2945]),
+    ("Magic", "circlingStars", [0xaf63_bd4c_8601_b7df, 0x1838_9470_7581_553f, 0xe79a_f8e3_c7fd_aaec]),
+    ("Explosion", "blast", [0x23da_0305_ea7a_180a, 0x1c6a_05b8_5239_df3c, 0x6875_7f49_1a7c_2129]),
+    ("Explosion", "electricSparks", [0x4412_ed4f_927a_d283, 0xc7b0_b94a_28aa_f32e, 0x61d8_9ce2_fe0b_4eac]),
+    ("Explosion", "fireworks", [0x820e_5f76_894c_ca7d, 0xd5fb_e083_f556_ead9, 0xfef8_4abf_c32a_d36a]),
+    ("Splash", "", [0xcd88_7e75_34c8_2b50, 0x105a_be9f_d0d6_8c97, 0x5ea0_9139_6abd_3caa]),
+    ("Fire", "flame", [0x380f_1153_e473_a2ae, 0x7ce9_e0de_f976_16e1, 0x102a_e211_8403_aa6c]),
+    ("Fire", "smoke", [0x5104_d4dc_19b3_4727, 0xf23a_c381_8c8a_1085, 0xadae_97f5_7fac_4799]),
+    ("Fire", "sparks", [0x502e_cac4_6ef5_26af, 0x4a30_ae71_6603_bf4d, 0xdcf9_1f79_c944_cb28]),
+    ("Celestial", "fireBurst", [0xc68e_d326_74d0_8f40, 0x5406_3054_7196_a82a, 0x2c24_bf73_cea0_ed15]),
+    ("Celestial", "lightBurst", [0x69d7_0f8f_7f4f_e08a, 0x556b_d67b_8130_79c4, 0xb2ff_ff02_8f2c_9ca6]),
+    ("Celestial", "meteorRain", [0xaf63_bd4c_8601_b7df, 0xa340_2503_c672_e352, 0xb887_a70e_c5d8_3fc3]),
+];
 
 #[test]
 fn the_seed_and_the_blocks_place_choose_the_particles() {

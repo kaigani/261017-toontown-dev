@@ -212,6 +212,14 @@ impl Simulation {
         self.frame
     }
 
+    /// What the state holds in memory, in bytes, without the block.
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        let of =
+            |g: &Group| g.alive.capacity().saturating_mul(size_of::<Particle>()).saturating_add(size_of::<Group>());
+        self.groups.iter().map(of).fold(size_of::<Self>(), usize::saturating_add)
+    }
+
     /// Particles alive.
     #[must_use]
     pub fn count(&self) -> usize {

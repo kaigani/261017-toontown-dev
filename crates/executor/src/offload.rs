@@ -30,7 +30,7 @@ use tt_vector::work::CancelState;
 type Asks = fn(&Value) -> bool;
 
 /// The commands whose pictures are made off the document thread.
-const COMMANDS: [(&str, Asks); 14] = [
+const COMMANDS: [(&str, Asks); 16] = [
     ("render.frame.run", |_| true),
     ("inspect.contactSheet.render", |_| true),
     ("draw.drawing.render", |_| true),
@@ -47,6 +47,8 @@ const COMMANDS: [(&str, Asks); 14] = [
     // A particle block is stepped from the start of its simulation (06 §4; ruling G-31 item 7).
     ("fx.particles.get", |_| true),
     ("fx.params.get", |_| true),
+    ("inspect.frame.describe", |_| true),
+    ("fx.hitTest.run", |_| true),
     ("fx.renderList.get", |p| p.get("includeParticles") == Some(&Value::Bool(true))),
     ("fx.spriteSet.get", |p| p.get("includeThumbnails") == Some(&Value::Bool(true))),
 ];

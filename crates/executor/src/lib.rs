@@ -64,6 +64,7 @@ mod prechecks;
 mod prefs;
 mod rules;
 mod run;
+mod runs;
 mod scene_gesture;
 mod scene_mapping;
 mod scene_overlay;

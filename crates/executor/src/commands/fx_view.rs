@@ -430,7 +430,12 @@ pub(crate) fn fx_hit_test_run(cx: &mut Cx, p: HitParams) -> Result<PickHits, Com
         .into_iter()
         .map(|(dx, dy)| crate::shell::Point { x: p.x + f64::from(dx), y: p.y + f64::from(dy) })
         .collect();
-    let (found, ranks) = hits_over(cx, &p.view_id, &points, f64::from(r))?;
+    cx.read_off(move |cx| picked(cx, &p.view_id, &points, f64::from(r)))
+}
+
+/// What a view shows at any of `points`, top-most first.
+fn picked(cx: &Cx, view: &str, points: &[crate::shell::Point], near: f64) -> Result<PickHits, CommandError> {
+    let (found, ranks) = hits_over(cx, view, points, near)?;
     let mut hits = Vec::new();
     for one in found {
         merge(&mut hits, one);
