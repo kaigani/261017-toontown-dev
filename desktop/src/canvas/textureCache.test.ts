@@ -66,6 +66,82 @@ function setup(bound?: number, maxImageSide = 4096) {
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
+/** A cache over a device and a server that answers what it is asked for: `peak` is the most bytes the device held and
+ *  waited for at once, counted here and not taken from the cache. */
+function world(bound: number) {
+  const log: string[] = [];
+  const device = new Map<string, { bytes: number; side: number }>();
+  const sizes = new Map<string, [number, number]>();
+  // The newest request of each image is the one the cache waits for; the others' answers are dropped.
+  const waiting = new Map<string, { bytes: number; done: (refuse: boolean) => void }>();
+  let most = 0;
+  const count = () => {
+    let sum = 0;
+    for (const t of device.values()) sum += t.bytes;
+    for (const w of waiting.values()) sum += w.bytes;
+    return sum;
+  };
+  const cache: TextureCache = new TextureCache(
+    {
+      maxImageSide: 4096,
+      upload: () => undefined,
+      drop: () => undefined,
+      setImage: (id, image) => {
+        if (!image) {
+          log.push(`free ${id}`);
+          device.delete(id);
+          waiting.delete(id);
+          return;
+        }
+        log.push(`image ${id} ${String(image.width)}x${String(image.height)}`);
+        device.set(id, { bytes: image.rgba.byteLength, side: Math.max(image.width, image.height) });
+      },
+    },
+    (image, side) =>
+      new Promise((answer, reject) => {
+        const [width, height] = sizes.get(image) ?? [1, 1];
+        const k = Math.min(1, side / Math.max(width, height));
+        const [w, h] = [Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k))];
+        const request = {
+          bytes: w * h * 4,
+          done: (refuse: boolean) => {
+            if (waiting.get(image) === request) waiting.delete(image);
+            if (refuse) reject(new Error('ref.notFound'));
+            else answer(ttim(w, h));
+          },
+        };
+        waiting.set(image, request);
+        // What the cache counts is at least what is there: an image it no longer waits for may still be on its way.
+        most = Math.max(most, cache.bytes);
+      }),
+    () => undefined,
+    bound,
+  );
+  const upload = cache.upload.bind(cache);
+  cache.upload = (key, d) => {
+    for (const r of d.records) if (r.kind === 'texture') sizes.set(r.imageId, [r.width, r.height]);
+    upload(key, d);
+  };
+  const answerOne = async (refuse: boolean, n: number) => {
+    const all = [...waiting.values()];
+    all[n % Math.max(1, all.length)]?.done(refuse);
+    await settle();
+    most = Math.max(most, count());
+  };
+  return {
+    cache,
+    log,
+    peak: () => most,
+    sides: () => Object.fromEntries([...device].map(([id, t]) => [id, t.side])),
+    answerOne,
+    /** Answers every request until none is left. */
+    finish: async () => {
+      for (let i = 0; i < 200 && waiting.size > 0; i++) await answerOne(false, 0);
+      expect(waiting.size).toBe(0);
+    },
+  };
+}
+
 describe('the texture cache', () => {
   it('asks for an image once, hands it over, and frees it with its last drawing', async () => {
     const s = setup();
@@ -103,14 +179,112 @@ describe('the texture cache', () => {
     expect(s.log.at(-1)).toBe('free wood');
   });
 
-  it('asks for less detail past its bound, never for none, and at most the device side', () => {
-    // 64 x 64 pixels are 16 KiB: the first fits, the second fits at half the side only, the third at a sixteenth.
-    const s = setup(16 * 1024 + 4 * 1024 + 64);
+  it('shares its bound among the images used, and asks again when room returns (G-34 item 4)', async () => {
+    // 64 x 64 pixels are 16 KiB. The bound is four of them, and what is shared out is three quarters of it.
+    const K = 16 * 1024;
+    const s = world(4 * K);
+    for (const id of ['one', 'two', 'three']) s.cache.upload(id, drawing({ [id]: [64, 64] }));
+    await s.finish();
+    expect(s.sides()).toEqual({ one: 64, two: 64, three: 64 });
+    expect(s.cache.bytes).toBe(3 * K);
+    // The fourth takes detail from the last ones, and is not left as one flat colour.
+    s.cache.upload('four', drawing({ four: [64, 64] }));
+    await s.finish();
+    expect(s.sides()).toEqual({ one: 64, two: 64, three: 32, four: 32 });
+    s.cache.upload('five', drawing({ five: [64, 64] }));
+    await s.finish();
+    expect(s.sides()).toEqual({ one: 64, two: 64, three: 32, four: 32, five: 32 });
+    // No texture in use was ever taken away before its replacement was in.
+    expect(s.log.filter((l) => l.startsWith('free'))).toEqual([]);
+    // The others go: the last ones get their detail back.
+    s.cache.drop('one');
+    s.cache.drop('two');
+    await s.finish();
+    expect(s.sides()).toEqual({ three: 64, four: 64, five: 64 });
+    expect(s.log.filter((l) => l.startsWith('free'))).toEqual(['free one', 'free two']);
+    expect(s.peak()).toBeLessThanOrEqual(4 * K);
+  });
+
+  it('counts an old texture until its replacement is in', async () => {
+    const K = 16 * 1024;
+    const s = world(4 * K);
     s.cache.upload('a', drawing({ one: [64, 64], two: [64, 64], three: [64, 64] }));
-    expect(s.asked.map((q) => q.side)).toEqual([64, 32, 4]);
-    expect(s.cache.bytes).toBe(16 * 1024 + 4 * 1024 + 64);
-    s.cache.upload('b', drawing({ four: [64, 64] }));
-    expect(s.asked.at(-1)?.side).toBe(1);
+    await s.finish();
+    s.cache.setPreferred(32);
+    // Three old ones, and the new ones asked for as far as the last quarter has room: all three, a quarter each.
+    expect(s.cache.bytes).toBe(3 * K + 3 * (K / 4));
+    await s.finish();
+    expect(s.cache.bytes).toBe(3 * (K / 4));
+    s.cache.setPreferred(0);
+    expect(s.cache.bytes).toBeLessThanOrEqual(4 * K);
+    await s.finish();
+    expect(s.sides()).toEqual({ one: 64, two: 64, three: 64 });
+    expect(s.peak()).toBeLessThanOrEqual(4 * K);
+  });
+
+  it('keeps the texture it has, and its count, when a load fails; the next upload tries again', async () => {
+    const s = setup();
+    s.cache.upload('a', drawing({ wood: [64, 64] }));
+    s.asked[0]?.answer(ttim(64, 64));
+    await settle();
+    s.cache.setPreferred(32);
+    s.asked[1]?.refuse();
+    await settle();
+    expect(s.log).toEqual(['upload a', 'image wood 64x64']);
+    expect(s.cache.bytes).toBe(64 * 64 * 4);
+    expect(s.asked).toHaveLength(2);
+    // Another drawing that uses it, or a new revision of the same one.
+    s.cache.upload('b', drawing({ wood: [64, 64] }));
+    expect(s.asked.at(-1)).toMatchObject({ image: 'wood', side: 32 });
+    s.asked[2]?.refuse();
+    await settle();
+    s.cache.upload('b', drawing({ wood: [64, 64] }));
+    s.asked[3]?.answer(ttim(32, 32));
+    await settle();
+    expect(s.log.at(-1)).toBe('image wood 32x32');
+    expect(s.cache.bytes).toBe(32 * 32 * 4);
+    // An answer that cannot be read counts as a failed load.
+    s.cache.upload('c', drawing({ sky: [8, 8] }));
+    s.asked[4]?.answer(new ArrayBuffer(4));
+    await settle();
+    expect(s.cache.bytes).toBe(32 * 32 * 4);
+    s.cache.upload('c', drawing({ sky: [8, 8] }));
+    expect(s.asked.at(-1)).toMatchObject({ image: 'sky', side: 8 });
+  });
+
+  it('stays within its bound whatever comes and goes, and ends with every image at its share', async () => {
+    const bound = 64 * 1024;
+    for (let seed = 1; seed <= 40; seed++) {
+      let x = seed;
+      const next = (n: number) => {
+        x = (x * 48271) % 2147483647;
+        return x % n;
+      };
+      const s = world(bound);
+      for (let step = 0; step < 60; step++) {
+        const key = `k${String(next(8))}`;
+        const kind = next(10);
+        // The size goes with the id: an image's own size never changes.
+        const size = (i: number): [number, number] => [8 + ((i * 37) % 120), 8 + ((i * 53) % 120)];
+        const [p, q] = [next(12), next(12)];
+        if (kind < 5)
+          s.cache.upload(key, drawing({ [`i${String(p)}`]: size(p), [`i${String(q)}`]: size(q) }));
+        else if (kind < 7) s.cache.drop(key);
+        else if (kind === 7) s.cache.setPreferred([0, 16, 40, 100][next(4)] ?? 0);
+        else await s.answerOne(next(5) === 0, next(100));
+        expect(s.cache.bytes, `seed ${String(seed)} step ${String(step)}`).toBeLessThanOrEqual(bound);
+      }
+      for (let i = 0; i < 12; i++) s.cache.drop(`k${String(i)}`);
+      s.cache.setPreferred(0);
+      const full = drawing({ big: [64, 64], wide: [64, 32], tall: [32, 64] });
+      s.cache.upload('end', full);
+      await s.finish();
+      expect(s.sides(), `seed ${String(seed)}`).toEqual({ big: 64, wide: 64, tall: 64 });
+      expect(s.peak(), `seed ${String(seed)}`).toBeLessThanOrEqual(bound);
+    }
+  });
+
+  it('asks for at most the side the device takes', () => {
     const d = setup(undefined, 256);
     d.cache.upload('a', drawing({ big: [1024, 512] }));
     expect(d.asked[0]?.side).toBe(256);

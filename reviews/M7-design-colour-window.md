@@ -458,9 +458,21 @@ thread. `maxSide` is the least of the device's largest texture side, `display.bi
 what the cache has left. A larger image is reduced by an area average (premultiplied).
 
 **The cache.** Each canvas back end keeps one GPU texture per image that a resident drawing uses, and drops it with the
-last of them. The bound is 256 MiB a view. An image that would pass it is asked for at half the side, again until it
-fits, so the bound reduces detail and never the picture's presence. While an image is on its way, and when its answer is
-a refusal, its meshes draw in the mean colour.
+last of them. The bound is 256 MiB a view (as corrected by ruling G-34 item 4):
+- It counts what the device holds, an old texture until its replacement is in included, plus what is asked for. The
+  first build counted the side it last asked for, so replacing held images could pass the bound.
+- The images in use share three quarters of it. While their sizes come to more, the largest is halved in side (the last
+  used among equals), so the bound takes detail and never the picture. The first build gave all of it to the first
+  images and left a later one a flat colour, also when the others had gone.
+- The last quarter is the room in which an image is replaced while its old texture is still drawn. An image that gets
+  smaller is asked for first. The cost: four images of 4,096 by 4,096 are drawn as two at that side and two at half of
+  it, where the whole bound would have held all four; with all four held there would be no room to replace one, so each
+  change would show an image's mean colour for a moment.
+- A change of the images in use, or of `display.bitmapPreviewMaxSize`, shares it again, so detail comes back when room
+  does.
+- A failed load keeps the texture the image has, and its count. The next upload of a drawing that uses the image asks
+  again.
+While an image's first answer is on its way, or was a refusal, its meshes draw in the mean colour.
 
 **Sampling.** As the final renderer samples: premultiplied, linear between texel centres (nearest with
 `display.smoothBitmaps` off), repeated with Tile on; with Tile off the unit square alone is covered, its edge
