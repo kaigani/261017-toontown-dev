@@ -332,7 +332,7 @@ Where the code settles or differs from §4.1 to §4.6; the rest is as written th
   which functions to change names the others in `alsoChanged`.
 
 **Shadow and hit tests (§6, §7)**
-- `fx.shadowDegenerate {effectId}` is in `result.warnings` of the render and of `fx.renderList.get`'s build. No
+- `fx.shadowDegenerate {effectId}` is in `result.warnings` of the render and a warning of `fx.renderList.get`'s answer. No
   silhouette is drawn; the elements are.
 - An element whose colour transforms leave it an opacity of 0 is missed as a whole; any other by the alpha at the
   point (§7).

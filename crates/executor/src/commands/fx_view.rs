@@ -20,7 +20,7 @@ use super::fx::ranged;
 use super::inspect::{HitOut, hits_over};
 use super::render::{Quality, output_size, scene_param};
 use super::render_list::{self, Overrides, RenderList, Request};
-use super::render_tree::{Draw, Kind, Placed};
+use super::render_tree::{self, Draw, Kind, Placed};
 use super::timing::err;
 use crate::cx::Cx;
 
@@ -277,10 +277,21 @@ pub(crate) fn fx_render_list_get(cx: &mut Cx, p: RenderListParams) -> Result<Ren
     scoped(&list.draws, &mut ids);
     let mut worlds = std::collections::BTreeMap::new();
     for id in ids {
+        // Where the picture has the effect: displaced by the Shakes above it, as its elements are.
         let world = ev.world(&id, p.frame as f64).map_err(eval_error)?;
-        worlds.insert(id, world);
+        let shift = render_tree::shift_above(&doc, &mut ev, &id, p.frame as f64)?;
+        worlds.insert(id, render_list::moved_by(&world, shift));
     }
     drop(ev);
+    for w in &list.warnings {
+        let of = |k: &str| w.get(k).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let code = of("code");
+        let why = match code.as_str() {
+            "fx.shadowDegenerate" => "the shadow's transform flattens it to a line: no shadow is drawn",
+            _ => "an effect could not be drawn as it is set",
+        };
+        cx.warn(&code, why, vec![of("effectId")]);
+    }
     let mut rows = Rows { doc: &doc, list: &list, worlds, out: Vec::new() };
     rows.walk(&list.draws, false);
     Ok(RenderItems { items: rows.out })

@@ -188,6 +188,15 @@ fn a_shadow_is_one_shape_behind_its_elements() {
     assert_eq!(line(&h, 1, "final"), "Low Top");
     let warnings = picture(&h, 1).result["warnings"].clone();
     assert_eq!(warnings, json!([{ "code": "fx.shadowDegenerate", "effectId": fx }]));
+    // The list says so too (ruling G-35 item 6), and says nothing once the shadow has a shape again.
+    let list = || run(&h, "fx.renderList.get", json!({ "sceneId": INTRO, "frame": 1 })).warnings;
+    let w = list();
+    assert_eq!(
+        w.iter().map(|w| (w.code.as_str(), w.object_ids.clone())).collect::<Vec<_>>(),
+        [("fx.shadowDegenerate", vec![fx.clone()])]
+    );
+    ok(&h, "fx.dropShadow.transform.set", json!({ "effectId": fx, "reset": true }));
+    assert_eq!(list().len(), 0);
 }
 
 /// 06 §3.5: the edge spreads; nothing is cut at a box; a radius of 0 leaves the picture as it is.
@@ -784,4 +793,35 @@ fn one_account_holds_the_textures_read_and_the_transformed_ones() {
         tt_executor::hooks::set_held_texture_bound(0);
     }
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Ruling G-35 items 6 and 9: under a Shake an effect's place in the list and the shadow's derived matrix are where the
+/// picture has them: the matrix takes the element's place in the list to its shadow's.
+#[test]
+fn a_shadow_under_a_shake_reads_where_it_is_drawn() {
+    let (h, _) = squares();
+    let fx = over(&h, "dropShadow", "Shade", &["Low"], json!({ "colour": "#FF0000FF", "opacity": 50 }));
+    ok(&h, "fx.dropShadow.transform.set", json!({ "effectId": fx, "scale": { "x": 0.5, "y": 2 }, "skew": 20 }));
+    over(&h, "shake", "Jolt", &["Shade"], json!({ "axis": "xy", "amplitude": 3, "waveTime": 8 }));
+    let place =
+        |r: &Value| -> Vec<f64> { r["worldMatrix"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect() };
+    let mut moved = 0;
+    for frame in 1..=8 {
+        let rows = items(&h, frame, "final");
+        let top = row(&h, frame, "Top")["elementId"].clone();
+        let drawn: Vec<&Value> = rows.iter().filter(|r| r["drawingId"].is_string() && r["elementId"] != top).collect();
+        assert_eq!(drawn.len(), 2, "its shadow and itself");
+        let (shadow, own) = (place(drawn[0]), place(drawn[1]));
+        let scope = place(rows.iter().find(|r| r["kind"] == "scopeBegin").unwrap());
+        // The effect's own place has no transform: it is the displacement alone, and so is the element's.
+        assert_eq!((scope[3], scope[7]), (own[3], own[7]), "frame {frame}");
+        moved += usize::from(own[3].abs() + own[7].abs() > 0.05);
+        let m: Vec<f64> =
+            derived(&h, &fx, frame)["matrix"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        for (r, c) in (0..4).flat_map(|r| (0..4).map(move |c| (r, c))) {
+            let to: f64 = (0..4).map(|k| m[4 * r + k] * own[4 * k + c]).sum();
+            assert!((to - shadow[4 * r + c]).abs() < 1e-6, "frame {frame}, {r} {c}: {to} {}", shadow[4 * r + c]);
+        }
+    }
+    assert!(moved > 2, "the shake moves them");
 }

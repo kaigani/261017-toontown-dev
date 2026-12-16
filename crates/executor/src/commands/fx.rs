@@ -21,7 +21,7 @@ use tt_registry::{CommandError, codes, command};
 use super::anim_common::{ChannelEdit, eval_error, evaluator, frame_of};
 use super::fx_params::{FxType, Param, check_axes};
 use super::fx_values::{At, Frames, Fx, Given, Reading, effect_id, given, own_parameters, store, write, wrong_type};
-use super::render_tree::{Look, in_span, look, shadow_map};
+use super::render_tree::{Look, in_span, look, shadow_map, shift_above};
 use super::timing::{Budget, element, element_id, err, internal, scene_id, scene_of};
 use crate::cx::Cx;
 
@@ -455,7 +455,9 @@ fn derived(fx: &Fx, frame: f64) -> Result<Value, CommandError> {
             out.insert("add".into(), json!(transform.add.map(tidy)));
         }
         Look::Shadow(p) => {
-            let world: Mat4 = ev.world(&fx.id, frame).map_err(eval_error)?;
+            // The place the picture has it at: displaced by the Shakes above (06 §8.3: in scene space).
+            let shift = shift_above(&fx.doc, &mut ev, &fx.id, frame)?;
+            let world: Mat4 = super::render_list::moved_by(&ev.world(&fx.id, frame).map_err(eval_error)?, shift);
             out.insert("matrix".into(), json!(shadow_map(&world, &p.transform).map(|m| m.0.map(tidy).to_vec())));
             out.insert("parentColourTransformModeApplies".into(), json!(mode_applies(&mut ev, fx, frame)?));
         }
