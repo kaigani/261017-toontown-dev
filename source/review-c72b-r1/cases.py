@@ -190,7 +190,7 @@ async def run_case(t,n):
         await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.7)
         before={x['id'] for x in (await c('element.list',{}))['elements']};t.click('timeline.add');await asyncio.sleep(.5);after=(await c('element.list',{}))['elements'];t.rec('timelineAddResult',[x for x in after if x['id'] not in before]);t.rec('timelineToolbar',t.tree('timeline.toolbar'));L.key(0x5a,0x11,h=t.handle)
         t.click('timeline.row.'+t.ids['Bob'],right=True);t.rec('timelineRowMenu',t.tree('timeline.rowMenu'));t.click('timeline.rowMenu.timeline.row.add.blur');await asyncio.sleep(.5);t.rec('rowMenuCreated',await c('app.state.get',{}));L.key(0x5a,0x11,h=t.handle)
-        await c('window.panel.set',{'panelId':'exposureSheet','visible':True,'focus':True});await asyncio.sleep(.7)
+        await c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.7)
         t.click('xsheet.grid',right=True);t.rec('sheetContext',t.tree('xsheet'));await t.shot('sheetContext',None);L.key(0x1b,h=t.handle)
         await c('app.mode.set',{'mode':'drawing'})
         await c('view.active.set',{'viewId':'drawingView'});await c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await asyncio.sleep(.7)
