@@ -1018,7 +1018,8 @@ enum SelectionPage {
 pub fn properties_page(app: AppHandle, json: String) -> Result<Response, String> {
     use tauri::Emitter;
     let p: PropertiesPage = parse(&json)?;
-    app.emit(PROPERTIES_PAGE_EVENT, to_wire_json(&p).map_err(|e| error_json(&e))?).map_err(|e| internal(e.to_string()))?;
+    app.emit(PROPERTIES_PAGE_EVENT, to_wire_json(&p).map_err(|e| error_json(&e))?)
+        .map_err(|e| internal(e.to_string()))?;
     respond(&json!({}))
 }
 
@@ -1470,7 +1471,8 @@ mod tests {
             let p: PropertiesPage = parse(&json!({ "page": page }).to_string()).unwrap();
             assert_eq!(serde_json::to_value(&p).unwrap(), json!({ "page": page }));
         }
-        for bad in [json!({}), json!({ "page": null }), json!({ "page": "pen" }), json!({ "page": "element", "x": 1 })] {
+        for bad in [json!({}), json!({ "page": null }), json!({ "page": "pen" }), json!({ "page": "element", "x": 1 })]
+        {
             assert_eq!(code(&parse::<PropertiesPage>(&bad.to_string())).as_deref(), Some("arg.invalid"), "{bad}");
         }
     }
