@@ -631,10 +631,16 @@ class Table:
             " reachable: !!top && (top === e || e.contains(top))}; })()" % json.dumps(ident))
         return r
 
+    #: Whether the row that runs refuses a control which is not the top element at its centre (F-132), in place of the
+    #: keyboard's way in (a row's `strict`).
+    strict = False
+
     def click(self, ident: str) -> str:
         r = self.rect(ident)
         if not r or r.get("hidden"):
             raise RuntimeError(f"control absent or hidden: {ident}")
+        if not r["reachable"] and self.strict:
+            raise RuntimeError(f"control covered at its centre: {ident}")
         if not r["reachable"]:
             # Covered at its centre (a palette taller than the window): focused, then pressed with the real keyboard.
             front()
@@ -884,6 +890,7 @@ class Table:
             now = time.monotonic()
             phases.append([what, round(now - since, 2)])
             return now
+        self.strict = bool(r.get("strict"))
         try:
             await self.settle_dialogs()
             at = phase("settleDialogs", began)
@@ -5265,6 +5272,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.extend(await xsheet_rows(t, bob))
     # M7 C7.1b: the Colour panel (the colour family, ruling G-4).
     rows.extend(await colour_rows(t, bob))
+    # M7 C7.2b: the effects in the window (the effects family, ruling G-30).
+    rows.extend(await effects_rows(t, bob))
 
     # The undo step each command makes, for the rows defined here that name it (`undoOf`; M6 C6.3b's bone tool and
     # Animation menu rows): its label as the kernel declares it (`describe_command`'s `undoLabel`).
@@ -5325,7 +5334,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # M5 ruling E-81: the rows outside the table's list (the menus' bounds, the layout, the browser chrome, the jobs, the
     # recent hint, the load report) are the rest's; the sheet's job (and the scene's, M6 ruling F-8) closes the project
     # and judges its own rows' disabled states as the rest's does.
-    rest_share = share not in ("xsheet", "scene", "colour")
+    rest_share = share not in FAMILIES
     if rest_share and (not only or any("context menus" in o for o in only)):
         await menu_bounds_row(t, bob)
     if rest_share and (not only or any("Timeline" in o for o in only)):
@@ -9919,11 +9928,606 @@ async def colour_rows(t: Table, bob: str) -> list:
     return rows
 
 
+#: M7 C7.2b: the effect page's numbers (06 §3.2-§3.6; desktop/src/effects/effectModel.ts): its type and parameter, the
+#: name a row has, the text typed and its value, a text out of range, the parameters the row's effect has beside it, and
+#: the end of its slider.
+FX_NUMBERS = (
+    *(("colourTransform", f"mult{c}", f"Multiply {c}", "0.5", 0.5, "1.5", {}, (0, 1)) for c in ("Red", "Green", "Blue", "Alpha")),
+    *(("colourTransform", f"add{c}", f"Add {c}", "40", 40, "300", {}, (-255, 255)) for c in ("Red", "Green", "Blue", "Alpha")),
+    ("dropShadow", "opacity", "Opacity", "30", 30, "101", {"opacity": 60}, (0, 100)),
+    ("blur", "radius", "Radius", "12.5", 12.5, "101", {"radius": 30}, (0, 100)),
+    ("blur", "angle", "Angle", "90", 90, "361", {"radius": 30, "radial": False, "angle": 20}, (0, 360)),
+    ("shake", "waveTime", "Wave Time", "12", 12, "0", {"waveTime": 5}, (1, 60)),
+    ("shake", "decayHalfLifeFrames", "Half-life", "7.5", 7.5, "0", {"decayHalfLifeFrames": 20}, (0.1, 60)),
+    ("shake", "amplitude", "Amplitude", "1.5", 1.5, "101", {"amplitude": 10}, (0, 100)),
+)
+#: The parameters with a function of their own (06 §4.1).
+FX_ANIMATED = frozenset(p for _, p, *_ in FX_NUMBERS) - {"opacity", "waveTime", "decayHalfLifeFrames"}
+#: A Drop Shadow's place (06 §3.4): the field, its row's name, the text typed, what it sends, a text out of range.
+FX_SHADOW = (
+    ("x", "Offset X", "1.5", {"offset": {"x": 1.5, "y": 0}}, None),
+    ("y", "Offset Y", "-2", {"offset": {"x": 0, "y": -2}}, None),
+    ("scaleX", "Scale X", "2", {"scale": {"x": 2, "y": 1}}, None),
+    ("scaleY", "Scale Y", "0.5", {"scale": {"x": 1, "y": 0.5}}, None),
+    ("skew", "Skew", "20", {"skew": 20}, "95"),
+)
+
+
+async def effects_rows(t: Table, bob: str) -> list:
+    """Every commanded control of the effects in the window (M7 C7.2b; design note 5): the Effect tools palette, an
+    effect's page in Properties with its sliders, fields, keyframe buttons and function editor buttons, the preset grid
+    and its menus, the effect items of the Timeline's row menu and the renderer's options in Preferences. Every row is
+    the effects family's (`--share effects`, in the `colour gui` job, rulings G-4 and G-30) and starts from an effect of
+    its own over Bob's scene, on frames 1 to 24, at frame 5. The rows are `strict`: a control that is not the top element
+    at its centre fails its row (F-132). The choices of the preset dialogs are the D-44 rows'
+    (scripts/c43-d44-flows.py `effects_flows`)."""
+    rows: list = []
+    cmd = t.cmd
+    ctx: dict = {}
+    mcp = isinstance(t, McpTable)
+    page_tab = "the effect's page is the Properties panel's Element page, chosen by a tab, which only real input reaches"
+    agent_way = "; an agent sets the value with the command the row expects"
+
+    async def run(n, p):  # a step tolerated when it has nothing to do
+        return await e2e.run_cmd(t.s, n, p)
+
+    async def listed():
+        return (await cmd("fx.list", {})).get("effects") or []
+
+    async def own_presets():
+        found = (await cmd("fx.preset.list", {"source": "user"})).get("presets") or []
+        return {p["id"]: p["name"] for p in found}
+
+    def present(ident):
+        return bool(t.cdp.js("!!document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')" % json.dumps(ident)))
+
+    async def shown(ident, timeout=20.0):
+        # A wait for a state (D-45).
+        start = time.monotonic()
+        while time.monotonic() - start < timeout:
+            if (McpTable.node(await t.tree(), ident) is not None) if mcp else present(ident):
+                return True
+            await asyncio.sleep(0.2)
+        raise RuntimeError(f"the window does not show {ident}")
+
+    async def cleared():
+        for e in await listed():
+            await run("element.delete", {"elementIds": [e["id"]]})
+        left = await listed()
+        if left:
+            raise RuntimeError(f"the effects were not removed: {left}")
+        for p in await own_presets():
+            await cmd("fx.preset.delete", {"presetId": p, "confirm": True})
+        await run("window.panel.set", {"panelId": "functionEditor", "visible": False})
+        await cmd("fx.allEffects.set", {"enabled": True})
+        await cmd("timeline.effectParameterRows.set", {"visible": True})
+        await cmd("app.context.set", {"elementId": bob, "frame": 5})
+
+    def effect(type_, params=None, keys=(), loops=None, page=True, preset=None):
+        """The row's effect `ctx["fx"]`, current at frame 5, with its page in front; `preset`: its parameters saved as
+        one, the effect then given these others."""
+        async def go():
+            await cleared()
+            made = await cmd("fx.create", {"type": type_, "name": "D39 Effect", "startFrame": 1, "duration": 24,
+                                           **({"params": params} if params else {}), **({"loops": loops} if loops else {})})
+            ctx["fx"] = (made.get("effectIds") or [None])[0]
+            for f in keys:
+                await cmd("fx.keyframe.add", {"effectId": ctx["fx"], "frame": f})
+            if preset is not None:
+                saved = await cmd("fx.preset.create", {"name": "D39 Soft", "effectId": ctx["fx"]})
+                ctx["preset"] = saved.get("presetId")
+                await cmd("fx.params.set", {"effectId": ctx["fx"], "values": preset, "frame": 5})
+            await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 5})
+            if page:
+                await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+                await asyncio.sleep(0.4)
+                t.click("properties.page.element")
+                await shown("properties.effect")
+                if preset is not None:
+                    await shown(f"properties.effect.presets.{ctx['preset']}")
+            await asyncio.sleep(0.5)
+        return go
+
+    async def state():
+        effects = await listed()
+        app = await cmd("app.state.get", {})
+        rows_ = (await cmd("fx.paramRows.get", {})).get("effects") or []
+        out = {"effects": sorted((e["id"], e.get("type")) for e in effects), "current": (app.get("element") or {}).get("id")
+               if isinstance(app.get("element"), dict) else app.get("element"), "frame": app.get("frame"),
+               "inViews": (await cmd("fx.allEffects.get", {})).get("enabled"),
+               "rows": {r["effectId"]: r.get("visible") for r in rows_}, "presets": await own_presets()}
+        if any(e["id"] == ctx.get("fx") for e in effects):
+            g = await cmd("fx.get", {"effectId": ctx["fx"]})
+            at = await cmd("fx.params.get", {"effectId": ctx["fx"], "frame": 5})
+            out.update({"values": at.get("values") or {}, "key": at.get("isKeyframe"), "loops": g.get("loops"),
+                        "dynamic": {k: len((d or {}).get("keyframes") or []) for k, d in (g.get("dynamic") or {}).items()}})
+        curve = (await run("anim.functionEditor.get", {})).get("result") or {}
+        out["curve"] = [curve.get("nodeId"), curve.get("channel")]
+        return out
+
+    base = {"state": state, "family": "effects", "disabled": None, "strict": True}
+    on_page = {**base, "action": ("none",), "osOnly": True, "mcpReason": page_tab + agent_way}
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+
+    # ----- the Effect tools palette (06 §2.5, §2.8, §2.9; design note 5 §3) --------------------------------------------
+    def palette(*steps):
+        async def go():
+            await cleared()
+            for s in steps:
+                await s()
+            await cmd("window.toolbar.set", {"toolbarId": "effectTools", "visible": True, "floating": False})
+            await shown("effectTools.blur")
+            await asyncio.sleep(0.5)
+        return go
+
+    def made_and_current(type_):
+        # The window makes the new effect the current element and shows its page (design note 5 §3).
+        def match(sent, _before):
+            first = {"command": "fx.create", "params": {"type": type_}}
+            if mcp:
+                return sent == [first]
+            return (len(sent) == 2 and sent[0] == first and sent[1].get("command") == "element.current.set")
+        return match
+
+    def one_more(type_):
+        def effect_(b, a, _k):
+            new = [e for e in a["effects"] if e not in b["effects"]]
+            return (len(new) == 1 and new[0][1] == type_
+                    and (mcp or (a["current"] == new[0][0] and present("properties.effect"))))
+        return effect_
+
+    for type_, label in (("colourTransform", "Colour Transform"), ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"),
+                         ("blur", "Blur"), ("shake", "Shake")):
+        rows.append({**base, "name": f"Effect tools › {label}", "spec": f"{spec_line('fx.create')}; 06 §2.5",
+                     "action": ("dom", f"effectTools.{type_}"), "expect": ("fx.create", {"type": type_}),
+                     "sentMatch": made_and_current(type_), "undoOf": "fx.create", "setup": palette(),
+                     "effect": one_more(type_), "wait": 1.5, "disabled": ("dom", f"effectTools.{type_}")})
+    rows.append({**base, "name": "Effect tools › Effects in Views", "spec": f"{spec_line('fx.allEffects.set')}; 06 §2.9",
+                 "action": ("dom", "effectTools.allEffects"),
+                 "expect": lambda b: ("fx.allEffects.set", {"enabled": not b["inViews"]}), "label": None, "toggle": True,
+                 "setup": palette(), "effect": lambda b, a, k: a["inViews"] is (not b["inViews"]),
+                 "disabled": ("dom", "effectTools.allEffects")})
+    rows.append({**base, "name": "Effect tools › Parameter Rows",
+                 "spec": f"{spec_line('timeline.effectParameterRows.set')}; 06 §2.8",
+                 "action": ("dom", "effectTools.parameterRows"),
+                 "expect": lambda b: ("timeline.effectParameterRows.set", {"elementId": ctx["fx"],
+                                                                           "visible": not b["rows"][ctx["fx"]]}),
+                 "label": None, "toggle": True, "setup": palette(effect("clipping", page=False)),
+                 "effect": lambda b, a, k: a["rows"][ctx["fx"]] is (not b["rows"][ctx["fx"]]),
+                 "disabled": ("dom", "effectTools.parameterRows")})
+
+    # ----- the numbers: a slider, its field, its function editor button (06 §2.11, §3; design note 5 §5.1) -------------
+    def slider_at(ident, to=None):
+        """Screen points of the slider's thumb now and at `to` (a share of its way)."""
+        r = t.cdp.js(
+            "(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']'); if (!e) return null;"
+            " e.scrollIntoView({block: 'center', inline: 'nearest'}); const b = e.getBoundingClientRect();"
+            " const part = (Number(e.value) - Number(e.min)) / (Number(e.max) - Number(e.min));"
+            " const thumb = 16, way = b.width - thumb, y = b.y + b.height / 2;"
+            " const at = (s) => b.x + thumb / 2 + s * way, x = at(part);"
+            " const top = document.elementFromPoint(x, y);"
+            " return {x, y, to: at(%s), width: b.width, value: Number(e.value), dpr: window.devicePixelRatio || 1,"
+            " disabled: e.disabled, reachable: top === e}; })()" % (json.dumps(ident), json.dumps(to if to is not None else 0.5)))
+        if not r or r["disabled"] or not r["reachable"]:
+            raise RuntimeError(f"the slider {ident} is absent, disabled or covered: {r}")
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        return ((origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"]), (origin.x + r["to"] * r["dpr"], origin.y + r["y"] * r["dpr"]))
+
+    def slid(param, to, held=None, release=True):
+        """The slider's thumb pressed and moved in eight steps; nothing is sent while the button is down; `held` runs
+        then. The button is let go whatever happens."""
+        ident = f"properties.effect.{param}.slider"
+
+        async def flow():
+            (x0, y0), (x1, y1) = slider_at(ident, to)
+            u32.SetCursorPos(int(x0), int(y0))
+            time.sleep(0.15)
+            e6._send_button(True)
+            try:
+                for i in range(1, 9):
+                    time.sleep(0.04)
+                    u32.SetCursorPos(int(x0 + (x1 - x0) * i / 8), int(y0 + (y1 - y0) * i / 8))
+                await asyncio.sleep(0.3)
+                early = person_sent(t)
+                if early:
+                    raise RuntimeError(f"sent while the button was down: {early}")
+                if held:
+                    await held()
+            finally:
+                e6._send_button(False)
+            return f"a real drag of {ident} to {to:.2f} of its way; nothing sent before the release"
+        return flow
+
+    def params_of(param, value):
+        return {"effectId": ctx["fx"], "frame": 5, "values": {param: value}}
+
+    def slid_once(param, lo, hi, to):
+        def match(sent, before):
+            if len(sent) != 1 or sent[0].get("command") != "fx.params.set":
+                return False
+            v = ((sent[0].get("params") or {}).get("values") or {}).get(param)
+            return (num(v) and sent[0]["params"] == params_of(param, v) and v != before["values"].get(param)
+                    and abs((v - lo) / (hi - lo) - to) <= 0.06)
+        return match
+
+    def clicked(ident):
+        async def flow():
+            return f"{t.click(ident)} on {ident}"
+        return flow
+
+    def typed(ident, text):
+        async def flow():
+            t.click(ident)
+            key(0x41, 0x11)
+            type_text(text)
+            key(0x0D)
+            return f"a real click on {ident}, {text!r} typed over its text, Enter"
+        return flow
+
+    def refused(ident, retained):
+        """D-61: the field shows the value it had and says why."""
+        got = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                       " return e ? {value: e.value, problem: e.dataset.ttProblem ?? null} : null; })()" % json.dumps(ident))
+        return bool(got) and got["problem"] is not None and _same_number(got["value"], retained)
+
+    async def no_curve():
+        await run("window.panel.set", {"panelId": "functionEditor", "visible": False})
+
+    set_spec = f"{spec_line('fx.params.set')}; 06 §2.11"
+    for type_, param, label, text, value, bad, start, (lo, hi) in FX_NUMBERS:
+        ident = f"properties.effect.{param}"
+        to = 0.3 if param != "opacity" else 0.25
+        rows.append({**on_page, "name": f"Effect page › {label} (slider)", "spec": f"{set_spec}, §3",
+                     "custom": slid(param, to), "setup": effect(type_, start), "expect": ("fx.params.set", {}),
+                     "sentMatch": slid_once(param, lo, hi, to), "undoOf": "fx.params.set",
+                     "effect": (lambda p_, l_, h_, w_: lambda b, a, k: num(a["values"].get(p_))
+                                and a["values"][p_] != b["values"][p_]
+                                and abs((a["values"][p_] - l_) / (h_ - l_) - w_) <= 0.06)(param, lo, hi, to)})
+        rows.append({**on_page, "name": f"Effect page › {label} (typed)", "spec": f"{set_spec}, §3",
+                     "custom": typed(ident, text), "setup": effect(type_, start),
+                     "expect": (lambda p_, v_: lambda b: ("fx.params.set", params_of(p_, v_)))(param, value),
+                     "undoOf": "fx.params.set",
+                     "effect": (lambda p_, v_: lambda b, a, k: a["values"].get(p_) == v_ != b["values"].get(p_))(param, value)})
+        for kind, wrong in (("invalid", "abc"), ("out of range", bad)):
+            rows.append({**on_page, "name": f"Effect page › {label} ({kind})", "spec": f"{set_spec}, §3; D-61",
+                         "custom": typed(ident, wrong), "setup": effect(type_, start), "expect": None, "label": None,
+                         "effect": (lambda i_, p_: lambda b, a, k: a == b and refused(i_, b["values"].get(p_)))(ident, param)})
+        if param in FX_ANIMATED:
+            rows.append({**on_page, "name": f"Effect page › {label} (function editor)",
+                         "spec": f"{spec_line('anim.functionEditor.open')}; 06 §4.1",
+                         "custom": clicked(f"{ident}.function"), "setup": effect(type_, start),
+                         "expect": ("anim.functionEditor.open", {}), "label": None, "wait": 1.2, "after": no_curve,
+                         "sentMatch": (lambda p_: lambda sent, b: sent == [
+                             {"command": "anim.functionEditor.open", "params": {"nodeId": ctx["fx"], "channel": p_}},
+                             {"command": "window.panel.set", "params": {"panelId": "functionEditor", "visible": True}}])(param),
+                         "effect": (lambda p_: lambda b, a, k: a["curve"] == [ctx["fx"], p_]
+                                    and present("functionEditor"))(param)})
+
+    # Escape while the slider is held gives the value back; another's change of the same value meanwhile ends the drag
+    # with a line under it (E-23): nothing is sent by either.
+    async def escape_held():
+        key(0x1B)
+        await asyncio.sleep(0.3)
+    rows.append({**on_page, "name": "Effect page › Radius (slider, Escape)", "spec": f"{set_spec}; D-53",
+                 "custom": slid("radius", 0.7, escape_held), "setup": effect("blur", {"radius": 30}), "expect": None,
+                 "label": None, "effect": lambda b, a, k: a == b})
+
+    async def agent_changes():
+        await cmd("fx.params.set", {"effectId": ctx["fx"], "values": {"radius": 55}, "frame": 5})
+        await asyncio.sleep(0.8)
+    rows.append({**on_page, "name": "Effect page › Radius (slider, the value changed meanwhile)",
+                 "spec": f"{set_spec}; E-23", "custom": slid("radius", 0.7, agent_changes),
+                 "setup": effect("blur", {"radius": 30}), "expect": None,
+                 "expectSteps": [["Change Effect Parameters", "agent"]],
+                 "effect": lambda b, a, k: a["values"]["radius"] == 55 and present("properties.effect.radius.slider.problem")})
+
+    # ----- the boxes, the lists and the colour (06 §3.2-§3.6) ----------------------------------------------------------
+    for type_, param, label in (("colourTransform", "flatten", "Flatten"), ("clipping", "inverted", "Inverted"),
+                                ("dropShadow", "hideElements", "Hide Elements"), ("blur", "radial", "All directions")):
+        rows.append({**on_page, "name": f"Effect page › {label}", "spec": f"{set_spec}, §3", "toggle": True,
+                     "custom": clicked(f"properties.effect.{param}"), "setup": effect(type_),
+                     "expect": (lambda p_: lambda b: ("fx.params.set", params_of(p_, not b["values"][p_])))(param),
+                     "undoOf": "fx.params.set",
+                     "effect": (lambda p_: lambda b, a, k: a["values"][p_] is (not b["values"][p_]))(param)})
+    for type_, param, label, options, start in (
+            ("shake", "axis", "Axis", (("x", "EW"), ("y", "NS"), ("xy", "EW and NS"), ("z", "FB"), ("xyz", "EW, NS and FB")), "y"),
+            ("dropShadow", "parentColourTransformMode", "Parent colour transform",
+             (("drawingsOnly", "Drawings only"), ("drawingsAndShadow", "Drawings and shadow"), ("shadowOnly", "Shadow only")),
+             "drawingsAndShadow")):
+        for value, choice in options:
+            other = start if value != start else options[0][0]
+            rows.append({**on_page, "name": f"Effect page › {label}: {choice}", "spec": f"{set_spec}, §3",
+                         "action": ("select", f"properties.effect.{param}", value),
+                         "setup": effect(type_, {param: other}),
+                         "expect": (lambda p_, v_: lambda b: ("fx.params.set", params_of(p_, v_)))(param, value),
+                         "undoOf": "fx.params.set",
+                         "effect": (lambda p_, v_: lambda b, a, k: a["values"][p_] == v_ != b["values"][p_])(param, value)})
+
+    async def shadow_red():
+        t.click("properties.effect.colour")
+        await shown("colourChooser.field.r")
+        await asyncio.sleep(0.3)
+        t.click("colourChooser.field.r")
+        key(0x24)
+        key(0x23, 0x10)  # Home, Shift+End: the field's text selected
+        type_text("255")
+        key(0x09)
+        await asyncio.sleep(0.4)
+        t.click("colourChooser.ok")
+        return "a real click on the colour's chip, R typed 255 and Tab, a real click on the chooser's OK"
+    hexa = lambda v: str(v or "").upper()[:7]  # noqa: E731
+    rows.append({**on_page, "name": "Effect page › Colour", "spec": f"{set_spec}, §3.4", "custom": shadow_red,
+                 "setup": effect("dropShadow", {"colour": "#102030"}), "expect": ("fx.params.set", {}),
+                 "sentMatch": lambda sent, b: len(sent) == 1 and sent[0] == {
+                     "command": "fx.params.set", "params": params_of("colour", (((sent[0].get("params") or {}).get("values")
+                                                                                 or {}).get("colour")))}
+                 and hexa(sent[0]["params"]["values"]["colour"]) == "#FF2030",
+                 "undoOf": "fx.params.set",
+                 "effect": lambda b, a, k: hexa(b["values"]["colour"]) == "#102030" and hexa(a["values"]["colour"]) == "#FF2030"})
+
+    # ----- a shadow's place (06 §3.4; design note 5 §6) ----------------------------------------------------------------
+    move_spec = f"{spec_line('fx.dropShadow.transform.set')}; 06 §3.4"
+    moved = lambda b, a, k: a["values"]["transform"] != b["values"]["transform"]  # noqa: E731
+    for part, label, text, sends, bad in FX_SHADOW:
+        ident = f"properties.effect.transform.{part}"
+        rows.append({**on_page, "name": f"Effect page › {label} (typed)", "spec": move_spec, "custom": typed(ident, text),
+                     "setup": effect("dropShadow", {"transform": {"xAxis": {"x": 1, "y": 0}, "yAxis": {"x": 0, "y": 1},
+                                                                  "origin": {"x": 0, "y": 0}}}),
+                     "expect": (lambda s_: lambda b: ("fx.dropShadow.transform.set", {"effectId": ctx["fx"], **s_}))(sends),
+                     "undoOf": "fx.dropShadow.transform.set", "effect": moved})
+        for kind, wrong in (("invalid", "abc"), ("out of range", bad)) if bad else ():
+            rows.append({**on_page, "name": f"Effect page › {label} ({kind})", "spec": f"{move_spec}; D-61",
+                         "custom": typed(ident, wrong), "setup": effect("dropShadow", {"transform": {
+                             "xAxis": {"x": 1, "y": 0}, "yAxis": {"x": 0, "y": 1}, "origin": {"x": 0, "y": 0}}}),
+                         "expect": None, "label": None,
+                         "effect": (lambda i_: lambda b, a, k: a == b and refused(i_, 0))(ident)})
+    rows.append({**on_page, "name": "Effect page › Reset Position", "spec": move_spec,
+                 "custom": clicked("properties.effect.transform.reset"),
+                 "setup": effect("dropShadow", {"transform": {"xAxis": {"x": 2, "y": 0}, "yAxis": {"x": 0, "y": 2},
+                                                              "origin": {"x": 3, "y": 1}}}),
+                 "expect": lambda b: ("fx.dropShadow.transform.set", {"effectId": ctx["fx"], "reset": True}),
+                 "undoOf": "fx.dropShadow.transform.set", "effect": moved})
+
+    # ----- the keyframe buttons and the loops (06 §2.6, §4.1) ----------------------------------------------------------
+    rows.append({**on_page, "name": "Effect page › Add Keyframe", "spec": f"{spec_line('fx.keyframe.add')}; 06 §4.1",
+                 "custom": clicked("properties.effect.key"), "setup": effect("blur"),
+                 "expect": lambda b: ("fx.keyframe.add", {"effectId": ctx["fx"], "frame": 5}), "undoOf": "fx.keyframe.add",
+                 "effect": lambda b, a, k: b["key"] is False and a["key"] is True})
+    rows.append({**on_page, "name": "Effect page › Remove Keyframe", "spec": f"{spec_line('fx.keyframe.remove')}; 06 §4.1",
+                 "custom": clicked("properties.effect.key"), "setup": effect("blur", keys=(5, 9)),
+                 "expect": lambda b: ("fx.keyframe.remove", {"effectId": ctx["fx"], "frame": 5}),
+                 "undoOf": "fx.keyframe.remove", "effect": lambda b, a, k: b["key"] is True and a["key"] is False})
+    for ident, label, to in (("previous", "Previous keyframe", 2), ("next", "Next keyframe", 9)):
+        rows.append({**on_page, "name": f"Effect page › {label}", "spec": f"{spec_line('timeline.currentFrame.set')}; 06 §4.1",
+                     "custom": clicked(f"properties.effect.key.{ident}"), "setup": effect("blur", keys=(2, 9)),
+                     "expect": ("timeline.currentFrame.set", {"frame": to}), "label": None,
+                     "effect": (lambda f_: lambda b, a, k: b["frame"] == 5 and a["frame"] == f_)(to)})
+    loop = {"spec": f"{spec_line('anim.loop.set')}; 06 §2.6", "setup": effect("blur")}
+    rows.append({**on_page, **loop, "name": "Effect page › Loops (typed)", "custom": typed("properties.effect.loops", "3"),
+                 "expect": lambda b: ("anim.loop.set", {"nodeId": ctx["fx"], "loops": 3}), "undoOf": "anim.loop.set",
+                 "effect": lambda b, a, k: b["loops"] == 1 and a["loops"] == 3})
+    for kind, wrong in (("invalid", "abc"), ("out of range", "1000")):
+        rows.append({**on_page, **loop, "name": f"Effect page › Loops ({kind})",
+                     "custom": typed("properties.effect.loops", wrong), "expect": None, "label": None,
+                     "effect": lambda b, a, k: a == b and refused("properties.effect.loops", 1)})
+
+    # ----- the presets (06 §3.7; design note 5 §5.3): a click, the two menus and the system's file choice --------------
+    soft = effect("blur", {"radius": 20}, preset={"radius": 5})
+    applied = {"expect": lambda b: ("fx.preset.apply", {"presetId": ctx["preset"], "effectId": ctx["fx"]}),
+               "undoOf": "fx.preset.apply", "setup": soft, "spec": f"{spec_line('fx.preset.apply')}; 06 §3.7",
+               "effect": lambda b, a, k: b["values"]["radius"] == 5 and a["values"]["radius"] == 20}
+    preset_button = lambda: f"properties.effect.presets.{ctx['preset']}"  # noqa: E731
+    menu_item = lambda i: f"properties.effect.presets.contextMenu.{i}"  # noqa: E731
+    rows.append({**on_page, **applied, "name": "Effect page › a preset (click)", "action": lambda: ("dom", preset_button())})
+    rows.append({**on_page, **applied, "name": "Preset menu › Apply",
+                 "action": lambda: ("context", preset_button(), menu_item("apply"))})
+
+    picker = ("the system file choice is the operating system's own dialog (a typed path), which only real input "
+              "reaches; an agent passes the path as the command's parameter")
+
+    def same_file(a, b):
+        return a is not None and os.path.normcase(os.path.abspath(str(a))) == os.path.normcase(os.path.abspath(str(b)))
+
+    def typed_file(path):
+        async def go():
+            await asyncio.sleep(1.5)
+            type_path(path)
+            key(0x0D)
+            await asyncio.sleep(1.0)
+        return go
+
+    async def from_grid_menu(item):
+        """The grid's own menu: a real click on its button, then on the item once its availability has answered."""
+        t.click("properties.effect.presets.menu")
+        start = time.monotonic()
+        while time.monotonic() - start < 10.0:
+            if t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.getAttribute('aria-disabled') ?? null"
+                        % json.dumps(menu_item(item))) == "false":
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise RuntimeError(f"the presets menu does not offer {item}")
+        await asyncio.sleep(0.4)
+        t.click(menu_item(item))
+
+    file_of = lambda name: t.work / name  # noqa: E731
+
+    def without(name, then):
+        async def go():
+            file_of(name).unlink(missing_ok=True)
+            await then()
+        return go
+
+    def exported(name):
+        def match(sent, _b):
+            q = (sent[0].get("params") or {}) if len(sent) == 1 else {}
+            return (len(sent) == 1 and sent[0].get("command") == "fx.preset.export" and q.get("presetIds") == [ctx["preset"]]
+                    and q.get("overwrite") is True and same_file(q.get("path"), file_of(name)))
+        return match
+
+    def holds_preset(name):
+        return lambda b, a, k: file_of(name).exists() and "D39 Soft" in file_of(name).read_text(encoding="utf-8")
+
+    files = {**on_page, "mcpReason": picker, "wait": 1.5, "label": None}
+    rows.append({**files, "name": "Preset menu › Export…", "spec": f"{spec_line('fx.preset.export')}; 06 §3.7",
+                 "action": lambda: ("context", preset_button(), menu_item("export")),
+                 "setup": without("d39-preset.json", soft), "post_click": typed_file(file_of("d39-preset.json")),
+                 "expect": ("fx.preset.export", {}), "sentMatch": exported("d39-preset.json"),
+                 "effect": holds_preset("d39-preset.json")})
+
+    async def export_all():
+        await from_grid_menu("exportAll")
+        await typed_file(file_of("d39-presets.json"))()
+        return "real clicks on the presets menu and Export All of Mine…, a typed path and Enter in the system's dialog"
+    rows.append({**files, "name": "Presets menu › Export All of Mine…", "spec": f"{spec_line('fx.preset.export')}; 06 §3.7",
+                 "custom": export_all, "setup": without("d39-presets.json", soft), "expect": ("fx.preset.export", {}),
+                 "sentMatch": exported("d39-presets.json"), "effect": holds_preset("d39-presets.json")})
+
+    async def on_file_only():
+        await soft()
+        await cmd("fx.preset.export", {"presetIds": [ctx["preset"]], "path": str(file_of("d39-import.json")), "overwrite": True})
+        await cmd("fx.preset.delete", {"presetId": ctx["preset"], "confirm": True})
+        await asyncio.sleep(0.5)
+
+    async def import_file():
+        await from_grid_menu("import")
+        await typed_file(file_of("d39-import.json"))()
+        return "real clicks on the presets menu and Import…, a typed path and Enter in the system's dialog"
+    rows.append({**files, "name": "Presets menu › Import…", "spec": f"{spec_line('fx.preset.import')}; 06 §3.7",
+                 "custom": import_file, "setup": on_file_only, "expect": ("fx.preset.import", {}),
+                 "sentMatch": lambda sent, b: len(sent) == 1 and sent[0].get("command") == "fx.preset.import"
+                 and list(sent[0].get("params") or {}) == ["path"] and same_file(sent[0]["params"]["path"], file_of("d39-import.json")),
+                 "effect": lambda b, a, k: not b["presets"] and list(a["presets"].values()) == ["D39 Soft"]})
+
+    # ----- the Timeline's row menu (06 §2.8, §4.1; design note 5 §4), in both forms -------------------------------------
+    def on_row(type_, **kw):
+        async def go():
+            await effect(type_, page=False, **kw)()
+            await cmd("window.panel.set", {"panelId": "timeline", "visible": True, "focus": True})
+            await shown(f"timeline.row.{ctx['fx']}")
+            await asyncio.sleep(0.5)
+        return go
+
+    def row_item(item):
+        return lambda: ("context", f"timeline.row.{ctx['fx']}", f"timeline.rowMenu.timeline.row.{item}", None)
+    rows.append({**base, "name": "Timeline row menu › Add Keyframe (an effect)", "spec": f"{spec_line('fx.keyframe.add')}; 06 §4.1",
+                 "action": row_item("addEffectKey"), "setup": on_row("blur"), "undoOf": "fx.keyframe.add",
+                 "expect": lambda b: ("fx.keyframe.add", {"effectId": ctx["fx"], "frame": 5}),
+                 "effect": lambda b, a, k: b["key"] is False and a["key"] is True})
+    rows.append({**base, "name": "Timeline row menu › Remove Keyframe (an effect)",
+                 "spec": f"{spec_line('fx.keyframe.remove')}; 06 §4.1",
+                 "action": row_item("removeEffectKey"), "setup": on_row("blur", keys=(5, 9)), "undoOf": "fx.keyframe.remove",
+                 "expect": lambda b: ("fx.keyframe.remove", {"effectId": ctx["fx"], "frame": 5}),
+                 "effect": lambda b, a, k: b["key"] is True and a["key"] is False})
+    rows.append({**base, "name": "Timeline row menu › Function Editor (an effect)",
+                 "spec": f"{spec_line('anim.functionEditor.open')}; 06 §4.1",
+                 "action": row_item("functionEditor"), "setup": on_row("blur"), "label": None,
+                 "expect": lambda b: ("anim.functionEditor.open", {"nodeId": ctx["fx"], "channel": "radius"}),
+                 "effect": lambda b, a, k: a["curve"] == [ctx["fx"], "radius"], "after": no_curve})
+    rows.append({**base, "name": "Timeline row menu › Show Effect Parameters",
+                 "spec": f"{spec_line('timeline.effectParameterRows.set')}; 06 §2.8",
+                 "action": row_item("effectParameters"), "setup": on_row("clipping"), "label": None, "toggle": True,
+                 "expect": lambda b: ("timeline.effectParameterRows.set", {"elementId": ctx["fx"],
+                                                                           "visible": not b["rows"][ctx["fx"]]}),
+                 "effect": lambda b, a, k: a["rows"][ctx["fx"]] is (not b["rows"][ctx["fx"]])})
+
+    # ----- Preferences › Display, Final pictures (06 §6.9; design note 5 §5.4): staged, sent at OK as one command -------
+    RENDERER = {"overlayBuffering": True, "finalHighQualityTextures": True, "finalTextureCacheMB": 1024, "previewCacheMB": 200}
+
+    async def renderer_known():
+        await cmd("fx.renderer.options.set", {"values": RENDERER})
+
+    async def renderer():
+        values = (await cmd("fx.renderer.options.get", {})).get("values") or {}
+        return {k: values.get(k) for k in RENDERER}
+
+    left: dict = {}
+
+    def in_preferences(edit, what):
+        async def flow():
+            choose_menu(["File", "Preferences"])
+            await shown("preferences.category.display")
+            t.click("preferences.category.display")
+            await shown("preferences.renderer.overlayBuffering")
+            # Opening the dialog is the menu item's own command (its own row): the row records what OK sends.
+            t.clear()
+            await edit()
+            await asyncio.sleep(0.3)
+            t.click("preferences.submit")
+            return f"real input in Preferences › Display ({what}), then OK"
+        return flow
+
+    def typed_there(ident, text):
+        async def edit():
+            t.click(ident)
+            key(0x41, 0x11)
+            type_text(text)
+            key(0x09)
+            await asyncio.sleep(0.3)
+            left[ident] = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                                   " return e ? {value: e.value, problem: e.dataset.ttProblem ?? null} : null; })()" % json.dumps(ident))
+        return edit
+
+    def clicked_there(ident):
+        async def edit():
+            t.click(ident)
+        return edit
+
+    prefs = {**base, "spec": f"{spec_line('fx.renderer.options.set')}; 06 §6.9", "action": ("none",), "osOnly": True,
+             "mcpReason": "the options are staged in the Preferences dialog and sent by its OK", "setup": renderer_known,
+             "state": renderer, "undoOf": "fx.renderer.options.set", "after": renderer_known, "wait": 1.2}
+    for name in ("overlayBuffering", "finalHighQualityTextures"):
+        rows.append({**prefs, "name": f"Preferences › Display › {name}",
+                     "custom": in_preferences(clicked_there(f"preferences.renderer.{name}"), name),
+                     "expect": ("fx.renderer.options.set", {"values": {name: False}}),
+                     "effect": (lambda n_: lambda b, a, k: b[n_] is True and a[n_] is False)(name)})
+    for name, text, value in (("finalTextureCacheMB", "512", 512), ("previewCacheMB", "300", 300)):
+        ident = f"preferences.renderer.{name}"
+        rows.append({**prefs, "name": f"Preferences › Display › {name}", "custom": in_preferences(typed_there(ident, text), name),
+                     "expect": ("fx.renderer.options.set", {"values": {name: value}}),
+                     "effect": (lambda n_, v_: lambda b, a, k: a[n_] == v_ != b[n_])(name, value)})
+        for kind, wrong in (("invalid", "abc"), ("out of range", "10")):
+            rows.append({**prefs, "name": f"Preferences › Display › {name} ({kind})",
+                         "custom": in_preferences(typed_there(ident, wrong), name), "expect": None, "undoOf": None, "label": None,
+                         "effect": (lambda i_, n_: lambda b, a, k: a == b and (left.get(i_) or {}).get("problem") is not None
+                                    and _same_number((left.get(i_) or {}).get("value"), b[n_]))(ident, name)})
+
+    # ----- the agent popover (ruling G-39 item 3): Escape closes it, and it is no wider than it may be ------------------
+    async def popover_escape():
+        if not present("agent.popover"):
+            t.click("agent.toggle")
+        await shown("agent.popover")
+        box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"agent.popover\"]').getBoundingClientRect();"
+                       " return [b.left, b.width, window.innerWidth]; })()")
+        if box[0] < 0 or box[0] + box[1] > box[2] or box[1] > 482:
+            raise RuntimeError(f"the agent popover is wider than it may be, or outside the window: {box}")
+        key(0x1B)
+        return "a real click on the agent indicator, then a real Escape"
+    rows.append({**base, "name": "agent indicator › Escape closes its popover", "spec": "11 §6.4; ruling G-39 item 3",
+                 "action": ("none",), "custom": popover_escape, "setup": cleared, "expect": None, "label": None, "osOnly": True,
+                 "mcpReason": "the popover is opened by a click and closed by a key, which only real input reaches",
+                 "effect": lambda b, a, k: a == b and not present("agent.popover")})
+
+    async def back_to_bob():
+        await cleared()
+        await cmd("window.toolbar.set", {"toolbarId": "effectTools", "visible": False})
+        await cmd("app.context.set", {"elementId": bob, "frame": 1})
+    rows.append({"name": "Effects › fixture back to Bob alone", "spec": "D-60 item 3", "skip": True, "setup": back_to_bob,
+                 "family": "effects"})
+    return rows
+
+
+#: The families with a share of their own.
+FAMILIES = ("xsheet", "scene", "colour", "effects")
+
+
 def share_of(r: dict) -> str:
-    """The CI job a row runs in (M5 ruling E-81; M6 ruling F-8; M7 ruling G-4): its family's (`xsheet`, `scene`,
-    `colour`), else `rest`."""
+    """The CI job a row runs in (M5 ruling E-81; M6 ruling F-8; M7 rulings G-4, G-30): its family's (`FAMILIES`), else
+    `rest`."""
     family = r.get("family")
-    return family if family in ("xsheet", "scene", "colour") else "rest"
+    return family if family in FAMILIES else "rest"
 
 
 async def share_check(t: Table, rows: list, share: str, only: set) -> None:
@@ -9934,7 +10538,7 @@ async def share_check(t: Table, rows: list, share: str, only: set) -> None:
     if only:
         return
     cov39 = _load("c43d39coverage", "c43_d39_coverage.py")
-    keys = (*("xsheet", "scene", "colour"), "rest")
+    keys = (*FAMILIES, "rest")
     shares = {k: {r["name"] for r in rows if share_of(r) == k and not r.get("skip")} for k in keys}
     both = sorted(set().union(*(shares[a] & shares[b] for i, a in enumerate(keys) for b in keys[i + 1:])))
     named = cov39.named_rows()
@@ -9991,11 +10595,10 @@ def main() -> int:
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--only", default="")
-    ap.add_argument("--share", choices=["all", "xsheet", "scene", "colour", "rest"], default="all",
+    ap.add_argument("--share", choices=["all", *FAMILIES, "rest"], default="all",
                     help="M5 ruling E-81, M6 ruling F-8: one CI job's share of the table: the rows whose family is the "
-                         "Exposure Sheet's (xsheet), the scene views' (scene), the colour surfaces' (colour, G-4), or "
-                         "every other row (rest); all (default) "
-                         "runs the whole table")
+                         "Exposure Sheet's (xsheet), the scene views' (scene), the colour surfaces' (colour, G-4), the "
+                         "effects' (effects, G-30), or every other row (rest); all (default) runs the whole table")
     ap.add_argument("--mode", choices=["os", "mcp"], default="os",
                     help="os: real Windows input, the page's IPC observed (workstation); mcp: the attached MCP interface (CI)")
     a = ap.parse_args()

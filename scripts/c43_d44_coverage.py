@@ -116,6 +116,14 @@ COVERAGE: dict[str, dict] = {
     "dialog:Missing Colours": {"rows": ["Missing Colours › Recover Colours", "Missing Colours › Cancel"]},
     "dialog:Tint Offset": {"rows": ["Tint Offset › OK", "Tint Offset › Cancel"]},
     "dialog:Tint Blend": {"rows": ["Tint Blend › OK", "Tint Blend › Cancel"]},
+    # M7 C7.2b: the preset dialogs and questions (scripts/c43-d44-flows.py `effects_flows`).
+    "prompt:Save as Preset": {"rows": ["Save as Preset › OK", "Save as Preset › Cancel", "Save as Preset › OK refused (stays open)",
+                                       "Save as Preset › from the presets menu"]},
+    "message:fx.presetExists": {"rows": [f"Save as Preset (a taken name) › {c}" for c in (
+        "Replace", "Keep Both", "Cancel", "Enter (default Cancel)")], "default": "Cancel"},
+    "prompt:Rename Preset": {"rows": ["Rename Preset › OK", "Rename Preset › Cancel", "Rename Preset › OK refused (stays open)"]},
+    "message:fx.deletePreset": {"rows": ["Delete Preset › Delete", "Delete Preset › Cancel",
+                                         "Delete Preset › Enter (default Cancel)"], "default": "Cancel"},
     "kind:message box": {"rows": ["modal (message box) › Tab past the last control, Escape"]},
     "kind:form": {"rows": ["modal (form) › Tab past the last control, Escape"]},
     "dialog:Help": {"rows": ["Help › Close"], "class": NO_COMMAND},

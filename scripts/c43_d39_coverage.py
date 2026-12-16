@@ -171,6 +171,18 @@ XS_DIALOGS = {"exposureN": "Set Exposure", "extend": "Extend Exposure", "insertC
               "note": "Set Cell Note"}
 TL_CELL_DIALOGS = {"exposureN": "Set Exposure", "fill": "Extend Exposure", "insertCells": "Insert Cells",
                    "cycle": "Create Cycle", "columnate": "Columnate"}
+#: M7 C7.2b: the effect page's numbers and the Drop Shadow's place (scripts/c43-d39-bindings.py `effects_rows`), by
+#: control suffix, with the name their rows start with; those with a function editor button; the palette's types.
+FX_NUMBERS = {**{f"mult{c}": f"Multiply {c}" for c in ("Red", "Green", "Blue", "Alpha")},
+              **{f"add{c}": f"Add {c}" for c in ("Red", "Green", "Blue", "Alpha")},
+              "opacity": "Opacity", "radius": "Radius", "angle": "Angle", "waveTime": "Wave Time",
+              "decayHalfLifeFrames": "Half-life", "amplitude": "Amplitude"}
+FX_ANIMATED = set(FX_NUMBERS) - {"opacity", "waveTime", "decayHalfLifeFrames"}
+FX_TYPES = {"colourTransform": "Colour Transform", "clipping": "Clipping", "dropShadow": "Drop Shadow", "blur": "Blur",
+            "shake": "Shake"}
+FX_CHOICES = {"axis": ("Axis", {"x": "EW", "y": "NS", "xy": "EW and NS", "z": "FB", "xyz": "EW, NS and FB"}),
+              "parentColourTransformMode": ("Parent colour transform", {
+                  "drawingsOnly": "Drawings only", "drawingsAndShadow": "Drawings and shadow", "shadowOnly": "Shadow only"})}
 #: M7 C7.1b, in progress (the window part of C7.1 is built on the branch before its rows): the colour controls'
 #: reason until their rows land. `c71b_pending()` lists the patterns; none may remain at the C7.1b handoff.
 C71B = ("a C7.1b control, its window part still in progress: its D-39 row comes with C7.1b's colour rows in their own "
@@ -574,6 +586,48 @@ COVERAGE: dict[str, dict] = {
     # The Edit Texture tool's Copy and Paste Fill Mapping (design note 3 §6), in either view's Drawing family menu.
     "*.drawingMenu.fillMapping.copy": {"rows": ["Drawing view context menu › Copy Fill Mapping"]},
     "*.drawingMenu.fillMapping.paste": {"rows": ["Drawing view context menu › Paste Fill Mapping"]},
+    # M7 C7.2b: the effects (c43-d39-bindings.py `effects_rows`, the effects family's share, ruling G-30; the preset
+    # dialogs' choices are scripts/c43-d44-flows.py `effects_flows`).
+    **{f"effectTools.{t}": {"rows": [f"Effect tools › {label}"]} for t, label in FX_TYPES.items()},
+    "effectTools.allEffects": {"rows": ["Effect tools › Effects in Views"]},
+    "effectTools.parameterRows": {"rows": ["Effect tools › Parameter Rows"]},
+    **{f"properties.effect.{p}": {"rows": [f"Effect page › {label} (typed)"]} for p, label in FX_NUMBERS.items()},
+    **{f"properties.effect.{p}.slider": {"rows": [f"Effect page › {label} (slider)"]} for p, label in FX_NUMBERS.items()},
+    "properties.effect.radius.slider": {"rows": ["Effect page › Radius (slider)", "Effect page › Radius (slider, Escape)",
+                                                 "Effect page › Radius (slider, the value changed meanwhile)"]},
+    **{f"properties.effect.{p}.function": {"rows": [f"Effect page › {FX_NUMBERS[p]} (function editor)"]}
+       for p in sorted(FX_ANIMATED)},
+    **{f"properties.effect.{p}": {"rows": [f"Effect page › {label}"]} for p, label in (
+        ("flatten", "Flatten"), ("inverted", "Inverted"), ("hideElements", "Hide Elements"), ("radial", "All directions"),
+        ("colour", "Colour"))},
+    **{f"properties.effect.{p}": {"rows": [f"Effect page › {label}: {choice}" for choice in options.values()]}
+       for p, (label, options) in FX_CHOICES.items()},
+    **{f"properties.effect.{p}.{v}": {"rows": [f"Effect page › {label}: {choice}"]}
+       for p, (label, options) in FX_CHOICES.items() for v, choice in options.items()},
+    **{f"properties.effect.transform.{p}": {"rows": [f"Effect page › {label} (typed)"]} for p, label in (
+        ("x", "Offset X"), ("y", "Offset Y"), ("scaleX", "Scale X"), ("scaleY", "Scale Y"), ("skew", "Skew"))},
+    "properties.effect.transform.reset": {"rows": ["Effect page › Reset Position"]},
+    "properties.effect.key": {"rows": ["Effect page › Add Keyframe", "Effect page › Remove Keyframe"]},
+    "properties.effect.key.previous": {"rows": ["Effect page › Previous keyframe"]},
+    "properties.effect.key.next": {"rows": ["Effect page › Next keyframe"]},
+    "properties.effect.loops": {"rows": ["Effect page › Loops (typed)"]},
+    "properties.effect.presets.user.*": {"rows": ["Effect page › a preset (click)"]},
+    "properties.effect.presets.save": {"d44": ["Save as Preset › OK", "Save as Preset › Cancel"]},
+    "properties.effect.presets.contextMenu.apply": {"rows": ["Preset menu › Apply"]},
+    "properties.effect.presets.contextMenu.export": {"rows": ["Preset menu › Export…"]},
+    "properties.effect.presets.contextMenu.rename": {"d44": ["Rename Preset › OK", "Rename Preset › Cancel"]},
+    "properties.effect.presets.contextMenu.delete": {"d44": ["Delete Preset › Delete", "Delete Preset › Cancel"]},
+    "properties.effect.presets.contextMenu.save": {"d44": ["Save as Preset › from the presets menu"]},
+    "properties.effect.presets.contextMenu.import": {"rows": ["Presets menu › Import…"]},
+    "properties.effect.presets.contextMenu.exportAll": {"rows": ["Presets menu › Export All of Mine…"]},
+    "fx.savePreset.submit": {"d44": ["Save as Preset › OK", "Save as Preset › OK refused (stays open)"]},
+    "fx.renamePreset.submit": {"d44": ["Rename Preset › OK", "Rename Preset › OK refused (stays open)"]},
+    "timeline.rowMenu.timeline.row.addEffectKey": {"rows": ["Timeline row menu › Add Keyframe (an effect)"]},
+    "timeline.rowMenu.timeline.row.removeEffectKey": {"rows": ["Timeline row menu › Remove Keyframe (an effect)"]},
+    "timeline.rowMenu.timeline.row.functionEditor": {"rows": ["Timeline row menu › Function Editor (an effect)"]},
+    "timeline.rowMenu.timeline.row.effectParameters": {"rows": ["Timeline row menu › Show Effect Parameters"]},
+    **{f"preferences.renderer.{n}": {"rows": [f"Preferences › Display › {n}"]} for n in (
+        "overlayBuffering", "finalHighQualityTextures", "finalTextureCacheMB", "previewCacheMB")},
 }
 
 
@@ -590,6 +644,12 @@ NUMERIC: dict[str, str] = {
     "properties.peg.skew": "Properties › Peg page Skew",
     **{f"agentAccess.{k}": f"Preferences › Agent access › {k}"
        for k in ("port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes")},
+    # M7 C7.2b: the effect page's numbers, the shadow's skew and the loops (the other places of a shadow have no
+    # range), and the renderer's two sizes.
+    **{f"properties.effect.{p}": f"Effect page › {label}" for p, label in FX_NUMBERS.items()},
+    "properties.effect.transform.skew": "Effect page › Skew",
+    "properties.effect.loops": "Effect page › Loops",
+    **{f"preferences.renderer.{n}": f"Preferences › Display › {n}" for n in ("finalTextureCacheMB", "previewCacheMB")},
 }
 REFUSALS = ("invalid", "out of range")
 for _control, _base in NUMERIC.items():

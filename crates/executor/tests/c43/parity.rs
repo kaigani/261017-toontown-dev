@@ -434,6 +434,19 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
         let events = drag(&[from, (from.0 + 30.0, from.1 + 10.0)], mods);
         put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
     }
+    // M7 C7.2b (design note `reviews/M7-design-effects-window.md` §6): the Transform tool on a handle of the current
+    // Drop Shadow.
+    {
+        let h = ready();
+        let fx = ok(&h, "fx.create", json!({ "type": "dropShadow", "childIds": [crate::camera::BOB] }));
+        ok(&h, "element.current.set", json!({ "elementId": fx["effectIds"][0] }));
+        ok(&h, "anim.tool.set", json!({ "tool": "transform" }));
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let at = &s["staging"]["shadow"]["corners"][2];
+        let at = (at[0].as_f64().unwrap(), at[1].as_f64().unwrap());
+        let events = drag(&[at, (at.0 + 30.0, at.1 + 10.0)], &[]);
+        put("camera", "scene:transform", answered(&h, json!({ "view": "cameraView", "events": events })));
+    }
     // M6 C6.1 (design note 2 §6): Rotate and Scale in the Camera view, every scene tool's click on a frame marker (05
     // line 375), and the Top and Side views (a click selects, a drag inside the box moves, a marker click sets the frame).
     for (row, tool) in [("scene:rotate", "rotate"), ("scene:scale", "scale")] {
