@@ -30,20 +30,21 @@ const row = (
 });
 
 describe('why an effect does nothing at a frame', () => {
-  const clip = row('C', 'clipping');
-  const mask = row('M', 'effectParameter', 'C');
-  it('acts inside its span, both ends included', () => {
-    for (const f of [3, 7, 10]) expect(whyInactive(clip, [clip, mask], f, true)).toBeNull();
-    for (const f of [2, 11]) expect(whyInactive(clip, [clip, mask], f, true)).toMatch(/not at this frame/);
+  const clip = (effect: TimelineRow['effect']) => row('C', 'clipping', null, effect ? { effect } : {});
+  it('acts at the frames the kernel gives, both ends included', () => {
+    const acts = clip({ frames: { start: 3, end: 10 }, why: null });
+    for (const f of [3, 7, 10]) expect(whyInactive(acts, f)).toBeNull();
+    for (const f of [2, 11]) expect(whyInactive(acts, f)).toMatch(/not at this frame/);
   });
-  it('the switch of all effects, a hidden effect, a hidden parent, a hidden mask', () => {
-    expect(whyInactive(clip, [clip, mask], 5, false)).toMatch(/Effects in Views/);
-    expect(whyInactive({ ...clip, visibleInScene: false }, [], 5, true)).toMatch(/hidden/);
-    expect(whyInactive({ ...clip, hiddenByParent: true }, [], 5, true)).toMatch(/hidden/);
-    expect(whyInactive(clip, [clip, { ...mask, visibleInScene: false }], 5, true)).toMatch(/parameter row/);
-    // Another effect's hidden mask is not this one's.
-    const other = row('N', 'effectParameter', 'D', { visibleInScene: false });
-    expect(whyInactive(clip, [clip, mask, other], 5, true)).toBeNull();
+  it('says why it acts at none', () => {
+    const not = (why: string) => whyInactive(clip({ frames: null, why }), 5);
+    expect(not('switchedOff')).toMatch(/Effects in Views/);
+    expect(not('hidden')).toMatch(/It is hidden/);
+    expect(not('parametersHidden')).toMatch(/parameter row/);
+    expect(not('of a later version')).toMatch(/does nothing/);
+  });
+  it('a row of anything else has no such fact', () => {
+    expect(whyInactive(clip(undefined), 99)).toBeNull();
   });
 });
 

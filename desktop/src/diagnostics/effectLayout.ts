@@ -23,24 +23,35 @@ const TYPES: readonly (readonly [type: string, label: string, refused: string])[
   ['shake', 'Shake', 'amplitude'],
 ];
 
-/** The effects the rows work on, one of each type, made once; and a preset of the person's own. */
+/** The effects the rows work on, one of each type with the longest name one may have, made once; and a preset of the person's own. */
 export async function layoutEffects(t: EffectLayoutTools): Promise<{ ids: string[]; presetId: string }> {
   const ids: string[] = [];
   for (const [type, label] of TYPES) {
-    const made = await t.run('fx.create', { type, name: `A ${label} with a long name`, startFrame: 1 });
+    const made = await t.run('fx.create', {
+      type,
+      name: `${label} with a long name`.slice(0, 20),
+      startFrame: 1,
+    });
     const id = String((made['effectIds'] as unknown[] | undefined)?.[0]);
-    await t.run('fx.keyframe.add', { effectId: id, frame: 1 });
+    // A Clipping and a Drop Shadow have nothing to animate.
+    if (type !== 'clipping' && type !== 'dropShadow')
+      await t.run('fx.keyframe.add', { effectId: id, frame: 1 });
     ids.push(id);
   }
   const saved = await t.run('fx.preset.create', { name: 'Layout preset', effectId: ids[3] ?? '' });
   return { ids, presetId: String(saved['presetId']) };
 }
 
-/** Types `text` in a field and presses Enter. */
-function enter(field: HTMLInputElement, text: string) {
+/** Types `text` in a field. */
+function write(field: HTMLInputElement, text: string) {
   field.focus();
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, text);
   field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** Types `text` in a numeric field and presses Enter. */
+function enter(field: HTMLInputElement, text: string) {
+  write(field, text);
   field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 }
 
@@ -95,7 +106,9 @@ export async function effectLayoutRows(
     ask('fx.preset.create', { effectId });
     const field = await t.settled('fx.savePreset.value');
     if (!(field instanceof HTMLInputElement)) throw new Error('the name is no field');
-    enter(field, 'Layout preset');
+    write(field, 'Layout preset');
+    // A made-up Enter submits no form.
+    await t.click('fx.savePreset.submit');
     const r = t.layoutProblems(await t.settled('message.fx.presetExists'));
     await t.click('message.cancel');
     await t.gone('message.fx.presetExists');

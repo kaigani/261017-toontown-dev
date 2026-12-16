@@ -15,6 +15,14 @@ export interface RowKeyframe {
   readonly segmentAfter: 'constant' | 'interpolated';
 }
 
+/** When a row's effect acts (06 §2.7), as the kernel says it. */
+export interface RowEffect {
+  /** The frames it acts at, both ends included; null when it acts at none. */
+  readonly frames: { readonly start: number; readonly end: number } | null;
+  /** Why it does not act at the answer's current frame, or null when it does. */
+  readonly why: string | null;
+}
+
 /** One row of `timeline.rows.list` (04 §17.5). */
 export interface TimelineRow {
   readonly elementId: string;
@@ -29,6 +37,8 @@ export interface TimelineRow {
   readonly bar: RowBar | null;
   readonly keyframes: readonly RowKeyframe[];
   readonly childKeyframeFrames: readonly number[];
+  /** Of an effect. */
+  readonly effect?: RowEffect;
 }
 
 export interface RowsAnswer {
@@ -93,6 +103,13 @@ function keyframe(v: unknown): RowKeyframe | null {
   return { frame: v['frame'], channels, segmentAfter: seg };
 }
 
+function rowEffect(v: unknown): RowEffect | null {
+  if (!isObj(v)) return null;
+  const f = v['frames'];
+  const frames = isObj(f) && num(f['start']) && num(f['end']) ? { start: f['start'], end: f['end'] } : null;
+  return { frames, why: str(v['why']) ? v['why'] : null };
+}
+
 function row(v: unknown): TimelineRow | null {
   if (!isObj(v)) return null;
   const b = bar(v['bar']);
@@ -111,6 +128,7 @@ function row(v: unknown): TimelineRow | null {
     return null;
   }
   const parent = v['parentId'];
+  const effect = rowEffect(v['effect']);
   const childFrames = Array.isArray(v['childKeyframeFrames']) ? v['childKeyframeFrames'].filter(num) : [];
   return {
     elementId: v['elementId'],
@@ -125,6 +143,7 @@ function row(v: unknown): TimelineRow | null {
     bar: b,
     keyframes: v['keyframes'].map(keyframe).filter((k): k is RowKeyframe => k !== null),
     childKeyframeFrames: childFrames,
+    ...(effect ? { effect } : {}),
   };
 }
 

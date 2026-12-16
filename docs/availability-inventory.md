@@ -1512,6 +1512,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.import` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.renderer.options.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.renderer.options.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.types.get` | `fx.particleTypeInvalid` | parameter | the effect type the caller names has no such particle type |  |
 | `keymap.remove` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `keymap.set` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `tool.pencil.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |

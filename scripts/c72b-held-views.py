@@ -11,14 +11,14 @@ back ends unless one is named, each in an application of its own. The cases:
   slant handle. With the inside, each child's silhouette moves by its own distance on the screen (condition 3).
 - `slider …`: a parameter's slider on the effect's page.
 - `<tool> under <effect>`: a rectangle, a line or a brush stroke drawn on a child of the effect, and on a clip's mask.
-- `move under <effect>`: a child of the effect, and a clip's mask, moved with the Transform tool.
+- `move under <effect>`: a child of the effect, and a clip's mask, moved with the Select tool.
 
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
 the release once the view rests. Judged, the largest difference in a channel:
 
-- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels. A brush
-  stroke is smoothed by its release (M4) and a shape's corners are joined by it, so these are judged off the line's own
-  edges, as `row["judged"]` says. A line that a mask may hide is shown over the view while it is held, 1 px thin in the
+- **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels. A
+  brush stroke is fitted by its release (M4) and a shape's corners are joined by it, so an edge of these may stand up to
+  one pixel aside: each picture's pixel lies in the range of the other's within one pixel of it (`outside`). A line that a mask may hide is shown over the view while it is held, 1 px thin in the
   accent colour, and goes at the release: its pixels are left out, and it must have been there.
 - **moved**: the control. The picture before, which is what a view shows that holds nothing, must fail the same judgement.
 - **one map for both children** (the shadow's inside): the far child's silhouette moved by the near child's distance must
@@ -94,58 +94,83 @@ def case_list() -> dict:
     return out
 
 
-def box_of(px, colour, levels: int = 3):
-    """The bounds of the pixels of one flat colour; None when there are too few."""
+def silhouettes(px, colour, levels: int = 3):
+    """The bounds of the near (left) and the far (right) patch of one flat colour; None when there are not two."""
     import numpy as np
     at = np.abs(px - np.array(colour)).max(axis=2) <= levels
-    ys, xs = np.nonzero(at)
-    if len(xs) < 200:
+    cols = np.flatnonzero(at.sum(axis=0) > 20)
+    if len(cols) < 40:
         return None
-    return [int(np.quantile(xs, 0.002)), int(np.quantile(ys, 0.002)), int(np.quantile(xs, 0.998)), int(np.quantile(ys, 0.998))]
+    gaps = np.diff(cols)
+    k = int(gaps.argmax())
+    if gaps[k] < 8:
+        return None
+    out = {}
+    for side, (a, b) in (("near", (cols[0], cols[k])), ("far", (cols[k + 1], cols[-1]))):
+        rows = np.flatnonzero(at[:, a:b + 1].sum(axis=1) > 20)
+        out[side] = [int(a), int(rows[0]), int(b), int(rows[-1])]
+    return out
+
+
+def outside(a, b):
+    """How far each pixel of either picture lies outside what the other shows within one pixel of it."""
+    import numpy as np
+
+    def one(p, q):
+        pad = np.pad(q, ((1, 1), (1, 1), (0, 0)), mode="edge")
+        h, w = q.shape[:2]
+        near = np.stack([pad[1 + y:1 + y + h, 1 + x:1 + x + w] for y in (-1, 0, 1) for x in (-1, 0, 1)])
+        return np.maximum(near.min(axis=0) - p, p - near.max(axis=0)).max(axis=2)
+
+    return np.maximum(0, np.maximum(one(a, b), one(b, a)))
 
 
 def judge(row: dict, out: Path) -> dict:
     import numpy as np
     cap = {k: image((out / f"{row['file']}-{k}.png").read_bytes()) for k in ("before", "held", "released")}
-    off = np.abs(cap["held"] - cap["released"]).max(axis=2)
+    differ = outside if row.get("edges") else lambda a, b: np.abs(a - b).max(axis=2)
+    plain = np.abs(cap["held"] - cap["released"]).max(axis=2)
+    off = differ(cap["held"], cap["released"])
     keep = np.ones(off.shape, dtype=bool)
     row["judged"] = "every pixel"
     if row.get("way"):
-        # The thin line: its colour in the held picture, and not in the released one; one pixel around it for its smoothing.
-        near = np.abs(cap["held"] - np.array(ACCENT)).max(axis=2) <= 90
-        row["wayPixels"] = int((near & (off > 8)).sum())
-        keep &= ~spread(near & (off > 8), 2)
+        # The thin line: where the held picture is the released one with the line's colour laid over it, by any share.
+        to = np.array(ACCENT) - cap["released"]
+        by = cap["held"] - cap["released"]
+        share = np.clip((by * to).sum(axis=2) / np.maximum((to * to).sum(axis=2), 1), 0, 1)
+        rest = np.abs(by - share[..., None] * to).max(axis=2)
+        line = (rest <= HELD) & (share > 0.02)
+        row["wayPixels"] = int((line & (plain > 8)).sum())
+        keep &= ~spread(line & (plain > 0), 1)
         row["judged"] = "every pixel but the thin line's"
     if row.get("edges"):
-        keep &= ~views.edges(cap["released"]) & ~views.edges(cap["held"])
-        row["judged"] += ", inside shapes"
+        # A stroke's edge may stand a part of a pixel aside: the release fits the curve (M4).
+        row["judged"] += ", an edge to one pixel"
     got = off[keep]
     row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > HELD).sum())
-    row["worstAnywhere"] = int(off.max())
-    control = np.abs(cap["before"] - cap["released"]).max(axis=2)[keep]
+    row["worstAnywhere"] = int(plain.max())
+    control = differ(cap["before"], cap["released"])[keep]
     row["controlWorst"], row["controlOver"] = int(control.max()), int((control > HELD).sum())
     row["ok"] = (row["worst"] <= HELD and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
                  and (not row.get("way") or row["wayPixels"] > 20))
-    if row.get("halves"):
-        # Each child's silhouette lies in its own half of the view. Its way on the screen, and the picture that one map
-        # for both would give: the far one moved as the near one is.
-        cut, shade = row["halves"]
-        sides = {"near": slice(0, cut), "far": slice(cut, None)}
-        way = {}
-        for side, cols in sides.items():
-            a, b = (box_of(cap[k][:, cols], shade) for k in ("before", "released"))
-            if a is None or b is None:
-                row["ok"], row["oneMap"] = False, f"no silhouette of the {side} child"
-                return row
-            way[side] = [b[0] - a[0], b[1] - a[1]]
-            row[f"{side}Box"] = a
+    if row.get("shade"):
+        # Each child's silhouette with its way on the screen, and the picture that one map for both would give: the far
+        # one moved as the near one is. The near child stands left of the far one, with a gap between them.
+        shade = row["shade"]
+        was, now = (silhouettes(cap[k], shade) for k in ("before", "held"))
+        if was is None or now is None:
+            row["ok"], row["oneMap"] = False, "no two silhouettes"
+            return row
+        way = {side: [now[side][0] - was[side][0], now[side][1] - was[side][1]] for side in ("near", "far")}
         row["ways"] = way
         # The far silhouette where it was, moved by each child's way, against the held one; the handles' lines and the
         # pixels along the edge, which a whole number of pixels may miss, left out.
-        x0, y0, x1, y1 = row["farBox"]
-        want = cap["held"][:, sides["far"]]
+        x0, y0, x1, y1 = was["far"]
+        cut = (now["near"][2] + now["far"][0]) // 2
+        want = cap["held"]
         held = np.abs(want - np.array(shade)).max(axis=2) <= 3
-        marks = spread(~held & (np.abs(want - np.array(row["ground"])).max(axis=2) > 3), 1)
+        held[:, :cut] = False
+        marks = spread((np.abs(want - np.array(shade)).max(axis=2) > 3) & (np.abs(want - np.array(row["ground"])).max(axis=2) > 3), 1)
         off_by = {}
         for side, (dx, dy) in way.items():
             put = np.zeros_like(held)
@@ -202,8 +227,6 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         boxes = {"near": (-260, -120, -60, 80), "far": (90, -120, 330, 100), "mask": (-300, -160, -110, 40)}
         ids = {"near": await element("Near", boxes["near"], red, 3), "far": await element("Far", boxes["far"], green, -4)}
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
-        # A key at the frame beforehand, so a move's release makes no new mark (a first key's place on the path).
-        await res("anim.transform.set", {"nodeIds": list(ids.values()), "frame": 4, "relative": True, "position": {"x": 0, "y": 0, "z": 0}})
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
         pen = (await res("tool.pen.list"))["currentBrushPenId"]
@@ -291,7 +314,9 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                     await res("tool.active.set", {"toolId": spec["tool"]})
                 else:
                     await res("edit.selection.set", {"context": "staging", "ids": [ids[spec["on"]]]})
-                    await res("anim.tool.set", {"tool": "transform"})
+                    # Select moves the static place, so there is no path: a path's keyframe marks follow at the release (M6
+                    # C6.1b), and these rows are about effects.
+                    await res("anim.tool.set", {"tool": "select"})
             canvas = rect(f"{VIEW}.canvas")
             if not framed:
                 # The whole camera frame in the view, so the children's handles and outlines are inside it.
@@ -356,10 +381,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             after = await summary()
             row["backend"], row["lastError"] = after.get("backend"), after.get("lastError")
             if kind == "shadow" and spec["part"] == "inside":
-                from PIL import Image
-                width = Image.open(out / f"{name}-held.png").size[0]
-                cameraX = [p[0] for p in after["cameraFrame"]]
-                row["halves"] = [round(width * (sum(cameraX) / 2) / canvas["w"]), list(bytes.fromhex(SHADE[1:7]))]
+                row["shade"] = list(bytes.fromhex(SHADE[1:7]))
                 row["ground"] = list(bytes.fromhex("F0E8D0"))
             rows.append(judge(row, out))
             run.check(row["steps"] == 1, f"{row['name']}: the release made one step", row["steps"])

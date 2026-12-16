@@ -79779,6 +79779,17 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
           minimum: 0,
         },
       },
+      effect: {
+        description: "Of an effect: when it acts.",
+        anyOf: [
+          {
+            $ref: "#/$defs/timeline.rows.list.RowEffect",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
       clips: {
         description: "Sound clips (M8; empty until then).",
         type: [
@@ -79856,6 +79867,57 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "frame",
       "channels",
       "segmentAfter",
+    ],
+  },
+  "timeline.rows.list.RowEffect": {
+    description: "When the effect of a row acts in the interactive views (06 §2.7: a row whose effect does nothing has a dimmed icon).",
+    type: "object",
+    properties: {
+      active: {
+        description: "Whether it acts at `currentFrame`.",
+        type: "boolean",
+      },
+      frames: {
+        description: "The frames it acts at; `null` when it acts at none.",
+        anyOf: [
+          {
+            $ref: "#/$defs/timeline.rows.list.RowSpan",
+          },
+          {
+            type: "null",
+          },
+        ],
+      },
+      why: {
+        description: "Why it does not act at `currentFrame`: `switchedOff` (`fx.allEffects.set`), `hidden` (itself or a row above it),\n`parametersHidden` (one of its parameter elements), `outsideItsFrames`.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+    },
+    required: [
+      "active",
+    ],
+  },
+  "timeline.rows.list.RowSpan": {
+    description: "Frames, both ends included.",
+    type: "object",
+    properties: {
+      start: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      end: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "start",
+      "end",
     ],
   },
   "timeline.rows.list.result": {
@@ -106386,6 +106448,8 @@ export interface timeline_rows_list_Row {
   bar?: timeline_rows_list_RowBar | null;
   keyframes: timeline_rows_list_RowKeyframe[];
   childKeyframeFrames: number[];
+  /** Of an effect: when it acts. */
+  effect?: timeline_rows_list_RowEffect | null;
   /** Sound clips (M8; empty until then). */
   clips?: unknown[] | null;
 }
@@ -106408,6 +106472,22 @@ export interface timeline_rows_list_RowKeyframe {
   channels: string[];
   /** `constant` when every channel keyed here starts a constant segment, else `interpolated`. */
   segmentAfter: string;
+}
+
+/** When the effect of a row acts in the interactive views (06 §2.7: a row whose effect does nothing has a dimmed icon). */
+export interface timeline_rows_list_RowEffect {
+  /** Whether it acts at `currentFrame`. */
+  active: boolean;
+  /** The frames it acts at; `null` when it acts at none. */
+  frames?: timeline_rows_list_RowSpan | null;
+  /** Why it does not act at `currentFrame`: `switchedOff` (`fx.allEffects.set`), `hidden` (itself or a row above it), `parametersHidden` (one of its parameter elements), `outsideItsFrames`. */
+  why?: string | null;
+}
+
+/** Frames, both ends included. */
+export interface timeline_rows_list_RowSpan {
+  start: number;
+  end: number;
 }
 
 /** `timeline.rows.list` result. */

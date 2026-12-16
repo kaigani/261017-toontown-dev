@@ -79,9 +79,11 @@ button's tooltip says it before. No message box.
 Built by M5 and kept: the bar with its drag, stretch and loops; keyframe marks; parameter-element rows by the kernel's
 row list; dropping a row onto an effect. C7.2b adds:
 - **an icon for each effect type**, dimmed when the effect does nothing at the current frame: the effect or its parameter
-  element hidden, outside its span, or the all-effects switch off. Its title says which. The row has no member for the fact
-  (D-57), so the window works it out from the rows, the frame and the kernel's state of the switch. Where the parameter rows are
-  not shown a hidden one is not seen (proposed as `effectActive` in `plan/spec-issues.md`);
+  element hidden, outside its span, or the all-effects switch off. Its title says which. The kernel's row gives the fact, as an
+  additional member of an effect's row in `timeline.rows.list` (ruling G-43): `effect {active, frames, why}`. `active` and `why` are those of
+  the answer's current frame; `frames` are the frames it acts at, or none, so the window follows the playhead without another read
+  and works nothing out itself. A parameter element counts whether or not its row is listed. The rows are read again when the
+  switch changes (`anim.display.changed`);
 - **dropping onto a parameter element's row, or between its rows,** sends `fx.paramElement.add`; dragging a row out of one onto a row
   that can be a parent, or directly above the effect, sends `fx.paramElement.remove`. Elsewhere `element.parent.set` places it,
   as for every row. Over a mask that does not take the row (a sound) the pointer shows the no-drop sign, and a release

@@ -2460,6 +2460,10 @@ def effects_flows(t: Flows) -> list:
     def names(s):
         return sorted(v[0] for v in s.values())
 
+    def radii(s):
+        """The stored radius of each preset, sorted."""
+        return sorted(json.loads(v[1])["dynamic"]["radius"]["value"] for v in s.values())
+
     async def from_button(_ctx):
         t.click(f"{grid}.save")
         return "a real click on Save as Preset…"
@@ -2588,9 +2592,9 @@ def effects_flows(t: Flows) -> list:
                 return False
             if choice == "replace":
                 # Its values are the effect's now (a radius of 20, as D44 Soft has), and no third preset is there.
-                return names(a) == names(b) and '"radius": 80' in str(list(b.values())) and '"radius": 80' not in str(list(a.values()))
+                return names(a) == names(b) and radii(b) == [20, 80] and radii(a) == [20, 20]
             if choice == "keepBoth":
-                return len(a) == len(b) + 1 and names(b) == sorted(set(names(a)) & set(names(b))) and '"radius": 80' in str(list(a.values()))
+                return len(a) == len(b) + 1 and names(b) == sorted(set(names(a)) & set(names(b))) and radii(a) == [20, 20, 80]
             return a == b and ctx.get("answers") == "D44 Hard"
         rows.append({"name": f"Save as Preset (a taken name) › {button}", "spec": f"06 §3.7; {spec_line('fx.preset.create')}; ruling D-49",
                      "path": ["Properties", "Presets", "Save as Preset"], "choice": button, "setup": base, "state": state,
