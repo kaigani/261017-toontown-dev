@@ -89,6 +89,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.camera.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.path.point.select` | `anim.notFound` | precheck | no motion point in the given direction from the selected point or the current frame (or a point or path the caller names does not exist) | refuse: frame-60 {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} |
 | `anim.path.point.select` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.select` | `arg.invalid` | parameter | neither points nor a node and a relation, points of two nodes, or a node alone |  |
@@ -142,6 +143,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.function.curveType.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.curveType.set` | `anim.curveTypeUnsupported` | parameter | the curve type the caller names does not apply |  |
 | `anim.function.curveType.set` | `anim.notFound` | parameter | the function the caller names does not exist |  |
+| `anim.function.curveType.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.function.key.add` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.key.add` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -157,6 +159,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.function.key.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.remove` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.function.key.remove` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
+| `anim.function.key.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.function.key.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.key.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.key.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -169,6 +172,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.function.preset.apply` | `anim.curveTypeUnsupported` | parameter | the curve type the caller names does not apply |  |
 | `anim.function.preset.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.function.preset.apply` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
+| `anim.function.preset.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.key.add` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.add` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.key.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -176,6 +180,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.add` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.key.add` | `anim.valueOutOfRange` | execution | the curve's value at the frame lies outside the channel's domain (SI-101: a scale passing through 0), so no key can hold it; known only once the channel is evaluated there | refuse: `c62a_key_model` |
 | `anim.key.add` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.key.add` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.key.move` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.move` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.key.move` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -186,6 +191,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.remove` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.key.remove` | `anim.notFound` | parameter | the node, function or key the caller names does not exist |  |
 | `anim.key.remove` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.key.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.loop.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.loop.set` | `anim.notFound` | parameter | the function the caller names does not exist |  |
 | `anim.loop.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
@@ -194,6 +200,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.lockDepth.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.path.lockDepth.set` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.lockDepth.set` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.path.lockDepth.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.path.point.add` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.path.point.add` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.path.point.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -207,6 +214,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.bone.reach.apply` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
 | `anim.bone.reach.apply` | `anim.valueOutOfRange` | parameter | the frame the caller gives is out of range |  |
 | `anim.bone.reach.apply` | `arg.invalid` | parameter | `ik` without a target, `fk` without a rotation change, or a value that is not finite |  |
+| `anim.bone.reach.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.bone.parent.set` | `anim.hierarchyCycle` | parameter | the parent bone the caller names is the bone itself or a bone of its chain |  |
 | `anim.bone.parent.set` | `anim.notFound` | parameter | the bone or the parent bone the caller names does not exist or is not a bone |  |
 | `anim.bone.parent.set` | `arg.invalid` | parameter | the parent bone is in another skeleton |  |
@@ -230,6 +238,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.skeleton.restPose.apply` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame) outside a bone's range |  |
 | `anim.skeleton.restPose.apply` | `anim.frameNotInteger` | parameter | a keyframe of the skeleton that is not a whole frame of every bone (bones with different bars) |  |
 | `anim.skeleton.restPose.apply` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.restPose.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.skeleton.skin.add` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
 | `anim.skeleton.skin.add` | `anim.hierarchyCycle` | unreachable | the skin group and the skeleton's level are never inside a skin element (skin elements are drawings or images, which take no children here) |  |
 | `anim.skeleton.skin.add` | `anim.notFound` | parameter | the skeleton or an element the caller names does not exist |  |
@@ -247,6 +256,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.bone.influence.set` | `arg.invalid` | parameter | a radius that is negative or not finite, a region of one or two points, or a region point that is not finite |  |
 | `anim.path.point.remove` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
 | `anim.path.point.remove` | `anim.frameInvalid` | execution | the integrity rule (05 §9.6) finds no free frame for the end point it converts to a keyframe |  |
+| `anim.path.point.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.bone.create` | `anim.notFound` | parameter | the skeleton or the parent bone the caller names does not exist or is not of that kind |  |
 | `anim.bone.create` | `arg.invalid` | parameter | a root given for a chained bone, neither a root nor a parent bone, a parent bone in another skeleton, a tip within 0.01 field of the root, or a coordinate that is not finite |  |
 | `anim.bone.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken in the skeleton's scene |  |
@@ -256,6 +266,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.bone.pose.set` | `anim.frameNotInteger` | parameter | the frame the caller gives is not a whole frame of the bone (keys sit on whole frames) |  |
 | `anim.bone.pose.set` | `anim.notFound` | parameter | a bone the caller names does not exist or is not a bone |  |
 | `anim.bone.pose.set` | `arg.invalid` | parameter | a rotation, x or y that is not finite, or a length of 0.01 field or less |  |
+| `anim.bone.pose.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.bone.rest.set` | `anim.boneChained` | parameter | a rest x or y given for a chained bone (05 §13.2) |  |
 | `anim.bone.rest.set` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
 | `anim.bone.rest.set` | `arg.invalid` | parameter | a value that is not finite, or a length of 0.01 field or less |  |
@@ -289,6 +300,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.record.run` | `cell.notApplicable` | unreachable | a drawing whose last exposed cell is blank is skipped (the refusal is caught: nothing to hold) |  |
 | `anim.record.run` | `element.notFound` | unreachable | the duration extension names the recorded node, which exists |  |
 | `anim.record.run` | `element.notLoopable` | unreachable | the duration extension sets no loop |  |
+| `anim.record.run` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.channel.paste` | `anim.frameInvalid` | precheck | the frame, or the end of the pasted keys from it, is outside the target's range | refuse: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 40} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 20} |
 | `anim.channel.paste` | `anim.frameNotInteger` | unreachable | the frame parameter is an integer (its type) |  |
 | `anim.channel.paste` | `anim.notFound` | parameter | a node the caller names does not exist |  |
@@ -297,12 +309,14 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.channel.paste` | `arg.invalid` | parameter | no node named |  |
 | `anim.channel.paste` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} |
 | `anim.channel.paste` | `element.notFound` | unreachable | `nodeIds` is required: the selection fallback of `nodes` is not taken |  |
+| `anim.channel.paste` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.channel.cut` | `anim.channelUnsupported` | parameter | a channel the caller names is not one of a node kind's (or a motion path projection) |  |
 | `anim.channel.cut` | `anim.frameInvalid` | execution | removing the copied motion points converts a control point left beyond an end and finds no free frame for it (`remove_point`) |  |
 | `anim.channel.cut` | `anim.notFound` | precheck | the chosen channels have no keys in the range on any node (or a node the caller names does not exist) | refuse: element {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "channels": ["skew"]} · pass: element {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "channels": ["rotation"]} |
 | `anim.channel.cut` | `arg.invalid` | parameter | no channel named, or from after to |  |
 | `anim.channel.cut` | `edit.clipboardInvalid` | unreachable | the copied keys and motion points are the document's own objects, valid by construction (`keyframes_clipboard`) |  |
 | `anim.channel.cut` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.channel.cut` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.channel.copy` | `anim.channelUnsupported` | parameter | a channel the caller names is not one of the node kind's (or a motion path projection) |  |
 | `anim.channel.copy` | `anim.notFound` | precheck | the chosen channels have no keys in the range (or the node the caller names does not exist) | refuse: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["skew"]} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["rotation"]} |
 | `anim.channel.copy` | `arg.invalid` | parameter | no channel named, or from after to |  |
@@ -312,10 +326,12 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.segment.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.set` | `anim.notFound` | parameter | the function or key the caller names does not exist |  |
 | `anim.segment.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `anim.segment.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.segment.uniform.apply` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.segment.uniform.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.uniform.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.uniform.apply` | `anim.notFound` | parameter | the function the caller names does not exist |  |
+| `anim.segment.uniform.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.depth.move` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.depth.move` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |
@@ -331,6 +347,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.flip.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.flip.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
 | `anim.flip.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.flip.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.hierarchy.attach` | `anim.frameInvalid` | unreachable | the frame is the current frame (`scene_frame` without a value), always within 1-100000 |  |
 | `anim.hierarchy.attach` | `anim.hierarchyCycle` | parameter | the parent the caller names would make a cycle |  |
 | `anim.hierarchy.attach` | `anim.noAttachTarget` | parameter | the caller asks for the next object above and there is none at that level (05 line 528) |  |
@@ -368,9 +385,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.reset.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.reset.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.reset.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.reset.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.stretch.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.stretch.apply` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.stretch.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.stretch.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `anim.view.get` | `anim.notFound` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
 | `anim.view.get` | `anim.valueOutOfRange` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
 | `anim.view.get` | `arg.invalid` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
@@ -389,6 +408,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.transform.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.transform.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `anim.transform.set` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.transform.set` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `app.frame.move` | `element.notFound` | unreachable | the drawing step names no element (`drawing_step(.., None, ..)`): the current element or the visible columns, which exist |  |
 | `app.frame.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `app.mode.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
@@ -409,6 +429,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.clipboard.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `cell.clipboard.apply` | `anim.notFound` | unreachable | it pastes a cells or elements clipboard only (`clipboard_cells`): the motion point branch of `paste` is not taken |  |
 | `cell.clipboard.apply` | `anim.pasteIncompatible` | unreachable | it pastes a cells or elements clipboard only (`clipboard_cells`): the motion point branch of `paste` is not taken |  |
+| `cell.clipboard.apply` | `anim.channelUnsupported` | unreachable | the cell clipboard pastes whole elements here, never element properties or a motion point (`edit_ops::paste_elements`) |  |
+| `cell.clipboard.apply` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `cell.clipboard.apply` | `doc.readOnlyProperty` | unreachable | the cell clipboard pastes whole elements here, never element properties or a motion point (`edit_ops::paste_elements`) |  |
+| `cell.clipboard.apply` | `doc.schemaViolation` | unreachable | the cell clipboard pastes whole elements here, never element properties or a motion point (`edit_ops::paste_elements`) |  |
+| `cell.clipboard.apply` | `doc.structuralChange` | unreachable | the cell clipboard pastes whole elements here, never element properties or a motion point (`edit_ops::paste_elements`) |  |
 | `cell.blank.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.blank.add` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `cell.blank.add` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
@@ -986,6 +1011,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.vectorize.run` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
 | `draw.vectorize.run` | `vectorize.thresholdOutOfRange` | parameter | the threshold is out of range |  |
 | `draw.vectorize.run` | `vectorize.unsupportedFile` | parameter | the file the caller names is not a supported bitmap |  |
+| `draw.vectorize.run` | `anim.notFound` | unreachable | the function editor follows the result through `function_editor::keys_at`, which drops the refusal (`let Ok(data) = … else`) |  |
 | `drawAid.background.set` | `arg.invalid` | parameter | the colour the caller gives is not `#RRGGBB` or `#RRGGBBAA` |  |
 | `drawAid.onionSkin.set` | `tool.valueOutOfRange` | parameter | an onion-skin count the caller gives is outside 0-3 |  |
 | `drawAid.onionSkinStyle.set` | `arg.invalid` | parameter | a colour the caller gives is not `#RRGGBB` or `#RRGGBBAA` |  |
@@ -1005,6 +1031,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cut` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cut` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.cut` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.cut` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `edit.cutSpecial` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
 | `edit.cutSpecial` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
 | `edit.cutSpecial` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
@@ -1017,6 +1044,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cutSpecial` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cutSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.cutSpecial` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.cutSpecial` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `edit.cutSpecial` | `arg.unknown` | parameter | the options the caller gives hold a member the operation does not have |  |
 | `edit.delete` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
 | `edit.delete` | `anim.notFound` | unreachable | handing a deleted bone's chains up reads its skeleton's bone group, which every skeleton holds (05 §13.1, the document rule of ruling F-118 item 1) |  |
 | `edit.delete` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
@@ -1028,6 +1057,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.delete` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.delete` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.delete` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.delete` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `edit.history.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `edit.paste` | `cell.clipboardEmpty` | parameter | clipboard content an agent set (`edit.clipboard.set`) without a copied drawing; a copy always carries its drawings |  |
 | `edit.paste` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
@@ -1041,6 +1071,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.paste` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.paste` | `anim.notFound` | unreachable | the targets are resolved and filtered to motion points before the paste (`resolve_objects`) |  |
 | `edit.paste` | `anim.pasteIncompatible` | unreachable | the motion point branch runs on a motion point clipboard, onto targets filtered to motion points |  |
+| `edit.paste` | `anim.channelUnsupported` | unreachable | a motion point is pasted with the properties its target's node has, and only those (`anim_clipboard::paste_point`) |  |
+| `edit.paste` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `edit.paste` | `doc.readOnlyProperty` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
+| `edit.paste` | `doc.schemaViolation` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
+| `edit.paste` | `doc.structuralChange` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
 | `edit.pasteAsNewElement` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `edit.pasteAsNewElement` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty · pass: clipboard-cells |
 | `edit.pasteAsNewElement` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-elements · pass: clipboard-cells |
@@ -1057,6 +1092,13 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.pasteSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.pasteSpecial` | `anim.notFound` | unreachable | the targets are resolved and filtered to motion points before the paste (`resolve_objects`) |  |
 | `edit.pasteSpecial` | `anim.pasteIncompatible` | unreachable | the motion point branch runs on a motion point clipboard, onto targets filtered to motion points |  |
+| `edit.pasteSpecial` | `anim.channelUnsupported` | unreachable | a motion point is pasted with the properties its target's node has, and only those (`anim_clipboard::paste_point`) |  |
+| `edit.pasteSpecial` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `edit.pasteSpecial` | `arg.invalid` | parameter | an option the caller gives has a wrong type or value |  |
+| `edit.pasteSpecial` | `arg.unknown` | parameter | the options the caller gives hold a member the operation does not have |  |
+| `edit.pasteSpecial` | `doc.readOnlyProperty` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
+| `edit.pasteSpecial` | `doc.schemaViolation` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
+| `edit.pasteSpecial` | `doc.structuralChange` | parameter | the element properties an agent put on the clipboard (`edit.clipboard.set`) name a member that cannot be set this way; no copy makes them |  |
 | `edit.undo` | `undo.notTop` | parameter | the step the caller names (`ifTop`) is not the most recent one |  |
 | `element.annotation.set` | `element.notDrawing` | parameter | the element the caller names is not a drawing element |  |
 | `element.annotation.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
@@ -1151,12 +1193,15 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `keymap.export` | `fs.exists` | parameter | the file the caller names exists |  |
 | `keymap.import` | `fs.notFound` | parameter | the file the caller names does not exist |  |
 | `keymap.import` | `keymap.invalidFile` | parameter | the file the caller names is not a keymap |  |
+| `keymap.import` | `arg.invalid` | parameter | a binding in the file gives its command parameters that do not fit it |  |
 | `keymap.reset` | `arg.missing` | parameter | a parameter the call needs is missing |  |
+| `keymap.reset` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `playback.rate.set` | `arg.invalid` | parameter | a rate outside 1-120 frames per second |  |
 | `playback.start` | `arg.invalid` | parameter | a `sceneId` other than the current scene |  |
 | `playback.state.get` | `command.disabled` | unreachable | the range read without a current scene is caught (`match current(cx)`: the range is `null`) |  |
 | `prefs.reset` | `arg.missing` | parameter | a parameter the call needs is missing |  |
 | `prefs.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `prefs.set` | `arg.unknown` | parameter | the options the caller gives hold a member the operation does not have |  |
 | `project.backup.list` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `project.backup.list` | `project.none` | precheck | no project is open | refuse: no-project · pass: drawing |
 | `project.backup.open` | `project.backupNotFound` | parameter | the backup the caller names does not exist |  |
@@ -1188,6 +1233,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `render.frame.run` | `render.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `render.frame.run` | `render.inlineTooLarge` | parameter | the inline image the caller asks for is too large |  |
 | `render.frame.run` | `render.noScene` | precheck | the project has no scene | untestable: no implemented command deletes a scene, and a project is created with one |
+| `render.frame.run` | `anim.notTransformable` | unreachable | the Top and Side views' composition reads the motion paths of elements that have one (`scene_overlay::has_path`) |  |
+| `render.frame.run` | `ref.notFound` | unreachable | the scene is resolved first (`scene_param`) |  |
+| `render.frame.run` | `render.noCamera` | precheck | the scene has no camera and the caller names none | untestable: every scene is created with a camera that is current (05 §2.7), and a scene's last camera cannot be deleted (`anim.lastCamera`) |
 | `render.range.run` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `render.range.run` | `export.fileExists` | parameter | the output file the caller names exists |  |
 | `render.range.run` | `render.compositionUnavailable` | parameter | the composition the caller names arrives later |  |
@@ -1199,6 +1247,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `timeline.rows.list` | `arg.invalid` | parameter | a window whose `to` is before its `from` (ruling E-26) |  |
 | `timeline.rows.list` | `element.notFound` | unreachable | the rows are read from the scene's tree, whose every node is an element of the document |  |
 | `timeline.transferOptions.set` | `arg.invalid` | parameter | an option value that is not a boolean, or `options` that is not an object |  |
+| `timeline.transferOptions.set` | `arg.unknown` | parameter | the options the caller gives hold a member the operation does not have |  |
 | `timeline.view.set` | `arg.invalid` | parameter | a zoom level outside the ladder, or a `revealElementId` outside the current scene |  |
 | `timeline.view.set` | `element.notFound` | parameter | a `revealElementId` that does not exist |  |
 | `tool.active.set` | `arg.invalid` | parameter | the tool id the caller gives is not a tool |  |
@@ -1211,6 +1260,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `tool.pen.create` | `pen.nameExists` | parameter | the name the caller gives is taken |  |
 | `tool.pen.create` | `pen.notFound` | parameter | the `fromPenId` the caller names does not exist |  |
 | `tool.pen.create` | `tool.notApplicable` | parameter | the `fromPenId` the caller names is of the other family |  |
+| `tool.pen.create` | `tool.valueOutOfRange` | parameter | a pen setting the caller gives is out of its range |  |
 | `tool.pen.delete` | `pen.lastPen` | parameter | the pen the caller names is the last of its family (02 §6.1) |  |
 | `tool.pen.delete` | `pen.notFound` | parameter | the pen the caller names does not exist |  |
 | `tool.pen.rename` | `arg.invalid` | parameter | the name the caller gives is empty or longer than 128 characters |  |
@@ -1219,6 +1269,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `tool.pen.select` | `pen.notFound` | parameter | the pen the caller names does not exist |  |
 | `tool.pen.select` | `tool.notApplicable` | unreachable | `tool.pen.select` passes no family, so `select_pen` never compares one |  |
 | `tool.pen.set` | `pen.notFound` | parameter | the pen the caller names does not exist |  |
+| `tool.pen.set` | `arg.invalid` | parameter | a setting the caller gives is unknown, or a tip shape that does not exist |  |
+| `tool.pen.set` | `tool.valueOutOfRange` | parameter | a pen setting the caller gives is out of its range |  |
 | `tool.symmetry.set` | `tool.valueOutOfRange` | parameter | a tool value is out of range |  |
 | `ui.help.get` | `command.unknown` | parameter | the command the caller names does not exist |  |
 | `ui.help.get` | `ui.unknownMessage` | parameter | the message the caller names does not exist |  |
@@ -1295,12 +1347,18 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.keyframe.add` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.keyframe.add` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.keyframe.add` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.keyframe.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.keyframe.add` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.keyframe.add` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.keyframe.add` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.keyframe.add` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.keyframe.remove` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.keyframe.remove` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.keyframe.remove` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.keyframe.remove` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.keyframe.remove` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.keyframe.remove` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.keyframe.remove` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `fx.paramElement.add` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.paramElement.add` | `anim.hierarchyCycle` | parameter | an element the caller names would go under itself |  |
 | `fx.paramElement.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |
@@ -1333,6 +1391,10 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.params.set` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
 | `fx.params.set` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.params.set` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.params.set` | `fx.notAnimatable` | parameter | the parameter the caller gives keyframes for takes none |  |
+| `fx.params.set` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
+| `fx.params.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
+| `fx.params.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.preset.apply` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.preset.apply` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.preset.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
@@ -1344,6 +1406,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.apply` | `fx.presetTypeMismatch` | parameter | the preset the caller names is for another effect type |  |
 | `fx.preset.apply` | `fx.unknownParameter` | parameter | the effect type has no parameter of the name the caller gives |  |
 | `fx.preset.apply` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.apply` | `fx.frameOutsideSpan` | parameter | a keyframe the caller gives, or one of the preset the caller names, is outside the effect's span |  |
+| `fx.preset.apply` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.apply` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.create` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.preset.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.preset.create` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
@@ -1364,6 +1429,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.delete` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.delete` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.delete` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.delete` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.preset.export` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
@@ -1372,6 +1439,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.export` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.export` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.export` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `arg.invalid` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
@@ -1379,6 +1448,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.get` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.get` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.get` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.import` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.preset.import` | `command.notImplemented` | parameter | the caller names a particle type, effect or blocks, which M7 C7.3 builds |  |
 | `fx.preset.import` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
@@ -1394,6 +1465,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.list` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.list` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
+| `fx.preset.list` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.list` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.preset.rename` | `command.notImplemented` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.notAnimatable` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
@@ -1403,9 +1476,12 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.rename` | `fx.presetTypeMismatch` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.unknownParameter` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.preset.rename` | `fx.wrongType` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.valueAboveMaximum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
+| `fx.preset.rename` | `fx.valueBelowMinimum` | unreachable | only the check of the built-in preset table returns it, and that check's refusals are dropped (`fx_preset::builtins`) |  |
 | `fx.renderer.options.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.create` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.create` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `fx.create` | `fx.frameOutsideSpan` | parameter | a keyframe the caller gives, or one of the preset the caller names, is outside the effect's span |  |
 | `fx.dropShadow.transform.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.dropShadow.transform.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.preset.create` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
@@ -1414,3 +1490,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.import` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.renderer.options.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.renderer.options.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
+| `keymap.remove` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
+| `keymap.set` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
+| `tool.pencil.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |
+| `tool.polyline.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |
+| `tool.select.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |
+| `tool.text.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |
