@@ -20,8 +20,10 @@ use tt_render::{El, Item, Paint, Rule};
 
 use super::anim_common::{ChannelEdit, frame_of};
 use super::fx::precheck_effect;
-use super::fx_params::FxType;
-use super::fx_values::{At, Frames, Fx, Reading, blocks_later, effect_id, given, own_parameters, write, wrong_type};
+use super::fx_params::{FxType, Param};
+use super::fx_values::{
+    At, Frames, Fx, Given, Reading, blocks_later, effect_id, given, own_parameters, write, wrong_type,
+};
 use super::timing::{Budget, err, internal};
 use crate::cx::{Cx, Effect, FileWrite, SettingsChange};
 
@@ -513,17 +515,25 @@ fn own(lib: &Library, cx: &Cx, id: &str) -> Result<usize, CommandError> {
     ))
 }
 
-/// Stages a preset's values in an effect: each parameter it names is replaced whole, the others stay (06 §3.7).
+/// What a preset gives an effect.
 ///
 /// # Errors
-/// The staging's refusals.
-pub(crate) fn put(cx: &mut Cx, fx: &Fx, p: &Preset, budget: &mut Budget) -> Result<(), CommandError> {
+/// As [`given`].
+pub(crate) fn gives(fx: &Fx, p: &Preset, budget: &mut Budget) -> Result<Vec<(&'static Param, Given)>, CommandError> {
     let mut values = p.fixed.clone();
     for (name, m) in &p.dynamic {
         values.insert(name.clone(), serde_json::to_value(m).map_err(internal)?);
     }
     let how = Reading { frames: Frames::Relative, clamp: false, pointer: "/presetId" };
-    let g = given(fx, &values, &how, &mut Vec::new(), budget)?;
+    given(fx, &values, &how, &mut Vec::new(), budget)
+}
+
+/// Stages a preset's values in an effect: each parameter it names is replaced whole, the others stay (06 §3.7).
+///
+/// # Errors
+/// The staging's refusals.
+pub(crate) fn put(cx: &mut Cx, fx: &Fx, p: &Preset, budget: &mut Budget) -> Result<(), CommandError> {
+    let g = gives(fx, p, budget)?;
     write(cx, fx, &g, At::Whole).map(|_| ())
 }
 

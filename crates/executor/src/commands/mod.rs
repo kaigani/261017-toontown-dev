@@ -59,6 +59,7 @@ pub(crate) mod element_read;
 pub(crate) mod function_editor;
 pub(crate) mod fx;
 pub(crate) mod fx_create;
+pub(crate) mod fx_keyframes;
 pub(crate) mod fx_params;
 pub(crate) mod fx_preset;
 pub(crate) mod fx_slots;

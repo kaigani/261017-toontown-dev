@@ -671,7 +671,7 @@ pub(crate) fn anim_path_set(cx: &mut Cx, p: PathSetParams) -> Result<PathSetResu
     }
     edit.set_points(cx, out)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     if let Some(lock) = p.lock_depth {
         changes.push(
             EntryKey::Element(id.clone()),
@@ -883,7 +883,7 @@ pub(crate) fn anim_path_point_add(cx: &mut Cx, p: PointAddParams) -> Result<Poin
         }
     };
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     let cid = cx
@@ -1078,7 +1078,7 @@ pub(crate) fn anim_path_point_set(cx: &mut Cx, p: PointSetParams) -> Result<Poin
                 }
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -1225,7 +1225,7 @@ pub(crate) fn anim_path_point_remove(cx: &mut Cx, p: PointRemoveParams) -> Resul
             remove_point(cx, &mut edit, &data, pid, &mut warnings, &mut budget)?;
             removed += 1;
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit, id.clone()));
     }
     changes.stage(cx)?;
@@ -1286,7 +1286,7 @@ pub(crate) fn anim_path_lock_depth_set(cx: &mut Cx, p: LockDepthParams) -> Resul
     edit.touch(local);
     edit.set_points(cx, points)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(LockDepthResult { node_id: id.as_str().to_owned(), frame: p.frame })

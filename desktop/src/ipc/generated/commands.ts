@@ -13653,6 +13653,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 2147483647,
         minimum: 0,
       },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+      },
     },
     required: [
       "keyCount",
@@ -13660,7 +13670,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.channel.cut.params": {
     title: "ChannelCutParams",
-    description: "`anim.channel.cut` parameters.",
+    description: "`anim.channel.cut` parameters. On an effect the keyframes the channels are cut from go for every\nanimatable parameter (06 §2.10); `alsoChanged` names those not given.",
     type: "object",
     properties: {
       nodeIds: {
@@ -13720,6 +13730,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 2147483647,
         minimum: 0,
       },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+      },
     },
     required: [
       "keyCount",
@@ -13742,7 +13762,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.channel.paste.params": {
     title: "ChannelPasteParams",
-    description: "`anim.channel.paste` parameters.",
+    description: "`anim.channel.paste` parameters. On an effect the pasted keys are keyframes of every animatable\nparameter (06 §2.10): the others get a key at each new frame with the value they have there; `alsoChanged` names\nthem.",
     type: "object",
     properties: {
       nodeIds: {
@@ -13792,6 +13812,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "integer",
         maximum: 2147483647,
         minimum: 0,
+      },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
@@ -15000,7 +15030,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.function.key.add.params": {
     title: "KeyAddParams",
-    description: "`anim.function.key.add` parameters.",
+    description: "`anim.function.key.add` parameters. On an effect a new key makes a keyframe of every animatable\nparameter (06 §2.10): the others get a key at its frame with the value and, on a held, straight or spline segment,\nthe curve they have; `alsoChanged` names them.",
     type: "object",
     properties: {
       nodeId: {
@@ -15046,6 +15076,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         description: "Value.",
         type: "number",
       },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+      },
     },
     required: [
       "frame",
@@ -15054,7 +15094,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.function.key.duplicate.params": {
     title: "KeyDuplicateParams",
-    description: "`anim.function.key.duplicate` parameters.",
+    description: "`anim.function.key.duplicate` parameters. On an effect the copy makes a keyframe of every animatable\nparameter (06 §2.10): the others get a key at its frame with the value and, on a held, straight or spline segment,\nthe curve they have; `alsoChanged` names them.",
     type: "object",
     properties: {
       nodeId: {
@@ -15099,6 +15139,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 9223372036854775807n,
         minimum: -9223372036854775808n,
       },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+      },
     },
     required: [
       "frame",
@@ -15106,7 +15156,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.function.key.remove.params": {
     title: "KeyRemoveParams",
-    description: "`anim.function.key.remove` parameters.",
+    description: "`anim.function.key.remove` parameters. On an effect the keyframe goes: the keys of every animatable\nparameter at the frames are removed (06 §2.10); `alsoChanged` names them.",
     type: "object",
     properties: {
       nodeId: {
@@ -15142,10 +15192,20 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       removed: {
-        description: "How many keys went.",
+        description: "How many keys of the channel went.",
         type: "integer",
         maximum: 2147483647,
         minimum: 0,
+      },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
@@ -15188,7 +15248,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.function.key.set.params": {
     title: "KeySetParams",
-    description: "`anim.function.key.set` parameters.",
+    description: "`anim.function.key.set` parameters. On an effect `newFrame` moves the keyframe, so the keys of every\nanimatable parameter at that frame go along (06 §2.10; `alsoChanged` names them); onto another keyframe it is refused\nwith `anim.keyExists`. A value and an easing are the function's own.",
     type: "object",
     properties: {
       nodeId: {
@@ -15289,6 +15349,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       value: {
         description: "Value.",
         type: "number",
+      },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
@@ -15741,7 +15811,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.function.set.params": {
     title: "FunctionSetParams",
-    description: "`anim.function.set` parameters.",
+    description: "`anim.function.set` parameters. On an effect the keys given are keyframes of every animatable\nparameter (06 §2.10): the others keep their own keys and get one at each new frame with the value they have there;\n`alsoChanged` names them.",
     type: "object",
     properties: {
       nodeId: {
@@ -15797,6 +15867,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "integer",
         maximum: 2147483647,
         minimum: 0,
+      },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
@@ -16615,7 +16695,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.key.move.params": {
     title: "KeyMoveParams",
-    description: "`anim.key.move` parameters.",
+    description: "`anim.key.move` parameters. On an effect the keyframe moves: the keys of every animatable parameter\nat the frame go along (06 §2.10); `alsoChanged` names those not given.",
     type: "object",
     properties: {
       nodeId: {
@@ -16666,6 +16746,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 9223372036854775807n,
         minimum: -9223372036854775808n,
       },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+      },
     },
     required: [
       "nodeId",
@@ -16674,7 +16764,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "anim.key.remove.params": {
     title: "KeyRemoveParams",
-    description: "`anim.key.remove` parameters.",
+    description: "`anim.key.remove` parameters. On an effect the keyframe goes: the keys of every animatable\nparameter at the frame are removed (06 §2.10); `alsoChanged` names those not given.",
     type: "object",
     properties: {
       nodeIds: {
@@ -16727,6 +16817,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "integer",
         maximum: 2147483647,
         minimum: 0,
+      },
+      alsoChanged: {
+        description: "The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
@@ -86698,9 +86798,11 @@ export interface anim_channel_copy_params {
 export interface anim_channel_copy_result {
   /** Keys and motion points copied, cut or pasted. */
   keyCount: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
-/** `anim.channel.cut` parameters. */
+/** `anim.channel.cut` parameters. On an effect the keyframes the channels are cut from go for every animatable parameter (06 §2.10); `alsoChanged` names those not given. */
 export interface anim_channel_cut_params {
   /** The nodes (default: the selected rows, else the current element). */
   nodeIds?: string[] | null;
@@ -86716,12 +86818,14 @@ export interface anim_channel_cut_params {
 export interface anim_channel_cut_result {
   /** Keys and motion points copied, cut or pasted. */
   keyCount: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
 /** `anim.channel.paste`'s mode. */
 export type anim_channel_paste_PasteMode = 'merge' | 'replace';
 
-/** `anim.channel.paste` parameters. */
+/** `anim.channel.paste` parameters. On an effect the pasted keys are keyframes of every animatable parameter (06 §2.10): the others get a key at each new frame with the value they have there; `alsoChanged` names them. */
 export interface anim_channel_paste_params {
   /** The nodes to paste onto. */
   nodeIds: string[];
@@ -86737,6 +86841,8 @@ export interface anim_channel_paste_params {
 export interface anim_channel_paste_result {
   /** Keys and motion points copied, cut or pasted. */
   keyCount: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
 /** Forward (+Z) or backward (−Z). */
@@ -87116,7 +87222,7 @@ export interface anim_function_get_result {
   pins: anim_function_get_Pin[];
 }
 
-/** `anim.function.key.add` parameters. */
+/** `anim.function.key.add` parameters. On an effect a new key makes a keyframe of every animatable parameter (06 §2.10): the others get a key at its frame with the value and, on a held, straight or spline segment, the curve they have; `alsoChanged` names them. */
 export interface anim_function_key_add_params {
   /** The node. */
   nodeId: string;
@@ -87134,9 +87240,11 @@ export interface anim_function_key_add_result {
   frame: number;
   /** Value. */
   value: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
-/** `anim.function.key.duplicate` parameters. */
+/** `anim.function.key.duplicate` parameters. On an effect the copy makes a keyframe of every animatable parameter (06 §2.10): the others get a key at its frame with the value and, on a held, straight or spline segment, the curve they have; `alsoChanged` names them. */
 export interface anim_function_key_duplicate_params {
   /** The node. */
   nodeId: string;
@@ -87152,9 +87260,11 @@ export interface anim_function_key_duplicate_params {
 export interface anim_function_key_duplicate_result {
   /** The copy's scene frame. */
   frame: number | bigint;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
-/** `anim.function.key.remove` parameters. */
+/** `anim.function.key.remove` parameters. On an effect the keyframe goes: the keys of every animatable parameter at the frames are removed (06 §2.10); `alsoChanged` names them. */
 export interface anim_function_key_remove_params {
   /** The node. */
   nodeId: string;
@@ -87166,8 +87276,10 @@ export interface anim_function_key_remove_params {
 
 /** `{removed}`. */
 export interface anim_function_key_remove_result {
-  /** How many keys went. */
+  /** How many keys of the channel went. */
   removed: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
 /** A handle. */
@@ -87181,7 +87293,7 @@ export interface anim_function_key_set_Handle {
 /** Handle mode. */
 export type anim_function_key_set_HandleMode = 'smooth' | 'broken';
 
-/** `anim.function.key.set` parameters. */
+/** `anim.function.key.set` parameters. On an effect `newFrame` moves the keyframe, so the keys of every animatable parameter at that frame go along (06 §2.10; `alsoChanged` names them); onto another keyframe it is refused with `anim.keyExists`. A value and an easing are the function's own. */
 export interface anim_function_key_set_params {
   /** The node. */
   nodeId: string;
@@ -87207,6 +87319,8 @@ export interface anim_function_key_set_result {
   frame: number;
   /** Value. */
   value: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
 /** A node-and-channel parameter. */
@@ -87314,7 +87428,7 @@ export interface anim_function_set_Handle {
 /** Easing presets (05 §10.4). */
 export type anim_function_set_Easing = 'constant' | 'linear' | 'easeInOut' | 'fastInOut' | 'extremeEaseInOut' | 'extremeFastInOut' | 'slowAcceleration' | 'slowDeceleration';
 
-/** `anim.function.set` parameters. */
+/** `anim.function.set` parameters. On an effect the keys given are keyframes of every animatable parameter (06 §2.10): the others keep their own keys and get one at each new frame with the value they have there; `alsoChanged` names them. */
 export interface anim_function_set_params {
   /** The node. */
   nodeId: string;
@@ -87331,6 +87445,8 @@ export interface anim_function_set_result {
   nodeId: string;
   channel: string;
   keyCount: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
 /** `anim.functionEditor.get` parameters (none). */
@@ -87575,7 +87691,7 @@ export interface anim_key_list_result {
   keys: anim_key_list_ListedKey[];
 }
 
-/** `anim.key.move` parameters. */
+/** `anim.key.move` parameters. On an effect the keyframe moves: the keys of every animatable parameter at the frame go along (06 §2.10); `alsoChanged` names those not given. */
 export interface anim_key_move_params {
   /** The node. */
   nodeId: string;
@@ -87591,9 +87707,11 @@ export interface anim_key_move_params {
 export interface anim_key_move_result {
   nodeId: string;
   toFrame: number | bigint;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
-/** `anim.key.remove` parameters. */
+/** `anim.key.remove` parameters. On an effect the keyframe goes: the keys of every animatable parameter at the frame are removed (06 §2.10); `alsoChanged` names those not given. */
 export interface anim_key_remove_params {
   /** Nodes; default: the selected rows, else the current element. */
   nodeIds?: string[] | null;
@@ -87609,6 +87727,8 @@ export interface anim_key_remove_params {
 export interface anim_key_remove_result {
   /** Keys removed. */
   removed: number;
+  /** The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10). */
+  alsoChanged?: string[] | null;
 }
 
 /** Loop type (05 §8.4). */

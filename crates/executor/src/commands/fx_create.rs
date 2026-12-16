@@ -274,16 +274,20 @@ pub(crate) fn fx_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResult, Co
     let first = ids.first().cloned().ok_or_else(|| internal("no effect created"))?;
     attach(cx, p.ty, &first, &plan.children)?;
     for id in ids.iter().filter(|_| !p.ty.params().is_empty()) {
-        if let Some(preset) = &plan.preset {
-            let fx = Fx::of(cx, id.clone(), p.ty, &mut budget)?;
-            fx_preset::put(cx, &fx, preset, &mut budget)?;
+        if plan.preset.is_none() && p.params.is_empty() {
+            continue;
         }
-        if !p.params.is_empty() {
-            let fx = Fx::of(cx, id.clone(), p.ty, &mut budget)?;
-            let how = Reading { frames: Frames::Scene, clamp: false, pointer: "/params" };
-            let g = given(&fx, &p.params, &how, &mut Vec::new(), &mut budget)?;
-            write(cx, &fx, &g, At::Whole)?;
-        }
+        let fx = Fx::of(cx, id.clone(), p.ty, &mut budget)?;
+        let how = Reading { frames: Frames::Scene, clamp: false, pointer: "/params" };
+        let own = given(&fx, &p.params, &how, &mut Vec::new(), &mut budget)?;
+        // What the call gives a parameter stands in place of what the preset does.
+        let mut all = match &plan.preset {
+            Some(preset) => fx_preset::gives(&fx, preset, &mut budget)?,
+            None => Vec::new(),
+        };
+        all.retain(|(p, _)| !own.iter().any(|(q, _)| q == p));
+        all.extend(own);
+        write(cx, &fx, &all, At::Whole)?;
     }
     let effect_ids: Vec<String> = ids.iter().map(|i| i.as_str().to_owned()).collect();
     if cx.ui().mode() == Mode::Drawing {

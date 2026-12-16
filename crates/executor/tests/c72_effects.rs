@@ -17,5 +17,7 @@ mod c72a_commands;
 mod c72a_compositor;
 #[path = "c72/goldens.rs"]
 mod c72a_goldens;
+#[path = "c72/keyframes.rs"]
+mod c72a_keyframes;
 #[path = "c72/params.rs"]
 mod c72a_params;

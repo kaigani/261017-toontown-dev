@@ -856,7 +856,7 @@ pub(crate) fn anim_bone_pose_set(cx: &mut Cx, p: PoseSetParams) -> Result<PoseRe
         for (ch, v) in &keys {
             put_key(cx, &mut edit, &e, ch, local, *v)?;
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         keyed.push(json!({ "boneId": bone.as_str(), "channels": keys.iter().map(|(c, _)| *c).collect::<Vec<_>>() }));
         edits.push((data, edit));
     }
@@ -1323,7 +1323,7 @@ pub(crate) fn anim_skeleton_rest_pose_apply(cx: &mut Cx, p: RestPoseParams) -> R
                 put_key(cx, &mut edit, &e, ch, local, *v)?;
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -2016,7 +2016,7 @@ pub(crate) fn anim_bone_reach_apply(cx: &mut Cx, p: ReachParams) -> Result<Reach
         let e = element(&doc, b)?.clone();
         let mut edit = ChannelEdit::read(&doc, b)?;
         put_key(cx, &mut edit, &e, "rotation", local, *r)?;
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         keyed.push(json!({ "boneId": b.as_str(), "rotation": r }));
         edits.push((data, edit));
     }

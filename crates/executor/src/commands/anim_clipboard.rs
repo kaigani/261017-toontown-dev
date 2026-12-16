@@ -16,8 +16,8 @@ use tt_model::{Id, ObjectType};
 use tt_registry::{CommandError, codes, command};
 
 use super::anim_common::{
-    ChannelEdit, channel_names, data_of, emit_changed, frame_invalid, frame_of, key_frame, node, node_id, nodes,
-    not_found, unsupported,
+    ChannelEdit, also_changed, channel_names, data_of, emit_changed, frame_invalid, frame_of, key_frame, node, node_id,
+    nodes, not_found, unsupported,
 };
 use super::anim_path::{path_result, put_motion_key, remove_point};
 use super::edit::{Clipboard, ClipboardKind, store_clipboard};
@@ -423,7 +423,7 @@ pub(crate) fn paste_point(
             }
             put_values(cx, &mut edit, e, &pid, &own, &channel_keys)?;
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -696,6 +696,9 @@ pub(crate) struct ChannelCopyParams {
 pub(crate) struct KeyCountResult {
     /// Keys and motion points copied, cut or pasted.
     key_count: u32,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
 fn plan_channel_copy(cx: &Cx, p: &ChannelCopyParams) -> Result<Vec<Map<String, Value>>, CommandError> {
@@ -731,10 +734,11 @@ pub(crate) fn anim_channel_copy(cx: &mut Cx, p: ChannelCopyParams) -> Result<Key
     let doc = cx.document()?.clone();
     let clip = keyframes_clipboard(&doc, items);
     let summary = store_clipboard(cx, &clip)?;
-    Ok(KeyCountResult { key_count: summary.item_count })
+    Ok(KeyCountResult { key_count: summary.item_count, also_changed: None })
 }
 
-/// `anim.channel.cut` parameters.
+/// `anim.channel.cut` parameters. On an effect the keyframes the channels are cut from go for every
+/// animatable parameter (06 §2.10); `alsoChanged` names those not given.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct ChannelCutParams {
@@ -835,7 +839,7 @@ pub(crate) fn anim_channel_cut(cx: &mut Cx, p: ChannelCutParams) -> Result<KeyCo
             keys.retain(|k| !cut.iter().any(|o| o["id"] == k["id"]));
             edit.set_keys(cx, c, keys)?;
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         warnings.extend(node_warnings.into_iter().map(|w| (id.clone(), w)));
         edits.push((data, edit));
         copied.extend(items);
@@ -849,7 +853,7 @@ pub(crate) fn anim_channel_cut(cx: &mut Cx, p: ChannelCutParams) -> Result<KeyCo
         cx.warn("anim.pathEndConverted", w, vec![id.as_str().to_owned()]);
     }
     let summary = store_clipboard(cx, &clip)?;
-    Ok(KeyCountResult { key_count: summary.item_count })
+    Ok(KeyCountResult { key_count: summary.item_count, also_changed: also_changed(edits.iter().map(|(_, e)| e)) })
 }
 
 /// `anim.channel.paste`'s mode.
@@ -863,7 +867,9 @@ pub(crate) enum PasteMode {
     Replace,
 }
 
-/// `anim.channel.paste` parameters.
+/// `anim.channel.paste` parameters. On an effect the pasted keys are keyframes of every animatable
+/// parameter (06 §2.10): the others get a key at each new frame with the value they have there; `alsoChanged` names
+/// them.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct ChannelPasteParams {
@@ -1117,9 +1123,10 @@ pub(crate) fn anim_channel_paste(cx: &mut Cx, p: ChannelPasteParams) -> Result<K
             count += pasted.len();
             keys.extend(pasted);
             keys.sort_by_key(|k| frame_of(k).unwrap_or(0));
+            edit.whole.insert(c.to_owned(), None);
             edit.set_keys(cx, c, keys)?;
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         warnings.extend(node_warnings.into_iter().map(|w| (t.id.clone(), w)));
         edits.push((data, edit));
     }
@@ -1130,5 +1137,5 @@ pub(crate) fn anim_channel_paste(cx: &mut Cx, p: ChannelPasteParams) -> Result<K
     for (id, w) in warnings {
         cx.warn("anim.pathEndConverted", w, vec![id.as_str().to_owned()]);
     }
-    Ok(KeyCountResult { key_count: as_u32(count) })
+    Ok(KeyCountResult { key_count: as_u32(count), also_changed: also_changed(edits.iter().map(|(_, e)| e)) })
 }

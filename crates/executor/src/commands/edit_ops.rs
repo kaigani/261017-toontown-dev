@@ -627,6 +627,42 @@ fn removals(doc: &Document, keys: &[String]) -> Result<Vec<(EntryKey, Vec<PatchO
         .collect())
 }
 
+/// Removes the keys of `keys` that are an effect's, with the keyframes they belong to (06 §2.10), and answers the others.
+fn remove_effect_keys(cx: &mut Cx, doc: &Document, keys: &[String]) -> Result<Vec<String>, CommandError> {
+    let mut others = Vec::new();
+    let mut of: BTreeMap<String, BTreeMap<String, BTreeSet<&str>>> = BTreeMap::new();
+    for k in keys {
+        let (channel, element, _) = channel_of(doc, k)?;
+        let ty = Id::parse(&element).ok().and_then(|id| doc.element(&id)).map(|e| *e.element_type());
+        match (ty.and_then(|t| super::fx_params::animated_param(t, &channel)), k.rsplit_once('/')) {
+            (Some(_), Some((_, id))) => {
+                of.entry(element).or_default().entry(channel).or_default().insert(id);
+            }
+            _ => others.push(k.clone()),
+        }
+    }
+    let mut budget = super::timing::Budget::new("removing an effect's keyframes");
+    for (element, channels) in of {
+        let id = Id::parse(&element)?;
+        let data = super::anim_common::data_of(doc, &id, &mut budget)?;
+        let mut edit = super::anim_common::ChannelEdit::read(doc, &id)?;
+        for (name, gone) in channels {
+            let (out, kept): (Vec<_>, Vec<_>) =
+                edit.keys_now(&name)?.into_iter().partition(|k| gone.contains(k.id().as_str()));
+            for k in &out {
+                edit.touch(*k.frame());
+            }
+            edit.put_keys(cx, &name, kept)?;
+        }
+        edit.companions.clear();
+        let mut changes = super::timing::Changes::default();
+        edit.stage(cx, &mut changes)?;
+        changes.stage(cx)?;
+        super::anim_common::emit_changed(cx, &data, &edit);
+    }
+    Ok(others)
+}
+
 /// The Timeline tree without the given nodes; the children of a removed node take its place (04 `element.delete`:
 /// children are re-attached to the deleted element's parent).
 fn tree_without(nodes: &Value, gone: &BTreeSet<String>) -> Value {
@@ -893,7 +929,14 @@ fn delete_with(
             cx.patch_entries(removals(&doc, &keys)?)?;
             Ok(keys)
         }
-        Picked::Keys(keys) | Picked::Points(keys) => {
+        Picked::Keys(keys) => {
+            let others = remove_effect_keys(cx, &doc, keys)?;
+            if !others.is_empty() {
+                cx.patch_entries(removals(&doc, &others)?)?;
+            }
+            Ok(keys.clone())
+        }
+        Picked::Points(keys) => {
             cx.patch_entries(removals(&doc, keys)?)?;
             Ok(keys.clone())
         }
@@ -1584,6 +1627,7 @@ fn paste(
                 key["frame"] = json!(u64::from(base) + frame - first);
                 per_channel.entry(channel).or_default().push(key);
             }
+            let mut effects: BTreeMap<String, super::anim_common::ChannelEdit> = BTreeMap::new();
             for (channel, mut keys) in per_channel {
                 let (ename, element, _) = (
                     channel_name(&doc, &channel)?,
@@ -1616,11 +1660,34 @@ fn paste(
                 }
                 all.extend(keys);
                 all.sort_by_key(|k| k.get("frame").and_then(Value::as_u64).unwrap_or(0));
+                // An effect's curves keep their keyframes together, whatever is pasted into one (06 §2.10).
+                if super::fx_params::animated_param(*el.element_type(), &ename).is_some() {
+                    let edit = match effects.entry(element.clone()) {
+                        std::collections::btree_map::Entry::Occupied(o) => o.into_mut(),
+                        std::collections::btree_map::Entry::Vacant(v) => {
+                            v.insert(super::anim_common::ChannelEdit::read(&doc, el.id())?)
+                        }
+                    };
+                    for f in &frames {
+                        edit.touch(u32::try_from(*f).unwrap_or(u32::MAX));
+                    }
+                    edit.whole.insert(ename.clone(), None);
+                    edit.set_keys(cx, &ename, all)?;
+                    continue;
+                }
                 let path = format!("/channels/{}/keys", tt_model::pointer::escape(&ename));
                 changes.push((
                     EntryKey::Element(Id::parse(&element)?),
                     vec![op("replace", &path, Some(Value::Array(all)))],
                 ));
+            }
+            let mut budget = super::timing::Budget::new("pasting an effect's keyframes");
+            for edit in effects.values_mut() {
+                let data = super::anim_common::data_of(&doc, &edit.id, &mut budget)?;
+                let mut staged = super::timing::Changes::default();
+                edit.stage(cx, &mut staged)?;
+                changes.extend(staged.into_vec());
+                super::anim_common::emit_changed(cx, &data, edit);
             }
         }
         ClipboardKind::MotionPoint => {

@@ -312,6 +312,25 @@ Where the code settles or differs from §4.1 to §4.6; the rest is as written th
   bound is refused with `limit.exceeded`. Nothing is evicted, because nothing is kept between renders: an animated
   transform cannot fill a cache that lasts one frame. This meets G-10 condition 6 in another way than §5.2 planned.
 
+**Keyframes (06 §2.10 lines 218 to 220; rulings G-35 item 2, G-36; `fx_keyframes.rs`)**
+- An effect's keyframe holds a value of every animatable parameter. One place keeps it so: `ChannelEdit::stage`, which
+  every command that changes a curve goes through (`fx.*`, presets, `anim.function.*`, `anim.key.*`,
+  `anim.channel.*`, the keys of `edit.delete`, `.cut` and `.paste`), and the end of `doc.object.patch` for a patched
+  key. The Function editor's drags and key commands are these commands.
+- **A frame a command brings** (an added key, a whole animation, a paste, a preset) is completed: each other parameter
+  gets a key there with the value its curve has. The new key goes on as its segment does on a held or a straight one
+  and splits a spline, so the curve is what it was at every frame. On an eased segment it has the curve's value at its
+  own frame and starts a segment of the kind new keys get, as `anim.function.key.add` does; the values between change.
+  A whole parameter's completed key is rounded, at most half a level from its curve.
+- **A key moved in time** takes the keyframe along, with each parameter's own value and easing; onto another keyframe it
+  is refused with `anim.keyExists`. **A key removed** takes the keyframe. Nothing is completed in either case, so no
+  curve is bent by it.
+- A value and an easing stay the function's own.
+- A parameter given one value for its whole length, while the others have keyframes, has that value in each of them.
+- A project whose curves were keyed apart (written before this rule) is brought together by the first change of them.
+- Each is one undo step. `anim.changed` names every function changed, and so does the answer: a command that was told
+  which functions to change names the others in `alsoChanged`.
+
 **Shadow and hit tests (§6, §7)**
 - `fx.shadowDegenerate {effectId}` is in `result.warnings` of the render and of `fx.renderList.get`'s build. No
   silhouette is drawn; the elements are.

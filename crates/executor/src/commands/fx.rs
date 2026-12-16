@@ -727,7 +727,7 @@ pub(crate) fn fx_keyframe_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyR
             edit.set_keys(cx, q.name, keys)?;
         }
     }
-    store(cx, &fx, &edit, &[])?;
+    store(cx, &fx, &mut edit, &[])?;
     Ok(KeyRemoved { removed: true, now_static: keyed.len() == 1 })
 }
 

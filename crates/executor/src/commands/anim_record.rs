@@ -543,7 +543,7 @@ pub(crate) fn anim_record_run(cx: &mut Cx, p: RunParams) -> Result<RunResult, Co
         }
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     for (name, channel) in warned {

@@ -1241,6 +1241,9 @@ pub(crate) fn doc_object_patch(cx: &mut Cx, p: PatchParams) -> Result<PatchResul
     let strokes: Vec<String> =
         targets.iter().filter(|(t, _)| *t == ObjectType::Stroke).map(|(_, k)| k.clone()).collect();
     super::draw_stroke::normalise_patched_strokes(cx, &doc, &strokes)?;
+    // 06 §2.10: a patched key of an effect changes its keyframe, as through the function commands.
+    let keys: Vec<&str> = targets.iter().filter(|(t, _)| *t == ObjectType::Key).map(|(_, k)| k.as_str()).collect();
+    super::fx_keyframes::complete_patched(cx, &doc, &keys)?;
     let (changes, rev) = cx.preview_changes()?;
     cx.set_targets(json!({ "ids": targets.iter().map(|(_, k)| k).collect::<Vec<_>>() }));
     let document_rev = if changes.is_empty() { doc.document_rev() } else { rev };

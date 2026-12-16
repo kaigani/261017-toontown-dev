@@ -5,7 +5,24 @@ interim; an answered entry is removed when its ruling is recorded in the plan's 
 
 Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11, Q5 by G-12, Q6 by G-13, Q7 by G-19, Q8 by G-21,
 Q9 by G-22, Q10 by G-23, Q11 by G-24, Q12 by G-28, Q13 by G-30, Q14 and Q15 by G-31, Q16 by G-33 (`reviews/M7-C7.1-plan.md` §13). The next question is
-Q17.
+Q18.
+
+## Q17 (built on the proposal, not a stop): a completed key on an eased segment
+
+Rulings G-35 item 2 and G-36 ask that a completed key have "the value it already has there, added the way
+`anim.function.key.add` adds a key on a curve", and that the picture at every whole frame stay the same within that
+command's tolerance. On a held, a straight and a spline segment both hold: the curve is what it was at every frame.
+
+On an **eased** segment they cannot both hold. Half of an ease is not one of the eases a segment can have, and
+`anim.function.key.add` itself gives the new key the shape new keys get, so its curve keeps the value at the new frame
+and at the old keys and changes between them. I follow the command: the completed key does the same.
+
+The other way is to turn such a segment into a spline when it is split (the eases are cubic, so a split one is exact).
+The whole curve would become a spline then, since the curve type is the function's, and its preset would no longer be
+shown on the segment. I propose to leave it.
+
+A parameter that takes whole numbers (the colour offsets) gets a whole completed key: at most half a level from its
+curve at that frame.
 
 ## For your information (not a stop): a texture fill was drawn as its mean colour in the views
 

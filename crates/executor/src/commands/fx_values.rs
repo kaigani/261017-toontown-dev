@@ -365,6 +365,8 @@ pub(crate) fn write(cx: &mut Cx, fx: &Fx, given: &[(&'static Param, Given)], at:
                 if edit.has(p.name) {
                     edit.remove(p.name);
                 }
+                // While the others have keyframes this one has them too, each with its value.
+                edit.whole.insert(p.name.to_owned(), Some(*v));
                 fixed.push((p.name, p.constant(*v)));
             }
             (None, false)
@@ -375,6 +377,7 @@ pub(crate) fn write(cx: &mut Cx, fx: &Fx, given: &[(&'static Param, Given)], at:
                     edit.remove(p.name);
                 }
                 let v = numbers.iter().find(|(q, _)| *q == p).map_or_else(|| fx.value(p, t), |(_, v)| *v);
+                edit.whole.insert(p.name.to_owned(), Some(v));
                 fixed.push((p.name, p.constant(v)));
             }
             (None, false)
@@ -382,15 +385,14 @@ pub(crate) fn write(cx: &mut Cx, fx: &Fx, given: &[(&'static Param, Given)], at:
     };
     if let Some(t) = key {
         if created {
-            for p in fx.ty.animatable().filter(|p| !given.iter().any(|(q, _)| q == p)) {
-                put_key(cx, &mut edit, e, p.name, t, p.stored(fx.value(p, t)))?;
-            }
+            // The parameters not given take the values they have there (06 §2.10 rule 3).
+            edit.keyframes.insert(t);
         }
         for (p, v) in &numbers {
             put_key(cx, &mut edit, e, p.name, t, *v)?;
         }
     }
-    store(cx, fx, &edit, &fixed)?;
+    store(cx, fx, &mut edit, &fixed)?;
     Ok(created)
 }
 
@@ -406,6 +408,7 @@ fn set_animation(cx: &mut Cx, edit: &mut ChannelEdit, p: &Param, list: &[LocalKe
         edit.touch(*local);
         keys.push(k);
     }
+    edit.whole.insert(p.name.to_owned(), None);
     edit.set_keys(cx, p.name, keys)
 }
 
@@ -421,11 +424,11 @@ fn same(stored: Option<&Value>, v: &Value) -> bool {
 pub(crate) fn store(
     cx: &mut Cx,
     fx: &Fx,
-    edit: &ChannelEdit,
+    edit: &mut ChannelEdit,
     fixed: &[(&'static str, Value)],
 ) -> Result<(), CommandError> {
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     // The curves first: a constant given here stands over the one a removed curve leaves.
     let ops: Vec<_> = fixed
         .iter()

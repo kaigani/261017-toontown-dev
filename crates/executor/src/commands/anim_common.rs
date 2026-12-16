@@ -250,6 +250,13 @@ pub(crate) struct ChannelEdit {
     pub to: Option<u32>,
     /// A chained bone (05 line 933: its position channels are not used), read with the element.
     chained_bone: bool,
+    /// Effect parameters whose whole animation the call gives, with the constant of one it makes constant: taking their
+    /// old keys away takes no keyframe of the effect.
+    pub whole: std::collections::BTreeMap<String, Option<f64>>,
+    /// Local frames the call makes a keyframe of the effect at.
+    pub keyframes: BTreeSet<u32>,
+    /// The effect parameters whose curves changed only because their keyframes did (06 §2.10).
+    pub companions: BTreeSet<String>,
 }
 
 /// A typed channel's keys and points as JSON (what the JSON view of a channel holds).
@@ -274,6 +281,9 @@ impl ChannelEdit {
             from: None,
             to: None,
             chained_bone,
+            whole: std::collections::BTreeMap::new(),
+            keyframes: BTreeSet::new(),
+            companions: BTreeSet::new(),
         })
     }
 
@@ -281,6 +291,70 @@ impl ChannelEdit {
     pub(crate) fn touch(&mut self, frame: u32) {
         self.from = Some(self.from.map_or(frame, |f| f.min(frame)));
         self.to = Some(self.to.map_or(frame, |f| f.max(frame)));
+    }
+
+    /// The element as read.
+    pub(crate) fn source(&self) -> &Element {
+        &self.src
+    }
+
+    /// The scene frame, in the first cycle, of a local frame.
+    pub(crate) fn scene_frame(&self, local: u32) -> f64 {
+        f64::from(self.src.start().unwrap_or(1)) + f64::from(local) - 1.0
+    }
+
+    /// The keys of a 1-D channel as read.
+    pub(crate) fn keys_read(&self, name: &str) -> &[Key] {
+        self.src.channels().as_ref().and_then(|m| m.get(name)?.keys().as_deref()).unwrap_or_default()
+    }
+
+    /// The keys of a 1-D channel now, typed.
+    ///
+    /// # Errors
+    /// `internal.error` for a key that does not read.
+    pub(crate) fn keys_now(&self, name: &str) -> Result<Vec<Key>, CommandError> {
+        match self.typed.get(name) {
+            Some(c) => Ok(c.keys().clone().unwrap_or_default()),
+            None => self.keys(name).into_iter().map(|k| serde_json::from_value(k).map_err(internal)).collect(),
+        }
+    }
+
+    /// Writes the keys of a 1-D channel typed, as a change that came with another channel's (`companions`) when the
+    /// call did not change this one itself.
+    pub(crate) fn put_keys(&mut self, cx: &mut Cx, name: &str, keys: Vec<Key>) -> Result<(), CommandError> {
+        let now = self.keys_now(name)?;
+        if now == keys {
+            return Ok(());
+        }
+        for (a, b) in [(&now, &keys), (&keys, &now)] {
+            for k in a {
+                let at = b.binary_search_by(|o| o.frame().cmp(k.frame()));
+                if at.ok().and_then(|i| b.get(i)) != Some(k) {
+                    self.touch(*k.frame());
+                }
+            }
+        }
+        if !self.changed.contains(name) {
+            self.companions.insert(name.to_owned());
+        }
+        if keys.is_empty() {
+            return self.set_keys(cx, name, Vec::new());
+        }
+        self.changed.insert(name.to_owned());
+        if let Some(c) = self.json.get_mut(name) {
+            c["keys"] = to_json(&keys)?;
+        } else if let Some(held) = self.typed.get_mut(name).and_then(|c| c.keys_mut()) {
+            *held = keys;
+        } else {
+            // A channel the call took away and its keyframes need again is the one that was read, not another of its name.
+            let id = match self.src.channels().as_ref().and_then(|m| m.get(name)) {
+                Some(c) => c.id().clone(),
+                None => cx.new_id(ObjectType::Channel)?,
+            };
+            let c = tt_model::entities::channel::Channel::one_d(id, name.to_owned(), CurveType::Interpolation, keys);
+            self.typed.insert(name.to_owned(), c);
+        }
+        Ok(())
     }
 
     /// The names of the current channels, in order.
@@ -559,9 +633,36 @@ impl ChannelEdit {
 
     /// Adds the changed channels to `changes`: a channel that existed and still exists, with only its keys changed, as
     /// operations on its keys (design note 5 §3.1 step 2: the model's key fast path takes them; a typed channel's
-    /// serialises only its added or changed keys); any other change as the whole channel.
-    pub(crate) fn stage(&self, changes: &mut Changes) -> Result<(), CommandError> {
+    /// serialises only its added or changed keys); any other change as the whole channel. An effect's curves are brought
+    /// together first: its keyframes hold every animatable parameter (06 §2.10).
+    pub(crate) fn stage(&mut self, cx: &mut Cx, changes: &mut Changes) -> Result<(), CommandError> {
         self.check_bone_rules()?;
+        super::fx_keyframes::complete(cx, self)?;
+        self.write(changes)
+    }
+
+    /// Takes the channels of `now`, the element as a patch left it, as what this edit made of the element it read.
+    pub(crate) fn adopt(&mut self, now: &Element) {
+        self.typed = now.channels().clone().unwrap_or_default();
+        self.json.clear();
+        let was = self.src.channels().clone().unwrap_or_default();
+        let names: BTreeSet<&String> = was.keys().chain(self.typed.keys()).collect();
+        self.changed = names.into_iter().filter(|n| was.get(*n) != self.typed.get(*n)).cloned().collect();
+    }
+
+    /// Adds what is left to write over `now`, the element this edit's changes are already staged in part on.
+    pub(crate) fn write_over(
+        &mut self,
+        now: std::sync::Arc<Element>,
+        changes: &mut Changes,
+    ) -> Result<(), CommandError> {
+        self.existed = now.channels().iter().flat_map(|m| m.keys().cloned()).collect();
+        self.src = now;
+        self.write(changes)
+    }
+
+    /// Adds the changed channels to `changes` as operations over the element as read.
+    fn write(&self, changes: &mut Changes) -> Result<(), CommandError> {
         let mut ops = Vec::new();
         let read = self.src.channels().as_ref();
         for name in &self.changed {
@@ -712,6 +813,12 @@ pub(crate) fn emit_changed(cx: &mut Cx, data: &NodeData, edit: &ChannelEdit) {
         payload["frames"] = frames;
     }
     cx.emit("anim.changed", payload);
+}
+
+/// The channels that changed with the ones a call named, for its answer; `None` when there are none.
+pub(crate) fn also_changed<'e>(edits: impl IntoIterator<Item = &'e ChannelEdit>) -> Option<Vec<String>> {
+    let names: BTreeSet<&String> = edits.into_iter().flat_map(|e| &e.companions).collect();
+    (!names.is_empty()).then(|| names.into_iter().cloned().collect())
 }
 
 /// `anim.changed` for static or structural changes.

@@ -557,7 +557,7 @@ pub(crate) fn anim_flip_apply(cx: &mut Cx, p: FlipParams) -> Result<NodeIdsResul
                 let v = -l.animated.scale[i];
                 check_value(channel, v)?;
                 put_key(cx, &mut edit, e, channel, local, v)?;
-                edit.stage(&mut changes)?;
+                edit.stage(cx, &mut changes)?;
                 edits.push((data, edit));
             }
         }
@@ -704,7 +704,7 @@ pub(crate) fn anim_reset_apply(cx: &mut Cx, p: ResetParams) -> Result<NodeIdsRes
                 edit.set_keys(cx, &name, Vec::new())?;
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -840,7 +840,7 @@ pub(crate) fn anim_stretch_apply(cx: &mut Cx, p: StretchParams) -> Result<Stretc
         }
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     // The node's duration (pegs, cameras, effects, skeletons, bones have a bar; a drawing element's timing is its
     // cells, 04, and stays).
     let mut ops = Vec::new();
