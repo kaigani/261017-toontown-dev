@@ -233,13 +233,17 @@ describe('the tint dialogs (design note 3 §5)', () => {
       },
     });
     await opened(h, 'offset');
-    // The dialog asks for its starting settings first (all zero).
+    // The dialog asks for its starting settings first (all zero). Each step waits for the one before: a value typed while
+    // an earlier dry run is in flight may be superseded unsent, which is what 20 is here for.
+    await waitFor(() => {
+      expect(calls(h, 'colour.tintOffset.apply', true)).toHaveLength(1);
+    });
     typeIn('colour.tintOffset.red', 10);
-    typeIn('colour.tintOffset.red', 20);
-    typeIn('colour.tintOffset.red', 30);
     await waitFor(() => {
       expect(release).not.toBeNull();
     });
+    typeIn('colour.tintOffset.red', 20);
+    typeIn('colour.tintOffset.red', 30);
     act(() => {
       release?.();
     });
