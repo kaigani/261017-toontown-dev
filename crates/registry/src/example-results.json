@@ -11649,6 +11649,95 @@
       "varies": []
     }
   ],
+  "fx.preview.cache.delete": [
+    {
+      "title": "Let the rendered frames go",
+      "result": {
+        "freedMB": 0.0
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.close": [
+    {
+      "title": "Hide the effect preview",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "fx.preview.frame.get": [
+    {
+      "title": "Frame 1 as it was rendered, if it was",
+      "result": {
+        "cached": false,
+        "width": 480,
+        "height": 270
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.open": [
+    {
+      "title": "Show the effect preview",
+      "result": {
+        "panelId": "effectPreview"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.options.get": [
+    {
+      "title": "The effect preview's settings",
+      "result": {
+        "size": "quarter",
+        "followCurrentFrame": true,
+        "defaultRange": "single"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.options.set": [
+    {
+      "title": "Half size, the playback range",
+      "result": {
+        "size": "half",
+        "followCurrentFrame": true,
+        "defaultRange": "playbackRange"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.render": [
+    {
+      "title": "Frames 1 to 3 of the current scene, a quarter size",
+      "result": {
+        "jobId": "job-2"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.status.get": [
+    {
+      "title": "What is rendered and how full the cache is",
+      "result": {
+        "rendering": false,
+        "cacheUsedMB": 0.0,
+        "cacheBudgetMB": 200,
+        "usedPercent": 0.0,
+        "cachedFrames": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.stop": [
+    {
+      "title": "Stop the preview render, if there is one",
+      "result": {
+        "stopped": false
+      },
+      "varies": []
+    }
+  ],
   "fx.renderList.get": [
     {
       "title": "What frame 1 of the Intro scene is made of",
@@ -11831,6 +11920,15 @@
             "dz": 0.0
           }
         ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.simulation.run": [
+    {
+      "title": "The Snow effect to its frame 12",
+      "result": {
+        "jobId": "job-2"
       },
       "varies": []
     }

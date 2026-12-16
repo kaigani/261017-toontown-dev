@@ -6808,7 +6808,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.close": {
     kind: "ui",
@@ -6819,7 +6818,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.frame.get": {
     kind: "query",
@@ -6828,9 +6826,11 @@ export const COMMAND_INDEX = {
     params: "fx.preview.frame.get.params",
     result: "fx.preview.frame.get.result",
     examples: [
-      {},
+      {
+        frame: 1,
+        size: "quarter",
+      },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.frameRendered": {
     kind: "event",
@@ -6841,7 +6841,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
     event: true,
   },
   "fx.preview.invalidated": {
@@ -6853,19 +6852,17 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
     event: true,
   },
   "fx.preview.open": {
     kind: "ui",
-    label: "Open",
+    label: "Open (or focus) the effect preview panel",
     summary: "Open (or focus) the effect preview panel",
     params: "fx.preview.open.params",
     result: "fx.preview.open.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.options.get": {
     kind: "query",
@@ -6876,7 +6873,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.options.set": {
     kind: "ui",
@@ -6885,9 +6881,11 @@ export const COMMAND_INDEX = {
     params: "fx.preview.options.set.params",
     result: "fx.preview.options.set.result",
     examples: [
-      {},
+      {
+        size: "half",
+        defaultRange: "playbackRange",
+      },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.render": {
     kind: "job",
@@ -6896,9 +6894,12 @@ export const COMMAND_INDEX = {
     params: "fx.preview.render.params",
     result: "fx.preview.render.result",
     examples: [
-      {},
+      {
+        startFrame: 1,
+        endFrame: 3,
+        size: "quarter",
+      },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.status.get": {
     kind: "query",
@@ -6909,7 +6910,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
   },
   "fx.preview.stop": {
     kind: "ui",
@@ -6920,7 +6920,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M7 C7.3",
   },
   "fx.renderList.get": {
     kind: "query",
@@ -7003,11 +7002,10 @@ export const COMMAND_INDEX = {
     result: "fx.simulation.run.result",
     examples: [
       {
-        effectId: "scene:#1",
-        toFrame: 1,
+        effectId: "scene:\"Intro\"/element:\"Snow\"",
+        toFrame: 12,
       },
     ],
-    milestone: "M7 C7.3",
   },
   "fx.spriteSet.get": {
     kind: "query",
@@ -58685,76 +58683,113 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "fx.preview.cache.delete.params": {
-    title: "fx.preview.cache.delete parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "fx.preview.cache.delete.result": {
-    title: "fx.preview.cache.delete result",
+    title: "Freed",
+    description: "`{freedMB}`.",
     type: "object",
     properties: {
       freedMB: {
+        description: "What the dropped frames held.",
         type: "number",
       },
     },
     required: [
       "freedMB",
     ],
-    "x-spec": "`{freedMB}`",
-    additionalProperties: false,
   },
   "fx.preview.close.params": {
-    title: "fx.preview.close parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "fx.preview.close.result": {
-    title: "fx.preview.close result",
+    title: "Closed",
+    description: "`{}`.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
+  },
+  "fx.preview.frame.get.Size": {
+    description: "A preview's size: of the project's camera resolution.",
+    oneOf: [
+      {
+        description: "A quarter of each side.",
+        type: "string",
+        const: "quarter",
+      },
+      {
+        description: "Half of each side.",
+        type: "string",
+        const: "half",
+      },
+      {
+        description: "The camera's own.",
+        type: "string",
+        const: "full",
+      },
+    ],
   },
   "fx.preview.frame.get.params": {
-    title: "fx.preview.frame.get parameters",
+    title: "FrameParams",
+    description: "`fx.preview.frame.get` parameters.",
     type: "object",
     properties: {
       frame: {
-        type: "integer",
-        description: "Default: current.",
+        description: "The frame of the current scene (default: the current one).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       size: {
-        type: "string",
-        enum: [
-          "quarter",
-          "half",
-          "full",
+        description: "The size (default: the settings').",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preview.frame.get.Size",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`frame?: int = current; size?: enum \"quarter\"|\"half\"|\"full\"`",
   },
   "fx.preview.frame.get.result": {
-    title: "fx.preview.frame.get result",
+    title: "FrameOut",
+    description: "A kept frame, or that there is none.",
     type: "object",
     properties: {
       cached: {
+        description: "Whether the frame is kept in this size as the document is now.",
         type: "boolean",
       },
       width: {
-        type: "number",
+        description: "Pixels across, also of a frame that is not kept.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       height: {
-        type: "number",
+        description: "Pixels down.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       png: {
-        type: "string",
-        maxLength: 65536,
+        description: "The picture, a PNG in base64.",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
@@ -58762,33 +58797,51 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "width",
       "height",
     ],
-    "x-spec": "`{cached: bool, width, height, png?}`",
-    additionalProperties: false,
   },
   "fx.preview.frameRendered.params": {
-    title: "fx.preview.frameRendered parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
+  },
+  "fx.preview.frameRendered.Size": {
+    description: "A preview's size: of the project's camera resolution.",
+    oneOf: [
+      {
+        description: "A quarter of each side.",
+        type: "string",
+        const: "quarter",
+      },
+      {
+        description: "Half of each side.",
+        type: "string",
+        const: "half",
+      },
+      {
+        description: "The camera's own.",
+        type: "string",
+        const: "full",
+      },
+    ],
   },
   "fx.preview.frameRendered.result": {
-    title: "fx.preview.frameRendered result",
+    title: "FrameRendered",
+    description: "`fx.preview.frameRendered` payload.",
     type: "object",
     properties: {
       frame: {
+        description: "The frame.",
         type: "integer",
-        description: "Default: current.",
+        maximum: 2147483647,
+        minimum: 0,
       },
       size: {
-        type: "string",
+        description: "Its size.",
+        $ref: "#/$defs/fx.preview.frameRendered.Size",
       },
       jobId: {
+        description: "The job that rendered it.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
@@ -58796,259 +58849,452 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "size",
       "jobId",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{frame, size, jobId}`",
-    additionalProperties: false,
   },
   "fx.preview.invalidated.params": {
-    title: "fx.preview.invalidated parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
+  },
+  "fx.preview.invalidated.Gone": {
+    description: "The frames that went.",
+    anyOf: [
+      {
+        description: "All of them.",
+        $ref: "#/$defs/fx.preview.invalidated.All",
+      },
+      {
+        description: "These.",
+        type: "array",
+        items: {
+          type: "integer",
+          maximum: 2147483647,
+          minimum: 0,
+        },
+      },
+    ],
+  },
+  "fx.preview.invalidated.All": {
+    description: "Every frame, or these.",
+    oneOf: [
+      {
+        description: "Every kept frame of a scene.",
+        type: "string",
+        const: "all",
+      },
+    ],
   },
   "fx.preview.invalidated.result": {
-    title: "fx.preview.invalidated result",
+    title: "Invalidated",
+    description: "`fx.preview.invalidated` payload.",
     type: "object",
     properties: {
       frames: {
-        anyOf: [
-          {
-            type: "string",
-            enum: [
-              "all",
-            ],
-          },
-          {
-            type: "array",
-            items: {
-              type: "integer",
-            },
-            maxItems: 100000,
-          },
-        ],
+        description: "`all`: every frame of the scenes the change reaches, for an edit drops a scene's frames together. Frames: those\nof the current scene that went, in one size or more, so that the rest fits the cache.",
+        $ref: "#/$defs/fx.preview.invalidated.Gone",
       },
     },
     required: [
       "frames",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{frames: [int] | \"all\"}`",
-    additionalProperties: false,
   },
   "fx.preview.open.params": {
-    title: "fx.preview.open parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "fx.preview.open.result": {
-    title: "fx.preview.open result",
+    title: "Opened",
+    description: "`{panelId}`.",
     type: "object",
     properties: {
       panelId: {
+        description: "The panel, for `window.panel.set`.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "panelId",
     ],
-    "x-spec": "`{panelId}`",
-    additionalProperties: false,
   },
   "fx.preview.options.get.params": {
-    title: "fx.preview.options.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
+  },
+  "fx.preview.options.get.Size": {
+    description: "A preview's size: of the project's camera resolution.",
+    oneOf: [
+      {
+        description: "A quarter of each side.",
+        type: "string",
+        const: "quarter",
+      },
+      {
+        description: "Half of each side.",
+        type: "string",
+        const: "half",
+      },
+      {
+        description: "The camera's own.",
+        type: "string",
+        const: "full",
+      },
+    ],
+  },
+  "fx.preview.options.get.Range": {
+    description: "Which frames are rendered.",
+    oneOf: [
+      {
+        description: "The current frame.",
+        type: "string",
+        const: "single",
+      },
+      {
+        description: "The playback range (09 §2.8).",
+        type: "string",
+        const: "playbackRange",
+      },
+      {
+        description: "From the current frame to the end of the playback range.",
+        type: "string",
+        const: "fromCurrent",
+      },
+    ],
   },
   "fx.preview.options.get.result": {
-    title: "fx.preview.options.get result",
+    title: "PreviewOptions",
+    description: "The preview's settings, kept with the user's view settings (06 §5.2).",
     type: "object",
     properties: {
       size: {
-        type: "string",
+        description: "The size frames are rendered and shown in.",
+        $ref: "#/$defs/fx.preview.options.get.Size",
+        default: "quarter",
       },
       followCurrentFrame: {
+        description: "The panel shows the current frame and follows it.",
         type: "boolean",
+        default: true,
       },
       defaultRange: {
-        type: "string",
+        description: "What a render without a range renders.",
+        $ref: "#/$defs/fx.preview.options.get.Range",
+        default: "single",
       },
     },
-    required: [
-      "size",
-      "followCurrentFrame",
-      "defaultRange",
+  },
+  "fx.preview.options.set.Size": {
+    description: "A preview's size: of the project's camera resolution.",
+    oneOf: [
+      {
+        description: "A quarter of each side.",
+        type: "string",
+        const: "quarter",
+      },
+      {
+        description: "Half of each side.",
+        type: "string",
+        const: "half",
+      },
+      {
+        description: "The camera's own.",
+        type: "string",
+        const: "full",
+      },
     ],
-    "x-spec": "`{size, followCurrentFrame, defaultRange}`",
-    additionalProperties: false,
+  },
+  "fx.preview.options.set.Range": {
+    description: "Which frames are rendered.",
+    oneOf: [
+      {
+        description: "The current frame.",
+        type: "string",
+        const: "single",
+      },
+      {
+        description: "The playback range (09 §2.8).",
+        type: "string",
+        const: "playbackRange",
+      },
+      {
+        description: "From the current frame to the end of the playback range.",
+        type: "string",
+        const: "fromCurrent",
+      },
+    ],
   },
   "fx.preview.options.set.params": {
-    title: "fx.preview.options.set parameters",
+    title: "OptionsParams",
+    description: "`fx.preview.options.set` parameters: what is given changes.",
     type: "object",
     properties: {
       size: {
-        type: "string",
-        enum: [
-          "quarter",
-          "half",
-          "full",
+        description: "The size frames are rendered and shown in.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preview.options.set.Size",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       followCurrentFrame: {
-        type: "boolean",
+        description: "The panel shows the current frame and follows it.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       defaultRange: {
-        type: "string",
-        enum: [
-          "single",
-          "playbackRange",
-          "fromCurrent",
+        description: "What a render without a range renders.",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preview.options.set.Range",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`size?: enum \"quarter\"|\"half\"|\"full\"; followCurrentFrame?: bool; defaultRange?: enum \"single\"|\"playbackRange\"|\"fromCurrent\"`",
   },
   "fx.preview.options.set.result": {
-    title: "fx.preview.options.set result",
+    title: "PreviewOptions",
+    description: "The preview's settings, kept with the user's view settings (06 §5.2).",
     type: "object",
     properties: {
       size: {
-        type: "string",
+        description: "The size frames are rendered and shown in.",
+        $ref: "#/$defs/fx.preview.options.set.Size",
+        default: "quarter",
       },
       followCurrentFrame: {
+        description: "The panel shows the current frame and follows it.",
         type: "boolean",
+        default: true,
       },
       defaultRange: {
-        type: "string",
+        description: "What a render without a range renders.",
+        $ref: "#/$defs/fx.preview.options.set.Range",
+        default: "single",
       },
     },
-    required: [
-      "size",
-      "followCurrentFrame",
-      "defaultRange",
+  },
+  "fx.preview.render.Range": {
+    description: "Which frames are rendered.",
+    oneOf: [
+      {
+        description: "The current frame.",
+        type: "string",
+        const: "single",
+      },
+      {
+        description: "The playback range (09 §2.8).",
+        type: "string",
+        const: "playbackRange",
+      },
+      {
+        description: "From the current frame to the end of the playback range.",
+        type: "string",
+        const: "fromCurrent",
+      },
     ],
-    "x-spec": "`{size, followCurrentFrame, defaultRange}`",
-    additionalProperties: false,
+  },
+  "fx.preview.render.Size": {
+    description: "A preview's size: of the project's camera resolution.",
+    oneOf: [
+      {
+        description: "A quarter of each side.",
+        type: "string",
+        const: "quarter",
+      },
+      {
+        description: "Half of each side.",
+        type: "string",
+        const: "half",
+      },
+      {
+        description: "The camera's own.",
+        type: "string",
+        const: "full",
+      },
+    ],
   },
   "fx.preview.render.params": {
-    title: "fx.preview.render parameters",
+    title: "RenderParams",
+    description: "`fx.preview.render` parameters.",
     type: "object",
     properties: {
       range: {
-        type: "string",
-        enum: [
-          "single",
-          "playbackRange",
-          "fromCurrent",
+        description: "Which frames (default: the settings').",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preview.render.Range",
+          },
+          {
+            type: "null",
+          },
         ],
-        description: "Default: defaultRange.",
+        default: null,
       },
       startFrame: {
-        type: "integer",
+        description: "The first frame, in place of the range's.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       endFrame: {
-        type: "integer",
+        description: "The last frame, in place of the range's.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       size: {
-        type: "string",
-        enum: [
-          "quarter",
-          "half",
-          "full",
+        description: "The size (default: the settings').",
+        anyOf: [
+          {
+            $ref: "#/$defs/fx.preview.render.Size",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`range?: enum \"single\"|\"playbackRange\"|\"fromCurrent\" = defaultRange; startFrame?: int; endFrame?: int; size?: enum \"quarter\"|\"half\"|\"full\"`",
+  },
+  "fx.preview.render.Rendered": {
+    description: "`{framesRendered}`.",
+    type: "object",
+    properties: {
+      framesRendered: {
+        description: "Frames rendered and kept by this job; frames that were kept before it are not rendered again.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "framesRendered",
+    ],
   },
   "fx.preview.render.result": {
-    title: "fx.preview.render result",
+    title: "Job_Rendered",
     type: "object",
     properties: {
       jobId: {
+        description: "The job (11 §7.7).",
         type: "string",
         minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "jobId",
     ],
-    "x-jobResult": {
-      type: "object",
-      properties: {
-        framesRendered: {
-          type: "number",
-        },
-      },
-      required: [
-        "framesRendered",
-      ],
-      additionalProperties: false,
-    },
-    "x-spec": "`{jobId}` → `{framesRendered}`",
     additionalProperties: false,
+    "x-jobResult": {
+      $ref: "#/$defs/fx.preview.render.Rendered",
+    },
   },
   "fx.preview.status.get.params": {
-    title: "fx.preview.status.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
+  },
+  "fx.preview.status.get.Cached": {
+    description: "A kept frame.",
+    type: "object",
+    properties: {
+      frame: {
+        description: "The frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      size: {
+        description: "Its size.",
+        $ref: "#/$defs/fx.preview.status.get.Size",
+      },
+    },
+    required: [
+      "frame",
+      "size",
+    ],
+  },
+  "fx.preview.status.get.Size": {
+    description: "A preview's size: of the project's camera resolution.",
+    oneOf: [
+      {
+        description: "A quarter of each side.",
+        type: "string",
+        const: "quarter",
+      },
+      {
+        description: "Half of each side.",
+        type: "string",
+        const: "half",
+      },
+      {
+        description: "The camera's own.",
+        type: "string",
+        const: "full",
+      },
+    ],
   },
   "fx.preview.status.get.result": {
-    title: "fx.preview.status.get result",
+    title: "Status",
+    description: "`fx.preview.status.get`.",
     type: "object",
     properties: {
       rendering: {
-        type: "string",
-        maxLength: 65536,
+        description: "Whether a job renders now.",
+        type: "boolean",
       },
       jobId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "That job (`job.list` gives its progress to the session that started it).",
+        type: [
+          "string",
+          "null",
+        ],
       },
       cacheUsedMB: {
+        description: "What the kept frames of every scene hold.",
         type: "number",
       },
       cacheBudgetMB: {
-        type: "number",
+        description: "The most they may hold (`fx.renderer.options.set previewCacheMB`).",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       usedPercent: {
+        description: "The one in percent of the other.",
         type: "number",
       },
       cachedFrames: {
+        description: "The kept frames of the current scene, by size and frame.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            frame: {
-              type: "integer",
-              description: "Default: current.",
-            },
-            size: {
-              type: "string",
-            },
-          },
-          required: [
-            "frame",
-            "size",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/fx.preview.status.get.Cached",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -59058,36 +59304,36 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "usedPercent",
       "cachedFrames",
     ],
-    "x-spec": "`{rendering, jobId?, cacheUsedMB, cacheBudgetMB, usedPercent, cachedFrames: [{frame, size}]}`",
-    additionalProperties: false,
   },
   "fx.preview.stop.params": {
-    title: "fx.preview.stop parameters",
+    title: "StopParams",
+    description: "`fx.preview.stop` parameters.",
     type: "object",
     properties: {
       jobId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Only this job (default: the one that renders).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`jobId?: id`",
   },
   "fx.preview.stop.result": {
-    title: "fx.preview.stop result",
+    title: "StopOut",
+    description: "`{stopped}`.",
     type: "object",
     properties: {
       stopped: {
+        description: "Whether a preview was being rendered, and is no more. What it rendered stays.",
         type: "boolean",
       },
     },
     required: [
       "stopped",
     ],
-    "x-spec": "`{stopped: bool}`",
-    additionalProperties: false,
   },
   "fx.renderList.get.Quality": {
     description: "Quality (09 §11.2).",
@@ -59541,64 +59787,74 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "fx.simulation.run.params": {
-    title: "fx.simulation.run parameters",
+    title: "SimulationParams",
+    description: "`fx.simulation.run` parameters.",
     type: "object",
     properties: {
       effectId: {
+        description: "The particle effect.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       blockId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The block (default: the one that shows `toFrame`).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       toFrame: {
+        description: "The last frame simulated, one the block shows; with `blockId` also one of its pre-roll.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "effectId",
       "toFrame",
     ],
-    additionalProperties: false,
-    "x-spec": "`effectId: id; blockId?: id; toFrame: int`",
+  },
+  "fx.simulation.run.Simulated": {
+    description: "`{framesSimulated, peakCount}`.",
+    type: "object",
+    properties: {
+      framesSimulated: {
+        description: "Steps made from the block's first, its pre-roll included.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      peakCount: {
+        description: "The most particles alive at once on the way.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "framesSimulated",
+      "peakCount",
+    ],
   },
   "fx.simulation.run.result": {
-    title: "fx.simulation.run result",
+    title: "Job_Simulated",
     type: "object",
     properties: {
       jobId: {
+        description: "The job (11 §7.7).",
         type: "string",
         minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "jobId",
     ],
-    "x-jobResult": {
-      type: "object",
-      properties: {
-        framesSimulated: {
-          type: "number",
-        },
-        peakCount: {
-          type: "number",
-        },
-      },
-      required: [
-        "framesSimulated",
-        "peakCount",
-      ],
-      additionalProperties: false,
-    },
-    "x-spec": "`{jobId}` → `{framesSimulated, peakCount}`",
     additionalProperties: false,
+    "x-jobResult": {
+      $ref: "#/$defs/fx.simulation.run.Simulated",
+    },
   },
   "fx.spriteSet.get.params": {
     title: "SetGetParams",
@@ -100821,111 +101077,197 @@ export interface fx_preset_rename_result {
   name: string;
 }
 
+/** No parameters. */
 export type fx_preview_cache_delete_params = Record<string, unknown>;
 
+/** `{freedMB}`. */
 export interface fx_preview_cache_delete_result {
+  /** What the dropped frames held. */
   freedMB: number;
 }
 
+/** No parameters. */
 export type fx_preview_close_params = Record<string, unknown>;
 
+/** `{}`. */
 export type fx_preview_close_result = Record<string, unknown>;
 
+/** A preview's size: of the project's camera resolution. */
+export type fx_preview_frame_get_Size = 'quarter' | 'half' | 'full';
+
+/** `fx.preview.frame.get` parameters. */
 export interface fx_preview_frame_get_params {
-  /** Default: current. */
-  frame?: number | bigint;
-  size?: 'quarter' | 'half' | 'full';
+  /** The frame of the current scene (default: the current one). */
+  frame?: number | bigint | null;
+  /** The size (default: the settings'). */
+  size?: fx_preview_frame_get_Size | null;
 }
 
+/** A kept frame, or that there is none. */
 export interface fx_preview_frame_get_result {
+  /** Whether the frame is kept in this size as the document is now. */
   cached: boolean;
+  /** Pixels across, also of a frame that is not kept. */
   width: number;
+  /** Pixels down. */
   height: number;
-  png?: string;
+  /** The picture, a PNG in base64. */
+  png?: string | null;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type fx_preview_frameRendered_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** A preview's size: of the project's camera resolution. */
+export type fx_preview_frameRendered_Size = 'quarter' | 'half' | 'full';
+
+/** `fx.preview.frameRendered` payload. */
 export interface fx_preview_frameRendered_result {
-  /** Default: current. */
-  frame: number | bigint;
-  size: string;
-  /** object ID or path reference (10 §3) */
+  /** The frame. */
+  frame: number;
+  /** Its size. */
+  size: fx_preview_frameRendered_Size;
+  /** The job that rendered it. */
   jobId: string;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type fx_preview_invalidated_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** The frames that went. */
+export type fx_preview_invalidated_Gone = fx_preview_invalidated_All | number[];
+
+/** Every frame, or these. */
+export type fx_preview_invalidated_All = 'all';
+
+/** `fx.preview.invalidated` payload. */
 export interface fx_preview_invalidated_result {
-  frames: 'all' | (number | bigint)[];
+  /** `all`: every frame of the scenes the change reaches, for an edit drops a scene's frames together. Frames: those of the current scene that went, in one size or more, so that the rest fits the cache. */
+  frames: fx_preview_invalidated_Gone;
 }
 
+/** No parameters. */
 export type fx_preview_open_params = Record<string, unknown>;
 
+/** `{panelId}`. */
 export interface fx_preview_open_result {
-  /** object ID or path reference (10 §3) */
+  /** The panel, for `window.panel.set`. */
   panelId: string;
 }
 
+/** No parameters. */
 export type fx_preview_options_get_params = Record<string, unknown>;
 
+/** A preview's size: of the project's camera resolution. */
+export type fx_preview_options_get_Size = 'quarter' | 'half' | 'full';
+
+/** Which frames are rendered. */
+export type fx_preview_options_get_Range = 'single' | 'playbackRange' | 'fromCurrent';
+
+/** The preview's settings, kept with the user's view settings (06 §5.2). */
 export interface fx_preview_options_get_result {
-  size: string;
-  followCurrentFrame: boolean;
-  defaultRange: string;
-}
-
-export interface fx_preview_options_set_params {
-  size?: 'quarter' | 'half' | 'full';
+  /** The size frames are rendered and shown in. */
+  size?: fx_preview_options_get_Size;
+  /** The panel shows the current frame and follows it. */
   followCurrentFrame?: boolean;
-  defaultRange?: 'single' | 'playbackRange' | 'fromCurrent';
+  /** What a render without a range renders. */
+  defaultRange?: fx_preview_options_get_Range;
 }
 
+/** A preview's size: of the project's camera resolution. */
+export type fx_preview_options_set_Size = 'quarter' | 'half' | 'full';
+
+/** Which frames are rendered. */
+export type fx_preview_options_set_Range = 'single' | 'playbackRange' | 'fromCurrent';
+
+/** `fx.preview.options.set` parameters: what is given changes. */
+export interface fx_preview_options_set_params {
+  /** The size frames are rendered and shown in. */
+  size?: fx_preview_options_set_Size | null;
+  /** The panel shows the current frame and follows it. */
+  followCurrentFrame?: boolean | null;
+  /** What a render without a range renders. */
+  defaultRange?: fx_preview_options_set_Range | null;
+}
+
+/** The preview's settings, kept with the user's view settings (06 §5.2). */
 export interface fx_preview_options_set_result {
-  size: string;
-  followCurrentFrame: boolean;
-  defaultRange: string;
+  /** The size frames are rendered and shown in. */
+  size?: fx_preview_options_set_Size;
+  /** The panel shows the current frame and follows it. */
+  followCurrentFrame?: boolean;
+  /** What a render without a range renders. */
+  defaultRange?: fx_preview_options_set_Range;
 }
 
+/** Which frames are rendered. */
+export type fx_preview_render_Range = 'single' | 'playbackRange' | 'fromCurrent';
+
+/** A preview's size: of the project's camera resolution. */
+export type fx_preview_render_Size = 'quarter' | 'half' | 'full';
+
+/** `fx.preview.render` parameters. */
 export interface fx_preview_render_params {
-  /** Default: defaultRange. */
-  range?: 'single' | 'playbackRange' | 'fromCurrent';
-  startFrame?: number | bigint;
-  endFrame?: number | bigint;
-  size?: 'quarter' | 'half' | 'full';
+  /** Which frames (default: the settings'). */
+  range?: fx_preview_render_Range | null;
+  /** The first frame, in place of the range's. */
+  startFrame?: number | bigint | null;
+  /** The last frame, in place of the range's. */
+  endFrame?: number | bigint | null;
+  /** The size (default: the settings'). */
+  size?: fx_preview_render_Size | null;
+}
+
+/** `{framesRendered}`. */
+export interface fx_preview_render_Rendered {
+  /** Frames rendered and kept by this job; frames that were kept before it are not rendered again. */
+  framesRendered: number;
 }
 
 export interface fx_preview_render_result {
-  /** object ID or path reference (10 §3) */
+  /** The job (11 §7.7). */
   jobId: string;
 }
 
+/** No parameters. */
 export type fx_preview_status_get_params = Record<string, unknown>;
 
+/** A kept frame. */
+export interface fx_preview_status_get_Cached {
+  /** The frame. */
+  frame: number;
+  /** Its size. */
+  size: fx_preview_status_get_Size;
+}
+
+/** A preview's size: of the project's camera resolution. */
+export type fx_preview_status_get_Size = 'quarter' | 'half' | 'full';
+
+/** `fx.preview.status.get`. */
 export interface fx_preview_status_get_result {
-  rendering: string;
-  /** object ID or path reference (10 §3) */
-  jobId?: string;
+  /** Whether a job renders now. */
+  rendering: boolean;
+  /** That job (`job.list` gives its progress to the session that started it). */
+  jobId?: string | null;
+  /** What the kept frames of every scene hold. */
   cacheUsedMB: number;
+  /** The most they may hold (`fx.renderer.options.set previewCacheMB`). */
   cacheBudgetMB: number;
+  /** The one in percent of the other. */
   usedPercent: number;
-  cachedFrames: ({
-    /** Default: current. */
-    frame: number | bigint;
-    size: string;
-  })[];
+  /** The kept frames of the current scene, by size and frame. */
+  cachedFrames: fx_preview_status_get_Cached[];
 }
 
+/** `fx.preview.stop` parameters. */
 export interface fx_preview_stop_params {
-  /** object ID or path reference (10 §3) */
-  jobId?: string;
+  /** Only this job (default: the one that renders). */
+  jobId?: string | null;
 }
 
+/** `{stopped}`. */
 export interface fx_preview_stop_result {
+  /** Whether a preview was being rendered, and is no more. What it rendered stays. */
   stopped: boolean;
 }
 
@@ -101068,16 +101410,26 @@ export interface fx_shake_displacement_get_result {
   samples: fx_shake_displacement_get_Displacement[];
 }
 
+/** `fx.simulation.run` parameters. */
 export interface fx_simulation_run_params {
-  /** object ID or path reference (10 §3) */
+  /** The particle effect. */
   effectId: string;
-  /** object ID or path reference (10 §3) */
-  blockId?: string;
+  /** The block (default: the one that shows `toFrame`). */
+  blockId?: string | null;
+  /** The last frame simulated, one the block shows; with `blockId` also one of its pre-roll. */
   toFrame: number | bigint;
 }
 
+/** `{framesSimulated, peakCount}`. */
+export interface fx_simulation_run_Simulated {
+  /** Steps made from the block's first, its pre-roll included. */
+  framesSimulated: number;
+  /** The most particles alive at once on the way. */
+  peakCount: number;
+}
+
 export interface fx_simulation_run_result {
-  /** object ID or path reference (10 §3) */
+  /** The job (11 §7.7). */
   jobId: string;
 }
 

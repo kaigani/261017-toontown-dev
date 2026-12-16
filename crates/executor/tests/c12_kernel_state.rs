@@ -426,7 +426,7 @@ fn effects_for(h: &ExecutorHandle, id: &str) {
             );
         }
         // The sample's blocks are empty, so that its pictures are of its other elements.
-        "fx.particles.get" => {
+        "fx.particles.get" | "fx.simulation.run" => {
             let snow = "scene:\"Intro\"/element:\"Snow\"";
             let first = ok(h, "fx.block.get", json!({ "effectId": snow, "frame": 1 }));
             ok(h, "fx.block.set", json!({ "blockId": first["id"], "values": { "maxParticles": 400 } }));
