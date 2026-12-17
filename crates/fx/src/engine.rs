@@ -169,6 +169,8 @@ pub struct Place {
     pub group: u32,
     /// Its birth number in the group.
     pub number: u64,
+    /// Its place among all births of the block: equal depths are drawn in this order.
+    pub order: u64,
     /// Where, in particle units of the effect's own space.
     pub pos: V3,
     /// Units a frame.
@@ -195,6 +197,8 @@ pub struct Simulation {
     block: Arc<Block>,
     /// The frame of the last step; one before the start at first.
     frame: i64,
+    /// Births so far over all groups, those over the cap included.
+    born: u64,
     groups: Vec<Group>,
 }
 
@@ -203,7 +207,7 @@ impl Simulation {
     #[must_use]
     pub fn new(block: Arc<Block>) -> Self {
         let groups = block.kind.rules().iter().map(|_| Group::default()).collect();
-        Self { frame: i64::from(block.start) - 1, block, groups }
+        Self { frame: i64::from(block.start) - 1, block, born: 0, groups }
     }
 
     /// The frame of the last step.
@@ -237,17 +241,19 @@ impl Simulation {
         let cap = usize::try_from(block.max_particles).unwrap_or(usize::MAX);
         let rules = block.kind.rules();
         let mut alive = self.count();
+        let mut births = self.born;
         for (g, (n, rule)) in (0_u32..).zip(rules.iter().enumerate()) {
             let step = step(rule);
             let (before, rest) = self.groups.split_at_mut(n);
             let Some(group) = rest.first_mut() else { break };
             // A birth over the cap is discarded and keeps its number, so a higher cap does not change who the first are.
-            let bear = |group: &mut Group, alive: &mut usize, birth: &dyn Fn(&mut Rng) -> Particle| {
-                let number = group.born;
+            let mut bear = |group: &mut Group, alive: &mut usize, birth: &dyn Fn(&mut Rng) -> Particle| {
+                let (number, order) = (group.born, births);
                 group.born += 1;
+                births += 1;
                 if *alive < cap {
                     let born = birth(&mut Rng::birth(block.seed, block.index, g, number));
-                    group.alive.push(Particle { number, ..born });
+                    group.alive.push(Particle { number, order, ..born });
                     *alive += 1;
                 }
             };
@@ -286,6 +292,7 @@ impl Simulation {
                 }
             }
         }
+        self.born = births;
         for (rule, group) in rules.iter().zip(&mut self.groups) {
             for action in (rule.actions)(&step(rule)) {
                 action.apply(&mut group.alive);
@@ -318,6 +325,7 @@ impl Simulation {
             out.extend(group.alive.iter().map(|p| Place {
                 group: g,
                 number: p.number,
+                order: p.order,
                 pos: p.pos,
                 vel: p.vel,
                 size: p.size * scale,

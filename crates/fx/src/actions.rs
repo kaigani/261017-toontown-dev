@@ -10,6 +10,8 @@ use crate::domain::{Domain, V3, add, dot, length, scale, sub, unit};
 pub struct Particle {
     /// Its birth number in its group, 0-based, births over the cap counted.
     pub number: u64,
+    /// Its place among all births of its block, every group's and those over the cap counted.
+    pub order: u64,
     /// Place, in particle units.
     pub pos: V3,
     /// Place a step before.
@@ -46,6 +48,7 @@ impl Particle {
     pub const fn at(pos: V3) -> Self {
         Self {
             number: 0,
+            order: 0,
             pos,
             previous: pos,
             vel: [0.0; 3],

@@ -379,12 +379,11 @@ pub(crate) fn ordered<'p>(places: &'p [Place], world: &Mat4) -> Vec<(&'p Place, 
             let [x, y, z] = in_fields(p.pos);
             let m =
                 world.mul(&Mat4::translate(x, y, z)).mul(&Mat4::rotate(p.rotation)).mul(&Mat4::scale(p.size, p.size));
-            (m.translation()[2], p, m)
+            // The two zeros are one depth.
+            (m.translation()[2] + 0.0, p, m)
         })
         .collect();
-    out.sort_by(|(az, a, _), (bz, b, _)| {
-        az.total_cmp(bz).then(b.age.cmp(&a.age)).then(a.group.cmp(&b.group)).then(a.number.cmp(&b.number))
-    });
+    out.sort_by(|(az, a, _), (bz, b, _)| az.total_cmp(bz).then(a.order.cmp(&b.order)));
     out.into_iter().map(|(_, p, m)| (p, m)).collect()
 }
 
@@ -423,4 +422,66 @@ pub(crate) fn background(b: ParticleBackground, (width, height): (u32, u32)) -> 
         rule: Rule::NonZero,
         paint: Paint::Linear { stops: vec![(0.0, top), (1.0, bottom)], unit_to_pixel: [0.0, h, 1.0, 0.0, 0.0, 0.0] },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::*;
+    use crate::commands::fx_blocks::Block as Stored;
+
+    /// 06 §3.8.7: equal depths keep the order of the births, over all groups (G-56 item 3). A starting age, a group and
+    /// the sign of a zero say nothing about it.
+    #[test]
+    fn equal_depths_are_drawn_in_the_order_of_their_births() {
+        for (ty, variant) in [
+            (ParticleType::Explosion, Some("blast")),
+            (ParticleType::Explosion, Some("fireworks")),
+            (ParticleType::Magic, Some("glitter")),
+            (ParticleType::Splash, None),
+            (ParticleType::Celestial, Some("meteorRain")),
+        ] {
+            let kind = Kind::new(ty, variant).unwrap();
+            let id = tt_model::IdGenerator::seeded(1, 1).next(tt_model::ObjectType::ParticleBlock).unwrap();
+            let mut b = input(&Stored::new(id, kind, 0, 1, 24), kind, 0, 3);
+            b.area[2] = 0.0;
+            let still = |v: &Values| Values { speed_min: 0.0, speed_max: 0.0, direction: [0.0; 3], ..*v };
+            b.values = b.values.iter().map(still).collect();
+            let mut run = engine::Simulation::new(Arc::new(b));
+            let mut born: BTreeMap<(u32, u64), i64> = BTreeMap::new();
+            for _ in 0..24 {
+                run.step();
+                for p in run.places() {
+                    born.entry((p.group, p.number)).or_insert(run.frame());
+                }
+            }
+            for world in [Mat4::IDENTITY, Mat4::scale(1.0, -1.0), Mat4::translate(0.0, 0.0, -0.0)] {
+                let places = run.places();
+                let drawn = ordered(&places, &world);
+                // The frame of a birth, then the group: the order in which a step bears.
+                let key = |(p, m): &(&Place, Mat4)| (m.translation()[2], born[&(p.group, p.number)], p.group, p.number);
+                assert!(drawn.len() > 2, "{ty:?}: {}", drawn.len());
+                for pair in drawn.windows(2) {
+                    let (a, b) = (key(&pair[0]), key(&pair[1]));
+                    assert!(a < b, "{ty:?} {variant:?}: {a:?} before {b:?}");
+                }
+            }
+        }
+        let place = |order: u64, z: f64, age: u32| Place {
+            group: 0,
+            number: order,
+            order,
+            pos: [0.0, 0.0, z],
+            vel: [0.0; 3],
+            size: 1.0,
+            rotation: 0.0,
+            alpha: 1.0,
+            age,
+            variant: 0,
+        };
+        let two = [place(1, -0.0, 9), place(0, 0.0, 2), place(2, -5.0, 0)];
+        let order: Vec<u64> = ordered(&two, &Mat4::IDENTITY).iter().map(|(p, _)| p.order).collect();
+        assert_eq!(order, [2, 0, 1], "farther first, the zeros one depth");
+    }
 }
