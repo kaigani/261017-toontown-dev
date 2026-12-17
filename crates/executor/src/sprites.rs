@@ -119,8 +119,7 @@ impl Shape {
 
     /// The box of its points, the curves' controls included.
     fn bounds(&self) -> Option<Rect> {
-        self.p.iter().flatten().flat_map(|seg| seg.chunks_exact(2)).fold(None, |b: Option<Rect>, at| {
-            let [x, y] = *at else { return b };
+        self.p.iter().flatten().flat_map(|seg| seg.as_chunks::<2>().0).fold(None, |b: Option<Rect>, &[x, y]| {
             let q = P { x, y };
             Some(b.map_or_else(|| Rect::of(q), |r| r.with(q)))
         })

@@ -9,7 +9,15 @@
 //! A schema cannot say what an effect's parameter takes, so a second test gives every parameter of every effect type
 //! its own boundary values, plain and as an animation, and draws the frame after each call that is accepted.
 //! Builder-owned; in `check properties` (G-8).
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, dead_code, reason = "test")]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::print_stdout,
+    missing_docs,
+    dead_code,
+    reason = "test"
+)]
 
 mod common;
 

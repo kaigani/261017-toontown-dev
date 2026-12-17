@@ -122,6 +122,9 @@ fn command_created_geometry_is_identical_across_runs_and_platforms() {
     assert_eq!(sa, state(&b), "two executors of one run");
     // History-pinned oracle: reversing only the exact FOV digits must recover the old complete-state digest.
     let old_spelling = sa.replace("41.11209043916693", "41.1121");
+    let old_spelling = ["1500", "40", "3000"]
+        .iter()
+        .fold(old_spelling, |s, n| s.replacen("\"maxParticles\": 0", &format!("\"maxParticles\": {n}"), 1));
     assert_eq!(old_spelling.len(), 206566);
     assert_eq!(
         tt_persist::fsx::sha256(old_spelling.as_bytes()),

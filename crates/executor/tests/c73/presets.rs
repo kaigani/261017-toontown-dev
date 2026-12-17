@@ -201,7 +201,7 @@ fn every_preset_has_sprites_of_its_type_and_a_picture_of_its_own() {
             let bytes = tt_persist::b64::decode(&png).unwrap();
             let (pixels, (w, hh)) = decoded(&bytes);
             assert_eq!((w, hh), (96, 72), "{id}");
-            let painted = pixels.chunks_exact(4).filter(|c| **c != [0x9A, 0xA8, 0xB8, 0xFF]).count();
+            let painted = pixels.as_chunks::<4>().0.iter().filter(|c| **c != [0x9A, 0xA8, 0xB8, 0xFF]).count();
             thin.extend((painted < 60).then(|| format!("{id} {painted}")));
             if let Some(dir) = std::env::var_os("TT_THUMBNAILS") {
                 std::fs::write(std::path::Path::new(&dir).join(format!("{id}.png")), &bytes).unwrap();

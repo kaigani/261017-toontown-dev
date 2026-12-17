@@ -129,9 +129,7 @@ impl Previews {
     /// Keeps a finished frame, and gives the ones that had to go for it; `None` when the scene changed since its ticket
     /// was taken.
     pub(crate) fn keep(&mut self, t: &Ticket, key: Key, picture: Picture, budget: u64) -> Option<Vec<Key>> {
-        if self.making.remove(&t.number).is_none() {
-            return None;
-        }
+        self.making.remove(&t.number)?;
         self.tick += 1;
         self.bytes += size_of(&picture);
         if let Some(old) = self.pictures.insert(key, Kept { picture, used: self.tick }) {

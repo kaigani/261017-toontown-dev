@@ -2,7 +2,15 @@
 //! the effect preview, called with the boundary arguments of `c72/sweep.rs`; each job it starts ends with a result or a
 //! structured error. A second test gives every parameter of every particle type its own boundary values, and steps and
 //! draws the block after each call that is accepted. Builder-owned; in `check properties` (G-8).
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, dead_code, reason = "test")]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::print_stdout,
+    missing_docs,
+    dead_code,
+    reason = "test"
+)]
 
 mod common;
 

@@ -156,7 +156,7 @@ fn main() {
         let ms = (0..SAMPLES)
             .map(|i| {
                 seed(&h, &b, 10 + i);
-                timed(|| drop(count(&h, &id, 240)))
+                timed(|| assert!(count(&h, &id, 240) > 0))
             })
             .collect();
         rows.push(row(&format!("cold: {ty}, frame 240"), count(&h, &id, 240), ms));
