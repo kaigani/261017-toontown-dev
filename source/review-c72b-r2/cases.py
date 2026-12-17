@@ -286,7 +286,7 @@ async def release_frames(t,name):
     accent=np.array([32,128,255]);mask&=np.abs(first-accent).max(axis=2)>8
     diffs=[]
     for a in arrays:
-        off=np.minimum(np.abs(a-first).max(axis=2),np.abs(a-last).max(axis=2))
+        off=np.abs(a-last).max(axis=2)
         diffs.append({'worstStableInterior':int(off[mask].max()),'over2':int((off[mask]>2).sum())})
     t.rec(name+'frames',{'count':len(rows),'times':[r['now'] for r in rows],'revisions':[r['rev'] for r in rows],'differences':diffs,'capture':'canvas readback at every display callback from before release through 400 ms after'})
     t.check(name+' no intermediate wrong interior',all(d['over2']==0 for d in diffs))

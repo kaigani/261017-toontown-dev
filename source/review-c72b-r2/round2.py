@@ -7,6 +7,19 @@ import cases as old
 
 VIEWS = ['cameraView', 'drawingView', 'topView', 'sideView']
 
+def outside(a,b):
+    def one(p,q):
+        pad=np.pad(q,((1,1),(1,1),(0,0)),mode='edge');h,w=q.shape[:2]
+        near=np.stack([pad[1+y:1+y+h,1+x:1+x+w] for y in (-1,0,1) for x in (-1,0,1)])
+        return np.maximum(near.min(axis=0)-p,p-near.max(axis=0)).max(axis=2)
+    return np.maximum(0,np.maximum(one(a,b),one(b,a)))
+
+def thin_way(a,b):
+    to=np.array([32,128,255])-b;by=a-b
+    share=np.clip((by*to).sum(axis=2)/np.maximum((to*to).sum(axis=2),1),0,1)
+    rest=np.abs(by-share[...,None]*to).max(axis=2)
+    return (rest<=2)&(share>.02)
+
 async def capture(t, view):
     return D.c42.png_of(await L.e.run_cmd(t.t.s, 'inspect.screenshot', {'target': view}))
 
@@ -191,11 +204,16 @@ async def step4(t):
                 parent=(await t.c('fx.create',{'type':ty,'childIds':[parent],'duration':24,'params':params}))['effectIds'][0]
                 if ty=='clipping':
                     await t.c('fx.paramElement.add',{'effectId':parent,'slot':'mask','elementIds':[t.ids['Mask']]});await t.c('element.visibility.set',{'elementIds':[t.ids['Mask']],'scope':'scene','visible':True})
-            p=await position(t);await stroke(t)
+            p=await position(t);before=await pic(t);await stroke(t)
             await asyncio.sleep(.4);a=await pic(t)
             sheet=await old.release_frames(t,empty+'-'+scope)
             await asyncio.sleep(.4);b=await pic(t)
-            await old.image_check(t,empty+'-'+scope,a,b)
+            aa=np.asarray(Image.open(io.BytesIO(a)).convert('RGB'),dtype=np.int16);bb=np.asarray(Image.open(io.BytesIO(b)).convert('RGB'),dtype=np.int16)
+            off=outside(aa,bb);mask=~thin_way(aa,bb)
+            t.check(empty+' '+scope+' held matches released with brush edge tolerance',int(off[mask].max())<=2,{'worst':int(off[mask].max()),'over2':int((off[mask]>2).sum())})
+            t.check(empty+' '+scope+' stroke visible',a!=before)
+            for label,data in [('before',before),('held',a),('released',b)]:
+                (RUNTIME/(empty+'-'+scope+'-'+label+'.png')).write_bytes(data)
             t.check(empty+' '+scope+' commit',await position(t)==p+1)
             # Small ordered frame strip; full frame measurements are in the JSON receipt.
             sheet.thumbnail((900,650));fp=RUNTIME/('step04-'+empty+'-'+scope+'-frames.png');sheet.save(fp,optimize=True);frames.append((empty+' '+scope,fp))
@@ -225,18 +243,36 @@ async def step5(t):
         elif part=='inside':
             corners=[h['at'] for h in handles if h['kind']=='corner'];pt=[sum(c[k] for c in corners)/4 for k in (0,1)]
         else:pt=item['at']
-        r=t.rect('cameraView.canvas');a=[r['x']+pt[0],r['y']+pt[1]];p=await position(t);start=len(t.page.calls)
+        r=t.rect('cameraView.canvas');a=[r['x']+pt[0],r['y']+pt[1]];p=await position(t);start=len(t.page.calls);before=await pic(t)
         start_drag(t,a,[a[0]+30,a[1]+18]);await asyncio.sleep(.2)
+        t.check(label+' hold actually moves',before!=await pic(t))
         L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.2)
         t.check(label+' cancel opens no menu',not t.js('!!document.querySelector("[role=menu]")'))
         L.button(False,h=t.handle);await asyncio.sleep(.4)
         t.check(label+' cancel no step',await position(t)==p)
+        t.check(label+' cancel restores picture',before==await pic(t))
         t.rec(label+'calls',[x for x in t.page.calls[start:] if x.get('command')])
         L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.3)
         t.check(label+' next right click opens menu',t.js('!!document.querySelector("[role=menu]")'));L.key(0x1b,h=t.handle)
     p=await position(t);await stroke(t);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.2)
     t.check('brush secondary still held',await position(t)==p)
     L.button(False,h=t.handle);await asyncio.sleep(.4);t.check('brush release commits',await position(t)==p+1)
+
+async def stroke_probes(t):
+    sheets=[]
+    for tool,scope,amplitude in [('rectangle','shake',.5),('rectangle','shake',0),('brush','shake',0),('brush','blur',0),('brush','none',0)]:
+        await old.reopened(t,False)
+        await t.c('element.drawing.create',{'elementId':t.ids['Bob'],'name':'Empty','exposeFrom':4,'exposeTo':4})
+        if scope!='none':await effect(t,scope,{'amplitude':amplitude} if scope=='shake' else {'radius':18})
+        await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await t.c('tool.active.set',{'toolId':tool});await asyncio.sleep(.4)
+        m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];r=t.rect('cameraView.canvas')
+        a=D.c42.apply(m,-235,-100);b=D.c42.apply(m,-110,55)
+        start_drag(t,[r['x']+a[0],r['y']+a[1]],[r['x']+b[0],r['y']+b[1]]);await asyncio.sleep(.5)
+        heldpic=await pic(t);L.button(False,h=t.handle);await asyncio.sleep(.6);released=await pic(t)
+        aa=np.asarray(Image.open(io.BytesIO(heldpic)).convert('RGB'),dtype=np.int16);bb=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=np.int16);off=outside(aa,bb);mask=~thin_way(aa,bb)
+        name=tool+'-'+scope+'-'+str(amplitude);t.check(name+' held/released',int(off[mask].max())<=2,{'worst':int(off[mask].max()),'over2':int((off[mask]>2).sum()),'mappingBefore':m,'mappingAfter':(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView']})
+        pa=RUNTIME/(name+'-held.png');pa.write_bytes(heldpic);pb=RUNTIME/(name+'-released.png');pb.write_bytes(released);sheets.extend([(name+' held',pa),(name+' released',pb)])
+    contact(sheets,OUT/'step44-stroke-controls.png',260)
 
 def contact(paths,target,width=300):
     from PIL import ImageDraw
@@ -449,4 +485,5 @@ async def run_case(t,n):
     elif n==8:await step8(t)
     elif n==9:await step9(t)
     elif n==10:await step10(t)
+    elif n==44:await stroke_probes(t)
     else:raise RuntimeError('round 2 step not yet implemented '+str(n))
