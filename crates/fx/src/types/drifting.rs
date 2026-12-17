@@ -8,12 +8,16 @@ use crate::engine::{Rule, Source, Step};
 use crate::rng::Rng;
 
 /// How far past the region's sides a sprite goes before it enters on the other: half of a wide one, or it would be seen
-/// to leap.
+/// to leap. Never more than half the region's width, so that a narrow region stays one (SI-279).
 const OVERHANG: f64 = 320.0;
 
 pub(super) const CONSTANTS: &[Constant] = &[
     OPENING_CONSTANT,
-    constant("overhang", OVERHANG, "units past the region's sides at which a sprite enters again on the other side"),
+    constant(
+        "overhang",
+        OVERHANG,
+        "units past the region's sides at which a sprite enters again on the other side, at most half the region's width",
+    ),
 ];
 
 pub(super) const FOG: &[Rule] =
@@ -21,14 +25,13 @@ pub(super) const FOG: &[Rule] =
 pub(super) const CLOUD: &[Rule] =
     &[Rule { source: Source::Rate { rate: opening, birth: cloud }, actions: cloud_actions, rest: 0, life: None }];
 
-/// The region over its floor, with its overhang; a region without width is a plane still.
+/// The region over its floor, with its overhang.
 fn room(s: &Step) -> (V3, V3) {
     let (mut min, mut max) = s.block.region();
     min[1] = s.block.floor.min(max[1]);
-    if max[0] > min[0] {
-        min[0] -= OVERHANG;
-        max[0] += OVERHANG;
-    }
+    let over = OVERHANG.min((max[0] - min[0]) / 2.0);
+    min[0] -= over;
+    max[0] += over;
     (min, max)
 }
 

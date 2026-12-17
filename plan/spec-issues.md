@@ -3513,6 +3513,16 @@ effect are consecutive), its removal and copies work; every other change is refu
 An unknown variant is kept and moves as the type's first; an unknown sprite set is kept and the type's own is drawn. Opening names each with a warning.
 **Alternative:** the block is read-only but for its type.
 
+## SI-279 — Where a drifting sprite leaves its region (M7 C7.3a; interim, ruling G-57 item 2)
+
+06 line 539 lets the particles of fog and cloud that leave the region enter again on the opposite side, and lines 499 to 501 make the region a box of the
+block's size. It does not say what of a sprite has to have left. These sprites are up to some 640 units wide: one whose middle is the measure leaps while
+half of it is seen.
+
+**Interim:** the region's side is where a sprite's picture leaves it, not its middle. The middle goes on past each side by the lesser of 320 units and half
+the region's width, and the first places are spread over the same width. Height and depth have no such margin.
+**Alternative:** the middle is the measure, and a person hides the leap with a region wider than the frame.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

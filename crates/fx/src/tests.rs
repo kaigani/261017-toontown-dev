@@ -678,7 +678,8 @@ fn every_type_stays_in_its_region() {
                 for p in s.places() {
                     let [x, y, z] = p.pos;
                     let (low, top) = (60.0 - 1e-9, if open { f64::INFINITY } else { h });
-                    let aside = x.abs() > w / 2.0 + if drifts { 320.0 } else { 0.0 } || z.abs() > d / 2.0;
+                    let aside =
+                        x.abs() > w / 2.0 + if drifts { f64::min(320.0, w / 2.0) } else { 0.0 } || z.abs() > d / 2.0;
                     // A fire's region is its base: the wind carries it past the sides.
                     assert!(
                         (!aside || kind.ty() == ParticleType::Fire) && y >= low && y <= top,
@@ -690,6 +691,29 @@ fn every_type_stays_in_its_region() {
                     );
                 }
             }
+        }
+    }
+}
+
+/// The middle of a drifting sprite goes past the sides by 320 units or half the region's width, whichever is less (G-57
+/// item 2): all of that width is used and nothing beyond it.
+#[test]
+fn a_drifting_sprite_stays_by_its_region() {
+    for ty in [ParticleType::Fog, ParticleType::Cloud] {
+        for (w, over) in [(1700.0, 320.0), (640.0, 320.0), (100.0, 50.0), (10.0, 5.0)] {
+            let mut b = with(block(ty), |v| (v.speed_min, v.speed_max) = (1.0, 3.0));
+            (b.area[0], b.max_particles) = (w, 50);
+            let mut s = Simulation::new(Arc::new(b));
+            let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
+            for _ in 0..400 {
+                s.step();
+                for p in s.places() {
+                    (least, most) = (least.min(p.pos[0]), most.max(p.pos[0]));
+                }
+            }
+            let side = w / 2.0 + over;
+            assert!(least >= -side && most <= side, "{ty:?} {w}: {least} to {most}");
+            assert!(most - least >= 1.9 * side, "{ty:?} {w}: {least} to {most}");
         }
     }
 }
