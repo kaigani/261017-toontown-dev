@@ -154,6 +154,27 @@ fn the_status_tells_the_step_and_a_stop_that_is_not_over() {
     assert_eq!(status(&h)["stopping"], json!(false));
 }
 
+/// Closing the panel stops no render (G-58, condition 9): its job goes on, the list of jobs shows it, and its frames are
+/// kept for the next opening.
+#[test]
+fn a_render_goes_on_when_the_panel_is_closed() {
+    let h = squares();
+    ok(&h, "fx.preview.open", json!({}));
+    h.hold_preview(true);
+    let job = start(&h, json!({ "startFrame": 1, "endFrame": 3, "size": "quarter" }));
+    ok(&h, "fx.preview.close", json!({}));
+    let s = status(&h);
+    assert_eq!((&s["rendering"], &s["stopping"], &s["jobId"]), (&json!(true), &json!(false), &json!(job)));
+    let jobs = ok(&h, "job.list", json!({}));
+    assert!(jobs.to_string().contains(&job), "the jobs: {jobs}");
+    h.hold_preview(false);
+    let (r, late) = h.jobs().wait(&job, LONG).unwrap();
+    assert!(!late, "{r:?}");
+    for frame in 1..=3 {
+        assert!(kept(&h, frame, "quarter").is_ok(), "frame {frame} is kept");
+    }
+}
+
 /// A change by any caller is told to the window once; one that changes nothing is not told. The declared events do not
 /// say it, so an agent is sent nothing it has no name for (the server sends no notice of the shell).
 #[test]

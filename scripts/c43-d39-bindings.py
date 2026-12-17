@@ -10294,7 +10294,10 @@ def particle_rows(h) -> list:
         rows.append({**on_page, "name": f"Particle page › {label}", "spec": f"{spec_line('timeline.currentFrame.set')}; 06 §3.8.2",
                      "custom": h.clicked(f"{PAGE}.block.{ident}"), "setup": page(**three),
                      "expect": ("timeline.currentFrame.set", {"frame": frame}), "label": None,
-                     "effect": (lambda f_: lambda b, a, k: b["frame"] == 5 and a["frame"] == f_)(frame)})
+                     # The page is then of the block there (06 line 481).
+                     "effect": (lambda f_, n_: lambda b, a, k: b["frame"] == 5 and a["frame"] == f_ and t.cdp.js(
+                         "document.querySelector('[data-tt-id=\"properties.effect.block.place\"]').textContent").startswith(
+                             f"Block {n_} of 3"))(frame, 1 if frame == 1 else 3)})
     adds = {**on_page, "spec": f"{spec_line('fx.block.add')}; 06 §3.8.2", "undoOf": "fx.block.add",
             "custom": h.clicked(f"{PAGE}.block.add")}
     rows.append({**adds, "name": "Particle page › Split Block Here", "setup": page(),
@@ -10386,20 +10389,46 @@ def particle_rows(h) -> list:
                  "mcpReason": "a drag on the Timeline is the person's; an agent sets the block's first frame with fx.block.set",
                  "effect": lambda b, a, k: spans(b) == [(1, 8), (9, 24)] and spans(a) == [(1, 12), (13, 24)]})
 
+    # A click on a particle selects its effect (06 line 594): fog, whose sprites fill the frame.
+    async def fog_seen():
+        await made("fog")
+        await cmd("window.panel.set", {"panelId": "cameraView", "visible": True, "floating": False, "focus": True})
+        await cmd("view.active.set", {"viewId": "cameraView"})
+        await cmd("view.transform.reset", {"viewId": "cameraView"})
+        await cmd("tool.active.set", {"toolId": "select"})
+        await cmd("app.context.set", {"elementId": h.bob, "frame": 24})
+        await cmd("edit.selection.set", {"context": "staging", "ids": []})
+        await asyncio.sleep(2.0)
+
+    async def staged():
+        return {"ids": (await cmd("edit.selection.get", {"context": "staging"})).get("ids") or []}
+    rows.append({**base, "name": "Camera view › a click on a particle selects its effect", "spec": "06 line 594; design note 7 §4.4",
+                 "action": ("none",), "custom": h.clicked("cameraView.canvas"), "setup": fog_seen, "state": staged, "osOnly": True,
+                 "expect": ("element.select", {}), "sentMatch": lambda sent, b: bool(sent), "label": None, "strict": False,
+                 "mcpReason": "a click on the canvas is the person's; an agent asks fx.hitTest.run and selects the element",
+                 "effect": lambda b, a, k: b["ids"] == [] and a["ids"] == [ctx["fx"]]})
+
     # ----- the Effect preview panel (06 §5.2; design note 7 §8), in both forms -----------------------------------------
     PV = "effectPreview"
     START = {"size": "quarter", "followCurrentFrame": True, "defaultRange": "single"}
 
+    async def asked(n, p=None):
+        # `cmd` waits for the job an answer names, and these rows look while it runs.
+        env = await e2e.run_cmd(t.s, n, p or {})
+        if env.get("status") != "ok":
+            raise RuntimeError(f"{n}: {json.dumps(env)[:400]}")
+        return env.get("result") or {}
+
     async def settled():
         for _ in range(200):
-            now = await cmd("fx.preview.status.get", {})
+            now = await asked("fx.preview.status.get")
             if not now.get("rendering") and not now.get("stopping"):
                 return
             await asyncio.sleep(0.1)
         raise RuntimeError("the preview's render does not end")
 
     async def preview_rests():
-        await cmd("fx.preview.stop", {})
+        await asked("fx.preview.stop")
         await settled()
         await cmd("fx.preview.cache.delete", {})
 
@@ -10418,7 +10447,7 @@ def particle_rows(h) -> list:
         return go
 
     async def preview_state():
-        s = await cmd("fx.preview.status.get", {})
+        s = await asked("fx.preview.status.get")
         return {"options": await cmd("fx.preview.options.get", {}), "rendering": bool(s.get("rendering")),
                 "used": (s.get("cacheUsedMB") or 0) > 0,
                 "visible": (present(f"{PV}.range") if not mcp else McpTable.node(await t.tree(), f"{PV}.range") is not None)}
@@ -10448,8 +10477,19 @@ def particle_rows(h) -> list:
                  and (mcp or (caption() == "Frame 5" and present(f"{PV}.picture")))})
 
     async def rendering():
-        await cmd("fx.preview.render", {"startFrame": 1, "endFrame": 5000, "size": "full"})
+        await asked("fx.preview.render", {"startFrame": 1, "endFrame": 5000, "size": "full"})
         await shown(f"{PV}.stop")
+        if not mcp:
+            # An agent's job opens the Jobs window (01 §9.5), here over the panel: a person closes it first.
+            await shown("jobsWindow.close")
+            t.cdp.js("document.querySelector('[data-tt-id=\"jobsWindow.close\"]').click()")
+
+    def in_jobs():
+        return "job running" in (t.cdp.js("document.querySelector('[data-tt-id=\"status.jobs\"]')?.textContent ?? ''") or "")
+    rows.append({**preview, "name": "Effect preview › its tab's close while it renders",
+                 "spec": f"{spec_line('fx.preview.close')}; 06 §5.2; ruling G-58, condition 9",
+                 "setup": panel(then=rendering), "action": ("dom", f"tab.{PV}.hide"), "expect": ("fx.preview.close", {}), "wait": 2.0,
+                 "effect": lambda b, a, k: b["rendering"] and a["rendering"] and b["visible"] and not a["visible"] and (mcp or in_jobs())})
     rows.append({**preview, "name": "Effect preview › Stop", "spec": f"{spec_line('fx.preview.stop')}; 06 §5.2",
                  "setup": panel(then=rendering), "action": control("stop"), "expect": ("fx.preview.stop", {}), "wait": 3.0,
                  "effect": lambda b, a, k: b["rendering"] and not a["rendering"] and (mcp or present(f"{PV}.render"))})
@@ -11175,7 +11215,7 @@ async def effects_rows(t: Table, bob: str) -> list:
     # M7 C7.3b: the particle effects and the Effect preview panel.
     rows.extend(particle_rows(SimpleNamespace(
         t=t, cmd=cmd, ctx=ctx, mcp=mcp, shown=shown, present=present, cleared=cleared, listed=listed, own_presets=own_presets,
-        base=base, on_page=on_page, slid=slid, typed=typed, clicked=clicked, refused=refused)))
+        bob=bob, base=base, on_page=on_page, slid=slid, typed=typed, clicked=clicked, refused=refused)))
 
     async def back_to_bob():
         await cleared()

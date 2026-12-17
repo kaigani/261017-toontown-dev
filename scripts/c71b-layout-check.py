@@ -25,7 +25,7 @@ import time
 import zlib
 from pathlib import Path
 
-BOUND_S = 600
+BOUND_S = 1200
 
 
 def texture(path: Path) -> None:

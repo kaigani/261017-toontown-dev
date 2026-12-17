@@ -40,8 +40,10 @@ export async function layoutParticles(t: EffectLayoutTools): Promise<Made> {
       )['effectIds'],
     );
     for (const [i, particleType] of types.entries())
-      if (i === 0) await t.run('fx.block.type.set', { effectId: id, frame: 1, type: particleType });
-      else await t.run('fx.block.add', { effectId: id, frame: 4 * i + 1, type: particleType });
+      if (i === 0) {
+        const block = await t.run('fx.block.get', { effectId: id, frame: 1 });
+        await t.run('fx.block.type.set', { blockId: block['id'], type: particleType });
+      } else await t.run('fx.block.add', { effectId: id, frame: 4 * i + 1, type: particleType });
     effects.push({ id, types });
   }
   return { effects };
