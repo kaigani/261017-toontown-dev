@@ -16,7 +16,9 @@ back ends unless one is named, each in an application of its own. The cases:
   G-46 item 2), under a Blur, a Clipping, a Colour Transform and a Shake, which needs no tree of its own (G-52 item 1).
 - `width of a <first|later> line <under effect|alone>, depth <z>` (ruling G-52 item 1): a rectangle with a pen of 40 on a drawing under a
   peg scaled unevenly, empty or with a line in it, at three depths. The element current before it stands at another depth and
-  has nothing drawn, so nothing in the picture tells the view that its drawing's mapping is another one.
+  has nothing drawn, so nothing in the picture tells the view that its drawing's mapping is another one. The two patches are hidden:
+  without an effect's tree the held ink lies over the view, as it has since M4, and what stands in front of the drawing would be
+  judged in place of the width.
 - `move under <effect>`: a child of the effect, and a clip's mask, moved with the Select tool.
 
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
@@ -25,7 +27,10 @@ the release once the view rests. Judged, the largest difference in a channel:
 - **held = released**: at every pixel, the handles and the selection's marks included, at most `HELD` levels. A
   brush stroke is fitted by its release (M4) and a shape's corners are joined by it, so an edge of these may stand up to
   one pixel aside: each picture's pixel lies in the range of the other's within one pixel of it (`outside`). A line that a mask may hide is shown over the view while it is held, 1 px thin in the
-  accent colour, and goes at the release: its pixels are left out, and it must have been there.
+  accent colour, and goes at the release: its pixels are left out, and it must have been there. At most `TIPS` pixels of a
+  picture may be further off, each on the ink's edge in both pictures: one antialiasing sample at the round end of a line (ruling G-53).
+- **the width**: the ink changes as much of the view while it is held as when it is released, to less than half of what one pixel of width is. The held ink
+  made one pixel wider, and one pixel thinner, must each fail it: the edge's allowance alone would let them through.
 - **moved**: the control. The picture before, which is what a view shows that holds nothing, must fail the same judgement.
 - **one map for both children** (the shadow's inside): the far child's silhouette moved by the near child's distance must
   fail it too, and moved by its own distance it must not.
@@ -70,6 +75,7 @@ from mcp.types import ListRootsResult, Root  # noqa: E402
 
 VIEW = "cameraView"
 HELD = 2
+TIPS = 2
 #: The thin line's colour (`input.ts` `ACCENT`) and how near a pixel lies to it to count as it.
 ACCENT = (32, 128, 255)
 SHADE = "#203050FF"
@@ -155,6 +161,26 @@ def outside(a, b):
     return np.maximum(0, np.maximum(one(a, b), one(b, a)))
 
 
+def edge(px):
+    """Where a picture is not flat within one pixel: of what the ink changed, the ink's edge."""
+    import numpy as np
+    pad = np.pad(px, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    h, w = px.shape[:2]
+    near = np.stack([pad[1 + y:1 + y + h, 1 + x:1 + x + w] for y in (-1, 0, 1) for x in (-1, 0, 1)])
+    return (near.max(axis=0) - near.min(axis=0)).max(axis=2) > HELD
+
+
+def changed(px, before, by: int = 0):
+    """How much each pixel differs from the picture before; `by` 1 and -1: of ink one pixel wider and one thinner."""
+    import numpy as np
+    at = np.abs(px - before).sum(axis=2).astype(float)
+    if by:
+        pick = np.maximum if by > 0 else np.minimum
+        for axis in (0, 1):
+            at = pick(at, np.roll(at, 1, axis=axis))
+    return at
+
+
 def judge(row: dict, out: Path) -> dict:
     import numpy as np
     cap = {k: image((out / f"{row['file']}-{k}.png").read_bytes()) for k in ("before", "held", "released")}
@@ -176,13 +202,25 @@ def judge(row: dict, out: Path) -> dict:
     if row.get("edges"):
         # A stroke's edge may stand a part of a pixel aside: the release fits the curve (M4).
         row["judged"] += ", an edge to one pixel"
+        tips = (off > HELD) & keep & edge(cap["held"] - cap["before"]) & edge(cap["released"] - cap["before"])
+        if 0 < tips.sum() <= TIPS and not ((off > HELD) & keep & ~tips).any():
+            row["tips"] = [int(v) for v in off[tips]]
+            row["judged"] += f", {len(row['tips'])} pixel(s) of the ink's edge apart (one sample at a round end)"
+            keep &= ~tips
+        # The width: the sum of what the ink changed, against that of ink a pixel wider and a pixel thinner.
+        sums = {k: float(changed(cap[p], cap["before"], by)[keep].sum())
+                for k, p, by in (("released", "released", 0), ("held", "held", 0), ("wide", "held", 1), ("thin", "held", -1),
+                                 ("up", "released", 1), ("down", "released", -1))}
+        half = min(sums["up"] - sums["released"], sums["released"] - sums["down"]) / 2
+        row["width"] = {k: round((sums[k] - sums["released"]) / max(2 * half, 1), 3) for k in ("held", "wide", "thin")}
+        row["widthOk"] = abs(row["width"]["held"]) < 0.5 and row["width"]["wide"] >= 0.5 and row["width"]["thin"] <= -0.5
     got = off[keep]
     row["pixels"], row["worst"], row["over"] = int(got.size), int(got.max()), int((got > HELD).sum())
     row["worstAnywhere"] = int(plain.max())
     control = differ(cap["before"], cap["released"])[keep]
     row["controlWorst"], row["controlOver"] = int(control.max()), int((control > HELD).sum())
     row["ok"] = (row["worst"] <= HELD and row["pixels"] > 5000 and row["controlWorst"] > 8 and row["controlOver"] > 200
-                 and (not row.get("way") or row["wayPixels"] > 20))
+                 and (not row.get("way") or row["wayPixels"] > 20) and row.get("widthOk", True))
     if row.get("shade"):
         # Each child's silhouette with its way on the screen, and the picture that one map for both would give: the far
         # one moved as the near one is. The near child stands left of the far one, with a gap between them.
@@ -264,7 +302,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
         ids["fresh"] = await element("Fresh", boxes["fresh"], None, 4)
         # The pulled one: empty, under a peg scaled unevenly. The other peg, with nothing under it, stands at another depth.
-        boxes["pulled"] = (-110, -130, 50, 130)
+        boxes["pulled"] = (-170, -130, 30, 130)
         ids["pulled"] = await element("Pulled", boxes["pulled"], None, 0)
         for name, at in (("pull", {"scale": {"x": 1.5, "y": 0.6}}), ("aside", {"position": {"z": -12}})):
             ids[name] = (await res("element.create", {"type": "peg", "name": name}))["elementIds"][0]
@@ -354,9 +392,10 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             else:
                 await nib(spec.get("pen", 16))
                 if spec["on"] == "pulled":
+                    await res("element.visibility.set", {"elementIds": both, "scope": "scene", "visible": False})
                     await res("anim.transform.set", {"nodeIds": [ids["pulled"]], "target": "static", "position": {"z": spec["z"]}})
                     if spec["later"]:
-                        await res("draw.rectangle.add", {"elementId": ids["pulled"], "frame": 4, "from": {"x": -60, "y": -60}, "to": {"x": 20, "y": 40},
+                        await res("draw.rectangle.add", {"elementId": ids["pulled"], "frame": 4, "from": {"x": -120, "y": -60}, "to": {"x": -20, "y": 40},
                                                          "layer": "new", "thickness": 8})
                 more = {"fresh": ["fresh"], "pulled": ["pull"]}.get(spec["on"], [])
                 if spec["scope"]:
@@ -469,7 +508,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             run.check(row["backend"] == backend and not row["lastError"], f"{row['name']}: drawn by that back end, no error", [row["backend"], row["lastError"]])
             if spec.get("scope", "") not in (None, "shake"):
                 run.check((row["effects"] or {}).get("shows") == "tree", f"{row['name']}: the view draws the effects itself", row["effects"])
-            run.check(row["ok"], row["name"], {x: row.get(x) for x in ("worst", "over", "judged", "controlWorst", "oneMap", "ways", "wayPixels")})
+            run.check(row["ok"], row["name"], {x: row.get(x) for x in ("worst", "over", "width", "tips", "judged", "controlWorst", "oneMap", "ways", "wayPixels")})
             for _ in range(await position() - start):
                 await res("edit.undo", {})
 
