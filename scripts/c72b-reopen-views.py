@@ -222,6 +222,9 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
             await save("B")
             before = await rest(view)
             await res("tool.active.set", {"toolId": "brush"})
+            # Wide: the judgement leaves the edges out, and a thin stroke is nothing else.
+            pen = (await res("tool.pen.list"))["currentBrushPenId"]
+            await res("tool.pen.set", {"penId": pen, "minSize": 40, "maxSize": 40, "smoothness": 0})
             await asyncio.sleep(0.6)
             page = _load("c43d39reopen", "c43-d39-bindings.py").Cdp(port)
             box = page.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]').getBoundingClientRect();"
