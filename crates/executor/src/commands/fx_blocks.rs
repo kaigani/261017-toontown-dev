@@ -29,9 +29,16 @@ pub(crate) struct Block {
     pub dynamic: BTreeMap<String, DynamicParam>,
     /// The members of the stored record that no command here changes: its revision, notes and extension data.
     rest: Map<String, Value>,
-    /// The record of a block of a type this version does not know, and what this one read of it: only what a command
-    /// changed is written into it (06 §3.8.5).
-    unknown: Option<Box<(Map<String, Value>, Map<String, Value>)>>,
+    /// Of a block of a type this version does not know.
+    unknown: Option<Box<Unknown>>,
+}
+
+/// The stored record of a block of an unknown type, and what this version read of it: only what a command changed is
+/// written into the record (06 §3.8.5).
+#[derive(Debug, Clone, PartialEq)]
+struct Unknown {
+    record: Map<String, Value>,
+    read: Map<String, Value>,
 }
 
 /// The keyframes that went from a block, for `fx.keyframesDropped`.
@@ -110,7 +117,7 @@ impl Block {
             unknown: None,
         };
         if let Some(record) = record {
-            read.unknown = Some(Box::new((record, read.members()?)));
+            read.unknown = Some(Box::new(Unknown { record, read: read.members()? }));
         }
         Ok(read)
     }
@@ -121,7 +128,7 @@ impl Block {
     /// `internal` when a member cannot be written.
     pub(crate) fn record(&self) -> Result<Value, CommandError> {
         let now = self.members()?;
-        let Some((record, was)) = self.unknown.as_deref() else { return Ok(Value::Object(now)) };
+        let Some(Unknown { record, read: was }) = self.unknown.as_deref() else { return Ok(Value::Object(now)) };
         let mut m = record.clone();
         for (k, v) in &now {
             match (v, was.get(k), m.get_mut(k)) {

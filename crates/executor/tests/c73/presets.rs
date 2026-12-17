@@ -90,11 +90,13 @@ fn every_type_has_nine_presets_and_its_look_in_three_strengths() {
         assert!(names.iter().all(|n| (1..=60).contains(&n.chars().count())), "{ty}");
         assert_eq!(listed(&h, ty, &["default"]).iter().map(|p| &p["id"]).collect::<Vec<_>>(), [default], "{ty}");
         // The three strengths in one set and variant: more of it, or smaller pieces, each time.
+        // Light Fog alone has thinner sprites of its own (G-55 item 2): `c73a_looks` measures it in the picture.
         let of = preset(&h, default);
         let amount = |strength: &str| {
             let same = |p: &Value| {
                 let p = preset(&h, p["id"].as_str().unwrap());
-                (p["spriteSetId"] == of["spriteSetId"] && p["variant"] == of["variant"]).then_some(p)
+                let set = p["spriteSetId"] == of["spriteSetId"] || p["id"] == "builtin.fog.light";
+                (set && p["variant"] == of["variant"]).then_some(p)
             };
             let one = listed(&h, ty, &[strength]).iter().find_map(same).unwrap_or_else(|| panic!("{ty} {strength}"));
             let (id, _) = made(&h, ty);

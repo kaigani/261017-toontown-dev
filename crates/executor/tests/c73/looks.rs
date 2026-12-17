@@ -97,3 +97,20 @@ fn land_has_no_gap_along_the_ground() {
     assert!(gaps.is_empty(), "{}: {gaps:#?}", gaps.len());
     assert_eq!(met, 6);
 }
+
+/// G-55 item 2: Light Fog lets clearly more of the scene through than Fog, and Fog more than Heavy Fog.
+#[test]
+fn light_fog_lets_more_of_the_scene_through() {
+    let h = fixture();
+    let presets = listed(&h, "fog");
+    for seed in 1..=5 {
+        let [light, normal, heavy] = ["light", "normal", "heavy"].map(|strength| {
+            let p = presets.iter().find(|p| p["id"] == format!("builtin.fog.{strength}")).unwrap();
+            made(&h, p, seed);
+            let a = alpha(&h, 1);
+            a.iter().map(|a| f64::from(*a)).sum::<f64>() / a.len() as f64 / 255.0
+        });
+        println!("seed {seed}: {light:.2} {normal:.2} {heavy:.2} of the scene covered");
+        assert!(light < normal * 0.6 && light > 0.1 && normal < heavy * 0.9, "{seed}: {light} {normal} {heavy}");
+    }
+}
