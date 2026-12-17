@@ -35,7 +35,8 @@ async def show(t, view):
 async def setup_ab(t):
     fx = {}
     for ty in old.TYPES:
-        fx[ty] = (await t.c('fx.create', {'type': ty, 'duration': 24, **({'childIds':[t.ids['Peg']]} if ty=='blur' else {})}))['effectIds'][0]
+        children={'blur':[t.ids['Peg']],'dropShadow':[t.ids['Ann']]}.get(ty)
+        fx[ty] = (await t.c('fx.create', {'type': ty, 'duration': 24, **({'childIds':children} if children else {})}))['effectIds'][0]
     await t.c('fx.params.set', {'effectId': fx['blur'], 'frame': 4, 'values': {'radius': 12}})
     await t.c('project.saveAs', {'path': str(RUNTIME/'A.animpkg'), 'onExists': 'overwrite'})
     await t.c('project.saveAs', {'path': str(RUNTIME/'B.animpkg'), 'onExists': 'overwrite'})
@@ -610,7 +611,8 @@ async def step10(t):
     for ty in old.TYPES:
         await old.reopened(t,False);fx=await effect(t,ty)
         if ty=='clipping':
-            await t.c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4);a=old.rowpoint(t,fx);p=await position(t);t.drag(a,[a[0],a[1]+28])
+            await t.c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4)
+            row=old.rowpoint(t,fx);tracks=t.rect('timeline.tracks');a=[tracks['x']+56,row[1]];p=await position(t);t.drag(a,[a[0]+32,a[1]])
         else:
             p=await position(t);held(t,'properties.effect.'+old.SLIDERS[ty]+'.slider',.4);L.button(False,h=t.handle);await asyncio.sleep(.3)
         t.check(ty+' drag one step',await position(t)==p+1);await t.c('edit.undo',{});t.check(ty+' undo',await position(t)==p)
@@ -620,7 +622,15 @@ async def step10(t):
     await t.c('tool.active.set',{'toolId':'grabber'});await t.c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.3)
     before=await pic(t);await t.c('project.saveAs',{'path':str(RUNTIME/'last.animpkg'),'onExists':'overwrite'});await t.c('project.open',{'path':str(RUNTIME/'last.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(.6)
     t.check('saved reopened same picture',before==await pic(t))
-    await t.c('window.panel.set',{'panelId':'colour','visible':True,'focus':True});await asyncio.sleep(.4)
+    await colour_over_effect(t,fx)
+
+async def colour_over_effect(t,fx):
+    layout={'centralPanel':'cameraView','corners':'sides','docks':{'left':[{'tabs':['colour'],'current':'colour','size':240}],'right':[{'tabs':['properties'],'current':'properties','size':340}]},'floating':[],'toolPalettes':[{'id':'effectTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
+    await t.c('workspace.layout.set',{'layout':layout})
+    await t.c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.6)
+    reach(t,'properties.page.element');t.click('properties.page.element');await asyncio.sleep(.4)
+    t.rec('editorBackgroundState',await t.c('app.state.get',{}));t.rec('editorBackgroundPage',t.tree('properties'))
+    t.check('effect page behind colour editor',t.js('!!'+t.q('properties.effect')))
     ident='colour.swatch.'+t.out['colours']['Bob'];t.click(ident,double=True);await t.editor_close();t.check('colour editor closes over effect page',t.js('!!'+t.q('properties.effect')))
 
 async def run_case(t,n):
@@ -638,4 +648,6 @@ async def run_case(t,n):
     elif n==66:await active_page_probes(t)
     elif n==101:await cache_probes(t)
     elif n==88:await fullscreen_probe(t)
+    elif n==110:
+        fx=await effect(t,'blur');await colour_over_effect(t,fx)
     else:raise RuntimeError('round 2 step not yet implemented '+str(n))
