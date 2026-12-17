@@ -18,7 +18,7 @@ import { useMessages } from '../shell/messagesApi';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { projectOpen } from '../state/selectors';
-import { useReadGate } from '../state/readGate';
+import { useReadGate, useReadQueue } from '../state/readGate';
 import type { TimingLayout, TimingSample } from '../ipc';
 import { drawRuler, drawTracks, type Ctx2D } from './draw';
 import {
@@ -204,7 +204,7 @@ export function TimelinePanel() {
   const selGate = useReadGate();
   const cellsGate = useReadGate();
   const displayGate = useReadGate();
-  const prefsGate = useReadGate();
+  const prefsGate = useReadGate('window');
   const labelGate = useReadGate();
   const rangeGate = useReadGate();
 
@@ -244,38 +244,25 @@ export function TimelinePanel() {
   // One rows read in flight: the engine runs one command at a time, and a zoom stepped each frame queued a full read
   // per step behind which every other read waited (5 s on the plan's §6.2 scene). A newer request makes the answer in
   // flight stale (the read gate) and is sent when that answer returns; only the newest waiting request is kept.
-  const rowsFlight = useRef<{ busy: boolean; queued: (() => void) | null }>({ busy: false, queued: null });
+  const rowsQueue = useReadQueue();
   // Frame notices and rows answers in one order (C51B-R1S-02): each frame notice is counted; a rows answer replaces the
   // notice's frame only when no frame notice arrived after its read was sent (an older snapshot never replaces a newer
   // frame, so the playhead cannot rest on an old frame after playback stops).
   const frameSeq = useRef(0);
   const readRows = useCallback(() => {
-    const flight = rowsFlight.current;
     const live = rowsGate();
     const from = Math.max(1, position.firstFrame);
     const to = Math.max(from, lastFrame);
-    const send = () => {
-      flight.busy = true;
+    rowsQueue(() => {
       const framesAtSend = frameSeq.current;
-      void engine
-        .run('timeline.rows.list', { from, to })
-        .done.then((env) => {
-          if (!live()) return;
-          setRows(env.status === 'ok' ? parseRows(env.result) : null);
-          if (frameSeq.current === framesAtSend) setFrameNow(null);
-          setRowsRev(Number(env.documentRev ?? 0));
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          flight.busy = false;
-          const next = flight.queued;
-          flight.queued = null;
-          next?.();
-        });
-    };
-    if (flight.busy) flight.queued = send;
-    else send();
-  }, [engine, rowsGate, position.firstFrame, lastFrame]);
+      return engine.run('timeline.rows.list', { from, to }).done.then((env) => {
+        if (!live()) return;
+        setRows(env.status === 'ok' ? parseRows(env.result) : null);
+        if (frameSeq.current === framesAtSend) setFrameNow(null);
+        setRowsRev(Number(env.documentRev ?? 0));
+      });
+    });
+  }, [engine, rowsGate, rowsQueue, position.firstFrame, lastFrame]);
 
   const readSelection = useCallback(() => {
     const live = selGate();
@@ -458,6 +445,8 @@ export function TimelinePanel() {
           // A held preview waits for a revision of the project before it (ruling G-47 item 1).
           setPreview(null);
           setCommitted(null);
+          // The ruler's labels are asked for again with the rest: an answer on its way is dropped.
+          setPrefsRev((r) => r + 1);
         }
         if (REREAD.has(e.name)) readAll();
         // The rows say which effects act: not one does while Effects in Views is off (06 §2.9).

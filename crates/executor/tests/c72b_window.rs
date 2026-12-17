@@ -16,6 +16,8 @@ mod support;
 mod c72b_corpus;
 #[path = "c72b/first_stroke.rs"]
 mod c72b_first_stroke;
+#[path = "c72b/held_width.rs"]
+mod c72b_held_width;
 #[path = "c72b/masks.rs"]
 mod c72b_masks;
 #[path = "c72b/openings.rs"]

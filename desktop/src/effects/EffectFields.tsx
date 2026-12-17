@@ -45,6 +45,7 @@ const REREAD = new Set([
   'doc.changed',
   'element.state.changed',
   'project.opened',
+  'project.closed',
 ]);
 /** The most names of a mask's elements shown. */
 const MASK_NAMES = 12;
@@ -179,7 +180,8 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
   const [mask, setMask] = useState<readonly string[]>([]);
   // Why the last slide came to nothing, under its row: a panel in a window of its own has no status line.
   const [slideProblem, setSlideProblem] = useState<{ param: string; text: string } | null>(null);
-  const typeGate = useReadGate();
+  // A type's facts are the application's.
+  const typeGate = useReadGate('window');
   const effectGate = useReadGate();
   const valuesGate = useReadGate();
   const maskGate = useReadGate();
@@ -233,6 +235,12 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
     };
     void engine
       .onEvent((e) => {
+        // Another project may have an effect of this id: nothing of the old one's is shown, the names of its mask above
+        // all, which are read when the mask's ids change (ruling G-51 item 2).
+        if (e.name === 'project.opened' || e.name === 'project.closed') {
+          setEffect(null);
+          setShown(null);
+        }
         if (REREAD.has(e.name)) both();
       })
       .then((u) => {

@@ -47,7 +47,13 @@ const REREAD = new Set([
   'project.closed',
 ]);
 /** Events after which the current element is read again. */
-const CURRENT = new Set(['cell.selection.changed', 'app.state.changed', 'timeline.currentFrame.changed']);
+const CURRENT = new Set([
+  'cell.selection.changed',
+  'app.state.changed',
+  'timeline.currentFrame.changed',
+  'project.opened',
+  'project.closed',
+]);
 
 function ReadOnly(props: { id: string; label: string; value: string }) {
   return (

@@ -59,5 +59,23 @@ export function useSwatchUsage(): SwatchUsage {
     [engine, gate],
   );
 
+  // The swatch was the old project's, and so is the count on its way.
+  useEffect(() => {
+    let off: (() => void) | null = null;
+    let stopped = false;
+    void engine
+      .onEvent((e) => {
+        if (e.name === 'project.opened' || e.name === 'project.closed') hover(null);
+      })
+      .then((u) => {
+        if (stopped) u();
+        else off = u;
+      });
+    return () => {
+      stopped = true;
+      off?.();
+    };
+  }, [engine, hover]);
+
   return { line, hover };
 }

@@ -33290,7 +33290,7 @@
     },
     {
       "command": "fx.preset.get",
-      "file": "desktop/src/effects/PresetGrid.tsx"
+      "file": "desktop/src/effects/presetPictures.ts"
     },
     {
       "command": "fx.preset.list",
@@ -34816,6 +34816,10 @@
     },
     {
       "surface": "float:properties:blur",
+      "query": "fx.preset.get"
+    },
+    {
+      "surface": "float:properties:blur",
       "query": "fx.preset.list"
     },
     {
@@ -34957,6 +34961,10 @@
     {
       "surface": "float:properties:clipping",
       "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "fx.preset.get"
     },
     {
       "surface": "float:properties:clipping",
@@ -35117,6 +35125,10 @@
     {
       "surface": "float:properties:dropShadow",
       "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "fx.preset.get"
     },
     {
       "surface": "float:properties:dropShadow",
@@ -35604,6 +35616,10 @@
     },
     {
       "surface": "float:properties:shake",
+      "query": "fx.preset.get"
+    },
+    {
+      "surface": "float:properties:shake",
       "query": "fx.preset.list"
     },
     {
@@ -35856,6 +35872,10 @@
     },
     {
       "surface": "loadReport",
+      "query": "draw.viewMapping.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "drawAid.state.get"
     },
     {
@@ -35885,6 +35905,10 @@
     {
       "surface": "loadReport",
       "query": "project.recovery.list"
+    },
+    {
+      "surface": "loadReport",
+      "query": "timeline.frameLabel.get"
     },
     {
       "surface": "loadReport",
@@ -39329,7 +39353,8 @@
     {
       "command": "fx.preset.changed",
       "files": [
-        "desktop/src/effects/PresetGrid.tsx"
+        "desktop/src/effects/PresetGrid.tsx",
+        "desktop/src/effects/presetPictures.ts"
       ]
     },
     {
@@ -39357,7 +39382,7 @@
     {
       "command": "fx.preset.get",
       "files": [
-        "desktop/src/effects/PresetGrid.tsx"
+        "desktop/src/effects/presetPictures.ts"
       ]
     },
     {
@@ -40173,13 +40198,22 @@
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourPanel.ts",
+        "desktop/src/colour/useSwatchUsage.ts",
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/ipc/engine.ts",
         "desktop/src/panels/ActivityPanel.tsx",
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/MotionRecordingPanel.tsx",
         "desktop/src/panels/PenPanel.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/panels/ViewChrome.tsx",
         "desktop/src/shell/ConfirmationSheet.tsx",
         "desktop/src/shell/LoadReportWindow.tsx",
@@ -40251,7 +40285,10 @@
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourPanel.ts",
+        "desktop/src/colour/useSwatchUsage.ts",
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/ipc/engine.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
@@ -40271,6 +40308,7 @@
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
         "desktop/src/state/store.ts",
+        "desktop/src/state/usePlaying.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx",
         "desktop/src/xsheet/LightTablePanel.tsx"

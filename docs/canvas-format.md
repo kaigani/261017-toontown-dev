@@ -1200,3 +1200,7 @@ revisions with other content, and neither a revision nor an id with a revision s
   holds: drawings, skins, pictures, a held preview, a gesture. A drawing asked for before that is dropped when it arrives.
   Whatever the window keeps by a revision is kept by the opening too, or ends with the notices `project.opened` and
   `project.closed`.
+- **The window's reads** (ruling G-51 item 2): a command's answer carries no `opening`. So the two notices end every read of
+  a project that is under way in the window: its answer is not shown, and the read that follows starts without waiting for it
+  (`state/readGate.ts`, told by the engine mirror before any surface hears the notice). Every surface that shows a project reads it again
+  at the notice. A read of what is no project's (a preference, an effect type, the application's presets) is kept.

@@ -342,6 +342,8 @@ describe('the canvas pull loop', () => {
     await flush();
     model.frame();
     expect(model.version).toBe(v);
+    // It was an answer all the same: what is read beside it (the current drawing's mapping) is asked for again (G-52).
+    expect(model.answers).toBe(2);
     model.markDirty();
     model.frame();
     host.scenes[2]?.resolve(scene(1, [[0, 2]]));

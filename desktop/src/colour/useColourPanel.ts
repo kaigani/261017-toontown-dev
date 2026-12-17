@@ -212,8 +212,9 @@ export function useColourPanel(): ColourPanelState {
             owed.current = { whole: false, swatches: new Map() };
             if (!whole) {
               const next = await readSwatches(stale);
+              if (!live()) return;
               if (next) {
-                if (live()) show(next);
+                show(next);
                 return;
               }
             }
@@ -292,6 +293,16 @@ export function useColourPanel(): ColourPanelState {
     all();
     void engine
       .onEvent((e) => {
+        if (e.name === 'project.opened' || e.name === 'project.closed') {
+          // Nothing of the old project is shown while the new one's is read (ruling G-51 item 2).
+          shown.current = null;
+          rev = null;
+          swatchRev = undefined;
+          setPalettes(null);
+          setCurrent(null);
+          setSceneStyles(null);
+          show(null);
+        }
         if (e.name === 'doc.changed') rev = changedRev(e.payload);
         const one = staleSwatch(e.name, e.payload, shown.current, rev);
         if (one) {
@@ -317,7 +328,7 @@ export function useColourPanel(): ColourPanelState {
       stopped = true;
       off?.();
     };
-  }, [engine]);
+  }, [engine, show]);
 
   // The shown palette changed (another palette selected): read it.
   useEffect(() => {

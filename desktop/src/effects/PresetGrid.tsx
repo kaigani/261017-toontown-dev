@@ -12,19 +12,15 @@ import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
 import { parsePresets, presetMenu, presetsMenu, presetsOf, type PresetRef } from './presetModel';
+import { presetPicturesOf } from './presetPictures';
 
 const PREFIX = 'properties.effect.presets';
 
-/** The pictures read so far, by preset and by how often the kernel has said that it changed. They are the kernel's own
- *  renders of a fixed sample, the same in every project. */
-const pictures = new Map<string, string>();
-const MAX_PICTURES = 200;
-
-function usePicture(engine: EngineApi, id: string, version: number) {
-  const key = `${id} ${String(version)}`;
+function usePicture(engine: EngineApi, id: string) {
+  const pictures = presetPicturesOf(engine);
   // Where nothing can tell (a test's document), every button counts as in view.
   const [seen, setSeen] = useState(typeof IntersectionObserver === 'undefined');
-  const [read, setRead] = useState<{ key: string; url: string } | null>(null);
+  const [url, setUrl] = useState(() => pictures.get(id));
   const host = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const e = host.current;
@@ -37,31 +33,12 @@ function usePicture(engine: EngineApi, id: string, version: number) {
       o.disconnect();
     };
   }, [seen]);
-  useEffect(() => {
-    if (!seen || pictures.has(key)) return;
-    let live = true;
-    void engine
-      .run('fx.preset.get', { presetId: id, includeThumbnail: true })
-      .done.then((env) => {
-        const png = (env.result as { thumbnail?: unknown } | undefined)?.thumbnail;
-        if (env.status !== 'ok' || typeof png !== 'string') return;
-        const url = `data:image/png;base64,${png}`;
-        const oldest = pictures.keys().next().value;
-        if (pictures.size >= MAX_PICTURES && oldest !== undefined) pictures.delete(oldest);
-        pictures.set(key, url);
-        if (live) setRead({ key, url });
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [engine, id, key, seen]);
-  return { host, url: read?.key === key ? read.url : pictures.get(key) };
+  useEffect(() => (seen ? pictures.watch(id, setUrl) : undefined), [pictures, id, seen]);
+  return { host, url };
 }
 
 function PresetButton(props: {
   preset: PresetRef;
-  version: number;
   params: Record<string, unknown>;
   disabled: boolean;
   reason: string | undefined;
@@ -70,7 +47,7 @@ function PresetButton(props: {
 }) {
   const { engine } = useShell();
   const { preset } = props;
-  const { host, url } = usePicture(engine, preset.id, props.version);
+  const { host, url } = usePicture(engine, preset.id);
   return (
     <button
       ref={host}
@@ -101,9 +78,9 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
   const { engine } = useShell();
   const actions = useActions();
   const [all, setAll] = useState<readonly PresetRef[] | null>(null);
-  const [versions, setVersions] = useState<Readonly<Record<string, number>>>({});
   const [menu, setMenu] = useState<{ at: MenuAt; preset: PresetRef | null } | null>(null);
-  const gate = useReadGate();
+  // The presets are the application's, the same in every project.
+  const gate = useReadGate('window');
 
   const read = useCallback(() => {
     const live = gate();
@@ -120,10 +97,7 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
     read();
     void engine
       .onEvent((e) => {
-        if (e.name !== 'fx.preset.changed') return;
-        const id = (e.payload as { presetId?: unknown } | undefined)?.presetId;
-        if (typeof id === 'string') setVersions((v) => ({ ...v, [id]: (v[id] ?? 0) + 1 }));
-        read();
+        if (e.name === 'fx.preset.changed') read();
       })
       .then((u) => {
         if (stopped) {
@@ -161,7 +135,6 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
           <PresetButton
             key={p.id}
             preset={p}
-            version={versions[p.id] ?? 0}
             params={{ presetId: p.id, effectId }}
             disabled={!enabledIn(apply)}
             reason={apply?.reason}

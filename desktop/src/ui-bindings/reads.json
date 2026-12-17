@@ -648,6 +648,7 @@
         "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
         "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
+        "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "element.get": [
@@ -662,6 +663,10 @@
         "prefs.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
+        "timeline.frameLabel.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "timeline.playbackRange.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "timeline.rows.list": ["desktop/src/timeline/TimelinePanel.tsx"],
         "tool.active.get": [
@@ -1305,7 +1310,7 @@
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
         "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
-        "fx.preset.get": ["desktop/src/effects/PresetGrid.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
         "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
         "playback.state.get": [
@@ -1334,6 +1339,7 @@
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
         "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
         "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
         "playback.state.get": [
@@ -1362,6 +1368,7 @@
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
         "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
         "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
         "playback.state.get": [
@@ -1390,6 +1397,7 @@
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
         "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
         "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
         "playback.state.get": [
@@ -1418,6 +1426,7 @@
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
         "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
         "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
         "playback.state.get": [

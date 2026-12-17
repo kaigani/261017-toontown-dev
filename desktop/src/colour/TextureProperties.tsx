@@ -106,11 +106,12 @@ export function TextureProperties({
   const newest = useRef<Promise<boolean>>(Promise.resolve(true));
   const read = useCallback((): Promise<boolean> => {
     const live = gate();
-    newest.current = engine
+    const mine: Promise<boolean> = engine
       .run('colour.swatch.get', { colourId: target.colourId, thumbnail: true, thumbnailSize: 128 })
       .done.catch(() => null)
       .then((env) => {
-        if (!live()) return newest.current;
+        // Overtaken, or its project was left: then the draft is the old project's and is not sent.
+        if (!live()) return newest.current === mine ? false : newest.current;
         const next = env?.status === 'ok' ? factsOf(env.result, target.styleId) : null;
         if (next === null) return true;
         const { facts: was, draft: d } = now.current;
@@ -123,7 +124,8 @@ export function TextureProperties({
         setLine(DROPPED_LINE);
         return false;
       });
-    return newest.current;
+    newest.current = mine;
+    return mine;
   }, [engine, gate, setDraft, target.colourId, target.styleId]);
 
   // Read again whenever the editor's own read of the swatch changes (`version`).

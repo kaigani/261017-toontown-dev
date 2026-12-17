@@ -6,7 +6,7 @@
 import type { EngineApi, EngineEvent, Envelope } from '../ipc';
 import { refKey, type Availability, type CommandRef } from '../shell/availability';
 import { noteToolFamily, resetToolFamily } from '../canvas/toolFamily';
-import { readQueue } from './readGate';
+import { readGate, readQueue, type ReadGate } from './readGate';
 
 /** A slice name and the query that fills it. */
 export const SLICES = {
@@ -207,18 +207,27 @@ export function createStore(engine: EngineApi): Store {
 
   // A played frame's status-bar refresh: one in flight, the newest after it (ruling F-82 item 3).
   const frameRefresh = readQueue();
+  // Each slice's newest read is the one that counts: one begun before a notice does not undo what was read after it.
+  const sliceGates = new Map<SliceName, ReadGate>();
+  const sliceRead = (name: SliceName): (() => boolean) => {
+    const gate = sliceGates.get(name) ?? readGate('window');
+    sliceGates.set(name, gate);
+    return gate();
+  };
   const refresh = async (names: readonly SliceName[], availability = true) => {
     const unique = [...new Set(names)];
     const results = await Promise.all(
-      unique.map(async (name): Promise<[SliceName, Envelope]> => {
+      unique.map(async (name): Promise<[SliceName, Envelope, () => boolean]> => {
         const [command, params] = SLICES[name as keyof typeof SLICES];
-        return [name, await engine.run(command, params).done];
+        const live = sliceRead(name);
+        return [name, await engine.run(command, params).done, live];
       }),
     );
     const slices = { ...state.slices };
     const failed: Partial<Record<SliceName, string>> = {};
     const fresh = new Set<SliceName>();
-    for (const [name, env] of results) {
+    for (const [name, env, live] of results) {
+      if (!live()) continue;
       fresh.add(name);
       if (env.status === 'ok') {
         slices[name] = kept(state.slices[name], env.result);

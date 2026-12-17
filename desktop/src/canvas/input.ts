@@ -9,7 +9,7 @@
 // - nothing is sent before the release; a cancel (Escape, a lost capture, the window closing) sends nothing.
 
 import type { Rgba } from './scene';
-import { apply, invert, ViewTris, type Affine } from './geometry';
+import { apply, invert, mapTris, scaleOf, ViewTris, type Affine } from './geometry';
 
 export type PointerKind = 'mouse' | 'pen' | 'penEraser';
 export type Modifier = 'shift' | 'alt' | 'ctrl' | 'meta';
@@ -273,9 +273,10 @@ export interface OverlayStyle {
   tool: string;
   /** Ink colour (the current colour's value, else the accent). */
   ink: Rgba;
-  /** Ink width in view pixels (the pen's size at the current zoom). */
-  width: number;
-  /** The drawing → view mapping: a shape is upright in its drawing, so it is turned in a turned view (none: upright). */
+  /** The pen's size in the drawing's units; none: a line one view pixel wide. */
+  size: number | null;
+  /** The drawing → view mapping: a shape is upright in its drawing, so it is turned in a turned view, and the ink is as
+   *  wide as the mapping makes the pen (none: upright, a unit a pixel). The points and the width have this one map. */
   map?: Affine;
   constrain?: boolean;
   alternate?: boolean;
@@ -294,7 +295,14 @@ export const drawsInk = (tool: string): boolean => INK_TOOLS.has(tool);
 
 /** The way of a gesture as a thin line: the overlay of ink that an effect may hide. */
 export const gestureWay = (points: readonly [number, number][], style: OverlayStyle): ViewTris | null =>
-  gestureOverlay(points, { ...style, width: 1, ink: ACCENT });
+  gestureOverlay(points, { ...style, size: null, ink: ACCENT });
+
+/** Whether a mapping scales alike in every direction: what is round in the drawing is round in the view. */
+function keepsCircles(m: Affine): boolean {
+  const near = 1e-6 * (Math.abs(m[0]) + Math.abs(m[1]) + Math.abs(m[2]) + Math.abs(m[3]));
+  const alike = (a: number, b: number): boolean => Math.abs(a - b) <= near;
+  return (alike(m[0], m[3]) && alike(m[1], -m[2])) || (alike(m[0], -m[3]) && alike(m[1], m[2]));
+}
 
 /** The overlay of a gesture in progress, in view pixels (layer 9). Empty for tools that show nothing while dragging. */
 export function gestureOverlay(points: readonly [number, number][], style: OverlayStyle): ViewTris | null {
@@ -318,6 +326,25 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
     }
     return style.alternate ? [x - dx, y - dy, x + dx, y + dy] : [x, y, x + dx, y + dy];
   };
+  // A line as the release draws it: round ends of the pen's size in the drawing, seen through the mapping. Under a
+  // mapping that stretches one way (a peg scaled unevenly) the line is wider across one direction than the other.
+  const line = (of: readonly [number, number][], ink: Rgba, closed = false, fine = false): void => {
+    const scale = map && back ? scaleOf(map) : 1;
+    const width = style.size === null ? 1 : Math.max(1, style.size * scale);
+    if (!map || !back || style.size === null || keepsCircles(map)) {
+      t.polyline(of, width, ink, closed, fine);
+      return;
+    }
+    // In the drawing's axes at the view's own size, so that a disc has the sides its size in the view needs.
+    const flat = new ViewTris();
+    const at = of.map((p): [number, number] => {
+      const [x, y] = inDrawing(p);
+      return [x * scale, y * scale];
+    });
+    flat.polyline(at, width, ink, closed, fine);
+    const [a, b, c, d, e, f] = map;
+    t.append(mapTris(flat, [a / scale, b / scale, c / scale, d / scale, e, f]));
+  };
   const marquee = () => {
     t.dashed([first, [last[0], first[1]], last, [first[0], last[1]]], 1, ACCENT, 6, true);
   };
@@ -325,16 +352,16 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
     case 'brush':
     case 'pencil':
     case 'polyline':
-      t.polyline(points, Math.max(1, style.width), style.ink);
+      line(points, style.ink);
       break;
     case 'eraser':
-      t.polyline(points, Math.max(1, style.width), ERASER_INK);
+      line(points, ERASER_INK);
       break;
     case 'rectangle': {
       const [x0, y0, x1, y1] = box();
       if (x0 === x1 || y0 === y1) return null;
       const corners = [inView(x0, y0), inView(x1, y0), inView(x1, y1), inView(x0, y1)];
-      t.polyline(corners, Math.max(1, style.width), style.ink, true, true);
+      line(corners, style.ink, true, true);
       break;
     }
     case 'ellipse': {
@@ -351,7 +378,7 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
           ),
         );
       }
-      t.polyline(ring, Math.max(1, style.width), style.ink, true);
+      line(ring, style.ink, true);
       break;
     }
     case 'line': {
@@ -366,12 +393,12 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
         const len = Math.hypot(x1 - x, y1 - y);
         [x1, y1] = [x + len * Math.cos(turn), y + len * Math.sin(turn)];
       }
-      t.polyline([first, inView(x1, y1)], Math.max(1, style.width), style.ink, false, true);
+      line([first, inView(x1, y1)], style.ink, false, true);
       break;
     }
     case 'closeGap':
       if (first[0] === last[0] && first[1] === last[1]) return null;
-      t.polyline([first, last], Math.max(1, style.width), style.ink, false, true);
+      line([first, last], style.ink, false, true);
       break;
     case 'select':
       // The lasso with the alternate modifier (02 §7.1.1).

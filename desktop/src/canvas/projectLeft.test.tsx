@@ -2,85 +2,26 @@
 // person starts mounts it, with no measuring switch. What was held or waited for was the old project's: nothing of it
 // is sent, and nothing of it stays on the canvas.
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
-import { createScriptedHost, NO_PROJECT_STATE, ok } from '../test-support/scriptedHost';
+import { at, layOut, openIn, overlayOf, settle, type Seen } from '../test-support/canvasHarness';
+import { createScriptedHost, ok } from '../test-support/scriptedHost';
 import { canvasLaunch } from './launch';
 import fixture from './testdata/scene/valid/drawing-1.1.json';
-import type { FrameInput } from './renderer';
 
-const seen = vi.hoisted((): { last: unknown } => ({ last: null }));
+const seen = vi.hoisted((): Seen => ({ last: null, picture: null, scopes: 'none' }));
 
 // No graphics device in jsdom: a back end that keeps what the last frame was asked to draw.
 vi.mock('./backend', async (original) => ({
   ...(await original<typeof import('./backend')>()),
-  startRenderer: () =>
-    Promise.resolve({
-      fallback: null,
-      renderer: {
-        kind: 'webgl2',
-        software: false,
-        maxImageSide: 4096,
-        scopesFit: () => 'none',
-        finish: () => Promise.resolve(),
-        stats: () => ({
-          kind: 'webgl2',
-          residentBytes: 0,
-          residentDrawings: 0,
-          drawn: 0,
-          staticRedraws: 0,
-          staticReuses: 0,
-          lastError: null,
-        }),
-        frame: (input: unknown) => {
-          seen.last = input;
-        },
-        ...Object.fromEntries(
-          [
-            'setColours',
-            'setGradientStops',
-            'setImage',
-            'setSmoothImages',
-            'setHeldFill',
-            'setEffectPicture',
-            'setAntialias',
-            'setSmoothOverlays',
-            'upload',
-            'drop',
-            'destroy',
-          ].map((n) => [n, () => undefined]),
-        ),
-      },
-    }),
+  startRenderer: (await import('../test-support/canvasHarness')).fakeStart(seen),
 }));
 
-beforeAll(() => {
-  Object.assign(HTMLCanvasElement.prototype, {
-    setPointerCapture: () => undefined,
-    releasePointerCapture: () => undefined,
-    hasPointerCapture: () => false,
-  });
-});
 beforeEach(() => {
   seen.last = null;
-  // jsdom lays nothing out: the canvas has the size of a view.
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(private readonly told: (e: unknown[]) => void) {}
-      observe() {
-        this.told([{ contentRect: { width: 400, height: 300 } }]);
-      }
-      unobserve() {
-        return undefined;
-      }
-      disconnect() {
-        return undefined;
-      }
-    },
-  );
+  layOut();
 });
 afterEach(() => {
   cleanup();
@@ -88,22 +29,7 @@ afterEach(() => {
 });
 
 const VIEW = 'drawingView';
-const STATE = {
-  ...NO_PROJECT_STATE,
-  project: {
-    id: 'pr_1',
-    name: 'Walk',
-    path: '/p/Walk.animpkg',
-    dirty: false,
-    globalLibraryDirty: false,
-    readOnly: false,
-  },
-  scene: { id: 'sc_1', name: 'Scene 1', frameCount: 24 },
-  frame: 1,
-  mode: 'drawing',
-  startScreenVisible: false,
-  activeView: { viewId: VIEW, panelId: VIEW, type: 'drawing' },
-};
+const STATE = openIn(VIEW, 'drawing');
 /** The Drawing view of project `opening` at `documentRev`, empty, with the window on it. */
 async function view(opening: number, documentRev: number) {
   const h = createScriptedHost({
@@ -163,21 +89,8 @@ async function view(opening: number, documentRev: number) {
   };
 }
 
-const settle = () =>
-  act(async () => {
-    await new Promise((r) => setTimeout(r, 120));
-  });
-const at = (x: number, button: number, buttons: number) => ({
-  pointerId: 1,
-  pointerType: 'mouse',
-  isPrimary: true,
-  clientX: x,
-  clientY: 40,
-  button,
-  buttons,
-});
 /** How much the last frame had to draw over the drawings: the pivot's mark, and what a gesture adds. */
-const ink = () => (seen.last as FrameInput).overlay?.vertexCount ?? 0;
+const ink = () => overlayOf(seen)?.vertexCount ?? 0;
 
 describe('a canvas leaves its project (G-49)', () => {
   it('has no measuring switch here', () => {
