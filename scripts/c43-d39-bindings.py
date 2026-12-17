@@ -476,6 +476,10 @@ def menu_labels(handle) -> list[str]:
     return out
 
 
+#: Why the rows of a secondary click during a drag have no agent form.
+SECOND_REASON = "the secondary click during a drag is the person's; an agent's gesture is sent whole"
+
+
 def native_item(path: list[str]):
     """The native menu item at `path`: (its menu handle, its index), or None."""
     h = window_handle()
@@ -4048,7 +4052,6 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
 
     # Ruling G-46 item 5 (M7 C7.2b): a secondary click while a scene tool holds something cancels it as Escape does. The
     # same press without it commits: the rows above and below, and the three-way rows, drag these same places.
-    second_reason = "the secondary click during a drag is the person's; an agent's gesture is sent whole"
 
     async def transform_tool():
         await cmd("anim.tool.set", {"tool": "transform"})
@@ -4062,7 +4065,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "action": ("none",), "custom": box_cancelled, "expect": None, "label": None,
                  "setup": tree_setup(camera_unsqueezed, plain_display, detach_ann, ann_square, ann_box_centre, transform_tool),
                  "state": ann_static_and_status, "effect": lambda b, a, k: a["static"] == b["static"],
-                 "disabled": None, "osOnly": True, "family": "scene", "mcpReason": second_reason})
+                 "disabled": None, "osOnly": True, "family": "scene", "mcpReason": SECOND_REASON})
 
     # ----- M6 C6.3b (05 §13.4; design note 13 §8): the bone tools' gestures in the Camera view, in both forms: a real drag
     # (the OS form) and an agent's pointer gesture played by the window (the MCP form); the commands each commits are
@@ -4237,7 +4240,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": "05 §13.4; ruling G-46 item 5", "action": ("none",), "custom": tip_cancelled, "expect": None,
                  "label": None, "setup": scene_setup(rigged("boneSetup", "hand")), "state": rig_state,
                  "effect": lambda b, a, k: a["bones"] == b["bones"], "after": rig_gone, "disabled": None,
-                 "osOnly": True, "family": "scene", "mcpReason": second_reason})
+                 "osOnly": True, "family": "scene", "mcpReason": SECOND_REASON})
 
     # Ruling F-113 (SI-246): after an Alt drag with the Bone creator, Windows' menu bar does not take the next key: a real
     # Alt drag, then the real key Shift+R in the Camera view changes the tool (with the menu bar awake the key would go
@@ -7693,7 +7696,7 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "spec": "05 §9.4; ruling G-46 item 5", "action": ("none",), "custom": point_cancelled, "expect": None,
                  "label": None, "setup": motion_click_setup(), "state": path_state,
                  "effect": lambda b, a, k: a == b, "after": motion_click_after, "disabled": None, "osOnly": True,
-                 "family": "scene", "mcpReason": second_reason})
+                 "family": "scene", "mcpReason": SECOND_REASON})
 
     # Ruling F-107 item 1 (SI-245; 05 lines 702, 457): two motion points selected by real clicks in the Top view (a click
     # on the keyframe at 6, a Shift-click on the one at 12), then the Tension slider: both change, one step; and Delete:

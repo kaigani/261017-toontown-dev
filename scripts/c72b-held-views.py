@@ -382,19 +382,22 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                     row["way"], row["edges"] = spec["scope"] == "clip", True
             (out / f"{name}-before.png").write_bytes(await rest())
             before = await position()
+            if fallback:
+                # Every text the label has while the button is down, frame by frame.
+                page.js("(() => { const seen = window.__ttLabels = []; window.__ttWatch = true; const look = () => {"
+                        " const e = document.querySelector('[data-tt-id=\"%s.effectsNotice\"]'); const now = e ? e.textContent : null;"
+                        " if (seen.at(-1) !== now) seen.push(now); if (window.__ttWatch) requestAnimationFrame(look); }; look(); })()" % VIEW)
             times: dict = {}
             th = threading.Thread(target=e6.os_drag, args=(e2e.APP_PID["pid"], path, 0.6, HOLD, times))
             th.start()
-            held, labels = None, []
+            held = None
             while th.is_alive() and "error" not in times:
                 if held is None and "press" in times and time.monotonic() - times["press"] > 0.6 + 1.0:
                     png = await capture()
                     held = png if "release" not in times else None
                     row["effects"] = (await summary()).get("effects") if "release" not in times else None
-                elif fallback and held is None and "press" in times:
-                    now = ((await summary()).get("effects") or {}).get("label")
-                    if now not in labels:
-                        labels.append(now)
+                    if fallback:
+                        labels = page.js("(() => { window.__ttWatch = false; return window.__ttLabels; })()")
                 await asyncio.sleep(0.05)
             th.join()
             if held is None:
