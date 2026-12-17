@@ -11,7 +11,7 @@ import { canvasLaunch } from './launch';
 import fixture from './testdata/scene/valid/drawing-1.1.json';
 import type { FrameInput } from './renderer';
 
-const seen = vi.hoisted(() => ({ last: null }));
+const seen = vi.hoisted((): { last: unknown } => ({ last: null }));
 
 // No graphics device in jsdom: a back end that keeps what the last frame was asked to draw.
 vi.mock('./backend', async (original) => ({
