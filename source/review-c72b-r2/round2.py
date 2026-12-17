@@ -1,0 +1,446 @@
+import asyncio, base64, contextlib, hashlib, io, json, time
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from run import L, D, OUT, RUNTIME, effect, position, held, pic, reach
+import cases as old
+
+VIEWS = ['cameraView', 'drawingView', 'topView', 'sideView']
+
+async def capture(t, view):
+    return D.c42.png_of(await L.e.run_cmd(t.t.s, 'inspect.screenshot', {'target': view}))
+
+async def show(t, view):
+    await t.c('window.panel.set', {'panelId': view, 'visible': True, 'floating': False, 'focus': True})
+    await t.c('window.panel.move', {'panelId': view, 'area': 'central'})
+    for other in VIEWS:
+        if other != view:
+            await t.c('window.panel.set', {'panelId': other, 'visible': False})
+    await t.c('view.active.set', {'viewId': view})
+    await asyncio.sleep(.5)
+
+async def setup_ab(t):
+    fx = {}
+    for ty in old.TYPES:
+        fx[ty] = (await t.c('fx.create', {'type': ty, 'duration': 24, **({'childIds':[t.ids['Peg']]} if ty=='blur' else {})}))['effectIds'][0]
+    await t.c('fx.params.set', {'effectId': fx['blur'], 'frame': 4, 'values': {'radius': 12}})
+    await t.c('project.saveAs', {'path': str(RUNTIME/'A.animpkg'), 'onExists': 'overwrite'})
+    await t.c('project.saveAs', {'path': str(RUNTIME/'B.animpkg'), 'onExists': 'overwrite'})
+    await t.c('app.context.set', {'elementId': t.ids['Bob'], 'frame': 4})
+    await t.c('colour.swatch.set', {'colourId': t.out['colours']['Bob'], 'rgba': '#2080CCFF'})
+    await t.c('colour.swatch.set', {'colourId': t.out['colours']['Ink'], 'rgba': '#CC2080FF'})
+    await t.c('element.drawing.create', {'elementId':t.ids['Bob'],'name':'Other','exposeFrom':4,'exposeTo':4})
+    await t.c('draw.rectangle.add', {'from': {'x': -90, 'y': 10}, 'to': {'x': 100, 'y': 180}, 'layer': 'new', 'thickness': 20})
+    await t.c('fx.params.set', {'effectId': fx['dropShadow'], 'values': {'colour': '#00BB44FF'}, 'frame': 4})
+    await t.c('fx.dropShadow.transform.set', {'effectId':fx['dropShadow'],'offset':{'x':2,'y':-1}})
+    await t.c('project.save', {})
+    await t.c('project.open', {'path': str(RUNTIME/'A.animpkg'), 'onUnsaved': 'save'})
+    for i in range(15):
+        await t.c('fx.params.set', {'effectId': fx['blur'], 'frame': 4, 'values': {'radius': 14+i}})
+    t.rec('fixtureEffects', fx)
+    return fx
+
+async def step1(t):
+    fx = await setup_ab(t)
+    # Same drawing and project ids survive Save As; each opening has its own cache generation.
+    rows = []
+    for view in VIEWS:
+        for enabled in (True, False):
+            await show(t, view)
+            await t.c('fx.allEffects.set', {'enabled': enabled})
+            for dest in ('B', 'A'):
+                await t.c('project.open', {'path': str(RUNTIME/(dest+'.animpkg')), 'onUnsaved': 'save'})
+                await t.c('app.context.set', {'elementId': t.ids['Bob'], 'frame': 4})
+                for phase in ('opened', 'frame', 'undo'):
+                    if phase == 'frame':
+                        await t.c('timeline.currentFrame.set', {'frame': 5})
+                    if phase == 'undo':
+                        await t.c('fx.params.set', {'effectId': fx['blur'], 'frame': 5, 'values': {'radius': 33}})
+                        await t.c('edit.undo', {})
+                    await asyncio.sleep(.35)
+                    before = await capture(t, view)
+                    await show(t, 'drawingView' if view != 'drawingView' else 'cameraView')
+                    await show(t, view)
+                    after = await capture(t, view)
+                    a=np.asarray(Image.open(io.BytesIO(before)).convert('RGB'), dtype=np.int16)
+                    b=np.asarray(Image.open(io.BytesIO(after)).convert('RGB'), dtype=np.int16)
+                    same=a.shape==b.shape and np.array_equal(a,b)
+                    row={'view':view,'effects':enabled,'project':dest,'phase':phase,'sameAsFreshView':same}
+                    rows.append(row);t.check(str(row),same)
+                    if not same:
+                        im=Image.new('RGB',(a.shape[1]*2,a.shape[0]));im.paste(Image.fromarray(a.astype('uint8')));im.paste(Image.fromarray(b.astype('uint8')),(a.shape[1],0));im.save(OUT/('step01-'+view+'-'+dest+'-'+phase+'.png'),optimize=True)
+            await t.c('checkpoint.create', {'name': 'review'})
+            await t.c('fx.params.set', {'effectId':fx['blur'],'frame':5,'values':{'radius':45}})
+            await t.c('checkpoint.restore', {'name':'review'})
+            await asyncio.sleep(.4)
+            before=await capture(t,view)
+            await show(t,'drawingView' if view!='drawingView' else 'cameraView');await show(t,view)
+            t.check(view+' checkpoint '+str(enabled),before==await capture(t,view))
+            await t.c('project.create',{'name':'New review','onUnsaved':'save'})
+            await asyncio.sleep(.4);before=await capture(t,view)
+            await show(t,'drawingView' if view!='drawingView' else 'cameraView');await show(t,view)
+            t.check(view+' new '+str(enabled),before==await capture(t,view))
+            await t.c('project.open',{'path':str(RUNTIME/'A.animpkg'),'onUnsaved':'save'})
+    t.rec('viewRows',rows)
+    await show(t,'cameraView');await t.c('tool.active.set',{'toolId':'grabber'})
+    for dest in ('B','A'):
+        await t.c('project.open',{'path':str(RUNTIME/(dest+'.animpkg')),'onUnsaved':'save'})
+        await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await t.c('fx.allEffects.set',{'enabled':True})
+        x,y=map(round,await old.place(t,640));await asyncio.sleep(.4)
+        view=np.asarray(Image.open(io.BytesIO(await pic(t))).convert('RGB'),dtype=np.int16)
+        file=RUNTIME/(dest+'-final.png');await t.c('render.frame.run',{'frame':4,'width':640,'output':'file','path':str(file),'onConflict':'overwrite'})
+        final=np.asarray(Image.open(file).convert('RGB'),dtype=np.int16);h,w=final.shape[:2];seen=view[y:y+h,x:x+w]
+        mask=old.inner_mask(final);mask[:4]=False;mask[-4:]=False;mask[:,:4]=False;mask[:,-4:]=False
+        off=np.abs(seen-final).max(axis=2);t.check(dest+' Camera renderer interior',int(off[mask].max())<=6,{'worst':int(off[mask].max())})
+        await t.c('window.panel.set',{'panelId':'colour','visible':True,'focus':True});await asyncio.sleep(.4);await t.state(dest+' palette',compare=True)
+        t.click('properties.page.cells');await asyncio.sleep(.4);t.rec(dest+'cells',t.tree('properties.cells'))
+        await t.c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.4);t.rec(dest+'sheet',t.tree('xsheet'))
+        await t.c('app.context.set',{'elementId':fx['blur'],'frame':4});t.click('properties.page.element');await asyncio.sleep(.3);t.rec(dest+'effect',t.tree('properties.effect'))
+
+async def step3(t):
+    for cause in ('immediate','long','undo','other'):
+        await old.reopened(t,False);fx=await effect(t,'blur',{'radius':10})
+        other=(await t.c('fx.create',{'type':'shake','duration':24}))['effectIds'][0]
+        await t.c('app.context.set',{'elementId':fx,'frame':4});await asyncio.sleep(.3)
+        held(t,'properties.effect.radius.slider',.43)
+        await t.c('fx.params.set',{'effectId':other if cause=='other' else fx,'frame':4,'values':{'amplitude':.7} if cause=='other' else {'radius':22}})
+        if cause=='undo':await t.c('edit.undo',{})
+        if cause=='long':await asyncio.sleep(2)
+        p=await position(t);L.button(False,h=t.handle);await asyncio.sleep(.5)
+        value=(await t.c('fx.params.get',{'effectId':fx,'frame':4}))['values']['radius']
+        accept=cause in ('undo','other')
+        t.check(cause+' release history',await position(t)==p+int(accept))
+        t.check(cause+' no overwrite',value!=22 if accept else value==22)
+        body=t.js(t.q('properties.effect')+'.innerText');t.rec(cause,{'radius':value,'line':body})
+        if not accept:t.check(cause+' visible refusal','changed' in body.lower())
+    for ratio in (.3,.6):
+        p=await position(t);held(t,'properties.effect.radius.slider',ratio);L.button(False,h=t.handle);await asyncio.sleep(.05)
+        t.check('quick drag '+str(ratio),await position(t)==p+1)
+    old.field(t,'properties.effect.radius',17);p=await position(t)
+    held(t,'properties.effect.radius.slider',.51);L.button(False,h=t.handle);await asyncio.sleep(.4)
+    t.check('typed then slider',await position(t)==p+1)
+    p=await position(t);held(t,'properties.effect.radius.slider',.2);L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.3)
+    t.check('Escape cancels',await position(t)==p)
+    t.click('properties.effect.radius.slider');p=await position(t)
+    L.front(t.handle);inp=D.INPUT(type=1);inp.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(0x27,0),9,0,None);D.u32.SendInput(1,L.ctypes.byref(inp),L.ctypes.sizeof(inp));await asyncio.sleep(.4)
+    t.check('held arrow no step',await position(t)==p)
+    L.front(t.handle);inp.ki.dwFlags=11;D.u32.SendInput(1,L.ctypes.byref(inp),L.ctypes.sizeof(inp));await asyncio.sleep(.4)
+    t.check('released arrow one step',await position(t)==p+1)
+
+def start_drag(t,a,b):
+    t.move(*a);L.button(True,h=t.handle)
+    for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12,h=t.handle)
+
+async def stroke(t, release=False):
+    await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4})
+    await t.c('tool.active.set',{'toolId':'brush'})
+    pen=(await t.c('tool.pen.list',{}))['currentBrushPenId']
+    await t.c('tool.pen.set',{'penId':pen,'minSize':24,'maxSize':24,'smoothness':0});await asyncio.sleep(.3)
+    m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];r=t.rect('cameraView.canvas')
+    a=D.c42.apply(m,-235,-100);b=D.c42.apply(m,-110,55)
+    start_drag(t,[r['x']+a[0],r['y']+a[1]],[r['x']+b[0],r['y']+b[1]])
+    if release:L.button(False,h=t.handle);await asyncio.sleep(.3)
+
+async def step2(t):
+    await setup_ab(t)
+    for kind in ('brush fail','brush save','shadow','slider','drawing','cell','released brush'):
+        await t.c('project.open',{'path':str(RUNTIME/'A.animpkg'),'onUnsaved':'save'})
+        fx=await effect(t,'dropShadow' if kind=='shadow' else 'blur',{'opacity':80} if kind=='shadow' else {'radius':10})
+        await t.c('project.save',{})
+        p=await position(t)
+        if kind.startswith('brush') or kind=='released brush':await stroke(t,kind=='released brush')
+        elif kind=='slider':held(t,'properties.effect.radius.slider',.6)
+        elif kind=='shadow':
+            await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.4)
+            h=next(h for h in old.summary(t)['shadow']['handles'] if h['kind']=='corner');r=t.rect('cameraView.canvas');a=[r['x']+h['at'][0],r['y']+h['at'][1]];start_drag(t,a,[a[0]+32,a[1]+18])
+        elif kind=='drawing':
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await t.c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.4)
+            m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-220,-70);r=t.rect('cameraView.canvas');a=[r['x']+pt[0],r['y']+pt[1]];start_drag(t,a,[a[0]+30,a[1]+15])
+        else:
+            await t.c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4)
+            rows=t.tree('timeline');cells=[x for x in rows if 'cell' in x['id'] and t.ids['Bob'] in x['id'] and x['rect']['width']>0]
+            if not cells:raise RuntimeError('Timeline cell is absent from visible control tree')
+            a=t.centre(cells[0]['id']);start_drag(t,a,[a[0]+24,a[1]])
+        task=asyncio.create_task(L.e.run_cmd(t.t.s,'project.open',{'path':str(RUNTIME/'B.animpkg'),'onUnsaved':'fail' if kind=='brush fail' else 'save'}))
+        await asyncio.sleep(.5);waiting=not task.done()
+        L.button(False,h=t.handle)
+        answer=await asyncio.wait_for(task,50);await asyncio.sleep(.6)
+        t.rec(kind,{'waitedForRelease':waiting,'answer':answer,'history':await position(t),'state':await t.c('app.state.get',{})})
+        if kind=='brush fail':
+            t.check('held brush refuses unsaved opening','project.unsavedChanges' in json.dumps(answer));t.check('brush committed old project',await position(t)==p+1)
+        else:
+            t.check(kind+' opens',answer.get('status')=='ok');t.check(kind+' opened history zero',await position(t)==0)
+            for view in VIEWS:
+                await show(t,view);before=await capture(t,view)
+                await show(t,'drawingView' if view!='drawingView' else 'cameraView');await show(t,view)
+                t.check(kind+' no retained preview '+view,before==await capture(t,view))
+            await show(t,'cameraView')
+        p=await position(t);await stroke(t,True);t.check(kind+' next stroke works',await position(t)==p+1)
+
+async def step4(t):
+    frames=[]
+    for empty in ('empty','missing'):
+        for scope in (*old.TYPES,'nested'):
+            await old.reopened(t,False)
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4})
+            # A fresh cell replaces Bob's existing exposure only at this frame.
+            if empty=='empty':await t.c('element.drawing.create',{'elementId':t.ids['Bob'],'name':'Empty','exposeFrom':4,'exposeTo':4})
+            else:await t.c('cell.range.delete',{'elementIds':[t.ids['Bob']],'from':4,'to':4})
+            parent=t.ids['Peg']
+            for ty in (old.TYPES if scope=='nested' else [scope]):
+                params={'radius':18} if ty=='blur' else {'multRed':.5} if ty=='colourTransform' else {}
+                parent=(await t.c('fx.create',{'type':ty,'childIds':[parent],'duration':24,'params':params}))['effectIds'][0]
+                if ty=='clipping':
+                    await t.c('fx.paramElement.add',{'effectId':parent,'slot':'mask','elementIds':[t.ids['Mask']]});await t.c('element.visibility.set',{'elementIds':[t.ids['Mask']],'scope':'scene','visible':True})
+            p=await position(t);await stroke(t)
+            await asyncio.sleep(.4);a=await pic(t)
+            sheet=await old.release_frames(t,empty+'-'+scope)
+            await asyncio.sleep(.4);b=await pic(t)
+            await old.image_check(t,empty+'-'+scope,a,b)
+            t.check(empty+' '+scope+' commit',await position(t)==p+1)
+            # Small ordered frame strip; full frame measurements are in the JSON receipt.
+            sheet.thumbnail((900,650));fp=RUNTIME/('step04-'+empty+'-'+scope+'-frames.png');sheet.save(fp,optimize=True);frames.append((empty+' '+scope,fp))
+            (OUT/('step04-'+empty+'-'+scope+'.png')).unlink(missing_ok=True)
+    contact(frames[:6],OUT/'step04-empty-frames.png',300)
+    contact(frames[6:],OUT/'step04-missing-frames.png',300)
+
+async def step5(t):
+    fx=await effect(t,'dropShadow',{'opacity':80})
+    for part,lo,hi,typed in [('x',-12,12,20),('y',-12,12,-20),('scaleX',-4,4,5),('scaleY',-4,4,-5),('skew',-80,80,85)]:
+        ident='properties.effect.transform.'+part;sid=ident+'.slider';reach(t,sid)
+        facts=t.js('(()=>{let e='+t.q(sid)+';return {min:+e.min,max:+e.max,step:e.step}})()');t.rec(part+'range',facts)
+        t.check(part+' range',facts['min']==lo and facts['max']==hi)
+        t.check(part+' step',float(facts['step'])==(1 if part=='skew' else .05))
+        old.field(t,ident,typed);t.check(part+' typed beyond slider',float(t.js(t.q(ident)+'.value'))==typed)
+        p=await position(t);held(t,sid,.5 if part.startswith('scale') else .63);a=await pic(t);L.button(False,h=t.handle);await asyncio.sleep(.4);b=await pic(t)
+        await old.image_check(t,part,a,b);t.check(part+' one commit',await position(t)==p+1)
+        if part.startswith('scale'):t.check(part+' never zero',float(t.js(t.q(ident)+'.value'))!=0)
+    await old.reopened(t,False);fx=await effect(t,'dropShadow',{'opacity':80});await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.4)
+    handles=old.summary(t)['shadow']['handles']
+    for item in [{'kind':'inside'},*handles,{'kind':'drawing'}]:
+        part=item['kind'];label=part+str(item.get('index',''))
+        await t.c('app.context.set',{'elementId':fx,'frame':4})
+        if part=='drawing':
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});await t.c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await asyncio.sleep(.3)
+            m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-220,-70)
+        elif part=='inside':
+            corners=[h['at'] for h in handles if h['kind']=='corner'];pt=[sum(c[k] for c in corners)/4 for k in (0,1)]
+        else:pt=item['at']
+        r=t.rect('cameraView.canvas');a=[r['x']+pt[0],r['y']+pt[1]];p=await position(t);start=len(t.page.calls)
+        start_drag(t,a,[a[0]+30,a[1]+18]);await asyncio.sleep(.2)
+        L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.2)
+        t.check(label+' cancel opens no menu',not t.js('!!document.querySelector("[role=menu]")'))
+        L.button(False,h=t.handle);await asyncio.sleep(.4)
+        t.check(label+' cancel no step',await position(t)==p)
+        t.rec(label+'calls',[x for x in t.page.calls[start:] if x.get('command')])
+        L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.3)
+        t.check(label+' next right click opens menu',t.js('!!document.querySelector("[role=menu]")'));L.key(0x1b,h=t.handle)
+    p=await position(t);await stroke(t);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.2)
+    t.check('brush secondary still held',await position(t)==p)
+    L.button(False,h=t.handle);await asyncio.sleep(.4);t.check('brush release commits',await position(t)==p+1)
+
+def contact(paths,target,width=300):
+    from PIL import ImageDraw
+    images=[]
+    for name,p in paths:
+        im=Image.open(p).convert('RGB');im.thumbnail((width,700));images.append((name,im))
+    cols=min(5,len(images));h=max(im.height for _,im in images)+22
+    out=Image.new('RGB',(cols*width,((len(images)+cols-1)//cols)*h),'white');draw=ImageDraw.Draw(out)
+    for i,(name,im) in enumerate(images):
+        x=i%cols*width;y=i//cols*h;out.paste(im,(x,y+22));draw.text((x+2,y+2),name,fill='black')
+    out.save(target,optimize=True)
+    if target.stat().st_size>=300000:raise RuntimeError('contact capture exceeds 300 kB')
+
+async def step6(t):
+    fx=await effect(t,'blur',{'radius':20})
+    t.js('window.__reviewLabels=[];window.__reviewLabelGo=true;(()=>{function tick(now){if(!window.__reviewLabelGo)return;const e=document.querySelector("[data-tt-id=\\"cameraView.canvas\\"]");window.__reviewLabels.push({now,effects:JSON.parse(e.getAttribute("data-tt-value")).effects});requestAnimationFrame(tick)}requestAnimationFrame(tick)})()')
+    held(t,'properties.effect.radius.slider',.7);await asyncio.sleep(1)
+    L.button(False,h=t.handle);await asyncio.sleep(.5)
+    labels=t.js('window.__reviewLabelGo=false;window.__reviewLabels');t.rec('fallbackFrames',labels)
+    t.check('fallback says updating',any('updating' in (r['effects'].get('label') or '') for r in labels))
+    t.check('fallback reason returns',not 'updating' in (labels[-1]['effects'].get('label') or ''))
+    await t.shot('fallback','cameraView')
+    # Every Properties page and each effect page, default dock and a 160-pixel float.
+    ids={ty:(await t.c('fx.create',{'type':ty,'duration':24}))['effectIds'][0] for ty in old.TYPES}
+    for width in (340,160):
+        if width==160:
+            await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':110,'width':160,'height':700}});await asyncio.sleep(.6)
+            t.page=old.float_page('properties');t.handle=D.u32.FindWindowW(None,'Properties')
+        pages=[x['id'] for x in t.tree('properties.page.')]
+        captures=[]
+        for page in pages:
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});t.click(page);await asyncio.sleep(.3)
+            p=await t.shot(str(width)+'-'+page,'properties');captures.append((page,p))
+        for ty,ident in ids.items():
+            await t.c('app.context.set',{'elementId':ident,'frame':4});t.click('properties.page.element');await asyncio.sleep(.3)
+            p=await t.shot(str(width)+'-'+ty,'properties');captures.append((ty,p))
+            reach(t,'properties.effect.presets.save');p=await t.shot(str(width)+'-'+ty+'-bottom','properties');captures.append((ty+' bottom',p))
+        contact(captures,OUT/('step06-pages-'+str(width)+'.png'),width)
+        for _,p in captures:p.unlink()
+        t.out['captures']=[p for p in t.out.get('captures',[]) if (OUT/p).exists()]
+
+async def step7(t):
+    for floating in (False,True):
+        if floating:
+            await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':100,'y':100,'width':340,'height':700}});await asyncio.sleep(.5)
+        async def page_tool():
+            if floating:
+                p=old.float_page('properties');h=D.u32.FindWindowW(None,'Properties');saved=t.page,t.handle;t.page,t.handle=p,h;t.click('properties.page.toolOptions');t.page,t.handle=saved
+            else:t.click('properties.page.toolOptions')
+        async def page_shows():
+            p=old.float_page('properties') if floating else t.page
+            return p.js('!!document.querySelector("[data-tt-id=\\"properties.effect\\"]")')
+        async def created(route,action):
+            await page_tool();await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});before=await position(t)
+            action();await asyncio.sleep(.5)
+            t.check(route+' creates '+str(floating),await position(t)==before+1)
+            t.check(route+' Element page '+str(floating),await page_shows())
+            await t.c('edit.undo',{})
+        for ty in old.TYPES:
+            await created('palette '+ty,lambda ty=ty:t.click('effectTools.'+ty))
+        await t.c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4)
+        t.click('timeline.add');t.rec('addMenu'+str(floating),t.tree('timeline.addMenu'));L.key(0x1b,h=t.handle)
+        menu_types=list(D.TL_ADD_TYPES)
+        for ty in menu_types:
+            def add(ty=ty):t.click('timeline.add');t.click('timeline.addMenu.timeline.addMenu.'+ty)
+            if ty in old.TYPES:await created('Timeline Add '+ty,add)
+            else:
+                before=await position(t);add();await asyncio.sleep(.3);t.check('Timeline Add '+ty,await position(t)==before+1);await t.c('edit.undo',{})
+        for ty in old.TYPES:
+            def quick(ty=ty):t.click('timeline.addEffect');t.click('timeline.addEffectMenu.timeline.addEffectMenu.'+ty)
+            await created('Timeline quick effect '+ty,quick)
+        for ident in ('timeline.add.drawing','timeline.add.peg','timeline.addParentPeg'):
+            await t.c('edit.selection.set',{'context':'timeline','ids':[t.ids['Bob']]});await asyncio.sleep(.2)
+            before=await position(t);t.click(ident);await asyncio.sleep(.3);t.check(ident,await position(t)==before+1);await t.c('edit.undo',{})
+        for label in ('Colour Transform','Clipping','Drop Shadow','Blur','Shake'):
+            await created('Element menu '+label,lambda label=label:D.choose_menu(['Element','Add',label]))
+        for ty in old.TYPES:
+            def row(ty=ty):t.click('timeline.row.'+t.ids['Bob'],right=True);t.click('timeline.rowMenu.timeline.row.add.'+ty)
+            await created('Timeline row '+ty,row)
+        await t.c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.4)
+        def header():t.click('xsheet.header.'+t.ids['Bob'],right=True);t.click('xsheet.headerMenu.xsheet.header.add.dropShadow')
+        await created('Sheet header',header)
+        for el in (await t.c('element.list',{}))['elements']:
+            if el['type']=='drawing':await t.c('xsheet.columnWidth.set',{'elementId':el['id'],'width':40})
+        def grid():
+            r=t.rect('xsheet.grid');t.move(min(r['right'],t.js('innerWidth'))-12,r['y']+12);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);time.sleep(.3)
+            t.rec('emptyMenu',t.tree('xsheet.gridMenu'));t.click('xsheet.gridMenu.xsheet.grid.add.dropShadow')
+        await created('Sheet empty grid',grid)
+        await page_tool();await t.c('fx.create',{'type':'blur','duration':24});await asyncio.sleep(.4)
+        t.check('agent moves no page '+str(floating),not await page_shows())
+    await t.c('app.mode.set',{'mode':'drawing'});await asyncio.sleep(.3)
+    tip=t.js(t.q('effectTools.blur')+'.title');t.click('effectTools.blur');await asyncio.sleep(.3);body=t.js('document.body.innerText');t.rec('drawingMode',{'tooltip':tip,'body':body})
+    t.check('tooltip tells switch','View' in tip and 'Staging Mode' in tip)
+    t.check('status tells switch','View' in body and 'Staging Mode' in body)
+    D.choose_menu(['View']);t.rec('viewMenuExists',D.native_item(['View','Staging Mode']) is not None);L.key(0x1b,h=t.handle)
+
+async def step8(t):
+    fx=await effect(t,'blur',{'radius':10})
+    preset=next(p for p in (await t.c('fx.preset.list',{}))['presets'] if p['effectType']=='blur' and p['source']=='builtin')
+    ident='properties.effect.presets.'+preset['id'];reach(t,ident);t.click(ident,right=True);await asyncio.sleep(.3)
+    rows=t.tree('properties.effect.presets.contextMenu');t.rec('builtInMenu',rows)
+    rename=next(r for r in rows if r['id'].endswith('.rename'))
+    t.check('built-in Rename disabled',rename['ariaDisabled']=='true' or rename['disabled']);t.check('built-in Rename reason',bool(rename['title']) or 'built-in' in rename['text'].lower())
+    L.key(0x1b,h=t.handle)
+    own=(await t.c('fx.preset.create',{'name':'Round 2 own','effectId':fx}))['presetId']
+    ident='properties.effect.presets.'+own;reach(t,ident);t.click(ident,right=True);await asyncio.sleep(.3)
+    rename=next(r for r in t.tree('properties.effect.presets.contextMenu') if r['id'].endswith('.rename'))
+    t.check('own Rename enabled',rename['ariaDisabled']!='true' and not rename['disabled']);L.key(0x1b,h=t.handle)
+    for at in (0,1):
+        held(t,'properties.effect.radius.slider',at);L.button(False,h=t.handle);await asyncio.sleep(.3)
+        t.check('slider end '+str(at),(await t.c('fx.params.get',{'effectId':fx,'frame':4}))['values']['radius']==100*at)
+        t.rec('sliderStyle'+str(at),t.js('(()=>{let e='+t.q('properties.effect.radius.slider')+',s=getComputedStyle(e);return {value:e.value,paddingLeft:s.paddingLeft,paddingRight:s.paddingRight}})()'))
+    await old.run_case(t,19)
+    # Snapshot the native menu tree to inventory all marked items and their actual command references.
+    env=await L.e.tree(t.t.s)
+    def walk(n,path=()):
+        label=n.get('label') or n.get('name') or '';p=(*path,label) if label and n.get('role') in ('menu','menuitem') else path
+        if 'checked' in n:yield {'path':p,**{k:v for k,v in n.items() if k!='children'}}
+        for ch in n.get('children',[]):yield from walk(ch,p)
+    root=(env.get('result') or {}).get('root') or {}
+    inventory=list(walk(root));t.rec('nativeMarkedInventory',inventory)
+    sweep=[]
+    for item in inventory:
+        if not item.get('enabled') or not item.get('command'):continue
+        ref=item['command'];cid=ref['commandId'];params=ref.get('params') or {}
+        if cid=='workspace.select':continue
+        if cid=='window.panel.set' and params.get('panelId') in VIEWS and not params.get('visible',True):
+            await show(t,'drawingView' if params['panelId']!='drawingView' else 'cameraView')
+        answer=await L.e.run_cmd(t.t.s,cid,params);await asyncio.sleep(.15)
+        got=await L.e.tree(t.t.s);fresh=next((r for r in walk((got.get('result') or {}).get('root') or {}) if r.get('id')==item.get('id')),None)
+        want=next((params[k] for k in ('enabled','visible','value') if isinstance(params.get(k),bool)),True)
+        try:
+            native=D.native_item(list(item['path']));actual=bool(D.u32.GetMenuState(native[0],native[1],0x400)&8)
+        except Exception as ex:actual=None
+        row={'path':item['path'],'command':cid,'params':params,'status':answer.get('status'),'expected':want,'model':fresh.get('checked') if fresh else None,'native':actual}
+        sweep.append(row)
+        if answer.get('status')=='ok':t.check('agent native mark '+str(item['path']),actual==want,row)
+        else:row['refusal']=answer.get('error')
+    t.rec('nativeMarkSweep',sweep)
+
+async def step9(t):
+    await setup_ab(t)
+    await t.c('project.open',{'path':str(RUNTIME/'A.animpkg'),'onUnsaved':'save'})
+    t.js('window.__reviewTicks=[];window.__reviewTicking=true;(()=>{let prev=performance.now();function tick(now){if(!window.__reviewTicking)return;window.__reviewTicks.push(now-prev);prev=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)})()')
+    render_time={}
+    async def large_render():
+        answer=await t.c('render.frame.run',{'frame':4,'width':8000,'output':'file','path':str(RUNTIME/'large.png'),'onConflict':'overwrite'})
+        render_time['answered']=time.perf_counter()
+        return answer
+    task=asyncio.create_task(large_render())
+    await asyncio.sleep(.04)
+    start=time.perf_counter();await t.c('project.open',{'path':str(RUNTIME/'B.animpkg'),'onUnsaved':'save'});open_time=time.perf_counter();opened=open_time-start
+    # A second caller must be answered during any replacement work.
+    responses=[]
+    while not task.done():
+        start=time.perf_counter();await t.c('app.state.get',{});responses.append(time.perf_counter()-start);await asyncio.sleep(.05)
+    answer=await task;t.rec('largeAnswer',answer)
+    ticks=t.js('window.__reviewTicking=false;window.__reviewTicks')
+    t.rec('largeResponsiveness',{'openSeconds':opened,'renderAfterOpen':render_time['answered']>=open_time,'longestFrameMs':max(ticks),'longestStateReadSeconds':max(responses,default=0),'samples':len(responses),'timingsIndicative':'Another checkout may compile on this machine.'})
+    await t.c('render.frame.run',{'frame':4,'width':640,'output':'file','path':str(RUNTIME/'B-small.png'),'onConflict':'overwrite'})
+    large=Image.open(RUNTIME/'large.png').convert('RGB');small=Image.open(RUNTIME/'B-small.png').convert('RGB');a=np.asarray(large.resize(small.size,Image.Resampling.LANCZOS),dtype=np.int16);b=np.asarray(small,dtype=np.int16);mask=old.inner_mask(b)
+    diff=np.abs(a-b).max(axis=2);t.rec('largePixels',{'dimensions':list(large.size),'worstInterior':int(diff[mask].max()),'over6':int((diff[mask]>6).sum())})
+    t.check('large picture is B interior',int((diff[mask]>6).sum())==0)
+    await old.reopened(t,False)
+    fx=await effect(t,'blur',{'radius':{'keyframes':[{'frame':1,'value':4},{'frame':24,'value':36}]}})
+    await t.c('fx.create',{'type':'dropShadow','childIds':[fx],'params':{'opacity':70},'duration':24})
+    await t.c('app.context.set',{'elementId':fx,'frame':1});t.click('properties.page.element');await t.c('playback.loop.set',{'enabled':True})
+    t.js('window.__reviewPlaybackTicks=[];window.__reviewPlaying=true;(()=>{let prev=performance.now();function tick(now){if(!window.__reviewPlaying)return;window.__reviewPlaybackTicks.push(now-prev);prev=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)})()')
+    start=len(t.page.calls);await t.c('playback.start',{'fromFrame':1});await asyncio.sleep(.25);rows=[]
+    for _ in range(8):
+        rows.append({'state':await t.c('playback.state.get',{}),'page':t.js(t.q('properties.effect.radius')+'.value')});await asyncio.sleep(.25)
+    calls=t.page.calls[start:];await t.c('playback.stop',{});await asyncio.sleep(.3)
+    ticks=t.js('window.__reviewPlaying=false;window.__reviewPlaybackTicks');ticks=sorted(ticks)
+    t.rec('playback',{'samples':rows,'displayCallbackMs':{'n':len(ticks),'p50':ticks[len(ticks)//2],'p95':ticks[int(len(ticks)*.95)],'max':max(ticks)},'timingsIndicative':'Another checkout may compile on this machine.'})
+    t.check('playback page still',len({r['page'] for r in rows})==1)
+    t.check('playback no parameter reads',not any(x.get('command') in ('fx.get','fx.params.get') for x in calls))
+
+async def step10(t):
+    for ty in old.TYPES:
+        await old.reopened(t,False);fx=await effect(t,ty)
+        if ty=='clipping':
+            await t.c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4);a=old.rowpoint(t,fx);p=await position(t);t.drag(a,[a[0],a[1]+28])
+        else:
+            p=await position(t);held(t,'properties.effect.'+old.SLIDERS[ty]+'.slider',.4);L.button(False,h=t.handle);await asyncio.sleep(.3)
+        t.check(ty+' drag one step',await position(t)==p+1);await t.c('edit.undo',{});t.check(ty+' undo',await position(t)==p)
+        presets=[p for p in (await t.c('fx.preset.list',{}))['presets'] if p['effectType']==ty]
+        if presets:
+            ident='properties.effect.presets.'+presets[0]['id'];reach(t,ident);t.click(ident);await asyncio.sleep(.3);t.check(ty+' preset applied',any(x.get('command')=='fx.preset.apply' for x in t.page.calls))
+    await t.c('tool.active.set',{'toolId':'grabber'});await t.c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.3)
+    before=await pic(t);await t.c('project.saveAs',{'path':str(RUNTIME/'last.animpkg'),'onExists':'overwrite'});await t.c('project.open',{'path':str(RUNTIME/'last.animpkg'),'onUnsaved':'fail'});await asyncio.sleep(.6)
+    t.check('saved reopened same picture',before==await pic(t))
+    await t.c('window.panel.set',{'panelId':'colour','visible':True,'focus':True});await asyncio.sleep(.4)
+    ident='colour.swatch.'+t.out['colours']['Bob'];t.click(ident,double=True);await t.editor_close();t.check('colour editor closes over effect page',t.js('!!'+t.q('properties.effect')))
+
+async def run_case(t,n):
+    if n==1:await step1(t)
+    elif n==2:await step2(t)
+    elif n==3:await step3(t)
+    elif n==4:await step4(t)
+    elif n==5:await step5(t)
+    elif n==6:await step6(t)
+    elif n==7:await step7(t)
+    elif n==8:await step8(t)
+    elif n==9:await step9(t)
+    elif n==10:await step10(t)
+    else:raise RuntimeError('round 2 step not yet implemented '+str(n))
