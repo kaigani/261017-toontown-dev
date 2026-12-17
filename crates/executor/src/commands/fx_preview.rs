@@ -437,6 +437,7 @@ impl Work {
             overrides: &Overrides::NONE,
             never_wait: false,
             effects: true,
+            stand: None,
         };
         let look = (taken.background, taken.smooth);
         let r = render::render_frame(&taken.doc, Some(&taken.blobs), &taken.cache, &req, look, &|| false)?;

@@ -88,6 +88,10 @@ pub struct InvokeOptions {
     /// with its target. Set only by the desktop host for that window's own calls, never from an agent's options and
     /// never a parameter; the person's edits of one session are one undoable step (03 §5.3).
     pub editor_session: Option<u64>,
+    /// The press whose release this call is (ruling G-46 item 1): the number the window was given when a slider of an
+    /// effect was pressed. Set only by the desktop host for the window's own calls, never from an agent's options and
+    /// never a parameter; the kernel refuses the release when the effect is no longer as the press found it.
+    pub effect_press: Option<u64>,
 }
 
 /// One command invocation.

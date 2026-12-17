@@ -140,3 +140,19 @@ fn settled(h: &ExecutorHandle) -> Value {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
 }
+
+/// A drawing with nothing in it, the current one, under a shadow in a clip with a colour (ruling G-46 item 2).
+#[test]
+fn the_corpus_answer_before_the_first_stroke_is_the_kernels() {
+    let h = squares();
+    let id = ok(&h, "element.create", json!({ "type": "drawing", "name": "Ink", "sceneId": INTRO }))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    over(&h, "dropShadow", "Cast", &["Ink"], json!({ "opacity": 60 }));
+    let cut = over(&h, "clipping", "Cut", &["Cast"], json!({}));
+    mask(&h, &cut, &["Top"]);
+    over(&h, "colourTransform", "Pale", &["Cut"], json!({ "multRed": 0.5 }));
+    ok(&h, "app.context.set", json!({ "elementId": id, "frame": 1 }));
+    keeps(&h, "camera-1.11-first-stroke.json");
+}

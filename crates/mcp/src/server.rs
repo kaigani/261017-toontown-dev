@@ -1141,6 +1141,7 @@ fn call_tool(
                 confirm,
                 person: false,
                 editor_session: None,
+                effect_press: None,
             };
             let inv = Invocation { command: id.clone(), params: params.clone(), options, origin: origin.clone() };
             // `inspect_ui` describes the GUI after the commands before it (M4 C4.1): wait, bounded, until the front

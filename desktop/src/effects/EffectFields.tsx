@@ -1,19 +1,17 @@
 // An effect's page in Properties (06 §2.11, §3; M7 C7.2b, design note reviews/M7-design-effects-window.md §5): its
 // parameters at the current frame, each a slider and the window's numeric field, the keyframe button, the function
 // editor's controls, and a shadow's transform. A slider previews through the kernel (`fx_preview`, the Camera view shows
-// the held value) and commits once at its release; every commit is one `fx.params.set` or
+// the held value) and commits once at its release, which names its press; every commit is one `fx.params.set` or
 // `fx.dropShadow.transform.set`, one undo step. Read with the C5.1b discipline: a gate per read, the subscription made
 // once per engine, and nothing read for a played frame (E-84 item 3): once when playback stops.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ColourChooserButton } from '../colour/ColourChooser';
-import { refusalOf } from '../ipc/engine';
+import { refusalOf, type FxPreview } from '../ipc/engine';
 import { useActions } from '../shell/actionsApi';
 import type { CommandRef } from '../shell/availability';
 import { optionRef, runChosen } from '../shell/listControl';
-import type { NumericRange } from '../shell/numeric';
 import { NumericField } from '../shell/NumericField';
-import { refusalLine } from '../shell/refusals';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate, useReadQueue } from '../state/readGate';
@@ -51,92 +49,101 @@ const REREAD = new Set([
 /** The most names of a mask's elements shown. */
 const MASK_NAMES = 12;
 
-/** A slider's own value: what it started from, and whether its commit is on the way. */
+/** A slider's own value: what the page showed when the move began, and whether its commit is on the way. */
 interface Slid {
   readonly from: number;
-  /** The kernel's value when the move began, if the one before was still on its way. */
-  readonly prior?: number;
   readonly frame: number;
   readonly v: number;
-  readonly sent: boolean;
+  /** The kernel's value when the commit went: another one is its answer. */
+  readonly sent: { readonly at: number } | null;
 }
 
-/** A slider that previews while it moves and hands its value once at the release; a move belongs to the value and the
- *  frame it started from (E-23). */
+/** A slider that previews while it moves and hands its value once at the release. Its press goes to the kernel, which
+ *  refuses the release when the effect is no longer as the press found it (ruling G-46 item 1; E-23): the slider shows
+ *  what the person holds and judges nothing itself. */
 function EffectSlider(props: {
   id: string;
   label: string;
   value: number;
   frame: number;
-  range: NumericRange;
-  max: number;
+  range: { readonly min: number; readonly max: number };
   step: number;
+  /** A value the slider does not stop at: it goes on to the next step. */
+  skips?: number;
   disabled: boolean;
   reason: string | undefined;
+  command: string;
   params: Record<string, unknown>;
+  onPress: () => void;
   onMove: (v: number) => void;
   onDrop: () => void;
-  /** `from` is no longer the kernel's value, or the frame is another: nothing is sent, and the person is told. */
-  onLost: () => void;
   /** Its answer is null when the command was taken. */
   onCommit: (v: number) => Promise<string | null>;
 }) {
-  const { id, label, value, frame, range, max, step, disabled } = props;
+  const { id, label, value, frame, range, step, disabled } = props;
   const [slid, setSlid] = useState<Slid | null>(null);
   // Escape ends the drag although the button is still down: the moves that follow are not a new one.
   const ended = useRef(false);
-  const held =
-    slid !== null && (slid.from === value || slid.prior === value) && slid.frame === frame ? slid.v : null;
+  // A press was told for this drag: the pointer's, or the first key that moves it.
+  const pressed = useRef(false);
+  const held = slid !== null && slid.frame === frame ? slid.v : null;
   // The sent value has arrived (or another one, or another frame): the slider shows the kernel's again. Kept, it would
   // come back with an undo to the value it started from.
-  if (slid?.sent === true && held === null) setSlid(null);
+  if (slid?.sent && (slid.sent.at !== value || slid.frame !== frame)) setSlid(null);
+  const drop = () => {
+    pressed.current = false;
+    setSlid(null);
+    props.onDrop();
+  };
   const release = () => {
     ended.current = false;
     // The focus loss after a release sends nothing again.
-    if (slid === null || slid.sent) return;
-    if (held === null) {
-      setSlid(null);
-      props.onDrop();
-      props.onLost();
+    if (slid === null || slid.sent) {
+      pressed.current = false;
       return;
     }
-    if (held === value) {
-      setSlid(null);
-      props.onDrop();
+    if (slid.v === value && slid.v === slid.from) {
+      drop();
       return;
     }
+    pressed.current = false;
     // The thumb keeps the value until the kernel's is here, or the refusal.
-    const own = { ...slid, sent: true };
+    const own = { ...slid, sent: { at: value } };
     setSlid(own);
-    void props.onCommit(held).then((refusal) => {
+    void props.onCommit(slid.v).then((refusal) => {
       if (refusal !== null) setSlid((s) => (s === own ? null : s));
     });
   };
   return (
     <input
       type="range"
-      min={range.min ?? 0}
-      max={max}
+      min={range.min}
+      max={range.max}
       step={step}
-      value={Math.min(max, held ?? value)}
+      value={Math.max(range.min, Math.min(range.max, held ?? value))}
       aria-label={`${label}: slider`}
       disabled={disabled}
       {...(props.reason ? { title: props.reason, 'data-tt-disabled-reason': props.reason } : {})}
       data-tt-role="slider"
       data-tt-id={`${id}.slider`}
-      data-tt-command={SET}
+      data-tt-command={props.command}
       data-tt-params={JSON.stringify(props.params)}
       onPointerDown={() => {
         ended.current = false;
+        pressed.current = true;
+        props.onPress();
       }}
       onChange={(e) => {
         if (ended.current) return;
-        const v = Number(e.currentTarget.value);
-        setSlid((s) => {
-          if (s === null) return { from: value, frame, v, sent: false };
-          // A new move before the last one's value came back starts from that value.
-          return s.sent ? { from: s.v, prior: value, frame, v, sent: false } : { ...s, v };
-        });
+        const was = held ?? value;
+        let v = Number(e.currentTarget.value);
+        if (v === props.skips) v = tidy(was > v ? v - step : v + step);
+        if (!pressed.current) {
+          pressed.current = true;
+          props.onPress();
+        }
+        // A new move before the last one's value came back starts from that value.
+        setSlid((s) => ({ from: s === null ? value : s.sent ? s.v : s.from, frame, v, sent: null }));
         props.onMove(v);
       }}
       onKeyDown={(e) => {
@@ -144,18 +151,17 @@ function EffectSlider(props: {
         e.preventDefault();
         e.stopPropagation();
         ended.current = true;
-        setSlid(null);
-        props.onDrop();
+        drop();
       }}
       onPointerUp={release}
       onPointerCancel={() => {
         ended.current = false;
-        setSlid(null);
-        props.onDrop();
+        drop();
       }}
       onKeyUp={(e) => {
         if (e.key === 'Escape') ended.current = false;
-        else release();
+        // A key let go while the pointer holds the thumb still ends nothing that has not begun.
+        else if (slid !== null) release();
       }}
       onBlur={release}
     />
@@ -272,7 +278,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
   }, [actions]);
   useEffect(() => {
     const own = new HeldEffect(
-      (v) => engine.fxPreview?.(v) ?? Promise.resolve(),
+      (v) => engine.fxPreview?.(v) ?? Promise.resolve(null),
       (e) => {
         tell.current.refused(refusalOf(e), SET);
       },
@@ -294,18 +300,21 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
 
   const keyParams = useMemo(() => ({ effectId, frame: at }), [effectId, at]);
   const keyCommand = isKeyframe ? 'fx.keyframe.remove' : 'fx.keyframe.add';
+  // Whether the button can be used is asked for the frame the values are of: a played frame asks nothing (E-84 item 3).
+  const askedAt = effect && shown ? nearestFrame(effect, shown.frame) : at;
+  const keyAsked = useMemo(() => ({ effectId, frame: askedAt }), [effectId, askedAt]);
   const refs = useMemo<readonly CommandRef[]>(() => {
     if (!facts || !values) return [];
     const list: CommandRef[] = [
       { commandId: SET, params: { effectId } },
       { commandId: 'anim.loop.set', params: { nodeId: effectId } },
     ];
-    if (animates) list.push({ commandId: keyCommand, params: keyParams });
+    if (animates) list.push({ commandId: keyCommand, params: keyAsked });
     if (type === 'dropShadow') list.push({ commandId: TRANSFORM, params: { effectId, reset: true } });
     for (const p of facts.animatable)
       list.push({ commandId: 'anim.functionEditor.open', params: { nodeId: effectId, channel: p } });
     return list;
-  }, [facts, values, animates, keyCommand, keyParams, type, effectId]);
+  }, [facts, values, animates, keyCommand, keyAsked, type, effectId]);
   const availability = useAvailability(refs);
 
   if (!facts || !effect || !values || effect.id !== effectId) return null;
@@ -313,10 +322,45 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
   const setFacts = availability({ commandId: SET, params: { effectId } });
   const enabled = enabledIn(setFacts);
   const params = (param: string, v: unknown) => ({ effectId, frame: at, values: { [param]: v } });
-  const commit = async (param: string, v: unknown): Promise<string | null> => {
-    await held.current?.release();
-    return actions.submitTyped(SET, params(param, v));
+  /** A value typed or picked: the command in its turn after what a slider has sent. */
+  const commit = (command: string, p: Record<string, unknown>): Promise<string | null> => {
+    const send = () => actions.submitTyped(command, p);
+    return held.current?.own(send) ?? send();
   };
+  /** What a slider does: `param` names it on the page, `hold` is its value before the release, `command` its commit. */
+  const sliding = (
+    param: string,
+    command: string,
+    hold: (v: number) => FxPreview,
+    sent: (v: number) => Record<string, unknown>,
+  ) => ({
+    command,
+    onPress: () => {
+      setSlideProblem(null);
+      held.current?.press(effectId, frame);
+    },
+    onMove: (v: number) => {
+      // Outside its frames the effect draws nothing, so there is nothing to preview.
+      if (inside) held.current?.hold(hold(v));
+    },
+    onDrop: () => {
+      held.current?.drop();
+    },
+    onCommit: async (v: number) => {
+      const refusal =
+        (await held.current?.release((effectPress) =>
+          actions.submitTyped(command, sent(v), { effectPress }),
+        )) ?? null;
+      if (refusal !== null) setSlideProblem({ param, text: refusal });
+      return refusal;
+    },
+  });
+  const problem = (param: string, id: string) =>
+    slideProblem?.param === param && (
+      <small className="field-problem" role="alert" data-tt-role="text" data-tt-id={`${id}.slider.problem`}>
+        {slideProblem.text}
+      </small>
+    );
 
   const functionEditor = (param: string, label: string) => {
     const open = { nodeId: effectId, channel: param };
@@ -365,34 +409,17 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
           label={name}
           value={value}
           frame={frame}
-          range={range}
-          max={row.sliderMax ?? range.max ?? 0}
+          range={{ min: range.min ?? 0, max: row.sliderMax ?? range.max ?? 0 }}
           step={row.step}
           disabled={off}
           reason={why}
           params={params(row.param, value)}
-          onMove={(v) => {
-            // Outside its frames the effect draws nothing, so there is nothing to preview.
-            setSlideProblem(null);
-            if (inside) held.current?.hold(params(row.param, v));
-          }}
-          onDrop={() => {
-            held.current?.drop();
-          }}
-          onLost={() => {
-            const error = {
-              code: 'gesture.targetChanged',
-              message: `${name} changed during the drag; nothing was sent.`,
-              details: { reason: 'value' },
-            };
-            actions.refused(error, SET);
-            setSlideProblem({ param: row.param, text: refusalLine(error, SET) ?? error.message });
-          }}
-          onCommit={async (v) => {
-            const refusal = await commit(row.param, v);
-            if (refusal !== null) setSlideProblem({ param: row.param, text: refusal });
-            return refusal;
-          }}
+          {...sliding(
+            row.param,
+            SET,
+            (v) => ({ effectId, frame: at, values: { [row.param]: v } }),
+            (v) => params(row.param, v),
+          )}
         />
         <NumericField
           id={id}
@@ -406,19 +433,10 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
           params={params(row.param, value)}
           disabled={off}
           {...(noAngle ? { disabledReason: noAngle } : {})}
-          onCommit={(v) => commit(row.param, v)}
+          onCommit={(v) => commit(SET, params(row.param, v))}
         />
         {facts.animatable.has(row.param) && functionEditor(row.param, name)}
-        {slideProblem?.param === row.param && (
-          <small
-            className="field-problem"
-            role="alert"
-            data-tt-role="text"
-            data-tt-id={`${id}.slider.problem`}
-          >
-            {slideProblem.text}
-          </small>
-        )}
+        {problem(row.param, id)}
       </div>
     );
   };
@@ -461,7 +479,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
             disabled={!enabled}
             command={SET}
             onPick={(text) => {
-              void commit(row.param, text);
+              void commit(SET, params(row.param, text));
             }}
           />
         </div>
@@ -508,7 +526,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
 
   const before = effect.keyframes.filter((f) => f < frame).pop();
   const after = effect.keyframes.find((f) => f > frame);
-  const keyFacts = availability({ commandId: keyCommand, params: keyParams });
+  const keyFacts = availability({ commandId: keyCommand, params: keyAsked });
   const keyWhy = inside ? keyFacts?.reason : 'The current frame is outside the effect.';
   const step = (id: string, label: string, text: string, to: number | undefined) => (
     <button
@@ -592,22 +610,43 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
         <fieldset className="field-group" data-tt-role="group" data-tt-id={`${PREFIX}.transform`}>
           <legend>Position</legend>
           {SHADOW_FIELDS.map((f) => {
+            const id = `${PREFIX}.transform.${f.part}`;
             const now = { effectId, ...f.params(shadow[f.part], shadow) };
             return (
-              <label key={f.part} className="field">
-                {f.label}{' '}
+              <div key={f.part} className="effect-row">
+                <span className="effect-label">{f.label}</span>
+                <EffectSlider
+                  id={id}
+                  label={f.label}
+                  value={shadow[f.part]}
+                  frame={frame}
+                  range={f.slider}
+                  step={f.slider.step}
+                  {...(f.slider.skips === undefined ? {} : { skips: f.slider.skips })}
+                  disabled={!enabledIn(transformFacts)}
+                  reason={transformFacts?.reason}
+                  params={now}
+                  {...sliding(
+                    `transform.${f.part}`,
+                    TRANSFORM,
+                    (v) => ({ effectId, frame, transform: f.params(v, shadow) }),
+                    (v) => ({ effectId, ...f.params(v, shadow) }),
+                  )}
+                />
                 <NumericField
-                  id={`${PREFIX}.transform.${f.part}`}
+                  id={id}
                   label={f.label}
                   role="field"
                   value={shadow[f.part]}
                   range={f.range}
+                  step={f.slider.step}
                   command={TRANSFORM}
                   params={now}
                   disabled={!enabledIn(transformFacts)}
-                  onCommit={(v) => actions.submitTyped(TRANSFORM, { effectId, ...f.params(v, shadow) })}
+                  onCommit={(v) => commit(TRANSFORM, { effectId, ...f.params(v, shadow) })}
                 />
-              </label>
+                {problem(`transform.${f.part}`, id)}
+              </div>
             );
           })}
           <button

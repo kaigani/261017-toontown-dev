@@ -227,7 +227,7 @@ export function heldShadow(
 
 function redrawn(draws: readonly SceneDraw[], held: HeldShadow): SceneDraw[] {
   return draws.map((d) => {
-    if (d.kind === 'entry' || d.kind === 'particles') return d;
+    if (d.kind === 'entry' || d.kind === 'stand' || d.kind === 'particles') return d;
     const inside = { ...d, draws: redrawn(d.draws, held) };
     if (inside.kind === 'clip') return { ...inside, mask: redrawn(inside.mask, held) };
     if (inside.kind === 'shadowPass' && inside.effectId === held.effectId)

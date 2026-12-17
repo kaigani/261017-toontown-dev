@@ -24,6 +24,8 @@ pub const MAX_NESTING: usize = tt_render::scope::MAX_NESTING;
 pub enum SceneDraw {
     /// An entry drawn in place, or a shadow's copy of one.
     Entry(SceneDrawn),
+    /// Where the current drawing stands while it has nothing to draw.
+    Stand(SceneStand),
     /// Parts drawn as one image that an effect changes.
     Scope(SceneScope),
 }
@@ -38,6 +40,21 @@ pub struct SceneDrawn {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub copy: Vec<SceneCopy>,
     /// The colour transforms above it that have no image of their own, as one; absent when it changes nothing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<SceneColour>,
+}
+
+/// The place of the current drawing at a frame where it is empty, or has no drawing yet (ruling G-46 item 2): nothing is
+/// drawn there but the ink a tool holds on it, which goes through the effects above as the first stroke will.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneStand {
+    /// Always true.
+    pub current: bool,
+    /// As [`SceneDrawn::copy`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub copy: Vec<SceneCopy>,
+    /// As [`SceneDrawn::colour`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub colour: Option<SceneColour>,
 }
@@ -156,7 +173,7 @@ impl Shown {
         fn walk(draws: &[Draw], out: &mut BTreeSet<usize>) {
             for d in draws {
                 match d {
-                    Draw::One(p) if p.live => {
+                    Draw::One(p) if p.live && !p.vacant => {
                         out.insert(p.entry);
                     }
                     Draw::One(_) | Draw::Particles(_) => {}
@@ -233,7 +250,7 @@ impl Writer<'_> {
         let mut out = Vec::new();
         for d in draws {
             let made = match d {
-                Draw::One(p) => self.one(p, around, place).map(SceneDraw::Entry),
+                Draw::One(p) => self.one(p, around, place),
                 // Particles in the views are C7.3b's.
                 Draw::Particles(_) => None,
                 Draw::Scope(g) => {
@@ -297,8 +314,7 @@ impl Writer<'_> {
         }))
     }
 
-    fn one(&mut self, p: &Placed, around: &[&tt_model::Id], place: Place) -> Option<SceneDrawn> {
-        let at = *self.entries.get(&p.entry)?;
+    fn one(&mut self, p: &Placed, around: &[&tt_model::Id], place: Place) -> Option<SceneDraw> {
         let en = self.list.entries.get(p.entry)?;
         let itself = around.is_empty() && !place.mask;
         // A hidden element the view keeps visible (02 §10.7) shows as content; it shapes no clip and casts no shadow.
@@ -310,11 +326,15 @@ impl Writer<'_> {
             let plane = copy_plane(self.list, &self.shown.shadows.get(*id)?.0, en)?;
             copy.push(SceneCopy { effect_id: id.as_str().to_owned(), plane });
         }
-        if itself {
-            self.plain.insert(at);
-        }
         let colour = (p.colour != ColourTransform::IDENTITY).then(|| SceneColour::of(&p.colour));
-        Some(SceneDrawn { entry: at, copy, colour })
+        if p.vacant {
+            return Some(SceneDraw::Stand(SceneStand { current: true, copy, colour }));
+        }
+        let entry = *self.entries.get(&p.entry)?;
+        if itself {
+            self.plain.insert(entry);
+        }
+        Some(SceneDraw::Entry(SceneDrawn { entry, copy, colour }))
     }
 }
 

@@ -2,6 +2,7 @@
 import { createContext, useContext } from 'react';
 
 import type { Envelope } from '../ipc';
+import type { Beside } from '../ipc/engine';
 import type { Refusal } from './refusals';
 
 /** Commands that replace or close the open project and take `onUnsaved` (01 §12.1 rule 3). */
@@ -21,13 +22,13 @@ export interface ActionsApi {
   /** Performs a command as the user would: dialogs, unsaved-changes rule, jobs, errors surfaced. */
   perform(command: string, params?: Record<string, unknown>): Promise<Envelope | null>;
   /** Runs a command with no dialog; failures are surfaced (except the codes in `handled`, which the caller shows itself,
-   *  such as a rename field's `pen.nameExists` under the field); long actions offer Cancel. `editorSession`: the
-   *  colour editor's session the call belongs to (`RunOptions.editorSession`). */
+   *  such as a rename field's `pen.nameExists` under the field); long actions offer Cancel. `beside`: what
+   *  the call carries beside its parameters (the colour editor's session, a slider's press; `RunOptions`). */
   run(
     command: string,
     params?: Record<string, unknown>,
     handled?: readonly string[] | ((code: string) => boolean),
-    editorSession?: number | null,
+    beside?: Beside,
   ): Promise<Envelope>;
   /** Reports a refused person's action that did not go through `run` (a key's refusal by the key dispatch, a
    *  gesture's): the status line (ruling D-87; `refusals.ts`); answers whether the error was a refusal. */
@@ -36,11 +37,7 @@ export interface ActionsApi {
    *  which decides (ruling E-53): null when it was taken; else the refusal's line, which the status line shows too
    *  (D-87), so the editor can stay open with the text for the person to correct. Any other failure is surfaced as
    *  `run` surfaces it, and answered as its message. */
-  submitTyped(
-    command: string,
-    params: Record<string, unknown>,
-    editorSession?: number | null,
-  ): Promise<string | null>;
+  submitTyped(command: string, params: Record<string, unknown>, beside?: Beside): Promise<string | null>;
 }
 
 /** A running action that offers Cancel. */

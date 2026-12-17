@@ -218,22 +218,59 @@ fn a_panic_in_the_work_is_contained() {
     assert!(!h.degraded());
 }
 
-/// A picture of a project closed meanwhile is not answered for the next one's.
+/// A picture of a project closed meanwhile is not answered for the next one's. The next one's is made as the first was
+/// (ruling G-46 item 4): while it is held at the gate the document thread answers another caller.
 #[test]
 fn a_picture_of_another_project_is_made_again() {
     let h = squares();
     let params = json!({ "frame": 1, "width": 96 });
+    let other = |name: &str| {
+        let next = fixture();
+        clear(&next);
+        square(&next, name, 90.0, &solids(&next, 1)[0].0);
+        let doc = next.snapshot().unwrap().unwrap();
+        let discard = OpenOptions { path: None, read_only: false, on_unsaved: UnsavedPolicy::Discard };
+        assert!(h.open_document_with(doc, discard, Origin::User).is_ok());
+    };
     h.hold_pictures(true);
-    let making = call(&h, "render.frame.run", &params);
+    let mut inv = Invocation::user("render.frame.run", params.clone());
+    inv.options.request_id = Some("over two projects".to_owned());
+    let (handle, again) = (h.clone(), inv.clone());
+    let making = std::thread::spawn(move || handle.invoke(inv));
     assert!(h.wait_pictures_held(1, LONG));
-    let next = fixture();
-    clear(&next);
-    square(&next, "Other", 90.0, &solids(&next, 1)[0].0);
-    let doc = next.snapshot().unwrap().unwrap();
-    let discard = OpenOptions { path: None, read_only: false, on_unsaved: UnsavedPolicy::Discard };
-    assert!(h.open_document_with(doc, discard, Origin::User).is_ok());
+    for name in ["Other", "Third"] {
+        other(name);
+        h.let_one_picture();
+        assert!(h.wait_pictures_held(1, LONG), "{name}: its picture is made off the document thread");
+        let t = Instant::now();
+        ok(&h, "doc.state.get", json!({}));
+        assert!(t.elapsed() < Duration::from_secs(5), "{name}: {:?}", t.elapsed());
+        assert!(!making.is_finished(), "{name}");
+    }
     h.hold_pictures(false);
     let env = making.join().unwrap();
     let now = ok(&h, "render.frame.run", params);
-    assert_eq!(picture(env.result.unwrap()), picture(now));
+    assert_eq!(picture(env.result.clone().unwrap()), picture(now));
+    // One call to its caller, remembered once.
+    assert_eq!(h.invoke_served(again), (env, true));
+}
+
+/// Made again within the call's one budget: the watchdog counts from the call.
+#[test]
+fn a_picture_made_again_has_no_second_budget() {
+    let h = fixture_with(ExecutorConfig { budget: Duration::from_millis(1500) });
+    let params = json!({ "frame": 1, "scale": 0.05 });
+    h.hold_pictures(true);
+    let t = Instant::now();
+    let making = call(&h, "render.frame.run", &params);
+    assert!(h.wait_pictures_held(1, LONG));
+    let doc = fixture().snapshot().unwrap().unwrap();
+    let discard = OpenOptions { path: None, read_only: false, on_unsaved: UnsavedPolicy::Discard };
+    assert!(h.open_document_with(doc, discard, Origin::User).is_ok());
+    h.let_one_picture();
+    let e = making.join().unwrap().error.unwrap();
+    assert_eq!(e.code, "command.timeout", "{e:?}");
+    let took = t.elapsed();
+    assert!(took >= Duration::from_millis(1500) && took < Duration::from_millis(2900), "{took:?}");
+    h.hold_pictures(false);
 }

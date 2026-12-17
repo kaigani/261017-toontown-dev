@@ -366,6 +366,7 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<std::rc::Rc<RenderList>, Comman
         overrides: &overrides,
         never_wait: true,
         effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = evaluator(doc, "picking in the scene view");
     render_list::shared(cx, &req, &mut ev)

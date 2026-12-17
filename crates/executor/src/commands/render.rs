@@ -647,6 +647,7 @@ fn plan_frame(cx: &mut Cx, p: &FrameParams) -> Result<Work<Image>, CommandError>
             overrides: &overrides,
             never_wait: false,
             effects,
+            stand: None,
         };
         let rendered = render_frame(&doc, blobs.as_ref(), &cache, &req, (bg, smooth), &|| false)?;
         let mut warnings = rendered.warnings;
@@ -1359,6 +1360,7 @@ impl RangeJob {
                 overrides: &self.overrides,
                 never_wait: false,
                 effects: self.effects,
+                stand: None,
             };
             // A frame stopped by this job's cancellation is the job's cancellation, not a watchdog timeout (C33-R3-01).
             let (pixels, frame_warnings) = if self.xsheet {

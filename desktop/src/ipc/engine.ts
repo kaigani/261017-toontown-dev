@@ -101,7 +101,13 @@ export interface RunOptions {
   /** The colour editor window's own commits: the session they belong to, the number that came with its target (ruling
    *  G-34 item 1). Host data beside the call, not a parameter; no other window's is taken. */
   editorSession?: number | null;
+  /** The release of an effect's slider: its press, the number `fxPreview` answered (ruling G-46 item 1). Host data beside
+   *  the call too: the kernel refuses the release when the effect is no longer as the press found it. */
+  effectPress?: number | null;
 }
+
+/** What a person's call carries beside its parameters. */
+export type Beside = Pick<RunOptions, 'editorSession' | 'effectPress'>;
 
 /** A command in flight. */
 export interface Running {
@@ -145,8 +151,9 @@ export interface EngineApi {
    *  stamps and the skeletons' matrices as a release at the point would show them. */
   sceneBonePreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The value a drag on an effect's control holds before its release (`fx_preview`; M7 design note 5 §2), or `null` to
-   *  drop it: the Camera view's next scene answers show it, nothing is committed. Rejects with the command's refusal. */
-  fxPreview?(value: FxPreview | null): Promise<void>;
+   *  drop it: the Camera view's next scene answers show it, nothing is committed. Rejects with the command's refusal.
+   *  Answers the number of a press (`press: true`; ruling G-46 item 1), else null. */
+  fxPreview?(value: FxPreview | null): Promise<number | null>;
   /** The motion recording's dots for the samples so far (`record_dots`). */
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
   /** The Edit Texture tool's press (`fill_press`; M7 design note 3 §6): `{view, x, y, modifiers}` answers
@@ -394,7 +401,7 @@ export interface ColourPreview {
 /** A held value of an effect: parameters as `fx.params.set` takes them, or a shadow's transform. `frame` is the current
  *  one at the press. */
 export type FxPreview = { effectId: string; frame: number } & (
-  { values: Record<string, unknown> } | { matrix: Record<string, unknown> }
+  { values: Record<string, unknown> } | { transform: Record<string, unknown> } | { press: true }
 );
 
 /** The swatch the colour editor edits, in the style it edits (`shell.colourEditor`, `colour_editor_target`). */
@@ -581,7 +588,8 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       return decode(await invoke('scene_bone_preview', { ...request, generation }));
     },
     async fxPreview(value) {
-      await invoke('fx_preview', { value, generation });
+      const answer = decode(await invoke('fx_preview', { value, generation })) as { press?: unknown } | null;
+      return typeof answer?.press === 'number' ? answer.press : null;
     },
     async recordDots(request) {
       return decode(await invoke('record_dots', { ...request, generation }));
@@ -655,6 +663,7 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       if (token) request['requestToken'] = token;
       if (options.dryRun) request['options'] = { dryRun: true };
       if (typeof options.editorSession === 'number') request['editorSession'] = options.editorSession;
+      if (typeof options.effectPress === 'number') request['effectPress'] = options.effectPress;
       // F-75: the window's undo and redo bring the open views' scenes back in the same trip.
       const trip = SCENE_TRIP_COMMANDS.has(command) && !options.dryRun && sceneViews.size > 0;
       const sentAt = typeof performance === 'undefined' ? 0 : performance.now();

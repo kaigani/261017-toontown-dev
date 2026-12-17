@@ -242,6 +242,8 @@ fn every_session_field_is_classified_against_the_rollback() {
         // Rendered frames of committed documents: a commit drops those it reaches, which a failed call never comes to.
         // One that failed after it cleared them or lowered their budget leaves fewer, and each is rendered again.
         previews: _,
+        // Written only by the window's `fx_preview` and ended by the release that names it, both outside a call's stage.
+        fx_press: _,
     } = Session::default();
 }
 

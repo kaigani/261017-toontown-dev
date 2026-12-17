@@ -2,7 +2,7 @@
 //! Camera view shows what the release commits, every other reader the document, and each cause ends it.
 
 use serde_json::{Value, json};
-use tt_executor::{ExecutorHandle, Invocation, InvokeOptions, Origin};
+use tt_executor::{Envelope, ExecutorHandle, Invocation, InvokeOptions, Origin};
 
 use crate::c33_support::square;
 use crate::common::*;
@@ -239,6 +239,10 @@ fn a_preview_request_is_checked() {
         (json!({ "effectId": fx, "frame": 1 }), "arg.invalid", "/values"),
         (json!({ "effectId": fx, "frame": 1, "values": v, "matrix": {} }), "arg.invalid", "/values"),
         (json!({ "effectId": fx, "frame": 1, "values": v, "confirm": true }), "arg.invalid", "/confirm"),
+        (json!({ "effectId": fx, "frame": 1, "values": v, "press": true }), "arg.invalid", "/press"),
+        (json!({ "effectId": fx, "frame": 1, "press": 7 }), "arg.invalid", "/press"),
+        (json!({ "effectId": fx, "frame": 1, "transform": 7 }), "arg.invalid", "/transform"),
+        (json!({ "effectId": fx, "frame": 1, "values": v, "transform": {} }), "arg.invalid", "/values"),
         (json!({ "effectId": el("Low"), "frame": 1, "values": v }), "fx.notFound", "/effectId"),
     ];
     for (request, code, pointer) in cases {
@@ -250,4 +254,190 @@ fn a_preview_request_is_checked() {
     let e =
         h.fx_preview(json!({ "effectId": fx, "frame": 1, "matrix": { "origin": { "x": 1, "y": 1 } } })).unwrap_err();
     assert!(!e.code.is_empty());
+}
+
+fn press(h: &ExecutorHandle, effect: &str) -> u64 {
+    let r = h.fx_preview(json!({ "effectId": effect, "frame": 1, "press": true })).unwrap();
+    assert_eq!(r["held"], json!(false));
+    r["press"].as_u64().unwrap()
+}
+
+/// The release of press `n`: the window's call with its number beside it.
+fn release(h: &ExecutorHandle, n: u64, command: &str, params: &Value) -> Envelope {
+    let options = InvokeOptions { person: true, effect_press: Some(n), ..InvokeOptions::default() };
+    h.invoke(Invocation { command: command.to_owned(), params: params.clone(), origin: Origin::User, options })
+}
+
+/// A drag of the red from 1 to 0.25 with `between` after its last move: whether its release is taken. A refused one
+/// leaves the document and the history as they were.
+fn dragged(what: &str, between: impl FnOnce(&ExecutorHandle, &str)) -> Result<(), String> {
+    let (h, fx) = with("colourTransform");
+    let n = press(&h, &fx);
+    hold(&h, &fx, &json!({ "multRed": 0.5 }));
+    hold(&h, &fx, &json!({ "multRed": 0.25 }));
+    between(&h, &fx);
+    let state = |h: &ExecutorHandle| {
+        (ok(h, "fx.params.get", json!({ "effectId": fx, "frame": 1 })), ok(h, "edit.history.get", json!({})))
+    };
+    let before = state(&h);
+    let p = json!({ "effectId": fx, "frame": 1, "values": { "multRed": 0.25 } });
+    let env = release(&h, n, "fx.params.set", &p);
+    if env.is_ok() {
+        assert_eq!(state(&h).0["values"]["multRed"], json!(0.25), "{what}");
+    } else {
+        assert_eq!(state(&h), before, "{what}");
+        let shown = scene(&h);
+        h.fx_preview(Value::Null).unwrap();
+        assert_eq!(shown, scene(&h), "{what}: the view is back on the document");
+    }
+    // Its press is over either way.
+    let again = release(&h, n, "fx.params.set", &p).error.expect("a press has one release");
+    assert_eq!(again.details["reason"], json!("unknownPress"), "{what}");
+    env.error.map_or(Ok(()), |e| Err(format!("{} {}", e.code, e.details["reason"].as_str().unwrap_or("?"))))
+}
+
+/// Ruling G-46 item 1: the kernel compares the effect at the release with the one the press found.
+#[test]
+fn a_release_is_refused_when_the_effect_is_not_as_its_press_found_it() {
+    let other = |h: &ExecutorHandle, fx: &str, v: f64| {
+        ok(h, "fx.params.set", json!({ "effectId": fx, "values": { "multRed": v } }));
+    };
+    let refused = Err("gesture.targetChanged value".to_owned());
+    assert_eq!(dragged("nothing", |_, _| ()), Ok(()));
+    assert_eq!(dragged("a change after the last move", |h, fx| other(h, fx, 0.75)), refused);
+    assert_eq!(dragged("a change to the dragged value itself", |h, fx| other(h, fx, 0.25)), refused);
+    assert_eq!(
+        dragged("another of its parameters", |h, fx| {
+            ok(h, "fx.params.set", json!({ "effectId": fx, "values": { "flatten": true } }));
+        }),
+        refused
+    );
+    assert_eq!(
+        dragged("a keyframe", |h, fx| {
+            ok(h, "fx.keyframe.add", json!({ "effectId": fx, "frame": 9 }));
+        }),
+        refused
+    );
+    assert_eq!(
+        dragged("its frames", |h, fx| {
+            ok(h, "fx.timing.set", json!({ "effectId": fx, "duration": 20 }));
+        }),
+        refused
+    );
+    assert_eq!(
+        dragged("a change and its undo", |h, fx| {
+            other(h, fx, 0.75);
+            ok(h, "edit.undo", json!({}));
+        }),
+        Ok(())
+    );
+    assert_eq!(
+        dragged("a move after the change", |h, fx| {
+            other(h, fx, 0.75);
+            hold(h, fx, &json!({ "multRed": 0.25 }));
+        }),
+        refused
+    );
+    assert_eq!(
+        dragged("another effect", |h, _| {
+            let more = over(h, "blur", "More", &["Low"], json!({}));
+            set(h, &more, json!({ "radius": 30 }));
+        }),
+        Ok(())
+    );
+    assert_eq!(
+        dragged("another frame", |h, _| {
+            ok(h, "app.context.set", json!({ "frame": 2 }));
+        }),
+        Err("gesture.targetChanged frame".to_owned())
+    );
+    assert_eq!(
+        dragged("its deletion", |h, fx| {
+            ok(h, "element.delete", json!({ "elementIds": [fx] }));
+            ok(h, "edit.undo", json!({}));
+        }),
+        Ok(())
+    );
+    assert_eq!(
+        dragged("a press after it", |h, fx| {
+            press(h, fx);
+        }),
+        Err("gesture.targetChanged unknownPress".to_owned())
+    );
+}
+
+/// The release that writes over nothing also when the change arrives while its last preview runs: both are calls on the
+/// document's thread, so the change is before the preview or after it, and the release comes after both.
+#[test]
+fn a_change_while_the_last_preview_is_out_refuses_the_release() {
+    let (h, fx) = with("colourTransform");
+    let n = press(&h, &fx);
+    let go = std::sync::Barrier::new(2);
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            go.wait();
+            hold(&h, &fx, &json!({ "multRed": 0.25 }));
+        });
+        go.wait();
+        set(&h, &fx, json!({ "multRed": 0.75 }));
+    });
+    let p = json!({ "effectId": fx, "frame": 1, "values": { "multRed": 0.25 } });
+    let e = release(&h, n, "fx.params.set", &p).error.unwrap();
+    assert_eq!((e.code.as_str(), &e.details["reason"]), ("gesture.targetChanged", &json!("value")));
+    assert_eq!(ok(&h, "fx.params.get", json!({ "effectId": fx }))["values"]["multRed"], json!(0.75));
+}
+
+/// The number is the person's: an agent's call with one is an ordinary call, and a number no press has is refused.
+#[test]
+fn only_a_persons_release_names_a_press() {
+    let (h, fx) = with("colourTransform");
+    let n = press(&h, &fx);
+    let p = json!({ "effectId": fx, "frame": 1, "values": { "multRed": 0.75 } });
+    for wrong in [0, n + 1, u64::MAX] {
+        let e = release(&h, wrong, "fx.params.set", &p).error.unwrap();
+        assert_eq!(e.details["reason"], json!("unknownPress"), "{wrong}");
+    }
+    let other = over(&h, "blur", "More", &["Low"], json!({}));
+    for (command, p) in [
+        ("fx.params.set", json!({ "effectId": other, "values": { "radius": 3 } })),
+        ("fx.timing.set", json!({ "effectId": fx, "duration": 20 })),
+    ] {
+        let n = press(&h, &fx);
+        let e = release(&h, n, command, &p).error.unwrap();
+        assert_eq!(e.details["reason"], json!("unknownPress"), "{command}");
+    }
+    let n = press(&h, &fx);
+    let options = InvokeOptions { effect_press: Some(n + 9), ..InvokeOptions::default() };
+    let agent = Origin::Agent {
+        session: "s".to_owned(),
+        name: "A test".to_owned(),
+        scopes: tt_registry::Scope::ALL.into_iter().collect(),
+    };
+    let env = h.invoke(Invocation { command: "fx.params.set".to_owned(), params: p.clone(), origin: agent, options });
+    assert!(env.is_ok(), "{env:?}");
+    // That change is the agent's, so the person's release is refused.
+    assert!(!release(&h, n, "fx.params.set", &p).is_ok());
+}
+
+/// A shadow's numbers: each form of its place is held as its release commits it.
+#[test]
+fn a_shadows_number_is_held_and_released_by_its_press() {
+    for t in [
+        json!({ "offset": { "x": 1.5, "y": -0.5 } }),
+        json!({ "scale": { "x": 1.5, "y": 1 } }),
+        json!({ "scale": { "x": 1, "y": -2 } }),
+        json!({ "skew": 30 }),
+    ] {
+        let (h, fx) = with("dropShadow");
+        let before = picture(&h);
+        let n = press(&h, &fx);
+        h.fx_preview(json!({ "effectId": fx, "frame": 1, "transform": t })).unwrap();
+        let held = picture(&h);
+        assert_ne!(held, before, "{t}");
+        let mut p = t.clone();
+        p["effectId"] = json!(fx);
+        let env = release(&h, n, "fx.dropShadow.transform.set", &p);
+        assert!(env.is_ok(), "{env:?}");
+        assert_eq!(held, picture(&h), "{t}");
+    }
 }

@@ -70,6 +70,10 @@ struct RunRequest {
     /// with its target. Not a parameter of the command; another window's is not taken.
     #[serde(default)]
     editor_session: Option<u64>,
+    /// The release of an effect's slider names its press (ruling G-46 item 1): the number `fx_preview` answered. Not a
+    /// parameter of the command.
+    #[serde(default)]
+    effect_press: Option<u64>,
 }
 
 /// One open canvas view in a window commit's trip (ruling F-75): its id and the stamps of the parts it holds (§13.1).
@@ -160,7 +164,7 @@ pub async fn run_command(app: AppHandle, window: tauri::Window, json: String) ->
             Value::Object(req.params),
             req.options.unwrap_or_default().dry_run,
             req.request_token.as_deref(),
-            req.editor_session,
+            crate::host::Beside { editor_session: req.editor_session, effect_press: req.effect_press },
         );
         let ok = env.is_ok();
         // F-75: the window's undo or redo brings its views' scenes back in the same trip. Every other command's
@@ -945,8 +949,9 @@ pub async fn scene_bone_preview(app: AppHandle, json: String) -> Result<Response
 }
 
 /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2): `{generation, value}`,
-/// `value` `{effectId, frame, values}`, `{effectId, frame, matrix}` or `null` to drop it. The Camera view's next scene
-/// answers show it. Nothing is committed.
+/// `value` `{effectId, frame, values}`, `{effectId, frame, transform}`, `{effectId, frame, matrix}` or `null` to drop it.
+/// The Camera view's next scene answers show it. `{effectId, frame, press: true}` is the drag's press, whose number the
+/// release names ([`RunRequest::effect_press`]). Nothing is committed.
 ///
 /// # Errors
 /// The JSON text of `arg.invalid`, `gesture.targetChanged`, the held command's refusals, or of a stale generation.

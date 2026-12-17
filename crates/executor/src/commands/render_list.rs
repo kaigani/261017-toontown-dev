@@ -214,6 +214,9 @@ pub(crate) struct Request<'a> {
     /// Whether effects are drawn: always, but in a draft with the all-effects switch off (06 §2.9). Off, every element
     /// is drawn as if no effect existed, a mask's drawings included.
     pub effects: bool,
+    /// A view's current element (ruling G-46 item 2): with nothing to draw at the frame it keeps its place in the view's
+    /// own tree ([`RenderList::shown`]), for the ink a tool holds on it. No picture is another for it.
+    pub stand: Option<&'a Id>,
 }
 
 /// Render-time visibility overrides (11 §7.5; C33-R1-05): `exclude` leaves out the listed elements and their
@@ -338,6 +341,7 @@ struct SharedKey {
     height: u32,
     never_wait: bool,
     effects: bool,
+    stand: Option<Id>,
     fonts_read: bool,
 }
 
@@ -378,6 +382,7 @@ pub(crate) fn shared(
         height: req.height,
         never_wait: req.never_wait,
         effects: req.effects,
+        stand: req.stand.cloned(),
         fonts_read: crate::fonts_gate::now().is_some(),
     };
     if let Some(hit) = LISTS.with(|l| l.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
@@ -829,11 +834,14 @@ impl Walk<'_, '_, '_> {
             Verdict::Drawn
         };
         let z = world.translation()[2];
+        let vacant =
+            req.stand == Some(id) && matches!(verdict, Verdict::Empty | Verdict::NoDrawing) && to_pixel.is_some();
         let placed = Placed {
             entry: self.entries.len(),
             moved: None,
             colour: ColourTransform::IDENTITY,
-            live: matches!(verdict, Verdict::Drawn | Verdict::OutOfFrame),
+            live: vacant || matches!(verdict, Verdict::Drawn | Verdict::OutOfFrame),
+            vacant,
             fixed: false,
             key: Key { tier: tier(*e.role()), z, rank: rank_key(rank) },
             to_pixel: None,

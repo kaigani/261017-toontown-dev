@@ -4,6 +4,11 @@
 //!
 //! One hold at a time. Only the window's own scene answer reads it ([`crate::run::Core::canvas_scene`]); every other
 //! reader, an agent's included, answers the document. It is in no undo step and in no file.
+//!
+//! The drag's press is kept beside it (ruling G-46 item 1): the effect as the press found it, under a number the release
+//! names. The kernel compares the two in the release's own call, so no change by someone else is written over, whatever
+//! the window has shown by then. The hold may go before the press does: a change of the effect ends the hold, and the
+//! press still knows what it began from.
 
 use serde_json::{Map, Value, json};
 use tt_model::Id;
@@ -34,6 +39,77 @@ pub(crate) struct Hold {
     seen: String,
     command: &'static str,
     params: Value,
+}
+
+/// A drag's press: what its release is compared with.
+#[derive(Debug, Clone)]
+struct Press {
+    number: u64,
+    project: (String, u64),
+    frame: u32,
+    effect: Id,
+    found: Value,
+}
+
+/// The presses of effects' sliders: one at a time, each with a number of its own.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Presses {
+    last: u64,
+    now: Option<Press>,
+}
+
+impl Presses {
+    /// The release `number` has been answered: its press is over.
+    pub(crate) fn end(&mut self, number: u64) {
+        if self.now.as_ref().is_some_and(|p| p.number == number) {
+            self.now = None;
+        }
+    }
+}
+
+/// An effect as a release is compared with it: its values, its animation, its frames and what the gestures of the scene
+/// views compare. No revision, so a change and its undo are no change.
+fn found(doc: &Document, id: &Id) -> Option<Value> {
+    let e = doc.element(id)?;
+    let data = data_of(doc, id, &mut Budget::new("reading a pressed effect")).ok()?;
+    let mut target = crate::scene_gesture::target_state(doc, std::slice::from_ref(id));
+    // The stored channels carry revisions; `data` has their keys without.
+    target.get_mut(0)?.as_object_mut()?.remove("channels");
+    Some(json!({
+        "target": target,
+        "animation": format!("{data:?}"),
+        "timing": [e.start(), e.duration(), e.loops(), e.loop_type(), e.position_loop(), e.cycle_length()],
+    }))
+}
+
+fn changed(reason: &str, m: &str) -> CommandError {
+    CommandError::with_details("gesture.targetChanged", m.to_owned(), json!({ "reason": reason }))
+}
+
+/// The gesture rule for a release that names its press (ruling G-46 item 1; E-23): the press is the newest one, of this
+/// project and frame, and the effect is as it found it.
+///
+/// # Errors
+/// `gesture.targetChanged` with `reason` `unknownPress`, `frame` or `value`.
+pub(crate) fn release_rule(cx: &crate::cx::Cx, command: &str, params: &Value, number: u64) -> Result<(), CommandError> {
+    let s = cx.session();
+    let unknown = || changed("unknownPress", "the drag's press is no longer known; nothing was changed");
+    let press = s.fx_press.now.as_ref().filter(|p| p.number == number).ok_or_else(unknown)?;
+    let named = params.get("effectId").and_then(Value::as_str).unwrap_or_default();
+    let (project, _, frame) = place(s).ok_or_else(unknown)?;
+    if ![VALUES, TRANSFORM].contains(&command)
+        || project != press.project
+        || effect_id(cx, named, "/effectId").ok().is_none_or(|(id, _)| id != press.effect)
+    {
+        return Err(unknown());
+    }
+    if frame != press.frame {
+        return Err(changed("frame", "the current frame changed during the drag; nothing was changed"));
+    }
+    if found(cx.document()?, &press.effect).as_ref() != Some(&press.found) {
+        return Err(changed("value", "the effect changed during the drag; nothing was changed"));
+    }
+    Ok(())
 }
 
 /// Where a session stands: the project's identifier and opening, the scene shown and the frame.
@@ -99,7 +175,8 @@ impl crate::run::Core {
             return Ok(json!({ "held": false }));
         }
         let given = request.as_object().ok_or_else(|| bad("", "the preview is an object or null"))?;
-        if let Some(k) = given.keys().find(|k| !["effectId", "frame", "values", "matrix"].contains(&k.as_str())) {
+        const TAKES: [&str; 6] = ["effectId", "frame", "values", "matrix", "transform", "press"];
+        if let Some(k) = given.keys().find(|k| !TAKES.contains(&k.as_str())) {
             return Err(bad(&format!("/{k}"), &format!("the preview takes no `{k}`")));
         }
         let effect =
@@ -120,22 +197,35 @@ impl crate::run::Core {
         let (id, _) = self
             .with_lent_session(|cx| effect_id(cx, effect, "/effectId"))
             .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+        let doc = self.session().and_then(|s| s.project.as_ref()).map(|p| p.doc.clone());
+        let doc = doc.ok_or_else(crate::cx::no_project)?;
         let mut params = Map::new();
-        params.insert("effectId".to_owned(), json!(id.as_str()));
-        let command = match (given.get("values"), given.get("matrix")) {
-            (Some(v), None) => {
+        let command = match (given.get("values"), given.get("matrix"), given.get("transform"), given.get("press")) {
+            (None, None, None, Some(Value::Bool(true))) => {
+                let found = found(&doc, &id).ok_or_else(|| CommandError::internal("the effect could not be read"))?;
+                let s = self.session_mut().ok_or_else(crate::cx::no_project)?;
+                let number = s.fx_press.last.saturating_add(1);
+                s.fx_press = Presses { last: number, now: Some(Press { number, project, frame, effect: id, found }) };
+                return Ok(json!({ "held": false, "press": number }));
+            }
+            (_, _, _, Some(_)) => return Err(bad("/press", "`press` is true, and comes without a value")),
+            (Some(v), None, None, None) => {
                 params.insert("values".to_owned(), v.clone());
                 params.insert("frame".to_owned(), json!(frame));
                 VALUES
             }
-            (None, Some(m)) => {
+            (None, Some(m), None, None) => {
                 params.insert("matrix".to_owned(), m.clone());
                 TRANSFORM
             }
-            _ => return Err(bad("/values", "give `values` or `matrix`")),
+            (None, None, Some(t), None) => {
+                params.extend(t.as_object().ok_or_else(|| bad("/transform", "`transform` is an object"))?.clone());
+                TRANSFORM
+            }
+            _ => return Err(bad("/values", "give one of `values`, `matrix` and `transform`, or `press`")),
         };
-        let doc = self.session().and_then(|s| s.project.as_ref()).map(|p| p.doc.clone());
-        let doc = doc.ok_or_else(crate::cx::no_project)?;
+        // After the rest: a transform names no other effect.
+        params.insert("effectId".to_owned(), json!(id.as_str()));
         let seen = effect_state(&doc, &id).ok_or_else(|| CommandError::internal("the effect could not be read"))?;
         let params = Value::Object(params);
         let hold = Hold { project, scene, frame, effect: id, rev: doc.document_rev(), seen, command, params };

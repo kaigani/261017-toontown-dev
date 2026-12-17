@@ -11,6 +11,7 @@ export interface Sent {
   readonly token: string | null;
   /** The colour editor's session a `run_command` named (ruling G-34 item 1). */
   readonly editorSession?: number;
+  readonly effectPress?: number;
 }
 
 export type Handler = (params: Record<string, unknown>, sent: Sent) => unknown;
@@ -104,6 +105,8 @@ export interface ScriptedHost extends HostTransport {
   picked: string | null;
   /** The colour editor's target the host answers (`colour_editor_target`), and how many times the window said done. */
   editorTarget: unknown;
+  /** The presses of effects' sliders so far: the last one's number. */
+  presses: number;
   editorDone: number;
   /** What the editor told the main window was refused (`colour_editor_refused`). */
   editorRefused: Record<string, unknown>[];
@@ -161,6 +164,7 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         : { enabled: true },
     picked: null,
     editorTarget: null,
+    presses: 0,
     editorDone: 0,
     editorRefused: [],
     scenes: {},
@@ -256,6 +260,7 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
             dryRun: (json['options'] as { dryRun?: boolean } | undefined)?.dryRun === true,
             token: typeof json['requestToken'] === 'string' ? json['requestToken'] : null,
             ...(typeof json['editorSession'] === 'number' ? { editorSession: json['editorSession'] } : {}),
+            ...(typeof json['effectPress'] === 'number' ? { effectPress: json['effectPress'] } : {}),
           };
           host.sent.push(sent);
           const h = host.handlers[sent.command];
@@ -400,7 +405,9 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
           const sent: Sent = { command, params: json, dryRun: false, token: null };
           host.sent.push(sent);
           const h = host.handlers[command];
-          return Promise.resolve(h ? h(json, sent) : {});
+          const press = (json['value'] as { press?: unknown } | null)?.press === true;
+          if (press) host.presses += 1;
+          return Promise.resolve(h ? h(json, sent) : press ? { held: false, press: host.presses } : {});
         }
         case 'colour_preview': {
           // The colour preview relay (M7 design note 3 §2): recorded in `sent`, then sent on to every listener, as the

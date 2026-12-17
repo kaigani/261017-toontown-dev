@@ -203,6 +203,7 @@ fn frame_list(
         overrides,
         never_wait: false,
         effects,
+        stand: None,
     };
     let mut ev = super::anim_common::evaluator(&doc, "describing a frame");
     let list = render_list::build(&doc, &req, &mut ev)?;
@@ -1439,6 +1440,7 @@ fn plan_sheet(cx: &mut Cx, p: &ContactSheetParams) -> Result<crate::offload::Wor
                 overrides: &overrides,
                 never_wait: false,
                 effects: true,
+                stand: None,
             };
             let r = render::render_frame(&doc, blobs.as_ref(), &cache, &req, (bg, smooth), &|| false)?;
             for w in r.warnings {

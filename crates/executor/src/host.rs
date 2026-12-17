@@ -1511,10 +1511,15 @@ impl ExecutorHandle {
     }
 
     /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2): `{effectId, frame,
-    /// values}` for a slider, `{effectId, frame, matrix}` for a shadow's handle, or `null` to drop it. The Camera view's
+    /// values}` for a parameter, `{effectId, frame, transform}` (the parameters of `fx.dropShadow.transform.set` but for
+    /// the effect) or `{effectId, frame, matrix}` for a shadow's place, or `null` to drop it. The Camera view's
     /// scene answer shows the document as the release would leave it until the release, a change of the effect by
     /// anyone, an undo or a redo, or another frame, scene or project; no other read sees it, and nothing is committed.
     /// Answers `{held}`.
+    ///
+    /// `{effectId, frame, press: true}` is the drag's press (ruling G-46 item 1): it keeps the effect as it is and
+    /// answers `{held: false, press}`, the number the release names beside its call
+    /// ([`crate::InvokeOptions::effect_press`]). No value sent later moves what it is compared with.
     ///
     /// # Errors
     /// `arg.invalid`; `gesture.targetChanged` (`reason: "frame"`) when the current frame is another; the command's own

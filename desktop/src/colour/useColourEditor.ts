@@ -196,12 +196,9 @@ export function useColourEditor(): ColourEditorApi {
   const send = useCallback(
     async (params: Record<string, unknown>, refused?: (message: string) => Promise<void>) => {
       const before = whole.current;
-      const env = await actions.run(
-        'colour.swatch.set',
-        params,
-        () => refused !== undefined,
-        st.current.target?.session,
-      );
+      const env = await actions.run('colour.swatch.set', params, () => refused !== undefined, {
+        editorSession: st.current.target?.session ?? null,
+      });
       if (env.status !== 'ok') await refused?.(env.error?.message ?? 'the engine gave no reason');
       const s = env.status === 'ok' ? swatchOf(env.result) : null;
       if (s && before) {

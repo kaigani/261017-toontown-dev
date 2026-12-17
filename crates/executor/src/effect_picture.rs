@@ -90,6 +90,7 @@ pub(crate) fn view_list(
         overrides: &overrides,
         never_wait: false,
         effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let doc = cx.document()?;
     let mut ev = crate::commands::anim_common::evaluator(doc, what);

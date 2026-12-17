@@ -185,6 +185,15 @@ impl std::fmt::Debug for Host {
     }
 }
 
+/// What a window names beside a call, no parameter of the command.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Beside {
+    /// The colour editor's session the call belongs to (ruling G-34 item 1).
+    pub editor_session: Option<u64>,
+    /// The press whose release the call is (ruling G-46 item 1).
+    pub effect_press: Option<u64>,
+}
+
 impl Host {
     /// Installs attached mode's routes (M4 C4.2b) on the running executor and every later one.
     pub fn install_attached(&self, io: Arc<crate::attached::WindowIo>) {
@@ -332,12 +341,12 @@ impl Host {
     /// Runs one command as the user. With a token, the request carries a cancellation flag that `cancel` sets; the
     /// probe only loads it. Without one, the plain entry point (no link, no cost).
     pub fn run(&self, command: &str, params: Value, dry_run: bool, token: Option<&str>) -> Envelope {
-        self.run_from("main", command, params, dry_run, token, None)
+        self.run_from("main", command, params, dry_run, token, Beside::default())
     }
 
     /// [`Host::run`] for the window `window` (its label): a token is that window's own, so another window cannot
-    /// cancel the request even with the same token text (ruling O-2). `editor_session`: the colour editor's session the
-    /// call belongs to (ruling G-34 item 1), taken from that window only.
+    /// cancel the request even with the same token text (ruling O-2). `beside`: what the window names beside the call; the
+    /// colour editor's session is taken from that window only.
     pub fn run_from(
         &self,
         window: &str,
@@ -345,7 +354,7 @@ impl Host {
         params: Value,
         dry_run: bool,
         token: Option<&str>,
-        editor_session: Option<u64>,
+        beside: Beside,
     ) -> Envelope {
         let owned = token.map(|t| format!("{window}\u{1f}{t}"));
         let token = owned.as_deref();
@@ -356,7 +365,8 @@ impl Host {
             options: InvokeOptions {
                 dry_run,
                 person: true,
-                editor_session: editor_session.filter(|_| window == crate::colour_editor::LABEL),
+                editor_session: beside.editor_session.filter(|_| window == crate::colour_editor::LABEL),
+                effect_press: beside.effect_press,
                 ..InvokeOptions::default()
             },
             origin: tt_executor::Origin::User,
@@ -832,7 +842,8 @@ mod tests {
         let start = steps().as_u64().unwrap_or_default();
         let name = |window: &str, name: &str| {
             let p = json!({ "colourId": colour, "name": name });
-            assert!(h.run_from(window, "colour.swatch.set", p, false, None, Some(1)).is_ok());
+            let beside = Beside { editor_session: Some(1), ..Beside::default() };
+            assert!(h.run_from(window, "colour.swatch.set", p, false, None, beside).is_ok());
         };
         name(crate::colour_editor::LABEL, "One");
         name(crate::colour_editor::LABEL, "Two");
