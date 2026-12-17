@@ -225,7 +225,7 @@ fn simulated(cx: &Cx, open: &Open, frame: i64) -> Result<Vec<Place>, CommandErro
     let of = particles::of_block(doc, element(doc, &open.effect)?, node, open.block()?, open.at);
     let Some((input, sprites)) = of else { return Ok(Vec::new()) };
     let frame = i32::try_from(frame).unwrap_or(i32::MAX);
-    Ok(particles::stepped(doc, &cx.planar_cache(), &sprites, &input, frame)?.places)
+    Ok(particles::stepped(doc, &cx.planar_cache(), &sprites, (&open.block()?.id, &input), frame)?.places)
 }
 
 /// How many particles an open block has at a frame (`fx.params.get`, 06 §8.3); none where it is not shown.

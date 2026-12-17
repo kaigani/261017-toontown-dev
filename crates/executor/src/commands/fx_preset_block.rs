@@ -419,7 +419,7 @@ pub(super) fn picture(
     let of = Sprites::Set(set);
     let input = std::sync::Arc::new(particles::input(&b, kind, 0, of.count()));
     let frame = i32::try_from(frame).map_err(internal)?;
-    let stepped = particles::stepped(doc, cache, &of, &input, frame)?;
+    let stepped = particles::stepped(doc, cache, &of, (&b.id, &input), frame)?;
     let fov = 2.0 * tt_anim::num::atan_deg(across(kind.ty()) / 2.0 / AWAY);
     let view = CameraView::new(&Mat4::translate(0.0, 0.0, AWAY), fov, f64::from(width), f64::from(height));
     let places = particles::stamps(&stepped, &Mat4::IDENTITY, &view);

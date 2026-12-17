@@ -4,9 +4,11 @@
 //! A [`Swarm`] holds the block's inputs alone. Its simulation is stepped where the picture is made, off the document
 //! thread, as the rest of the picture is.
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use serde_json::json;
 use tt_anim::camera::CameraView;
 use tt_anim::matrix::Mat4;
 use tt_fx::engine::{self, Place, Stopped, Values};
@@ -233,17 +235,72 @@ pub(crate) struct Piece {
     pub centre: P,
 }
 
-/// Steps a block to a frame. The work runs where the picture is made, off the document thread.
+/// Most steps, one a frame and one a particle a block may hold, that a step of a batch makes: a batch holds the document
+/// thread whole (ruling G-56 item 2).
+pub(crate) const MAX_BATCH_STEPS: u64 = 3_000_000;
+
+/// What the running step of a batch has asked for.
+#[derive(Debug, Default)]
+struct Asked {
+    blocks: BTreeSet<(Id, i32)>,
+    steps: u64,
+}
+
+thread_local! {
+    /// `None` outside a batch.
+    static ASKED: RefCell<Option<Asked>> = const { RefCell::new(None) };
+}
+
+/// Runs `f`, a step of a batch, within [`MAX_BATCH_STEPS`].
+pub(crate) fn in_batch<T>(f: impl FnOnce() -> T) -> T {
+    /// Puts back what was there, whichever way `f` ends.
+    struct Back(Option<Asked>);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            ASKED.with(|a| *a.borrow_mut() = self.0.take());
+        }
+    }
+    let _back = Back(ASKED.with(|a| a.borrow_mut().replace(Asked::default())));
+    f()
+}
+
+/// Refuses the frame of a block that takes a batch's step over [`MAX_BATCH_STEPS`]. What is kept does not count, so the
+/// answer depends on the document alone.
+fn charge(id: &Id, input: &engine::Block, frame: i32) -> Result<(), CommandError> {
+    let frames = u64::try_from(i64::from(frame) - i64::from(input.start) + 1).unwrap_or(0);
+    let steps = frames.saturating_mul(u64::from(input.max_particles));
+    let asked = ASKED.with(|a| {
+        let mut a = a.borrow_mut();
+        let a = a.as_mut()?;
+        if a.blocks.insert((id.clone(), frame)) {
+            a.steps = a.steps.saturating_add(steps);
+        }
+        Some(a.steps)
+    });
+    match asked.filter(|n| *n > MAX_BATCH_STEPS) {
+        None => Ok(()),
+        Some(n) => Err(CommandError::with_details(
+            tt_registry::codes::LIMIT_EXCEEDED,
+            format!("this step needs {n} particle steps; a step of a batch may make {MAX_BATCH_STEPS}: ask outside the batch"),
+            json!({ "limit": "batchParticleSteps", "maximum": MAX_BATCH_STEPS, "actual": n, "blockId": id.as_str(), "frame": frame }),
+        )
+        .hint("call the command by itself, not as a step of a batch")),
+    }
+}
+
+/// Steps block `id` to a frame. The work runs where the picture is made, off the document thread but in a batch.
 ///
 /// # Errors
-/// `command.timeout` when the caller no longer waits; the planar map's errors for a shatter's second drawing.
+/// `limit.exceeded` in a batch, past [`MAX_BATCH_STEPS`]; `command.timeout` when the caller no longer waits; the planar
+/// map's errors for a shatter's second drawing.
 pub(crate) fn stepped(
     doc: &Document,
     cache: &SharedCache,
     sprites: &Sprites,
-    input: &Arc<engine::Block>,
+    (id, input): (&Id, &Arc<engine::Block>),
     frame: i32,
 ) -> Result<Stepped, CommandError> {
+    charge(id, input, frame)?;
     let (input, broken) = whole(doc, cache, sprites, input)?;
     let runs = Arc::clone(&crate::planar::lock(cache).runs);
     let places = match crate::runs::at(&runs, &input, frame, &mut tt_vector::work::cancel_requested) {

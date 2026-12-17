@@ -218,7 +218,7 @@ impl Rows<'_> {
         if !self.particles {
             return Ok(());
         }
-        let of = particles::stepped(self.doc, &self.cache, &s.sprites, &s.input, s.frame)?;
+        let of = particles::stepped(self.doc, &self.cache, &s.sprites, (&s.block, &s.input), s.frame)?;
         let places = of.places;
         if self.out.len().saturating_add(places.len()) > MAX_ROWS {
             return Err(err(

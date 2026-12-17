@@ -17,7 +17,7 @@
 //!    this part makes no picture.
 //!
 //! A step of a batch and a call made without a handle (unit tests) do all of it in place: a batch holds the document
-//! thread whole.
+//! thread whole. The particles a step of a batch simulates are bounded for that ([`crate::particles::in_batch`]).
 
 use std::any::Any;
 use std::collections::BTreeMap;
