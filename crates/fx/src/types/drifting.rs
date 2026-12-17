@@ -3,9 +3,10 @@
 use super::Constant;
 use super::common::{OPENING_CONSTANT, constant, opening, speed};
 use crate::actions::{Action, Particle};
-use crate::domain::{Domain, V3, scale};
+use crate::domain::{V3, scale};
 use crate::engine::{Rule, Source, Step};
 use crate::rng::Rng;
+use crate::spread::spread;
 
 /// How far past the region's sides a sprite goes before it enters on the other: half of a wide one, or it would be seen
 /// to leap. Never more than half the region's width, so that a narrow region stays one (SI-279).
@@ -35,10 +36,16 @@ fn room(s: &Step) -> (V3, V3) {
     (min, max)
 }
 
+/// Where a sprite starts: even over the room, however many there are ([`crate::spread`]).
+fn start(s: &Step, rng: &mut Rng) -> V3 {
+    let (min, max) = room(s);
+    let at = spread(s.block.seed, s.block.index, s.number, rng);
+    [0, 1, 2].map(|i| min[i] + (max[i] - min[i]) * at[i])
+}
+
 /// Somewhere in the region, drifting the block's way; with no direction it stands.
 fn fog(s: &Step, rng: &mut Rng) -> Particle {
-    let (min, max) = room(s);
-    let pos = Domain::Box(min, max).point(rng);
+    let pos = start(s, rng);
     let speed = speed(s, rng);
     let vel = s.values.heading().map_or([0.0; 3], |(d, strength)| scale(d, speed * strength));
     let size = rng.range(0.8, 1.25);

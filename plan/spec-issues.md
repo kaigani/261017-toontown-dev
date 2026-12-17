@@ -3523,6 +3523,18 @@ half of it is seen.
 the region's width, and the first places are spread over the same width. Height and depth have no such margin.
 **Alternative:** the middle is the measure, and a person hides the leap with a region wider than the frame.
 
+## SI-280 — Sprites that fly as what they are (M7 C7.3a; interim, ruling G-55 items 7, 8, 10 to 12)
+
+06 lines 533 to 543 give each particle type one way to move and to turn its sprites; lines 566 to 575 ask for presets of a type with quite other
+artwork. Rain turns its sprites along the fall, so petals in rain fell side on and stiff. An eruption throws everything in an arc, so smoke came down
+like water, and sparks spun.
+
+**Interim:** a built-in sprite set may say how its sprites fly, and the type's rules stand where it says nothing. *Along*: head first along the way, in
+snow and eruptions too (sparks, driven snow). *Tumbling*: a turn and a spin by chance in rain too, and 60 frames on the floor before the fade
+(petals, leaves, confetti). *Rising*: slowed by the air and then rising, growing and thinning in an eruption (smoke). A person's own drawings fly as the type
+has it. Nothing of it is a parameter or in a command's answer.
+**Alternative:** a block parameter for it, which spec A would have to declare; a person could then choose it for drawings of their own.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

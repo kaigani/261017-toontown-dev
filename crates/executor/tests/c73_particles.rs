@@ -16,6 +16,8 @@ mod c73a_blocks;
 mod c73a_determinism;
 #[path = "c73/files.rs"]
 mod c73a_files;
+#[path = "c73/looks.rs"]
+mod c73a_looks;
 #[path = "c73/presets.rs"]
 mod c73a_presets;
 #[path = "c73/reads.rs"]

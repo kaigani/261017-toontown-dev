@@ -1,7 +1,8 @@
 //! M7 C7.3a: every built-in particle preset at three frames, for the contact sheets of the hand script
 //! `reviews/manual/M7/C7.3-particles.md` (`scripts/c73-contact-sheets.py` runs this and lays them out).
 //!
-//! Run: `cargo run --release -p tt-executor --example c73_presets -- <empty folder>`. It writes
+//! Run: `cargo run --release -p tt-executor --example c73_presets -- <empty folder> [types]`, the
+//! types with commas between them, all without. It writes
 //! `<type>/<number>-<preset's name>-<frame>.png`, 320 x 180, over a grey where the preset has no sky of its own.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::expect_used, missing_docs, reason = "measurement tool")]
 
@@ -20,6 +21,7 @@ fn ok(h: &ExecutorHandle, command: &str, params: Value) -> Value {
 
 fn main() {
     let out = PathBuf::from(std::env::args().nth(1).expect("the folder to write to"));
+    let wanted = std::env::args().nth(2).unwrap_or_default();
     let h = ExecutorHandle::spawn(ExecutorConfig { budget: std::time::Duration::from_secs(600) }).unwrap();
     let mut all = 0;
     // The list is a project's: its saved presets stand beside the built-in ones.
@@ -28,7 +30,7 @@ fn main() {
         ("natureParticles", ["rain", "snow", "hail", "fog", "cloud", "eruption"]),
         ("actionParticles", ["shatter", "magic", "explosion", "splash", "fire", "celestial"]),
     ] {
-        for ty in types {
+        for ty in types.into_iter().filter(|t| wanted.is_empty() || wanted.split(',').any(|w| w == *t)) {
             let folder = out.join(ty);
             std::fs::create_dir_all(&folder).unwrap();
             let list = ok(&h, "fx.preset.list", json!({ "particleType": ty, "source": "builtin" }))["presets"].clone();

@@ -4,6 +4,7 @@
 use std::sync::OnceLock;
 
 use serde::Deserialize;
+use tt_fx::engine::Flight;
 use tt_fx::types::Kind;
 use tt_model::entities::effect::ParticleType;
 use tt_model::entities::palette::{SwatchKind, SwatchValue};
@@ -20,8 +21,21 @@ pub(crate) struct SpriteSet {
     /// The particle types it is for.
     pub types: Vec<ParticleType>,
     pub palette: SetPalette,
+    /// How they fly, where the artwork says it and not the particle type (SI-280).
+    #[serde(default)]
+    flight: SetFlight,
     /// The pictures a birth chooses from.
     pub variants: Vec<Vec<Shape>>,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum SetFlight {
+    #[default]
+    Type,
+    Along,
+    Tumbling,
+    Rising,
 }
 
 /// The colours of a set, with the ids its palette has in every project.
@@ -63,6 +77,16 @@ struct File {
 }
 
 impl SpriteSet {
+    /// How its sprites fly.
+    pub(crate) const fn flight(&self) -> Flight {
+        match self.flight {
+            SetFlight::Type => Flight::Type,
+            SetFlight::Along => Flight::Along,
+            SetFlight::Tumbling => Flight::Tumbling,
+            SetFlight::Rising => Flight::Rising,
+        }
+    }
+
     /// Whether the set is for a particle type.
     pub(crate) fn fits(&self, ty: ParticleType) -> bool {
         self.types.contains(&ty)

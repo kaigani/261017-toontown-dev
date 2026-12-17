@@ -11979,6 +11979,14 @@
             "variantCount": 3
           },
           {
+            "id": "builtin.sprites.snow.driven",
+            "name": "Driven Snow",
+            "particleTypes": [
+              "snow"
+            ],
+            "variantCount": 4
+          },
+          {
             "id": "builtin.sprites.snow.cartoon",
             "name": "Cartoon Snow",
             "particleTypes": [
@@ -12165,8 +12173,8 @@
     {
       "title": "Every effect type with its parameters",
       "resultDigest": {
-        "bytes": 51153,
-        "sha256": "cd0d38d1a9415c56bd5a221d426fdd250718454ae1c599a53ef1709febf3d15e"
+        "bytes": 51571,
+        "sha256": "c729d31d58c4e1c8e286b417580b9af3f4da9514a5b9ab712951c085493bcc91"
       },
       "varies": []
     },

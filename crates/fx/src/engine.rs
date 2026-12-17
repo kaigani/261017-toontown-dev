@@ -40,6 +40,23 @@ impl Values {
     }
 }
 
+/// How the sprites of a set fly, where that is the sprite's own and not its type's (SI-280).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Flight {
+    /// As the type has it.
+    #[default]
+    Type,
+    /// Along its way, head first: a spark, driven snow.
+    Along,
+    /// Turned and spinning by chance, and lying on the floor for a while: a leaf, a petal, confetti.
+    Tumbling,
+    /// Slowed by the air, then rising, growing and thinning, where the type would let it fall: smoke.
+    Rising,
+}
+
+/// Frames a tumbling sprite lies on the floor before it fades.
+pub const LYING: u32 = 60;
+
 /// What a simulation depends on, and all of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Block {
@@ -80,6 +97,12 @@ impl Block {
         self.values.get(i).or_else(|| self.values.last()).copied().unwrap_or_else(|| self.kind.defaults().values)
     }
 
+    /// Frames a landed particle lies before it fades or goes.
+    #[must_use]
+    pub const fn lying(&self) -> u32 {
+        if matches!(self.kind.flight(), Flight::Tumbling) { LYING } else { 0 }
+    }
+
     /// What it holds in memory, in bytes.
     #[must_use]
     pub fn bytes(&self) -> usize {
@@ -113,6 +136,8 @@ pub(crate) struct Step<'a> {
     pub first: bool,
     /// The age its group's particles may reach; below 0 any.
     pub life: i32,
+    /// Of a birth by a rate, its number in its group; 0 elsewhere.
+    pub number: u64,
 }
 
 /// Where a group's births come from.
@@ -267,7 +292,7 @@ impl Simulation {
         let at = i32::try_from(self.frame).unwrap_or(i32::MAX);
         let first = self.frame == i64::from(block.start);
         let values = block.at(at);
-        let step = |rule: &Rule| Step { block: &block, values, frame: at, first, life: rule.life(&block) };
+        let step = |rule: &Rule| Step { block: &block, values, frame: at, first, life: rule.life(&block), number: 0 };
         let cap = usize::try_from(block.max_particles).unwrap_or(usize::MAX);
         let rules = block.kind.rules();
         let mut alive = self.count();
@@ -291,6 +316,7 @@ impl Simulation {
                 Source::Rate { rate, birth } => {
                     let due = group.due.after(rate(&step).max(0.0));
                     while group.born < due {
+                        let step = Step { number: group.born, ..step };
                         bear(group, &mut alive, &|rng| birth(&step, rng));
                     }
                 }
@@ -359,7 +385,7 @@ impl Simulation {
                 vel: p.vel,
                 size: p.size * scale,
                 rotation: p.rotation,
-                alpha: if self.block.fade { p.alpha * faded(p, life) } else { p.alpha },
+                alpha: if self.block.fade { p.alpha * faded(p, life, self.block.lying()) } else { p.alpha },
                 age: p.age,
                 variant: p.variant,
             }));
@@ -369,8 +395,8 @@ impl Simulation {
 }
 
 /// The part of a particle's opacity its age and its landing leave: the last quarter of a life, and [`LANDING_FADE`]
-/// frames on the floor.
-fn faded(p: &Particle, lifetime: i32) -> f64 {
+/// frames on the floor after those it lies there.
+fn faded(p: &Particle, lifetime: i32, lying: u32) -> f64 {
     let ageing = if lifetime < 0 {
         1.0
     } else {
@@ -379,7 +405,8 @@ fn faded(p: &Particle, lifetime: i32) -> f64 {
         ((life - age + 1.0) / (quarter + 1.0)).clamp(0.0, 1.0)
     };
     let landed = p.landed.map_or(1.0, |n| {
-        ((f64::from(LANDING_FADE) + 1.0 - f64::from(n)) / (f64::from(LANDING_FADE) + 1.0)).clamp(0.0, 1.0)
+        let n = f64::from(n.saturating_sub(lying));
+        ((f64::from(LANDING_FADE) + 1.0 - n) / (f64::from(LANDING_FADE) + 1.0)).clamp(0.0, 1.0)
     });
     ageing * landed
 }

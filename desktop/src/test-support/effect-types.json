@@ -768,6 +768,7 @@
           "spriteSets": [
             "builtin.sprites.snow.flakes",
             "builtin.sprites.snow.soft",
+            "builtin.sprites.snow.driven",
             "builtin.sprites.snow.cartoon",
             "builtin.sprites.falling.stars",
             "builtin.sprites.falling.petals",
@@ -1172,7 +1173,9 @@
             "builtin.sprites.drift.rays",
             "builtin.sprites.drift.forest",
             "builtin.sprites.drift.bushes",
-            "builtin.sprites.cloud.wisps"
+            "builtin.sprites.cloud.wisps",
+            "builtin.sprites.drift.veils",
+            "builtin.sprites.drift.haze"
           ],
           "constants": [
             {
@@ -1183,7 +1186,7 @@
             {
               "name": "overhang",
               "value": 320.0,
-              "about": "units past the region's sides at which a sprite enters again on the other side"
+              "about": "units past the region's sides at which a sprite enters again on the other side, at most half the region's width"
             }
           ]
         },
@@ -1368,7 +1371,10 @@
             "builtin.sprites.drift.forest",
             "builtin.sprites.drift.bushes",
             "builtin.sprites.cloud.storm",
-            "builtin.sprites.cloud.wisps"
+            "builtin.sprites.cloud.night",
+            "builtin.sprites.cloud.wisps",
+            "builtin.sprites.drift.veils",
+            "builtin.sprites.drift.haze"
           ],
           "constants": [
             {
@@ -1379,7 +1385,7 @@
             {
               "name": "overhang",
               "value": 320.0,
-              "about": "units past the region's sides at which a sprite enters again on the other side"
+              "about": "units past the region's sides at which a sprite enters again on the other side, at most half the region's width"
             }
           ]
         },
@@ -2605,6 +2611,16 @@
               "name": "shrink",
               "value": 0.965,
               "about": "the factor a flame shrinks by each frame"
+            },
+            {
+              "name": "rim",
+              "value": 210.0,
+              "about": "units from the base's sides over which the flames grow to their size, at most half the base"
+            },
+            {
+              "name": "rimSize",
+              "value": 0.45,
+              "about": "the part of its size and speed a flame at the side of the base has"
             },
             {
               "name": "swaySpeed",

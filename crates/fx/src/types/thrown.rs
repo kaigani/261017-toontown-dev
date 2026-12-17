@@ -2,9 +2,10 @@
 
 use super::Constant;
 use super::common::{GRAVITY_ABOUT, SPREAD_ABOUT, UP, aged, constant, ends, every, floor, thrown};
+use super::fire::billow;
 use crate::actions::{Action, Particle};
 use crate::domain::{Domain, V3};
-use crate::engine::{Rule, Source, Step};
+use crate::engine::{Flight, Rule, Source, Step};
 use crate::rng::Rng;
 
 const ERUPTION_GRAVITY: f64 = 1.2;
@@ -62,9 +63,15 @@ fn splash(s: &Step, rng: &mut Rng) -> Particle {
 }
 
 fn eruption_actions(s: &Step) -> Vec<Action> {
-    let mut out = vec![Action::Gravity([0.0, -ERUPTION_GRAVITY, 0.0])];
-    out.push(floor(s, ERUPTION_FRICTION, 2.0 * ERUPTION_GRAVITY, u32::MAX));
-    out.extend(ends(s, ERUPTION[0].rest, false, false));
+    let mut out = if s.block.kind.flight() == Flight::Rising {
+        billow(s).into()
+    } else {
+        vec![
+            Action::Gravity([0.0, -ERUPTION_GRAVITY, 0.0]),
+            floor(s, ERUPTION_FRICTION, 2.0 * ERUPTION_GRAVITY, u32::MAX),
+        ]
+    };
+    out.extend(ends(s, ERUPTION[0].rest, s.block.kind.flight() == Flight::Along, false));
     out
 }
 

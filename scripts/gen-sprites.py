@@ -112,9 +112,10 @@ def petal(length, width):
 
 
 def leaf(length, width):
+    """A blade along +X: broad behind its middle, drawn out to a point."""
     h = length / 2
-    return [[-h, 0], [-h * 0.4, width * 0.7, h * 0.3, width * 0.6, h, 0],
-            [h * 0.3, -width * 0.6, -h * 0.4, -width * 0.7, -h, 0]]
+    return [[-h, 0], [-h * 0.75, width * 0.78, h * 0.15, width * 0.56, h, 0],
+            [h * 0.15, -width * 0.56, -h * 0.75, -width * 0.78, -h, 0]]
 
 
 def heart(r):
@@ -165,8 +166,9 @@ SETS: list[dict] = []
 TURNS = ("rain", "snow", "hail", "eruption")
 
 
-def sprites(ident, name, types, colours, variants):
-    """One set. A colour is (name, "#rrggbbaa") or (name, [(position, "#rrggbbaa"), ...]), a radial gradient."""
+def sprites(ident, name, types, colours, variants, flight=None):
+    """One set. A colour is (name, "#rrggbbaa") or (name, [(position, "#rrggbbaa"), ...]), a radial gradient. `flight` is
+    how its sprites fly where that is theirs and not the particle type's: along their way, tumbling or rising."""
     key = ident.replace(".", "_")
     swatches = []
     for i, (label, value) in enumerate(colours, 1):
@@ -175,13 +177,19 @@ def sprites(ident, name, types, colours, variants):
         swatches.append({"id": f"col_sprites_{key}_{i}", "name": label, "kind": kind, "value": v})
     SETS.append({"id": f"builtin.sprites.{ident}", "name": name, "types": list(types),
                  "palette": {"id": f"pal_sprites_{key}", "name": f"{name} Sprites", "swatches": swatches},
-                 "variants": variants})
+                 **({"flight": flight} if flight else {}), "variants": variants})
 
 
 def soft(colour, inner=0.45):
     """A puff's gradient: full in the middle, nothing at the edge."""
     rgb, a = colour[:7], int(colour[7:9], 16)
     return [(0, colour), (inner, f"{rgb}{round(a * 0.72):02x}"), (1, f"{rgb}00")]
+
+
+def veil(colour):
+    """A gradient without a rim: it falls off evenly, so that shapes that overlap are one mass."""
+    rgb, a = colour[:7], int(colour[7:9], 16)
+    return [(at, f"{rgb}{round(a * part):02x}") for at, part in ((0, 1), (0.25, 0.86), (0.5, 0.5), (0.75, 0.15), (1, 0))]
 
 
 def rain_sets():
@@ -218,6 +226,9 @@ def snow_sets():
              [fill(1, ellipse(0, -0.6, 5.2)), fill(0, ellipse(0, 0, 4.8))], flake(8, 10, ())])
     sprites("snow.soft", "Soft Snow", ["snow"], [("Snow", soft("#ffffffff", 0.6))],
             [[fill(0, ellipse(0, 0, r))] for r in (7, 9.5, 12)])
+    sprites("snow.driven", "Driven Snow", ["snow"], [("Snow", veil("#ffffffff")), ("Core", "#ffffffe6")],
+            [[soft_ellipse(0, 0, 0, l / 2, w / 2, -90), fill(1, turned(tear(l * 0.5, w * 0.34), -90))]
+             for l, w in ((34, 12), (46, 14), (26, 10), (58, 15))], "along")
     sprites("snow.cartoon", "Cartoon Snow", ["snow", "hail"], [("Snow", "#ffffffff"), ("Outline", "#6f9cc4ff")],
             [[fill(1, blob(rng, r + 2, 8, 0.06)), fill(0, blob(rng, r, 8, 0.06))] for r in (9, 12, 7)])
 
@@ -241,11 +252,13 @@ def falling_sets():
              for a, b, r in ((0, 1, 15), (2, 0, 12), (1, 0, 10))])
     sprites("falling.petals", "Petals", every, [("Pink", "#f7a8c4ff"), ("Pale", "#fde0ebff"), ("Deep", "#e0709aff")],
             [[fill(a, petal(l, w)), fill(b, turned(petal(l * 0.6, w * 0.35), 0, -l * 0.12))]
-             for a, b, l, w in ((0, 1, 26, 14), (1, 0, 22, 13), (2, 0, 24, 12))])
+             for a, b, l, w in ((0, 1, 26, 14), (1, 0, 22, 13), (2, 0, 24, 12))], "tumbling")
     sprites("falling.leaves", "Autumn Leaves", every,
-            [("Rust", "#b5462aff"), ("Amber", "#e09a2bff"), ("Olive", "#8a8f3cff"), ("Vein", "#5e2f1cff")],
-            [[fill(c, leaf(l, w)), fill(3, turned(bar(l * 1.15, 1.2, 0.4), 0, -l * 0.05))]
-             for c, l, w in ((0, 34, 18), (1, 30, 17), (2, 32, 14), (1, 24, 15))])
+            [("Rust", "#cf5a33ff"), ("Amber", "#eba93cff"), ("Olive", "#b9bd58ff"), ("Vein", "#8f5d33ff")],
+            [[fill(c, leaf(l, w)),
+              # The stem behind the blade, then the vein from it almost to the point.
+              fill(3, poly([(-l * 0.74, w * 0.1), (-l * 0.72, w * 0.02), (-l * 0.48, -1.6), (l * 0.4, -0.3), (l * 0.4, 0.3), (-l * 0.48, 1.6)]))]
+             for c, l, w in ((0, 50, 29), (1, 45, 28), (2, 48, 23), (1, 37, 25))], "tumbling")
     sprites("falling.sweets", "Sweets", every,
             [("Red", "#e8394aff"), ("White", "#fff6f0ff"), ("Mint", "#58c9a1ff"), ("Yellow", "#ffcf40ff")],
             [[fill(a, poly([(-20, -8), (-10, 0), (-20, 8)]), poly([(20, -8), (10, 0), (20, 8)]), ellipse(0, 0, 11)),
@@ -257,8 +270,8 @@ def falling_sets():
               fill(2, ellipse(-rx * 0.25, 3, rx * 0.24, 5.5))] for rx in (13, 8.5, 3.4)])
     sprites("falling.confetti", "Confetti", [*every, "explosion"],
             [("Red", "#ff4d5eff"), ("Blue", "#3f8efcff"), ("Green", "#43c467ff"), ("Yellow", "#ffd23fff")],
-            [[fill(0, bar(16, 8))], [fill(1, ellipse(0, 0, 6))], [fill(2, poly([(-8, -6), (9, -4), (0, 9)]))],
-             [fill(3, zigzag(rng, 24, 6, 4))]])
+            [[fill(0, bar(32, 16))], [fill(1, ellipse(0, 0, 12))], [fill(2, poly([(-16, -12), (18, -8), (0, 18)]))],
+             [fill(3, zigzag(rng, 48, 12, 4))]], "tumbling")
     sprites("falling.hearts", "Hearts", [*every, "magic"], [("Red", "#e8324fff"), ("Pink", "#ff8fb0ff"), ("Shine", "#ffe3ebff")],
             [[fill(c, heart(r)), fill(2, turned(ellipse(0, 0, r * 0.2, r * 0.12), 40, -r * 0.5, r * 0.5))]
              for c, r in ((0, 13), (1, 11), (0, 9))])
@@ -281,6 +294,36 @@ def puffs(rng, count, width, height, lobes, colours):
     return out
 
 
+def streaks(rng, count, length, height, thick, lines):
+    """`count` groups of long thin veils, one behind the other, each fading out to its ends."""
+    out = []
+    for _ in range(count):
+        shapes = []
+        for k in range(lines):
+            half = length / 2 * rng.uniform(0.6, 1)
+            at = (k / max(lines - 1, 1) - 0.5) * height + rng.uniform(-0.12, 0.12) * height
+            shapes.append(soft_ellipse(0, rng.uniform(-1, 1) * (length / 2 - half), at, half, thick * rng.uniform(0.6, 1.2), rng.uniform(-1.5, 2.5)))
+        out.append(shapes)
+    return out
+
+
+def fir(x, base, h, w):
+    """A fir: a trunk, and four tiers that hang over each other."""
+    trunk = poly([(x - h * 0.028, base), (x + h * 0.028, base), (x + h * 0.02, base + h * 0.24), (x - h * 0.02, base + h * 0.24)])
+    tiers = []
+    for part, low, high in ((1, 0.14, 0.5), (0.8, 0.33, 0.68), (0.58, 0.52, 0.84), (0.36, 0.7, 1.0)):
+        r, y, top = w / 2 * part, base + h * low, base + h * high
+        tiers.append([[x, top], [x + r * 0.22, y + (top - y) * 0.45, x + r * 0.5, y + (top - y) * 0.2, x + r, y],
+                      [x + r * 0.45, y + h * 0.035, x - r * 0.45, y + h * 0.035, x - r, y],
+                      [x - r * 0.5, y + (top - y) * 0.2, x - r * 0.22, y + (top - y) * 0.45, x, top]])
+    return [trunk, *tiers]
+
+
+def one(colour, contours):
+    """Contours that overlap, as shapes of one colour: in a single shape they would cut holes."""
+    return [fill(colour, c) for c in contours]
+
+
 def drift_sets():
     """Fog and cloud: at least 20 variants a set."""
     both = ["fog", "cloud"]
@@ -295,28 +338,32 @@ def drift_sets():
             puffs(random.Random(24), 21, 420, 260, 2, 3))
     rng = random.Random(25)
     sprites("drift.rays", "Light Rays", both, [("Ray", soft("#fff4c878", 0.5))],
-            [[soft_ellipse(0, rng.uniform(-80, 80), 0, rng.uniform(260, 420), rng.uniform(14, 40), rng.uniform(58, 74))
-              for _ in range(rng.randrange(2, 4))] for _ in range(20)])
+            # One turn for all: the light of one far source falls in parallel.
+            [[soft_ellipse(0, (k - 0.5) * 130 + rng.uniform(-40, 40), 0, rng.uniform(420, 560), rng.uniform(14, 44), 64)
+              for k in range(rng.randrange(2, 4))] for _ in range(20)])
     rng = random.Random(26)
     trees = []
     for _ in range(20):
-        shapes, x = [], -260.0
-        while x < 250:
-            h, w = rng.uniform(150, 330), rng.uniform(34, 62)
-            tiers = [poly([(x - w * t, -120 + h * b), (x + w * t, -120 + h * b), (x, -120 + h * e)])
-                     for t, b, e in ((1, 0.08, 0.56), (0.78, 0.3, 0.78), (0.54, 0.54, 1.0))]
-            shapes.append(fill(rng.randrange(2), poly([(x - 4, -120), (x + 4, -120), (x + 4, -120 + h * 0.1), (x - 4, -120 + h * 0.1)]), *tiers))
-            x += rng.uniform(44, 88)
+        # Three rows, the farther the paler and the smaller, on ground that runs through under all of them.
+        shapes = []
+        for colour, count, high, low in ((0, 3, 255, 34), (1, 2, 305, 16), (2, 1, 360, 0)):
+            for k in range(count):
+                h = high * rng.uniform(0.82, 1.08)
+                x = ((k + 0.5) / count - 0.5) * 520 + rng.uniform(-60, 60)
+                shapes += one(colour, fir(max(-190, min(190, x)), -50 + low, h, h * rng.uniform(0.46, 0.58)))
+            # What is farther stands higher in the picture: the ground goes down behind what is nearer.
+            top = [(-285 + 570 * i / 8, -12 + low + rng.uniform(-7, 7)) for i in range(9)]
+            shapes.append(fill(colour, poly([(-285, -420), *top, (285, -420)])))
         trees.append(shapes)
-    sprites("drift.forest", "Forest", both, [("Far", "#3d5a52ff"), ("Near", "#26403aff")], trees)
+    sprites("drift.forest", "Forest", both, [("Far", "#7fa094ff"), ("Middle", "#4c7466ff"), ("Near", "#274239ff")], trees)
     rng = random.Random(27)
     bushes = []
     for _ in range(20):
         shapes = []
-        for c in (1, 0):
-            for k in range(5):
-                x = (k - 2) * rng.uniform(52, 70)
-                shapes.append(fill(c, turned(blob(rng, rng.uniform(48, 78), 10, 0.12), 0, x, rng.uniform(-22, 10) + c * 20)))
+        for c, y, r in ((1, 62, 92), (0, 20, 84), (1, -40, 70)):
+            for k in range(4):
+                x = (k - 1.5) * 108 + rng.uniform(-16, 16)
+                shapes.append(fill(c, turned(blob(rng, r * rng.uniform(0.82, 1.12), 11, 0.1), 0, x, y + rng.uniform(-20, 20))))
         bushes.append(shapes)
     sprites("drift.bushes", "Bushes", both, [("Green", "#5b8f46ff"), ("Dark", "#3f6b34ff")], bushes)
 
@@ -333,7 +380,13 @@ def drift_sets():
     rng = random.Random(29)
     sprites("cloud.storm", "Storm Clouds", ["cloud"], [("Cloud", "#6f7885ff"), ("Shade", "#474f5cff")],
             [cumulus(rng, rng.uniform(400, 620), rng.uniform(130, 200), 0, 1) for _ in range(20)])
-    sprites("cloud.wisps", "Wisps", both, [("Wisp", soft("#ffffffa0", 0.5))], puffs(random.Random(30), 20, 720, 70, 4, 1))
+    rng = random.Random(29)
+    sprites("cloud.night", "Night Clouds", ["cloud"], [("Cloud", "#4a5878ff"), ("Shade", "#2b3550ff")],
+            [cumulus(rng, rng.uniform(320, 520), rng.uniform(110, 170), 0, 1) for _ in range(20)])
+    sprites("cloud.wisps", "Wisps", both, [("Wisp", veil("#ffffffb4"))], streaks(random.Random(30), 20, 820, 90, 13, 4))
+    sprites("drift.veils", "Mist Veils", both, [("Mist", veil("#eef3f680"))], streaks(random.Random(31), 20, 980, 150, 54, 2))
+    sprites("drift.haze", "Haze", both, [("Haze", veil("#e8eef24c")), ("Shade", veil("#c9d3dc46"))],
+            puffs(random.Random(32), 20, 660, 300, 3, 2))
 
 
 def eruption_sets():
@@ -421,10 +474,11 @@ def fire_sets():
     sprites("fire.flames", "Flames", ["fire"], [("Red", "#e8431cf0"), ("Orange", "#ff8a1ff0"), ("Yellow", "#ffe066ff")],
             [[fill(0, flame(h, w, l)), fill(1, turned(flame(h, w, l), 0, 0, -h * 0.04, 0.72)),
               fill(2, turned(flame(h, w, l), 0, 0, -h * 0.09, 0.4))] for h, w, l in ((120, 70, 8), (96, 60, -10), (140, 74, 3))])
-    sprites("fire.smoke", "Smoke Puffs", ["fire", "eruption", "explosion"], [("Smoke", soft("#6b6f75c8")), ("Light", soft("#a3a7ac96"))],
-            [[fill(0, ellipse(0, 0, r, r * 0.92)), fill(1, ellipse(-r * 0.25, r * 0.25, r * 0.6))] for r in (40, 32, 48)])
+    sprites("fire.smoke", "Smoke Puffs", ["fire", "eruption", "explosion"], [("Smoke", veil("#777b818c")), ("Light", veil("#9a9ea36e"))],
+            [[fill(c, ellipse(0, 0, r, r * 0.9)), fill(c, ellipse(r * 0.35 * side, r * 0.3, r * 0.7))]
+             for c, r, side in ((0, 80, 1), (1, 70, -1), (0, 92, -1))], "rising")
     sprites("fire.sparks", "Sparks", ["fire", "explosion", "eruption"], [("Spark", "#ffb43cff"), ("Core", "#fff6ccff")],
-            flying([[fill(0, tear(l, w)), fill(1, tear(l * 0.6, w * 0.45))] for l, w in ((22, 4), (15, 3.4), (30, 4))]))
+            flying([[fill(0, tear(l, w)), fill(1, tear(l * 0.6, w * 0.45))] for l, w in ((22, 4), (15, 3.4), (30, 4))]), "along")
 
 
 def celestial_sets():

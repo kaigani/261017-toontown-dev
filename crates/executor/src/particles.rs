@@ -60,6 +60,14 @@ impl Sprites {
         }
     }
 
+    /// How they fly: a set says it, a person's drawings fly as the type has it.
+    pub(crate) const fn flight(&self) -> engine::Flight {
+        match self {
+            Self::Set(s) => s.flight(),
+            Self::Drawings(_) => engine::Flight::Type,
+        }
+    }
+
     /// The drawing a variant is, when it is one.
     pub(crate) fn drawing(&self, variant: u32) -> Option<String> {
         match self {
@@ -219,7 +227,7 @@ pub(crate) fn of_block(
 ) -> Option<(Arc<engine::Block>, Sprites)> {
     let kind = b.kind()?;
     let sprites = sprites_of(doc, e, node, b, kind);
-    Some((Arc::new(input(b, kind, index, sprites.count())), sprites))
+    Some((Arc::new(input(b, kind.flying(sprites.flight()), index, sprites.count())), sprites))
 }
 
 /// A block's particles at a frame, in birth order, and for a shatter the picture that breaks and its pieces.

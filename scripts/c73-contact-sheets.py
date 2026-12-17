@@ -1,9 +1,9 @@
 """Contact sheets of every built-in particle preset at three frames (M7 C7.3a; hand script reviews/manual/M7/C7.3-particles.md).
 
-Usage: python scripts/c73-contact-sheets.py <output folder>
+Usage: python scripts/c73-contact-sheets.py <output folder> [types]
 
 Runs the release example `c73_presets` into a fresh temporary folder and writes one JPEG a particle type: two presets a row,
-each at frames 6, 24 and 60 of its block, under its number and name. Needs Pillow.
+each at frames 6, 24 and 60 of its block, under its number and name. `types` names some of the types, with commas between. Needs Pillow.
 """
 import subprocess
 import sys
@@ -39,13 +39,13 @@ def sheet(folder: Path, out: Path) -> int:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         print(__doc__)
         return 2
     out = Path(sys.argv[1]).resolve()
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tt-c73-") as work:
-        run = ["cargo", "run", "--release", "-j", "4", "-p", "tt-executor", "--example", "c73_presets", "--", work]
+        run = ["cargo", "run", "--release", "-j", "4", "-p", "tt-executor", "--example", "c73_presets", "--", work, *sys.argv[2:]]
         subprocess.run(run, cwd=ROOT, check=True)
         for folder in sorted(p for p in Path(work).iterdir() if p.is_dir()):
             file = out / f"{folder.name}.jpg"

@@ -55,6 +55,13 @@ pub(super) fn aged(s: &Step, rng: &mut Rng) -> u32 {
     rng.below(u32::try_from(s.life / 4).unwrap_or(0) + 1)
 }
 
+/// A turn and a spin by chance, for a sprite that tumbles.
+pub(super) fn tumble(p: Particle, spin: f64, rng: &mut Rng) -> Particle {
+    let rotation = rng.range(0.0, 360.0);
+    let spin = rng.range(-spin, spin);
+    Particle { rotation, spin, ..p }
+}
+
 pub(super) fn floor(s: &Step, friction: f64, rest: f64, most: u32) -> Action {
     Action::Bounce {
         surface: Domain::Plane { point: [0.0, s.block.floor, 0.0], normal: [0.0, 1.0, 0.0] },
@@ -84,6 +91,6 @@ pub(super) fn ends(s: &Step, rest: u32, streak: bool, top: bool) -> [Action; 4] 
         Action::Move { streak },
         Action::Expire(s.life),
         Action::Remove { domain: Domain::Box(min, max), inside: false },
-        Action::Settle(if s.block.fade { LANDING_FADE } else { rest }),
+        Action::Settle(s.block.lying() + if s.block.fade { LANDING_FADE } else { rest }),
     ]
 }
