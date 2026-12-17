@@ -463,6 +463,17 @@ async def fullscreen_probe(t):
         rows.append(row);t.check('F11 from '+str(state),samples[-1]['fullScreen']==(not state) and samples[-1]['mark']==(not state),row)
     t.rec('fullscreenProbe',rows)
 
+@contextlib.asynccontextmanager
+async def second_agent(t):
+    disc=json.loads((RUNTIME/f'step{t.n:02}'/'discovery.json').read_text())
+    async with contextlib.AsyncExitStack() as stack:
+        client=await stack.enter_async_context(L.e.httpx2.AsyncClient(headers={'Authorization':'Bearer '+disc['token']},timeout=60))
+        streams=await stack.enter_async_context(L.e.streamable_http_client(disc['endpoint'],http_client=client))
+        from mcp import types
+        async def roots(ctx):return types.ListRootsResult(roots=[types.Root(uri=Path(__file__).resolve().parents[2].as_uri(),name='review')])
+        session=await stack.enter_async_context(L.e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await session.initialize()
+        yield D.Table(session,None,RUNTIME,RUNTIME)
+
 async def step8(t):
     fx=await effect(t,'blur',{'radius':10})
     preset=next(p for p in (await t.c('fx.preset.list',{}))['presets'] if p['effectType']=='blur' and p['source']=='builtin')
@@ -553,24 +564,30 @@ async def step8(t):
     t.rec('nativeMarkSweep',sweep)
 
 async def step9(t):
-    await setup_ab(t)
+    fx=await setup_ab(t)
     await t.c('project.open',{'path':str(RUNTIME/'A.animpkg'),'onUnsaved':'save'})
+    parent=fx['blur']
+    for _ in range(6):
+        parent=(await t.c('fx.create',{'type':'blur','childIds':[parent],'duration':24,'params':{'radius':36}}))['effectIds'][0]
+    await t.c('project.save',{})
     t.js('window.__reviewTicks=[];window.__reviewTicking=true;(()=>{let prev=performance.now();function tick(now){if(!window.__reviewTicking)return;window.__reviewTicks.push(now-prev);prev=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)})()')
     render_time={}
     async def large_render():
         answer=await t.c('render.frame.run',{'frame':4,'width':8000,'output':'file','path':str(RUNTIME/'large.png'),'onConflict':'overwrite'})
         render_time['answered']=time.perf_counter()
         return answer
-    task=asyncio.create_task(large_render())
-    await asyncio.sleep(.04)
-    start=time.perf_counter();await t.c('project.open',{'path':str(RUNTIME/'B.animpkg'),'onUnsaved':'save'});open_time=time.perf_counter();opened=open_time-start
-    # A second caller must be answered during any replacement work.
-    responses=[]
-    while not task.done():
-        start=time.perf_counter();await t.c('app.state.get',{});responses.append(time.perf_counter()-start);await asyncio.sleep(.05)
-    answer=await task;t.rec('largeAnswer',answer)
+    async with second_agent(t) as opener:
+        task=asyncio.create_task(large_render())
+        await asyncio.sleep(.04)
+        start=time.perf_counter();await opener.cmd('project.open',{'path':str(RUNTIME/'B.animpkg'),'onUnsaved':'fail'});open_time=time.perf_counter();opened=open_time-start
+        # A second caller must be answered during any replacement work.
+        responses=[]
+        while not task.done():
+            start=time.perf_counter();await opener.cmd('app.state.get',{});responses.append(time.perf_counter()-start);await asyncio.sleep(.05)
+        answer=await task;t.rec('largeAnswer',answer)
     ticks=t.js('window.__reviewTicking=false;window.__reviewTicks')
     t.rec('largeResponsiveness',{'openSeconds':opened,'renderAfterOpen':render_time['answered']>=open_time,'longestFrameMs':max(ticks),'longestStateReadSeconds':max(responses,default=0),'samples':len(responses),'timingsIndicative':'Another checkout may compile on this machine.'})
+    if render_time['answered']<open_time:raise RuntimeError('The large render completed before the opening; replacement was not exercised.')
     await t.c('render.frame.run',{'frame':4,'width':640,'output':'file','path':str(RUNTIME/'B-small.png'),'onConflict':'overwrite'})
     large=Image.open(RUNTIME/'large.png').convert('RGB');small=Image.open(RUNTIME/'B-small.png').convert('RGB');a=np.asarray(large.resize(small.size,Image.Resampling.LANCZOS),dtype=np.int16);b=np.asarray(small,dtype=np.int16);mask=old.inner_mask(b)
     diff=np.abs(a-b).max(axis=2);t.rec('largePixels',{'dimensions':list(large.size),'worstInterior':int(diff[mask].max()),'over6':int((diff[mask]>6).sum())})
