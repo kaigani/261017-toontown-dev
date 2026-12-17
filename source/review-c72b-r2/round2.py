@@ -21,6 +21,10 @@ def thin_way(a,b):
     return (rest<=2)&(share>.02)
 
 async def capture(t, view):
+    if view not in VIEWS:
+        r=t.rect(view)
+        clip={k:r[k] for k in ('x','y','width','height')}
+        return base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png','clip':{**clip,'scale':1}})['result']['data'])
     return D.c42.png_of(await L.e.run_cmd(t.t.s, 'inspect.screenshot', {'target': view}))
 
 async def show(t, view):
@@ -437,7 +441,7 @@ async def cache_probes(t):
             b=Image.open(io.BytesIO(base64.b64decode(drawing['thumbnail']))).convert('RGBA')
             t.check(dest+' frame '+str(frame)+' Cells thumbnail matches renderer',a.size==b.size and a.tobytes()==b.tobytes())
             hashes[dest+str(frame)]=hashlib.sha256(a.tobytes()).hexdigest()
-        await asyncio.sleep(.5);before=await capture(t,'xsheet')
+        await t.c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.5);before=await capture(t,'xsheet')
         await t.c('window.panel.set',{'panelId':'xsheet','visible':False});await t.c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.6)
         after=await capture(t,'xsheet');t.check(dest+' Sheet thumbnails match fresh panel',before==after)
         sheets[dest]=hashlib.sha256(before).hexdigest()
@@ -463,6 +467,35 @@ async def fullscreen_probe(t):
         row={'initial':state,'before':before['fullScreen'],'nativeEnabled':D.native_enabled(path),'foreground':int(D.u32.GetForegroundWindow()),'expectedHandle':int(t.handle),'samples':samples,'calls':[x for x in t.page.calls[start:] if x.get('command')=='window.fullScreen.set']}
         rows.append(row);t.check('F11 from '+str(state),samples[-1]['fullScreen']==(not state) and samples[-1]['mark']==(not state),row)
     t.rec('fullscreenProbe',rows)
+
+async def remaining_menu_marks(t):
+    path=['Window','Panels','Camera View']
+    await show(t,'drawingView')
+    for value in (True,False,True):
+        await t.c('window.panel.set',{'panelId':'cameraView','visible':value});await asyncio.sleep(.4)
+        t.check('Camera native agent '+str(value),D.native_checked(path)==value)
+    t.click('tab.cameraView.hide');await asyncio.sleep(.4);t.check('Camera native palette',D.native_checked(path)==False)
+    await t.c('keymap.set',{'commandId':'window.panel.set','params':{'panelId':'cameraView','visible':True},'keys':'F9','onConflict':'override','replaceExisting':True});await asyncio.sleep(.3)
+    L.key(0x78,h=t.handle);await asyncio.sleep(.5);t.check('Camera native assigned key',D.native_checked(path)==True)
+    names=['Default','Staging','Drawing','Focused drawing']
+    async def marks(name,route):
+        await asyncio.sleep(.5)
+        got={n:D.native_checked(['Window','Workspace',n]) for n in names}
+        t.check(route+' workspace '+name,all(v==(n==name) for n,v in got.items()),got)
+    for name in names:
+        await t.c('workspace.select',{'name':name});await marks(name,'agent')
+    for name in names:
+        layout=await t.c('workspace.get',{});layout['mainToolbar']={'visible':True,'items':['workspaceList']}
+        await t.c('workspace.layout.set',{'layout':layout});await asyncio.sleep(.4)
+        ident='mainToolbar.workspaceList'
+        moves=t.js('(()=>{let e='+t.q(ident)+';return [...e.options].findIndex(o=>o.value==='+json.dumps(name)+')-e.selectedIndex})()')
+        t.click(ident)
+        for _ in range(abs(moves)):L.key(0x28 if moves>0 else 0x26,h=t.handle)
+        L.key(0x0d,h=t.handle);await marks(name,'palette')
+    for name in names:
+        await t.c('keymap.set',{'commandId':'workspace.select','params':{'name':name},'keys':'F9','onConflict':'override','replaceExisting':True});await asyncio.sleep(.4)
+        L.key(0x78,h=t.handle);await marks(name,'assigned key')
+    await t.c('keymap.reset',{'all':True})
 
 @contextlib.asynccontextmanager
 async def second_agent(t):
@@ -650,4 +683,5 @@ async def run_case(t,n):
     elif n==88:await fullscreen_probe(t)
     elif n==110:
         fx=await effect(t,'blur');await colour_over_effect(t,fx)
+    elif n==81:await remaining_menu_marks(t)
     else:raise RuntimeError('round 2 step not yet implemented '+str(n))
