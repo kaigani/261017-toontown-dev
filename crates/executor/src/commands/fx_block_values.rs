@@ -385,7 +385,7 @@ pub(crate) fn set(
     clamped: &mut Vec<String>,
 ) -> Result<bool, CommandError> {
     if !values.keyed.is_empty() || !matches!(how, Where::Frame(_)) {
-        at.open.block()?.known()?;
+        at.open.block()?.type_here()?;
     }
     fx_block::apply_fixed(&mut at.open, &values.fixed, &values.pointer, clamp, clamped)?;
     let made = write(at.open.block_mut()?, &values.keyed, how);

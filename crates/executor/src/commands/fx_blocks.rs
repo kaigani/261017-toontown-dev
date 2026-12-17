@@ -162,7 +162,7 @@ impl Block {
     ///
     /// # Errors
     /// `doc.unknownValue` for a type this version does not know: what its values mean is not this one's to say.
-    pub(crate) fn known(&self) -> Result<ParticleType, CommandError> {
+    pub(crate) fn type_here(&self) -> Result<ParticleType, CommandError> {
         self.ty.known().ok_or_else(|| {
             CommandError::with_details(
                 "doc.unknownValue",

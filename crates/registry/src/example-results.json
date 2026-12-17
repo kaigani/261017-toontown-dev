@@ -12165,8 +12165,8 @@
     {
       "title": "Every effect type with its parameters",
       "resultDigest": {
-        "bytes": 51087,
-        "sha256": "9a8d320ad8d00d8410aadfffb89ecc4960138637652922f457f111c092cdf1db"
+        "bytes": 51153,
+        "sha256": "cd0d38d1a9415c56bd5a221d426fdd250718454ae1c599a53ef1709febf3d15e"
       },
       "varies": []
     },
@@ -13922,6 +13922,7 @@
         "maxInlineBytes": 8388608,
         "maxWidth": 8192,
         "maxHeight": 8192,
+        "maxBatchParticleSteps": 3000000,
         "formats": [
           "png",
           "jpeg",

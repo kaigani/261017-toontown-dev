@@ -1356,6 +1356,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.block.add` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.block.add` | `fx.wrongType` | parameter | the effect the caller names is of another type than the command takes |  |
 | `fx.block.defaults.apply` | `cell.frameOutOfRange` | unreachable | the defaults move no block |  |
+| `fx.block.defaults.apply` | `doc.unknownValue` | parameter | the block the caller names is of a particle type this version does not know |  |
 | `fx.block.defaults.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.block.defaults.apply` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
 | `fx.block.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
@@ -1367,12 +1368,14 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.block.remove` | `fx.notFound` | precheck | the current element is not an effect (or the block or effect the caller names does not exist) | refuse: element {} · pass: snow-two-blocks {} |
 | `fx.block.remove` | `fx.wrongType` | precheck | the current element is an effect without blocks | refuse: blur-current {} · pass: snow-two-blocks {} |
 | `fx.block.seed.set` | `cell.frameOutOfRange` | unreachable | a seed moves no block |  |
+| `fx.block.seed.set` | `doc.unknownValue` | parameter | the block the caller names is of a particle type this version does not know |  |
 | `fx.block.seed.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.block.seed.set` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
 | `fx.block.seed.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.block.seed.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.block.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.block.set` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
+| `fx.block.set` | `doc.unknownValue` | parameter | the block the caller names is of a particle type this version does not know |  |
 | `fx.block.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.block.set` | `fx.notFound` | parameter | the effect, block or sprite set the caller names does not exist |  |
 | `fx.block.set` | `fx.spriteSetIncompatible` | parameter | the sprite set the caller names is not for the particle type |  |
@@ -1390,6 +1393,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `fx.create` | `cell.frameOutOfRange` | parameter | the span the caller gives passes the longest scene |  |
 | `fx.create` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `fx.create` | `doc.unknownValue` | unreachable | the blocks a call makes are of the types this version knows |  |
 | `fx.create` | `element.countOutOfRange` | parameter | the count is out of range |  |
 | `fx.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
 | `fx.create` | `element.nameTooLong` | parameter | the name is too long |  |
@@ -1411,6 +1415,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.get` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.get` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
 | `fx.keyframe.add` | `anim.notFound` | parameter | the element the caller names does not exist |  |
+| `fx.keyframe.add` | `doc.unknownValue` | parameter | the block the caller names is of a particle type this version does not know |  |
 | `fx.keyframe.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.keyframe.add` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.keyframe.add` | `fx.notFound` | parameter | the element the caller names is not an effect |  |
@@ -1455,6 +1460,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.params.set` | `anim.frameInvalid` | parameter | a frame the caller gives is outside 1 to 100000 (the current frame is always inside) |  |
 | `fx.params.set` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.params.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.params.set` | `doc.unknownValue` | parameter | the block the caller names is of a particle type this version does not know |  |
 | `fx.params.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.params.set` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.params.set` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |
@@ -1485,6 +1491,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.apply` | `fx.variantInvalid` | parameter | the caller names no variant of the particle type |  |
 | `fx.preset.create` | `anim.notFound` | parameter | the element the caller names does not exist |  |
 | `fx.preset.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `fx.preset.create` | `doc.unknownValue` | parameter | the block the caller names is of a particle type this version does not know |  |
 | `fx.preset.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `fx.preset.create` | `fx.frameOutsideSpan` | parameter | a frame the caller gives is outside the effect's span |  |
 | `fx.preset.create` | `fx.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer) |  |

@@ -1007,14 +1007,14 @@ pub(crate) fn apply_fixed(
 ) -> Result<(), CommandError> {
     // The frames of a block are its effect's; the rest of it belongs to a type that this version knows.
     let own = |name: &str| !matches!(name, "simulationStart" | "firstFrame" | "duration");
-    let ty = if values.keys().any(|k| own(k)) { Some(open.block()?.known()?) } else { open.block()?.ty.known() };
+    let ty = if values.keys().any(|k| own(k)) { Some(open.block()?.type_here()?) } else { open.block()?.ty.known() };
     let most = ty.map_or(u32::MAX, cap);
     let mut frames: BTreeMap<&str, i64> = BTreeMap::new();
     let mut fixed = to_json(&open.block()?.fixed)?;
     for (name, v) in values {
         let at = format!("{pointer}/{}", tt_model::pointer::escape(name));
         if name == "spriteSetId" {
-            let ty = open.block()?.known()?;
+            let ty = open.block()?.type_here()?;
             open.block_mut()?.sprites = sprite_set(v, ty, &at)?;
             continue;
         }
@@ -1153,7 +1153,7 @@ pub(crate) fn fx_block_seed_set(cx: &mut Cx, p: SeedSetParams) -> Result<SeedRes
         }
         None => new_seed(cx)?,
     };
-    open.block()?.known()?;
+    open.block()?.type_here()?;
     open.block_mut()?.seed = seed;
     store(cx, &open.effect, &open.blocks)?;
     Ok(SeedResult { seed })
@@ -1190,7 +1190,7 @@ pub(crate) struct DefaultsParams {
 )]
 pub(crate) fn fx_block_defaults_apply(cx: &mut Cx, p: DefaultsParams) -> Result<BlockResult, CommandError> {
     let mut open = open_block(cx, &p.block_id, "/blockId")?;
-    open.block()?.known()?;
+    open.block()?.type_here()?;
     let kind = open.block()?.kind().ok_or_else(|| internal("a block's kind"))?;
     load(&mut open, kind)?;
     let seed = if p.keep_seed { None } else { Some(new_seed(cx)?) };

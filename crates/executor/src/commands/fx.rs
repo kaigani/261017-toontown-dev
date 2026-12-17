@@ -797,7 +797,7 @@ pub(crate) fn fx_keyframe_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyR
     if in_blocks(cx, &p.effect_id)? {
         let mut at = block::At::find(cx, &p.effect_id, p.block_id.as_deref(), Some(p.frame))?;
         let t = at.key(false)?;
-        at.open.block()?.known()?;
+        at.open.block()?.type_here()?;
         let (removed, now_static) = block::remove_key(at.open.block_mut()?, t);
         super::fx_block::store(cx, &at.open.effect, &at.open.blocks)?;
         return Ok(KeyRemoved { removed, now_static });
