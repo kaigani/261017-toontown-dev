@@ -457,6 +457,9 @@ def type_path(path) -> None:
         time.sleep(0.25)
         field = file_name_field()
         if field is None:
+            cls = ctypes.create_unicode_buffer(128)
+            u32.GetClassNameW(wintypes.HWND(u32.GetForegroundWindow()), cls, 128)
+            print(f"note no file dialog to read the path back from: in front is a window of class {cls.value!r}", flush=True)
             return
         got = ctypes.create_unicode_buffer(1024)
         u32.SendMessageW(wintypes.HWND(field), 0x000D, wintypes.WPARAM(1024), got)  # WM_GETTEXT
