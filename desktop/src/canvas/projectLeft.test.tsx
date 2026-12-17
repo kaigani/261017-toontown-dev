@@ -11,7 +11,7 @@ import { canvasLaunch } from './launch';
 import fixture from './testdata/scene/valid/drawing-1.1.json';
 import type { FrameInput } from './renderer';
 
-const seen = vi.hoisted(() => ({ last: null as unknown }));
+const seen = vi.hoisted(() => ({ last: null }));
 
 // No graphics device in jsdom: a back end that keeps what the last frame was asked to draw.
 vi.mock('./backend', async (original) => ({
@@ -214,7 +214,11 @@ describe('a canvas leaves its project (G-49)', () => {
   it('a stroke committed at a high revision, then a project at a low one: the stroke leaves with its project', async () => {
     const v = await view(1, 20);
     const empty = ink();
-    v.answers({ ...(ok({ commands: [] }) as object), undo: { stepId: 'u1', label: 'Brush' }, documentRev: 50 });
+    v.answers({
+      ...(ok({ commands: [] }) as object),
+      undo: { stepId: 'u1', label: 'Brush' },
+      documentRev: 50,
+    });
     fireEvent.pointerDown(v.canvas, at(40, 0, 1));
     fireEvent.pointerMove(v.canvas, at(80, -1, 1));
     fireEvent.pointerMove(v.canvas, at(120, -1, 1));
