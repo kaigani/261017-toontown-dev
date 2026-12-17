@@ -247,3 +247,77 @@ fn an_unknown_block_without_frames_is_given_them() {
     let now = saved(&h, &dir, "Framed");
     assert_eq!(now[1]["static"], json!({ "volume": 3, "firstFrame": 25, "duration": 24 }));
 }
+
+/// G-57 item 3: a particle effect without a block gets one of its default type over its bar, by name, and the same one
+/// each time the file is opened. It is as one the Timeline makes.
+#[test]
+fn an_effect_without_blocks_is_given_one() {
+    let dir = c13_support::tmp();
+    for (n, none) in [Some(json!([])), Some(Value::Null), None].into_iter().enumerate() {
+        let folder = project(&dir, |v| {
+            let v = v.as_object_mut().unwrap();
+            v.remove("blocks");
+            v.extend(none.map(|b| ("blocks".to_owned(), b)));
+            v.insert("start".into(), json!(5));
+            v.insert("duration".into(), json!(30));
+        });
+        let seeds: Vec<Value> = (0..2)
+            .map(|_| {
+                let (h, issues) = open(&dir, &folder);
+                assert_eq!(issues.len(), 1, "{issues:?}");
+                assert_eq!(
+                    (&issues[0]["code"], &issues[0]["severity"]),
+                    (&json!("doc.schemaViolation"), &json!("error"))
+                );
+                assert_eq!(issues[0]["objectId"], effect_id(&h));
+                assert!(ok(&h, "doc.loadReport.get", json!({}))["repairedCount"].as_u64() >= Some(1));
+                let now = saved(&h, &dir, "Given");
+                let blocks = ok(&h, "fx.get", json!({ "effectId": SNOW }))["blocks"].clone();
+                assert_eq!((blocks.as_array().unwrap().len(), &blocks[0]["type"]), (1, &json!("rain")));
+                // As a new one of the type, but for its identity.
+                let made = effect(&h, "natureParticles", json!({ "startFrame": 5, "duration": 30 }));
+                let new = saved_of(&h, &dir, "New", &made);
+                let mut same = new[0].clone();
+                same["id"] = now[0]["id"].clone();
+                same["seed"] = now[0]["seed"].clone();
+                assert_eq!(now, [same]);
+                assert!(
+                    ok(&h, "fx.particles.get", json!({ "effectId": SNOW, "frame": 20 }))["count"].as_u64() > Some(9)
+                );
+                std::fs::remove_dir_all(dir.join("Given.animpkg")).unwrap();
+                std::fs::remove_dir_all(dir.join("New.animpkg")).unwrap();
+                now[0]["seed"].clone()
+            })
+            .collect();
+        assert_eq!(seeds[0], seeds[1], "case {n}");
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+}
+
+/// G-57 item 4: an unknown sprite set is kept, named as the project opens, and the type's own is drawn.
+#[test]
+fn an_unknown_sprite_set_is_kept_and_named() {
+    let dir = c13_support::tmp();
+    let seen = |set: Value| {
+        let folder = project(&dir, |v| {
+            v["blocks"][0]["spriteSetId"] = set.clone();
+            v["blocks"][0]["static"]["maxParticles"] = json!(500);
+        });
+        let (h, issues) = open(&dir, &folder);
+        assert_eq!(saved(&h, &dir, "Kept")[0]["spriteSetId"], set);
+        let frame = json!({ "sceneId": INTRO, "frame": 12, "width": 160, "height": 90 });
+        let picture = ok(&h, "render.frame.run", frame)["data"].clone();
+        drop(h);
+        std::fs::remove_dir_all(dir.join("Kept.animpkg")).unwrap();
+        std::fs::remove_dir_all(&folder).unwrap();
+        (issues, picture)
+    };
+    let (issues, odd) = seen(json!("builtin.sprites.missing"));
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    let d = &issues[0]["details"];
+    assert_eq!((&d["pointer"], &d["value"]), (&json!("/blocks/0/spriteSetId"), &json!("builtin.sprites.missing")));
+    let (none, own) = seen(Value::Null);
+    assert!(none.is_empty() && odd == own);
+    let (none, other) = seen(json!("builtin.sprites.falling.hearts"));
+    assert!(none.is_empty() && odd != other, "the control");
+}

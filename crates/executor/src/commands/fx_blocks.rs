@@ -8,12 +8,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value, json};
-use tt_fx::types::{Defaults, Kind};
+use tt_fx::types::Kind;
 use tt_model::Id;
 use tt_model::document::{Document, EntryKey};
-use tt_model::entities::effect::{
-    BlockStatic, DYNAMIC_PARAMS, DynamicParam, FrameValue, ParticleBackground, ParticleBlock, ParticleType, StoredType,
-};
+use tt_model::entities::effect::{BlockStatic, DynamicParam, FrameValue, ParticleBlock, ParticleType, StoredType};
 use tt_registry::CommandError;
 
 use super::timing::{internal, to_json};
@@ -52,12 +50,6 @@ pub(crate) enum Changed {
     Index,
 }
 
-fn constants(d: &Defaults) -> [f64; 8] {
-    let v = &d.values;
-    let [ew, ns, fb] = v.direction;
-    [v.intensity, v.scale, v.bounciness, v.speed_min, v.speed_max, ew, ns, fb]
-}
-
 impl Block {
     /// A new block of a kind with its defaults.
     pub(crate) fn new(id: Id, kind: Kind, seed: u32, first: u32, duration: u32) -> Self {
@@ -68,19 +60,7 @@ impl Block {
             preset: None,
             seed,
             sprites: None,
-            fixed: BlockStatic {
-                background: ParticleBackground::Transparent,
-                simulation_start: first as i32,
-                first_frame: first,
-                duration,
-                max_particles: 0,
-                lifetime_frames: 0,
-                fade: false,
-                area_width: 0.0,
-                area_height: 0.0,
-                area_depth: 0.0,
-                floor_level: 0.0,
-            },
+            fixed: kind.fixed(first, duration, first as i32),
             dynamic: BTreeMap::new(),
             rest: Map::from_iter([("rev".to_owned(), json!(0))]),
             unknown: None,
@@ -91,31 +71,13 @@ impl Block {
 
     /// Takes a kind with its defaults: everything but the block's frames, its seed and its identity.
     pub(crate) fn load_defaults(&mut self, kind: Kind) {
-        let d = kind.defaults();
         self.ty = kind.ty().into();
         self.unknown = None;
         self.variant = kind.variant().map(str::to_owned);
         self.preset = None;
         self.sprites = None;
-        let [width, height, depth] = d.area;
-        self.fixed = BlockStatic {
-            background: ParticleBackground::Transparent,
-            simulation_start: self.fixed.simulation_start,
-            first_frame: self.fixed.first_frame,
-            duration: self.fixed.duration,
-            max_particles: d.max_particles,
-            lifetime_frames: d.lifetime,
-            fade: d.fade,
-            area_width: width,
-            area_height: height,
-            area_depth: depth,
-            floor_level: d.floor,
-        };
-        self.dynamic = DYNAMIC_PARAMS
-            .iter()
-            .zip(constants(&d))
-            .map(|((name, _, _), value)| ((*name).to_owned(), DynamicParam::Value { value }))
-            .collect();
+        self.fixed = kind.fixed(self.fixed.first_frame, self.fixed.duration, self.fixed.simulation_start);
+        self.dynamic = kind.dynamic();
     }
 
     /// A stored block.

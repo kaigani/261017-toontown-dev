@@ -8,11 +8,14 @@ mod falling;
 mod fire;
 mod magic;
 mod shatter;
+mod stored;
 mod thrown;
 
 use tt_model::entities::effect::ParticleType;
 
 use crate::engine::{Rule, Values};
+
+pub use stored::{SPRITE_SETS, first_type};
 
 /// A block's fixed parameters by default (06 §3.8.3).
 #[derive(Debug, Clone, Copy, PartialEq)]

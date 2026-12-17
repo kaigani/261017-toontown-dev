@@ -179,6 +179,13 @@ mod tests {
 
     /// 06 §3.8.5: at least 3 variants a set, 20 for fog and cloud, each with colours of its own; every type and variant
     /// has a set, and no id is used twice.
+    /// The loader knows the sets by their names.
+    #[test]
+    fn the_names_of_the_sets_are_the_engines() {
+        let ids: Vec<&str> = sets().iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, tt_fx::types::SPRITE_SETS);
+    }
+
     #[test]
     fn every_set_is_whole() {
         assert!(sets().len() >= 40, "{}", sets().len());

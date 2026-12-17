@@ -13,7 +13,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::{Map, Value, json};
-use tt_fx::types::Kind as ParticleKind;
+use tt_fx::types::{Kind as ParticleKind, SPRITE_SETS, first_type};
 use tt_model::document::{Document, DocumentParts, EntryKey, Severity, slots_of};
 use tt_model::entities::drawing::{Drawing, DrawingBank};
 use tt_model::entities::effect::{ParticleType, is_unknown_block};
@@ -690,6 +690,7 @@ impl Work {
                     item.value.clone()
                 };
                 let expected = item.value.get("type").and_then(Value::as_str) == Some(kind.as_str());
+                self.fill_empty_blocks(&mut item);
                 self.frame_unknown_blocks(&mut item);
                 let result = if expected {
                     self.input_with_repairs(&mut item)
@@ -715,6 +716,43 @@ impl Work {
             }
         }
         Ok(())
+    }
+
+    /// Gives a particle effect without a block one over its bar, of its first type (06 §3.8.2: one or more): without one
+    /// nothing could be drawn, set or split (ruling G-57 item 3).
+    fn fill_empty_blocks(&mut self, item: &mut Item) {
+        let ty = match element_type(&item.value) {
+            Some(ElementType::ParticleNature) => first_type(true),
+            Some(ElementType::ParticleImpact) => first_type(false),
+            _ => return,
+        };
+        let none = match item.value.get("blocks") {
+            None | Some(Value::Null) => true,
+            Some(b) => b.as_array().is_some_and(Vec::is_empty),
+        };
+        let Some(kind) = ty.filter(|_| none).and_then(|ty| ParticleKind::new(ty, None)) else { return };
+        let whole = |k: &str| {
+            let v = item.value.get(k).and_then(Value::as_u64).and_then(|v| u32::try_from(v).ok());
+            v.filter(|v| (1..=100_000).contains(v)).unwrap_or(1)
+        };
+        let (first, length) = (whole("start"), whole("duration"));
+        let id = self.new_id(ObjectType::ParticleBlock);
+        // The same file gives the same block: the seed is its id's.
+        let seed = id.bytes().fold(0x811C_9DC5_u32, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193));
+        let block = json!({
+            "id": id, "type": "particleBlock", "rev": 0, "particleType": kind.ty(), "variant": kind.variant(),
+            "presetId": null, "seed": seed, "spriteSetId": null,
+            "static": kind.fixed(first, length, i32::try_from(first).unwrap_or(1)), "dynamic": kind.dynamic()
+        });
+        self.issues.repaired_error(
+            codes::SCHEMA_VIOLATION,
+            Some(&item.id()),
+            Some(&item.path),
+            "the particle effect had no block; it was given one of its default type over its bar",
+            json!({ "pointer": "/blocks", "old": item.value.get("blocks"), "new": [block] }),
+        );
+        item.value["blocks"] = json!([block]);
+        item.touched = true;
     }
 
     /// Gives a block of an unknown type that does not say which frames it has the ones after the block before it: the
@@ -781,6 +819,16 @@ impl Work {
                         entry,
                         format!("a particle block of the type `{name}` has no variant `{variant}`; it is kept and moves as the type does by default"),
                         at("variant", variant),
+                    );
+                }
+                // It counts among the repairs, for the picture is made with another set; the file keeps what it has.
+                if let Some(set) = str_of(b, "spriteSetId").filter(|s| !SPRITE_SETS.contains(s)) {
+                    self.issues.repaired_warning(
+                        codes::UNKNOWN_VALUE,
+                        Some(&id),
+                        entry,
+                        format!("a particle block uses the sprite set `{set}`, which this version does not have; its name is kept and the pictures of the type `{name}` are drawn"),
+                        at("spriteSetId", set),
                     );
                 }
             }
