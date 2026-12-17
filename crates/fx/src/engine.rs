@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use crate::actions::{Action, Particle};
 use crate::domain::V3;
+use crate::due::Due;
 use crate::rng::Rng;
 use crate::types::Kind;
 
@@ -116,7 +117,7 @@ pub(crate) struct Step<'a> {
 
 /// Where a group's births come from.
 pub(crate) enum Source {
-    /// So many a step; a part of one is kept for the next.
+    /// So many a step; what parts of one make is born when it is whole ([`Due`]).
     Rate {
         /// Births of this step.
         rate: fn(&Step) -> f64,
@@ -163,8 +164,8 @@ impl Rule {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 struct Group {
-    /// The part of a birth left over.
-    carry: f64,
+    /// The births its rate makes.
+    due: Due,
     /// Births so far, those over the cap included.
     born: u64,
     alive: Vec<Particle>,
@@ -247,6 +248,12 @@ impl Simulation {
         self
     }
 
+    /// Births so far, those over the cap included.
+    #[must_use]
+    pub const fn born(&self) -> u64 {
+        self.born
+    }
+
     /// Particles alive.
     #[must_use]
     pub fn count(&self) -> usize {
@@ -282,9 +289,8 @@ impl Simulation {
             };
             match rule.source {
                 Source::Rate { rate, birth } => {
-                    group.carry += rate(&step).max(0.0);
-                    while group.carry >= 1.0 {
-                        group.carry -= 1.0;
+                    let due = group.due.after(rate(&step).max(0.0));
+                    while group.born < due {
                         bear(group, &mut alive, &|rng| birth(&step, rng));
                     }
                 }

@@ -373,6 +373,19 @@ fn kinds() -> Vec<Kind> {
         .collect()
 }
 
+/// Three births in ten frames at 0.3 a frame (G-57 item 1), and 999 in 100 at 9.99 whatever the cap discards.
+#[test]
+fn parts_of_a_birth_add_up() {
+    for (intensity, frames, cap, born, alive) in [(0.3, 10, 100, 3, 3), (9.99, 100, 5, 999, 5)] {
+        let mut b = block(ParticleType::Snow);
+        let still = Values { intensity, speed_min: 0.0, speed_max: 0.0, direction: [0.0; 3], ..b.values[0] };
+        (b.max_particles, b.lifetime, b.area, b.values) = (cap, -1, [1999.0; 3], [still].into());
+        let mut s = Simulation::new(Arc::new(b));
+        s.run_to(frames, &mut || false).unwrap();
+        assert_eq!((s.born(), s.count()), (born, alive), "{intensity} a frame");
+    }
+}
+
 fn block(ty: ParticleType) -> Block {
     of(Kind::new(ty, None).unwrap())
 }
@@ -475,7 +488,7 @@ const RECORDED: &[(&str, &str, [u64; 3])] = &[
     ("Magic", "circlingStars", [0xaf63_bd4c_8601_b7df, 0x1838_9470_7581_553f, 0xb5fd_5146_bd42_d4ed]),
     ("Explosion", "blast", [0x23da_0305_ea7a_180a, 0x1c6a_05b8_5239_df3c, 0x6875_7f49_1a7c_2129]),
     ("Explosion", "electricSparks", [0x4412_ed4f_927a_d283, 0xc7b0_b94a_28aa_f32e, 0x61d8_9ce2_fe0b_4eac]),
-    ("Explosion", "fireworks", [0x820e_5f76_894c_ca7d, 0xd5fb_e083_f556_ead9, 0xfef8_4abf_c32a_d36a]),
+    ("Explosion", "fireworks", [0x820e_5f76_894c_ca7d, 0xcc2b_d14f_5198_762c, 0x9aae_88d7_de3b_bd56]),
     ("Splash", "", [0xcd88_7e75_34c8_2b50, 0x105a_be9f_d0d6_8c97, 0x5ea0_9139_6abd_3caa]),
     ("Fire", "flame", [0x380f_1153_e473_a2ae, 0x7ce9_e0de_f976_16e1, 0x102a_e211_8403_aa6c]),
     ("Fire", "smoke", [0x5104_d4dc_19b3_4727, 0xf23a_c381_8c8a_1085, 0xadae_97f5_7fac_4799]),

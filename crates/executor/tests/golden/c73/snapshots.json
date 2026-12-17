@@ -6,8 +6,8 @@
   ],
   "builtin.celestial.fireBurst.light": [
     "65d2e2356a706088",
-    "5e3915a720fe36a4",
-    "aa315c84189b111c"
+    "a88aa041f807c96a",
+    "9f1ecd8d5afe8729"
   ],
   "builtin.celestial.fireBurst.normal": [
     "5d4145f0cc75135e",
@@ -36,8 +36,8 @@
   ],
   "builtin.celestial.meteorRain.light": [
     "fb66b0fc6dccbeef",
-    "2fccf301414e21d3",
-    "0dbdfa6060857f70"
+    "7605a4e28cf56e99",
+    "308101b664c17af5"
   ],
   "builtin.celestial.meteorRain.normal": [
     "9685b0495a8616b7",
@@ -231,13 +231,13 @@
   ],
   "builtin.explosion.fireworks.light": [
     "3b11d2e2cd18e391",
-    "6e6e37afa2f768a9",
-    "a5cd191cfc42d257"
+    "a72fc6822573a6f4",
+    "a9a70ee5285ecf42"
   ],
   "builtin.explosion.fireworks.normal": [
     "f9ce4836c0100db8",
-    "5a127d21e6403c6a",
-    "a89cff292bedaf22"
+    "8a713b4f52f8c924",
+    "21a0171fdba1f6cb"
   ],
   "builtin.fire.flame.heavy": [
     "7cacf682bbf656e0",
@@ -400,9 +400,9 @@
     "304b83afa3cfec33"
   ],
   "builtin.hail.lights": [
-    "f44af1d1b43fe443",
-    "40c783c60ad75d77",
-    "9b6cf4a8180c444a"
+    "7ee8d7d79ca75ea4",
+    "a3631ab3438c341d",
+    "ece529452e590cb2"
   ],
   "builtin.hail.normal": [
     "13c81edeb567f5f2",
@@ -420,9 +420,9 @@
     "5f33d7656fcfeae5"
   ],
   "builtin.hail.stars": [
-    "4d62b146ded1e7bf",
-    "06786a0105ba8327",
-    "d99e5aa95b93d4a6"
+    "511cffab4e898fa4",
+    "6a99f25bb213d3dd",
+    "2fb9952f90ec1857"
   ],
   "builtin.hail.storm": [
     "e0343a8b3af97237",
@@ -441,8 +441,8 @@
   ],
   "builtin.magic.bubbles.light": [
     "0352ff7ad10a694e",
-    "89ee3fb2aa3ae82c",
-    "851eb74382582b84"
+    "8f780435af856d3d",
+    "38f90ceeb32e44e2"
   ],
   "builtin.magic.bubbles.normal": [
     "30e23b9379d47f2f",
@@ -635,14 +635,14 @@
     "46a6c18b58939b75"
   ],
   "builtin.snow.cartoon": [
-    "32cbc76bd82720f9",
-    "453e7708d90a48a2",
-    "d08997c2bf8aa5b9"
+    "c4c05415b8d3f1d7",
+    "5bb6c588fda9ffc4",
+    "61cf142f27928f8f"
   ],
   "builtin.snow.coins": [
-    "e802021ab59409ca",
-    "cbede805132cb9e1",
-    "e0f374ad79009241"
+    "96840eef488cad63",
+    "fa164741a100606b",
+    "338b7fd0e8321a6a"
   ],
   "builtin.snow.confetti": [
     "907a4a70671c5250",
@@ -675,9 +675,9 @@
     "e91679963b723952"
   ],
   "builtin.snow.lights": [
-    "d025de04783d82ad",
-    "674e905e7990f4bd",
-    "408fea4e3855992e"
+    "9b3f3548ab86c8c5",
+    "56936639f73ea4a4",
+    "3dcedba8534c181d"
   ],
   "builtin.snow.normal": [
     "c4f62eedd645f484",
@@ -695,14 +695,14 @@
     "8493bb2faa720e29"
   ],
   "builtin.snow.stars": [
-    "d025de04783d82ad",
-    "674e905e7990f4bd",
-    "408fea4e3855992e"
+    "9b3f3548ab86c8c5",
+    "56936639f73ea4a4",
+    "3dcedba8534c181d"
   ],
   "builtin.snow.sweets": [
-    "e802021ab59409ca",
-    "cbede805132cb9e1",
-    "e0f374ad79009241"
+    "96840eef488cad63",
+    "fa164741a100606b",
+    "338b7fd0e8321a6a"
   ],
   "builtin.splash.mud.large": [
     "74a4a2bc2ba56655",
