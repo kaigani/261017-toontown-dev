@@ -116,6 +116,16 @@ pub(crate) fn input(b: &Block, kind: Kind, index: usize, variants: usize) -> eng
             ],
         }
     };
+    // Values that hold at either end are one value, so a block that never changes has one.
+    let mut values: Vec<Values> = (first..=last).map(at).collect();
+    while let [.., a, b] = &*values
+        && a == b
+    {
+        values.pop();
+    }
+    let held = values.windows(2).take_while(|w| w.first() == w.last()).count();
+    values.drain(..held);
+    let values_from = if values.len() == 1 { 1 } else { i64::from(first) + i64::try_from(held).unwrap_or(0) };
     let f = &b.fixed;
     engine::Block {
         kind,
@@ -129,8 +139,8 @@ pub(crate) fn input(b: &Block, kind: Kind, index: usize, variants: usize) -> eng
         floor: f.floor_level,
         variants: u32::try_from(variants).unwrap_or(u32::MAX),
         pieces: Arc::default(),
-        values: (first..=last).map(at).collect(),
-        values_from: i32::try_from(first).unwrap_or(i32::MAX),
+        values: values.into(),
+        values_from: i32::try_from(values_from).unwrap_or(i32::MAX),
     }
 }
 
@@ -487,6 +497,32 @@ mod tests {
 
     use super::*;
     use crate::commands::fx_blocks::Block as Stored;
+
+    /// G-56 item 4: frames where nothing changes hold one set of values, and every frame has its own all the same.
+    #[test]
+    fn values_that_hold_are_held_once() {
+        let kind = Kind::new(ParticleType::Snow, None).unwrap();
+        let id = tt_model::IdGenerator::seeded(1, 1).next(tt_model::ObjectType::ParticleBlock).unwrap();
+        for (keys, sets) in [
+            (vec![(1, 40.0), (100_000, 40.0)], 1),
+            (vec![(1, 40.0), (50_000, 40.0), (50_010, 90.0), (100_000, 90.0)], 11),
+            (vec![(7, 10.0), (12, 60.0)], 6),
+        ] {
+            let mut b = Stored::new(id.clone(), kind, 0, 1, 100_000);
+            let keyframes = serde_json::from_value(json!(
+                keys.iter().map(|(f, v)| json!({ "frame": f, "value": v })).collect::<Vec<_>>()
+            ))
+            .unwrap();
+            let scale = DynamicParam::Keyframes { keyframes };
+            let of = |f: i32| value_at(&scale, f64::from(f));
+            let wanted: Vec<f64> = [-5, 1, 7, 9, 12, 13, 50_000, 50_004, 50_010, 99_999].map(of).into();
+            b.dynamic.insert("scale".into(), scale);
+            let made = input(&b, kind, 0, 3);
+            assert_eq!(made.values.len(), sets, "{keys:?}");
+            let got = [-5, 1, 7, 9, 12, 13, 50_000, 50_004, 50_010, 99_999].map(|f| made.at(f).scale);
+            assert_eq!(got.to_vec(), wanted, "{keys:?}");
+        }
+    }
 
     /// 06 §3.8.7: equal depths keep the order of the births, over all groups (G-56 item 3). A starting age, a group and
     /// the sign of a zero say nothing about it.

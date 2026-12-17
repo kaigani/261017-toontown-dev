@@ -79,6 +79,14 @@ impl Block {
         self.values.get(i).or_else(|| self.values.last()).copied().unwrap_or_else(|| self.kind.defaults().values)
     }
 
+    /// What it holds in memory, in bytes.
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        size_of::<Self>()
+            .saturating_add(size_of_val::<[Values]>(&self.values))
+            .saturating_add(size_of_val::<[V3]>(&self.pieces))
+    }
+
     /// Where a shatter is struck and a burst starts: the region's middle.
     #[must_use]
     pub fn middle(&self) -> V3 {
@@ -216,12 +224,27 @@ impl Simulation {
         self.frame
     }
 
+    /// What it simulates.
+    #[must_use]
+    pub const fn block(&self) -> &Arc<Block> {
+        &self.block
+    }
+
     /// What the state holds in memory, in bytes, without the block.
     #[must_use]
     pub fn bytes(&self) -> usize {
         let of =
             |g: &Group| g.alive.capacity().saturating_mul(size_of::<Particle>()).saturating_add(size_of::<Group>());
         self.groups.iter().map(of).fold(size_of::<Self>(), usize::saturating_add)
+    }
+
+    /// The state with `block` for its own where the two are equal, so that equal states share one.
+    #[must_use]
+    pub fn sharing(mut self, block: &Arc<Block>) -> Self {
+        if !Arc::ptr_eq(&self.block, block) && self.block == *block {
+            self.block = Arc::clone(block);
+        }
+        self
     }
 
     /// Particles alive.
