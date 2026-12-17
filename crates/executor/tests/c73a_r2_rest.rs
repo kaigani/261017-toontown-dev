@@ -78,7 +78,11 @@ fn block(ty: ParticleType, variant: Option<&str>, rate: f64) -> Block {
         area: [1999.0; 3],
         floor: 0.0,
         variants: 3,
-        pieces: Arc::from([]),
+        pieces: if ty == ParticleType::Shatter {
+            Arc::from([[0.0, 100.0, 0.0], [0.0, 120.0, 0.0]])
+        } else {
+            Arc::from([])
+        },
         values: Arc::from([Values {
             intensity: rate,
             scale: 100.0,

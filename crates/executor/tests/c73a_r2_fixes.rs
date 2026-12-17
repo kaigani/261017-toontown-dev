@@ -282,6 +282,33 @@ fn a03_equal_depth_list_uses_observed_birth_order_across_groups() {
     }
 }
 
+#[test]
+fn a02_identical_blocks_each_count_towards_the_batch_sum() {
+    let h = fixture();
+    for _ in 0..2 {
+        effect(
+            &h,
+            "natureParticles",
+            json!({"startFrame":1,"blocks":[{"type":"snow","seed":17,
+            "static":{"duration":1100,"maxParticles":1501},"dynamic":{"intensity":0}}]}),
+        );
+    }
+    let params = json!({"frame":1000,"width":16,"height":16});
+    ok(&h, "render.frame.run", params.clone());
+    for dry in [false, true] {
+        let env = batch(
+            &h,
+            json!({"label":"identical blocks","atomic":true,"dryRun":dry,
+            "steps":[{"id":"render.frame.run","params":params}]}),
+        );
+        let step = &env.steps.as_ref().unwrap()[0];
+        assert!(step.error.is_some(), "two distinct blocks need 1000 x 1501 x 2 = 3,002,000: {env:?}");
+        let e = step.error.as_ref().unwrap();
+        assert_eq!(e.code, "limit.exceeded");
+        assert_eq!(e.details["actual"], 3_002_000);
+    }
+}
+
 fn raw_bytes(value: &Value) -> Vec<u8> {
     let mut ascii = String::new();
     for c in serde_json::to_string(value).unwrap().chars() {
