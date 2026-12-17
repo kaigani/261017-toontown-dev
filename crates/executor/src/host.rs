@@ -1567,6 +1567,21 @@ impl ExecutorHandle {
         self.drawn_for_a_view("canvas_particles", &turn, move |core| core.plan_places(&request))
     }
 
+    /// The pictures of a particle block's sprites for a Camera view (M7 design note 7 §4.2; `docs/canvas-format.md`
+    /// §25.6): the artwork of a block of its last scene answer, or of the one before it, drawn by the final renderer
+    /// while this caller waits. A newer request of the view for the same artwork ends this one.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `canvas.stale` when the view shows other particles or has asked again; `limit.exceeded` when the
+    /// sprites need more than the bytes asked for at any scale, and the renderer's; `command.timeout`.
+    pub fn canvas_sprites(
+        &self,
+        request: crate::sprite_view::SpritesRequest,
+    ) -> Result<crate::sprite_view::SpriteSheet, CommandError> {
+        let turn = self.pictures.newest(&format!("sprites {} of {}", request.sprites, request.view_id));
+        self.drawn_for_a_view("canvas_sprites", &turn, move |core| core.plan_sprites(&request))
+    }
+
     /// Work planned on the document thread and done while this caller waits, until a newer request of the view.
     fn drawn_for_a_view<T: 'static>(
         &self,

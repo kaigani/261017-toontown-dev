@@ -139,3 +139,61 @@ pub fn ask(h: &ExecutorHandle, stamps: &[String]) -> Result<Vec<(String, Block)>
 pub fn places(h: &ExecutorHandle, draw: &Value) -> Vec<Place> {
     ask(h, &[stamp(draw)]).unwrap().remove(0).1.unwrap()
 }
+
+/// The pictures of an artwork's sprites.
+pub struct Sheet {
+    pub opening: u64,
+    pub stamp: String,
+    pub step: i32,
+    pub soft: bool,
+    pub size: [u32; 2],
+    /// Left, top, width, height; where the origin lies.
+    pub cells: Vec<([u32; 4], [f64; 2])>,
+    pub levels: Vec<Vec<u8>>,
+}
+
+/// Reads the pictures' payload by its description alone (`docs/canvas-format.md` §25.6).
+pub fn read_sheet(bytes: &[u8]) -> Sheet {
+    let u32_at = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
+    let u64_at = |at: usize| u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap());
+    assert_eq!((&bytes[..4], u32_at(4), u32_at(48)), (&b"TTSP"[..], 1, 4));
+    assert_eq!(u64_at(56), bytes.len() as u64, "the length");
+    let (size, count) = ([u32_at(40), u32_at(44)], u32_at(52) as usize);
+    let cell = |i: usize| {
+        let at = 64 + i * 16;
+        let side = |k: usize| u32::from(u16::from_le_bytes(bytes[at + k * 2..at + k * 2 + 2].try_into().unwrap()));
+        let of = |k: usize| f64::from(f32::from_le_bytes(bytes[at + 8 + k * 4..at + 12 + k * 4].try_into().unwrap()));
+        ([side(0), side(1), side(2), side(3)], [of(0), of(1)])
+    };
+    let mut from = 64 + count * 16;
+    let mut level = |k: u32| {
+        let n = ((size[0] >> k) * (size[1] >> k) * 4) as usize;
+        from += n;
+        bytes[from - n..from].to_vec()
+    };
+    let levels: Vec<Vec<u8>> = (0..4).map(&mut level).collect();
+    assert_eq!(from, bytes.len(), "nothing left over");
+    Sheet {
+        opening: u64_at(16),
+        stamp: format!("{:016x}", u64_at(24)),
+        step: u32_at(32).cast_signed(),
+        soft: u32_at(36) == 1,
+        size,
+        cells: (0..count).map(cell).collect(),
+        levels,
+    }
+}
+
+pub fn sprites_request(h: &ExecutorHandle, draw: &Value, step: i32, most_bytes: u64) -> tt_executor::SpritesRequest {
+    let opening = h.canvas_scene("drawingView").unwrap().opening;
+    tt_executor::SpritesRequest { view_id: "cameraView".to_owned(), sprites: artwork(draw), step, most_bytes, opening }
+}
+
+/// The pictures of a draw's artwork.
+pub fn sheet(h: &ExecutorHandle, draw: &Value, step: i32, most_bytes: u64) -> Result<Sheet, CommandError> {
+    let of = sprites_request(h, draw, step, most_bytes);
+    let opening = of.opening;
+    let made = read_sheet(&h.canvas_sprites(of)?.to_bytes(7));
+    assert_eq!((made.opening, &made.stamp), (opening, &artwork(draw)));
+    Ok(made)
+}

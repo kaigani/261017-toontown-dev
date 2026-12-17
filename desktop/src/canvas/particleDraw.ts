@@ -3,7 +3,7 @@
 // the sheet, and the sky behind the block. The shaders' rules are stated once here, as the two languages spell them.
 
 import { compose, invert, type Affine } from './geometry';
-import type { SpriteSheet } from './particles';
+import type { SheetSize } from './particles';
 import type { Region } from './scopes';
 import { copyMap, type ParticlesDraw, type ParticlesShown } from './sceneDraws';
 import { unitColour } from './webgl2Scopes';
@@ -70,7 +70,7 @@ export function packParticles(
   d: ParticlesDraw,
   move: Affine | null,
   of: ParticleFrame,
-  sheet: Pick<SpriteSheet, 'scale' | 'width' | 'height' | 'levels'>,
+  sheet: SheetSize,
 ): void {
   const [cx, cy] = [of.camera[0] / 2, of.camera[1] / 2];
   const m = move ?? [1, 0, 0, 1, 0, 0];
@@ -79,7 +79,7 @@ export function packParticles(
   const v = intoRegion(of.toDevice, of.region);
   out.set([v[0], v[1], v[2], v[3], v[4], v[5], of.size[0], of.size[1]], 8);
   packColour(out, d);
-  out.set([sheet.scale, sheet.levels.length - 1, sheet.width, sheet.height], 24);
+  out.set([sheet.scale, sheet.levels - 1, sheet.width, sheet.height], 24);
   out[28] = d.colour ? 1 : 0;
 }
 

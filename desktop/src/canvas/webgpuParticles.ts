@@ -1,7 +1,7 @@
 // Particle blocks on WebGPU (M7 C7.3b, design note M7-design-particles-window.md §4): as `webgl2Particles.ts`.
 
 import { CELLS_WIDTH, MARGIN, packCells, PARTICLE_FLOATS } from './particleDraw';
-import { PLACE_BYTES, type BlockPlaces, type SpriteSheet } from './particles';
+import { PLACE_BYTES, sheetSize, type BlockPlaces, type SheetSize, type SpriteSheet } from './particles';
 import { FX_WGSL } from './webgpuScopes';
 
 const WGSL = /* wgsl */ `
@@ -76,7 +76,7 @@ fn sheet(i: VOut, by: vec2f) -> vec4f {
 export interface GpuParticles {
   setPlaces: (stamp: string, places: BlockPlaces | null) => void;
   setSheet: (key: string, sheet: SpriteSheet | null) => void;
-  sheet(key: string): SpriteSheet | undefined;
+  sheet(key: string): SheetSize | undefined;
   has(stamp: string, key: string): boolean;
   /** Both in the open pass, which has `samples` and no stencil; `uniforms` writes and binds group 0. */
   draw(pass: GPURenderPassEncoder, samples: number, stamp: string, key: string, uniforms: () => void): void;
@@ -142,7 +142,7 @@ export function createGpuParticles(
   const places = new Map<string, { buf: GPUBuffer; count: number; bytes: number }>();
   const sheets = new Map<
     string,
-    { of: SpriteSheet; tex: GPUTexture; cells: GPUTexture; group: GPUBindGroup; bytes: number }
+    { of: SheetSize; tex: GPUTexture; cells: GPUTexture; group: GPUBindGroup; bytes: number }
   >();
   const dropPlaces = (stamp: string) => {
     places.get(stamp)?.buf.destroy();
@@ -199,7 +199,7 @@ export function createGpuParticles(
           { binding: 2, resource: cells.createView() },
         ],
       });
-      sheets.set(key, { of: s, tex, cells, group, bytes: s.bytes + data.byteLength });
+      sheets.set(key, { of: sheetSize(s), tex, cells, group, bytes: s.bytes + data.byteLength });
     },
     sheet: (key) => sheets.get(key)?.of,
     has: (stamp, key) => places.has(stamp) && sheets.has(key),

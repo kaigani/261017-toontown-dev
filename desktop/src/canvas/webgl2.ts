@@ -982,7 +982,19 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       still.set(p);
     },
     setPlaces: swarm.setPlaces,
-    setSheet: swarm.setSheet,
+    setSheet(sprites, sheet) {
+      if (!sheet) {
+        swarm.setSheet(sprites, null);
+        return true;
+      }
+      if (Math.max(sheet.width, sheet.height) > maxImageSide) return false;
+      // An error from before is not this image's.
+      const before = gl.getError();
+      if (before !== gl.NO_ERROR) errorSeen = `GL error 0x${before.toString(16)}`;
+      swarm.setSheet(sprites, sheet);
+      return gl.getError() !== gl.OUT_OF_MEMORY;
+    },
+    scopeBytes: () => group.bytes() + scopes.bytes(),
     frame(input: FrameInput) {
       const W = gl.drawingBufferWidth;
       const H = gl.drawingBufferHeight;

@@ -36,7 +36,8 @@ function fakeRenderer(
     scopesFit: () => 'none',
     setEffectPicture: () => undefined,
     setPlaces: () => undefined,
-    setSheet: () => undefined,
+    setSheet: () => true,
+    scopeBytes: () => 0,
     frame() {
       clock.t += typeof frameMs === 'function' ? frameMs() : frameMs;
     },

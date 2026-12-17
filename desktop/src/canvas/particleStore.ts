@@ -1,0 +1,572 @@
+// What a Camera view holds of its particles (M7 C7.3b, design note reviews/M7-design-particles-window.md §3.3, §4.2;
+// docs/canvas-format.md §25.7): the places of the blocks its scene shows, by their stamps, and the pictures of their
+// sprites, by the artwork's. It asks the kernel for what is missing, says what a block shows meanwhile, and lets go of
+// what is no longer shown. Answers are applied in a frame (`frame`), as the model's other answers are.
+
+import {
+  decodePlaces,
+  decodeSheet,
+  MAX_SHEET_BYTES,
+  MAX_STAMPS,
+  MAX_STEP,
+  PLACE_BYTES,
+  type BlockPlaces,
+  type SpriteSheet,
+} from './particles';
+import type { Scene } from './scene';
+import type { ParticlesDraw, ParticlesShown, SceneDraw } from './sceneDraws';
+
+export interface ParticleHost {
+  canvasParticles?(request: {
+    viewId: string;
+    stamps: readonly string[];
+    opening: bigint;
+    generation: bigint;
+  }): Promise<ArrayBuffer>;
+  canvasSprites?(request: {
+    viewId: string;
+    sprites: string;
+    step: number;
+    mostBytes: number;
+    opening: bigint;
+    generation: bigint;
+  }): Promise<ArrayBuffer>;
+}
+
+/** Where they are drawn from. */
+export interface ParticleSink {
+  setPlaces(stamp: string, places: BlockPlaces | null): void;
+  /** Whether the device has room for it. */
+  setSheet(sprites: string, sheet: SpriteSheet | null): boolean | Promise<boolean>;
+}
+
+/** The first pictures of an artwork take at most this much, so that something right is there at once. */
+export const FIRST_BYTES = 4 * 1024 * 1024;
+/** Texels a device pixel at the largest place: what is asked for, and below which the final renderer draws instead. */
+export const DENSITY = { sharp: { wanted: 2, least: 0.5 }, soft: { wanted: 0.5, least: 0.125 } } as const;
+/** Pictures that are not shown go after this long, in milliseconds. */
+export const KEEP_MS = 10_000;
+/** Requests for pictures under way at once. */
+const MAX_ASKED = 4;
+
+/** Why the view cannot draw the particles: more places than it may hold, or their pictures. */
+export type ParticlesOver = 'places' | 'sprites';
+
+interface Held {
+  places: BlockPlaces;
+  /** The longest way a unit of a sprite goes, in camera output pixels, among the places in the frame. */
+  longest: number;
+  /** The sheet whose cells said which of them reach into it. */
+  by: SpriteSize | null;
+}
+
+type SpriteSize = Pick<SpriteSheet, 'step' | 'scale' | 'soft' | 'bytes' | 'cells'>;
+
+interface Sheet {
+  of: SpriteSize;
+  /** The kernel lowered it to its own bound: no larger one can be had. */
+  full: boolean;
+  shownAt: number;
+}
+
+/** A scene's particle draws, and what its answers are asked with. */
+interface Of {
+  scene: Scene;
+  draws: ParticlesDraw[];
+  generation: bigint;
+}
+
+interface Ask {
+  step: number;
+  mostBytes: number;
+}
+
+type Arrived =
+  | { kind: 'places'; stamps: readonly string[]; bytes: ArrayBuffer }
+  | { kind: 'sheet'; sprites: string; ask: Ask; bytes: ArrayBuffer }
+  | { kind: 'refused'; stamps: readonly string[]; sprites: string | null; error: unknown }
+  | { kind: 'noRoom'; sprites: string };
+
+/** The particle draws of a tree, the copies and the masks among them. */
+export function particlesOf(draws: readonly SceneDraw[] | null | undefined): ParticlesDraw[] {
+  const out: ParticlesDraw[] = [];
+  const walk = (list: readonly SceneDraw[]) => {
+    for (const d of list) {
+      if (d.kind === 'particles') out.push(d);
+      else if (d.kind === 'clip') {
+        walk(d.mask);
+        walk(d.draws);
+      } else if (d.kind !== 'entry' && d.kind !== 'stand') walk(d.draws);
+    }
+  };
+  walk(draws ?? []);
+  return out;
+}
+
+/** The longest way a unit of a sprite goes among the places that reach into a frame of `size`; without `cells`, among
+ *  those whose origin lies in it. */
+export function longestOf(
+  places: BlockPlaces,
+  [width, height]: readonly [number, number],
+  sheet: Pick<SpriteSheet, 'cells' | 'scale'> | null,
+): number {
+  const v = new DataView(places.bytes.buffer, places.bytes.byteOffset, places.bytes.byteLength);
+  const f = (at: number) => v.getFloat32(at, true);
+  let longest = 0;
+  /** Of any place: without the pictures, one whose origin lies outside may reach in. */
+  let any = 0;
+  for (let i = 0; i < places.count; i++) {
+    const at = i * PLACE_BYTES;
+    if (v.getUint16(at + 30, true) === 0) continue;
+    const [a, b, c, d, x, y] = [f(at), f(at + 4), f(at + 8), f(at + 12), f(at + 16), f(at + 20)];
+    const q = (a * a + b * b + c * c + d * d) / 2;
+    const det = a * d - b * c;
+    const long = Math.sqrt(q + Math.sqrt(Math.max(q * q - det * det, 0)));
+    if (!(long > longest)) continue;
+    any = Math.max(any, long);
+    let reach = 0;
+    if (sheet) {
+      const o = v.getUint16(at + 28, true) * 8;
+      const [w, h, ox, oy] = [2, 3, 4, 5].map((k) => sheet.cells[o + k] ?? 0) as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      const [l, t] = [sheet.cells[o] ?? 0, sheet.cells[o + 1] ?? 0];
+      if (w === 0) continue;
+      reach = (long * Math.hypot(Math.max(ox - l, l + w - ox), Math.max(oy - t, t + h - oy))) / sheet.scale;
+    }
+    if (x + reach >= 0 && x - reach <= width && y + reach >= 0 && y - reach <= height) longest = long;
+  }
+  return longest === 0 && !sheet ? any : longest;
+}
+
+/** The step at which a unit that goes `longest` device pixels has `wanted` texels for each of them, or a little more. */
+export function stepFor(longest: number, wanted: number): number {
+  const step = Math.ceil(2 * Math.log2(wanted * longest) - 1e-6);
+  return Math.min(MAX_STEP, Math.max(-MAX_STEP, step));
+}
+
+/** Two draws of one block that may stand in for each other: the same artwork, through the same shadows, in the same
+ *  frame (G-58 condition 2). */
+const standsFor = (d: ParticlesDraw, frame: readonly number[]) =>
+  JSON.stringify([d.effectId, d.blockId, d.sprites, d.copy.map((c) => c.effectId), frame]);
+
+const shownBy = ({ stamp, sprites, through }: ParticlesDraw): ParticlesShown => ({ stamp, sprites, through });
+
+const text = (e: unknown): string =>
+  typeof e === 'string' ? e : e instanceof Error ? e.message : JSON.stringify(e);
+const codeIn = (e: unknown, code: string) => text(e).includes(code);
+
+export class ParticleStore {
+  private readonly places = new Map<string, Held>();
+  private readonly sheets = new Map<string, Sheet>();
+  /** Why the final renderer refuses a block, by stamp. */
+  private readonly refusals = new Map<string, string>();
+  /** Asked for and not given, until the next scene answer. */
+  private readonly notNow = new Set<string>();
+  /** Pictures the device or the kernel could not give: from which step on, or null when no smaller ones are tried. */
+  private readonly noSheet = new Map<string, number | null>();
+  /** The last places of a block that were there, by `standsFor`. */
+  private readonly last = new Map<string, ParticlesShown>();
+  private asked: Of | null = null;
+  private readonly askedSheets = new Map<string, Ask>();
+  private arrived: Arrived[] = [];
+  /** The newest scene: what is asked for. */
+  private wanted: Of | null = null;
+  private shown: Of | null = null;
+  private tooMany = false;
+  /** Requests of before `leave` are dropped when they arrive. */
+  private turn = 0;
+  /** Device pixels a camera output pixel. */
+  private device = 1;
+
+  constructor(
+    private readonly viewId: string,
+    private readonly host: ParticleHost,
+    private readonly sink: ParticleSink,
+    private readonly now: () => number,
+    private readonly fail: (what: string, error: unknown) => void,
+    /** What the view shows is no longer the kernel's: the scene is to be asked again. */
+    private readonly stale: () => void,
+  ) {}
+
+  /** Requests under way. */
+  get inFlight(): number {
+    return (this.asked ? 1 : 0) + this.askedSheets.size;
+  }
+
+  /** A scene answer arrived: its places are asked for at once. */
+  want(scene: Scene, generation: bigint): void {
+    this.wanted = { scene, draws: particlesOf(scene.draws), generation };
+    this.notNow.clear();
+    this.pump();
+  }
+
+  /** Whether each block of `scene` has what it shows, or will not have it. */
+  ready(scene: Scene): boolean {
+    return this.drawsOf(scene).every((d) => this.own(d) || this.hopeless(d));
+  }
+
+  /** `scene` is the view's: each block shows its own places, or the last ones that may stand in for them. */
+  show(scene: Scene, generation: bigint): void {
+    this.shown = { scene, draws: this.drawsOf(scene), generation };
+    this.assign(true);
+  }
+
+  private assign(anew: boolean): void {
+    const { scene, draws } = this.shown ?? { scene: null, draws: [] };
+    const frame = frameOf(scene);
+    const now = this.now();
+    for (const d of draws) {
+      const waited = d.drawn !== undefined;
+      delete d.drawn;
+      const key = standsFor(d, frame);
+      if (this.own(d)) {
+        if (anew || waited || !this.last.has(key)) this.last.set(key, shownBy(d));
+      } else {
+        const last = this.last.get(key);
+        if (last && !this.refusals.has(d.stamp) && this.places.has(last.stamp)) d.drawn = last;
+      }
+      const sheet = this.sheets.get(d.sprites);
+      if (sheet) sheet.shownAt = now;
+    }
+    this.sweep();
+    this.pump();
+  }
+
+  /** Applies what has arrived, at least one answer and then within `budgetMs`. What the shown scene draws changed when
+   *  true. */
+  frame(device: number, budgetMs: number): boolean {
+    this.device = device;
+    const start = this.now();
+    let changed = false;
+    for (let n = 0; this.arrived.length > 0; n++) {
+      if (n > 0 && this.now() - start >= budgetMs) break;
+      const item = this.arrived.shift();
+      if (item && this.apply(item)) changed = true;
+    }
+    if (changed) this.assign(false);
+    else {
+      for (const d of this.shown?.draws ?? []) {
+        const sheet = this.sheets.get(d.sprites);
+        if (sheet) sheet.shownAt = start;
+      }
+      this.pump();
+    }
+    for (const [key, s] of this.sheets) if (start - s.shownAt > KEEP_MS) this.dropSheet(key);
+    return changed;
+  }
+
+  /** Whether nothing that `scene` shows is still to come, the finest pictures among it. */
+  settled(scene: Scene): boolean {
+    return (
+      this.arrived.length === 0 &&
+      this.drawsOf(scene).every(
+        (d) =>
+          this.hopeless(d) || (this.own(d) && !this.askedSheets.has(d.sprites) && !this.askOf(d.sprites)),
+      )
+    );
+  }
+
+  /** Why the view cannot draw `scene`'s particles itself. */
+  over(scene: Scene): ParticlesOver | null {
+    if (this.tooMany) return 'places';
+    for (const d of this.drawsOf(scene)) {
+      if (this.barred(d.sprites) && this.noSheet.get(d.sprites) !== null) return 'sprites';
+      const s = this.sheets.get(d.sprites);
+      const long = this.longest(d.sprites) * this.device;
+      if (!s?.full || long === 0) continue;
+      if (s.of.scale / long < DENSITY[s.of.soft ? 'soft' : 'sharp'].least) return 'sprites';
+    }
+    return null;
+  }
+
+  /** The text of each block of `scene` that the final renderer refuses too. */
+  refused(scene: Scene): string[] {
+    return this.drawsOf(scene).flatMap((d) => this.refusals.get(d.stamp) ?? []);
+  }
+
+  /** The shown scene has particles. */
+  get shows(): boolean {
+    return (this.shown?.draws.length ?? 0) > 0;
+  }
+
+  /** It has pictures. */
+  get keeps(): boolean {
+    return this.sheets.size > 0;
+  }
+
+  /** The bytes of the pictures that are shown now. */
+  shownBytes(): number {
+    const keys = new Set((this.shown?.draws ?? []).map((d) => d.sprites));
+    let n = 0;
+    for (const key of keys) n += this.sheets.get(key)?.of.bytes ?? 0;
+    return n;
+  }
+
+  /** Lets go of pictures that are not shown, the least recently shown first, until all take at most `most` bytes. */
+  trim(most: number): void {
+    const keys = new Set((this.shown?.draws ?? []).map((d) => d.sprites));
+    let sum = 0;
+    for (const s of this.sheets.values()) sum += s.of.bytes;
+    const idle = [...this.sheets].filter(([k]) => !keys.has(k)).sort((a, b) => a[1].shownAt - b[1].shownAt);
+    for (const [key, s] of idle) {
+      if (sum <= most) return;
+      sum -= s.of.bytes;
+      this.dropSheet(key);
+    }
+  }
+
+  /** Another project or engine: nothing held is of it. */
+  leave(): void {
+    this.turn++;
+    for (const stamp of this.places.keys()) this.sink.setPlaces(stamp, null);
+    for (const key of this.sheets.keys()) void this.sink.setSheet(key, null);
+    this.places.clear();
+    this.sheets.clear();
+    this.refusals.clear();
+    this.notNow.clear();
+    this.noSheet.clear();
+    this.last.clear();
+    this.askedSheets.clear();
+    this.asked = null;
+    this.arrived = [];
+    this.wanted = null;
+    this.shown = null;
+    this.tooMany = false;
+  }
+
+  private drawsOf(scene: Scene): ParticlesDraw[] {
+    // An answer that changed the selection alone keeps the tree it had.
+    for (const of of [this.shown, this.wanted]) if (of && of.scene.draws === scene.draws) return of.draws;
+    return particlesOf(scene.draws);
+  }
+
+  /** Whether an artwork's pictures could not be had, at the size they are needed. */
+  private barred(sprites: string): boolean {
+    const from = this.noSheet.get(sprites);
+    if (from === undefined || from === null) return from === null;
+    return stepFor(this.longest(sprites) * this.device, DENSITY.sharp.wanted) > from - 2;
+  }
+
+  /** A block's own places are here, with pictures when there is something to show. */
+  private own(d: ParticlesDraw): boolean {
+    const p = this.places.get(d.stamp);
+    return p !== undefined && (p.longest === 0 || this.sheets.has(d.sprites));
+  }
+
+  /** Nothing more comes for it before the next answer. */
+  private hopeless(d: ParticlesDraw): boolean {
+    return (
+      this.tooMany ||
+      this.refusals.has(d.stamp) ||
+      this.notNow.has(d.stamp) ||
+      this.barred(d.sprites) ||
+      !this.host.canvasParticles ||
+      !this.host.canvasSprites
+    );
+  }
+
+  private longest(sprites: string): number {
+    let n = 0;
+    for (const of of [this.shown, this.wanted])
+      for (const d of of?.draws ?? [])
+        if (d.sprites === sprites) n = Math.max(n, this.measured(d, of?.scene ?? null));
+    return n;
+  }
+
+  /** A block's longest, again when the pictures now say how far its sprites reach. */
+  private measured(d: ParticlesDraw, scene: Scene | null): number {
+    const p = this.places.get(d.stamp);
+    if (!p || !scene) return 0;
+    const by = this.sheets.get(d.sprites)?.of ?? null;
+    if (p.by !== by) {
+      p.longest = longestOf(p.places, frameOf(scene), by);
+      p.by = by;
+    }
+    return p.longest;
+  }
+
+  /** What is to be asked for an artwork now; null: what is here serves. */
+  private askOf(sprites: string): Ask | null {
+    const long = this.longest(sprites) * this.device;
+    if (long === 0 || this.barred(sprites)) return null;
+    const s = this.sheets.get(sprites);
+    if (!s) return { step: stepFor(long, DENSITY.sharp.wanted), mostBytes: FIRST_BYTES };
+    const step = stepFor(long, DENSITY[s.of.soft ? 'soft' : 'sharp'].wanted);
+    const finer = step > s.of.step && !s.full;
+    const coarser = step <= s.of.step - 2 && s.of.bytes > FIRST_BYTES;
+    return finer || coarser ? { step, mostBytes: MAX_SHEET_BYTES } : null;
+  }
+
+  private pump(): void {
+    const { host, wanted: of } = this;
+    if (!of || !host.canvasParticles || !host.canvasSprites) return;
+    const { generation } = of;
+    const opening = of.scene.opening ?? 0n;
+    const turn = this.turn;
+    const all = [...new Set(of.draws.map((d) => d.stamp))];
+    const missing = all.filter((s) => !this.places.has(s) && !this.refusals.has(s));
+    const stamps = missing.filter((s) => !this.notNow.has(s));
+    // A view past the bound stays so until it has the places of a scene within it.
+    if (all.length > MAX_STAMPS) this.tooMany = true;
+    else if (missing.length === 0) this.tooMany = false;
+    if (stamps.length > 0 && all.length <= MAX_STAMPS && !this.asked) {
+      this.asked = of;
+      void host.canvasParticles({ viewId: this.viewId, stamps, opening, generation }).then(
+        (bytes) => {
+          this.take(turn, { kind: 'places', stamps, bytes });
+        },
+        (error: unknown) => {
+          this.take(turn, { kind: 'refused', stamps, sprites: null, error });
+        },
+      );
+    }
+    for (const sprites of new Set(of.draws.map((d) => d.sprites))) {
+      if (this.askedSheets.size >= MAX_ASKED) return;
+      if (this.askedSheets.has(sprites)) continue;
+      const ask = this.askOf(sprites);
+      if (!ask) continue;
+      this.askedSheets.set(sprites, ask);
+      void host.canvasSprites({ viewId: this.viewId, sprites, ...ask, opening, generation }).then(
+        (bytes) => {
+          this.take(turn, { kind: 'sheet', sprites, ask, bytes });
+        },
+        (error: unknown) => {
+          this.take(turn, { kind: 'refused', stamps: [], sprites, error });
+        },
+      );
+    }
+  }
+
+  private take(turn: number, item: Arrived): void {
+    if (turn === this.turn) this.arrived.push(item);
+  }
+
+  private apply(item: Arrived): boolean {
+    switch (item.kind) {
+      case 'places': {
+        const of = this.asked;
+        this.asked = null;
+        try {
+          this.placed(item, of);
+        } catch (e) {
+          for (const s of item.stamps) this.notNow.add(s);
+          this.fail('particles', e);
+        }
+        return true;
+      }
+      case 'sheet':
+        this.askedSheets.delete(item.sprites);
+        try {
+          this.pictured(item);
+        } catch (e) {
+          this.noSheet.set(item.sprites, null);
+          this.fail('sprites', e);
+        }
+        return true;
+      case 'noRoom': {
+        const step = this.sheets.get(item.sprites)?.of.step;
+        if (step === undefined) return false;
+        this.dropSheet(item.sprites);
+        this.noSheet.set(item.sprites, step);
+        return true;
+      }
+      case 'refused':
+        this.denied(item);
+        return true;
+    }
+  }
+
+  private denied({ stamps, sprites, error }: Extract<Arrived, { kind: 'refused' }>): void {
+    const large = codeIn(error, 'limit.exceeded');
+    const stale = codeIn(error, 'canvas.stale');
+    const draws = this.wanted?.draws ?? [];
+    if (sprites === null) {
+      this.asked = null;
+      // What a newer scene no longer shows is no loss.
+      const missed = draws.some((d) => stamps.includes(d.stamp));
+      for (const s of stamps) this.notNow.add(s);
+      if (large && missed) this.tooMany = true;
+      else if (stale && missed) this.stale();
+      else if (!large && !stale) this.fail('particles', error);
+      return;
+    }
+    const ask = this.askedSheets.get(sprites);
+    this.askedSheets.delete(sprites);
+    if (stale) {
+      if (draws.some((d) => d.sprites === sprites)) this.stale();
+    } else {
+      this.noSheet.set(sprites, large ? (ask?.step ?? 0) : null);
+      if (!large) this.fail('sprites', error);
+    }
+  }
+
+  private placed(item: { stamps: readonly string[]; bytes: ArrayBuffer }, of: Of | null): void {
+    const { blocks, refused } = decodePlaces(item.bytes);
+    const frame = frameOf(of?.scene ?? null);
+    for (const [stamp, places] of blocks) {
+      this.places.set(stamp, { places, longest: longestOf(places, frame, null), by: null });
+      this.sink.setPlaces(stamp, places);
+    }
+    for (const [stamp, why] of refused) this.refusals.set(stamp, why);
+    // An answer without one of its stamps is no answer for it.
+    for (const s of item.stamps) if (!blocks.has(s) && !refused.has(s)) this.notNow.add(s);
+    // The newest that stand in, also when a newer scene has come since.
+    for (const d of of?.draws ?? [])
+      if (blocks.has(d.stamp) && this.own(d)) this.last.set(standsFor(d, frame), shownBy(d));
+  }
+
+  private pictured(item: { sprites: string; ask: Ask; bytes: ArrayBuffer }): void {
+    const s = decodeSheet(item.bytes);
+    if (s.stamp !== item.sprites) throw new TypeError('TTSP: another artwork');
+    const { step, scale, soft, bytes, cells } = s;
+    this.sheets.set(item.sprites, {
+      of: { step, scale, soft, bytes, cells },
+      full: item.ask.mostBytes === MAX_SHEET_BYTES && step < item.ask.step,
+      shownAt: this.now(),
+    });
+    this.noSheet.delete(item.sprites);
+    const turn = this.turn;
+    const room = (fits: boolean) => {
+      if (!fits) this.take(turn, { kind: 'noRoom', sprites: item.sprites });
+    };
+    const has = this.sink.setSheet(item.sprites, s);
+    if (typeof has === 'boolean') room(has);
+    else void has.then(room, () => undefined);
+  }
+
+  private dropSheet(key: string): void {
+    if (this.sheets.delete(key)) void this.sink.setSheet(key, null);
+  }
+
+  /** Keeps the places of the two scenes and of what stands in for them. */
+  private sweep(): void {
+    const keep = new Set<string>();
+    const blocks = new Set<string>();
+    for (const of of [this.shown, this.wanted])
+      for (const d of of?.draws ?? []) {
+        keep.add(d.stamp);
+        if (d.drawn) keep.add(d.drawn.stamp);
+        blocks.add(standsFor(d, frameOf(of?.scene ?? null)));
+      }
+    for (const [key, last] of this.last) {
+      if (blocks.has(key)) keep.add(last.stamp);
+      else this.last.delete(key);
+    }
+    for (const stamp of this.places.keys())
+      if (!keep.has(stamp)) {
+        this.places.delete(stamp);
+        this.sink.setPlaces(stamp, null);
+      }
+    for (const stamp of this.refusals.keys()) if (!keep.has(stamp)) this.refusals.delete(stamp);
+  }
+}
+
+/** The camera's output size. */
+const frameOf = (scene: Scene | null): [number, number] => {
+  const size = scene?.camera?.size;
+  return size ? [size[0], size[1]] : [0, 0];
+};

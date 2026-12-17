@@ -96,6 +96,21 @@ export interface SpriteSheet {
   bytes: number;
 }
 
+/** What a back end keeps of a sheet once its pixels are on the device. */
+export interface SheetSize {
+  scale: number;
+  width: number;
+  height: number;
+  levels: number;
+}
+
+export const sheetSize = (s: SpriteSheet): SheetSize => ({
+  scale: s.scale,
+  width: s.width,
+  height: s.height,
+  levels: s.levels.length,
+});
+
 /** The texels a unit at a step. */
 export const stepScale = (step: number): number => 2 ** (step / 2);
 

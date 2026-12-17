@@ -1283,4 +1283,57 @@ depth to `A(p - C) + C + t`, with `C` the middle of the frame, carries a place `
 ### 25.5 Golden corpus
 
 The kernel writes `testdata/scene/valid/camera-1.12-particles.json` (a block on a sky, with a colour, and its shadow) and the answer to
-its two stamps, `testdata/places.ttpp` (`c73b_window`, `TT_UPDATE_GOLDEN=1`). `corrupt/R36-*` each break one part of R36.
+its two stamps, `testdata/places.ttpp`, and its artwork at step -4, lowered from -3 to 40,000 bytes, `testdata/sheet.ttsp` (`c73b_window`, `TT_UPDATE_GOLDEN=1`).
+`corrupt/R36-*` each break one part of R36.
+
+### 25.6 `canvas_sprites` and TTSP: the sprites' pictures
+
+Request, the host command's `json`: `{viewId, sprites, step, mostBytes, opening, generation}`. `sprites` is a draw's. `step` is -20 to 20: the
+pictures have the square root of two to that power texels a drawing unit. `mostBytes` is 1 to 67,108,864: the kernel lowers the step, one at a
+time, until the pixels fit it and a side of 4,096. Refusals as §25.2; `limit.exceeded` when no step fits. The newest request of a view for an
+artwork ends the older one, and the kernel keeps no picture.
+
+The final renderer draws every sprite of the artwork once, for a shatter every piece, about its own origin, into one image with three halvings,
+each drawn anew and not averaged. Binary, little-endian:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | `TTSP` |
+| 4 | u32 | version, 1 |
+| 8 | u64 | engine generation |
+| 16 | u64 | opening |
+| 24 | u64 | the artwork, as a draw's `sprites` |
+| 32 | i32 | the step it has |
+| 36 | u32 | 1 when it is soft: nothing in it is finer than a gradient that ends clear; else 0 |
+| 40 | 2 x u32 | width and height, multiples of 8, at most 4,096 |
+| 48 | u32 | levels, 4 |
+| 52 | u32 | sprites, *s* |
+| 56 | u64 | bytes in all |
+| 64 | *s* x 16 bytes | the cells: left, top, width, height (u16 each, multiples of 8, the margin of 16 texels included; all 0 for a sprite that draws nothing), then the sprite's origin in texels (2 x f32) |
+| then | bytes | the levels, each half the size of the one before, RGBA8 premultiplied, the first row on top |
+
+`decodeSheet` refuses a payload whose magic, version, bounds, cells or length are not these.
+
+### 25.7 How a canvas draws a block
+
+1. **The size.** The view asks for the step that gives the largest place in the frame, after the view's zoom, 2 texels a device pixel or a little
+   more, for a soft artwork half a texel. The first request for an artwork takes at most 4 MiB, so that something right is there at once; a second
+   with the whole bound follows where that was too little. It goes up a step when it must and down only after two.
+2. **A place** is a quad of its sprite's cell, through its `transform`, in the answer's order, all of a block in one instanced call.
+   A mirrored place turns its quad over; nothing is culled.
+3. **A pixel** reads the level `clamp(floor(log2(d / 2)), 0, 3)`, where `d` is the texels a device pixel along the place's longest way, four times
+   between the texels, a quarter of a pixel from its middle each way, inside the cell.
+4. **The colour** of the draw applies to what was read, on the straight colour, then the place's opacity multiplies it.
+5. **The sky** is the draw's two colours, linear from the top of the frame to its bottom, and goes past the edges.
+
+**Until the places are here** the canvas keeps the frame it has, for 100 ms at most; then it shows the scene with the last places of the same
+block, artwork and camera size, and nothing for a block that has none. The sky shows at once.
+
+**Memory.** The pictures count with the images of the scopes (§24.5) against one bound of 256 MiB; those shown longest ago go first. When they
+do not fit, when the largest place has less than half a texel a pixel (a soft artwork's an eighth), or when a scene has more places than one
+answer holds, the view shows the final renderer's picture (§24.6) and says why.
+
+**Where it may differ from the final renderer** (ruling G-58, Q19). A Colour Transform without flatten multiplies a particle's opacity once, in both.
+One with an `addAlpha` other than 0 stays with each paint of a sprite in the final renderer, as it does for a drawing; a canvas applies it to the
+picture of the whole sprite. So the two differ where paints of one sprite overlap, and at edges, which a canvas sees as partly clear paint. The pixel row
+of `scripts/c72b-effect-views.py` measures that case; flatten makes both the same.

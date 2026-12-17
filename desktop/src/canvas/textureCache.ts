@@ -12,6 +12,7 @@
 import { decodeImage, type TexturePixels } from './fillPaint';
 import type { DecodedDrawing } from './format';
 import type { ResidentSink } from './model';
+import type { BlockPlaces, SpriteSheet } from './particles';
 
 /** The most bytes of textures one canvas holds. */
 export const TEXTURE_BOUND = 256 * 1024 * 1024;
@@ -90,6 +91,14 @@ export class TextureCache implements ResidentSink {
 
   deform(key: string, positions: Float32Array): void {
     this.target.deform?.(key, positions);
+  }
+
+  setPlaces(stamp: string, places: BlockPlaces | null): void {
+    this.target.setPlaces?.(stamp, places);
+  }
+
+  setSheet(sprites: string, sheet: SpriteSheet | null): boolean | Promise<boolean> {
+    return this.target.setSheet?.(sprites, sheet) ?? true;
   }
 
   /** `display.bitmapPreviewMaxSize` changed: the images whose side it changes are asked for again. */

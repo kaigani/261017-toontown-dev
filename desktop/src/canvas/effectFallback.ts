@@ -5,6 +5,7 @@
 
 import type { Affine } from './geometry';
 import type { Scene } from './scene';
+import type { ParticlesOver } from './particleStore';
 import type { DrawsLimit } from './sceneDraws';
 
 /** A redraw that takes longer than this is a slow one, in milliseconds. */
@@ -58,6 +59,8 @@ export interface FallbackTick {
   /** The canvas's size in device pixels. */
   size: string;
   verdict: Exclude<ScopeVerdict, 'pending'>;
+  /** It is the particles that were refused, and why; absent or null: the scopes' images. */
+  particles?: ParticlesOver | null;
   /** The kernel could not give the tree (`drawsLimit`). */
   limit: DrawsLimit | null;
   /** The back end draws without a graphics device. */
@@ -87,6 +90,11 @@ const NOT_SHOWN: Record<DrawsLimit, string> = {
 const CAUSE: Record<FallbackCause, string> = {
   memory: 'they need more memory than this view may use',
   speed: 'this display draws them too slowly',
+};
+
+const PARTICLES: Record<ParticlesOver, string> = {
+  places: 'there are more particles than this view can hold',
+  sprites: "the particles' pictures are larger than this view can hold",
 };
 
 export class EffectFallback {
@@ -138,7 +146,7 @@ export class EffectFallback {
       };
     }
     this.request(t);
-    const why = CAUSE[this.cause];
+    const why = this.cause === 'memory' && t.particles ? PARTICLES[t.particles] : CAUSE[this.cause];
     const waits = t.busy === 'drag' ? 'not updated while you drag' : 'not updated while it plays';
     if (this.refusal && (this.refusal.key === t.key || !this.made))
       return this.plain(`Effects not shown: ${this.refusal.text}`);
@@ -219,19 +227,23 @@ export class EffectFallback {
 const keys = new WeakMap<Scene, string>();
 
 /** What of a scene answer the final renderer's picture shows. The selection, the overlays and the colours being chosen
- *  are not in it. */
+ *  are not in it, nor what a particle block shows until its own places are here. */
 export function pictureKey(scene: Scene): string {
   const known = keys.get(scene);
   if (known !== undefined) return known;
-  const key = JSON.stringify([
-    String(scene.opening),
-    String(scene.documentRev),
-    scene.frame,
-    scene.draws ?? null,
-    scene.entries
-      .filter((e) => !e.outline)
-      .map((e) => [e.elementId, e.drawingId, String(e.rev), e.matrix, e.opacity, e.effectOnly ?? false]),
-  ]);
+  const own = (name: string, v: unknown) => (name === 'drawn' ? undefined : v);
+  const key = JSON.stringify(
+    [
+      String(scene.opening),
+      String(scene.documentRev),
+      scene.frame,
+      scene.draws ?? null,
+      scene.entries
+        .filter((e) => !e.outline)
+        .map((e) => [e.elementId, e.drawingId, String(e.rev), e.matrix, e.opacity, e.effectOnly ?? false]),
+    ],
+    own,
+  );
   keys.set(scene, key);
   return key;
 }

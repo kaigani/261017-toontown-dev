@@ -235,6 +235,18 @@ export interface EngineApi {
     opening: bigint;
     generation: bigint;
   }): Promise<ArrayBuffer>;
+  /** `canvas_sprites` (canvas-format §25.6): the pictures of an artwork's sprites, TTSP (decoded by
+   *  `canvas/particles.ts`). `step`: the square root of two to this power is the texels a drawing unit, lowered until the
+   *  pixels take at most `mostBytes`. Rejects with the host's error value (`canvas.stale` when the view shows others or
+   *  has asked again for this artwork, `limit.exceeded`). */
+  canvasSprites?(request: {
+    viewId: string;
+    sprites: string;
+    step: number;
+    mostBytes: number;
+    opening: bigint;
+    generation: bigint;
+  }): Promise<ArrayBuffer>;
   /** `gesture_commit` (M4 C4.2b; design note 2 §6): a gesture made in a view window, as `pointer` request fields; the
    *  host runs the headless `pointer` driver with the user's origin and answers its envelope. The request names the
    *  generation the window follows; a gesture of a replaced engine is refused, nothing run (D-7b). */
@@ -947,6 +959,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     async canvasParticles(request) {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_particles', { json: stringifyWireJson(request) });
+    },
+    async canvasSprites(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_sprites', { json: stringifyWireJson(request) });
     },
     onEvent(handler) {
       // Each listener is told of every event; the notice counts once, at the first of them.

@@ -74,6 +74,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'canvas_skin',
       'canvas_picture',
       'canvas_particles',
+      'canvas_sprites',
       'gesture_commit',
       'gesture_abort',
       // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).

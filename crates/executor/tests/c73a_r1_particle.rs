@@ -640,7 +640,7 @@ fn b20_parent_effect_matches_identical_drawing() {
         ("clipping", json!({})),
         ("blur", json!({"radius":2})),
         ("dropShadow", json!({})),
-        ("colourTransform", json!({"multRed":0.4,"multAlpha":0.7,"flatten":false})),
+        ("colourTransform", json!({"multRed":0.4,"flatten":false})), // G-58, Q19
         ("colourTransform", json!({"multRed":0.4,"multAlpha":0.7,"flatten":true})),
         ("shake", json!({"amplitude":0.3})),
     ] {

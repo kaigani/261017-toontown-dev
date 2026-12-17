@@ -1366,6 +1366,18 @@ impl Core {
         Ok(crate::offload::Planned::new(p.generation, work))
     }
 
+    /// What the pictures of a block's sprites need ([`crate::sprite_view`]).
+    pub(crate) fn plan_sprites(
+        &self,
+        r: &crate::sprite_view::SpritesRequest,
+    ) -> Result<crate::offload::Planned, CommandError> {
+        let s = self.session().ok_or_else(crate::cx::no_project)?;
+        let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+        let kept = p.particle_views.get(&r.view_id);
+        let work = crate::sprite_view::plan(r, (p.generation, kept), Some(p.store.blobs.clone()), s.planar.clone())?;
+        Ok(crate::offload::Planned::new(p.generation, work))
+    }
+
     /// What the picture of a Camera view needs ([`crate::effect_picture`]), a drag's held value in it.
     pub(crate) fn plan_view_picture(
         &mut self,

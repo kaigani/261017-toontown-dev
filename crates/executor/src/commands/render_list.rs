@@ -31,7 +31,7 @@ use tt_model::entities::element::{Element, ElementType, ParamSlot, Role};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
 use tt_render::Item;
-use tt_render::scope::{Batch, ColourTransform, Node, Scope, ScopeKind, Stamp, Variant};
+use tt_render::scope::{Batch, ColourTransform, Node, Scope, ScopeKind, Stamp};
 use tt_vector::geom::{Affine, P, Rect};
 
 use super::anim_common::eval_error;
@@ -40,7 +40,7 @@ use super::render_tree::{self, Draw, Key, Kind, Look, Placed};
 use super::timing::err;
 use crate::app::AppContext;
 use crate::effect_scene::Shown;
-use crate::particles::{self, Sprites, Swarm};
+use crate::particles::{self, Swarm};
 
 /// Drawing units per field (02).
 pub(crate) const DU_PER_FIELD: f64 = 100.0;
@@ -1181,6 +1181,30 @@ fn used(draws: &[Draw], out: &mut BTreeMap<usize, usize>) {
     }
 }
 
+/// How many paints `items` lay over each other: a mosaic's tiles meet and count as one.
+fn paints(items: &[Item]) -> usize {
+    items
+        .iter()
+        .map(|i| match i {
+            Item::Fill { .. } | Item::Stroke { .. } | Item::Mosaic { .. } => 1,
+            Item::Layer { items, .. } => paints(items),
+        })
+        .fold(0, usize::saturating_add)
+}
+
+/// A colour transform over particles as two: for a picture's paints, and how much of a place's opacity it leaves. A
+/// particle is one picture, so what the transform multiplies its opacity by counts once, however its fills overlap
+/// (ruling G-58, Q19). One that adds opacity stays with the paints whole: what it adds to a fill is no part of the fill's
+/// own. So does a picture of one paint, where nothing overlaps: it has the same colours as a drawing has.
+fn over_particle(t: &ColourTransform, picture: &[Item]) -> (ColourTransform, f32) {
+    if t.add[3] != 0.0 || paints(picture) < 2 {
+        return (*t, 1.0);
+    }
+    let mut rest = *t;
+    rest.mult[3] = 1.0;
+    (rest, t.mult[3] as f32)
+}
+
 /// Makes the nodes of a render list.
 struct Painter<'p> {
     doc: &'p Document,
@@ -1251,44 +1275,29 @@ impl Painter<'_> {
                 made
             }
         };
-        let places = particles::stamps(&of, &s.to_scene(), &self.list.view);
+        let mut places = particles::stamps(&of, &s.to_scene(), &self.list.view);
         if places.is_empty() {
             return Ok(());
         }
-        let mut variants = self.variants(&s.sprites)?;
-        for v in &mut variants {
-            self.b.transform(v, &s.colour)?;
+        let mut pictures = particles::pictures(&mut self.b, self.doc, self.cache, &s.sprites)?;
+        let mut left = Vec::with_capacity(pictures.len());
+        for p in &mut pictures {
+            let (colour, part) = over_particle(&s.colour, p);
+            self.b.transform(p, &colour)?;
+            left.push(part);
         }
-        let variants: Vec<Variant> = match &of.broken {
-            None => variants.into_iter().map(Variant::from).collect(),
-            Some(b) => {
-                let picture =
-                    usize::try_from(b.picture).ok().and_then(|i| variants.get(i)).map_or(&[][..], Vec::as_slice);
-                b.pieces.iter().map(|p| Variant::piece(picture, p.outline())).collect()
-            }
-        };
+        for p in &mut places {
+            let picture = of.broken.as_ref().map_or(p.variant, |b| b.picture);
+            p.alpha *= usize::try_from(picture).ok().and_then(|i| left.get(i)).copied().unwrap_or(1.0);
+        }
+        places.retain(|p| p.alpha > 0.0);
+        let variants = particles::variants(pictures, of.broken.as_ref());
         // Each place draws its sprite whole (`reviews/M7-design-particles.md` §8).
         let sizes: Vec<usize> = variants.iter().map(|v| elements(&v.items)).collect();
         let size = |p: &Stamp| usize::try_from(p.variant).ok().and_then(|v| sizes.get(v)).copied();
         self.b.charge(places.iter().filter_map(size).fold(0, usize::saturating_add))?;
         out.push(Node::Batch(Batch { variants, places }));
         Ok(())
-    }
-
-    /// The pictures of a block's sprites, about their own origins.
-    fn variants(&mut self, sprites: &Sprites) -> Result<Vec<Vec<Item>>, CommandError> {
-        match sprites {
-            Sprites::Set(set) => set.variants.iter().map(|v| self.b.sprite(set, v)).collect(),
-            Sprites::Drawings(drawings) => drawings
-                .iter()
-                .map(|d| {
-                    let Some(d) = self.doc.drawing_shared(d) else { return Ok(Vec::new()) };
-                    let zones = crate::planar::drawing_zones(self.cache, d)?;
-                    self.b.drawing(d, &zones.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect())?;
-                    Ok(self.b.take_items())
-                })
-                .collect(),
-        }
     }
 
     /// One drawing of an element, in its layer.

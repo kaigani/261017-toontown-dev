@@ -135,6 +135,12 @@ impl Variant {
         Self { items: picture.iter().filter(met).cloned().collect(), cut: Some(outline) }
     }
 
+    /// The least and the greatest corner of what it can touch, in its own space; `None` for one that draws nothing.
+    #[must_use]
+    pub fn bounds(&self) -> Option<[f64; 4]> {
+        self.reach().map(|r| [r.x0, r.y0, r.x1, r.y1])
+    }
+
     /// What it can touch.
     pub(crate) fn reach(&self) -> Option<kurbo::Rect> {
         let own = bounds::reach(&self.items, kurbo::Affine::IDENTITY);

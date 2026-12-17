@@ -21,5 +21,7 @@ mod c73b_corpus;
 mod c73b_places;
 #[path = "c73b/reach.rs"]
 mod c73b_reach;
+#[path = "c73b/sprites.rs"]
+mod c73b_sprites;
 #[path = "c73b/swarm.rs"]
 mod swarm;

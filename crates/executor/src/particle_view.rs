@@ -50,9 +50,20 @@ pub struct SceneParticles {
 /// What the places of an answer's blocks are made from: the document as it was, by reference count.
 #[derive(Clone)]
 pub struct Shown {
-    doc: Document,
+    pub doc: Document,
+    /// The colours of its scene.
+    pub styles: Styles,
     view: CameraView,
-    swarms: Vec<(u64, Swarm)>,
+    blocks: Vec<Drawn>,
+}
+
+/// A block an answer drew.
+#[derive(Clone)]
+struct Drawn {
+    stamp: u64,
+    /// The artwork's.
+    sprites: u64,
+    swarm: Swarm,
 }
 
 impl std::fmt::Debug for Shown {
@@ -70,7 +81,7 @@ impl PartialEq for Shown {
 
 impl Shown {
     fn stamps(&self) -> impl Iterator<Item = u64> {
-        self.swarms.iter().map(|(stamp, _)| *stamp)
+        self.blocks.iter().map(|b| b.stamp)
     }
 }
 
@@ -83,7 +94,7 @@ pub(crate) struct Writer<'a> {
     colours: u64,
     /// The opacity the selection display gives an effect's particles.
     opacity: &'a dyn Fn(&Id) -> f32,
-    swarms: Vec<(u64, Swarm)>,
+    blocks: Vec<Drawn>,
 }
 
 impl<'a> Writer<'a> {
@@ -93,15 +104,15 @@ impl<'a> Writer<'a> {
         (styles, colours): (&'a Styles, u64),
         opacity: &'a dyn Fn(&Id) -> f32,
     ) -> Self {
-        Self { doc, view, styles, colours, opacity, swarms: Vec::new() }
+        Self { doc, view, styles, colours, opacity, blocks: Vec::new() }
     }
 
     /// The draw of a block; `mask`: it shapes a clip, where the display fades nothing.
     pub(crate) fn draw(&mut self, s: &Swarm, mask: bool) -> SceneParticles {
         let sprites = self.artwork(s);
         let stamp = stamp(s, self.view, sprites);
-        if self.swarms.iter().all(|(of, _)| *of != stamp) {
-            self.swarms.push((stamp, s.clone()));
+        if self.blocks.iter().all(|b| b.stamp != stamp) {
+            self.blocks.push(Drawn { stamp, sprites, swarm: s.clone() });
         }
         SceneParticles {
             effect_id: s.effect.as_str().to_owned(),
@@ -115,14 +126,18 @@ impl<'a> Writer<'a> {
 
     /// What was drawn; `None` without a block.
     pub(crate) fn shown(self) -> Option<Arc<Shown>> {
-        (!self.swarms.is_empty())
-            .then(|| Arc::new(Shown { doc: self.doc.clone(), view: *self.view, swarms: self.swarms }))
+        (!self.blocks.is_empty()).then(|| {
+            let (doc, styles) = (self.doc.clone(), self.styles.clone());
+            Arc::new(Shown { doc, styles, view: *self.view, blocks: self.blocks })
+        })
     }
 
     /// The stamp of a block's artwork: the set or the drawings, with the colours they have in the scene, and for a
-    /// shatter the pieces they break into.
+    /// shatter the pieces they break into. Another type or variant has an artwork of its own, also with the same drawings,
+    /// so a view never shows the particles of one for those of the other (ruling G-58 condition 2).
     fn artwork(&self, s: &Swarm) -> u64 {
         let mut h = DefaultHasher::new();
+        (discriminant(&s.input.kind.ty()), s.input.kind.variant()).hash(&mut h);
         match &s.sprites {
             Sprites::Set(set) => {
                 (0u8, &set.id).hash(&mut h);
@@ -152,8 +167,13 @@ impl<'a> Writer<'a> {
     }
 }
 
-fn hex(stamp: u64) -> String {
+pub(crate) fn hex(stamp: u64) -> String {
     format!("{stamp:016x}")
+}
+
+/// A stamp as [`hex`] writes it, and no other way.
+pub(crate) fn read_stamp(text: &str) -> Option<u64> {
+    u64::from_str_radix(text, 16).ok().filter(|n| hex(*n) == *text)
 }
 
 /// What a block's places depend on: its simulation's whole input, the frame, the way from the effect's space to the
@@ -316,10 +336,15 @@ impl Kept {
     }
 
     fn find(&self, stamp: u64) -> Option<(&Arc<Shown>, &Swarm)> {
-        self.0.iter().flatten().find_map(|shown| {
-            let (_, swarm) = shown.swarms.iter().find(|(of, _)| *of == stamp)?;
-            Some((shown, swarm))
-        })
+        self.0.iter().flatten().find_map(|shown| Some((shown, &shown.blocks.iter().find(|b| b.stamp == stamp)?.swarm)))
+    }
+
+    /// A block drawn with the artwork of this stamp.
+    pub(crate) fn artwork(&self, sprites: u64) -> Option<(&Arc<Shown>, &Swarm)> {
+        self.0
+            .iter()
+            .flatten()
+            .find_map(|shown| Some((shown, &shown.blocks.iter().find(|b| b.sprites == sprites)?.swarm)))
     }
 }
 
@@ -345,8 +370,7 @@ pub(crate) fn plan(
     }
     let mut asked = Vec::with_capacity(r.stamps.len());
     for (i, text) in r.stamps.iter().enumerate() {
-        let stamp = u64::from_str_radix(text, 16).ok().filter(|n| hex(*n) == *text);
-        let stamp = stamp.ok_or_else(|| bad(format!("/stamps/{i}"), format!("`{text}` is not a stamp")))?;
+        let stamp = read_stamp(text).ok_or_else(|| bad(format!("/stamps/{i}"), format!("`{text}` is not a stamp")))?;
         let (shown, swarm) = kept.and_then(|k| k.find(stamp)).ok_or_else(gone)?;
         asked.push((stamp, Arc::clone(shown), swarm.clone()));
     }
@@ -442,7 +466,8 @@ mod tests {
         let shown = Arc::new(Shown {
             doc: tt_model::fixture::sample_document(1).unwrap(),
             view: CameraView::new(&Mat4::translate(0.0, 0.0, 16.0), 41.0, 1920.0, 1080.0),
-            swarms: Vec::new(),
+            styles: Styles::default(),
+            blocks: Vec::new(),
         });
         // In a batch a block past the step's bound is refused before it is stepped, as a shatter past a planar map's is.
         let asked = [
@@ -466,7 +491,8 @@ mod tests {
         let answer = |stamp: u64| {
             let doc = tt_model::fixture::sample_document(1).unwrap();
             let view = CameraView::new(&Mat4::IDENTITY, 41.0, 1920.0, 1080.0);
-            Some(Arc::new(Shown { doc, view, swarms: vec![(stamp, swarm(ParticleType::Snow, 3, 1))] }))
+            let blocks = vec![Drawn { stamp, sprites: stamp + 10, swarm: swarm(ParticleType::Snow, 3, 1) }];
+            Some(Arc::new(Shown { doc, styles: Styles::default(), view, blocks }))
         };
         let mut kept = Kept::default();
         for stamp in [1, 2, 2, 2] {
@@ -475,6 +501,7 @@ mod tests {
         assert!(kept.find(1).is_some() && kept.find(2).is_some() && kept.find(3).is_none());
         kept.keep(answer(3));
         assert!(kept.find(1).is_none() && kept.find(2).is_some());
+        assert!(kept.artwork(11).is_none() && kept.artwork(12).is_some() && kept.artwork(13).is_some());
         kept.keep(None);
         assert!(!kept.is_empty() && kept.find(3).is_some());
         kept.keep(None);

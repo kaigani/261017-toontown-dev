@@ -1093,6 +1093,7 @@ export function CanvasView({
       raf = requestAnimationFrame(tick);
       if (!model || !renderer) return;
       const began = performance.now();
+      model.pixelRatio = dpr;
       model.frame();
       modelVersion.current = model.version;
       const scene = model.scene;
@@ -1277,20 +1278,28 @@ export function CanvasView({
       let effectsTick: FallbackTick | null = null;
       if (heldBehind && !heldWaits && !model.asking) heldBehind = false;
       if (camera) {
-        const verdict = renderer.scopesFit(
+        // One bound for the scopes' images and the pictures of the particles (M7 design note 7 §4.2).
+        const most = launch.effectBytes ?? MAX_SCOPE_BYTES;
+        const store = model.particles;
+        const pictures = store?.shownBytes() ?? 0;
+        const over = store?.over(camera) ?? (pictures > most ? 'sprites' : null);
+        const scoped = renderer.scopesFit(
           camera.draws ?? null,
           toView,
           size.width,
           size.height,
-          launch.effectBytes ?? MAX_SCOPE_BYTES,
+          Math.max(0, most - pictures),
         );
-        if (verdict === 'pending') return;
+        if (scoped === 'pending') return;
+        if (store?.keeps) store.trim(most - renderer.scopeBytes());
+        const verdict = over ? 'refused' : scoped === 'none' && store?.shows ? 'fits' : scoped;
         const px = `${String(canvas.width)}x${String(canvas.height)}`;
         const toDevice = toDevicePixels(toView, canvas.width / size.width, canvas.height / size.height);
         effectsTick = {
           key: verdict === 'none' ? '' : `${pictureKey(camera)}|${toDevice.join(',')}|${px}`,
           size: px,
           verdict,
+          particles: over,
           limit: camera.drawsLimit ?? null,
           software: renderer.software,
           busy: timelinePlays

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
-import { decodePlaces, MAX_PLACES, MAX_STAMPS, PLACE_BYTES } from './particles';
+import { decodePlaces, decodeSheet, MAX_PLACES, MAX_STAMPS, PLACE_BYTES, stepScale } from './particles';
 import { parseSceneAnswer } from './scene';
 import type { SceneDraw } from './sceneDraws';
 
@@ -139,5 +139,124 @@ describe('the places of the particles', () => {
     for (const [why, change] of cases) expect(() => decodePlaces(payload(change)), why).toThrow(why);
     expect(() => decodePlaces(kept.slice(0, 39).buffer)).toThrow('TTPP: magic');
     expect(() => decodePlaces(kept.slice(0, -1).buffer)).toThrow('TTPP: size');
+  });
+});
+
+describe("the sprites' pictures", () => {
+  const kept = new Uint8Array(readFileSync(`${here}sheet.ttsp`));
+  const damaged = (change: (v: DataView) => void) => () => {
+    const buffer = kept.slice().buffer;
+    change(new DataView(buffer));
+    decodeSheet(buffer);
+  };
+
+  it("are the artwork of the kernel's scene answer, with their halvings", () => {
+    const s = decodeSheet(kept.slice().buffer);
+    const answer = readFileSync(`${here}scene/valid/camera-1.12-particles.json`, 'utf8');
+    const [draw] = parseSceneAnswer(parseWireJson(answer)).scene.draws ?? [];
+    expect(answer).toContain(`"sprites": "${s.stamp}"`);
+    expect(draw).toBeDefined();
+    expect([s.generation, s.opening, s.step, s.soft]).toEqual([1n, 3n, -4, false]);
+    expect(s.scale).toBe(stepScale(-4));
+    expect(stepScale(4)).toBe(4);
+    s.levels.forEach((l, i) => {
+      expect(l.length).toBe((s.width >> i) * (s.height >> i) * 4);
+    });
+    expect(s.bytes).toBe(s.levels.reduce((n, l) => n + l.length, 0));
+    // Each sprite's origin lies in its cell, its margin is clear, and something is drawn in it.
+    for (let i = 0; i < s.cells.length; i += 8) {
+      const [x, y, w, h, ox, oy] = s.cells.slice(i, i + 6) as unknown as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      expect(ox > x && ox < x + w && oy > y && oy < y + h).toBe(true);
+      const alpha = (px: number, py: number) => s.levels[0]?.[(py * s.width + px) * 4 + 3] ?? -1;
+      let seen = 0;
+      for (let py = y; py < y + h; py++)
+        for (let px = x; px < x + w; px++) {
+          const edge = Math.min(px - x, py - y, x + w - 1 - px, y + h - 1 - py) < 14;
+          if (edge) expect(alpha(px, py)).toBe(0);
+          else seen = Math.max(seen, alpha(px, py));
+        }
+      expect(seen).toBeGreaterThan(100);
+    }
+  });
+
+  it('are refused when a part is damaged', () => {
+    const cases: [string, (v: DataView) => void][] = [
+      [
+        'TTSP: magic',
+        (v) => {
+          v.setUint8(3, 0);
+        },
+      ],
+      [
+        'TTSP: version',
+        (v) => {
+          v.setUint32(4, 2, true);
+        },
+      ],
+      [
+        'TTSP: bounds',
+        (v) => {
+          v.setInt32(32, -21, true);
+        },
+      ],
+      [
+        'TTSP: bounds',
+        (v) => {
+          v.setUint32(36, 2, true);
+        },
+      ],
+      [
+        'TTSP: bounds',
+        (v) => {
+          v.setUint32(40, 4104, true);
+        },
+      ],
+      [
+        'TTSP: bounds',
+        (v) => {
+          v.setUint32(44, 81, true);
+        },
+      ],
+      [
+        'TTSP: bounds',
+        (v) => {
+          v.setUint32(48, 5, true);
+        },
+      ],
+      [
+        'TTSP: size',
+        (v) => {
+          v.setUint32(52, v.getUint32(52, true) + 1, true);
+        },
+      ],
+      [
+        'TTSP: size',
+        (v) => {
+          v.setBigUint64(56, 9n, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          v.setUint16(64, 4096, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          v.setFloat32(72, NaN, true);
+        },
+      ],
+    ];
+    for (const [why, change] of cases) expect(damaged(change), why).toThrow(why);
+    expect(() => decodeSheet(kept.slice(0, 60).buffer)).toThrow('TTSP: magic');
+    expect(() => decodeSheet(kept.slice(0, -4).buffer)).toThrow('TTSP: size');
   });
 });

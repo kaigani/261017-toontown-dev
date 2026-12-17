@@ -615,11 +615,22 @@ pub async fn canvas_picture(app: AppHandle, json: String) -> Result<Response, St
 /// `limit.exceeded`, `command.timeout`.
 #[tauri::command]
 pub async fn canvas_particles(app: AppHandle, json: String) -> Result<Response, String> {
+    of_engine(app, &json, |host, request, generation| {
+        host.exec().canvas_particles(request).map(|p| p.to_bytes(generation))
+    })
+    .await
+}
+
+/// Answers a request that names the `generation` of the engine its view's scene came from.
+async fn of_engine<R: serde::de::DeserializeOwned>(
+    app: AppHandle,
+    json: &str,
+    answer: impl FnOnce(&Host, R, u64) -> Result<Vec<u8>, tt_executor::CommandError> + Send + 'static,
+) -> Result<Response, String> {
+    let mut request: Value = parse(json)?;
     answered(move || {
-        let mut request: Value = parse(&json)?;
         let generation = generation_of(&mut request)?;
-        let request: tt_executor::PlacesRequest =
-            serde_json::from_value(request).map_err(|e| arg_invalid("", &e.to_string()))?;
+        let request = serde_json::from_value(request).map_err(|e| arg_invalid("", &e.to_string()))?;
         let host = app.state::<Host>();
         if generation != host.generation() {
             return Err(error_json(&tt_engine::ErrorInfo {
@@ -628,8 +639,22 @@ pub async fn canvas_particles(app: AppHandle, json: String) -> Result<Response, 
                 details: json!({}),
             }));
         }
-        let places = host.exec().canvas_particles(request).map_err(|e| error_json(&engine_error(&e)))?;
-        Ok(places.to_bytes(generation))
+        answer(&host, request, generation).map_err(|e| error_json(&engine_error(&e)))
+    })
+    .await
+}
+
+/// The pictures of a particle block's sprites (TTSP, `docs/canvas-format.md` §25.6; M7 design note 7 §4.2): `{viewId,
+/// sprites, step, mostBytes, opening, generation}`, the artwork of one of a scene answer's particle draws with that
+/// answer's `opening` and `generation`. A newer request of the view for the artwork ends an older one.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `canvas.stale` (another engine or project, or the view shows others by now),
+/// `limit.exceeded`, `command.timeout`.
+#[tauri::command]
+pub async fn canvas_sprites(app: AppHandle, json: String) -> Result<Response, String> {
+    of_engine(app, &json, |host, request, generation| {
+        host.exec().canvas_sprites(request).map(|s| s.to_bytes(generation))
     })
     .await
 }

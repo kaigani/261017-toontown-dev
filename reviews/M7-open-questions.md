@@ -4,19 +4,8 @@ Each question is pushed when it arises (the brief's process rules). An entry mar
 interim; an answered entry is removed when its ruling is recorded in the plan's ruling section.
 
 Q1 to Q3 were answered by rulings G-2 to G-4, Q4 by G-11, Q5 by G-12, Q6 by G-13, Q7 by G-19, Q8 by G-21,
-Q9 by G-22, Q10 by G-23, Q11 by G-24, Q12 by G-28, Q13 by G-30, Q14 and Q15 by G-31, Q16 by G-33, Q18 by G-48
-(`reviews/M7-C7.1-plan.md` §13). The next question is Q20.
-
-## Q19 (open; with the design note of C7.3b, which waits for its ruling): a Colour Transform's opacity over particles
-
-A particle that fades is one picture: its overlapping fills do not show through (G-31 item 5). The renderer applies a Colour Transform without
-flatten to each fill of a sprite, so under an opacity of 50 % a flake's overlaps show. 06 line 296 transforms "each drawable", and one particle is one
-render item.
-
-*Proposal:* `multAlpha` multiplies the opacity of each place, so a particle stays one picture and the view needs one image of each sprite for every frame
-of a fade. Red, green, blue and `addAlpha` stay with the fills. Of the 32 goldens it can change `half-clear` alone.
-*Without it* the views make the sprites' images again for each frame of a fade: 5 ms for most types, 40 to 90 ms for fog, flames and shatter.
-The note has the rest in its §15.
+Q9 by G-22, Q10 by G-23, Q11 by G-24, Q12 by G-28, Q13 by G-30, Q14 and Q15 by G-31, Q16 by G-33, Q18 by G-48, Q19 by
+G-58, Q20 by G-61 (`reviews/M7-C7.1-plan.md` §13). The next question is Q21.
 
 ## Q17 (answered by G-38: the proposal stands; SI-274): a completed key on an eased segment
 

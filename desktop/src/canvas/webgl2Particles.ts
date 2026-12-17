@@ -1,8 +1,7 @@
 // Particle blocks on WebGL2 (M7 C7.3b, design note M7-design-particles-window.md §4): the sheets, the places, and one
 // instanced call a block. `webgpuParticles.ts` is the same in the other language.
 
-import type { BlockPlaces, SpriteSheet } from './particles';
-import { PLACE_BYTES } from './particles';
+import { PLACE_BYTES, sheetSize, type BlockPlaces, type SheetSize, type SpriteSheet } from './particles';
 import { CELLS_WIDTH, MARGIN, PARTICLE_FLOATS, packCells } from './particleDraw';
 import { FX_GLSL } from './webgl2Scopes';
 
@@ -96,7 +95,7 @@ void main() {
 export interface GlParticles {
   setPlaces: (stamp: string, places: BlockPlaces | null) => void;
   setSheet: (key: string, sheet: SpriteSheet | null) => void;
-  sheet(key: string): SpriteSheet | undefined;
+  sheet(key: string): SheetSize | undefined;
   has(stamp: string, key: string): boolean;
   /** Both into the bound target; `u` is `packParticles`' and `packSky`'s. */
   draw(stamp: string, key: string, u: Float32Array): void;
@@ -137,10 +136,7 @@ export function createGlParticles(
     string,
     { vao: WebGLVertexArrayObject; buf: WebGLBuffer; count: number; bytes: number }
   >();
-  const sheets = new Map<
-    string,
-    { of: SpriteSheet; tex: WebGLTexture; cells: WebGLTexture; bytes: number }
-  >();
+  const sheets = new Map<string, { of: SheetSize; tex: WebGLTexture; cells: WebGLTexture; bytes: number }>();
   const still = (tex: WebGLTexture, min: number, mag: number) => {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -206,7 +202,7 @@ export function createGlParticles(
       still(cells, gl.NEAREST, gl.NEAREST);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, CELLS_WIDTH, height, 0, gl.RGBA, gl.FLOAT, data);
       gl.bindTexture(gl.TEXTURE_2D, null);
-      sheets.set(key, { of: s, tex, cells, bytes: s.bytes + data.byteLength });
+      sheets.set(key, { of: sheetSize(s), tex, cells, bytes: s.bytes + data.byteLength });
     },
     sheet: (key) => sheets.get(key)?.of,
     has: (stamp, key) => places.has(stamp) && sheets.has(key),

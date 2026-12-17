@@ -20,10 +20,11 @@ use tt_model::entities::effect::{DynamicParam, ParticleBackground, ParticleType}
 use tt_model::entities::element::{Element, ElementType, ParamSlot};
 use tt_model::entities::scene::TreeNode;
 use tt_registry::CommandError;
-use tt_render::scope::{ColourTransform, Stamp};
+use tt_render::scope::{ColourTransform, Stamp, Variant};
 use tt_render::{El, Item, Paint, Rule};
 use tt_vector::geom::{Affine, P, Rect};
 
+use crate::commands::draw_render::Builder;
 use crate::commands::fx_blocks::{Block, Blocks, value_at};
 use crate::commands::render_list::plane_to_pixel;
 use crate::commands::render_tree::Key;
@@ -377,7 +378,7 @@ fn whole(
 /// What a shatter breaks and into what (06 §3.8.6): the first drawing attached, into the closed shapes of the second, or
 /// into cells where there is none; without drawings, a picture of the block's set that its seed chooses. `None` for
 /// every other type.
-fn broken(
+pub(crate) fn broken(
     doc: &Document,
     cache: &SharedCache,
     sprites: &Sprites,
@@ -443,6 +444,34 @@ impl Piece {
         }
         out
     }
+}
+
+/// The pictures of a block's sprites as the document has them, about their own origins.
+pub(crate) fn pictures(
+    b: &mut Builder<'_>,
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+) -> Result<Vec<Vec<Item>>, CommandError> {
+    match sprites {
+        Sprites::Set(set) => set.variants.iter().map(|v| b.sprite(set, v)).collect(),
+        Sprites::Drawings(drawings) => drawings
+            .iter()
+            .map(|d| {
+                let Some(d) = doc.drawing_shared(d) else { return Ok(Vec::new()) };
+                let zones = drawing_zones(cache, d)?;
+                b.drawing(d, &zones.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect())?;
+                Ok(b.take_items())
+            })
+            .collect(),
+    }
+}
+
+/// What the places of a block show: its sprites' pictures, or the pieces of the one that breaks.
+pub(crate) fn variants(pictures: Vec<Vec<Item>>, broken: Option<&Broken>) -> Vec<Variant> {
+    let Some(b) = broken else { return pictures.into_iter().map(Variant::from).collect() };
+    let picture = usize::try_from(b.picture).ok().and_then(|i| pictures.get(i)).map_or(&[][..], Vec::as_slice);
+    b.pieces.iter().map(|p| Variant::piece(picture, p.outline())).collect()
 }
 
 /// The particles back to front (06 §3.8.7) with the matrix of each, its sprite's plane → the scene: farther first, equal

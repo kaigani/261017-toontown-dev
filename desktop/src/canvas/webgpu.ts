@@ -884,7 +884,21 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       still.set(p);
     },
     setPlaces: swarm.setPlaces,
-    setSheet: swarm.setSheet,
+    setSheet(sprites, sheet) {
+      if (!sheet) {
+        swarm.setSheet(sprites, null);
+        return true;
+      }
+      if (Math.max(sheet.width, sheet.height) > device.limits.maxTextureDimension2D) return false;
+      device.pushErrorScope('out-of-memory');
+      swarm.setSheet(sprites, sheet);
+      // A lost device answers nothing: its loss is told elsewhere.
+      return device.popErrorScope().then(
+        (e) => e === null,
+        () => true,
+      );
+    },
+    scopeBytes: () => group.bytes() + scopes.bytes(),
     frame(input: FrameInput) {
       const W = canvas.width;
       const H = canvas.height;

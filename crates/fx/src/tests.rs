@@ -695,8 +695,6 @@ fn every_type_stays_in_its_region() {
     }
 }
 
-/// The middle of a drifting sprite goes past the sides by 320 units or half the region's width, whichever is less (G-57
-/// item 2): all of that width is used and nothing beyond it.
 /// A region without width, height or depth has every birth on its plane, whatever shape the type's births have (06 §3.7).
 #[test]
 fn an_axis_without_size_has_no_birth_beside_it() {
@@ -725,6 +723,8 @@ fn an_axis_without_size_has_no_birth_beside_it() {
     }
 }
 
+/// The middle of a drifting sprite goes past the sides by 320 units or half the region's width, whichever is less (G-57
+/// item 2): all of that width is used and nothing beyond it.
 #[test]
 fn a_drifting_sprite_stays_by_its_region() {
     for ty in [ParticleType::Fog, ParticleType::Cloud] {
