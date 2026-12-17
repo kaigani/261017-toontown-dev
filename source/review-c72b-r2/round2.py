@@ -415,6 +415,54 @@ async def active_page_probes(t):
             t.rec(str(width)+page,bounds);t.check(str(width)+page+' nothing sideways',not bounds['bad'],bounds['bad'])
         contact(caps,OUT/('step66-pages-'+str(width)+'.png'),width)
 
+async def cache_probes(t):
+    fx=await setup_ab(t);hashes={};sheets={}
+    await t.c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True})
+    await t.c('xsheet.display.set',{'thumbnails':True})
+    for dest in ('A','B','A','B'):
+        await t.c('project.open',{'path':str(RUNTIME/(dest+'.animpkg')),'onUnsaved':'save'})
+        for frame in (4,5):
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':frame})
+            await t.c('cell.select',{'elementIds':[t.ids['Bob']],'from':frame,'to':frame})
+            reach(t,'properties.page.cells');t.click('properties.page.cells')
+            for _ in range(40):
+                info=t.js('(()=>{let e=document.querySelector(\'[data-tt-id="properties.cells.preview"]\');return e&&e.complete?{src:e.src,name:e.dataset.ttValue}:null})()')
+                if info:break
+                await asyncio.sleep(.1)
+            if not info:raise RuntimeError('Cells preview did not load')
+            drawings=(await t.c('element.drawing.list',{'elementId':t.ids['Bob'],'thumbnails':96}))['drawings']
+            drawing=next(d for d in drawings if any(e['from']<=frame<=e['to'] for e in d['exposures']))
+            a=Image.open(io.BytesIO(base64.b64decode(info['src'].split(',')[1]))).convert('RGBA')
+            b=Image.open(io.BytesIO(base64.b64decode(drawing['thumbnail']))).convert('RGBA')
+            t.check(dest+' frame '+str(frame)+' Cells thumbnail matches renderer',a.size==b.size and a.tobytes()==b.tobytes())
+            hashes[dest+str(frame)]=hashlib.sha256(a.tobytes()).hexdigest()
+        await asyncio.sleep(.5);before=await capture(t,'xsheet')
+        await t.c('window.panel.set',{'panelId':'xsheet','visible':False});await t.c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True});await asyncio.sleep(.6)
+        after=await capture(t,'xsheet');t.check(dest+' Sheet thumbnails match fresh panel',before==after)
+        sheets[dest]=hashlib.sha256(before).hexdigest()
+        await t.c('app.context.set',{'elementId':fx['blur'],'frame':4});reach(t,'properties.page.element');t.click('properties.page.element');await asyncio.sleep(.4)
+        wanted=(await t.c('fx.params.get',{'effectId':fx['blur'],'frame':4}))['values']['radius']
+        t.check(dest+' effect page current value',float(t.js(t.q('properties.effect.radius')+'.value'))==wanted)
+        for preset in [p for p in (await t.c('fx.preset.list',{}))['presets'] if p['effectType']=='blur']:
+            ident='properties.effect.presets.'+preset['id'];reach(t,ident);await asyncio.sleep(.2)
+            src=t.js(t.q(ident)+'.querySelector("img").src')
+            expected=(await t.c('fx.preset.get',{'presetId':preset['id'],'includeThumbnail':True}))['thumbnail']
+            t.check(dest+' preset '+preset['id'],base64.b64decode(src.split(',')[1])==base64.b64decode(expected))
+    t.rec('cacheHashes',hashes);t.rec('sheetHashes',sheets)
+    t.check('same drawing id shows other project ink',hashes['A5']!=hashes['B5'])
+    t.check('Sheet project control differs',sheets['A']!=sheets['B'])
+
+async def fullscreen_probe(t):
+    path=['View','Full Screen'];rows=[]
+    for state in (True,False):
+        await t.c('window.fullScreen.set',{'enabled':state});await asyncio.sleep(.7)
+        before=await t.c('app.state.get',{});start=len(t.page.calls);L.key(0x7a,h=t.handle);samples=[]
+        for delay in (.1,.3,.8):
+            await asyncio.sleep(delay);samples.append({'delay':delay,'fullScreen':(await t.c('app.state.get',{}))['fullScreen'],'mark':D.native_checked(path)})
+        row={'initial':state,'before':before['fullScreen'],'nativeEnabled':D.native_enabled(path),'foreground':int(D.u32.GetForegroundWindow()),'expectedHandle':int(t.handle),'samples':samples,'calls':[x for x in t.page.calls[start:] if x.get('command')=='window.fullScreen.set']}
+        rows.append(row);t.check('F11 from '+str(state),samples[-1]['fullScreen']==(not state) and samples[-1]['mark']==(not state),row)
+    t.rec('fullscreenProbe',rows)
+
 async def step8(t):
     fx=await effect(t,'blur',{'radius':10})
     preset=next(p for p in (await t.c('fx.preset.list',{}))['presets'] if p['effectType']=='blur' and p['source']=='builtin')
@@ -423,8 +471,14 @@ async def step8(t):
     rename=next(r for r in rows if r['id'].endswith('.rename'))
     t.check('built-in Rename disabled',rename['ariaDisabled']=='true' or rename['disabled']);t.check('built-in Rename reason',bool(rename['title']) or 'built-in' in rename['text'].lower())
     L.key(0x1b,h=t.handle)
-    own=(await t.c('fx.preset.create',{'name':'Round 2 own','effectId':fx}))['presetId']
-    ident='properties.effect.presets.'+own;reach(t,ident);t.click(ident,right=True);await asyncio.sleep(.3)
+    own=(await t.c('fx.preset.create',{'name':'Round 2 own','effectId':fx,'onConflict':'replace'}))['presetId']
+    ident=None
+    for _ in range(50):
+        choices=[r['id'] for r in t.tree('properties.effect.presets.') if r['text']=='Round 2 own']
+        if choices:ident=choices[0];break
+        await asyncio.sleep(.1)
+    if ident is None:raise RuntimeError('Own preset not in the displayed grid after creation')
+    reach(t,ident);t.click(ident,right=True);await asyncio.sleep(.3)
     rename=next(r for r in t.tree('properties.effect.presets.contextMenu') if r['id'].endswith('.rename'))
     t.check('own Rename enabled',rename['ariaDisabled']!='true' and not rename['disabled']);L.key(0x1b,h=t.handle)
     for at in (0,1):
@@ -438,7 +492,7 @@ async def step8(t):
     env=await L.e.tree(t.t.s)
     def walk(n,path=()):
         label=n.get('label') or n.get('name') or '';p=(*path,label) if label and n.get('role') in ('menu','menuitem') else path
-        if 'checked' in n:yield {'path':p,**{k:v for k,v in n.items() if k!='children'}}
+        if 'checked' in n and n.get('role')=='menuitem':yield {'path':p,**{k:v for k,v in n.items() if k!='children'}}
         for ch in n.get('children',[]):yield from walk(ch,p)
     root=(env.get('result') or {}).get('root') or {}
     inventory=list(walk(root));t.rec('nativeMarkedInventory',inventory)
@@ -489,7 +543,8 @@ async def step8(t):
                 elif name.startswith('F') and name[1:].isdigit():vk=0x6f+int(name[1:])
                 else:vk={'Space':0x20,'Tab':9,'Enter':13,'Escape':27,'Home':0x24,'End':0x23,'Left':0x25,'Right':0x27}.get(name)
             if vk is not None:
-                before=D.native_checked(native_path);L.key(vk,*mods,h=t.handle);await asyncio.sleep(.2);after=D.native_checked(native_path)
+                await asyncio.sleep(.7)
+                before=D.native_checked(native_path);L.key(vk,*mods,h=t.handle);await asyncio.sleep(1.2);after=D.native_checked(native_path)
                 row['key']={'shortcut':shortcut,'before':before,'after':after}
                 want_key=not before if any(isinstance(v,bool) for v in params.values()) else True
                 t.check('key native mark '+str(item['path']),after==want_key,row['key'])
@@ -564,4 +619,6 @@ async def run_case(t,n):
     elif n==10:await step10(t)
     elif n==44:await stroke_probes(t)
     elif n==66:await active_page_probes(t)
+    elif n==101:await cache_probes(t)
+    elif n==88:await fullscreen_probe(t)
     else:raise RuntimeError('round 2 step not yet implemented '+str(n))
