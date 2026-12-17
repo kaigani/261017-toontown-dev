@@ -10,8 +10,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Map, Value, json};
 use tt_fx::types::{Defaults, Kind};
 use tt_model::Id;
+use tt_model::document::{Document, EntryKey};
 use tt_model::entities::effect::{
-    BlockStatic, DYNAMIC_PARAMS, DynamicParam, FrameValue, ParticleBackground, ParticleBlock, ParticleType,
+    BlockStatic, DYNAMIC_PARAMS, DynamicParam, FrameValue, ParticleBackground, ParticleBlock, ParticleType, StoredType,
 };
 use tt_registry::CommandError;
 
@@ -21,7 +22,7 @@ use super::timing::{internal, to_json};
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Block {
     pub id: Id,
-    pub ty: ParticleType,
+    pub ty: StoredType,
     pub variant: Option<String>,
     pub preset: Option<String>,
     pub seed: u32,
@@ -30,6 +31,9 @@ pub(crate) struct Block {
     pub dynamic: BTreeMap<String, DynamicParam>,
     /// The members of the stored record that no command here changes: its revision, notes and extension data.
     rest: Map<String, Value>,
+    /// The record of a block of a type this version does not know, and what this one read of it: only what a command
+    /// changed is written into it (06 §3.8.5).
+    unknown: Option<Box<(Map<String, Value>, Map<String, Value>)>>,
 }
 
 /// The keyframes that went from a block, for `fx.keyframesDropped`.
@@ -59,7 +63,7 @@ impl Block {
     pub(crate) fn new(id: Id, kind: Kind, seed: u32, first: u32, duration: u32) -> Self {
         let mut b = Self {
             id,
-            ty: kind.ty(),
+            ty: kind.ty().into(),
             variant: None,
             preset: None,
             seed,
@@ -79,6 +83,7 @@ impl Block {
             },
             dynamic: BTreeMap::new(),
             rest: Map::from_iter([("rev".to_owned(), json!(0))]),
+            unknown: None,
         };
         b.load_defaults(kind);
         b
@@ -87,7 +92,8 @@ impl Block {
     /// Takes a kind with its defaults: everything but the block's frames, its seed and its identity.
     pub(crate) fn load_defaults(&mut self, kind: Kind) {
         let d = kind.defaults();
-        self.ty = kind.ty();
+        self.ty = kind.ty().into();
+        self.unknown = None;
         self.variant = kind.variant().map(str::to_owned);
         self.preset = None;
         self.sprites = None;
@@ -124,9 +130,14 @@ impl Block {
         for own in ["id", "type", "particleType", "variant", "presetId", "seed", "spriteSetId", "static", "dynamic"] {
             rest.remove(own);
         }
-        Ok(Self {
+        let record = b.unknown().clone();
+        if record.is_some() {
+            // Of the members this version does not know none outlives a change to a type it knows.
+            rest.retain(|k, v| k == "rev" || k == "meta" && v.is_object() || k == "ext" && is_ext(v));
+        }
+        let mut read = Self {
             id: b.id().clone(),
-            ty: *b.particle_type(),
+            ty: b.particle_type().clone(),
             variant: b.variant().clone(),
             preset: b.preset_id().clone(),
             seed: *b.seed(),
@@ -134,7 +145,12 @@ impl Block {
             fixed: b.statics().clone(),
             dynamic: b.dynamic().clone(),
             rest,
-        })
+            unknown: None,
+        };
+        if let Some(record) = record {
+            read.unknown = Some(Box::new((record, read.members()?)));
+        }
+        Ok(read)
     }
 
     /// The record the document keeps.
@@ -142,6 +158,25 @@ impl Block {
     /// # Errors
     /// `internal` when a member cannot be written.
     pub(crate) fn record(&self) -> Result<Value, CommandError> {
+        let now = self.members()?;
+        let Some((record, was)) = self.unknown.as_deref() else { return Ok(Value::Object(now)) };
+        let mut m = record.clone();
+        for (k, v) in &now {
+            match (v, was.get(k), m.get_mut(k)) {
+                (v, Some(w), _) if v == w => {}
+                (Value::Object(v), Some(Value::Object(w)), Some(Value::Object(m))) => {
+                    m.extend(v.iter().filter(|(k, v)| w.get(*k) != Some(v)).map(|(k, v)| (k.clone(), v.clone())));
+                }
+                _ => {
+                    m.insert(k.clone(), v.clone());
+                }
+            }
+        }
+        Ok(Value::Object(m))
+    }
+
+    /// Its members as this version writes them.
+    fn members(&self) -> Result<Map<String, Value>, CommandError> {
         let mut m = self.rest.clone();
         m.insert("id".to_owned(), json!(self.id.as_str()));
         m.insert("type".to_owned(), json!("particleBlock"));
@@ -152,12 +187,28 @@ impl Block {
         m.insert("spriteSetId".to_owned(), json!(self.sprites));
         m.insert("static".to_owned(), to_json(&self.fixed)?);
         m.insert("dynamic".to_owned(), to_json(&self.dynamic)?);
-        Ok(Value::Object(m))
+        Ok(m)
     }
 
-    /// Its kind; a stored variant its type does not have counts as none.
+    /// Its kind; a stored variant its type does not have counts as none. `None` for a type this version does not know.
     pub(crate) fn kind(&self) -> Option<Kind> {
-        Kind::new(self.ty, self.variant.as_deref()).or_else(|| Kind::new(self.ty, None))
+        let ty = self.ty.known()?;
+        Kind::new(ty, self.variant.as_deref()).or_else(|| Kind::new(ty, None))
+    }
+
+    /// Its type, for a command that changes more of it than its frames.
+    ///
+    /// # Errors
+    /// `doc.unknownValue` for a type this version does not know: what its values mean is not this one's to say.
+    pub(crate) fn known(&self) -> Result<ParticleType, CommandError> {
+        self.ty.known().ok_or_else(|| {
+            CommandError::with_details(
+                "doc.unknownValue",
+                "the block is of a particle type of another version; only its frames and its type can be changed",
+                json!({ "blockId": self.id.as_str(), "particleType": self.ty }),
+            )
+            .hint("fx.block.type.set or a preset gives it a type of this version")
+        })
     }
 
     pub(crate) const fn first(&self) -> u32 {
@@ -260,6 +311,37 @@ impl Block {
         }
         gone.into_iter().collect()
     }
+}
+
+/// Whether a value is extension data that a block of this version may have.
+fn is_ext(v: &Value) -> bool {
+    v.as_object().is_some_and(|m| m.iter().all(|(k, v)| tt_model::entities::is_ext_key(k) && v.is_object()))
+}
+
+/// Refuses a patch that gives a block a particle type this version does not know: only a file brings one, and a block
+/// that has one keeps it (06 §3.8.5).
+///
+/// # Errors
+/// `doc.schemaViolation`, as for any other value the schema does not name.
+pub(crate) fn no_new_unknown(before: &Document, after: &Document, patched: &[EntryKey]) -> Result<(), CommandError> {
+    for e in patched {
+        let EntryKey::Element(id) = e else { continue };
+        let blocks = |d: &Document| d.element(id).and_then(|e| e.blocks().clone()).unwrap_or_default();
+        let was = blocks(before);
+        for (i, b) in blocks(after).iter().enumerate() {
+            if b.particle_type().known().is_none()
+                && !was.iter().any(|w| w.id() == b.id() && w.particle_type() == b.particle_type())
+            {
+                return Err(CommandError::with_details(
+                    tt_model::codes::SCHEMA_VIOLATION,
+                    "a block is given one of the particle types fx.types.list names",
+                    json!({ "pointer": format!("/blocks/{i}/particleType"), "elementId": id.as_str(),
+                            "particleType": b.particle_type() }),
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// A frame of the scene, held above 0.

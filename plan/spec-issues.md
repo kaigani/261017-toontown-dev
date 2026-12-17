@@ -3502,6 +3502,17 @@ lie in none of them, nor whether a third drawing means anything.
 the whole picture to fly draws shapes that cover it; `fx.particles.get` gives the number of pieces. With one drawing the pieces cover its whole box.
 **Alternative:** what is left over stays as one more piece, or stands still.
 
+## SI-278 — What a block of a particle type of another version answers and takes (M7 C7.3a; interim, ruling G-56 item 1)
+
+06 lines 568 to 569 keep such a block, let it draw nothing and let a known type take its place. They do not say what the commands answer for it, what of it
+may be changed besides, or what becomes of a known type's unknown variant or sprite set. 10 VER-02 makes an object of a newer version read-only.
+
+**Interim:** the block is held whole as the file has it and saved so. `type` is the name in the file, so the results' `type` is a text and no closed list;
+`static` and `dynamic` hold what of them this version can read. The block rule of 06 stands over VER-02: its type, a preset, its frames (the blocks of an
+effect are consecutive), its removal and copies work; every other change is refused with `doc.unknownValue`. A command never brings such a type in.
+An unknown variant is kept and moves as the type's first; an unknown sprite set is kept and the type's own is drawn. Opening names each with a warning.
+**Alternative:** the block is read-only but for its type.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

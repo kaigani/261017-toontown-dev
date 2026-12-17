@@ -207,6 +207,7 @@ pub(crate) fn put(b: &mut Block, p: &Preset) -> Result<(), CommandError> {
 /// # Errors
 /// `internal`.
 pub(super) fn of_block(b: &Block, ty: FxType, seed: bool) -> Result<Preset, CommandError> {
+    b.known()?;
     let first = b.first();
     let Value::Object(mut fixed) = to_json(&b.fixed)? else { return Err(internal("a block's settings")) };
     let background = fixed.remove("background").and_then(|v| v.as_str().map(str::to_owned));
