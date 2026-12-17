@@ -223,7 +223,7 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
           The selection is not a cell of a drawing, image, media or annotation element.
         </p>
       ) : null}
-      <label className="field">
+      <label className="field check-field">
         <input
           type="checkbox"
           checked={preview}
@@ -248,7 +248,7 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
         />
       ) : null}
       <label className="field">
-        Drawing{' '}
+        <span className="field-label">Drawing</span>{' '}
         <input
           value={field}
           disabled={!usable}

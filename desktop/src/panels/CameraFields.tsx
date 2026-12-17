@@ -98,7 +98,7 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
     return (
       <div key={id} className="field">
         <label>
-          {d ? `${label} (${d.unit})` : label}{' '}
+          <span className="field-label">{d ? `${label} (${d.unit})` : label}</span>{' '}
           <NumericField
             id={`${PREFIX}.${id}`}
             label={label}
@@ -118,7 +118,7 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
   return (
     <>
       <div className="field">
-        Resolution{' '}
+        <span className="field-label">Resolution</span>{' '}
         <span data-tt-role="text" data-tt-id={`${PREFIX}.resolution`}>
           {camera.resolution ? `${String(camera.resolution.w)} × ${String(camera.resolution.h)}` : '—'}
         </span>
@@ -131,7 +131,7 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
       </fieldset>
       {field('roll', 'Roll (°)', camera.roll, (v) => ({ roll: v }))}
       <label className="field">
-        FOV mode{' '}
+        <span className="field-label">FOV mode</span>{' '}
         <select
           aria-label="FOV mode"
           value={camera.fovMode}

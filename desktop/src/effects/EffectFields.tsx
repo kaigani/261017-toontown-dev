@@ -449,7 +449,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
     if (row.kind === 'check') {
       const flip = params(row.param, value !== true);
       return (
-        <label key={row.param} className="field">
+        <label key={row.param} className="field check-field">
           <input
             type="checkbox"
             checked={value === true}
@@ -470,7 +470,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
     if (row.kind === 'colour')
       return (
         <div key={row.param} className="field">
-          <span>{row.label}</span>
+          <span className="field-label">{row.label}</span>
           <ColourChooserButton
             id={id}
             value={typeof value === 'string' ? value.slice(0, 7) : ''}
@@ -488,7 +488,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
     return (
       <div key={row.param}>
         <label className="field">
-          {row.label}{' '}
+          <span className="field-label">{row.label}</span>{' '}
           <select
             aria-label={row.label}
             value={typeof value === 'string' ? value : ''}
@@ -598,7 +598,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
       )}
       {type === 'clipping' && (
         <div className="field">
-          <span>Mask</span>
+          <span className="field-label">Mask</span>
           <span data-tt-role="text" data-tt-id={`${PREFIX}.mask`} data-tt-value={mask.join(', ')}>
             {mask.length === 0
               ? 'Nothing yet: drop elements on its Mask row in the Timeline.'
@@ -666,7 +666,7 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
         </fieldset>
       )}
       <label className="field">
-        Loops (1: not looped){' '}
+        <span className="field-label">Loops (1: not looped)</span>{' '}
         <NumericField
           id={`${PREFIX}.loops`}
           label="Loops"

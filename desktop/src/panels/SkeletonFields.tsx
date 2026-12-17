@@ -149,7 +149,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
     return (
       <div key={id} className="field">
         <label>
-          {d ? `${label} (${d.unit})` : label}{' '}
+          <span className="field-label">{d ? `${label} (${d.unit})` : label}</span>{' '}
           <NumericField
             id={`${prefix}.${id}`}
             label={label}
@@ -181,7 +181,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
       <fieldset className="field-group" data-tt-role="group" data-tt-id={`${prefix}.influence`}>
         <legend>Influence</legend>
         <label className="field">
-          Type{' '}
+          <span className="field-label">Type</span>{' '}
           <select
             aria-label="Influence type"
             value={bone.influence.type}
@@ -224,7 +224,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
           on: influenceEnabled,
         })}
         <div className="field">
-          Region{' '}
+          <span className="field-label">Region</span>{' '}
           <span data-tt-role="text" data-tt-id={`${prefix}.region`}>
             {bone.influence.regionVertices > 0 ? `${String(bone.influence.regionVertices)} vertices` : 'None'}
           </span>{' '}
@@ -329,7 +329,7 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
   ) => {
     const p = { skeletonId, [id]: !skeleton[id] };
     return (
-      <label key={id} className="field">
+      <label key={id} className="field check-field">
         <input
           type="checkbox"
           checked={skeleton[id]}
@@ -368,7 +368,7 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
   return (
     <>
       <label className="field">
-        Bone colour{' '}
+        <span className="field-label">Bone colour</span>{' '}
         <BoneColourField
           colour={skeleton.boneColour}
           disabled={!enabled}
@@ -383,7 +383,7 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
       {toggle('showBones', 'Show bones')}
       {toggle('showInfluence', 'Show influence')}
       <label className="field">
-        Vector quality{' '}
+        <span className="field-label">Vector quality</span>{' '}
         <select
           aria-label="Vector quality"
           value={skeleton.vectorQuality}

@@ -2,7 +2,7 @@
 // with its presets and with a refused value, the preset dialogs and their questions, and the renderer's options in
 // Preferences, each judged by `layoutRules.ts` as `LayoutCheck.tsx` opens it. Not product code.
 import type { ActionsApi } from '../shell/actionsApi';
-import { type LayoutProblem, sideways } from './layoutRules';
+import { cutWords, type LayoutProblem, partedTicks, sideways } from './layoutRules';
 
 /** What `LayoutCheck.tsx` lends: its steps, and its rows. */
 export interface EffectLayoutTools {
@@ -15,7 +15,7 @@ export interface EffectLayoutTools {
   actions: ActionsApi;
 }
 
-const TYPES: readonly (readonly [type: string, label: string, refused: string])[] = [
+export const TYPES: readonly (readonly [type: string, label: string, refused: string])[] = [
   ['colourTransform', 'Colour Transform', 'multRed'],
   ['clipping', 'Clipping', ''],
   ['dropShadow', 'Drop Shadow', 'opacity'],
@@ -73,11 +73,11 @@ export async function effectLayoutRows(
       return r;
     });
 
-  /** An effect's page: its controls, and that it fits the panel's width. */
+  /** An effect's page: its controls, that it fits the panel's width, and that no word of it is cut. */
   const page = async () => {
     const root = await t.settled('properties.effect');
     const { controls, problems } = t.layoutProblems(root);
-    return { controls, problems: [...problems, ...sideways(root)] };
+    return { controls, problems: [...problems, ...sideways(root), ...cutWords(root), ...partedTicks(root)] };
   };
 
   await t.run('window.toolbar.set', { toolbarId: 'effectTools', visible: true, floating: false });

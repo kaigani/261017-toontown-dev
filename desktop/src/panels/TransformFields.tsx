@@ -404,9 +404,9 @@ export function TransformFields({
         ? `${f.label} (°)`
         : f.label;
     return (
-      <div key={f.id} className="field transform-field">
+      <div key={f.id} className={f.animatable ? 'field with-function' : 'field'}>
         <label>
-          {label}{' '}
+          <span className="field-label">{label}</span>{' '}
           <NumericField
             id={id}
             label={f.label}
@@ -440,7 +440,7 @@ export function TransformFields({
     const params = { nodeIds: [nodeId], [t.option]: !on };
     const facts = availability({ commandId: 'anim.node.options.set', params });
     return (
-      <label key={t.id} className="field">
+      <label key={t.id} className="field check-field">
         <input
           type="checkbox"
           checked={on}
@@ -476,7 +476,7 @@ export function TransformFields({
         {groups.pivots.map(field)}
         {peg && (
           <label className="field">
-            Apply pivot to{' '}
+            <span className="field-label">Apply pivot to</span>{' '}
             <select
               aria-label="Apply pivot to"
               value={applies}
