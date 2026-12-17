@@ -11721,10 +11721,28 @@
       "title": "What is rendered and how full the cache is",
       "result": {
         "rendering": false,
+        "stopping": false,
         "cacheUsedMB": 0.0,
         "cacheBudgetMB": 200,
         "usedPercent": 0.0,
-        "cachedFrames": []
+        "cachedFrames": [],
+        "sizes": [
+          {
+            "size": "quarter",
+            "width": 480,
+            "height": 270
+          },
+          {
+            "size": "half",
+            "width": 960,
+            "height": 540
+          },
+          {
+            "size": "full",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
       },
       "varies": []
     }
@@ -14492,7 +14510,28 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "constant"
+              },
+              {
+                "frame": 25,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 48,
+                "channels": [],
+                "segmentAfter": "constant"
+              }
+            ],
             "childKeyframeFrames": [],
             "effect": {
               "active": true,
@@ -14501,7 +14540,21 @@
                 "end": 48
               },
               "why": null
-            }
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+                "start": 1,
+                "end": 24,
+                "type": "snow"
+              },
+              {
+                "blockId": "blk_01K742SG2HA6NWCNFE7TT60BEF",
+                "start": 25,
+                "end": 48,
+                "type": "fog"
+              }
+            ]
           },
           {
             "elementId": "el_01K742SG1N7SQGF0AQF87N7SEP",
@@ -14536,7 +14589,18 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 48,
+                "channels": [],
+                "segmentAfter": "constant"
+              }
+            ],
             "childKeyframeFrames": [],
             "effect": {
               "active": true,
@@ -14545,7 +14609,15 @@
                 "end": 48
               },
               "why": null
-            }
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2JC5D5MT11TFA41DD7",
+                "start": 1,
+                "end": 48,
+                "type": "explosion"
+              }
+            ]
           }
         ]
       },
@@ -14987,7 +15059,18 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "constant"
+              }
+            ],
             "childKeyframeFrames": [],
             "effect": {
               "active": true,
@@ -14996,7 +15079,21 @@
                 "end": 48
               },
               "why": null
-            }
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+                "start": 1,
+                "end": 24,
+                "type": "snow"
+              },
+              {
+                "blockId": "blk_01K742SG2HA6NWCNFE7TT60BEF",
+                "start": 25,
+                "end": 48,
+                "type": "fog"
+              }
+            ]
           },
           {
             "elementId": "el_01K742SG1N7SQGF0AQF87N7SEP",
@@ -15031,7 +15128,13 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
             "childKeyframeFrames": [],
             "effect": {
               "active": true,
@@ -15040,7 +15143,15 @@
                 "end": 48
               },
               "why": null
-            }
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2JC5D5MT11TFA41DD7",
+                "start": 1,
+                "end": 48,
+                "type": "explosion"
+              }
+            ]
           }
         ]
       },

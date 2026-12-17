@@ -6,9 +6,12 @@
 // (`timing_gesture`), which commits or cancels; the window draws only a local preview in between.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { particlesTold } from '../effects/effectFlows';
 import { EffectIcon } from '../effects/effectIcons';
 import { whyInactive } from '../effects/effectRow';
 import { hasEffectIcon } from '../effects/effectTools';
+import { particleIcon } from '../effects/particleIcons';
+import { particleName } from '../effects/particleModel';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { useActions } from '../shell/actionsApi';
@@ -19,7 +22,7 @@ import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { projectOpen } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
-import type { TimingLayout, TimingSample } from '../ipc';
+import type { Envelope, TimingLayout, TimingSample } from '../ipc';
 import { drawRuler, drawTracks, type Ctx2D } from './draw';
 import {
   LAYOUT,
@@ -28,7 +31,10 @@ import {
   platformOf,
   rowWindow,
   visibleFrames,
+  xOf,
+  zoneAt,
   type ViewPosition,
+  type Zone,
 } from './geometry';
 import { rowDropRefused } from './rowDrop';
 import { TimelineGesture, type Preview } from './gesture';
@@ -42,8 +48,11 @@ import {
   type TimelineMenu,
 } from './menus';
 import {
+  blockAt,
+  blockEdges,
   CELL_BASED,
   cssColour,
+  loopable,
   parseDisplay,
   parseExposures,
   parseRows,
@@ -136,7 +145,11 @@ interface OpenMenu {
 }
 
 /** A canvas sized to its box at device-pixel scale; returns the 2-D context in CSS pixels. */
-function prepare(canvas: HTMLCanvasElement | null, width: number, height: number): Ctx2D | null {
+function prepare(
+  canvas: HTMLCanvasElement | null,
+  width: number,
+  height: number,
+): CanvasRenderingContext2D | null {
   if (!canvas || width < 1 || height < 1) return null;
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const w = Math.round(width * dpr);
@@ -521,10 +534,11 @@ export function TimelinePanel() {
         currentElementId: selection?.currentElementId ?? null,
         currentFrame,
         background,
+        ...(typeof Path2D === 'function' ? { icon: iconStroker(ctx) } : {}),
       },
       { view: position, width: size.width, height: tracksHeight, scrollTop },
     );
-    if (shownPreview?.dragged) drawPreview(ctx, shownPreview, position, scrollTop, tracksHeight);
+    if (shownPreview?.dragged) drawPreview(ctx, shownPreview, position, scrollTop, tracksHeight, shown);
     // M0 diagnostics only (plan §6.2's window budgets, desktop/src/diagnostics/timelineBudgets.ts): each draw's work and
     // what it showed. Absent from the default build.
     if (__TT_M0_DIAGNOSTICS__) {
@@ -600,6 +614,10 @@ export function TimelinePanel() {
           // panels' reads of the same change, between the click and the draw (41-47 ms against 33 ms, release build).
           // The read gate drops a selection read sent before; the reads the change's events make confirm it.
           applied: (commands, envelopes) => {
+            // What a shorter block or a moved line did to keyframes and pictures (ruling G-31): a drag's commands do
+            // not pass the actions, which say it for every other.
+            for (const env of envelopes)
+              if (Array.isArray(env['warnings'])) particlesTold(env as unknown as Envelope, messages);
             const at = commands.findIndex(([name]) => name === 'cell.select');
             const env = envelopes[at];
             if (at < 0 || env?.['status'] !== 'ok') return;
@@ -675,6 +693,7 @@ export function TimelinePanel() {
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
       if (gesture.active) gesture.move(sampleOf(e, e.currentTarget));
+      else if (surface === 'tracks') hover(e);
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
       if (gesture.active) void gesture.release(sampleOf(e, e.currentTarget));
@@ -758,6 +777,31 @@ export function TimelinePanel() {
     const at = menuAt(e);
     setMenu({ at: { ...at, x: r.left, y: r.bottom }, id, label, menu: model });
   };
+  /** The pointer over the tracks without a press: the cursor of what a drag would take there, and a particle block's
+   *  name and frames as the tip. */
+  const hover = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    const row = rowAtY(y);
+    const block = row && blockAt(row, frameAtX(x));
+    const tip = block
+      ? `${particleName(block.type)}, frames ${String(block.start)} to ${String(block.end)}`
+      : '';
+    if (el.title !== tip) el.title = tip;
+    const cursor = row && SIZED.has(zoneOf(row, x, (y + scrollTop) % LAYOUT.rowHeight)) ? 'ew-resize' : '';
+    if (el.style.cursor !== cursor) el.style.cursor = cursor;
+  };
+  const zoneOf = (row: TimelineRow, x: number, yInRow: number): Zone['zone'] =>
+    zoneAt(
+      position,
+      x,
+      yInRow < LAYOUT.rowHeight / 2,
+      row.bar && !CELL_BASED.has(row.type) ? [row.bar.start, row.bar.end] : null,
+      loopable(row.type),
+      CELL_BASED.has(row.type) ? [] : row.keyframes.map((k) => k.frame),
+      blockEdges(row),
+    ).zone;
   const openRowMenu = (e: React.MouseEvent<HTMLElement>, row: TimelineRow) => {
     e.preventDefault();
     setMenu({
@@ -1296,14 +1340,54 @@ export function TimelinePanel() {
   );
 }
 
+/** The zones whose drag makes something longer or shorter. */
+const SIZED: ReadonlySet<Zone['zone']> = new Set(['barStart', 'barEnd', 'loopHandle', 'blockEdge']);
+
+const icons = new Map<string, Path2D>();
+
+/** Strokes a particle type's icon, drawn in a 16 x 16 box, into a square of the tracks. */
+const iconStroker =
+  (ctx: CanvasRenderingContext2D) =>
+  (type: string, x: number, y: number, size: number): void => {
+    const path = icons.get(type) ?? new Path2D(particleIcon(type));
+    icons.set(type, path);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 16, size / 16);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(path);
+    ctx.restore();
+  };
+
 /** The drag preview over the tracks: a ghost of the target moved by the travel (view note §3 item 2). */
-function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number, height: number): void {
+function drawPreview(
+  ctx: Ctx2D,
+  p: Preview,
+  v: ViewPosition,
+  scrollTop: number,
+  height: number,
+  rows: readonly TimelineRow[],
+): void {
   const row = typeof p.target['row'] === 'number' ? p.target['row'] : null;
   if (row === null) return;
   const z = LAYOUT.zoomLevels[Math.min(v.zoomLevel, maxZoom())];
   const pxPerFrame = (z?.cellWidth ?? 16) / Math.max(1, z?.framesPerCell ?? 1);
   const y = (row + (p.target.kind === 'row' ? p.rows : 0)) * LAYOUT.rowHeight - scrollTop;
   if (y < -LAYOUT.rowHeight || y > height) return;
+  if (p.target.kind === 'blockEdge') {
+    // The line alone, where the release will put it: one frame at least is left on either side.
+    const blocks = rows[row]?.blocks ?? [];
+    const i = blocks.findIndex((b) => b.blockId === p.target['block']);
+    const [before, at] = [blocks[i - 1], blocks[i]];
+    if (!before || !at) return;
+    const frame = Math.min(Math.max(at.start + p.frames, before.start + 1), at.end);
+    ctx.save();
+    ctx.fillStyle = 'rgba(80, 140, 255, 0.9)';
+    ctx.fillRect(xOf(v, frame) - 1, y, 2, LAYOUT.rowHeight);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = 0.35;
   ctx.fillStyle = 'rgba(80, 140, 255, 0.6)';

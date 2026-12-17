@@ -166,6 +166,9 @@ export interface EngineApi {
   fillPreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
   motionPoints?(request: Record<string, unknown>): Promise<unknown>;
+  /** The page of a particle effect (`effect_page`; M7 design note 7 §6.1): `{effectId, frame}` answers the block at the
+   *  frame, its values and what stands beside it, without stepping a simulation. */
+  effectPage?(request: { effectId: string; frame: number }): Promise<unknown>;
   /** Asks for a page of the Properties panel in whichever window shows it (ruling G-47 item 10): a host relay, no state. */
   propertiesPage?(page: string): Promise<void>;
   /** The relay's messages, from this window or another's. */
@@ -227,6 +230,10 @@ export interface EngineApi {
     height: number;
     scale: number;
   }): Promise<ArrayBuffer>;
+  /** `preview_picture` (canvas-format §25.9): the effect preview's kept picture of a frame of the current scene, TTPX
+   *  (decoded by `panels/effectPreviewModel.ts`), without pixels when none is kept. Rejects with the host's error value
+   *  (`fx.previewSizeUnavailable`). */
+  previewPicture?(request: { frame: number; size: string }): Promise<ArrayBuffer>;
   /** `canvas_particles` (canvas-format §25.2): the places of the particles a Camera view's scene answer shows, by the
    *  draws' stamps, TTPP (decoded by `canvas/particles.ts`). `opening` and `generation` are the scene answer's. Rejects with
    *  the host's error value (`canvas.stale` when the view shows others or has asked again, `limit.exceeded`). */
@@ -427,10 +434,13 @@ export interface ColourPreview {
   value: Record<string, unknown> | null;
 }
 
-/** A held value of an effect: parameters as `fx.params.set` takes them, or a shadow's transform. `frame` is the current
- *  one at the press. */
+/** A held value of an effect: parameters as `fx.params.set` takes them, a shadow's transform, or a particle block's
+ *  settings as `fx.block.set` takes them. `frame` is the current one at the press. */
 export type FxPreview = { effectId: string; frame: number } & (
-  { values: Record<string, unknown> } | { transform: Record<string, unknown> } | { press: true }
+  | { values: Record<string, unknown> }
+  | { transform: Record<string, unknown> }
+  | { settings: { blockId: string; values: Record<string, unknown> } }
+  | { press: true }
 );
 
 /** The swatch the colour editor edits, in the style it edits (`shell.colourEditor`, `colour_editor_target`). */
@@ -633,6 +643,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async motionPoints(request) {
       return decode(await invoke('motion_points', { ...request, generation }));
+    },
+    async effectPage(request) {
+      return decode(await invoke('effect_page', { ...request, generation }));
     },
     async propertiesPage(page) {
       await invoke('properties_page', { page });
@@ -958,6 +971,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     async canvasPicture(request) {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_picture', { json: stringifyWireJson(request) });
+    },
+    async previewPicture(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('preview_picture', { json: stringifyWireJson(request) });
     },
     async canvasParticles(request) {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');

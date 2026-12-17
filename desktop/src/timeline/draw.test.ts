@@ -12,7 +12,7 @@ import {
   type Ctx2D,
   type TracksModel,
 } from './draw';
-import type { RowKeyframe, TimelineRow } from './model';
+import type { RowBlock, RowKeyframe, TimelineRow } from './model';
 
 /** A recording context: counts calls by name and keeps every rectangle drawn. */
 function recorder() {
@@ -130,6 +130,51 @@ describe('the Timeline drawing', () => {
     const key: RowKeyframe = { frame: 5, channels: [], segmentAfter: 'constant' };
     expect(draw('blur', [key])).toEqual({ arcs: 0, rects: draw('blur', []).rects + 2 });
     expect(draw('peg', [{ ...key, channels: ['position'] }]).arcs).toBe(1);
+  });
+
+  it('draws a line where each particle block but the first begins, and an icon where a block has the room', () => {
+    const draw = (blocks: RowBlock[], keys: number[] = [], zoomLevel = 6) => {
+      const r = recorder();
+      const m = scene(2);
+      const icons: [string, number][] = [];
+      const keyframes = keys.map((frame): RowKeyframe => ({ frame, channels: [], segmentAfter: 'constant' }));
+      const rows = m.rows.map((x, i) =>
+        i === 0
+          ? { ...x, type: 'particleNature', bar: { start: 1, end: 40, loops: 1 }, keyframes, blocks }
+          : x,
+      );
+      const icon = (type: string, x: number, y: number, size: number) => {
+        icons.push([type, x]);
+        expect([y, size]).toEqual([(22 - 12) / 2, 12]);
+      };
+      drawTracks(r.ctx, { ...m, rows, icon }, { ...geometry, view: { zoomLevel, firstFrame: 1 } });
+      const lines = r.rects.filter(([, y, w, h]) => w === 1 && y === 3 && h === 16).map(([x]) => x);
+      return { lines, icons };
+    };
+    const block = (start: number, end: number, type = 'snow'): RowBlock => ({
+      blockId: `b${String(start)}`,
+      start,
+      end,
+      type,
+    });
+    // 16 px a frame: the second and third begin at frames 11 and 12; one frame has no room for an icon.
+    const three = [block(1, 10), block(11, 11, 'rain'), block(12, 40, 'a type of later')];
+    expect(draw(three)).toEqual({
+      lines: [160, 176],
+      icons: [
+        ['snow', 3],
+        ['a type of later', 179],
+      ],
+    });
+    // A keyframe on a block's first frame (its symbol 3 to 13) moves the icon past it, never over it.
+    expect(draw(three, [1, 12]).icons).toEqual([
+      ['snow', 15],
+      ['a type of later', 191],
+    ]);
+    // 24 px is the least a block needs: at 2 px a frame, ten frames have 20 px.
+    expect(draw([block(1, 10), block(11, 40)], [], 2).icons.map(([, x]) => x)).toHaveLength(1);
+    // Another row has none.
+    expect(draw([])).toEqual({ lines: [], icons: [] });
   });
 
   it('draws a keyframe glyph per channel, the selection and the playhead', () => {

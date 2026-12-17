@@ -42,6 +42,7 @@ export function NumericField({
   guiOnly,
   mixed,
   disabledReason,
+  showsDisabled,
   format,
   parse,
   onSubmit,
@@ -75,6 +76,8 @@ export function NumericField({
   /** Why the field is disabled (the design note for panels §1: disabled rather than hidden): shown as its tooltip,
    *  and the field shows no value. */
   disabledReason?: string;
+  /** A field disabled with a reason shows its value all the same: what it shows is there, and cannot be changed here. */
+  showsDisabled?: boolean;
   /** How the retained value shows (a distance with its direction suffix, 05 §1.2; M6 C6.1b); default: the number. */
   format?: (v: number) => string;
   /** How a typed entry reads, with the same strictness and range (a distance's suffix); default: `parseNumber`. */
@@ -91,7 +94,8 @@ export function NumericField({
   const describedBy = useId();
   // The value a commit handed on and is waiting for: an Enter followed by focus loss sends it once.
   const sent = useRef<{ from: number; value: number } | null>(null);
-  const blank = mixed === true || (disabled === true && disabledReason !== undefined);
+  const blank =
+    mixed === true || (disabled === true && disabledReason !== undefined && showsDisabled !== true);
   const show = format ?? String;
   const read = parse ?? parseNumber;
   const draft = typed?.from === value ? typed.text : blank ? '' : show(value);

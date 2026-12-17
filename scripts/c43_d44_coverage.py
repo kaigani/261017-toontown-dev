@@ -118,7 +118,7 @@ COVERAGE: dict[str, dict] = {
     "dialog:Tint Blend": {"rows": ["Tint Blend › OK", "Tint Blend › Cancel"]},
     # M7 C7.2b: the preset dialogs and questions (scripts/c43-d44-flows.py `effects_flows`).
     "prompt:Save as Preset": {"rows": ["Save as Preset › OK", "Save as Preset › Cancel", "Save as Preset › OK refused (stays open)",
-                                       "Save as Preset › from the presets menu"]},
+                                       "Save as Preset › from the presets menu", "Save as Preset › from a particle block"]},
     "message:fx.presetExists": {"rows": [f"Save as Preset (a taken name) › {c}" for c in (
         "Replace", "Keep Both", "Cancel", "Enter (default Cancel)")], "default": "Cancel"},
     "prompt:Rename Preset": {"rows": ["Rename Preset › OK", "Rename Preset › Cancel", "Rename Preset › OK refused (stays open)"]},

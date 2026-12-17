@@ -272,6 +272,23 @@ fn a_sway_swings_around_the_way() {
     assert!(near(p.vel, [0.0, -3.0, 0.0]), "{:?}", p.vel);
 }
 
+/// The sine a particle keeps from one step to the next is the one it would work out: to the bit, at any age and phase.
+#[test]
+fn a_sway_goes_on_from_the_sine_it_kept() {
+    let sway = Action::Sway { amplitude: [1.2, 0.0, 0.6], period: 40.0 };
+    for i in 0..50_u32 {
+        let start = Particle { phase: f64::from(i) * 7.31, age: i * 13, ..moving([0.0; 3], [0.3, -3.0, 0.1]) };
+        let (mut kept, mut afresh) = (start.clone(), start);
+        for _ in 0..300 {
+            (kept, afresh) = (after(sway, kept).unwrap(), after(sway, afresh).unwrap());
+            assert_eq!(kept.vel.map(f64::to_bits), afresh.vel.map(f64::to_bits));
+            (kept.age, afresh.age) = (kept.age + 1, afresh.age + 1);
+            afresh.swing = None;
+        }
+        assert!(kept.swing.is_some());
+    }
+}
+
 #[test]
 fn a_particle_turns_from_what_it_would_meet() {
     let ball = Domain::Sphere { centre: [10.0, 0.0, 0.0], radius: 2.0 };
@@ -692,6 +709,23 @@ fn every_type_stays_in_its_region() {
                 }
             }
         }
+    }
+}
+
+/// The bounciness changes the particles of the types that say they bounce, and of no other.
+#[test]
+fn a_type_bounces_where_its_bounciness_counts() {
+    for kind in kinds() {
+        let run = |bounciness: f64| {
+            let mut s = Simulation::new(Arc::new(with(of(kind), |v| v.bounciness = bounciness)));
+            (0..200)
+                .map(|_| {
+                    s.step();
+                    bytes(&s.places())
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(run(0.0) != run(90.0), kind.bounces(), "{kind:?}");
     }
 }
 

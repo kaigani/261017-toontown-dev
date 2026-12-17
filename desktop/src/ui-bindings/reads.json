@@ -34,6 +34,8 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
         "fx.renderer.options.get": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/prefs/PreferencesDialog.tsx"
@@ -120,6 +122,8 @@
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
         "fx.renderer.options.get": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/prefs/PreferencesDialog.tsx"
@@ -655,6 +659,8 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
         "fx.renderer.options.get": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/prefs/PreferencesDialog.tsx"
@@ -1309,10 +1315,10 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
-        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
-        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "playback.state.get": [
           "desktop/src/panels/TransformFields.tsx",
           "desktop/src/shell/Toolbars.tsx",
@@ -1338,10 +1344,10 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
-        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
-        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "playback.state.get": [
           "desktop/src/panels/TransformFields.tsx",
           "desktop/src/shell/Toolbars.tsx",
@@ -1367,10 +1373,10 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
-        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
-        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "playback.state.get": [
           "desktop/src/panels/TransformFields.tsx",
           "desktop/src/shell/Toolbars.tsx",
@@ -1396,10 +1402,10 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
-        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
-        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "playback.state.get": [
           "desktop/src/panels/TransformFields.tsx",
           "desktop/src/shell/Toolbars.tsx",
@@ -1425,10 +1431,10 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "fx.get": ["desktop/src/effects/EffectFields.tsx"],
-        "fx.params.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
         "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
-        "fx.types.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
         "playback.state.get": [
           "desktop/src/panels/TransformFields.tsx",
           "desktop/src/shell/Toolbars.tsx",
@@ -1456,6 +1462,112 @@
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/prefs/PreferencesDialog.tsx"
         ]
+      }
+    },
+    "float:properties:natureParticles": {
+      "description": "the page of a particle effect, a snow block of it (06 §3.8; design note 7 §6)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.spriteSet.list": ["desktop/src/effects/ParticleFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:actionParticles": {
+      "description": "the page of a particle effect, a magic block of it (06 §3.8; design note 7 §6)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.spriteSet.list": ["desktop/src/effects/ParticleFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:effectPreview": {
+      "description": "the Effect preview panel at rest (06 §5.2; M7 C7.3b, design note 7 §8): its settings, the cache's use and the sizes in pixels, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:effectPreview:rendering": {
+      "description": "the same while a job renders",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
       }
     }
   },

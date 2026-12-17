@@ -11,6 +11,8 @@ shows the right picture whatever it kept):
   way: the revisions are below the ones the view has shown.
 - `same steps`: changed, saved as B, A opened again, changed in the same steps with other values: the same drawing id, at the
   same revision of it and of the project.
+- `particles, same steps` (Camera and Drawing view; M7 C7.3b): the same with a particle effect that A has: another seed and more
+  particles, B saved, A opened again, a third seed in the same steps: the same block, at the same revision of it.
 - `new project`: a new project in place of A, with shapes of its own.
 - `checkpoint`: changed, a checkpoint made before the change restored.
 - `held stroke` (Camera and Drawing view; Windows, a real press): B on the screen, at a higher revision than A; a brush stroke held
@@ -20,7 +22,7 @@ shows the right picture whatever it kept):
   and nothing of the stroke is left on the canvas, though its commit was answered at a revision A does not have.
 
 Judged: the Camera view against the final renderer's picture at 960 px, inside shapes, as scripts/c72b-effect-views.py
-does, with its bounds. The Drawing, Top and Side views, which the renderer does not draw, against themselves made again (another
+does, with its bounds (with particles, whose sprites are laid at whole places of a picture, 995 of 1000 pixels: 06's design note 7 §5). The Drawing, Top and Side views, which the renderer does not draw, against themselves made again (another
 view shown and this one again): every pixel equal. Each also against its own capture from before the project changed, which
 must fail the same judgement.
 
@@ -60,15 +62,18 @@ from mcp.types import ListRootsResult, Root  # noqa: E402
 
 CAMERA = "cameraView"
 VIEWS = (CAMERA, "drawingView", "topView", "sideView")
-CASES = ("reopened", "reopened with effects", "same steps", "new project", "checkpoint", "held stroke", "held stroke, saved")
-#: The views a drawing tool draws in.
+CASES = ("reopened", "reopened with effects", "same steps", "particles, same steps", "new project", "checkpoint", "held stroke", "held stroke, saved")
+#: The views a drawing tool draws in, which show particles too.
 STROKES = (CAMERA, "drawingView")
+#: Inside a sprite, against the final renderer (scripts/c73b-particle-views.py `INSIDE` and one).
+PARTICLES = 4
 WIDTH = 960
 FRAME = 4
 
 
-def judge_camera(view: bytes, final: bytes, at: tuple, bound: int) -> dict:
-    """The view inside shapes against the final picture, the camera frame's own outline left out."""
+def judge_camera(view: bytes, final: bytes, at: tuple, bound: int, share: float = 1.0) -> dict:
+    """The view inside shapes against the final picture, the camera frame's own outline left out; `worst`: of that share
+    of the pixels."""
     import numpy as np
     seen, want = image(view), image(final)
     h, w = seen.shape[:2]
@@ -77,7 +82,7 @@ def judge_camera(view: bytes, final: bytes, at: tuple, bound: int) -> dict:
     right, bottom = min(want.shape[1], w - x0) - b, min(want.shape[0], h - y0) - b
     want, seen = want[top:bottom, left:right], seen[y0 + top:y0 + bottom, x0 + left:x0 + right]
     off = np.abs(want - seen).max(axis=2)[~edges(want)]
-    return {"pixels": int(off.size), "worst": int(off.max()), "over": int((off > bound).sum()), "bound": bound}
+    return {"pixels": int(off.size), "worst": int(np.quantile(off, share)), "over": int((off > bound).sum()), "bound": bound}
 
 
 def judge_self(view: bytes, again: bytes) -> dict:
@@ -159,6 +164,14 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
             await res("anim.transform.set", {"nodeIds": [made["far"]], "target": "static", "position": {"x": x, "y": x / 2, "z": -1 - x}})
             if effect:
                 await res("fx.create", {"type": effect[0], "childIds": [made["near"], made["far"]], "startFrame": 1, "duration": 24, "params": effect[1]})
+            await setting()
+
+        async def flakes(seed: int) -> None:
+            """The block of `content`'s particle effect with this seed and more of its particles."""
+            fx = made["snow"]
+            block = (await res("fx.block.get", {"effectId": fx, "frame": FRAME}))["id"]
+            await res("fx.block.seed.set", {"blockId": block, "seed": seed})
+            await res("fx.params.set", {"effectId": fx, "frame": FRAME, "values": {"intensity": 20, "scale": 190}})
             await setting()
 
         async def show(view: str) -> None:
@@ -276,7 +289,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
                 # Before the project changes: the place is the view's, and a project opened here has the same camera.
                 await place()
             await rest(view)
-            bound = views.BOUNDS["plain"]
+            bound, share = views.BOUNDS["plain"], 1.0
             row: dict = {}
             if label.startswith("held stroke"):
                 before = await held_open(view, row, "save" if label.endswith("saved") else "fail")
@@ -296,6 +309,15 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
                 before = await rest(view)
                 await open_("A")
                 await change((-200, -300, 100, -150), -2, None)
+            elif label == "particles, same steps":
+                await open_("Snow")
+                await rest(view)
+                await flakes(11)
+                await save("B")
+                before = await rest(view)
+                await open_("Snow")
+                await flakes(12)
+                bound, share = PARTICLES, 0.995
             elif label == "new project":
                 await change((-420, 40, -300, 200), 2, None)
                 await save("B")
@@ -318,8 +340,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
                 after = await rest(view)
                 await res("render.frame.run", {"frame": FRAME, "width": WIDTH, "output": "file", "path": str(out / f"{name}-want.png"), "onConflict": "overwrite"})
                 want = (out / f"{name}-want.png").read_bytes()
-                row |= judge_camera(after, want, at, bound)
-                row["control"] = judge_camera(before, want, at, bound)
+                row |= judge_camera(after, want, at, bound, share)
+                row["control"] = judge_camera(before, want, at, bound, share)
             else:
                 await show(other)
                 await show(view)
@@ -332,7 +354,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
             (out / f"{name}-view.png").write_bytes(after)
             got = await summary(view)
             row["backend"], row["lastError"] = got.get("backend"), got.get("lastError")
-            row["ok"] = row["worst"] <= row["bound"] and row["pixels"] > 5000 and row["control"]["over"] > 200
+            row["ok"] = row["worst"] <= row["bound"] and row["pixels"] > 5000 and row["control"]["over"] > max(200, 5 * row["over"])
             rows.append(row)
             run.check(row["ok"], row["name"], {k: row.get(k) for k in ("worst", "over", "bound", "control")})
             if label.startswith("held stroke"):
@@ -350,9 +372,12 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
         await content((-260, -120, -60, 80))
         await res("edit.history.get", {})
         await save("A")
+        # A with a particle effect, for its own case.
+        made["snow"] = (await res("fx.create", {"type": "natureParticles", "name": "Snow", "startFrame": 1, "duration": 24}))["effectIds"][0]
+        await save("Snow")
         for view in view_ids:
             for label in cases:
-                if label.startswith("held stroke") and view not in STROKES:
+                if label.startswith(("held stroke", "particles")) and view not in STROKES:
                     continue
                 try:
                     await case(view, label)

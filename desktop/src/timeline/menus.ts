@@ -12,7 +12,8 @@ import type { MenuGroup } from '../shell/contextMenuModel';
 import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
 import { pasteAsNewDrawings } from '../xsheet/menus';
 import { isEffect, KEYED_EFFECTS } from '../effects/effectRow';
-import { CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
+import { NO_CURVE } from '../effects/particleModel';
+import { blockAt, CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
 export type TimelineDialog =
@@ -47,12 +48,7 @@ export interface TimelineMenu {
 }
 
 /** The element types of Add (04 §3.1; `element.create`'s `type`). */
-export const ADD_TYPES: readonly {
-  readonly type: string;
-  readonly label: string;
-  /** The checkpoint that brings the type to the window: listed, disabled, with this reason. */
-  readonly owner?: string;
-}[] = [
+export const ADD_TYPES: readonly { readonly type: string; readonly label: string }[] = [
   { type: 'drawing', label: 'Drawing' },
   { type: 'annotation', label: 'Annotation' },
   { type: 'image', label: 'Image' },
@@ -66,13 +62,48 @@ export const ADD_TYPES: readonly {
   { type: 'dropShadow', label: 'Drop Shadow' },
   { type: 'blur', label: 'Blur' },
   { type: 'shake', label: 'Shake' },
-  { type: 'particleNature', label: 'Particle Nature', owner: 'M7 C7.3' },
-  { type: 'particleImpact', label: 'Particle Impact', owner: 'M7 C7.3' },
+  { type: 'particleNature', label: 'Particle Nature' },
+  { type: 'particleImpact', label: 'Particle Impact' },
 ];
 
-/** An item whose type a later checkpoint brings has an owner and no command: the menu disables it and names the owner. */
-const later = (t: { readonly owner?: string }) =>
-  t.owner ? { owner: t.owner, command: '', params: {} } : {};
+/** A particle effect's blocks at a frame (06 §3.8.2; design note reviews/M7-design-particles-window.md §7), by the names
+ *  its page gives them: the block there split, or one added after the last; and the block there removed. */
+function blockGroup(prefix: string, row: TimelineRow, frame: number): MenuGroup {
+  const last = row.blocks?.at(-1);
+  const at = blockAt(row, frame);
+  const params = { effectId: row.elementId, frame };
+  return {
+    label: 'Blocks',
+    items: last
+      ? [
+          {
+            id: `${prefix}.splitBlock`,
+            label: frame === last.end + 1 ? 'Add Block' : 'Split Block Here',
+            command: 'fx.block.add',
+            params,
+          },
+          {
+            id: `${prefix}.removeBlock`,
+            label: at ? `Remove Block (${String(at.start)} to ${String(at.end)})` : 'Remove Block',
+            command: 'fx.block.remove',
+            params,
+          },
+        ]
+      : [],
+  };
+}
+
+/** The function editor on an effect's first curve; a block's values have none, and the item says so. */
+const functionEditorItem = (row: TimelineRow) => {
+  const channel = KEYED_EFFECTS.get(row.type);
+  const params = { nodeId: row.elementId };
+  return {
+    id: 'timeline.row.functionEditor',
+    label: 'Function Editor',
+    command: 'anim.functionEditor.open',
+    ...(typeof channel === 'string' ? { params: { ...params, channel } } : { params, unavailable: NO_CURVE }),
+  };
+};
 
 const addItems = (id: string, effects: boolean) =>
   ADD_TYPES.filter((t) => isEffect(t.type) === effects).map((t) => ({
@@ -80,7 +111,6 @@ const addItems = (id: string, effects: boolean) =>
     label: t.label,
     command: 'element.create',
     params: { type: t.type },
-    ...later(t),
   }));
 
 /** The toolbar's Add (04 line 226: "an add control listing every element type", effects included: 06 line 137). */
@@ -144,7 +174,6 @@ export function rowMenu(
           label: `Add ${t.label}`,
           command: 'element.create',
           params: { type: t.type, above: id },
-          ...later(t),
         })),
         {
           id: 'timeline.row.addParentPeg',
@@ -318,6 +347,7 @@ export function rowMenu(
         },
       ],
     },
+    blockGroup('timeline.row', row, currentFrame),
     {
       label: 'Effect parameters',
       items: [
@@ -337,12 +367,7 @@ export function rowMenu(
                 command: 'fx.keyframe.remove',
                 params: { effectId: id, frame: currentFrame },
               },
-              {
-                id: 'timeline.row.functionEditor',
-                label: 'Function Editor',
-                command: 'anim.functionEditor.open',
-                params: { nodeId: id, channel: KEYED_EFFECTS.get(row.type) },
-              },
+              functionEditorItem(row),
             ]
           : []),
         ...(isEffect(row.type)
@@ -712,6 +737,7 @@ export function cellMenu(
         ...keyItems,
       ],
     },
+    blockGroup('timeline.cell', row, frame),
     {
       // 07 §6: the sound items, owned by M8 (Fit Sound has no command yet).
       label: 'Sound',
@@ -744,7 +770,7 @@ export function cellMenu(
           },
         ]
       : [];
-  return { groups, dialogs, cellDialogs };
+  return { groups: groups.filter((g) => g.items.length > 0), dialogs, cellDialogs };
 }
 
 /** The ruler context (04 line 706, 09 line 85). */

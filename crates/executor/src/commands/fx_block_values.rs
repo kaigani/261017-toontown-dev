@@ -11,6 +11,8 @@ use serde_json::{Map, Value, json};
 use tt_model::entities::effect::{DynamicParam, FrameValue};
 use tt_registry::{CommandError, codes};
 
+use super::anim_common::frame_invalid;
+use super::anim_path::key_exists;
 use super::fx_block::{self, Open, open_block, open_effect};
 use super::fx_blocks::{Block, value_at};
 use super::fx_params::{BLOCK_FIXED, BLOCK_VALUES, FxType, Param};
@@ -391,6 +393,43 @@ pub(crate) fn set(
     let made = write(at.open.block_mut()?, &values.keyed, how);
     fx_block::store(cx, &at.open.effect, &at.open.blocks)?;
     Ok(made)
+}
+
+/// Moves a block's keyframe, which holds its eight values together, to another frame of the block: by the rules a
+/// keyframe of any other effect moves by (`anim.key.move`).
+///
+/// # Errors
+/// `anim.frameInvalid` without a keyframe there, past a neighbouring one or out of the block; `anim.keyExists`;
+/// `doc.unknownValue`; the staging's refusals.
+pub(crate) fn move_key(cx: &mut Cx, effect: &str, from: i64, to: i64) -> Result<(), CommandError> {
+    let mut at = At::find(cx, effect, None, Some(from))?;
+    let b = at.open.block()?;
+    b.type_here()?;
+    let keyed = b.keyed();
+    let Some(old) = u32::try_from(from).ok().filter(|f| keyed.contains(f)) else {
+        return Err(frame_invalid(from as f64, "no key at this frame"));
+    };
+    if !b.shows(to) {
+        return Err(frame_invalid(to as f64, "a keyframe stays inside its block"));
+    }
+    let new = to as u32;
+    if new == old {
+        return Ok(());
+    }
+    if keyed.contains(&new) {
+        return Err(key_exists(to as f64));
+    }
+    if keyed.range(old.min(new)..=old.max(new)).count() > 1 {
+        return Err(frame_invalid(to as f64, "the move would cross a neighbouring key"));
+    }
+    for p in at.open.block_mut()?.dynamic.values_mut() {
+        if let DynamicParam::Keyframes { keyframes } = p {
+            for k in keyframes.iter_mut().filter(|k| k.frame == old) {
+                k.frame = new;
+            }
+        }
+    }
+    fx_block::store(cx, &at.open.effect, &at.open.blocks)
 }
 
 /// Gives a new block the values of the call that made it, the settings by `fx.block.set`'s rules.

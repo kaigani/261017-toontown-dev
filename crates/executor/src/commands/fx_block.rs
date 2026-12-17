@@ -57,7 +57,7 @@ impl Open {
         self.blocks.list.get_mut(self.at).ok_or_else(|| internal("block"))
     }
 
-    fn out(&self) -> Result<BlockOut, CommandError> {
+    pub(crate) fn out(&self) -> Result<BlockOut, CommandError> {
         BlockOut::of(self.block()?, self.at)
     }
 }

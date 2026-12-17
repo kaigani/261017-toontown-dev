@@ -722,6 +722,124 @@ select:focus-visible {
     flex: 1 0 100%;
   }
 }
+/* A number with a field alone (a block's first frame and its length): the field stands where the others' do. */
+.effect-row.no-slider > input {
+  grid-column: 3;
+}
+/* The Effect preview panel (06 §5.2; M7 design note 7 §8): the controls wrap, each label whole beside or above its
+   control; the picture has the rest, as large as it is at most. */
+.effect-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  gap: 6px;
+  overflow: auto;
+}
+.effect-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.effect-preview-controls > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  max-width: 100%;
+}
+.effect-preview-controls > .check-field {
+  flex-wrap: nowrap;
+}
+.effect-preview-controls > .check-field > input {
+  flex: none;
+}
+.effect-preview-controls select {
+  min-width: 0;
+  max-width: 100%;
+}
+.effect-preview-controls .hint {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.effect-preview-progress {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  gap: 6px;
+  /* "Frame 96 of 96" takes the room of "Frame 9 of 96": the bar does not move with the number. */
+  font-variant-numeric: tabular-nums;
+}
+.effect-preview-progress > progress {
+  flex: 1 1 60px;
+  min-width: 40px;
+}
+.effect-preview-area {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  min-height: 120px;
+}
+.effect-preview-picture {
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  place-items: center;
+}
+.effect-preview-picture > canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.effect-preview-area > p {
+  margin: 4px 0 0;
+  text-align: center;
+}
+.open-preview {
+  margin: 8px 0 4px;
+}
+
+/* A particle block's types (06 §3.8.5): an icon beside a name, two in a narrow panel, three at its default width, six in
+   a wide one. */
+.particle-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 4px 0;
+}
+@container (max-width: 240px) {
+  .particle-types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 480px) {
+  .particle-types {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.particle-types > button {
+  white-space: nowrap;
+  padding-inline: 4px;
+}
+.block-place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+}
+.preset-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: start;
+  padding: 3px 0;
+}
 /* The presets as buttons, a picture over a name (06 §3.7). */
 .preset-grid {
   display: grid;

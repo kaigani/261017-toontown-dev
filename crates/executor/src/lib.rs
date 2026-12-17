@@ -104,7 +104,7 @@ use tt_registry::{AssemblyError, Kind, Registry, Status as DeclStatus, codes};
 pub use app::{AppState, Mode};
 pub use commands::agent::TOKEN_BYTES as AGENT_TOKEN_BYTES;
 pub use cx::Cx;
-pub use effect_picture::{PictureRequest, ViewPicture};
+pub use effect_picture::{KeptPicture, KeptRequest, PictureRequest, ViewPicture};
 pub use history::MAX_STEPS as MAX_UNDO_STEPS;
 pub use host::{AttachedIo, CapturedPng};
 pub use jobs::{JobNotifier, JobProgress, JobRecord, JobState, JobTable};

@@ -9,7 +9,9 @@ const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.
 const num = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'bigint' ? Number(v) : null;
 
-/** The effect types with a page here (a skeleton's is its own, the particle types' is C7.3b's). */
+/** The particle effects' element types, whose page is `ParticleFields`. */
+export const PARTICLE_PAGES = new Set(['particleNature', 'particleImpact']);
+/** The other effect types with a page (a skeleton's is its own). */
 export const EFFECT_PAGES = new Set(['colourTransform', 'clipping', 'dropShadow', 'blur', 'shake']);
 
 /** One parameter's control. */

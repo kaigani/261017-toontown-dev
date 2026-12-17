@@ -3,11 +3,13 @@
 import type { TimelineRow } from '../timeline/model';
 
 /** The types with keyframes of their own (`fx.types.get`: parameters that can be animated), and the parameter the
- *  function editor opens on from a row. */
-export const KEYED_EFFECTS: ReadonlyMap<string, string> = new Map([
+ *  function editor opens on from a row; null where they have no curve to open (a particle effect's blocks, SI-275). */
+export const KEYED_EFFECTS: ReadonlyMap<string, string | null> = new Map([
   ['colourTransform', 'multAlpha'],
   ['blur', 'radius'],
   ['shake', 'amplitude'],
+  ['particleNature', null],
+  ['particleImpact', null],
 ]);
 
 const WHY: ReadonlyMap<string, string> = new Map([

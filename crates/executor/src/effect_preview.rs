@@ -16,15 +16,19 @@ use tt_model::document::Document;
 use tt_registry::{CommandError, codes};
 
 use crate::commands::anim_common::data_of;
+use crate::commands::fx_block::{BlockOut, open_block};
+use crate::commands::fx_blocks::Blocks;
 use crate::commands::fx_params::{FxType, constants};
 use crate::commands::fx_values::effect_id;
 use crate::commands::timing::Budget;
 use crate::session::Session;
 use crate::types::{InvokeOptions, Origin};
 
-/// The commands a drag may hold: the two that a release on an effect's controls sends.
+/// The commands a drag may hold: those that a release on an effect's controls sends.
 const VALUES: &str = "fx.params.set";
 const TRANSFORM: &str = "fx.dropShadow.transform.set";
+/// A particle block's settings (M7 C7.3b).
+const SETTINGS: &str = "fx.block.set";
 
 /// The value a drag holds.
 #[derive(Debug, Clone)]
@@ -75,8 +79,11 @@ fn found(doc: &Document, id: &Id) -> Option<Value> {
     let mut target = crate::scene_gesture::target_state(doc, std::slice::from_ref(id));
     // The stored channels carry revisions; `data` has their keys without.
     target.get_mut(0)?.as_object_mut()?.remove("channels");
+    let blocks = Blocks::read(e.blocks().as_ref()).ok()?;
+    let blocks: Vec<BlockOut> = blocks.list.iter().zip(0..).map_while(|(b, i)| BlockOut::of(b, i).ok()).collect();
     Some(json!({
         "target": target,
+        "blocks": blocks,
         "animation": format!("{data:?}"),
         "timing": [e.start(), e.duration(), e.loops(), e.loop_type(), e.position_loop(), e.cycle_length()],
     }))
@@ -95,11 +102,15 @@ pub(crate) fn release_rule(cx: &crate::cx::Cx, command: &str, params: &Value, nu
     let s = cx.session();
     let unknown = || changed("unknownPress", "the drag's press is no longer known; nothing was changed");
     let press = s.fx_press.now.as_ref().filter(|p| p.number == number).ok_or_else(unknown)?;
-    let named = params.get("effectId").and_then(Value::as_str).unwrap_or_default();
+    let text = |k: &str| params.get(k).and_then(Value::as_str);
+    let named = match (text("effectId"), text("blockId")) {
+        (Some(effect), _) => effect_id(cx, effect, "/effectId").map(|(id, _)| id),
+        (None, block) => open_block(cx, block.unwrap_or_default(), "/blockId").map(|b| b.effect),
+    };
     let (project, _, frame) = place(s).ok_or_else(unknown)?;
-    if ![VALUES, TRANSFORM].contains(&command)
+    if ![VALUES, TRANSFORM, SETTINGS].contains(&command)
         || project != press.project
-        || effect_id(cx, named, "/effectId").ok().is_none_or(|(id, _)| id != press.effect)
+        || named.ok().is_none_or(|id| id != press.effect)
     {
         return Err(unknown());
     }
@@ -175,7 +186,8 @@ impl crate::run::Core {
             return Ok(json!({ "held": false }));
         }
         let given = request.as_object().ok_or_else(|| bad("", "the preview is an object or null"))?;
-        const TAKES: [&str; 6] = ["effectId", "frame", "values", "matrix", "transform", "press"];
+        const VALUE: [&str; 4] = ["values", "matrix", "transform", "settings"];
+        const TAKES: [&str; 7] = ["effectId", "frame", "values", "matrix", "transform", "settings", "press"];
         if let Some(k) = given.keys().find(|k| !TAKES.contains(&k.as_str())) {
             return Err(bad(&format!("/{k}"), &format!("the preview takes no `{k}`")));
         }
@@ -200,32 +212,46 @@ impl crate::run::Core {
         let doc = self.session().and_then(|s| s.project.as_ref()).map(|p| p.doc.clone());
         let doc = doc.ok_or_else(crate::cx::no_project)?;
         let mut params = Map::new();
-        let command = match (given.get("values"), given.get("matrix"), given.get("transform"), given.get("press")) {
-            (None, None, None, Some(Value::Bool(true))) => {
+        // A transform names no other effect: the effect's own id goes in after it.
+        let whose = json!(id.as_str());
+        let command = match (given.get("press"), VALUE.map(|k| given.get(k))) {
+            (Some(Value::Bool(true)), [None, None, None, None]) => {
                 let found = found(&doc, &id).ok_or_else(|| CommandError::internal("the effect could not be read"))?;
                 let s = self.session_mut().ok_or_else(crate::cx::no_project)?;
                 let number = s.fx_press.last.saturating_add(1);
                 s.fx_press = Presses { last: number, now: Some(Press { number, project, frame, effect: id, found }) };
                 return Ok(json!({ "held": false, "press": number }));
             }
-            (_, _, _, Some(_)) => return Err(bad("/press", "`press` is true, and comes without a value")),
-            (Some(v), None, None, None) => {
+            (Some(_), _) => return Err(bad("/press", "`press` is true, and comes without a value")),
+            (None, [Some(v), None, None, None]) => {
                 params.insert("values".to_owned(), v.clone());
                 params.insert("frame".to_owned(), json!(frame));
+                params.insert("effectId".to_owned(), whose);
                 VALUES
             }
-            (None, Some(m), None, None) => {
+            (None, [None, Some(m), None, None]) => {
                 params.insert("matrix".to_owned(), m.clone());
+                params.insert("effectId".to_owned(), whose);
                 TRANSFORM
             }
-            (None, None, Some(t), None) => {
+            (None, [None, None, Some(t), None]) => {
                 params.extend(t.as_object().ok_or_else(|| bad("/transform", "`transform` is an object"))?.clone());
+                params.insert("effectId".to_owned(), whose);
                 TRANSFORM
             }
-            _ => return Err(bad("/values", "give one of `values`, `matrix` and `transform`, or `press`")),
+            (None, [None, None, None, Some(s)]) => {
+                params = s.as_object().ok_or_else(|| bad("/settings", "`settings` is an object"))?.clone();
+                let block = params.get("blockId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                let of = self
+                    .with_lent_session(|cx| open_block(cx, &block, "/settings/blockId"))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+                if of.effect != id {
+                    return Err(bad("/settings/blockId", "the block belongs to another effect"));
+                }
+                SETTINGS
+            }
+            _ => return Err(bad("/values", "give one of `values`, `matrix`, `transform` and `settings`, or `press`")),
         };
-        // After the rest: a transform names no other effect.
-        params.insert("effectId".to_owned(), json!(id.as_str()));
         let seen = effect_state(&doc, &id).ok_or_else(|| CommandError::internal("the effect could not be read"))?;
         let params = Value::Object(params);
         let hold = Hold { project, scene, frame, effect: id, rev: doc.document_rev(), seen, command, params };

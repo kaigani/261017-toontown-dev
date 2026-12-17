@@ -100,6 +100,10 @@ TOLD = r"""(async () => {
 })()"""
 
 
+#: `c72b-window-measure.py` holds its values at frame 4; the block is full at frame 240.
+REDRAW = base.REDRAW.replace("frame: 4,", "frame: 240,")
+
+
 def late(told: list, shown: list, first: int, last: int) -> dict:
     """Each played frame's lateness: 0 when it was complete before the next one was due."""
     period = 1000.0 / FPS
@@ -123,7 +127,7 @@ def late(told: list, shown: list, first: int, last: int) -> dict:
             "afterDue": stats([whole[f] - (zero + (f - first) * period) for f in frames if f in whole])}
 
 
-async def session(endpoint: str, token: str, seeks: int) -> dict:
+async def session(endpoint: str, token: str, seeks: int, metrics: bool) -> dict:
     async with contextlib.AsyncExitStack() as stack:
         client = await stack.enter_async_context(e2e.httpx2.AsyncClient(
             headers={"Authorization": f"Bearer {token}"}, timeout=e2e.httpx2.Timeout(60.0, read=300.0)))
@@ -147,7 +151,8 @@ async def session(endpoint: str, token: str, seeks: int) -> dict:
                 await asyncio.sleep(1.0)
         await cmd("project.create", {"name": "Particles measure", "onUnsaved": "discard"})
         fx = (await cmd("fx.create", {"type": "natureParticles", "name": "Snow", "startFrame": 1,
-                                      "blocks": [{"type": "snow", "seed": 1, "static": {"duration": 480, "maxParticles": 3000}}]}))["effectIds"][0]
+                                      "blocks": [{"type": "snow", "seed": 1, "static": {"duration": 480, "maxParticles": 3000},
+                                                  "dynamic": {"intensity": 60}}]}))["effectIds"][0]
         blk = (await cmd("fx.block.get", {"effectId": fx, "frame": 1}))["id"]
         for p in ("timeline", "xsheet", "functionEditor", "storyline", "colour", "properties", "library", "pen", "text", "cells", "drawingView"):
             await e2e.run_cmd(s, "window.panel.set", {"panelId": p, "visible": False})
@@ -180,14 +185,6 @@ async def session(endpoint: str, token: str, seeks: int) -> dict:
         out: dict = {"view": [round(rect["w"] * rect["dpr"]), round(rect["h"] * rect["dpr"])], "displayMs": round(page.js(base.DISPLAY), 2),
                      "backend": summary().get("backend")}
 
-        # One step away, the frame set by a command.
-        clear()
-        for f in range(25, 145):
-            await cmd("app.context.set", {"frame": f})
-            await whole(f)
-        asks = take()["asks"]
-        out["places"] = {**stats([a[1] for a in asks]), "bytes": max(a[2] for a in asks)}
-
         async def play() -> dict:
             first, last = PLAYED
             await cmd("playback.stop", {})
@@ -203,27 +200,38 @@ async def session(endpoint: str, token: str, seeks: int) -> dict:
             await cmd("playback.stop", {})
             return {"work": stats(m.get("idleWork") or []), **take()}
 
+        if metrics:
+            # The metrics keep the summary back, two a second: nothing else is measured with them.
+            played = await play()
+            await cmd("element.visibility.set", {"elementIds": [fx], "scope": "scene", "visible": False})
+            still = await play()
+            return {"work": {"with": played["work"], "without": still["work"]}}
+
+        # One step away, the frame set by a command.
+        clear()
+        for f in range(25, 145):
+            await cmd("app.context.set", {"frame": f})
+            await whole(f)
+        asks = take()["asks"]
+        out["places"] = {**stats([a[1] for a in asks]), "bytes": max(a[2] for a in asks)}
+
         got = await play()
         out["played"] = late(got["told"], got["shown"], *PLAYED)
         out["playedPlaces"] = stats([a[1] for a in got["asks"]])
-        await cmd("element.visibility.set", {"elementIds": [fx], "scope": "scene", "visible": False})
-        still = await play()
-        await cmd("edit.undo", {})
-        out["work"] = {"with": got["work"], "without": still["work"]}
 
         # A block never simulated, seen first at frame 240.
         took = []
         for i in range(seeks):
             await cmd("app.context.set", {"frame": 1})
-            await cmd("fx.block.set", {"blockId": blk, "values": {"seed": 1000 + i}})
+            await cmd("fx.block.seed.set", {"blockId": blk, "seed": 1000 + i})
             await whole(1)
             await asyncio.sleep(0.3)
             clear()
-            t0 = page.js("performance.now()")
-            await cmd("app.context.set", {"frame": 240})
+            # Sent by the page, as a click on the ruler sends it.
+            told = page.js("(() => { const t = performance.now(); window.__TAURI_INTERNALS__.invoke('run_command', "
+                           "{ json: JSON.stringify({ command: 'timeline.currentFrame.set', params: { frame: 240 } }) }); return t; })()")
             await whole(240)
             w = take()
-            told = t0
             shown = min(t for t, f, settled in w["shown"] if f == 240 and settled)
             took.append(shown - told)
         out["seek"] = stats(took)
@@ -244,8 +252,8 @@ async def session(endpoint: str, token: str, seeks: int) -> dict:
                 raise RuntimeError(f"{name}: the view shows {summary().get('effects')}")
             param, lo, hi = base.MOVED[effects[-1][0]]
             values = [round(lo + (hi - lo) * ((i * 7) % 30 + 1) / 31, 4) for i in range(30)]
-            r = page.js("%s(%s, %s, %s, %s, 6000)" % (base.REDRAW, *(json.dumps(v) for v in (VIEW, last, param, values))))
-            page.js("window.__TAURI_INTERNALS__.invoke('fx_preview', { json: JSON.stringify({ value: null, generation: %s }) }).then(() => { window.dispatchEvent(new Event('tt-effect-held')); return true; })"
+            r = page.js("%s(%s, %s, %s, %s, 6000)" % (REDRAW, *(json.dumps(v) for v in (VIEW, last, param, values))))
+            page.js("window.__TAURI_INTERNALS__.invoke('fx_preview', { json: JSON.stringify({ value: null, generation: %s }) }).then(() => { window.dispatchEvent(new CustomEvent('tt-effect-held', { detail: { newest: true } })); return true; })"
                     % json.dumps(summary().get("generation")))
             for _ in range((await cmd("edit.history.get", {}))["position"] - start):
                 await cmd("edit.undo", {})
@@ -257,7 +265,7 @@ async def session(endpoint: str, token: str, seeks: int) -> dict:
         return out
 
 
-def run(app: str, backend: str, seeks: int) -> dict:
+def run(app: str, backend: str, seeks: int, metrics: bool = False) -> dict:
     user = Path(tempfile.mkdtemp(prefix="tt-c73b-measure-"))
     (user / "Settings").mkdir(parents=True)
     seed = {"agent.policy.defaults": {"policy": "autonomous", "maxJobs": 2, "maxBatchSteps": 1000, "maxInlineImagePx": 4096,
@@ -267,13 +275,13 @@ def run(app: str, backend: str, seeks: int) -> dict:
     discovery = user / "discovery.json"
     env = {**os.environ, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={PORT}",
            "WEBVIEW2_USER_DATA_FOLDER": str(user / "webview2")}
-    args = [app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery), "--canvas-backend", backend, "--canvas-metrics"]
+    args = [app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery), "--canvas-backend", backend, *(["--canvas-metrics"] if metrics else [])]
     with open(user / "app.log", "ab") as log:
         proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, env=env)
         e2e.APP_PID["pid"] = proc.pid
         try:
             d = e2e.wait_discovery(discovery, proc)
-            return asyncio.run(session(d["endpoint"], d["token"], seeks))
+            return asyncio.run(session(d["endpoint"], d["token"], seeks, metrics))
         finally:
             e2e.stop(proc)
 
@@ -320,7 +328,8 @@ def main() -> int:
     out = Path(a.out.replace("{cores}", cores)).resolve()
     out.mkdir(parents=True, exist_ok=True)
     e6.dpi_aware()
-    got = run(a.app, a.backend, a.seeks)
+    got = {**run(a.app, a.backend, a.seeks), **run(a.app, a.backend, a.seeks, metrics=True)}
+    (out / "measurements.json").write_text(json.dumps(got, indent=1) + "\n", encoding="utf-8")
     over = judge(got)
     receipt = {"kind": "toontown.c73b.window-measure", "cores": cores, "bounds": BOUNDS, **got, "over": over}
     (out / "measurements.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")

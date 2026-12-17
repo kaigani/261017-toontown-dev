@@ -1552,6 +1552,19 @@ impl ExecutorHandle {
         self.drawn_for_a_view("canvas_picture", &turn, move |core| core.plan_view_picture(&request))
     }
 
+    /// The effect preview's kept picture of a frame of the current scene (M7 design note 7 §8; `docs/canvas-format.md`
+    /// §25.9): what `fx.preview.frame.get` gives an agent, not encoded. Nothing is rendered for it.
+    ///
+    /// # Errors
+    /// `project.none`; `fx.valueAboveMaximum`, `fx.valueBelowMinimum` for the frame; `fx.previewSizeUnavailable`;
+    /// `command.timeout`.
+    pub fn preview_picture(&self, request: crate::KeptRequest) -> Result<crate::KeptPicture, CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            core.with_lent_session(|cx| crate::commands::fx_preview::kept_picture(cx, &request))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))
+        })?
+    }
+
     /// The places of the particles a Camera view shows (M7 design note 7 §3.2; `docs/canvas-format.md` §25.2): those of
     /// its last scene answer's blocks, or of the one before it, by their stamps. The blocks are stepped while this
     /// caller waits, off the document thread. A newer request of the same view ends this one.
@@ -1723,6 +1736,33 @@ impl ExecutorHandle {
         };
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
             core.with_lent_session(|cx| crate::commands::anim_path::motion_points_page(cx, ids))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))
+        })?
+    }
+
+    /// The page of a particle effect (design note reviews/M7-design-particles-window.md §6.1): `{effectId, frame?}`
+    /// answers the block at the frame or the nearest, its values there and what stands beside it. Nothing is changed and
+    /// no block is stepped.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `fx.notFound`, `fx.wrongType`; `command.timeout`.
+    pub fn effect_page(&self, request: Value) -> Result<Value, CommandError> {
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields, rename_all = "camelCase")]
+        struct Ask {
+            effect_id: String,
+            #[serde(default)]
+            frame: Option<i64>,
+        }
+        let ask: Ask = serde_json::from_value(request).map_err(|e| {
+            CommandError::with_details(
+                tt_registry::codes::ARG_INVALID,
+                format!("an effect's page: {e}"),
+                json!({ "pointer": "" }),
+            )
+        })?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            core.with_lent_session(|cx| crate::commands::fx_block_page::page(cx, &ask.effect_id, ask.frame))
                 .unwrap_or_else(|| Err(crate::cx::no_project()))
         })?
     }

@@ -192,12 +192,7 @@ describe('the Timeline contexts hold 04 §11.9 (ruling E-47)', () => {
       m.groups.flatMap((g) => g.items),
     );
     const owned = items.filter((i) => i.owner !== undefined);
-    // The two particle types until C7.3b (ruling G-47 item 5).
-    expect(owned.map((i) => i.id).sort()).toEqual([
-      'timeline.cell.fitSound',
-      'timeline.row.add.particleImpact',
-      'timeline.row.add.particleNature',
-    ]);
+    expect(owned.map((i) => i.id).sort()).toEqual(['timeline.cell.fitSound']);
     for (const i of owned) expect(i.command, i.id).toBe('');
   });
 

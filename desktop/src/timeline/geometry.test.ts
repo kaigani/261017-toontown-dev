@@ -68,6 +68,7 @@ describe('the Timeline geometry', () => {
         bar,
         c.loopable,
         c.keys,
+        c.edges ?? [],
       );
       expect(got, JSON.stringify(c)).toEqual(c.zone);
     }

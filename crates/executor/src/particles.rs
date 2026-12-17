@@ -167,7 +167,7 @@ pub(crate) fn sprites_of(doc: &Document, e: &Element, node: Option<&TreeNode>, b
 
 /// The drawings under the effect's `sprites` (06 §3.8.6; design note §7): each distinct one the visible drawing and image
 /// elements expose in the effect's span, in Timeline order and then by its first frame. An empty drawing is none.
-fn attached(doc: &Document, effect: &Element, node: &TreeNode) -> Vec<Id> {
+pub(crate) fn attached(doc: &Document, effect: &Element, node: &TreeNode) -> Vec<Id> {
     fn walk(doc: &Document, nodes: &[TreeNode], span: (u64, u64), seen: &mut BTreeSet<Id>, out: &mut Vec<Id>) {
         for n in nodes {
             let Some(e) = doc.element(&n.id).filter(|e| *e.visible_in_scene()) else { continue };
@@ -422,6 +422,23 @@ impl Swarm {
         let ready = crate::runs::lock(&runs).ready(&input, self.frame);
         Ok(ready)
     }
+}
+
+/// How many particles a block has at a frame, where its state there is kept.
+///
+/// # Errors
+/// As [`whole`].
+pub(crate) fn count_kept(
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+    input: &Arc<engine::Block>,
+    frame: i32,
+) -> Result<Option<usize>, CommandError> {
+    let (input, _) = whole(doc, cache, sprites, input)?;
+    let runs = Arc::clone(&crate::planar::lock(cache).runs);
+    let count = crate::runs::lock(&runs).count(&input, frame);
+    Ok(count)
 }
 
 /// What a block's simulation depends on, a shatter's pieces included.

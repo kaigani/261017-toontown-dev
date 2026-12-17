@@ -5,7 +5,7 @@
 // with Cancel (`job.cancel`); a long action shows Cancel for its request (request cancellation, ADR-0020 decision 8),
 // which never cancels a job.
 import { colourFlow } from '../colour/colourFlows';
-import { effectFlow, effectMade } from '../effects/effectFlows';
+import { effectFlow, effectMade, particlesTold } from '../effects/effectFlows';
 import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
 import type { Beside } from '../ipc/engine';
@@ -108,6 +108,7 @@ export function makeActions(
     if (env.status !== 'ok' && env.status !== 'needs_confirmation' && !answered)
       await messages.failure(env, command);
     await effectMade(command, params, env, services.engine, messages);
+    particlesTold(env, messages);
     return env;
   };
 

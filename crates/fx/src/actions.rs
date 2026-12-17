@@ -36,6 +36,8 @@ pub struct Particle {
     pub variant: u32,
     /// Where its own sway or twinkle starts, in degrees; on a path, the part of the way it has gone, 0 to 1.
     pub phase: f64,
+    /// The sine its sway ended the last step with, which the next one starts from; `None` before its first.
+    pub swing: Option<f64>,
     /// How often it has struck a surface.
     pub bounces: u32,
     /// Steps since it came to rest; `None` while it moves.
@@ -61,6 +63,7 @@ impl Particle {
             mass: 1.0,
             variant: 0,
             phase: 0.0,
+            swing: None,
             bounces: 0,
             landed: None,
         }
@@ -98,7 +101,7 @@ pub enum Action {
         /// Above this speed nothing happens.
         high: f64,
     },
-    /// A sideways swing, each particle in its own time.
+    /// A sideways swing, each particle in its own time. A type has one at most: it goes on from [`Particle::swing`].
     Sway {
         /// Its greatest velocity.
         amplitude: V3,
@@ -270,8 +273,11 @@ impl Action {
             }
             Self::Sway { amplitude, period } => {
                 let at = |age: f64| sin_deg(p.phase + 360.0 * age / period);
-                let step = at(f64::from(p.age) + 1.0) - at(f64::from(p.age));
-                p.vel = add(p.vel, scale(amplitude, step));
+                // Half the work of the step: the age is one more at each, so the sine is the same one.
+                let from = p.swing.unwrap_or_else(|| at(f64::from(p.age)));
+                let to = at(f64::from(p.age) + 1.0);
+                p.swing = Some(to);
+                p.vel = add(p.vel, scale(amplitude, to - from));
             }
             Self::Avoid { domain, centre, ahead, strength } => {
                 let met = (1..=4).any(|k| domain.contains(add(p.pos, scale(p.vel, ahead * f64::from(k) / 4.0))));

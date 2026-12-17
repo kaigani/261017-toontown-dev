@@ -36,7 +36,7 @@ export const OPTION_ROWS: readonly OptionRow[] = [
     kind: 'megabytes',
     name: 'previewCacheMB',
     label: 'Effect preview cache (MB)',
-    note: 'Kept now, used from M7 C7.3.',
+    note: 'How much the Effect preview panel keeps of what it has rendered.',
     range: { min: 50, max: 4_000, integer: true },
   },
 ];

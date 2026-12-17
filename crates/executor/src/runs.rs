@@ -81,6 +81,11 @@ impl Runs {
         self.before(block, i64::from(frame)).is_some_and(|s| s.frame() == i64::from(frame))
     }
 
+    /// The particles of `block` at `frame`, where that state is kept.
+    pub(crate) fn count(&mut self, block: &Arc<Block>, frame: i32) -> Option<usize> {
+        self.before(block, i64::from(frame)).filter(|s| s.frame() == i64::from(frame)).map(|s| s.count())
+    }
+
     /// The steps from the nearest state kept of `block` to a frame.
     pub(crate) fn frames_to(&mut self, block: &Arc<Block>, frame: i32) -> u64 {
         let to = i64::from(frame);

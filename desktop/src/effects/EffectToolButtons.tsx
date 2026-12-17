@@ -52,7 +52,7 @@ export function EffectToolButtons() {
     elementType !== null && (isEffect(elementType) || elementType === 'skeleton') ? elementId : null;
   const refs = useMemo<readonly CommandRef[]>(
     () => [
-      ...EFFECT_TOOLS.filter((t) => !t.owner).map((t) => ({
+      ...EFFECT_TOOLS.map((t) => ({
         commandId: 'fx.create',
         params: { type: t.type },
       })),
@@ -75,9 +75,8 @@ export function EffectToolButtons() {
     <>
       {EFFECT_TOOLS.map((t) => {
         const ref = { commandId: 'fx.create', params: { type: t.type } };
-        const facts = t.owner ? undefined : availability(ref);
-        const label = (t.owner ? undefined : names[t.type]) ?? t.label;
-        const why = t.owner ? `${label} arrives with ${t.owner}` : facts?.reason;
+        const facts = availability(ref);
+        const label = names[t.type] ?? t.label;
         // The kernel's warning (`fx.notVisibleInDrawingMode`), said beforehand.
         const tip = drawing ? `${label}: seen in ${SEEN_IN_STAGING}` : label;
         return (
@@ -85,15 +84,14 @@ export function EffectToolButtons() {
             key={t.type}
             type="button"
             className="tool-button effect-tool"
-            disabled={t.owner !== undefined || !enabledIn(facts)}
-            title={why ?? tip}
+            disabled={!enabledIn(facts)}
+            title={facts?.reason ?? tip}
             data-tt-role="button"
             data-tt-id={`effectTools.${t.type}`}
-            {...(t.owner
-              ? { 'data-tt-gui-only': 'placeholder', 'data-tt-owner': t.owner }
-              : { 'data-tt-command': 'fx.create', 'data-tt-params': JSON.stringify(ref.params) })}
+            data-tt-command="fx.create"
+            data-tt-params={JSON.stringify(ref.params)}
             onClick={() => {
-              if (!t.owner) void actions.perform('fx.create', ref.params);
+              void actions.perform('fx.create', ref.params);
             }}
           >
             <EffectIcon type={t.type} /> {label}

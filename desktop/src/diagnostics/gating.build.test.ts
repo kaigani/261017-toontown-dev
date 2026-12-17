@@ -73,6 +73,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'canvas_image',
       'canvas_skin',
       'canvas_picture',
+      'preview_picture',
       'canvas_particles',
       'canvas_sprites',
       'gesture_commit',
@@ -107,6 +108,8 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'fx_preview',
       'record_dots',
       'motion_points',
+      // M7 C7.3b (design note 7 §6.1): the page of a particle effect.
+      'effect_page',
       'colour_preview',
       'properties_page',
       'colour_editor_target',

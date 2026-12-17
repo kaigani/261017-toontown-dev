@@ -495,7 +495,7 @@ fn derived(fx: &Fx, frame: f64) -> Result<Value, CommandError> {
 }
 
 /// A scene frame to read at: given, else the current one; 1 to 100 000.
-fn read_frame(cx: &Cx, given: Option<i64>) -> Result<f64, CommandError> {
+pub(crate) fn read_frame(cx: &Cx, given: Option<i64>) -> Result<f64, CommandError> {
     super::anim_common::scene_frame(cx, given.map(|f| f as f64))
 }
 

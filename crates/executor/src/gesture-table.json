@@ -529,6 +529,13 @@
     },
     {
       "view": "timeline",
+      "tool": "tracks:blockEdge",
+      "commands": [
+        "fx.block.set"
+      ]
+    },
+    {
+      "view": "timeline",
       "tool": "tracks:keyframe",
       "commands": [
         "anim.key.move"

@@ -23,6 +23,7 @@ import {
 import { CATEGORIES } from '../prefs/categories';
 import { itemRef } from '../shell/toolbarItems';
 import { callSitesOf, isProductFile, rustCallSites, tsCallSites } from '../test-support/callSites';
+import timelineLayout from '../timeline/timeline-layout.json';
 import menu from './menu.json';
 import { collect, GUI_ONLY_REASONS, type Action } from './parity';
 
@@ -138,10 +139,17 @@ const COLOUR_PALETTE = {
 function host(project: boolean): ScriptedHost {
   return createScriptedHost({
     'app.state.get': () => ok(project ? PROJECT_STATE : NO_PROJECT_STATE),
-    // The rail with the Effect tools palette beside the drawing tools (M7 C7.2b, design note 5 §3).
+    // The rail with the Effect tools palette beside the drawing tools (M7 C7.2b, design note 5 §3), and the Effect
+    // preview panel's tab beside the history's (M7 C7.3b, design note 7 §8).
     'workspace.get': () =>
       ok({
         ...DEFAULT_LAYOUT,
+        docks: {
+          ...DEFAULT_LAYOUT.docks,
+          right: DEFAULT_LAYOUT.docks.right.map((d) =>
+            d.current === 'history' ? { ...d, tabs: [...d.tabs, 'effectPreview'] } : d,
+          ),
+        },
         toolPalettes: [...DEFAULT_LAYOUT.toolPalettes, { id: 'effectTools', visible: true, floating: false }],
         mainToolbar: { visible: true, items: TOOLBAR },
         fullScreen: DEFAULT_LAYOUT,
@@ -367,6 +375,15 @@ const TIMELINE_ROWS = (() => {
       row({ elementId: 'el_rig', name: 'Rig', type: 'skeleton' }),
       row({ elementId: 'el_bone', name: 'Bone 1', type: 'bone', depth: 1, parentId: 'el_rig' }),
       row({ elementId: 'el_blur', name: 'Blur 1', type: 'blur' }),
+      row({
+        elementId: 'el_snow',
+        name: 'Snow 1',
+        type: 'particleNature',
+        blocks: [
+          { blockId: 'pb_1', type: 'snow', start: 1, end: 12 },
+          { blockId: 'pb_2', type: 'rain', start: 13, end: 24 },
+        ],
+      }),
     ],
   };
 })();
@@ -601,7 +618,7 @@ async function surfaces(): Promise<Surface[]> {
       },
       [],
     ],
-    ...(['skeleton:el_rig', 'bone:el_bone', 'blur:el_blur'] as const).map(
+    ...(['skeleton:el_rig', 'bone:el_bone', 'blur:el_blur', 'particles:el_snow'] as const).map(
       (k): [string, string, () => void, string[]] => [
         `row:${k.split(':')[0]}`,
         'timeline.rowMenu',
@@ -622,6 +639,20 @@ async function surfaces(): Promise<Surface[]> {
         fireEvent.contextMenu(t, { clientX: 40, clientY: 5 });
       },
       ['timeline.cell.extendChildren'],
+    ],
+    [
+      'cells:particles',
+      'timeline.cellMenu',
+      () => {
+        const t = document.querySelector('[data-tt-id="timeline.tracks"]');
+        if (!t) throw new Error('no Timeline tracks rendered');
+        // The particle effect's row: the eighth shown, for the one under the collapsed group is not.
+        fireEvent.contextMenu(t, {
+          clientX: 40,
+          clientY: 7 * timelineLayout.rowHeight + 5,
+        });
+      },
+      [],
     ],
     [
       'ruler',
@@ -1706,7 +1737,11 @@ async function surfaces(): Promise<Surface[]> {
   // the presets with their two menus and the dialogs that ask for a name.
   const effectTypes = (
     readJson('desktop/src/test-support/effect-types.json') as {
-      types: { type: string; paramsSchema: EffectSchema }[];
+      types: {
+        type: string;
+        paramsSchema: EffectSchema;
+        particleTypes?: { type: string; paramsSchema: EffectSchema; spriteSets: string[] }[];
+      }[];
     }
   ).types;
   for (const type of ['colourTransform', 'clipping', 'dropShadow', 'blur', 'shake']) {
@@ -1823,6 +1858,115 @@ async function surfaces(): Promise<Surface[]> {
         });
       }
     }
+    cleanup();
+  }
+
+  // M7 C7.3b (design note 7 §6): a particle effect's page for both effect types, a snow block among others and a magic
+  // one with its variants, and the count that comes after it.
+  for (const [type, elementType, particleType, variant] of [
+    ['natureParticles', 'particleNature', 'snow', null],
+    ['actionParticles', 'particleImpact', 'magic', 'bubbles'],
+  ] as const) {
+    const facts = effectTypes.find((t) => t.type === type);
+    const own = facts?.particleTypes?.find((t) => t.type === particleType);
+    if (!own) throw new Error(`no facts of ${particleType}`);
+    const values = Object.fromEntries(
+      Object.entries(own.paramsSchema.properties).map(([name, p]) => [name, p.default]),
+    );
+    const fx = host(true);
+    fx.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_fx', currentFrame: 1 });
+    fx.handlers['element.get'] = () =>
+      ok({ ...BONE_ELEMENT, id: 'el_fx', name: 'Fx', elementType, start: 1, duration: 48, loops: 1 });
+    fx.handlers['playback.state.get'] = () => ok({ playing: false });
+    fx.handlers['fx.types.get'] = () => ok(facts);
+    fx.handlers['fx.spriteSet.list'] = () =>
+      ok({
+        spriteSets: own.spriteSets.map((id) => ({
+          id,
+          name: id,
+          particleTypes: [particleType],
+          variantCount: 1,
+        })),
+      });
+    fx.handlers['effect_page'] = () => ({
+      effectId: 'el_fx',
+      asked: 1,
+      frame: 1,
+      inside: true,
+      first: 1,
+      last: 48,
+      count: 2,
+      previousBlock: null,
+      nextBlock: 25,
+      block: {
+        id: 'pb_1',
+        index: 0,
+        type: particleType,
+        variant,
+        presetId: null,
+        seed: 7,
+        spriteSetId: null,
+      },
+      known: true,
+      bounces: false,
+      values: { ...values, firstFrame: 1, duration: 24, simulationStart: 1 },
+      isKeyframe: false,
+      animated: false,
+      previousKey: null,
+      nextKey: 30,
+      drawings: 0,
+      liveCount: null,
+    });
+    fx.handlers['fx.params.get'] = () => ok({ values: {}, isKeyframe: false, derived: { liveCount: 12 } });
+    fx.handlers['fx.preset.list'] = () =>
+      ok({
+        presets: [
+          {
+            id: 'builtin.one',
+            name: 'One',
+            effectType: type,
+            source: 'builtin',
+            particleType,
+            variant: null,
+            tags: [],
+          },
+        ],
+      });
+    fx.handlers['fx.preset.get'] = () => ok({ thumbnail: 'iVBORw0KGgo=' });
+    mount(fx, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(fx);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await screen.findByText('12 at this frame');
+    await waitFor(() => {
+      if (!document.querySelector('[data-tt-id="properties.effect.presets.builtin.one"] img'))
+        throw new Error('no preset picture yet');
+    });
+    out.push(await settled(`float:properties:${type}`, document.body));
+    cleanup();
+  }
+
+  // M7 C7.3b (design note 7 §8): the Effect preview panel, at rest with a kept frame, then while a job renders.
+  for (const rendering of [false, true]) {
+    const preview = host(true);
+    preview.handlers['fx.preview.options.get'] = () =>
+      ok({ size: 'quarter', followCurrentFrame: true, defaultRange: 'single' });
+    preview.handlers['fx.preview.status.get'] = () =>
+      ok({
+        rendering,
+        ...(rendering ? { jobId: 'job_1', step: 'frame 2 of 9', progress: 0.1 } : {}),
+        cacheUsedMB: 0.5,
+        usedPercent: 0.3,
+        sizes: [{ size: 'quarter', width: 480, height: 270 }],
+      });
+    mark(preview);
+    mount(preview, 'effectPreview');
+    await screen.findByText('Quarter (480 x 270)');
+    await screen.findByRole('button', { name: rendering ? 'Stop' : 'Render' });
+    out.push(await settled(`float:effectPreview${rendering ? ':rendering' : ''}`, document.body));
     cleanup();
   }
 

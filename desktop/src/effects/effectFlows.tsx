@@ -6,6 +6,7 @@ import { freeName } from '../colour/colourModel';
 import type { EngineApi, Envelope } from '../ipc';
 import { showPropertiesPage } from '../panels/propertiesPage';
 import { isEffect } from './effectRow';
+import { elementTypeOf } from './effectTools';
 import { parsePresets } from './presetModel';
 
 type Params = Record<string, unknown>;
@@ -37,7 +38,8 @@ export async function effectMade(
   messages: ColourFlowContext['messages'],
 ): Promise<void> {
   const creates = command === 'fx.create' || command === 'element.create';
-  if (!creates || env.status !== 'ok' || typeof p['type'] !== 'string' || !isEffect(p['type'])) return;
+  if (!creates || env.status !== 'ok' || typeof p['type'] !== 'string' || !isEffect(elementTypeOf(p['type'])))
+    return;
   const made = (env.result as { effectIds?: unknown } | undefined)?.effectIds;
   const id: unknown = Array.isArray(made) ? made[0] : undefined;
   // `element.create` makes what it created current itself; `fx.create` leaves that to its caller.
@@ -45,6 +47,18 @@ export async function effectMade(
   showPropertiesPage('element', engine);
   if (env.warnings.some((w) => w.code === 'fx.notVisibleInDrawingMode'))
     messages.status(`The effect is made. It shows in ${SEEN_IN_STAGING}.`);
+}
+
+/** What a command did to a particle block beside what it was asked for: its keyframes that went, a picture that is another
+ *  one (06 §3.8.2; ruling G-31). A person reads it on the status line. */
+const TOLD = new Set(['fx.keyframesDropped', 'fx.blockPictureChanged']);
+
+export function particlesTold(env: Envelope, messages: ColourFlowContext['messages']): void {
+  if (env.status !== 'ok') return;
+  const lines = env.warnings
+    .filter((w) => TOLD.has(w.code))
+    .map((w) => `${w.message.charAt(0).toUpperCase()}${w.message.slice(1)}.`);
+  if (lines.length > 0) messages.status(lines.join(' '));
 }
 
 /** The flow of `command`, or null when the command has none (it then runs as it is). */

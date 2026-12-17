@@ -10,6 +10,8 @@ export interface PresetRef {
   readonly name: string;
   readonly source: 'builtin' | 'user';
   readonly effectType: string;
+  /** Of a particle effect's preset: the type it gives its block. */
+  readonly particleType: string | null;
 }
 
 export function parsePresets(v: unknown): PresetRef[] {
@@ -19,7 +21,8 @@ export function parsePresets(v: unknown): PresetRef[] {
     const o = obj(raw);
     const { id, name, effectType } = o;
     if (typeof id !== 'string' || typeof name !== 'string' || typeof effectType !== 'string') return [];
-    return [{ id, name, effectType, source: o['source'] === 'user' ? 'user' : 'builtin' }];
+    const particleType = typeof o['particleType'] === 'string' ? o['particleType'] : null;
+    return [{ id, name, effectType, particleType, source: o['source'] === 'user' ? 'user' : 'builtin' }];
   });
 }
 
@@ -29,14 +32,19 @@ export const presetsOf = (all: readonly PresetRef[], type: string): PresetRef[] 
   return [...own.filter((p) => p.source === 'builtin'), ...own.filter((p) => p.source === 'user')];
 };
 
+/** What a preset is given to, or saved from: an effect, of a particle effect one block. */
+export interface PresetTarget extends Record<string, string> {
+  readonly effectId: string;
+}
+
 /** A preset button's menu. Rename and Delete of a built-in one are the kernel's refusal, with its reason. */
-export function presetMenu(preset: PresetRef, effectId: string): MenuGroup[] {
+export function presetMenu(preset: PresetRef, target: PresetTarget): MenuGroup[] {
   const p = { presetId: preset.id };
   return [
     {
       label: preset.name,
       items: [
-        { id: 'apply', label: 'Apply', command: 'fx.preset.apply', params: { ...p, effectId } },
+        { id: 'apply', label: 'Apply', command: 'fx.preset.apply', params: { ...p, ...target } },
         { id: 'rename', label: 'Rename…', command: 'fx.preset.rename', params: p },
         { id: 'export', label: 'Export…', command: 'fx.preset.export', params: { presetIds: [preset.id] } },
         { id: 'delete', label: 'Delete…', command: 'fx.preset.delete', params: p },
@@ -48,13 +56,13 @@ export function presetMenu(preset: PresetRef, effectId: string): MenuGroup[] {
 export const NO_OWN_PRESET = 'you have saved no preset yet';
 
 /** The grid's own menu. */
-export function presetsMenu(all: readonly PresetRef[], effectId: string): MenuGroup[] {
+export function presetsMenu(all: readonly PresetRef[], target: PresetTarget): MenuGroup[] {
   const own = all.filter((p) => p.source === 'user').map((p) => p.id);
   return [
     {
       label: 'Presets',
       items: [
-        { id: 'save', label: 'Save as Preset…', command: 'fx.preset.create', params: { effectId } },
+        { id: 'save', label: 'Save as Preset…', command: 'fx.preset.create', params: { ...target } },
         { id: 'import', label: 'Import…', command: 'fx.preset.import', params: {} },
         {
           id: 'exportAll',

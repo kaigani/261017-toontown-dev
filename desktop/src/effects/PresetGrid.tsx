@@ -1,7 +1,8 @@
 // The presets of the current effect's type as buttons, a picture over a name (06 §3.7; M7 C7.2b, design note 5 §5.3).
 // A click applies one, a step of its own; the buttons' menu and the grid's hold the rest. The pictures are the kernel's,
-// read for the buttons in view only and read again when the kernel says that a preset changed.
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+// read for the buttons in view only and read again when the kernel says that a preset changed. A particle effect's presets
+// stand under a heading for each particle type (M7 C7.3b, design note 7 §6.2), and go to one block.
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { EngineApi } from '../ipc';
 import { useActions } from '../shell/actionsApi';
@@ -11,7 +12,16 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
-import { parsePresets, presetMenu, presetsMenu, presetsOf, type PresetRef } from './presetModel';
+import { ParticleIcon } from './effectIcons';
+import { particleName } from './particleModel';
+import {
+  parsePresets,
+  presetMenu,
+  presetsMenu,
+  presetsOf,
+  type PresetRef,
+  type PresetTarget,
+} from './presetModel';
 import { presetPicturesOf } from './presetPictures';
 
 const PREFIX = 'properties.effect.presets';
@@ -72,8 +82,26 @@ function PresetButton(props: {
   );
 }
 
+/** The block of a particle effect that its presets go to. */
+export interface PresetBlock {
+  readonly blockId: string;
+  readonly particleType: string;
+  /** The types with a heading, in their order. */
+  readonly types: readonly string[];
+  /** Why nothing can be given to it now, or null. */
+  readonly why: string | null;
+}
+
 /** Memoised: the page around it follows every played frame, the presets do not (E-84 item 3). */
-export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectId: string; type: string }) {
+export const PresetGrid = memo(function PresetGrid({
+  effectId,
+  type,
+  block,
+}: {
+  effectId: string;
+  type: string;
+  block?: PresetBlock;
+}) {
   useRenderProbe('PresetGrid');
   const { engine } = useShell();
   const actions = useActions();
@@ -114,39 +142,84 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
     };
   }, [engine, read]);
 
+  const blockId = block?.blockId;
+  const target = useMemo<PresetTarget>(
+    () => (blockId === undefined ? { effectId } : { effectId, blockId }),
+    [effectId, blockId],
+  );
+  // The headings a person opened or closed, while the block keeps its type: its own is open, the others closed.
+  const of = block ? `${block.blockId} ${block.particleType}` : '';
+  const [headings, setHeadings] = useState<{ of: string; open: Readonly<Record<string, boolean>> }>({
+    of,
+    open: {},
+  });
+  const isOpen = (t: string) =>
+    (headings.of === of ? headings.open[t] : undefined) ?? t === block?.particleType;
   const shown = all ? presetsOf(all, type) : [];
   const first = shown[0];
-  const create = { commandId: 'fx.preset.create', params: { effectId } };
+  const create = { commandId: 'fx.preset.create', params: { ...target } };
   const availability = useAvailability([
     create,
-    ...(first ? [{ commandId: 'fx.preset.apply', params: { presetId: first.id, effectId } }] : []),
+    ...(first ? [{ commandId: 'fx.preset.apply', params: { presetId: first.id, ...target } }] : []),
   ]);
   if (!all) return null;
   // One answer for the grid: what refuses one preset of the type (a locked effect) refuses them all.
   const apply = first
-    ? availability({ commandId: 'fx.preset.apply', params: { presetId: first.id, effectId } })
+    ? availability({ commandId: 'fx.preset.apply', params: { presetId: first.id, ...target } })
     : undefined;
   const save = availability(create);
+  const why = block?.why ?? null;
+  const button = (p: PresetRef) => {
+    const params = { presetId: p.id, ...target };
+    const changes =
+      block && p.particleType !== null && p.particleType !== block.particleType
+        ? `${p.name}: makes the block ${particleName(p.particleType)}`
+        : undefined;
+    return (
+      <PresetButton
+        key={p.id}
+        preset={p}
+        params={params}
+        disabled={why !== null || !enabledIn(apply)}
+        reason={why ?? apply?.reason ?? changes}
+        onApply={() => {
+          void actions.perform('fx.preset.apply', params);
+        }}
+        onMenu={(at) => {
+          setMenu({ at, preset: p });
+        }}
+      />
+    );
+  };
   return (
     <fieldset className="field-group" data-tt-role="group" data-tt-id={PREFIX}>
       <legend>Presets</legend>
-      <div className="preset-grid">
-        {shown.map((p) => (
-          <PresetButton
-            key={p.id}
-            preset={p}
-            params={{ presetId: p.id, effectId }}
-            disabled={!enabledIn(apply)}
-            reason={apply?.reason}
-            onApply={() => {
-              void actions.perform('fx.preset.apply', { presetId: p.id, effectId });
-            }}
-            onMenu={(at) => {
-              setMenu({ at, preset: p });
-            }}
-          />
-        ))}
-      </div>
+      {block ? (
+        block.types.map((t) => (
+          <div key={t} className="preset-type">
+            <button
+              type="button"
+              className="preset-heading"
+              aria-expanded={isOpen(t)}
+              data-tt-role="button"
+              data-tt-id={`${PREFIX}.type.${t}`}
+              data-tt-gui-only="disclose"
+              onClick={() => {
+                const open = !isOpen(t);
+                setHeadings((h) => ({ of, open: { ...(h.of === of ? h.open : {}), [t]: open } }));
+              }}
+            >
+              <span aria-hidden="true">{isOpen(t) ? '▾' : '▸'}</span>
+              <ParticleIcon type={t} /> {particleName(t)}
+            </button>
+            {isOpen(t) && (
+              <div className="preset-grid">{shown.filter((p) => p.particleType === t).map(button)}</div>
+            )}
+          </div>
+        ))
+      ) : (
+        <div className="preset-grid">{shown.map(button)}</div>
+      )}
       {shown.length === 0 && (
         <p className="field-hint" data-tt-role="text" data-tt-id={`${PREFIX}.none`}>
           No presets for this effect type yet.
@@ -160,9 +233,9 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
           data-tt-role="button"
           data-tt-id={`${PREFIX}.save`}
           data-tt-command="fx.preset.create"
-          data-tt-params={JSON.stringify({ effectId })}
+          data-tt-params={JSON.stringify(target)}
           onClick={() => {
-            void actions.perform('fx.preset.create', { effectId });
+            void actions.perform('fx.preset.create', { ...target });
           }}
         >
           Save as Preset…
@@ -186,7 +259,7 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
           id={`${PREFIX}.contextMenu`}
           label={menu.preset ? 'Preset' : 'Presets'}
           at={menu.at}
-          groups={menu.preset ? presetMenu(menu.preset, effectId) : presetsMenu(all, effectId)}
+          groups={menu.preset ? presetMenu(menu.preset, target) : presetsMenu(all, target)}
           onClose={() => {
             setMenu(null);
           }}

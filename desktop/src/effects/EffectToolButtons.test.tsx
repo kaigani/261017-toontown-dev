@@ -13,6 +13,7 @@ import {
   ok,
   type ScriptedHost,
 } from '../test-support/scriptedHost';
+import { hasEffectIcon } from './effectTools';
 
 afterEach(cleanup);
 
@@ -129,14 +130,16 @@ describe('the Effect tools palette (06 §2.5)', () => {
     });
   });
 
-  it('the particle types name their owner and send nothing', async () => {
+  it('the particle types are made as the others, by the name the effect commands have for them', async () => {
     const h = await shell('staging', null);
-    const b = el('effectTools.natureParticles') as HTMLButtonElement;
-    expect(b.disabled).toBe(true);
-    expect(b.title).toContain('M7 C7.3');
-    fireEvent.click(b);
-    await settle();
-    expect(sent(h, 'fx.create')).toEqual([]);
+    await press('effectTools.natureParticles');
+    await waitFor(() => {
+      expect(sent(h, 'fx.create')).toEqual([{ type: 'natureParticles' }]);
+      // It is the current element then, as every effect a person makes.
+      expect(sent(h, 'element.current.set')).toEqual([{ elementId: 'el_new' }]);
+    });
+    expect(hasEffectIcon('actionParticles') && hasEffectIcon('particleImpact')).toBe(true);
+    expect(el('effectTools.actionParticles').querySelector('svg')).not.toBeNull();
   });
 
   it("the switches send the kernel's next state; the parameter rows need an effect", async () => {

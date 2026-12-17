@@ -131,6 +131,16 @@ impl Kind {
         variants(self.ty).get(self.variant).copied()
     }
 
+    /// Whether its particles come back from the floor, so that the block's bounciness decides something (06 §3.8.4).
+    #[must_use]
+    pub const fn bounces(&self) -> bool {
+        use ParticleType as T;
+        matches!(
+            (self.ty, self.variant),
+            (T::Rain | T::Hail | T::Eruption | T::Shatter | T::Splash, _) | (T::Explosion, 0)
+        )
+    }
+
     /// What a new block of the type and variant has.
     #[must_use]
     pub const fn defaults(&self) -> Defaults {

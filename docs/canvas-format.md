@@ -1159,7 +1159,7 @@ Binary, little-endian:
 | 24 | u32 | the frame shown |
 | 28 | u32 | width |
 | 32 | u32 | height |
-| 36 | u32 | 0 |
+| 36 | u32 | 0 (§25.9 has flags here) |
 | 40 | width × height × 4 bytes | RGBA, 8 bits a channel, premultiplied, on nothing; the first row on top |
 
 Refusals: `arg.invalid` (a member out of its range, or a view that is no Camera view), `view.notFound`, `canvas.stale` (the view has asked for
@@ -1378,3 +1378,20 @@ the frame, an element goes by `A(p - M) + M + nearer t`, and a place of its part
 list takes its map with it: the copy is made in the space that moved. With no drawing in the selection the box of the drag is `furniture.box`.
 
 The box of a Drop Shadow's handles (§24.7) is that of its drawings; a shadow of particles alone, which have no box, has the camera's frame.
+
+### 25.9 `preview_picture`: a kept frame of the effect preview (TTPX)
+
+Request, the host command's `json`: `{frame, size}`: a frame of the current scene, 1 to 100,000, and `quarter`, `half` or `full`. The answer is the
+picture that `fx.preview.frame.get` gives an agent as a PNG, not encoded. Nothing is rendered for it.
+
+The form is §24.6's, with the member at 36, which is 0 there, as flags:
+
+| Flag | Meaning |
+|---|---|
+| 1 | a kept picture: RGBA, 8 bits a channel, **not** premultiplied, over the scene's background |
+| 2 | none is kept of this frame in this size: no pixels follow, and the width and height are those a render would have |
+
+Any other value is refused. `documentRev` is the document's when the picture was read; a commit that reaches the scene drops its kept
+pictures (`fx.preview.invalidated`), so a kept one is always of the document as it is.
+
+Refusals: `arg.invalid`, `project.none`, `fx.previewSizeUnavailable` (a picture of this size cannot be made or kept), `command.timeout`.

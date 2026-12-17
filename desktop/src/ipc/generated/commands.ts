@@ -58869,6 +58869,33 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       },
     ],
   },
+  "fx.preview.status.get.Pixels": {
+    description: "What a size is in pixels.",
+    type: "object",
+    properties: {
+      size: {
+        description: "The size.",
+        $ref: "#/$defs/fx.preview.status.get.Size",
+      },
+      width: {
+        description: "Pixels across, of the project's camera.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      height: {
+        description: "Pixels down.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "size",
+      "width",
+      "height",
+    ],
+  },
   "fx.preview.status.get.result": {
     title: "Status",
     description: "`fx.preview.status.get`.",
@@ -58884,6 +58911,24 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
           "string",
           "null",
         ],
+      },
+      step: {
+        description: "What that job does, such as \"frame 12 of 96\".",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      progress: {
+        description: "How much of it is done, 0 to 1.",
+        type: [
+          "number",
+          "null",
+        ],
+      },
+      stopping: {
+        description: "Whether a job that was stopped has not ended yet.",
+        type: "boolean",
       },
       cacheUsedMB: {
         description: "What the kept frames of every scene hold.",
@@ -58906,13 +58951,22 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
           $ref: "#/$defs/fx.preview.status.get.Cached",
         },
       },
+      sizes: {
+        description: "The sizes in pixels. One that is missing cannot be rendered: it is too large, for a picture or for the cache.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/fx.preview.status.get.Pixels",
+        },
+      },
     },
     required: [
       "rendering",
+      "stopping",
       "cacheUsedMB",
       "cacheBudgetMB",
       "usedPercent",
       "cachedFrames",
+      "sizes",
     ],
   },
   "fx.preview.stop.params": {
@@ -79663,6 +79717,16 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
           },
         ],
       },
+      blocks: {
+        description: "Of a particle effect: its blocks, in their order.",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          $ref: "#/$defs/timeline.rows.list.RowBlock",
+        },
+      },
       clips: {
         description: "Sound clips (M8; empty until then).",
         type: [
@@ -79791,6 +79855,37 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     required: [
       "start",
       "end",
+    ],
+  },
+  "timeline.rows.list.RowBlock": {
+    description: "A block of a particle effect (06 §3.8.2).",
+    type: "object",
+    properties: {
+      blockId: {
+        type: "string",
+      },
+      start: {
+        description: "First frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      end: {
+        description: "Last frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      type: {
+        description: "The particle type, also one that this version does not know.",
+        type: "string",
+      },
+    },
+    required: [
+      "blockId",
+      "start",
+      "end",
+      "type",
     ],
   },
   "timeline.rows.list.result": {
@@ -100842,12 +100937,28 @@ export interface fx_preview_status_get_Cached {
 /** A preview's size: of the project's camera resolution. */
 export type fx_preview_status_get_Size = 'quarter' | 'half' | 'full';
 
+/** What a size is in pixels. */
+export interface fx_preview_status_get_Pixels {
+  /** The size. */
+  size: fx_preview_status_get_Size;
+  /** Pixels across, of the project's camera. */
+  width: number;
+  /** Pixels down. */
+  height: number;
+}
+
 /** `fx.preview.status.get`. */
 export interface fx_preview_status_get_result {
   /** Whether a job renders now. */
   rendering: boolean;
   /** That job (`job.list` gives its progress to the session that started it). */
   jobId?: string | null;
+  /** What that job does, such as "frame 12 of 96". */
+  step?: string | null;
+  /** How much of it is done, 0 to 1. */
+  progress?: number | null;
+  /** Whether a job that was stopped has not ended yet. */
+  stopping: boolean;
   /** What the kept frames of every scene hold. */
   cacheUsedMB: number;
   /** The most they may hold (`fx.renderer.options.set previewCacheMB`). */
@@ -100856,6 +100967,8 @@ export interface fx_preview_status_get_result {
   usedPercent: number;
   /** The kept frames of the current scene, by size and frame. */
   cachedFrames: fx_preview_status_get_Cached[];
+  /** The sizes in pixels. One that is missing cannot be rendered: it is too large, for a picture or for the cache. */
+  sizes: fx_preview_status_get_Pixels[];
 }
 
 /** `fx.preview.stop` parameters. */
@@ -106403,6 +106516,8 @@ export interface timeline_rows_list_Row {
   childKeyframeFrames: number[];
   /** Of an effect: when it acts. */
   effect?: timeline_rows_list_RowEffect | null;
+  /** Of a particle effect: its blocks, in their order. */
+  blocks?: timeline_rows_list_RowBlock[] | null;
   /** Sound clips (M8; empty until then). */
   clips?: unknown[] | null;
 }
@@ -106441,6 +106556,17 @@ export interface timeline_rows_list_RowEffect {
 export interface timeline_rows_list_RowSpan {
   start: number;
   end: number;
+}
+
+/** A block of a particle effect (06 §3.8.2). */
+export interface timeline_rows_list_RowBlock {
+  blockId: string;
+  /** First frame. */
+  start: number;
+  /** Last frame. */
+  end: number;
+  /** The particle type, also one that this version does not know. */
+  type: string;
 }
 
 /** `timeline.rows.list` result. */

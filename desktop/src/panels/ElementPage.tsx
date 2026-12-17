@@ -20,7 +20,9 @@ import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import { CameraFields } from './CameraFields';
 import { EffectFields } from '../effects/EffectFields';
-import { EFFECT_PAGES } from '../effects/effectModel';
+import { EFFECT_PAGES, PARTICLE_PAGES } from '../effects/effectModel';
+import { OpenPreview } from '../effects/OpenPreview';
+import { ParticleFields } from '../effects/ParticleFields';
 import { BoneFields, SkeletonFields } from './SkeletonFields';
 import { TransformFields } from './TransformFields';
 import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
@@ -393,6 +395,23 @@ export function ElementPage() {
       >
         {common}
         <EffectFields key={el.id} effectId={el.id} type={el.type} frame={frame} />
+        <OpenPreview />
+      </div>
+    );
+  }
+
+  // A particle effect's page: its block under the current frame (M7 C7.3b, design note 7 §6).
+  if (PARTICLE_PAGES.has(el.type)) {
+    return (
+      <div
+        className="element-page"
+        data-tt-role="group"
+        data-tt-id="properties.element"
+        data-tt-label="Element"
+      >
+        {common}
+        <ParticleFields key={el.id} effectId={el.id} type={el.type} frame={frame} />
+        <OpenPreview />
       </div>
     );
   }

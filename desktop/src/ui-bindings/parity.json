@@ -23,8 +23,10 @@
     "timelineContextMenu:row:skeleton",
     "timelineContextMenu:row:bone",
     "timelineContextMenu:row:blur",
+    "timelineContextMenu:row:particles",
     "timelineContextMenu:cells",
     "dialog:Extend Children Exposure",
+    "timelineContextMenu:cells:particles",
     "timelineContextMenu:ruler",
     "dialog:Set Current Frame",
     "dialog:Set Playback Start Frame",
@@ -120,6 +122,10 @@
     "presetsContextMenu",
     "dialog:Save as Preset",
     "dialog:Rename Preset",
+    "float:properties:natureParticles",
+    "float:properties:actionParticles",
+    "float:effectPreview",
+    "float:effectPreview:rendering",
     "float:colour",
     "float:colour:usage",
     "colourContextMenu",
@@ -1542,6 +1548,206 @@
       }
     },
     {
+      "id": "effectPreview.clear",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.cache.delete"
+      ],
+      "params": {}
+    },
+    {
+      "id": "effectPreview.follow",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "followCurrentFrame": false
+      }
+    },
+    {
+      "id": "effectPreview.range",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ]
+    },
+    {
+      "id": "effectPreview.range.fromCurrent",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "defaultRange": "fromCurrent"
+      }
+    },
+    {
+      "id": "effectPreview.range.playbackRange",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "defaultRange": "playbackRange"
+      }
+    },
+    {
+      "id": "effectPreview.range.single",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "defaultRange": "single"
+      }
+    },
+    {
+      "id": "effectPreview.render",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.render"
+      ],
+      "params": {}
+    },
+    {
+      "id": "effectPreview.size",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ]
+    },
+    {
+      "id": "effectPreview.size.full",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "size": "full"
+      }
+    },
+    {
+      "id": "effectPreview.size.half",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "size": "half"
+      }
+    },
+    {
+      "id": "effectPreview.size.quarter",
+      "surface": "float:effectPreview",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "size": "quarter"
+      }
+    },
+    {
+      "id": "effectPreview.clear",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.cache.delete"
+      ],
+      "params": {}
+    },
+    {
+      "id": "effectPreview.follow",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "followCurrentFrame": false
+      }
+    },
+    {
+      "id": "effectPreview.range",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ]
+    },
+    {
+      "id": "effectPreview.range.fromCurrent",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "defaultRange": "fromCurrent"
+      }
+    },
+    {
+      "id": "effectPreview.range.playbackRange",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "defaultRange": "playbackRange"
+      }
+    },
+    {
+      "id": "effectPreview.range.single",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "defaultRange": "single"
+      }
+    },
+    {
+      "id": "effectPreview.size",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ]
+    },
+    {
+      "id": "effectPreview.size.full",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "size": "full"
+      }
+    },
+    {
+      "id": "effectPreview.size.half",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "size": "half"
+      }
+    },
+    {
+      "id": "effectPreview.size.quarter",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.options.set"
+      ],
+      "params": {
+        "size": "quarter"
+      }
+    },
+    {
+      "id": "effectPreview.stop",
+      "surface": "float:effectPreview:rendering",
+      "commands": [
+        "fx.preview.stop"
+      ],
+      "params": {}
+    },
+    {
       "id": "functionEditor.addKey",
       "surface": "float:functionEditor",
       "commands": [
@@ -2704,6 +2910,950 @@
       }
     },
     {
+      "id": "properties.effect.areaDepth",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaDepth": 400
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaDepth.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaDepth": 400
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaHeight",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaHeight": 1200
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaHeight.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaHeight": 1200
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaWidth",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaWidth": 1200
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaWidth.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaWidth": 1200
+        }
+      }
+    },
+    {
+      "id": "properties.effect.background",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ]
+    },
+    {
+      "id": "properties.effect.background.darkSkyGradient",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "background": "darkSkyGradient"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.background.lightSkyGradient",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "background": "lightSkyGradient"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.background.transparent",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "background": "transparent"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.block.add",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.block.next",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 25
+      }
+    },
+    {
+      "id": "properties.effect.block.previous",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.block.remove",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.remove"
+      ],
+      "params": {
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.bounciness",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "bounciness": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.bounciness.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "bounciness"
+      }
+    },
+    {
+      "id": "properties.effect.bounciness.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "bounciness": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionEW",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionEW": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionEW.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "directionEW"
+      }
+    },
+    {
+      "id": "properties.effect.directionEW.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionEW": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionFB",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionFB": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionFB.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "directionFB"
+      }
+    },
+    {
+      "id": "properties.effect.directionFB.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionFB": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionNS",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionNS": -1000
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionNS.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "directionNS"
+      }
+    },
+    {
+      "id": "properties.effect.directionNS.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionNS": -1000
+        }
+      }
+    },
+    {
+      "id": "properties.effect.duration",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "duration": 24
+        }
+      }
+    },
+    {
+      "id": "properties.effect.fade",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "fade": false
+        }
+      }
+    },
+    {
+      "id": "properties.effect.firstFrame",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "firstFrame": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.floorLevel",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "floorLevel": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.floorLevel.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "floorLevel": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.intensity",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "intensity": 5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.intensity.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "intensity"
+      }
+    },
+    {
+      "id": "properties.effect.intensity.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "intensity": 5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.key",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.next",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 30
+      }
+    },
+    {
+      "id": "properties.effect.key.previous",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.lifetimeFrames",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "lifetimeFrames": 48
+        }
+      }
+    },
+    {
+      "id": "properties.effect.lifetimeFrames.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "lifetimeFrames": 48
+        }
+      }
+    },
+    {
+      "id": "properties.effect.maxParticles",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "maxParticles": 600
+        }
+      }
+    },
+    {
+      "id": "properties.effect.maxParticles.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "maxParticles": 600
+        }
+      }
+    },
+    {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
+    },
+    {
+      "id": "properties.effect.presets.builtin.one",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "builtin.one",
+        "effectId": "el_fx",
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.reset",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.defaults.apply"
+      ],
+      "params": {
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.scale",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "scale": 100
+        }
+      }
+    },
+    {
+      "id": "properties.effect.scale.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "scale"
+      }
+    },
+    {
+      "id": "properties.effect.scale.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "scale": 100
+        }
+      }
+    },
+    {
+      "id": "properties.effect.seed",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.seed.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "seed": 7
+      }
+    },
+    {
+      "id": "properties.effect.seed.new",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.seed.set"
+      ],
+      "params": {
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.simulationStart",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "simulationStart": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.simulationStart.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "simulationStart": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMax",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMax": 5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMax.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "speedMax"
+      }
+    },
+    {
+      "id": "properties.effect.speedMax.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMax": 5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMin",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMin": 2
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMin.function",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "speedMin"
+      }
+    },
+    {
+      "id": "properties.effect.speedMin.slider",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMin": 2
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ]
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.celestial.light",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.celestial.light"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.hearts",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.hearts"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.lights",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.lights"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.stars",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.stars"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.magic.bubbles",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.magic.bubbles"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.magic.glitter",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.magic.glitter"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.magic.stars",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.magic.stars"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.type.celestial",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "celestial"
+      }
+    },
+    {
+      "id": "properties.effect.type.explosion",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "explosion"
+      }
+    },
+    {
+      "id": "properties.effect.type.fire",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "fire"
+      }
+    },
+    {
+      "id": "properties.effect.type.magic",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "magic"
+      }
+    },
+    {
+      "id": "properties.effect.type.shatter",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "shatter"
+      }
+    },
+    {
+      "id": "properties.effect.type.splash",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "splash"
+      }
+    },
+    {
+      "id": "properties.effect.variant",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ]
+    },
+    {
+      "id": "properties.effect.variant.bubbles",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "magic",
+        "variant": "bubbles"
+      }
+    },
+    {
+      "id": "properties.effect.variant.circlingStars",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "magic",
+        "variant": "circlingStars"
+      }
+    },
+    {
+      "id": "properties.effect.variant.glitter",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "magic",
+        "variant": "glitter"
+      }
+    },
+    {
+      "id": "properties.effect.variant.radiatingStars",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "magic",
+        "variant": "radiatingStars"
+      }
+    },
+    {
+      "id": "properties.effect.variant.spinningStars",
+      "surface": "float:properties:actionParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "magic",
+        "variant": "spinningStars"
+      }
+    },
+    {
       "id": "properties.effect.angle",
       "surface": "float:properties:blur",
       "commands": [
@@ -2783,6 +3933,14 @@
         "nodeId": "el_fx",
         "loops": 1
       }
+    },
+    {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:blur",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
     },
     {
       "id": "properties.effect.presets.save",
@@ -3185,6 +4343,14 @@
       }
     },
     {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:clipping",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
+    },
+    {
       "id": "properties.effect.presets.save",
       "surface": "float:properties:clipping",
       "commands": [
@@ -3574,6 +4740,14 @@
       }
     },
     {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:colourTransform",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
+    },
+    {
       "id": "properties.effect.presets.save",
       "surface": "float:properties:colourTransform",
       "commands": [
@@ -3726,6 +4900,14 @@
           "opacity": 50
         }
       }
+    },
+    {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:dropShadow",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
     },
     {
       "id": "properties.effect.parentColourTransformMode",
@@ -4524,6 +5706,948 @@
       }
     },
     {
+      "id": "properties.effect.areaDepth",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaDepth": 600
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaDepth.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaDepth": 600
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaHeight",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaHeight": 1200
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaHeight.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaHeight": 1200
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaWidth",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaWidth": 1600
+        }
+      }
+    },
+    {
+      "id": "properties.effect.areaWidth.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "areaWidth": 1600
+        }
+      }
+    },
+    {
+      "id": "properties.effect.background",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ]
+    },
+    {
+      "id": "properties.effect.background.darkSkyGradient",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "background": "darkSkyGradient"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.background.lightSkyGradient",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "background": "lightSkyGradient"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.background.transparent",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "background": "transparent"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.block.add",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.block.next",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 25
+      }
+    },
+    {
+      "id": "properties.effect.block.previous",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.block.remove",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.remove"
+      ],
+      "params": {
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.bounciness",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "bounciness": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.bounciness.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "bounciness"
+      }
+    },
+    {
+      "id": "properties.effect.bounciness.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "bounciness": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionEW",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionEW": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionEW.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "directionEW"
+      }
+    },
+    {
+      "id": "properties.effect.directionEW.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionEW": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionFB",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionFB": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionFB.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "directionFB"
+      }
+    },
+    {
+      "id": "properties.effect.directionFB.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionFB": 0
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionNS",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionNS": -1000
+        }
+      }
+    },
+    {
+      "id": "properties.effect.directionNS.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "directionNS"
+      }
+    },
+    {
+      "id": "properties.effect.directionNS.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "directionNS": -1000
+        }
+      }
+    },
+    {
+      "id": "properties.effect.duration",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "duration": 24
+        }
+      }
+    },
+    {
+      "id": "properties.effect.fade",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "fade": false
+        }
+      }
+    },
+    {
+      "id": "properties.effect.firstFrame",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "firstFrame": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.floorLevel",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "floorLevel": 170
+        }
+      }
+    },
+    {
+      "id": "properties.effect.floorLevel.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "floorLevel": 170
+        }
+      }
+    },
+    {
+      "id": "properties.effect.intensity",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "intensity": 5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.intensity.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "intensity"
+      }
+    },
+    {
+      "id": "properties.effect.intensity.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "intensity": 5
+        }
+      }
+    },
+    {
+      "id": "properties.effect.key",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.key.next",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 30
+      }
+    },
+    {
+      "id": "properties.effect.key.previous",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "timeline.currentFrame.set"
+      ],
+      "params": {
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.effect.lifetimeFrames",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "lifetimeFrames": -1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.lifetimeFrames.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "lifetimeFrames": -1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.maxParticles",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "maxParticles": 1500
+        }
+      }
+    },
+    {
+      "id": "properties.effect.maxParticles.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "maxParticles": 1500
+        }
+      }
+    },
+    {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
+    },
+    {
+      "id": "properties.effect.presets.builtin.one",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.preset.apply"
+      ],
+      "params": {
+        "presetId": "builtin.one",
+        "effectId": "el_fx",
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.presets.save",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.preset.create"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.reset",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.defaults.apply"
+      ],
+      "params": {
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.scale",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "scale": 100
+        }
+      }
+    },
+    {
+      "id": "properties.effect.scale.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "scale"
+      }
+    },
+    {
+      "id": "properties.effect.scale.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "scale": 100
+        }
+      }
+    },
+    {
+      "id": "properties.effect.seed",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.seed.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "seed": 7
+      }
+    },
+    {
+      "id": "properties.effect.seed.new",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.seed.set"
+      ],
+      "params": {
+        "blockId": "pb_1"
+      }
+    },
+    {
+      "id": "properties.effect.simulationStart",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "simulationStart": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.simulationStart.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "simulationStart": 1
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMax",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMax": 6
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMax.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "speedMax"
+      }
+    },
+    {
+      "id": "properties.effect.speedMax.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMax": 6
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMin",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMin": 3
+        }
+      }
+    },
+    {
+      "id": "properties.effect.speedMin.function",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_fx",
+        "channel": "speedMin"
+      }
+    },
+    {
+      "id": "properties.effect.speedMin.slider",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.params.set"
+      ],
+      "params": {
+        "effectId": "el_fx",
+        "frame": 1,
+        "values": {
+          "speedMin": 3
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ]
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.coins",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.coins"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.confetti",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.confetti"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.hearts",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.hearts"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.leaves",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.leaves"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.lights",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.lights"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.petals",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.petals"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.stars",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.stars"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.falling.sweets",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.falling.sweets"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.snow.cartoon",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.snow.cartoon"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.snow.driven",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.snow.driven"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.snow.flakes",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.snow.flakes"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.spriteSetId.builtin.sprites.snow.soft",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "values": {
+          "spriteSetId": "builtin.sprites.snow.soft"
+        }
+      }
+    },
+    {
+      "id": "properties.effect.type.cloud",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "cloud"
+      }
+    },
+    {
+      "id": "properties.effect.type.eruption",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "eruption"
+      }
+    },
+    {
+      "id": "properties.effect.type.fog",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "fog"
+      }
+    },
+    {
+      "id": "properties.effect.type.hail",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "hail"
+      }
+    },
+    {
+      "id": "properties.effect.type.rain",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "rain"
+      }
+    },
+    {
+      "id": "properties.effect.type.snow",
+      "surface": "float:properties:natureParticles",
+      "commands": [
+        "fx.block.type.set"
+      ],
+      "params": {
+        "blockId": "pb_1",
+        "type": "snow"
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:paint",
       "commands": [
@@ -5283,6 +7407,14 @@
         "nodeId": "el_fx",
         "loops": 1
       }
+    },
+    {
+      "id": "properties.effect.openPreview",
+      "surface": "float:properties:shake",
+      "commands": [
+        "fx.preview.open"
+      ],
+      "params": {}
     },
     {
       "id": "properties.effect.presets.save",
@@ -6902,6 +9034,16 @@
       }
     },
     {
+      "id": "effectTools.actionParticles",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "actionParticles"
+      }
+    },
+    {
       "id": "effectTools.allEffects",
       "surface": "main",
       "commands": [
@@ -6947,6 +9089,16 @@
       ],
       "params": {
         "type": "dropShadow"
+      }
+    },
+    {
+      "id": "effectTools.natureParticles",
+      "surface": "main",
+      "commands": [
+        "fx.create"
+      ],
+      "params": {
+        "type": "natureParticles"
       }
     },
     {
@@ -7279,6 +9431,21 @@
         "panelId": "colour",
         "visible": false
       }
+    },
+    {
+      "id": "tab.effectPreview",
+      "surface": "main",
+      "commands": [
+        "window.panel.set"
+      ]
+    },
+    {
+      "id": "tab.effectPreview.hide",
+      "surface": "main",
+      "commands": [
+        "fx.preview.close"
+      ],
+      "params": {}
     },
     {
       "id": "tab.history",
@@ -7642,6 +9809,33 @@
       "params": {
         "elementIds": [
           "el_rig"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.row.el_snow.collapsed",
+      "surface": "main",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_snow.visible",
+      "surface": "main",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
         ],
         "scope": "scene",
         "visible": false
@@ -8625,6 +10819,26 @@
       }
     },
     {
+      "id": "timeline.addMenu.timeline.addMenu.particleImpact",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact"
+      }
+    },
+    {
+      "id": "timeline.addMenu.timeline.addMenu.particleNature",
+      "surface": "timelineContextMenu:add",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature"
+      }
+    },
+    {
       "id": "timeline.addMenu.timeline.addMenu.peg",
       "surface": "timelineContextMenu:add",
       "commands": [
@@ -8702,6 +10916,26 @@
       ],
       "params": {
         "type": "dropShadow"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.particleImpact",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact"
+      }
+    },
+    {
+      "id": "timeline.addEffectMenu.timeline.addEffectMenu.particleNature",
+      "surface": "timelineContextMenu:addEffect",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature"
       }
     },
     {
@@ -9117,6 +11351,361 @@
       }
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_snow"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addExposure",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.exposure.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.addKey",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.columnate",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.columnate.apply"
+      ],
+      "params": {
+        "elementId": "el_snow",
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.constant",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "anim.segment.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_snow"
+        ],
+        "frame": 3,
+        "constant": true
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.copy",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cut",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cycle",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.cycle.create"
+      ],
+      "params": {
+        "elementId": "el_snow",
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.delete",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "edit.delete"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.deleteBlank",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.blank.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.duplicateDrawing",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.drawing.duplicate"
+      ],
+      "params": {
+        "elementId": "el_snow",
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.editSound",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure1",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "from": 3,
+        "to": 3,
+        "length": 1
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure2",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "from": 3,
+        "to": 3,
+        "length": 2
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure3",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "from": 3,
+        "to": 3,
+        "length": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposureN",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.fill",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.fill.apply"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertBlank",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.blank.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertCells",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.range.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.nonConstant",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "anim.segment.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_snow"
+        ],
+        "frame": 3,
+        "constant": false
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.paste",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.pasteNewDrawings",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.clipboard.apply"
+      ],
+      "params": {
+        "elementId": "el_snow",
+        "frame": 3,
+        "mode": "newDrawings"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeBlock",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "fx.block.remove"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeExposure",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "cell.exposure.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeKey",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "fx.keyframe.remove"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.splitBlock",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "fx.block.add"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.splitSound",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "sound.placement.split"
+      ],
+      "params": {
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.uniformLeft",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "anim.segment.uniform.apply"
+      ],
+      "params": {
+        "nodeId": "el_snow",
+        "frame": 3,
+        "side": "left"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.uniformRight",
+      "surface": "timelineContextMenu:cells:particles",
+      "commands": [
+        "anim.segment.uniform.apply"
+      ],
+      "params": {
+        "nodeId": "el_snow",
+        "frame": 3,
+        "side": "right"
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row",
       "commands": [
@@ -9212,6 +11801,28 @@
       ],
       "params": {
         "type": "media",
+        "above": "el_peg"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_peg"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
         "above": "el_peg"
       }
     },
@@ -9946,6 +12557,28 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_blur"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_blur"
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.peg",
       "surface": "timelineContextMenu:row:blur",
       "commands": [
@@ -10079,6 +12712,19 @@
         ],
         "to": "front",
         "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.attachNext",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "element.parent.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_blur"
+        ],
+        "parentId": "el_snow"
       }
     },
     {
@@ -10704,6 +13350,28 @@
       ],
       "params": {
         "type": "media",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
         "above": "el_bone"
       }
     },
@@ -11440,6 +14108,28 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_bob"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_bob"
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.peg",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
@@ -12061,6 +14751,811 @@
     },
     {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.blur",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.camera",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.clipping",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.colourTransform",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.drawing",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.dropShadow",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.image",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.media",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.peg",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.shake",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.skeleton",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.sound",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound",
+        "above": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_snow"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addEffectKey",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "fx.keyframe.add"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addParentPeg",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.parentPeg.create"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.back",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.backward",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.forward",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.front",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.backgroundColour",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeDuration",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeLoops",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeStart",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.clone",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.collapse",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.constantZ",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_snow",
+        "frame": 1,
+        "enabled": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.copy",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.cut",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.defaultColour",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "marker": "",
+        "background": ""
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.delete",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.delete"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.detach",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.parent.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.duplicate",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.editSound",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.effectParameters",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.functionEditor",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAll",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAllParameters",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAnnotations",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideOthers",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "scope": "scene",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importArtwork",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importImage",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importMovie",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importSound",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lock",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockAll",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockOthers",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "locked": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.markerColour",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.note",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.paste",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pegReset",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_snow"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeBlock",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "fx.block.remove"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeEffectKey",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "fx.keyframe.remove"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeKeys",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "anim.key.remove"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_snow"
+        ],
+        "all": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.rename",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.children",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children",
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.firstChild",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild",
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.nextSibling",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling",
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.parent",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent",
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.previousSibling",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "previousSibling",
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "skeletonRoot",
+        "elementId": "el_snow"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAll",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAllParameters",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAnnotations",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showHide",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showOthers",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snow"
+        ],
+        "scope": "scene",
+        "visible": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.splitBlock",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "fx.block.add"
+      ],
+      "params": {
+        "effectId": "el_snow",
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.unlockAll",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:skeleton",
       "commands": [
         "element.create"
@@ -12155,6 +15650,28 @@
       ],
       "params": {
         "type": "media",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
         "above": "el_rig"
       }
     },
@@ -16365,6 +19882,71 @@
     },
     {
       "id": "properties.effect.presets.menu",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.effect.presets.type.celestial",
+      "surface": "float:properties:actionParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.explosion",
+      "surface": "float:properties:actionParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.fire",
+      "surface": "float:properties:actionParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.magic",
+      "surface": "float:properties:actionParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.shatter",
+      "surface": "float:properties:actionParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.splash",
+      "surface": "float:properties:actionParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:actionParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.effect.presets.menu",
       "surface": "float:properties:blur",
       "reason": "navigate"
     },
@@ -16784,6 +20366,71 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.effect.presets.menu",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.effect.presets.type.cloud",
+      "surface": "float:properties:natureParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.eruption",
+      "surface": "float:properties:natureParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.fog",
+      "surface": "float:properties:natureParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.hail",
+      "surface": "float:properties:natureParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.rain",
+      "surface": "float:properties:natureParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.effect.presets.type.snow",
+      "surface": "float:properties:natureParticles",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:natureParticles",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.cells",
       "surface": "float:properties:paint",
       "reason": "navigate"
@@ -17087,16 +20734,6 @@
       "id": "colour.menuButton",
       "surface": "main",
       "reason": "disclose"
-    },
-    {
-      "id": "effectTools.actionParticles",
-      "surface": "main",
-      "reason": "placeholder"
-    },
-    {
-      "id": "effectTools.natureParticles",
-      "surface": "main",
-      "reason": "placeholder"
     },
     {
       "id": "mainToolbar.sceneList",
@@ -29124,38 +32761,13 @@
       "reason": "typing"
     },
     {
-      "id": "timeline.addMenu.timeline.addMenu.particleImpact",
-      "surface": "timelineContextMenu:add",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.addMenu.timeline.addMenu.particleNature",
-      "surface": "timelineContextMenu:add",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.addEffectMenu.timeline.addEffectMenu.particleImpact",
-      "surface": "timelineContextMenu:addEffect",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.addEffectMenu.timeline.addEffectMenu.particleNature",
-      "surface": "timelineContextMenu:addEffect",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.cellMenu.timeline.cell.fitSound",
       "surface": "timelineContextMenu:cells",
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row",
+      "id": "timeline.cellMenu.timeline.cell.fitSound",
+      "surface": "timelineContextMenu:cells:particles",
       "reason": "placeholder"
     },
     {
@@ -29169,16 +32781,6 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:blur",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:blur",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:blur",
       "reason": "placeholder"
@@ -29186,16 +32788,6 @@
     {
       "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row:blur",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:bone",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:bone",
       "reason": "placeholder"
     },
     {
@@ -29209,16 +32801,6 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:drawing",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:drawing",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:drawing",
       "reason": "placeholder"
@@ -29229,13 +32811,13 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
-      "surface": "timelineContextMenu:row:skeleton",
+      "id": "timeline.rowMenu.timeline.row.importVectorize",
+      "surface": "timelineContextMenu:row:particles",
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.add.particleNature",
-      "surface": "timelineContextMenu:row:skeleton",
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:particles",
       "reason": "placeholder"
     },
     {
@@ -32428,6 +36010,13 @@
     },
     {
       "view": "timeline",
+      "tool": "tracks:blockEdge",
+      "commands": [
+        "fx.block.set"
+      ]
+    },
+    {
+      "view": "timeline",
       "tool": "tracks:keyframe",
       "commands": [
         "anim.key.move"
@@ -33269,6 +36858,10 @@
       "file": "desktop/src/effects/EffectToolButtons.tsx"
     },
     {
+      "command": "fx.block.type.set",
+      "file": "desktop/src/effects/ParticleFields.tsx"
+    },
+    {
       "command": "fx.create",
       "file": "desktop/src/effects/EffectToolButtons.tsx"
     },
@@ -33279,6 +36872,10 @@
     {
       "command": "fx.params.get",
       "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "fx.params.get",
+      "file": "desktop/src/effects/ParticleFields.tsx"
     },
     {
       "command": "fx.preset.apply",
@@ -33301,6 +36898,14 @@
       "file": "desktop/src/effects/PresetGrid.tsx"
     },
     {
+      "command": "fx.preview.options.get",
+      "file": "desktop/src/panels/EffectPreviewPanel.tsx"
+    },
+    {
+      "command": "fx.preview.status.get",
+      "file": "desktop/src/panels/EffectPreviewPanel.tsx"
+    },
+    {
       "command": "fx.renderer.capabilities.get",
       "file": "desktop/src/prefs/PreferencesDialog.tsx"
     },
@@ -33317,8 +36922,16 @@
       "file": "desktop/src/prefs/PreferencesDialog.tsx"
     },
     {
+      "command": "fx.spriteSet.list",
+      "file": "desktop/src/effects/ParticleFields.tsx"
+    },
+    {
       "command": "fx.types.get",
       "file": "desktop/src/effects/EffectFields.tsx"
+    },
+    {
+      "command": "fx.types.get",
+      "file": "desktop/src/effects/ParticleFields.tsx"
     },
     {
       "command": "fx.types.list",
@@ -33510,7 +37123,7 @@
     },
     {
       "command": "timeline.currentFrame.set",
-      "file": "desktop/src/effects/EffectFields.tsx"
+      "file": "desktop/src/effects/KeyframeRow.tsx"
     },
     {
       "command": "timeline.currentFrame.set",
@@ -34363,6 +37976,142 @@
       "query": "colour.usage.list"
     },
     {
+      "surface": "float:effectPreview",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "fx.preview.options.get"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "fx.preview.status.get"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:effectPreview",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "fx.preview.options.get"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "fx.preview.status.get"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:effectPreview:rendering",
+      "query": "workspace.list"
+    },
+    {
       "surface": "float:functionEditor",
       "query": "agent.server.status"
     },
@@ -34797,6 +38546,38 @@
     {
       "surface": "float:pen",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "fx.preset.get"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "fx.spriteSet.list"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:actionParticles",
+      "query": "playback.state.get"
     },
     {
       "surface": "float:properties:blur",
@@ -35249,6 +39030,38 @@
     {
       "surface": "float:properties:motionPoint",
       "query": "prefs.get"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "fx.preset.get"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "fx.preset.list"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "fx.spriteSet.list"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "fx.types.get"
+    },
+    {
+      "surface": "float:properties:natureParticles",
+      "query": "playback.state.get"
     },
     {
       "surface": "float:properties:paint",
@@ -35888,6 +39701,14 @@
     },
     {
       "surface": "loadReport",
+      "query": "fx.preview.options.get"
+    },
+    {
+      "surface": "loadReport",
+      "query": "fx.preview.status.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "fx.renderer.options.get"
     },
     {
@@ -36029,6 +39850,14 @@
     {
       "surface": "main",
       "query": "element.get"
+    },
+    {
+      "surface": "main",
+      "query": "fx.preview.options.get"
+    },
+    {
+      "surface": "main",
+      "query": "fx.preview.status.get"
     },
     {
       "surface": "main",
@@ -36225,6 +40054,14 @@
     {
       "surface": "startScreen",
       "query": "edit.selection.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "fx.preview.options.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "fx.preview.status.get"
     },
     {
       "surface": "startScreen",
@@ -36726,6 +40563,7 @@
       "command": "anim.changed",
       "files": [
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
@@ -36870,6 +40708,7 @@
       "command": "anim.functionEditor.open",
       "files": [
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/SkeletonFields.tsx",
@@ -37239,6 +41078,30 @@
       "command": "arrange.front",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "block.add",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "block.next",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "block.previous",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "block.remove",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
       ]
     },
     {
@@ -38273,10 +42136,12 @@
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/colour/useColourPanel.ts",
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/EffectPreviewPanel.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/SkeletonFields.tsx",
@@ -38731,6 +42596,72 @@
       ]
     },
     {
+      "command": "effectPreview.caption",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.clear",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.failed",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.follow",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.picture",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.progress",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.range",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.render",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.size",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.step",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "effectPreview.stop",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
       "command": "effectTools.allEffects",
       "files": [
         "desktop/src/effects/EffectToolButtons.tsx"
@@ -39002,6 +42933,7 @@
       "command": "element.state.changed",
       "files": [
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -39283,9 +43215,54 @@
       ]
     },
     {
+      "command": "fx.block.add",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "fx.block.defaults.apply",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.block.remove",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "fx.block.seed.set",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.block.set",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.block.type.set",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "fx.blockPictureChanged",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
+      ]
+    },
+    {
       "command": "fx.changed",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx"
       ]
     },
     {
@@ -39317,6 +43294,8 @@
       "command": "fx.keyframe.add",
       "files": [
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/KeyframeRow.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -39324,7 +43303,15 @@
       "command": "fx.keyframe.remove",
       "files": [
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/KeyframeRow.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "fx.keyframesDropped",
+      "files": [
+        "desktop/src/effects/effectFlows.tsx"
       ]
     },
     {
@@ -39336,13 +43323,16 @@
     {
       "command": "fx.params.get",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx"
       ]
     },
     {
       "command": "fx.params.set",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
+        "desktop/src/effects/useSliding.tsx"
       ]
     },
     {
@@ -39415,6 +43405,66 @@
       ]
     },
     {
+      "command": "fx.preview.cache.delete",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.close",
+      "files": [
+        "desktop/src/dock/DockArea.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.frameRendered",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.invalidated",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.open",
+      "files": [
+        "desktop/src/effects/OpenPreview.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.options.get",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.options.set",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.render",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.status.get",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
+      "command": "fx.preview.stop",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
+      ]
+    },
+    {
       "command": "fx.renamePreset",
       "files": [
         "desktop/src/effects/effectFlows.tsx"
@@ -39429,7 +43479,8 @@
     {
       "command": "fx.renderer.options.changed",
       "files": [
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/panels/EffectPreviewPanel.tsx"
       ]
     },
     {
@@ -39453,9 +43504,16 @@
       ]
     },
     {
+      "command": "fx.spriteSet.list",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
       "command": "fx.types.get",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx"
       ]
     },
     {
@@ -39619,6 +43677,7 @@
     {
       "command": "job.finished",
       "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx",
         "desktop/src/shell/StatusBar.tsx"
       ]
     },
@@ -39631,6 +43690,7 @@
     {
       "command": "job.progress",
       "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx",
         "desktop/src/shell/StatusBar.tsx",
         "desktop/src/shell/projectForms.tsx"
       ]
@@ -39656,13 +43716,13 @@
     {
       "command": "key.next",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/KeyframeRow.tsx"
       ]
     },
     {
       "command": "key.previous",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/KeyframeRow.tsx"
       ]
     },
     {
@@ -40204,11 +44264,13 @@
         "desktop/src/colour/useColourPanel.ts",
         "desktop/src/colour/useSwatchUsage.ts",
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/ipc/engine.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/EffectPreviewPanel.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/MotionRecordingPanel.tsx",
@@ -40291,11 +44353,13 @@
         "desktop/src/colour/useColourPanel.ts",
         "desktop/src/colour/useSwatchUsage.ts",
         "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/ipc/engine.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/EffectPreviewPanel.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/MotionRecordingPanel.tsx",
@@ -40427,7 +44491,15 @@
     {
       "command": "properties.effect",
       "files": [
-        "desktop/src/effects/EffectFields.tsx"
+        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/KeyframeRow.tsx",
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
+      "command": "properties.effect.openPreview",
+      "files": [
+        "desktop/src/effects/OpenPreview.tsx"
       ]
     },
     {
@@ -40527,6 +44599,12 @@
       ]
     },
     {
+      "command": "seed.new",
+      "files": [
+        "desktop/src/effects/ParticleFields.tsx"
+      ]
+    },
+    {
       "command": "select.skeletonRoot",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
@@ -40582,6 +44660,12 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "shell.effectPreview",
+      "files": [
+        "desktop/src/panels/EffectPreviewPanel.tsx"
       ]
     },
     {
@@ -41073,6 +45157,12 @@
       ]
     },
     {
+      "command": "timeline.cell",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.cell.addDefaultKey",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -41273,7 +45363,8 @@
       "command": "timeline.currentFrame.set",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
-        "desktop/src/effects/EffectFields.tsx",
+        "desktop/src/effects/KeyframeRow.tsx",
+        "desktop/src/effects/ParticleFields.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx"
@@ -41329,6 +45420,12 @@
       "command": "timeline.playbackRange.set",
       "files": [
         "desktop/src/timeline/dialogOpen.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.row",
+      "files": [
         "desktop/src/timeline/menus.ts"
       ]
     },

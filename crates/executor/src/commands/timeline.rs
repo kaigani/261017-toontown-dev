@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 use tt_anim::hierarchy as h;
 use tt_model::Id;
 use tt_model::document::Document;
+use tt_model::entities::effect::{DynamicParam, ParticleBlock, StoredType};
 use tt_model::entities::element::ElementType;
 use tt_registry::{CommandError, codes, command};
 
@@ -559,6 +560,34 @@ pub(crate) struct RowEffect {
     why: Option<&'static str>,
 }
 
+/// A block of a particle effect (06 §3.8.2).
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RowBlock {
+    block_id: String,
+    /// First frame.
+    start: u32,
+    /// Last frame.
+    end: u32,
+    /// The particle type, also one that this version does not know.
+    #[serde(rename = "type")]
+    #[schemars(with = "String")]
+    ty: StoredType,
+}
+
+impl RowBlock {
+    /// The blocks of an element, in their order; `None` for what is no particle effect.
+    fn of(e: &tt_model::entities::element::Element) -> Option<Vec<Self>> {
+        let row = |b: &ParticleBlock| Self {
+            block_id: b.id().as_str().to_owned(),
+            start: b.statics().first_frame,
+            end: b.statics().first_frame.saturating_add(b.statics().duration.max(1)) - 1,
+            ty: b.particle_type().clone(),
+        };
+        e.blocks().as_ref().map(|b| b.iter().map(row).collect())
+    }
+}
+
 /// Frames, both ends included.
 #[derive(Debug, Clone, Copy, Serialize, JsonSchema)]
 pub(crate) struct RowSpan {
@@ -597,6 +626,9 @@ pub(crate) struct Row {
     /// Of an effect: when it acts.
     #[serde(skip_serializing_if = "Option::is_none")]
     effect: Option<RowEffect>,
+    /// Of a particle effect: its blocks, in their order.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    blocks: Option<Vec<RowBlock>>,
     /// Sound clips (M8; empty until then).
     #[serde(skip_serializing_if = "Option::is_none")]
     clips: Option<Vec<Value>>,
@@ -639,6 +671,18 @@ fn keys_of(
     let e = element(doc, id)?;
     let bar = tt_anim::timing::Bar::of(e, scene_length);
     let mut map: BTreeMap<u32, (BTreeSet<&'static str>, bool)> = BTreeMap::new();
+    // A block's keyframes hold its values together, in scene frames; its last one leads to no other.
+    for b in e.blocks().iter().flatten() {
+        let mut frames: BTreeSet<u32> = BTreeSet::new();
+        for p in b.dynamic().values() {
+            if let DynamicParam::Keyframes { keyframes } = p {
+                budget.spend(keyframes.len())?;
+                frames.extend(keyframes.iter().map(|k| k.frame));
+            }
+        }
+        let last = frames.last().copied();
+        map.extend(frames.into_iter().map(|f| (f, (BTreeSet::new(), Some(f) == last))));
+    }
     let mut put = |local: u32, ch: &'static str, constant: bool| {
         let scene = bar.scene(f64::from(local));
         if scene >= 1.0 && scene <= f64::from(u32::MAX) {
@@ -795,6 +839,7 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
                 let off = hidden_slots.contains(&q.id);
                 RowEffect::at(frame, effects_shown, parent_hidden || !*e.visible_in_scene(), off, span)
             }),
+            blocks: RowBlock::of(e),
             clips: (*e.element_type() == ElementType::Sound).then(Vec::new),
         });
     }

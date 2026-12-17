@@ -57,6 +57,7 @@ try:  # Windows only (the OS form); the MCP form runs on every OS
 except (ImportError, ValueError):
     wintypes = None
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 CDP_PORT = 9237
@@ -73,7 +74,7 @@ e6 = _load("c43e6", "c43-e6-coexistence.py")
 e2e, c42 = e6.e2e, e6.c42
 #: The types the window's add menus make (the coverage names their rows).
 _COVERAGE = _load("c43d39tables", "c43_d39_coverage.py")
-TL_ADD_TYPES, FX_TYPES = _COVERAGE.TL_ADD_TYPES, _COVERAGE.FX_TYPES
+TL_ADD_TYPES, FX_TYPES, FX_ELEMENTS = _COVERAGE.TL_ADD_TYPES, _COVERAGE.FX_TYPES, _COVERAGE.FX_ELEMENTS
 
 
 def clipboard_text() -> str | None:
@@ -8081,7 +8082,9 @@ async def timeline_rows(t: Table, bob: str) -> list:
     for type_, label in (("drawing", "Drawing"), ("annotation", "Annotation"), ("image", "Image"), ("sound", "Sound"),
                          ("media", "Media"), ("peg", "Peg"), ("camera", "Camera"), ("skeleton", "Skeleton"),
                          ("colourTransform", "Colour Transform"), ("clipping", "Clipping"),
-                         ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake")):
+                         ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"),
+                         # M7 C7.3b.
+                         ("particleNature", "Particle Nature"), ("particleImpact", "Particle Impact")):
         menu_row("row", f"add.{type_}", f"Add {label}", "element.create",
                  (lambda ty: lambda: {"type": ty, "above": ctx["a"]})(type_), "a", "a",
                  (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_))
@@ -8632,7 +8635,7 @@ async def timeline_rows(t: Table, bob: str) -> list:
             return f"{how} on Add, then {t.click(f'timeline.addMenu.timeline.addMenu.{type_}')} on the type"
         return flow
 
-    # Add: the control that lists every element type (the two particle types wait for C7.3, disabled with that owner).
+    # Add: the control that lists every element type.
     for type_, label in TL_ADD_TYPES.items():
         rows.append({"name": f"Timeline › toolbar Add › {label}", "spec": f"{spec_line('element.create')}; 04 line 226",
                      "action": ("none",), "custom": from_add(type_), "expect": ("element.create", {"type": type_}),
@@ -10081,6 +10084,398 @@ FX_SHADOW = (
 FX_SHADOW_SLIDERS = {"x": (-12, 12, 0.56), "y": (-12, 12, 0.45), "scaleX": (-4, 4, 0.72), "scaleY": (-4, 4, 0.56), "skew": (-80, 80, 0.6)}
 
 
+#: M7 C7.3b: the numbers of a particle effect's page (06 §3.8.3, §3.8.4; desktop/src/effects/particleModel.ts) for a block
+#: of hail: the control, the text typed and its value, a text out of range, the value before, and its slider's ends and
+#: the share of the way a row slides to (None: a field alone).
+PARTICLE_FIELDS = (
+    ("intensity", "40", 40, "1000", 10, (0, 300, 0.3)), ("scale", "50", 50, "200", 100, (0, 199, 0.3)),
+    ("bounciness", "60", 60, "100", 35, (0, 99, 0.7)), ("speedMin", "10", 10, "200", 24, (0, 100, 0.1)),
+    ("speedMax", "60", 60, "200", 32, (0, 100, 0.6)), ("directionEW", "400", 400, "1001", 0, (-1000, 1000, 0.7)),
+    ("directionNS", "-500", -500, "-1001", -1000, (-1000, 1000, 0.3)),
+    ("directionFB", "250", 250, "1001", 0, (-1000, 1000, 0.3)), ("maxParticles", "500", 500, "-1", 1000, (0, 3000, 0.6)),
+    ("lifetimeFrames", "48", 48, "513", 100, (-1, 240, 0.7)), ("areaWidth", "500", 500, "2000", 1600, (0, 1999, 0.4)),
+    ("areaHeight", "500", 500, "2000", 1200, (0, 1999, 0.3)), ("areaDepth", "900", 900, "2000", 600, (0, 1999, 0.6)),
+    ("floorLevel", "300", 300, "2000", 170, (0, 1999, 0.4)), ("firstFrame", "3", 3, "30", 1, None),
+    ("duration", "12", 12, "0", 24, None), ("simulationStart", "-40", -40, "5", -19, (-998, 1, 0.5)),
+)
+
+
+def particle_rows(h) -> list:
+    """A particle effect in the window (M7 C7.3b; design note 7): every control of its page, its blocks on the Timeline
+    and the Effect preview panel. `h` holds the effects' helpers (`effects_rows`), whose family these rows are; each
+    starts from an effect of its own on frames 1 to 24 at frame 5."""
+    rows: list = []
+    t, cmd, ctx, mcp, shown, present = h.t, h.cmd, h.ctx, h.mcp, h.shown, h.present
+    cov = _COVERAGE
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    PAGE, P = "properties.effect", "Particle page"
+
+    async def made(type_="hail", variant=None, values=None, splits=(), keys=()):
+        """The row's effect `ctx["fx"]` with one block of `type_` (`ctx["blk"]`: the one at frame 5), split at `splits`."""
+        await h.cleared()
+        fx_type = next(k for k, v in cov.PARTICLE_TYPES.items() if type_ in v)
+        got = await cmd("fx.create", {"type": fx_type, "name": "D39 Effect", "startFrame": 1, "duration": 24})
+        ctx["fx"] = (got.get("effectIds") or [None])[0]
+        first = (await cmd("fx.block.get", {"effectId": ctx["fx"], "frame": 5}))["id"]
+        await cmd("fx.block.type.set", {"blockId": first, "type": type_, **({"variant": variant} if variant else {})})
+        if values:
+            await cmd("fx.block.set", {"blockId": first, "values": values})
+        for f in splits:
+            await cmd("fx.block.add", {"effectId": ctx["fx"], "frame": f})
+        ctx["blk"] = (await cmd("fx.block.get", {"effectId": ctx["fx"], "frame": 5}))["id"]
+        for f in keys:
+            await cmd("fx.keyframe.add", {"effectId": ctx["fx"], "frame": f})
+
+    def page(*a, frame=5, then=None, **kw):
+        """The effect of `made` with its page in front at `frame`."""
+        async def go():
+            await made(*a, **kw)
+            await cmd("app.context.set", {"elementId": ctx["fx"], "frame": frame})
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+            await asyncio.sleep(0.4)
+            t.click("properties.page.element")
+            await shown(f"{PAGE}.block.place")
+            # The page is of this effect once the block's own command names it (a wait for a state, D-45).
+            for _ in range(50):
+                said = t.cdp.js("document.querySelector('[data-tt-id=\"properties.effect.seed\"]')?.dataset.ttParams ?? ''")
+                if frame != 5 or ctx["blk"] in (said or ""):
+                    break
+                await asyncio.sleep(0.1)
+            if then:
+                await then()
+            await asyncio.sleep(0.5)
+        return go
+
+    async def state():
+        effects = await h.listed()
+        app = await cmd("app.state.get", {})
+        out = {"effects": sorted((e["id"], e.get("type")) for e in effects), "frame": app.get("frame"), "blocks": [],
+               "presets": await h.own_presets()}
+        if any(e["id"] == ctx.get("fx") for e in effects):
+            whole = (await cmd("fx.get", {"effectId": ctx["fx"]})).get("blocks") or []
+            out["blocks"] = [{"id": b["id"], "type": b["type"], "variant": b.get("variant"), "seed": b.get("seed"),
+                              "set": b.get("spriteSetId"), "preset": b.get("presetId"), "first": b["static"]["firstFrame"],
+                              "duration": b["static"]["duration"]} for b in whole]
+            at = await cmd("fx.params.get", {"effectId": ctx["fx"], "frame": 5})
+            out.update({"values": at.get("values") or {}, "key": at.get("isKeyframe"),
+                        "count": (at.get("derived") or {}).get("liveCount")})
+        return out
+
+    base = {**h.base, "state": state}
+    on_page = {**h.on_page, "state": state}
+    mine = lambda s: next((b for b in s["blocks"] if b["id"] == ctx["blk"]), {})  # noqa: E731
+    spans = lambda s: [(b["first"], b["first"] + b["duration"] - 1) for b in s["blocks"]]  # noqa: E731
+
+    # ----- the numbers (06 §3.8.3, §3.8.4): `fx.params.set` for those with keyframes, `fx.block.set` for a block's own --
+    def sends(param, value):
+        if param in cov.PARTICLE_KEYED:
+            return "fx.params.set", {"effectId": ctx["fx"], "frame": 5, "values": {param: value}}
+        return "fx.block.set", {"blockId": ctx["blk"], "values": {param: value}}
+
+    def slid_to(param, lo, hi, to):
+        def match(sent, before):
+            if len(sent) != 1:
+                return False
+            v = ((sent[0].get("params") or {}).get("values") or {}).get(param)
+            command, params = sends(param, v)
+            return (num(v) and sent[0] == {"command": command, "params": params} and v != before["values"].get(param)
+                    and abs((v - lo) / (hi - lo) - to) <= 0.06)
+        return match
+
+    for param, text, value, bad, was, way in PARTICLE_FIELDS:
+        label, ident = cov.PARTICLE_NUMBERS[param], f"{PAGE}.{param}"
+        command = "fx.params.set" if param in cov.PARTICLE_KEYED else "fx.block.set"
+        spec = f"{spec_line(command)}; 06 §3.8.3, §3.8.4"
+        at = page(values={param: was} if param == "lifetimeFrames" else None)
+        if way:
+            lo, hi, to = way
+            rows.append({**on_page, "name": f"Particle page › {label} (slider)", "spec": spec, "custom": h.slid(param, to),
+                         "setup": at, "expect": (command, {}), "sentMatch": slid_to(param, lo, hi, to), "undoOf": command,
+                         "effect": (lambda p_, l_, h_, w_: lambda b, a, k: num(a["values"].get(p_))
+                                    and a["values"][p_] != b["values"][p_]
+                                    and abs((a["values"][p_] - l_) / (h_ - l_) - w_) <= 0.06)(param, lo, hi, to)})
+        rows.append({**on_page, "name": f"Particle page › {label} (typed)", "spec": spec, "custom": h.typed(ident, text),
+                     "setup": at, "expect": (lambda p_, v_: lambda b: sends(p_, v_))(param, value), "undoOf": command,
+                     "effect": (lambda p_, v_, w_: lambda b, a, k: b["values"].get(p_) == w_ and a["values"].get(p_) == v_)(
+                         param, value, was)})
+        for kind, wrong in (("invalid", "abc"), ("out of range", bad)):
+            rows.append({**on_page, "name": f"Particle page › {label} ({kind})", "spec": f"{spec}; D-61",
+                         "custom": h.typed(ident, wrong), "setup": at, "expect": None, "label": None,
+                         "effect": (lambda i_, w_: lambda b, a, k: a == b and h.refused(i_, w_))(ident, was)})
+    # What has no end, and a count over the type's greatest, which the kernel holds there (06 §3.8.3).
+    setting = {**on_page, "spec": f"{spec_line('fx.block.set')}; 06 §3.8.3", "undoOf": "fx.block.set"}
+    rows.append({**setting, "name": "Particle page › Lifetime (unlimited)",
+                 "custom": h.typed(f"{PAGE}.lifetimeFrames", "unlimited"), "setup": page(values={"lifetimeFrames": 100}),
+                 "expect": lambda b: sends("lifetimeFrames", -1),
+                 "effect": lambda b, a, k: a["values"]["lifetimeFrames"] == -1 and t.cdp.js(
+                     "document.querySelector('[data-tt-id=\"properties.effect.lifetimeFrames\"]').value") == "unlimited"})
+    rows.append({**setting, "name": "Particle page › Max objects (over the type's greatest)",
+                 "custom": h.typed(f"{PAGE}.maxParticles", "5000"), "setup": page(),
+                 "expect": lambda b: sends("maxParticles", 5000),
+                 "effect": lambda b, a, k: b["values"]["maxParticles"] == 1000 and a["values"]["maxParticles"] == 3000})
+
+    async def escape_held():
+        key(0x1B)
+        await asyncio.sleep(0.3)
+    rows.append({**on_page, "name": "Particle page › Max objects (slider, Escape)", "spec": f"{spec_line('fx.block.set')}; D-53",
+                 "custom": h.slid("maxParticles", 0.8, escape_held), "setup": page(), "expect": None, "label": None,
+                 "effect": lambda b, a, k: a == b})
+
+    async def nothing():
+        return "no input"
+
+    def no_curves():
+        got = t.cdp.js("%s.map(p => document.querySelector(`[data-tt-id=\"properties.effect.${p}.function\"]`))"
+                       ".map(e => e ? [e.disabled, e.title] : null)" % json.dumps(list(cov.PARTICLE_KEYED)))
+        return all(e and e[0] is True and "no curve" in e[1] for e in got)
+    rows.append({**on_page, "name": "Particle page › the function editor buttons, disabled, and why", "spec": "06 §3.8.4; SI-275",
+                 "custom": nothing, "setup": page(), "expect": None, "label": None,
+                 "effect": lambda b, a, k: a == b and no_curves()})
+    rows.append({**on_page, "name": "Particle page › the number of particles at the frame", "spec": "06 §2.11, §3.8.3",
+                 "custom": nothing, "setup": page(), "expect": None, "label": None, "wait": 2.0,
+                 "effect": lambda b, a, k: num(a["count"]) and a["count"] > 0 and t.cdp.js(
+                     "document.querySelector('[data-tt-id=\"properties.effect.liveCount\"]').textContent")
+                 == f"{a['count']} at this frame"})
+
+    # ----- the type, the variant, the sprites, the background, the fade, the seed --------------------------------------
+    for types_ in cov.PARTICLE_TYPES.values():
+        for type_, label in types_.items():
+            other = next(k for k in types_ if k != type_)
+            rows.append({**on_page, "name": f"Particle page › type {label}", "spec": f"{spec_line('fx.block.type.set')}; 06 §3.8.3",
+                         "custom": h.clicked(f"{PAGE}.type.{type_}"), "setup": page(other),
+                         "expect": (lambda y_: lambda b: ("fx.block.type.set", {"blockId": ctx["blk"], "type": y_}))(type_),
+                         "undoOf": "fx.block.type.set",
+                         "effect": (lambda y_, o_: lambda b, a, k: mine(b)["type"] == o_ and mine(a)["type"] == y_)(type_, other)})
+    for variant, label in cov.PARTICLE_VARIANTS.items():
+        other = next(k for k in cov.PARTICLE_VARIANTS if k != variant)
+        rows.append({**on_page, "name": f"Particle page › variant {label}", "spec": f"{spec_line('fx.block.type.set')}; 06 §3.8.3",
+                     "action": ("select", f"{PAGE}.variant", variant), "setup": page("magic", other),
+                     "expect": (lambda v_: lambda b: ("fx.block.type.set", {"blockId": ctx["blk"], "type": "magic",
+                                                                            "variant": v_}))(variant),
+                     "undoOf": "fx.block.type.set",
+                     "effect": (lambda v_: lambda b, a, k: mine(a)["variant"] == v_ != mine(b)["variant"])(variant)})
+    for type_, sets in cov.PARTICLE_SETS.items():
+        for name in sets:
+            ident = f"builtin.sprites.{name}"
+            start = f"builtin.sprites.{next(s for s in sets if s != name)}"
+            rows.append({**setting, "name": f"Particle page › sprite set {name}", "action": ("select", f"{PAGE}.spriteSetId", ident),
+                         "setup": page(type_, values={"spriteSetId": start}),
+                         "expect": (lambda i_: lambda b: sends("spriteSetId", i_))(ident),
+                         "effect": (lambda i_: lambda b, a, k: mine(a)["set"] == i_ != mine(b)["set"])(ident)})
+    for value, label in cov.PARTICLE_BACKGROUNDS.items():
+        start = next(k for k in cov.PARTICLE_BACKGROUNDS if k != value)
+        rows.append({**setting, "name": f"Particle page › background {label}", "action": ("select", f"{PAGE}.background", value),
+                     "setup": page(values={"background": start}),
+                     "expect": (lambda v_: lambda b: sends("background", v_))(value),
+                     "effect": (lambda v_: lambda b, a, k: a["values"]["background"] == v_ != b["values"]["background"])(value)})
+    rows.append({**setting, "name": "Particle page › Fade", "custom": h.clicked(f"{PAGE}.fade"), "setup": page(), "toggle": True,
+                 "expect": lambda b: sends("fade", not b["values"]["fade"]),
+                 "effect": lambda b, a, k: a["values"]["fade"] is (not b["values"]["fade"])})
+    seeds = {**on_page, "spec": f"{spec_line('fx.block.seed.set')}; 06 §3.8.3", "undoOf": "fx.block.seed.set", "setup": page()}
+    rows.append({**seeds, "name": "Particle page › Seed (typed)", "custom": h.typed(f"{PAGE}.seed", "1234"),
+                 "expect": lambda b: ("fx.block.seed.set", {"blockId": ctx["blk"], "seed": 1234}),
+                 "effect": lambda b, a, k: mine(a)["seed"] == 1234 != mine(b)["seed"]})
+    for kind, wrong in (("invalid", "abc"), ("out of range", "4294967296")):
+        rows.append({**on_page, "name": f"Particle page › Seed ({kind})", "spec": f"{seeds['spec']}; D-61", "setup": page(),
+                     "custom": h.typed(f"{PAGE}.seed", wrong), "expect": None, "label": None,
+                     "effect": lambda b, a, k: a == b and h.refused(f"{PAGE}.seed", mine(b)["seed"])})
+    rows.append({**seeds, "name": "Particle page › New Seed", "custom": h.clicked(f"{PAGE}.seed.new"),
+                 "expect": lambda b: ("fx.block.seed.set", {"blockId": ctx["blk"]}),
+                 "effect": lambda b, a, k: num(mine(a)["seed"]) and mine(a)["seed"] != mine(b)["seed"]})
+    rows.append({**on_page, "name": "Particle page › Reset to Defaults", "spec": f"{spec_line('fx.block.defaults.apply')}; 06 §2.11",
+                 "custom": h.clicked(f"{PAGE}.reset"), "setup": page(values={"areaWidth": 333}),
+                 "expect": lambda b: ("fx.block.defaults.apply", {"blockId": ctx["blk"]}), "undoOf": "fx.block.defaults.apply",
+                 "effect": lambda b, a, k: b["values"]["areaWidth"] == 333 and a["values"]["areaWidth"] == 1600
+                 and spans(a) == spans(b)})
+
+    # ----- the blocks (06 §3.8.2) and the keyframes (06 §3.8.4) ---------------------------------------------------------
+    three = {"splits": (3, 9)}
+    for ident, label, frame in (("previous", "Previous block", 1), ("next", "Next block", 9)):
+        rows.append({**on_page, "name": f"Particle page › {label}", "spec": f"{spec_line('timeline.currentFrame.set')}; 06 §3.8.2",
+                     "custom": h.clicked(f"{PAGE}.block.{ident}"), "setup": page(**three),
+                     "expect": ("timeline.currentFrame.set", {"frame": frame}), "label": None,
+                     "effect": (lambda f_: lambda b, a, k: b["frame"] == 5 and a["frame"] == f_)(frame)})
+    adds = {**on_page, "spec": f"{spec_line('fx.block.add')}; 06 §3.8.2", "undoOf": "fx.block.add",
+            "custom": h.clicked(f"{PAGE}.block.add")}
+    rows.append({**adds, "name": "Particle page › Split Block Here", "setup": page(),
+                 "expect": lambda b: ("fx.block.add", {"effectId": ctx["fx"], "frame": 5}),
+                 "effect": lambda b, a, k: spans(b) == [(1, 24)] and spans(a) == [(1, 4), (5, 24)]})
+    rows.append({**adds, "name": "Particle page › Add Block", "setup": page(frame=30),
+                 "expect": lambda b: ("fx.block.add", {"effectId": ctx["fx"], "frame": 25}),
+                 "effect": lambda b, a, k: spans(b) == [(1, 24)] and len(a["blocks"]) == 2 and spans(a)[1][0] == 25})
+    rows.append({**on_page, "name": "Particle page › Remove Block", "spec": f"{spec_line('fx.block.remove')}; 06 §3.8.2",
+                 "custom": h.clicked(f"{PAGE}.block.remove"), "setup": page(**three),
+                 "expect": lambda b: ("fx.block.remove", {"blockId": ctx["blk"]}), "undoOf": "fx.block.remove",
+                 "effect": lambda b, a, k: len(b["blocks"]) == 3 and len(a["blocks"]) == 2 and not mine(a)
+                 and spans(a)[0][0] == 1 and spans(a)[-1][1] == 24})
+    for label, command, keys in (("Add Keyframe", "fx.keyframe.add", ()), ("Remove Keyframe", "fx.keyframe.remove", (5, 9))):
+        rows.append({**on_page, "name": f"Particle page › {label}", "spec": f"{spec_line(command)}; 06 §3.8.4",
+                     "custom": h.clicked(f"{PAGE}.key"), "setup": page(keys=keys), "undoOf": command,
+                     "expect": (lambda c_: lambda b: (c_, {"effectId": ctx["fx"], "frame": 5}))(command),
+                     "effect": (lambda was_: lambda b, a, k: b["key"] is was_ and a["key"] is (not was_))(bool(keys))})
+
+    # ----- the presets (06 §3.7, §3.8.5): one of the block's type, and one of another, which the block becomes ---------
+    async def rain_open():
+        t.click(f"{PAGE}.presets.type.rain")
+        await shown(f"{PAGE}.presets.builtin.rain.storm")
+    for label, preset, then, type_ in (("a preset (click)", "builtin.snow.heavy", None, "snow"),
+                                       ("a preset of another type", "builtin.rain.storm", rain_open, "rain")):
+        rows.append({**on_page, "name": f"Particle page › {label}", "spec": f"{spec_line('fx.preset.apply')}; 06 §3.7, §3.8.5",
+                     "custom": h.clicked(f"{PAGE}.presets.{preset}"), "setup": page("snow", then=then),
+                     "undoOf": "fx.preset.apply",
+                     "expect": (lambda p_: lambda b: ("fx.preset.apply", {"presetId": p_, "effectId": ctx["fx"],
+                                                                          "blockId": ctx["blk"]}))(preset),
+                     "effect": (lambda p_, y_: lambda b, a, k: mine(b)["type"] == "snow" and mine(a)["type"] == y_
+                                and mine(a)["preset"] == p_
+                                and a["values"]["intensity"] != b["values"]["intensity"])(preset, type_)})
+
+    # ----- the blocks on the Timeline (design note 7 §7): the two menus in both forms, the line dragged ----------------
+    def on_timeline(**kw):
+        async def go():
+            await made("snow", **kw)
+            await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 5})
+            await cmd("window.panel.set", {"panelId": "timeline", "visible": True, "focus": True})
+            await cmd("timeline.view.set", {"zoomLevel": 6, "firstFrame": 1})
+            await shown(f"timeline.row.{ctx['fx']}")
+            await asyncio.sleep(0.5)
+        return go
+
+    cell = TL_LAYOUT["zoomLevels"][6]["cellWidth"]
+    row_of = lambda: f"timeline.row.{ctx['fx']}"  # noqa: E731
+    for menu, surface, where, frame in (
+            ("row", row_of, lambda: None, 5),
+            ("cell", lambda: "timeline.tracks",
+             lambda: {"x_of": "timeline.tracks", "x": 5 * cell + cell // 2, "y_of": row_of()}, 6)):
+        for item, label, command, kw, left in (
+                ("splitBlock", "Split Block Here", "fx.block.add", {}, lambda f_: [(1, f_ - 1), (f_, 24)]),
+                ("removeBlock", "Remove Block", "fx.block.remove", {"splits": (3,)}, lambda f_: [(1, 24)])):
+            rows.append({**base, "name": f"Timeline {menu} menu › {label}", "spec": f"{spec_line(command)}; 06 §3.8.2",
+                         "action": (lambda m_, i_, s_, w_: lambda: ("context", s_(), f"timeline.{m_}Menu.timeline.{m_}.{i_}",
+                                                                    w_()))(menu, item, surface, where),
+                         "setup": on_timeline(**kw), "undoOf": command,
+                         "expect": (lambda c_, f_: lambda b: (c_, {"effectId": ctx["fx"], "frame": f_}))(command, frame),
+                         "effect": (lambda n_, f_: lambda b, a, k: spans(b) != spans(a) == n_(f_))(left, frame)})
+
+    async def line_dragged():
+        box = t.cdp.js("(() => { const q = id => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']')"
+                       "?.getBoundingClientRect(); const a = q('timeline.tracks'), b = q(%s); return a && b ? {x: a.x,"
+                       " y: b.y + b.height / 2, dpr: window.devicePixelRatio || 1} : null; })()" % json.dumps(row_of()))
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(front(), ctypes.byref(origin))
+        y = int(origin.y + box["y"] * box["dpr"])
+        # Two pixels before the line, where the next block's first keyframe does not reach.
+        x0, x1 = (int(origin.x + (box["x"] + (f - 1) * cell - 2) * box["dpr"]) for f in (9, 13))
+        u32.SetCursorPos(x0, y)
+        time.sleep(0.2)
+        e6._send_button(True)
+        try:
+            for i in range(1, 9):
+                time.sleep(0.04)
+                u32.SetCursorPos(int(x0 + (x1 - x0) * i / 8), y)
+            await asyncio.sleep(0.4)
+            early = person_sent(t)
+            if early:
+                raise RuntimeError(f"sent while the button was down: {early}")
+        finally:
+            e6._send_button(False)
+        return "a real drag of the line between the two blocks from frame 9 to frame 13; nothing sent before the release"
+
+    rows.append({**base, "name": "Timeline › the line between two blocks (drag)", "spec": f"{spec_line('fx.block.set')}; 06 §3.8.2",
+                 "action": ("none",), "custom": line_dragged, "setup": on_timeline(splits=(9,)), "osOnly": True,
+                 "expect": ("fx.block.set", {}), "undoOf": "fx.block.set", "sentMatch": lambda sent, b: bool(sent),
+                 "mcpReason": "a drag on the Timeline is the person's; an agent sets the block's first frame with fx.block.set",
+                 "effect": lambda b, a, k: spans(b) == [(1, 8), (9, 24)] and spans(a) == [(1, 12), (13, 24)]})
+
+    # ----- the Effect preview panel (06 §5.2; design note 7 §8), in both forms -----------------------------------------
+    PV = "effectPreview"
+    START = {"size": "quarter", "followCurrentFrame": True, "defaultRange": "single"}
+
+    async def settled():
+        for _ in range(200):
+            now = await cmd("fx.preview.status.get", {})
+            if not now.get("rendering") and not now.get("stopping"):
+                return
+            await asyncio.sleep(0.1)
+        raise RuntimeError("the preview's render does not end")
+
+    async def preview_rests():
+        await cmd("fx.preview.stop", {})
+        await settled()
+        await cmd("fx.preview.cache.delete", {})
+
+    def panel(visible=True, options=None, then=None):
+        async def go():
+            await made("snow")
+            await preview_rests()
+            await cmd("fx.preview.options.set", {**START, **(options or {})})
+            await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 5})
+            await cmd("window.panel.set", {"panelId": PV, "visible": visible, "floating": False, "focus": visible})
+            if visible:
+                await shown(f"{PV}.range")
+            if then:
+                await then()
+            await asyncio.sleep(0.6)
+        return go
+
+    async def preview_state():
+        s = await cmd("fx.preview.status.get", {})
+        return {"options": await cmd("fx.preview.options.get", {}), "rendering": bool(s.get("rendering")),
+                "used": (s.get("cacheUsedMB") or 0) > 0,
+                "visible": (present(f"{PV}.range") if not mcp else McpTable.node(await t.tree(), f"{PV}.range") is not None)}
+
+    async def panel_gone():
+        await preview_rests()
+        await cmd("fx.preview.options.set", START)
+        await cmd("window.panel.set", {"panelId": PV, "visible": False})
+
+    def caption():
+        return t.cdp.js("document.querySelector('[data-tt-id=\"effectPreview.caption\"]')?.textContent ?? '' ") or ""
+
+    async def hidden():
+        await cmd("window.panel.set", {"panelId": PV, "visible": False})
+    rows.append({**h.on_page, "name": "Effect page › Effect Preview", "spec": f"{spec_line('fx.preview.open')}; 06 §5.2",
+                 "state": preview_state, "label": None, "after": panel_gone, "custom": h.clicked(f"{PAGE}.openPreview"),
+                 "setup": page("snow", then=hidden), "expect": ("fx.preview.open", {}), "wait": 1.2,
+                 "effect": lambda b, a, k: not b["visible"] and a["visible"]})
+    preview = {**base, "state": preview_state, "label": None, "setup": panel(), "after": panel_gone}
+    control = lambda i: ("dom", f"{PV}.{i}")  # noqa: E731
+    rows.append({**preview, "name": "Effect preview › its tab's close", "spec": f"{spec_line('fx.preview.close')}; 06 §5.2",
+                 "action": ("dom", f"tab.{PV}.hide"), "expect": ("fx.preview.close", {}),
+                 "effect": lambda b, a, k: b["visible"] and not a["visible"]})
+    rows.append({**preview, "name": "Effect preview › Render", "spec": f"{spec_line('fx.preview.render')}; 06 §5.2",
+                 "action": control("render"), "expect": ("fx.preview.render", {}), "wait": 4.0,
+                 "effect": lambda b, a, k: not b["used"] and a["used"] and not a["rendering"]
+                 and (mcp or (caption() == "Frame 5" and present(f"{PV}.picture")))})
+
+    async def rendering():
+        await cmd("fx.preview.render", {"startFrame": 1, "endFrame": 5000, "size": "full"})
+        await shown(f"{PV}.stop")
+    rows.append({**preview, "name": "Effect preview › Stop", "spec": f"{spec_line('fx.preview.stop')}; 06 §5.2",
+                 "setup": panel(then=rendering), "action": control("stop"), "expect": ("fx.preview.stop", {}), "wait": 3.0,
+                 "effect": lambda b, a, k: b["rendering"] and not a["rendering"] and (mcp or present(f"{PV}.render"))})
+
+    async def rendered():
+        await cmd("fx.preview.render", {})
+        await settled()
+    rows.append({**preview, "name": "Effect preview › Clear Cache", "spec": f"{spec_line('fx.preview.cache.delete')}; 06 §5.2",
+                 "setup": panel(then=rendered), "action": control("clear"), "expect": ("fx.preview.cache.delete", {}), "wait": 1.5,
+                 "effect": lambda b, a, k: b["used"] and not a["used"]
+                 and (mcp or (not present(f"{PV}.picture") and "No preview of frame 5" in caption()))})
+    options = {**preview, "spec": f"{spec_line('fx.preview.options.set')}; 06 §5.2"}
+    rows.append({**options, "name": "Effect preview › Follow current frame", "action": control("follow"), "toggle": True,
+                 "expect": lambda b: ("fx.preview.options.set", {"followCurrentFrame": not b["options"]["followCurrentFrame"]}),
+                 "effect": lambda b, a, k: a["options"]["followCurrentFrame"] is (not b["options"]["followCurrentFrame"])})
+    for what, ident, member, names in (("frames", "range", "defaultRange", cov.PREVIEW_RANGES),
+                                       ("size", "size", "size", cov.PREVIEW_SIZES)):
+        for value, label in names.items():
+            other = next(k for k in names if k != value)
+            rows.append({**options, "name": f"Effect preview › {what}: {label}", "action": ("select", f"{PV}.{ident}", value),
+                         "setup": panel(options={member: other}),
+                         "expect": (lambda m_, v_: lambda b: ("fx.preview.options.set", {m_: v_}))(member, value),
+                         "effect": (lambda m_, v_: lambda b, a, k: a["options"][m_] == v_ != b["options"][m_])(member, value)})
+    return rows
+
+
 async def effects_rows(t: Table, bob: str) -> list:
     """Every commanded control of the effects in the window (M7 C7.2b; design note 5): the Effect tools palette, an
     effect's page in Properties with its sliders, fields, keyframe buttons and function editor buttons, the preset grid
@@ -10209,8 +10604,7 @@ async def effects_rows(t: Table, bob: str) -> list:
                     and (mcp or (a["current"] == new[0][0] and present("properties.effect"))))
         return effect_
 
-    for type_, label in (("colourTransform", "Colour Transform"), ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"),
-                         ("blur", "Blur"), ("shake", "Shake")):
+    for type_, label in FX_TYPES.items():
         rows.append({**base, "name": f"Effect tools › {label}", "spec": f"{spec_line('fx.create')}; 06 §2.5",
                      "action": ("dom", f"effectTools.{type_}"), "expect": ("fx.create", {"type": type_}),
                      "sentMatch": made_and_current(type_), "undoOf": "fx.create", "setup": palette(),
@@ -10226,11 +10620,12 @@ async def effects_rows(t: Table, bob: str) -> list:
             return f"{how} on Effect, then {t.click(f'timeline.addEffectMenu.timeline.addEffectMenu.{type_}')} on the type"
         return flow
 
-    for type_, label in FX_TYPES.items():
+    for fx_type, label in FX_TYPES.items():
+        type_ = FX_ELEMENTS.get(fx_type, fx_type)
         rows.append({**base, "name": f"Timeline › toolbar Effect › {label}",
                      "spec": f"{spec_line('element.create')}; 04 line 226; 06 line 137", "action": ("none",),
                      "custom": from_effect_menu(type_), "expect": ("element.create", {"type": type_}),
-                     "undoOf": "element.create", "setup": palette(), "effect": one_more(type_), "osOnly": True,
+                     "undoOf": "element.create", "setup": palette(), "effect": one_more(fx_type), "osOnly": True,
                      "mcpReason": "the list opens with a click on the toolbar's Effect (window state); an agent sends the "
                                   "command the row expects"})
     rows.append({**base, "name": "Effect tools › Effects in Views", "spec": f"{spec_line('fx.allEffects.set')}; 06 §2.9",
@@ -10776,6 +11171,11 @@ async def effects_rows(t: Table, bob: str) -> list:
                  "action": ("none",), "custom": popover_escape, "setup": cleared, "expect": None, "label": None, "osOnly": True,
                  "mcpReason": "the popover is opened by a click and closed by a key, which only real input reaches",
                  "effect": lambda b, a, k: a == b and not present("agent.popover")})
+
+    # M7 C7.3b: the particle effects and the Effect preview panel.
+    rows.extend(particle_rows(SimpleNamespace(
+        t=t, cmd=cmd, ctx=ctx, mcp=mcp, shown=shown, present=present, cleared=cleared, listed=listed, own_presets=own_presets,
+        base=base, on_page=on_page, slid=slid, typed=typed, clicked=clicked, refused=refused)))
 
     async def back_to_bob():
         await cleared()

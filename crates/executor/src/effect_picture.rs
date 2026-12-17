@@ -55,16 +55,57 @@ impl ViewPicture {
     /// The binary answer (`docs/canvas-format.md` §24.6): little-endian, a header of 40 bytes and the pixels.
     #[must_use]
     pub fn to_bytes(&self, generation: u64) -> Vec<u8> {
-        let mut out = Vec::with_capacity(40 + self.pixels.len());
-        out.extend_from_slice(MAGIC);
-        out.extend_from_slice(&1u32.to_le_bytes());
-        out.extend_from_slice(&generation.to_le_bytes());
-        out.extend_from_slice(&self.document_rev.to_le_bytes());
-        for n in [self.frame, self.width, self.height, 0] {
-            out.extend_from_slice(&n.to_le_bytes());
-        }
-        out.extend_from_slice(&self.pixels);
-        out
+        ttpx(generation, self.document_rev, [self.frame, self.width, self.height, 0], &self.pixels)
+    }
+}
+
+/// A header and its pixels; `numbers`: the frame, the width, the height and the flags.
+fn ttpx(generation: u64, document_rev: u64, numbers: [u32; 4], pixels: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(40 + pixels.len());
+    out.extend_from_slice(MAGIC);
+    out.extend_from_slice(&1u32.to_le_bytes());
+    out.extend_from_slice(&generation.to_le_bytes());
+    out.extend_from_slice(&document_rev.to_le_bytes());
+    for n in numbers {
+        out.extend_from_slice(&n.to_le_bytes());
+    }
+    out.extend_from_slice(pixels);
+    out
+}
+
+/// What the Effect preview panel asks for (`docs/canvas-format.md` §25.9): a frame of the current scene in a size of the
+/// preview.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct KeptRequest {
+    /// The frame, 1 to 100,000.
+    pub frame: i64,
+    /// The size.
+    pub(crate) size: crate::commands::fx_preview::Size,
+}
+
+/// The preview's kept picture of a frame, or that none is kept: RGBA rows, not premultiplied, over the scene's
+/// background.
+#[derive(Debug, Clone)]
+pub struct KeptPicture {
+    /// The document's revision it was read at.
+    pub document_rev: u64,
+    /// The frame.
+    pub frame: u32,
+    /// Pixels across, also of a frame that is not kept.
+    pub width: u32,
+    /// Pixels down.
+    pub height: u32,
+    /// Its pixels.
+    pub pixels: Option<std::sync::Arc<Vec<u8>>>,
+}
+
+impl KeptPicture {
+    /// The binary answer (`docs/canvas-format.md` §25.9).
+    #[must_use]
+    pub fn to_bytes(&self, generation: u64) -> Vec<u8> {
+        let (flags, pixels) = self.pixels.as_ref().map_or((2, [].as_slice()), |p| (1, p.as_slice()));
+        ttpx(generation, self.document_rev, [self.frame, self.width, self.height, flags], pixels)
     }
 }
 

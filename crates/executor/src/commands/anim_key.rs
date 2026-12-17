@@ -493,6 +493,14 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
     let doc = cx.document()?.clone();
     let id = node_id(cx, &p.node_id)?;
     let e = node(&doc, &id)?;
+    // A particle effect's keyframes are its blocks' (06 §3.8.4): no channels, and all values of one together.
+    if e.blocks().is_some() {
+        if let Some(c) = p.channels.iter().flatten().next() {
+            return Err(unsupported(c, e, "a block's keyframe holds all its values together"));
+        }
+        super::fx_block_values::move_key(cx, id.as_str(), p.from_frame, p.to_frame)?;
+        return Ok(KeyMoveResult { node_id: id.as_str().to_owned(), to_frame: p.to_frame, also_changed: None });
+    }
     let mut budget = Budget::new("moving keyframes");
     let data = data_of(&doc, &id, &mut budget)?;
     let from = key_frame(&data, p.from_frame as f64)?;

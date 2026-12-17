@@ -17,6 +17,7 @@ import { TimelinePanel } from '../timeline/TimelinePanel';
 import { CellsPage } from './CellsPage';
 import { ExposureSheetPanel } from '../xsheet/ExposureSheetPanel';
 import { FunctionEditorPanel } from '../functionEditor/FunctionEditorPanel';
+import { EffectPreviewPanel } from './EffectPreviewPanel';
 import { MotionRecordingPanel } from './MotionRecordingPanel';
 import { ColourPanel } from '../colour/ColourPanel';
 import { useRenderProbe } from '../state/renderProbe';
@@ -34,6 +35,7 @@ export function PanelBody({ panelId }: { panelId: string }) {
   if (panelId === 'cells') return <CellsPage />;
   if (panelId === 'functionEditor') return <FunctionEditorPanel />;
   if (panelId === 'motionRecording') return <MotionRecordingPanel />;
+  if (panelId === 'effectPreview') return <EffectPreviewPanel />;
   if (panelId === 'colour') return <ColourPanel />;
   if (info?.view) return <ViewPanel panelId={panelId} />;
   return (

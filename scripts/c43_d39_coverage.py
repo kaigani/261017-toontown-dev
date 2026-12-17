@@ -110,7 +110,9 @@ PEN_SLIDERS = {"minSize": "Minimum size", "maxSize": "Maximum size", "smoothness
 TL_ROW_MENU = {**{f"add.{t}": f"Add {label}" for t, label in (
     ("drawing", "Drawing"), ("annotation", "Annotation"), ("image", "Image"), ("sound", "Sound"), ("media", "Media"),
     ("peg", "Peg"), ("camera", "Camera"), ("skeleton", "Skeleton"), ("colourTransform", "Colour Transform"),
-    ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"))},
+    ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"),
+    # M7 C7.3b.
+    ("particleNature", "Particle Nature"), ("particleImpact", "Particle Impact"))},
     "addParentPeg": "Add Parent Peg", "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
     "arrange.front": "Bring to Front", "arrange.forward": "Bring Forward", "arrange.backward": "Send Backward",
     "arrange.back": "Send to Back", "collapse": "Collapse", "select.parent": "Select Parent",
@@ -181,7 +183,33 @@ FX_NUMBERS = {**{f"mult{c}": f"Multiply {c}" for c in ("Red", "Green", "Blue", "
               "decayHalfLifeFrames": "Half-life", "amplitude": "Amplitude"}
 FX_ANIMATED = set(FX_NUMBERS) - {"opacity", "waveTime", "decayHalfLifeFrames"}
 FX_TYPES = {"colourTransform": "Colour Transform", "clipping": "Clipping", "dropShadow": "Drop Shadow", "blur": "Blur",
-            "shake": "Shake"}
+            "shake": "Shake", "natureParticles": "Particle Nature", "actionParticles": "Particle Impact"}
+#: The element type of an effect type, where the two names differ (M7 C7.3b): the Timeline's items name an element.
+FX_ELEMENTS = {"natureParticles": "particleNature", "actionParticles": "particleImpact"}
+#: M7 C7.3b: a particle effect's page (scripts/c43-d39-bindings.py `particle_rows`), by control suffix: the numbers, with
+#: the name their rows start with; those with keyframes; those that are a field alone; the types; the variants and the
+#: sprite sets that the parity fixture's two blocks offer; the backgrounds; the preview panel's two lists.
+PARTICLE_NUMBERS = {
+    "intensity": "Intensity", "scale": "Scale", "bounciness": "Bounciness", "speedMin": "Min speed", "speedMax": "Max speed",
+    "directionEW": "East-west", "directionNS": "North-south", "directionFB": "Front-back", "maxParticles": "Max objects",
+    "lifetimeFrames": "Lifetime", "areaWidth": "Width", "areaHeight": "Height", "areaDepth": "Depth",
+    "floorLevel": "Floor height", "firstFrame": "First frame", "duration": "Duration",
+    "simulationStart": "Start of simulation"}
+PARTICLE_KEYED = tuple(PARTICLE_NUMBERS)[:8]
+PARTICLE_FIELDS = ("firstFrame", "duration")
+PARTICLE_TYPES = {"natureParticles": {"rain": "Rain", "snow": "Snow", "hail": "Hail", "fog": "Fog", "cloud": "Cloud",
+                                      "eruption": "Eruption"},
+                  "actionParticles": {"shatter": "Shatter", "magic": "Magic", "explosion": "Explosion", "splash": "Splash",
+                                      "fire": "Fire", "celestial": "Celestial"}}
+PARTICLE_VARIANTS = {"glitter": "Glitter", "bubbles": "Bubbles", "radiatingStars": "Radiating Stars",
+                     "spinningStars": "Spinning Stars", "circlingStars": "Circling Stars"}
+PARTICLE_SETS = {"snow": ("snow.flakes", "snow.soft", "snow.driven", "snow.cartoon", "falling.stars", "falling.petals",
+                          "falling.leaves", "falling.sweets", "falling.coins", "falling.confetti", "falling.hearts",
+                          "falling.lights"),
+                 "magic": ("magic.glitter", "magic.bubbles", "magic.stars", "celestial.light")}
+PARTICLE_BACKGROUNDS = {"transparent": "Transparent", "darkSkyGradient": "Dark sky", "lightSkyGradient": "Light sky"}
+PREVIEW_RANGES = {"single": "Current frame", "playbackRange": "Playback range", "fromCurrent": "From current frame"}
+PREVIEW_SIZES = {"full": "Full", "half": "Half", "quarter": "Quarter"}
 FX_CHOICES = {"axis": ("Axis", {"x": "EW", "y": "NS", "xy": "EW and NS", "z": "FB", "xyz": "EW, NS and FB"}),
               "parentColourTransformMode": ("Parent colour transform", {
                   "drawingsOnly": "Drawings only", "drawingsAndShadow": "Drawings and shadow", "shadowOnly": "Shadow only"})}
@@ -381,8 +409,8 @@ COVERAGE: dict[str, dict] = {
     "timeline.add.peg": {"rows": ["Timeline › toolbar Peg"]},
     **{f"timeline.addMenu.timeline.addMenu.{i}": {"rows": [f"Timeline › toolbar Add › {label}"]}
        for i, label in TL_ADD_TYPES.items()},
-    **{f"timeline.addEffectMenu.timeline.addEffectMenu.{i}": {"rows": [f"Timeline › toolbar Effect › {label}"]}
-       for i, label in FX_TYPES.items()},
+    **{f"timeline.addEffectMenu.timeline.addEffectMenu.{FX_ELEMENTS.get(i, i)}": {
+        "rows": [f"Timeline › toolbar Effect › {label}"]} for i, label in FX_TYPES.items()},
     "timeline.addParentPeg": {"rows": ["Timeline › toolbar Parent Peg"]},
     "timeline.solo": {"rows": ["Timeline › toolbar Solo"]},
     "timeline.showAll": {"rows": ["Timeline › toolbar Show All"]},
@@ -635,6 +663,49 @@ COVERAGE: dict[str, dict] = {
     "timeline.rowMenu.timeline.row.removeEffectKey": {"rows": ["Timeline row menu › Remove Keyframe (an effect)"]},
     "timeline.rowMenu.timeline.row.functionEditor": {"rows": ["Timeline row menu › Function Editor (an effect)"]},
     "timeline.rowMenu.timeline.row.effectParameters": {"rows": ["Timeline row menu › Show Effect Parameters"]},
+    # M7 C7.3b: a particle effect's page, its blocks on the Timeline and the Effect preview panel
+    # (c43-d39-bindings.py `particle_rows`, the effects family's).
+    **{f"properties.effect.{p}": {"rows": [f"Particle page › {label} (typed)"]} for p, label in PARTICLE_NUMBERS.items()},
+    "properties.effect.maxParticles": {"rows": ["Particle page › Max objects (typed)",
+                                                "Particle page › Max objects (over the type's greatest)"]},
+    "properties.effect.lifetimeFrames": {"rows": ["Particle page › Lifetime (typed)", "Particle page › Lifetime (unlimited)"]},
+    **{f"properties.effect.{p}.slider": {"rows": [f"Particle page › {label} (slider)"]} for p, label in PARTICLE_NUMBERS.items()
+       if p not in PARTICLE_FIELDS},
+    "properties.effect.maxParticles.slider": {"rows": ["Particle page › Max objects (slider)",
+                                                       "Particle page › Max objects (slider, Escape)"]},
+    **{f"properties.effect.{p}.function": {"rows": ["Particle page › the function editor buttons, disabled, and why"]}
+       for p in PARTICLE_KEYED},
+    **{f"properties.effect.type.{p}": {"rows": [f"Particle page › type {label}"]}
+       for types in PARTICLE_TYPES.values() for p, label in types.items()},
+    "properties.effect.variant": {"rows": [f"Particle page › variant {label}" for label in PARTICLE_VARIANTS.values()]},
+    **{f"properties.effect.variant.{p}": {"rows": [f"Particle page › variant {label}"]} for p, label in PARTICLE_VARIANTS.items()},
+    "properties.effect.spriteSetId": {"rows": [f"Particle page › sprite set {s}" for ids in PARTICLE_SETS.values() for s in ids]},
+    **{f"properties.effect.spriteSetId.builtin.sprites.{s}": {"rows": [f"Particle page › sprite set {s}"]}
+       for ids in PARTICLE_SETS.values() for s in ids},
+    "properties.effect.background": {"rows": [f"Particle page › background {label}" for label in PARTICLE_BACKGROUNDS.values()]},
+    **{f"properties.effect.background.{p}": {"rows": [f"Particle page › background {label}"]}
+       for p, label in PARTICLE_BACKGROUNDS.items()},
+    "properties.effect.fade": {"rows": ["Particle page › Fade"]},
+    "properties.effect.seed": {"rows": ["Particle page › Seed (typed)"]},
+    "properties.effect.seed.new": {"rows": ["Particle page › New Seed"]},
+    "properties.effect.reset": {"rows": ["Particle page › Reset to Defaults"]},
+    "properties.effect.block.previous": {"rows": ["Particle page › Previous block"]},
+    "properties.effect.block.next": {"rows": ["Particle page › Next block"]},
+    "properties.effect.block.add": {"rows": ["Particle page › Split Block Here", "Particle page › Add Block"]},
+    "properties.effect.block.remove": {"rows": ["Particle page › Remove Block"]},
+    "properties.effect.presets.builtin.*": {"rows": ["Particle page › a preset (click)", "Particle page › a preset of another type"]},
+    "properties.effect.openPreview": {"rows": ["Effect page › Effect Preview"]},
+    **{f"timeline.{m}Menu.timeline.{m}.{i}": {"rows": [f"Timeline {m} menu › {label}"]} for m in ("row", "cell")
+       for i, label in (("splitBlock", "Split Block Here"), ("removeBlock", "Remove Block"))},
+    "tab.effectPreview.hide": {"rows": ["Effect preview › its tab's close"]},
+    "effectPreview.render": {"rows": ["Effect preview › Render"]},
+    "effectPreview.stop": {"rows": ["Effect preview › Stop"]},
+    "effectPreview.clear": {"rows": ["Effect preview › Clear Cache"]},
+    "effectPreview.follow": {"rows": ["Effect preview › Follow current frame"]},
+    "effectPreview.range": {"rows": [f"Effect preview › frames: {label}" for label in PREVIEW_RANGES.values()]},
+    **{f"effectPreview.range.{p}": {"rows": [f"Effect preview › frames: {label}"]} for p, label in PREVIEW_RANGES.items()},
+    "effectPreview.size": {"rows": [f"Effect preview › size: {label}" for label in PREVIEW_SIZES.values()]},
+    **{f"effectPreview.size.{p}": {"rows": [f"Effect preview › size: {label}"]} for p, label in PREVIEW_SIZES.items()},
     **{f"preferences.renderer.{n}": {"rows": [f"Preferences › Display › {n}"]} for n in (
         "overlayBuffering", "finalHighQualityTextures", "finalTextureCacheMB", "previewCacheMB")},
 }
@@ -658,6 +729,8 @@ NUMERIC: dict[str, str] = {
     **{f"properties.effect.{p}": f"Effect page › {label}" for p, label in FX_NUMBERS.items()},
     "properties.effect.transform.skew": "Effect page › Skew",
     "properties.effect.loops": "Effect page › Loops",
+    **{f"properties.effect.{p}": f"Particle page › {label}" for p, label in PARTICLE_NUMBERS.items()},
+    "properties.effect.seed": "Particle page › Seed",
     **{f"preferences.renderer.{n}": f"Preferences › Display › {n}" for n in ("finalTextureCacheMB", "previewCacheMB")},
 }
 REFUSALS = ("invalid", "out of range")

@@ -21,11 +21,17 @@ mod c73b_carried;
 mod c73b_corpus;
 #[path = "c73b/far.rs"]
 mod c73b_far;
+#[path = "c73b/page.rs"]
+mod c73b_page;
 #[path = "c73b/places.rs"]
 mod c73b_places;
+#[path = "c73b/preview.rs"]
+mod c73b_preview;
 #[path = "c73b/reach.rs"]
 mod c73b_reach;
 #[path = "c73b/sprites.rs"]
 mod c73b_sprites;
+#[path = "c73b/timeline.rs"]
+mod c73b_timeline;
 #[path = "c73b/swarm.rs"]
 mod swarm;

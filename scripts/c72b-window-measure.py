@@ -90,7 +90,7 @@ MOVE = r"""(async (view, value) => {
   });
   try { await raw('fx_preview', { json: JSON.stringify({ value, generation: was.generation }) }); } catch (e) { return { error: JSON.stringify(e) }; }
   const answered = performance.now() - t0;
-  window.dispatchEvent(new Event('tt-effect-held'));
+  window.dispatchEvent(new CustomEvent('tt-effect-held', { detail: { newest: true } }));
   const ms = await drawn;
   return ms === null ? { error: 'no frame drew the move' } : { ms, answered };
 })"""
@@ -145,7 +145,7 @@ REDRAW = r"""(async (view, effectId, param, values, ms) => {
   let i = 0;
   while (performance.now() < until) {
     if (param) await raw('fx_preview', { json: JSON.stringify({ value: { effectId, frame: 4, values: { [param]: values[i++ % values.length] } }, generation }) });
-    window.dispatchEvent(new Event('tt-effect-held'));
+    window.dispatchEvent(new CustomEvent('tt-effect-held', { detail: { newest: true } }));
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
   on = false;
@@ -280,7 +280,7 @@ async def session(endpoint: str, token: str, moves: int) -> dict:
                         raise RuntimeError(f"{name}: {r['error'][:300]}")
                     got.append(r)
                 row["move"], row["moveAnswer"] = stats([r["ms"] for r in got]), stats([r["answered"] for r in got])
-                page.js("window.__TAURI_INTERNALS__.invoke('fx_preview', { json: JSON.stringify({ value: null, generation: %s }) }).then(() => { window.dispatchEvent(new Event('tt-effect-held')); return true; })"
+                page.js("window.__TAURI_INTERNALS__.invoke('fx_preview', { json: JSON.stringify({ value: null, generation: %s }) }).then(() => { window.dispatchEvent(new CustomEvent('tt-effect-held', { detail: { newest: true } })); return true; })"
                         % json.dumps(summary().get("generation")))
             out["cases"][name] = row
             for _ in range((await cmd("edit.history.get", {}))["position"] - start):

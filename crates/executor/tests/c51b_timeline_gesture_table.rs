@@ -150,6 +150,15 @@ fn the_timeline_gesture_table_is_the_interpreters_both_ways() {
         fx.timing_replay(Origin::User, layout("layers"), drag, true).unwrap();
     }
 
+    // M7 C7.3b (design note `M7-design-particles-window.md` §7): the line between two blocks of a particle effect.
+    let snow = fixture();
+    let effect = ok(&snow, "fx.create", json!({"type": "natureParticles", "startFrame": 1, "duration": 24}));
+    let effect = effect["effectIds"][0].as_str().unwrap().to_owned();
+    ok(&snow, "fx.block.add", json!({"effectId": effect, "frame": 13}));
+    let there = visible(&snow).iter().position(|r| r["elementId"] == effect.as_str()).unwrap();
+    let line = json!({"x": 192.0, "y": (there as f64 + 0.5) * 22.0});
+    add("tracks:blockEdge", commands_of(&snow, "tracks", json!([line, at(there, 17, 0.5, &[])])));
+
     let seen: BTreeSet<&str> = produced.keys().copied().collect();
     let listed_rows: BTreeSet<&str> = rows.keys().map(String::as_str).collect();
     assert_eq!(seen, listed_rows, "the battery covers the table's rows");

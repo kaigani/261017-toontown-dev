@@ -606,6 +606,24 @@ pub async fn canvas_picture(app: AppHandle, json: String) -> Result<Response, St
     answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
+/// The effect preview's kept picture of a frame of the current scene (TTPX with flags, `docs/canvas-format.md` §25.9; M7
+/// design note 7 §8): `{frame, size}`. Nothing is rendered for it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `project.none`, `fx.previewSizeUnavailable`, `command.timeout`.
+#[tauri::command]
+pub async fn preview_picture(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: tt_executor::KeptRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        let generation = host.generation();
+        host.exec().preview_picture(req).map(|p| p.to_bytes(generation))
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
 /// The places of the particles a Camera view shows (TTPP, `docs/canvas-format.md` §25.2; M7 design note 7 §3):
 /// `{viewId, stamps, opening, generation}`, the stamps of one scene answer's particle draws with that answer's `opening`
 /// and `generation`. A newer request of the view ends an older one.
@@ -1041,6 +1059,16 @@ pub async fn record_dots(app: AppHandle, json: String) -> Result<Response, Strin
 #[tauri::command]
 pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, String> {
     window_read(app, json, |h, r| h.motion_points(r)).await
+}
+
+/// The page of a particle effect (M7 C7.3b, design note 7 §6.1): the block at a frame with its values, with the window's
+/// generation.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the read's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn effect_page(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.effect_page(r)).await
 }
 
 /// Event name of the relay that asks for a Properties page.

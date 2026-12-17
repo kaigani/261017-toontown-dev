@@ -236,6 +236,18 @@ pub(crate) fn live_count(cx: &Cx, open: &Open, frame: i64) -> Result<usize, Comm
     if open.block()?.shows(frame) { Ok(simulated(cx, open, frame)?.len()) } else { Ok(0) }
 }
 
+/// The same without a step: `None` where the state is not kept.
+///
+/// # Errors
+/// Those of reading the block's artwork.
+pub(crate) fn count_kept(cx: &Cx, open: &Open, frame: i64) -> Result<Option<usize>, CommandError> {
+    let doc = cx.document()?;
+    let node = doc.scenes().find_map(|s| tt_anim::hierarchy::find(s.tree(), &open.effect));
+    let of = particles::of_block(doc, element(doc, &open.effect)?, node, open.block()?, open.at);
+    let Some((input, sprites)) = of.filter(|_| open.block().is_ok_and(|b| b.shows(frame))) else { return Ok(Some(0)) };
+    particles::count_kept(doc, &cx.planar_cache(), &sprites, &input, i32::try_from(frame).unwrap_or(i32::MAX))
+}
+
 /// A particle's number in its block: each group's births are numbered for themselves, at most eight groups a type.
 fn index(p: &Place) -> u64 {
     p.number.saturating_mul(8).saturating_add(u64::from(p.group))
@@ -301,7 +313,7 @@ pub(crate) struct SetList {
     label = "List built-in sprite sets",
     scopes = [read],
     example(title = "The sprite sets for snow", params = r#"{"particleType": "snow"}"#),
-    agent_only = "agents choose a block's `spriteSetId` (06 §8.1 item 3); the window offers the sets in C7.3b",
+    gui = "Properties: a particle effect's sprite set (06 §3.8.3; M7 C7.3b)",
 )]
 pub(crate) fn fx_sprite_set_list(_cx: &mut Cx, p: SetListParams) -> Result<SetList, CommandError> {
     let ty =
@@ -357,7 +369,7 @@ pub(crate) struct SetOut {
     label = "Sprite-set details and variant thumbnails",
     scopes = [read],
     example(title = "The pictures of the snowflakes set", params = r#"{"spriteSetId": "builtin.sprites.snow.flakes"}"#),
-    agent_only = "agents look at a set before they choose it (06 §8.1 item 3); the window offers the sets in C7.3b",
+    agent_only = "agents look at a set before they choose it (06 §8.1 item 3); the window offers the sets by name",
 )]
 pub(crate) fn fx_sprite_set_get(cx: &mut Cx, p: SetGetParams) -> Result<SetOut, CommandError> {
     let set = sprites::set(&p.sprite_set_id).ok_or_else(|| {

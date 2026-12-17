@@ -24,7 +24,8 @@ use super::render_list::{Overrides, Request};
 use super::timeline::{effective_range, length_of};
 use super::timing::{element, err};
 use crate::cx::{Cx, no_project};
-use crate::jobs::JobProgress;
+use crate::effect_picture::{KeptPicture, KeptRequest};
+use crate::jobs::{JobProgress, JobRecord};
 use crate::preview_cache::{Key, Picture, Reach, SharedPreviews, Ticket, lock};
 use crate::session::Session;
 
@@ -141,6 +142,9 @@ pub(crate) fn fx_preview_options_set(cx: &mut Cx, p: OptionsParams) -> Result<Pr
     };
     if now != was {
         cx.ui_mut().drawing_mut().effect_preview = now;
+        // The panel follows a change by any caller. Its own notice: no declared event says it (D-57), and a notice of
+        // the shell reaches no agent, who reads `fx.preview.options.get`.
+        cx.emit("shell.effectPreview", json!(now));
     }
     Ok(now)
 }
@@ -162,7 +166,7 @@ pub(crate) struct Opened {
     scopes = [ui],
     needs_project,
     example(title = "Show the effect preview", params = "{}"),
-    gui = "Window menu: Effect Preview (06 §5.2; M7 C7.3b)",
+    gui = "Properties: an effect's page, Effect Preview (06 §5.2; M7 C7.3b)",
 )]
 pub(crate) fn fx_preview_open(cx: &mut Cx, _p: NoParams) -> Result<Opened, CommandError> {
     cx.ui_mut().set_panel(PANEL, Some(true), None, true, None)?;
@@ -270,9 +274,16 @@ fn budget(options: &RendererOptions) -> u64 {
     u64::from(options.preview_cache_mb) * MB
 }
 
+/// The jobs that have not ended, the stopped ones too.
+fn unfinished(s: &Session) -> Vec<JobRecord> {
+    let mut jobs = s.jobs.list(None, None);
+    jobs.retain(|j| j.command_id == RENDER && !j.state.is_final());
+    jobs
+}
+
 /// The job that renders now.
 fn running(s: &Session) -> Option<String> {
-    s.jobs.list(None, None).into_iter().find(|j| j.command_id == RENDER && j.cancellable).map(|j| j.job_id)
+    unfinished(s).into_iter().find(|j| j.cancellable).map(|j| j.job_id)
 }
 
 #[command(
@@ -626,6 +637,17 @@ pub(crate) struct Cached {
     size: Size,
 }
 
+/// What a size is in pixels.
+#[derive(Debug, Serialize, JsonSchema)]
+pub(crate) struct Pixels {
+    /// The size.
+    size: Size,
+    /// Pixels across, of the project's camera.
+    width: u32,
+    /// Pixels down.
+    height: u32,
+}
+
 /// `fx.preview.status.get`.
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -635,6 +657,14 @@ pub(crate) struct Status {
     /// That job (`job.list` gives its progress to the session that started it).
     #[serde(skip_serializing_if = "Option::is_none")]
     job_id: Option<String>,
+    /// What that job does, such as "frame 12 of 96".
+    #[serde(skip_serializing_if = "Option::is_none")]
+    step: Option<String>,
+    /// How much of it is done, 0 to 1.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    progress: Option<f64>,
+    /// Whether a job that was stopped has not ended yet.
+    stopping: bool,
     /// What the kept frames of every scene hold.
     #[serde(rename = "cacheUsedMB")]
     cache_used_mb: f64,
@@ -645,6 +675,8 @@ pub(crate) struct Status {
     used_percent: f64,
     /// The kept frames of the current scene, by size and frame.
     cached_frames: Vec<Cached>,
+    /// The sizes in pixels. One that is missing cannot be rendered: it is too large, for a picture or for the cache.
+    sizes: Vec<Pixels>,
 }
 
 #[command(
@@ -659,14 +691,24 @@ pub(crate) struct Status {
 pub(crate) fn fx_preview_status_get(cx: &mut Cx, _p: NoParams) -> Result<Status, CommandError> {
     let scene = render::scene_param(cx, None).ok();
     let generation = cx.project()?.generation;
-    let budget_mb = cx.ui().drawing().renderer.preview_cache_mb;
-    let job_id = running(cx.session());
+    let options = cx.ui().drawing().renderer;
+    let budget_mb = options.preview_cache_mb;
+    let sizes = [Size::Quarter, Size::Half, Size::Full].into_iter().filter_map(|size| {
+        let (width, height) = pixels(cx.document().ok()?, size, &options).ok()?;
+        Some(Pixels { size, width, height })
+    });
+    let sizes = sizes.collect();
+    let (renders, stops): (Vec<_>, Vec<_>) = unfinished(cx.session()).into_iter().partition(|j| j.cancellable);
+    let job = renders.into_iter().next();
     let mut previews = lock(&cx.session().previews);
     let previews = previews.of(generation);
     let used = previews.as_ref().map_or(0, |p| p.bytes());
     Ok(Status {
-        rendering: job_id.is_some(),
-        job_id,
+        rendering: job.is_some(),
+        step: job.as_ref().map(|j| j.message.clone()).filter(|m| !m.is_empty()),
+        progress: job.as_ref().map(|j| j.progress),
+        job_id: job.map(|j| j.job_id),
+        stopping: !stops.is_empty(),
         cache_used_mb: megabytes(used),
         cache_budget_mb: budget_mb,
         used_percent: (used as f64 / (f64::from(budget_mb) * MB as f64) * 1000.0).round() / 10.0,
@@ -677,6 +719,7 @@ pub(crate) fn fx_preview_status_get(cx: &mut Cx, _p: NoParams) -> Result<Status,
             .into_iter()
             .map(|(size, frame)| Cached { frame, size })
             .collect(),
+        sizes,
     })
 }
 
@@ -713,7 +756,7 @@ pub(crate) struct FrameOut {
     scopes = [read],
     needs_project,
     example(title = "Frame 1 as it was rendered, if it was", params = r#"{"frame": 1, "size": "quarter"}"#),
-    gui = "Effect preview panel: the picture (06 §5.2; M7 C7.3b)",
+    agent_only = "the panel reads the same kept picture unencoded, so that it follows playback (06 §5.2; host read `preview_picture`)",
 )]
 pub(crate) fn fx_preview_frame_get(cx: &mut Cx, p: FrameParams) -> Result<FrameOut, CommandError> {
     if let Some(f) = p.frame {
@@ -722,20 +765,34 @@ pub(crate) fn fx_preview_frame_get(cx: &mut Cx, p: FrameParams) -> Result<FrameO
     cx.read_off(move |cx| kept_frame(cx, &p))
 }
 
-fn kept_frame(cx: &Cx, p: &FrameParams) -> Result<FrameOut, CommandError> {
-    let scene = render::scene_param(cx, None)?;
-    let frame = render::frame_param(cx, p.frame.and_then(|f| u32::try_from(f).ok()))?;
-    let size = p.size.unwrap_or(cx.ui().drawing().effect_preview.size);
-    let generation = cx.project()?.generation;
+/// The kept picture of a frame of the current scene; without pixels, that none is kept.
+///
+/// # Errors
+/// `project.none`; the frame's range; `fx.previewSizeUnavailable`.
+pub(crate) fn kept_picture(cx: &Cx, r: &KeptRequest) -> Result<KeptPicture, CommandError> {
+    ranged("frame", r.frame, FRAMES)?;
+    let (scene, size) = (render::scene_param(cx, None)?, r.size);
+    let frame = render::frame_param(cx, u32::try_from(r.frame).ok())?;
+    let p = cx.project()?;
+    let (document_rev, generation) = (p.doc.document_rev(), p.generation);
     let found = lock(&cx.session().previews).of(generation).and_then(|p| p.get(&Key { scene, size, frame }));
-    let Some(picture) = found else {
-        let (width, height) = pixels(cx.document()?, size, &cx.ui().drawing().renderer)?;
-        return Ok(FrameOut { cached: false, width, height, png: None });
-    };
-    let (width, height) = (picture.width, picture.height);
+    Ok(match found {
+        Some(p) => KeptPicture { document_rev, frame, width: p.width, height: p.height, pixels: Some(p.pixels) },
+        None => {
+            let (width, height) = pixels(&p.doc, size, &cx.ui().drawing().renderer)?;
+            KeptPicture { document_rev, frame, width, height, pixels: None }
+        }
+    })
+}
+
+fn kept_frame(cx: &Cx, p: &FrameParams) -> Result<FrameOut, CommandError> {
+    let size = p.size.unwrap_or(cx.ui().drawing().effect_preview.size);
+    let frame = render::frame_param(cx, p.frame.and_then(|f| u32::try_from(f).ok()))?;
+    let KeptPicture { width, height, pixels, .. } = kept_picture(cx, &KeptRequest { frame: i64::from(frame), size })?;
+    let Some(picture) = pixels else { return Ok(FrameOut { cached: false, width, height, png: None }) };
     render::inline_side(cx, width, height).map_err(smaller)?;
-    let png = tt_render::encode_png(&picture.pixels, width, height)
-        .map_err(|e| err("render.failed", e.to_string(), json!({})))?;
+    let png =
+        tt_render::encode_png(&picture, width, height).map_err(|e| err("render.failed", e.to_string(), json!({})))?;
     render::observe_cancel()?;
     let (side, max_bytes) = render::inline_limits(cx);
     if png.len() as u64 > max_bytes {

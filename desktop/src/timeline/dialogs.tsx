@@ -213,8 +213,8 @@ export function NewElementsDialog(props: {
           }}
         >
           {ADD_TYPES.map((t) => (
-            <option key={t.type} value={t.type} disabled={t.owner !== undefined}>
-              {t.owner ? `${t.label} (arrives with ${t.owner})` : t.label}
+            <option key={t.type} value={t.type}>
+              {t.label}
             </option>
           ))}
         </select>

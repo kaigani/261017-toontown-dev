@@ -14,6 +14,7 @@ import { openTimelineDialog } from '../timeline/dialogOpen';
 import { judgeForm, shownForm } from './editorForm';
 import { effectLayoutRows, layoutEffects, TYPES } from './effectLayout';
 import { cutWords, layoutProblems, type LayoutProblem, sideways } from './layoutRules';
+import { layoutParticles, particleLayoutRows } from './particleLayout';
 import { layoutElements, propertiesLayoutRows } from './propertiesLayout';
 import { el, pause, until } from './waiting';
 
@@ -253,6 +254,7 @@ async function runChecks(
 
   const effectTools = { run, row, click, gone, settled, layoutProblems, actions };
   const effects = await layoutEffects(effectTools);
+  const particles = await layoutParticles(effectTools);
   const skeletonId = await run('anim.skeleton.create', {}).then((r) => String(r['skeletonId']));
   const elements = await layoutElements(
     effectTools,
@@ -319,6 +321,7 @@ async function runChecks(
     await chooser(`Properties, a skeleton's bone colour${at}`, BONE_COLOUR);
     await effectLayoutRows(effectTools, effects, at);
     await propertiesLayoutRows(effectTools, elements, at);
+    await particleLayoutRows(effectTools, host.engine, particles, at);
     // The skeleton again: the floating panel below shows its page.
     await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });

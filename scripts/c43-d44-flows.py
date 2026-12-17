@@ -2450,6 +2450,17 @@ def effects_flows(t: Flows) -> list:
             raise RuntimeError("the preset grid does not show the fixture's preset")
         await asyncio.sleep(0.5)
 
+    async def block_base(ctx):
+        """M7 C7.3b: a particle effect's page, whose grid saves its block (06 §3.8.5)."""
+        await base(ctx)
+        made = await cmd("fx.create", {"type": "natureParticles", "name": "D44 Snow", "startFrame": 1, "duration": 24})
+        ctx["fx"] = (made.get("effectIds") or [None])[0]
+        ctx["blk"] = (await cmd("fx.block.get", {"effectId": ctx["fx"], "frame": 1}))["id"]
+        await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 1})
+        if not await t.wait_for("properties.effect.block.place"):
+            raise RuntimeError("the particle effect's page is not shown")
+        await asyncio.sleep(0.5)
+
     async def state(_ctx):
         out = {}
         for i, name in (await presets()).items():
@@ -2508,7 +2519,7 @@ def effects_flows(t: Flows) -> list:
         type_text(text)
         await asyncio.sleep(0.3)
 
-    def prompt_row(name, dialog, command, open_, text, want, effect, choice, button, suffix=None):
+    def prompt_row(name, dialog, command, open_, text, want, effect, choice, button, suffix=None, start=base):
         async def flow(ctx):
             how = await open_(ctx)
             await typed(dialog, text)
@@ -2517,7 +2528,7 @@ def effects_flows(t: Flows) -> list:
             ctx["open"] = t.exists(dialog)
             return f"{how}, {text!r} typed, a real click on {button}"
         rows.append({"name": f"{name} › {suffix or button}", "spec": f"06 §3.7; {spec_line(command)}",
-                     "path": ["Properties", "Presets", name], "choice": button, "setup": base, "state": state, "flow": flow,
+                     "path": ["Properties", "Presets", name], "choice": button, "setup": start, "state": state, "flow": flow,
                      "expect": (lambda ctx: [(command, want(ctx), [])]) if choice == "submit" else (lambda ctx: []),
                      "effect": lambda b, a, ctx: not ctx.get("open") and (effect(b, a, ctx) if choice == "submit" else a == b)})
 
@@ -2549,6 +2560,11 @@ def effects_flows(t: Flows) -> list:
     prompt_row(*save, from_button, "D44 New", new, one_more, "submit", "OK")
     prompt_row(*save, from_button, "D44 New", new, one_more, "cancel", "Cancel")
     prompt_row(*save, from_menu, "D44 New", new, one_more, "submit", "OK", suffix="from the presets menu")
+    # M7 C7.3b: a particle block's.
+    of_block = lambda ctx: {"effectId": ctx["fx"], "blockId": ctx["blk"], "name": "D44 New"}  # noqa: E731
+    saved_block = lambda b, a, ctx: one_more(b, a, ctx) and any(  # noqa: E731
+        v[0] == "D44 New" and '"snow"' in v[1] for v in a.values())
+    prompt_row(*save, from_button, "D44 New", of_block, saved_block, "submit", "OK", suffix="from a particle block", start=block_base)
     long_name = "D44 " + "x" * 60
     refused_row(*save, from_button, long_name, lambda ctx: {"effectId": ctx["fx"], "name": long_name})
 

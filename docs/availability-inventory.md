@@ -198,6 +198,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.move` | `anim.keyExists` | parameter | a key exists at the frame the caller names |  |
 | `anim.key.move` | `anim.notFound` | parameter | the node or key the caller names does not exist |  |
 | `anim.key.move` | `arg.invalid` | unreachable | only a call that gives an effect's whole parameter a key returns it (`fx_keyframes::complete`), and this one gives none |  |
+| `anim.key.move` | `cell.frameOutOfRange` | unreachable | a keyframe's move moves no block |  |
+| `anim.key.move` | `doc.unknownValue` | parameter | the block at the frame the caller names is of a particle type this version does not know |  |
+| `anim.key.move` | `element.notFound` | unreachable | the node was found before its blocks are read |  |
+| `anim.key.move` | `fx.notFound` | unreachable | only a node with blocks is moved this way, and the caller names no block |  |
+| `anim.key.move` | `fx.wrongType` | unreachable | only a node with blocks is moved this way |  |
 | `anim.key.remove` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.key.remove` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -1572,13 +1577,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preset.rename` | `fx.particleTypeInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
 | `fx.preset.rename` | `fx.spriteSetIncompatible` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
 | `fx.preset.rename` | `fx.variantInvalid` | unreachable | only a fault of the program's own preset table returns it, and `c73_particles` reads every row of the table |  |
-| `fx.preview.frame.get` | `arg.invalid` | unreachable | the picture's scale is one of three constants and its background the scene's |  |
-| `fx.preview.frame.get` | `fx.previewSizeUnavailable` | parameter | one picture of the size the caller asks for is larger than the preview cache |  |
-| `fx.preview.frame.get` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
-| `fx.preview.frame.get` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
-| `fx.preview.frame.get` | `render.frameInvalid` | unreachable | a frame the caller gives is checked before it, and the current frame is always 1 to 100000 |  |
-| `fx.preview.frame.get` | `render.inlineTooLarge` | parameter | the size the caller asks for is over the caller's inline limit |  |
-| `fx.preview.frame.get` | `render.noScene` | unreachable | a project always has a scene: it is created with one, and no implemented command deletes one |  |
 | `fx.preview.render` | `anim.notFound` | execution | the job's: an invariant of the evaluation failed while a frame was rendered |  |
 | `fx.preview.render` | `arg.invalid` | unreachable | the picture's scale is one of three constants and its background the scene's |  |
 | `fx.preview.render` | `fx.previewSizeUnavailable` | parameter | one picture of the size the caller asks for is larger than the preview cache |  |
@@ -1589,6 +1587,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.preview.render` | `render.frameInvalid` | unreachable | the current frame is always 1 to 100000 |  |
 | `fx.preview.render` | `render.noCamera` | execution | the job's: the scene shows through no camera (a project keeps one: no command deletes the last) |  |
 | `fx.preview.render` | `render.noScene` | unreachable | a project always has a scene: it is created with one, and no implemented command deletes one |  |
+| `fx.preview.status.get` | `arg.invalid` | unreachable | the picture's scale is one of three constants |  |
+| `fx.preview.status.get` | `fx.previewSizeUnavailable` | unreachable | a size that cannot be rendered is left out of the answer's list |  |
 | `fx.preview.status.get` | `render.noScene` | unreachable | a project always has a scene: it is created with one, and no implemented command deletes one |  |
 | `fx.preview.stop` | `job.notFound` | unreachable | the job stopped was read from the job table in the same call; another id answers stopped: false |  |
 | `fx.renderer.options.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
@@ -1615,6 +1615,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.renderer.options.set` | `fx.valueAboveMaximum` | parameter | a value the caller gives is out of its range |  |
 | `fx.renderer.options.set` | `fx.valueBelowMinimum` | parameter | a value the caller gives is out of its range |  |
 | `fx.types.get` | `fx.particleTypeInvalid` | parameter | the effect type the caller names has no such particle type |  |
+| `fx.spriteSet.list` | `fx.particleTypeInvalid` | parameter | no particle type has the name the caller gives |  |
 | `keymap.remove` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `keymap.set` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `tool.pencil.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |

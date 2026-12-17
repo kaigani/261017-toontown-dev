@@ -32,6 +32,7 @@ import {
   type EffectValues,
 } from './effectModel';
 import { EffectSlider } from './EffectSlider';
+import { KeyframeRow } from './KeyframeRow';
 import { PresetGrid } from './PresetGrid';
 import { useSliding } from './useSliding';
 
@@ -353,27 +354,10 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
     else groups.push({ name, rows: [row] });
   }
 
-  const before = effect.keyframes.filter((f) => f < frame).pop();
-  const after = effect.keyframes.find((f) => f > frame);
+  const before = effect.keyframes.filter((f) => f < frame).pop() ?? null;
+  const after = effect.keyframes.find((f) => f > frame) ?? null;
   const keyFacts = availability({ commandId: keyCommand, params: keyAsked });
   const keyWhy = inside ? keyFacts?.reason : 'The current frame is outside the effect.';
-  const step = (id: string, label: string, text: string, to: number | undefined) => (
-    <button
-      type="button"
-      disabled={to === undefined}
-      title={to === undefined ? `${label}: there is none.` : `${label}: frame ${String(to)}`}
-      aria-label={label}
-      data-tt-role="button"
-      data-tt-id={`${PREFIX}.${id}`}
-      data-tt-command="timeline.currentFrame.set"
-      data-tt-params={JSON.stringify({ frame: to ?? frame })}
-      onClick={() => {
-        if (to !== undefined) void actions.perform('timeline.currentFrame.set', { frame: to });
-      }}
-    >
-      {text}
-    </button>
-  );
   const loopFacts = availability({ commandId: 'anim.loop.set', params: { nodeId: effectId } });
   const shadow = type === 'dropShadow' ? shadowParts(values['transform']) : null;
   const resetParams = { effectId, reset: true };
@@ -387,28 +371,17 @@ export function EffectFields({ effectId, type, frame }: { effectId: string; type
         </p>
       )}
       {animates && (
-        <div className="effect-keys" data-tt-role="group" data-tt-id={`${PREFIX}.keys`}>
-          {step('key.previous', 'Previous keyframe', '‹', before)}
-          <button
-            type="button"
-            aria-pressed={isKeyframe}
-            disabled={!inside || !enabledIn(keyFacts)}
-            {...(keyWhy ? { title: keyWhy } : {})}
-            data-tt-role="button"
-            data-tt-id={`${PREFIX}.key`}
-            data-tt-command={keyCommand}
-            data-tt-params={JSON.stringify(keyParams)}
-            onClick={() => {
-              void actions.perform(keyCommand, keyParams);
-            }}
-          >
-            {isKeyframe ? 'Remove Keyframe' : 'Add Keyframe'}
-          </button>
-          {step('key.next', 'Next keyframe', '›', after)}
-          <small data-tt-role="text" data-tt-id={`${PREFIX}.keyMode`}>
-            {keyModeText(effect.animated, isKeyframe)}
-          </small>
-        </div>
+        <KeyframeRow
+          frame={frame}
+          before={before}
+          after={after}
+          isKeyframe={isKeyframe}
+          disabled={!inside || !enabledIn(keyFacts)}
+          reason={keyWhy}
+          command={keyCommand}
+          params={keyParams}
+          text={keyModeText(effect.animated, isKeyframe)}
+        />
       )}
       {groups.map((g) =>
         g.name === null ? (
