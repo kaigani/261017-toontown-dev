@@ -350,6 +350,11 @@ export class CanvasModel {
     }
   }
 
+  /** A scene answer is asked for, or is to be: what is shown may be older than the engine's. */
+  get asking(): boolean {
+    return this.dirty || this.sceneInFlight;
+  }
+
   /** An engine event arrived: the composition may have changed. */
   markDirty(): void {
     this.dirty = true;

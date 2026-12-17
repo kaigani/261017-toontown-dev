@@ -2,6 +2,7 @@
 Camera view holds while the button is down against what it shows after the release, on pixels, with effects.
 
 Usage: python scripts/c72b-held-views.py <toontown binary, absolute> <out dir> [--backend webgl2|webgpu] [--case NAME]
+       [--fallback]
        python scripts/c72b-held-views.py --recheck <out dir>   (the judgements again from a run's captures)
 
 Windows only: a real press, drag and release, the press held while the view is captured (a workstation receipt). Both
@@ -25,6 +26,11 @@ the release once the view rests. Judged, the largest difference in a channel:
 - **moved**: the control. The picture before, which is what a view shows that holds nothing, must fail the same judgement.
 - **one map for both children** (the shadow's inside): the far child's silhouette moved by the near child's distance must
   fail it too, and moved by its own distance it must not.
+
+With `--fallback` (a build with the diagnostics; §7.4, ruling G-47 item 4) the window has no room for a scope's image, so it shows
+the final renderer's picture, and the cases are those of `FALLBACK`. A slider held on the page: the label says "updating" while
+it moves and only the reason once the picture is of the value held, which the same judgement then compares with the released one. A
+gesture on the canvas keeps the last picture, and the label says "not updated while you drag".
 
 Receipts: `rows.json`, `manifest.json` (kind `toontown.c72b.held-views`), the captures. Exit 0 when every row holds.
 """
@@ -100,6 +106,10 @@ def case_list() -> dict:
     out["rectangle on the mask"] = {"kind": "tool", "tool": "rectangle", "scope": "clip", "on": "mask"}
     out["move of the mask"] = {"kind": "move", "scope": "clip", "on": "mask"}
     return out
+
+
+#: The cases of `--fallback`: three values held on the page, each behind a scope, and one gesture on the canvas.
+FALLBACK = ("slider blur radius", "slider flatten alpha", "slider shadow offset", "shadow inside")
 
 
 def silhouettes(px, colour, levels: int = 3):
@@ -191,7 +201,7 @@ def judge(row: dict, out: Path) -> dict:
     return row
 
 
-async def session_run(endpoint: str, token: str, run, out: Path, backend: str, only: str | None, port: int) -> list:
+async def session_run(endpoint: str, token: str, run, out: Path, backend: str, only: str | None, port: int, fallback: bool) -> list:
     rows: list = []
     async with contextlib.AsyncExitStack() as stack:
         client = await stack.enter_async_context(
@@ -375,12 +385,16 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             times: dict = {}
             th = threading.Thread(target=e6.os_drag, args=(e2e.APP_PID["pid"], path, 0.6, HOLD, times))
             th.start()
-            held = None
+            held, labels = None, []
             while th.is_alive() and "error" not in times:
                 if held is None and "press" in times and time.monotonic() - times["press"] > 0.6 + 1.0:
                     png = await capture()
                     held = png if "release" not in times else None
                     row["effects"] = (await summary()).get("effects") if "release" not in times else None
+                elif fallback and held is None and "press" in times:
+                    now = ((await summary()).get("effects") or {}).get("label")
+                    if now not in labels:
+                        labels.append(now)
                 await asyncio.sleep(0.05)
             th.join()
             if held is None:
@@ -397,6 +411,25 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             if kind == "shadow" and spec["part"] == "inside":
                 row["shade"] = list(bytes.fromhex(SHADE[1:7]))
                 row["ground"] = list(bytes.fromhex("F0E8D0"))
+            if fallback:
+                row["labels"] = labels
+                gesture, said = kind == "shadow", (row["effects"] or {}).get("label") or ""
+                if gesture:
+                    # The picture stays and only the handles move, so it is not the released one.
+                    row.update(judged="the label", worst=0, over=0, worstAnywhere=0, controlWorst=0, controlOver=0,
+                               ok="not updated while you drag" in said)
+                else:
+                    judge(row, out)
+                    row["ok"] = row["ok"] and any(", updating:" in (x or "") for x in labels)
+                rows.append(row)
+                run.check(row["steps"] == 1, f"{row['name']}: the release made one step", row["steps"])
+                run.check((row["effects"] or {}).get("shows") == "picture", f"{row['name']}: the final renderer's picture", row["effects"])
+                run.check(gesture or ("updat" not in said and said != ""), f"{row['name']}: at rest under the button, the reason alone", said)
+                run.check(gesture or not any("not updated" in (x or "") for x in labels), f"{row['name']}: never 'not updated'", labels)
+                run.check(row["ok"], row["name"], {x: row.get(x) for x in ("worst", "over", "controlWorst", "labels")})
+                for _ in range(await position() - start):
+                    await res("edit.undo", {})
+                return
             rows.append(judge(row, out))
             run.check(row["steps"] == 1, f"{row['name']}: the release made one step", row["steps"])
             run.check(row["backend"] == backend and not row["lastError"], f"{row['name']}: drawn by that back end, no error", [row["backend"], row["lastError"]])
@@ -406,7 +439,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 await res("edit.undo", {})
 
         for label, spec in case_list().items():
-            if only is not None and only not in label:
+            if (only is not None and only not in label) or (fallback and label not in FALLBACK):
                 continue
             try:
                 await case(label, spec)
@@ -418,7 +451,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
     return rows
 
 
-def one(app: str, out: Path, backend: str, run, only: str | None) -> list:
+def one(app: str, out: Path, backend: str, run, only: str | None, fallback: bool) -> list:
     user = Path(tempfile.mkdtemp(prefix="tt-c72b-held-"))
     (user / "Settings").mkdir(parents=True)
     seed = {"agent.policy.defaults": {"policy": "autonomous", "maxJobs": 2, "maxBatchSteps": 1000, "maxInlineImagePx": 4096,
@@ -431,11 +464,11 @@ def one(app: str, out: Path, backend: str, run, only: str | None) -> list:
            "WEBVIEW2_USER_DATA_FOLDER": str(user / "webview2")}
     with open(user / "app.log", "ab") as log:
         proc = subprocess.Popen([app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery),
-                                 "--canvas-backend", backend], stdout=log, stderr=subprocess.STDOUT, env=env)
+                                 "--canvas-backend", backend, *(["--canvas-effect-bytes", "0"] if fallback else [])], stdout=log, stderr=subprocess.STDOUT, env=env)
         e2e.APP_PID["pid"] = proc.pid
         try:
             d = e2e.wait_discovery(discovery, proc)
-            return asyncio.run(session_run(d["endpoint"], d["token"], run, out, backend, only, port))
+            return asyncio.run(session_run(d["endpoint"], d["token"], run, out, backend, only, port, fallback))
         finally:
             e2e.stop(proc)
 
@@ -455,6 +488,8 @@ def main() -> int:
         show(rows)
         return 0 if rows and all(r["ok"] for r in rows) else 1
     backends, only = ["webgl2", "webgpu"], None
+    fallback = "--fallback" in args
+    args = [a for a in args if a != "--fallback"]
     if "--backend" in args:
         i = args.index("--backend")
         backends = args[i + 1:i + 2]
@@ -474,14 +509,14 @@ def main() -> int:
     started = time.monotonic()
     for backend in backends:
         try:
-            rows += one(app, out, backend, run, only)
+            rows += one(app, out, backend, run, only, fallback)
         except BaseException as ex:  # noqa: BLE001 - reported as a failure with its text
             while isinstance(ex, BaseExceptionGroup):
                 ex = ex.exceptions[0]
             run.check(False, f"the {backend} session ran", repr(ex))
-    want = len(backends) * len([c for c in case_list() if only is None or only in c])
+    want = len(backends) * len([c for c in case_list() if (only is None or only in c) and (not fallback or c in FALLBACK)])
     run.check(len(rows) == want, f"{want} rows ran", len(rows))
-    manifest = {"kind": "toontown.c72b.held-views", "platform": sys.platform, "backends": backends, "bound": HELD,
+    manifest = {"kind": "toontown.c72b.held-views", "platform": sys.platform, "backends": backends, "fallback": fallback, "bound": HELD,
                 "seconds": round(time.monotonic() - started, 1), "rows": len(rows), "failures": run.failures}
     (out / "rows.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")

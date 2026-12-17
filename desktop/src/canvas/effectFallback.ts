@@ -64,6 +64,8 @@ export interface FallbackTick {
   software: boolean;
   /** The view is not at rest. */
   busy: 'drag' | 'play' | null;
+  /** A slider or a shadow field is held at a value this scene does not show yet. */
+  behind?: boolean;
   /** Camera output pixels to the canvas's device pixels. */
   toDevice: Affine;
   now: number;
@@ -148,7 +150,7 @@ export class EffectFallback {
         : `The final render of the effects is being made: ${why}.`;
       return own ? { mode: 'tree', picture: null, pictureToDevice: null, label } : this.plain(label);
     }
-    const state = t.busy ? `, ${waits}` : this.made.key !== t.key ? ', being updated' : '';
+    const state = t.busy ? `, ${waits}` : t.behind || this.made.key !== t.key ? ', updating' : '';
     return {
       mode: 'picture',
       picture: this.made.picture,

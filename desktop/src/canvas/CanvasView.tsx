@@ -9,7 +9,7 @@
 
 import { useContext, useEffect, useRef, useState } from 'react';
 
-import { EFFECT_HELD_EVENT } from '../effects/heldEffect';
+import { EFFECT_HELD_EVENT, EFFECT_HOLDING_EVENT, type EffectHeldNotice } from '../effects/heldEffect';
 import { GENERATION_EVENT, type AgentInput, type EngineApi } from '../ipc';
 import { refusalOf } from '../ipc/engine';
 import { stringifyWireJson } from '../ipc/wireJson';
@@ -371,6 +371,9 @@ export function CanvasView({
       },
     );
     let effectsShown: FallbackShown | null = null;
+    /** A page holds a value the kernel has not answered, or has and the scene shown was asked for before. */
+    let heldWaits = false;
+    let heldBehind = false;
     let timelinePlays = false;
     // The Camera view (camera-view note §6): the scene tool and family (SI-148, SI-152: a new session runs the scene
     // tools, Select), the active view for click-to-activate (V9), the drawing mapping asked again per scene revision.
@@ -1263,6 +1266,7 @@ export function CanvasView({
       const toView = camera?.camera?.cameraToView ?? null;
       const shownToView = grabbed && toView ? compose(grabbed, toView) : toView;
       let effectsTick: FallbackTick | null = null;
+      if (heldBehind && !heldWaits && !model.asking) heldBehind = false;
       if (camera) {
         const verdict = renderer.scopesFit(
           camera.draws ?? null,
@@ -1285,6 +1289,7 @@ export function CanvasView({
             : playing !== null || collector.pressed || pv !== null || colourPreviews.applying().size > 0
               ? 'drag'
               : null,
+          behind: heldBehind,
           toDevice,
           now: began,
         };
@@ -2431,7 +2436,12 @@ export function CanvasView({
     window.addEventListener(GENERATION_EVENT, onGeneration);
     window.addEventListener(PATH_PREVIEW_EVENT, onPathPreview);
     // A slider's held value (M7 design note 5 §5.1): it is in the next scene answer, and no document change tells of it.
-    const onEffectHeld = () => {
+    const onEffectHolding = () => {
+      heldWaits = heldBehind = true;
+    };
+    window.addEventListener(EFFECT_HOLDING_EVENT, onEffectHolding);
+    const onEffectHeld = (e: Event) => {
+      heldWaits = !(e as CustomEvent<EffectHeldNotice>).detail.newest;
       if (model?.scene?.viewType === 'camera') model.markDirty();
     };
     window.addEventListener(EFFECT_HELD_EVENT, onEffectHeld);
@@ -2477,6 +2487,7 @@ export function CanvasView({
       canvas.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onSpace, true);
       window.removeEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+      window.removeEventListener(EFFECT_HOLDING_EVENT, onEffectHolding);
       window.removeEventListener(EFFECT_HELD_EVENT, onEffectHeld);
       pageAsk?.stop();
       window.removeEventListener('keyup', onSpace, true);

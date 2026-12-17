@@ -14,7 +14,7 @@ import {
   type ScriptedHost,
 } from '../test-support/scriptedHost';
 import { effectChannelLabel, keyModeText, nearestFrame, parseEffect, shadowParts } from './effectModel';
-import { EFFECT_HELD_EVENT, HeldEffect } from './heldEffect';
+import { EFFECT_HELD_EVENT, EFFECT_HOLDING_EVENT, HeldEffect, type EffectHeldNotice } from './heldEffect';
 
 afterEach(cleanup);
 
@@ -699,5 +699,43 @@ describe('the held value', () => {
     answers[2]?.take();
     await settled(3);
     window.removeEventListener(EFFECT_HELD_EVENT, tell);
+  });
+
+  it('says that a value waits, and when the kernel has the newest (G-47 item 4)', async () => {
+    const seen: string[] = [];
+    const holding = () => seen.push('holds');
+    const told = (e: Event) =>
+      seen.push((e as CustomEvent<EffectHeldNotice>).detail.newest ? 'newest' : 'older');
+    window.addEventListener(EFFECT_HOLDING_EVENT, holding);
+    window.addEventListener(EFFECT_HELD_EVENT, told);
+    const answers: (() => void)[] = [];
+    const held = new HeldEffect(
+      () =>
+        new Promise((done) => {
+          answers.push(() => {
+            done(null);
+          });
+        }),
+    );
+    const v = (radius: number) => ({ effectId: 'e', frame: 1, values: { radius } });
+    held.hold(v(1));
+    held.hold(v(2));
+    answers[0]?.();
+    await vi.waitFor(() => {
+      expect(seen).toEqual(['holds', 'holds', 'older']);
+    });
+    answers[1]?.();
+    await vi.waitFor(() => {
+      expect(seen.at(-1)).toBe('newest');
+    });
+    // Taken back unsent by the release: the view waits for it no more once the command is done.
+    held.hold(v(3));
+    held.hold(v(4));
+    const released = held.release(() => Promise.resolve(null));
+    answers[2]?.();
+    await released;
+    expect(seen.at(-1)).toBe('newest');
+    window.removeEventListener(EFFECT_HOLDING_EVENT, holding);
+    window.removeEventListener(EFFECT_HELD_EVENT, told);
   });
 });

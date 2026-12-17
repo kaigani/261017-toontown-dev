@@ -168,8 +168,33 @@ describe('what is shown meanwhile', () => {
     const play = f.frame(tick({ ...no, key: 'c', busy: 'play' }));
     expect(play.label).toContain('not updated while it plays');
     expect(asks.length).toBe(1);
-    expect(f.frame(tick({ ...no, key: 'c' })).label).toContain('being updated');
+    expect(f.frame(tick({ ...no, key: 'c' })).label).toContain(', updating:');
     expect(asks.length).toBe(2);
+  });
+
+  it('a value held by a slider: the newest picture is asked for, and the label says updating until it is of that value (G-47 item 4)', async () => {
+    const { f, asks, answer } = bench();
+    const at = (key: string, now: number, behind = false) => f.frame(tick({ ...no, key, now, behind }));
+    at('r10', 0);
+    await answer(0, 1);
+    expect(at('r10', 10).label).not.toContain('updating');
+    // Held at 20: the scene shown still is the one before, then the one of 20, then its picture.
+    expect(at('r10', 20, true).label).toContain(', updating:');
+    expect(at('r20', 30).label).toContain(', updating:');
+    expect(asks.length).toBe(2);
+    // It moves on: the picture of 20 is shown when it comes, still as one that is updating, and the one of 40 is asked for.
+    expect(at('r40', 40, true).label).toContain(', updating:');
+    await answer(1, 2);
+    const between = at('r40', 50);
+    expect([between.picture?.documentRev, between.label?.includes(', updating:')]).toEqual([2n, true]);
+    expect(asks.length).toBe(3);
+    await answer(2, 3);
+    const rest = at('r40', 60);
+    expect([rest.picture?.documentRev, rest.label]).toEqual([
+      3n,
+      'Effects shown from the final render: they need more memory than this view may use.',
+    ]);
+    expect(rest.label).not.toContain('not updated');
   });
 
   it('a newer request replaces one under way once the view rests; the older answer is dropped', async () => {
