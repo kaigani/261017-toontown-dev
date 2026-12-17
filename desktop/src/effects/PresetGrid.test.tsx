@@ -147,6 +147,31 @@ describe('the preset grid (06 §3.7)', () => {
     expect(sent(h, 'fx.preset.get').slice(before)).toEqual([{ presetId: 'user.0', includeThumbnail: true }]);
   });
 
+  it('a preset replaced while no grid is shown has its new picture when the grid is shown again (G-51 item 1)', async () => {
+    const h = await page();
+    const picture = () =>
+      document.querySelector('[data-tt-id="properties.effect.presets.user.0"] img')?.getAttribute('src');
+    await waitFor(() => {
+      expect(picture()).toBe('data:image/png;base64,AAAA');
+    });
+    const before = sent(h, 'fx.preset.get').length;
+    fireEvent.click(el('properties.page.cells'));
+    await waitFor(() => {
+      expect(document.querySelector('.preset-button')).toBeNull();
+    });
+    h.handlers['fx.preset.get'] = () => ok({ thumbnail: 'BBBB' });
+    act(() => {
+      h.event('fx.preset.changed', { presetId: 'user.0', change: 'replaced' });
+    });
+    await settle();
+    expect(sent(h, 'fx.preset.get')).toHaveLength(before);
+    fireEvent.click(el('properties.page.element'));
+    await waitFor(() => {
+      expect(picture()).toBe('data:image/png;base64,BBBB');
+    });
+    expect(sent(h, 'fx.preset.get').slice(before)).toEqual([{ presetId: 'user.0', includeThumbnail: true }]);
+  });
+
   it('Save as Preset: a free name is suggested; a taken one asks, and Cancel goes back to it (D-49)', async () => {
     const h = await page();
     h.handlers['fx.preset.create'] = (p) =>

@@ -33290,7 +33290,7 @@
     },
     {
       "command": "fx.preset.get",
-      "file": "desktop/src/effects/PresetGrid.tsx"
+      "file": "desktop/src/effects/presetPictures.ts"
     },
     {
       "command": "fx.preset.list",
@@ -34816,6 +34816,10 @@
     },
     {
       "surface": "float:properties:blur",
+      "query": "fx.preset.get"
+    },
+    {
+      "surface": "float:properties:blur",
       "query": "fx.preset.list"
     },
     {
@@ -34957,6 +34961,10 @@
     {
       "surface": "float:properties:clipping",
       "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:clipping",
+      "query": "fx.preset.get"
     },
     {
       "surface": "float:properties:clipping",
@@ -35117,6 +35125,10 @@
     {
       "surface": "float:properties:dropShadow",
       "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:dropShadow",
+      "query": "fx.preset.get"
     },
     {
       "surface": "float:properties:dropShadow",
@@ -35601,6 +35613,10 @@
     {
       "surface": "float:properties:shake",
       "query": "fx.params.get"
+    },
+    {
+      "surface": "float:properties:shake",
+      "query": "fx.preset.get"
     },
     {
       "surface": "float:properties:shake",
@@ -39329,7 +39345,8 @@
     {
       "command": "fx.preset.changed",
       "files": [
-        "desktop/src/effects/PresetGrid.tsx"
+        "desktop/src/effects/PresetGrid.tsx",
+        "desktop/src/effects/presetPictures.ts"
       ]
     },
     {
@@ -39357,7 +39374,7 @@
     {
       "command": "fx.preset.get",
       "files": [
-        "desktop/src/effects/PresetGrid.tsx"
+        "desktop/src/effects/presetPictures.ts"
       ]
     },
     {

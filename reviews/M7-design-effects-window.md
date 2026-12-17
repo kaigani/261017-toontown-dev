@@ -171,7 +171,9 @@ parameter can be animated come from `fx.types.get`, so a field and the kernel's 
 ### 5.3 Presets
 
 Below the fields, for the types that have them: a grid of buttons, picture over name, built-in presets first. The pictures
-are `fx.preset.get {includeThumbnail: true}`, read for the buttons in view only and kept by preset id and revision.
+are `fx.preset.get {includeThumbnail: true}`, read for the buttons in view only. *Amended* (ruling G-51 item 1): a preset has no revision in
+the list, so the pictures and what makes them stale are one store of the window (`effects/presetPictures.ts`). It hears `fx.preset.changed` as
+long as the window lives, also while no grid is shown; a change drops the preset's picture, and the answer to an older question is not written.
 - A click sends `fx.preset.apply`, one step.
 - **Save as Preset…** asks for a name, prefilled and selected (R1B's rule). A name that is taken asks Replace, Keep Both or Cancel, Cancel the
   default (D-49).
