@@ -1,0 +1,13 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Camera view › the transform box held, a secondary click: cancelled, nothing sent, no menu: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 399 (cancel), 06 line 349; ruling G-46 item 5)
+ok   D-39 Camera view › a bone's tip handle held (Bone setup), a secondary click: cancelled, nothing sent, no menu: the window sends exactly the command, changes the state and makes the spec's undo steps (05 §13.4; ruling G-46 item 5)
+ok   D-39 Top view › a motion point held, a secondary click: cancelled, nothing sent, no menu: the window sends exactly the command, changes the state and makes the spec's undo steps (05 §9.4; ruling G-46 item 5)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "scene",
+ "seconds": 22.3,
+ "rows": 3,
+ "failed": [],
+ "failures": []
+}

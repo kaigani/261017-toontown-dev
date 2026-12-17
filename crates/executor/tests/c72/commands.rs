@@ -232,6 +232,32 @@ fn a_taken_name_asks_replaces_or_is_numbered() {
     }
 }
 
+/// Ruling G-47 item 8: the menu's references of a preset, as the window asks them (Rename without the name a person will
+/// type): a built-in one gives the read-only reason before any dialog, a user's own opens it, a later name is no reason.
+#[test]
+fn the_menu_of_a_built_in_preset_says_why_before_a_dialog_opens() {
+    let h = fixture();
+    let blur = json!({ "effectType": "blur", "dynamic": { "radius": { "value": 4 } } });
+    let own = ok(&h, "fx.preset.create", json!({ "name": "Haze", "body": blur }))["presetId"].clone();
+    let asked = |command: &str, p: Value| {
+        let p = p.as_object().unwrap().clone();
+        h.availability(vec![(command.to_owned(), p)]).unwrap().remove(0)
+    };
+    for command in ["fx.preset.rename", "fx.preset.delete"] {
+        let built_in = asked(command, json!({ "presetId": "builtin.blur.soft" }));
+        assert!(!built_in.enabled, "{command}");
+        let reason = built_in.reason.unwrap();
+        assert!(reason.contains("is a built-in preset: it cannot be renamed or deleted"), "{command}: {reason}");
+        let gone = asked(command, json!({ "presetId": "user.77" }));
+        assert!(!gone.enabled, "{command}");
+        let mine = asked(command, json!({ "presetId": own }));
+        assert_eq!((mine.enabled, mine.reason), (true, None), "{command}");
+    }
+    // What a dialog collects is no reason yet.
+    let open = asked("fx.preset.rename", json!({}));
+    assert_eq!((open.enabled, open.dialog), (true, true));
+}
+
 #[test]
 fn the_list_filters_and_a_thumbnail_is_a_picture() {
     let h = fixture();

@@ -275,7 +275,7 @@ pub fn generic() -> Vec<ToolDef> {
         t(
             "screenshot",
             "Screenshot",
-            "The GUI (attached) or a virtual view (headless) as PNG (`inspect.screenshot`).",
+            "The GUI (attached: what the window shows at that moment, a value a person still holds included) or a virtual view (headless: the committed document) as PNG (`inspect.screenshot`).",
             obj(json!({ "target": { "type": "string" }, "region": { "type": "object" } }), &[]),
             true,
             false,

@@ -97,7 +97,7 @@ describe('the Camera view canvas (camera-view note §6)', () => {
     const e0 = must(base.scene.entries[0], 'entry');
     const small: SceneEntry = { ...e0, elementId: 'el_a', matrix: [0.5, 0, 0, -0.5, 100, 100] };
     const large: SceneEntry = { ...e0, elementId: 'el_b', matrix: [3, 0, 0, -3, 900, 500] };
-    const s: Scene = { ...base.scene, entries: [small, large] };
+    const s: Scene = { ...base.scene, opening: 1n, entries: [small, large] };
     model.setGeneration(Number(base.generation));
     model.frame();
     (release as unknown as (v: unknown) => void)({ generation: base.generation, scene: s });

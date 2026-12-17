@@ -119,6 +119,9 @@ export interface Scene {
   viewId: string;
   /** The document revision the scene was built at (u64, exact; C43B-R3S-02). `null` from an answer without it. */
   documentRev: bigint | null;
+  /** The project's opening (docs/canvas-format.md §24.8, ruling G-47 item 1): a higher one is another project, or the same
+   *  file opened again, whatever the revisions say. `null` in an answer without it. */
+  opening: bigint | null;
   /** Form 1.7 (docs/canvas-format.md §16; ruling F-83 item 6): the engine's build order of its answers; `null` in an
    *  older form. Two answers of the same `documentRev` are ordered by it. */
   buildSeq: bigint | null;
@@ -723,6 +726,8 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
         s['documentRev'] === undefined || s['documentRev'] === null
           ? null
           : u64(s['documentRev'], 'documentRev'),
+      // R35 (§24.8): the project's opening, an unsigned 64-bit integer when present.
+      opening: s['opening'] === undefined ? null : u64(s['opening'], 'opening'),
       background: rgba(s['background'], 'background'),
       grid: {
         visible: bool(g['visible'], 'grid.visible'),

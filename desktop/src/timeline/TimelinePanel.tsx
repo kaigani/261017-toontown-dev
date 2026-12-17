@@ -32,7 +32,15 @@ import {
 } from './geometry';
 import { rowDropRefused } from './rowDrop';
 import { TimelineGesture, type Preview } from './gesture';
-import { cellMenu, rowMenu, rulerMenu, type DialogItem, type TimelineMenu } from './menus';
+import {
+  addEffectMenu,
+  addMenu,
+  cellMenu,
+  rowMenu,
+  rulerMenu,
+  type DialogItem,
+  type TimelineMenu,
+} from './menus';
 import {
   CELL_BASED,
   cssColour,
@@ -112,6 +120,12 @@ const PLATFORM = platformOf(typeof navigator === 'undefined' ? '' : navigator.us
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Json) : {};
+
+/** The quick-add of one press (04 line 226); a parent peg and an effect have buttons of their own beside them. */
+const QUICK_ADD = [
+  { type: 'drawing', label: 'Drawing' },
+  { type: 'peg', label: 'Peg' },
+] as const;
 
 /** An open context menu: where, which, and its model. */
 interface OpenMenu {
@@ -440,6 +454,11 @@ export function TimelinePanel() {
           const f = obj(e.payload)['frame'];
           if (typeof f === 'number') frameNotice(f);
         }
+        if (e.name === 'project.opened' || e.name === 'project.closed') {
+          // A held preview waits for a revision of the project before it (ruling G-47 item 1).
+          setPreview(null);
+          setCommitted(null);
+        }
         if (REREAD.has(e.name)) readAll();
         // The rows say which effects act: not one does while Effects in Views is off (06 §2.9).
         if (e.name === 'anim.display.changed' && obj(e.payload)['option'] === 'effects')
@@ -744,6 +763,12 @@ export function TimelinePanel() {
     const cw = Math.max(1, z?.cellWidth ?? 16);
     return position.firstFrame + Math.floor(x / cw) * Math.max(1, z?.framesPerCell ?? 1);
   };
+  /** A toolbar button's menu, under the button. */
+  const openUnder = (e: React.MouseEvent<HTMLElement>, id: string, label: string, model: TimelineMenu) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const at = menuAt(e);
+    setMenu({ at: { ...at, x: r.left, y: r.bottom }, id, label, menu: model });
+  };
   const openRowMenu = (e: React.MouseEvent<HTMLElement>, row: TimelineRow) => {
     e.preventDefault();
     setMenu({
@@ -918,15 +943,32 @@ export function TimelinePanel() {
         <button
           type="button"
           disabled={!open}
-          title="Add a drawing element above the current row (element.create)"
+          title="Add an element of any type"
+          aria-haspopup="menu"
           data-tt-role="button"
           data-tt-id="timeline.add"
-          data-tt-command="element.create"
-          data-tt-params={JSON.stringify({ type: 'drawing' })}
-          onClick={() => void actions.run('element.create', { type: 'drawing' })}
+          data-tt-gui-only="disclose"
+          onClick={(e) => {
+            openUnder(e, 'timeline.addMenu', 'Add element', addMenu());
+          }}
         >
-          Add
+          Add ▾
         </button>
+        {QUICK_ADD.map(({ type, label }) => (
+          <button
+            key={type}
+            type="button"
+            disabled={!open}
+            title={`Add a ${label.toLowerCase()} element above the current row (element.create)`}
+            data-tt-role="button"
+            data-tt-id={`timeline.add.${type}`}
+            data-tt-command="element.create"
+            data-tt-params={JSON.stringify({ type })}
+            onClick={() => void actions.run('element.create', { type })}
+          >
+            {label}
+          </button>
+        ))}
         <button
           type="button"
           disabled={!open || selectedRows.length === 0}
@@ -938,6 +980,20 @@ export function TimelinePanel() {
           onClick={() => void actions.run('element.parentPeg.create', { elementIds: selectedRows })}
         >
           Parent Peg
+        </button>
+        <button
+          type="button"
+          disabled={!open}
+          title="Add an effect above the current row"
+          aria-haspopup="menu"
+          data-tt-role="button"
+          data-tt-id="timeline.addEffect"
+          data-tt-gui-only="disclose"
+          onClick={(e) => {
+            openUnder(e, 'timeline.addEffectMenu', 'Add effect', addEffectMenu());
+          }}
+        >
+          Effect ▾
         </button>
         <button
           type="button"
@@ -1170,6 +1226,7 @@ export function TimelinePanel() {
               data-tt-first-frame={position.firstFrame}
               data-tt-zoom={position.zoomLevel}
               data-tt-rows={shown.length}
+              data-tt-preview={shownPreview?.dragged ? shownPreview.target.kind : ''}
               data-tt-background={background}
               data-tt-current-frame={currentFrame}
               // The document revision of the rows drawn (the window tree's value): a client waits for the rows of its

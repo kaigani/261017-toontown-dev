@@ -562,6 +562,17 @@ async function surfaces(): Promise<Surface[]> {
   // The Timeline's context menus (M5 C5.1b; view note §5): a row's, the cells' and the ruler's, each with the dialogs
   // its items open (view note §7).
   const timelineMenus: [string, string, () => void, string[]][] = [
+    // The toolbar's Add and its quick-add for an effect (04 line 226; ruling G-47 item 5).
+    ...(['timeline.add', 'timeline.addEffect'] as const).map((id): [string, string, () => void, string[]] => [
+      id === 'timeline.add' ? 'add' : 'addEffect',
+      `${id}Menu`,
+      () => {
+        const b = document.querySelector(`[data-tt-id="${id}"]`);
+        if (!b) throw new Error(`no ${id}`);
+        fireEvent.click(b);
+      },
+      [],
+    ]),
     [
       'row',
       'timeline.rowMenu',

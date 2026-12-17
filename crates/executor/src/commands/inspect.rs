@@ -1730,7 +1730,9 @@ fn redact_gestures(n: &mut Value) {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ScreenshotParams {
-    /// Window, view, panel or dialog.
+    /// Window, view, panel or dialog. Attached, the picture is of the real window as it is at that moment: a value or a
+    /// shape that a person holds before its release is in it, though the document has it only after. Headless, it is the
+    /// committed document.
     #[serde(default = "window")]
     target: String,
     /// Region.
@@ -2010,7 +2012,8 @@ pub(crate) struct ScreenshotResult {
     target: String,
     /// The view window captured.
     view_id: String,
-    /// `virtual` (headless) or `gui` (attached, C4.2b).
+    /// `virtual` (headless: the committed document) or `gui` (attached: what the window shows, a value held before its
+    /// release included).
     source: String,
     /// The drawing shown.
     drawing_id: Option<String>,

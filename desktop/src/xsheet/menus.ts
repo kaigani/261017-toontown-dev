@@ -409,6 +409,18 @@ export function sheetHeaderMenu(col: SheetColumn, currentFrame: number, lipSyncS
         },
       ],
     },
+    {
+      // 06 line 138: an effect from the sheet, at least a Drop Shadow, at the kernel's own place (ruling G-47 item 6).
+      label: 'Add',
+      items: [
+        {
+          id: 'xsheet.header.add.dropShadow',
+          label: 'Add Drop Shadow',
+          command: 'element.create',
+          params: { type: 'dropShadow' },
+        },
+      ],
+    },
     ...(sound
       ? [
           {
@@ -458,6 +470,7 @@ export function sheetGridMenu(view: XsheetView | null): SheetGroup[] {
           ['sound', 'Add Sound Element'],
           ['media', 'Add Media Element'],
           ['annotation', 'Add Annotation Element'],
+          ['dropShadow', 'Add Drop Shadow'],
         ] as const
       ).map(([type, label]) => ({
         id: `xsheet.grid.add.${type}`,

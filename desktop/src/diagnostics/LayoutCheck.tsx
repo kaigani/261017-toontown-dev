@@ -12,8 +12,9 @@ import { useActions, type ActionsApi } from '../shell/actionsApi';
 import { useDialogs, type DialogsApi } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
 import { judgeForm, shownForm } from './editorForm';
-import { effectLayoutRows, layoutEffects } from './effectLayout';
-import { layoutProblems, type LayoutProblem, sideways } from './layoutRules';
+import { effectLayoutRows, layoutEffects, TYPES } from './effectLayout';
+import { cutWords, layoutProblems, type LayoutProblem, sideways } from './layoutRules';
+import { layoutElements, propertiesLayoutRows } from './propertiesLayout';
 import { el, pause, until } from './waiting';
 
 interface Row {
@@ -253,6 +254,11 @@ async function runChecks(
   const effectTools = { run, row, click, gone, settled, layoutProblems, actions };
   const effects = await layoutEffects(effectTools);
   const skeletonId = await run('anim.skeleton.create', {}).then((r) => String(r['skeletonId']));
+  const elements = await layoutElements(
+    effectTools,
+    skeletonId,
+    TYPES.map(([, label], i) => [label, effects.ids[i] ?? '']),
+  );
   for (const percent of [100, 150]) {
     const at = ` at ${String(percent)} percent`;
     await host.layoutCheckView({ zoom: percent / 100 });
@@ -312,6 +318,7 @@ async function runChecks(
     await click('properties.page.element');
     await chooser(`Properties, a skeleton's bone colour${at}`, BONE_COLOUR);
     await effectLayoutRows(effectTools, effects, at);
+    await propertiesLayoutRows(effectTools, elements, at);
     // The skeleton again: the floating panel below shows its page.
     await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });
@@ -364,6 +371,12 @@ async function runChecks(
       await run('app.context.set', { elementId: effects.ids[3] ?? '', frame: 1 });
       await click('properties.page.element');
       return { controls: 0, problems: sideways(await settled('properties.effect')) };
+    }),
+  );
+  await control('.field-label { flex: none !important; width: 8px; min-width: 0 !important }', ['cut'], () =>
+    row('Control: names with no room beside their fields', async () => {
+      await run('app.context.set', { elementId: effects.ids[3] ?? '', frame: 1 });
+      return { controls: 0, problems: cutWords(await settled('properties.effect')) };
     }),
   );
   await control('.tt-dockview { isolation: auto !important }', ['covered'], () =>

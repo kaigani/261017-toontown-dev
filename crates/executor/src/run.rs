@@ -1446,10 +1446,10 @@ impl Core {
             let lists = |app: &crate::app::AppContext| -> Vec<crate::app::Ids> {
                 std::iter::once(app.selection.ids.clone()).chain(app.selections.values().cloned()).collect()
             };
-            let key = (doc.project().id().as_str().to_owned(), doc.document_rev());
-            let unchanged = s.selection_checked.as_ref().is_some_and(|(pid, rev, before)| {
+            let key = (p.generation, doc.document_rev());
+            let unchanged = s.selection_checked.as_ref().is_some_and(|(opening, rev, before)| {
                 let now = lists(&s.app);
-                *pid == key.0
+                *opening == key.0
                     && *rev == key.1
                     && before.len() == now.len()
                     && before.iter().zip(&now).all(|(a, b)| std::sync::Arc::ptr_eq(a, b))

@@ -84,6 +84,10 @@ textarea {
   border-radius: 3px;
   padding: 2px 8px;
 }
+/* A text field's padding would stop a slider's thumb short of both ends of its track (ruling G-47 item 12). */
+input[type='range'] {
+  padding: 0;
+}
 
 button:disabled {
   color: var(--tt-textMuted);
@@ -600,12 +604,73 @@ select:focus-visible {
   box-sizing: border-box;
 }
 
+/* A field in Properties (ruling G-47 item 11): the label beside its control while both fit, above it when they do not, and
+   whole at every width down to a float's 160 pixels. A box to tick stands beside its label always. */
+/* Nothing is wider than the page, a group whatever is in it and a control whatever it holds. */
+.properties-panel fieldset {
+  min-inline-size: 0;
+}
+.properties-panel :is(input, select, button, canvas, img) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.properties-panel .field,
+.cells-page .field {
+  display: flex;
+  flex-wrap: wrap;
+}
+.properties-panel .field > label {
+  display: contents;
+}
+.properties-panel .field-label,
+.cells-page .field-label {
+  flex: 0 0 126px;
+  max-width: 100%;
+}
+.properties-panel .field :is(input, select),
+.properties-panel .field > [data-tt-role='text'],
+.cells-page .field > :is(input, select) {
+  flex: 1 1 90px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.properties-panel .field > output[data-tt-role='text'] {
+  flex: none;
+}
+.properties-panel .field :is(.field-problem, .field-hint),
+.properties-panel .field > .field-hint[data-tt-role='text'] {
+  /* Under the whole row: what stands after it in the row keeps its place. */
+  order: 1;
+  flex: 1 0 100%;
+}
+/* The function editor's control goes with its field, never alone to the next line: the field keeps its room. */
+.properties-panel .with-function input {
+  flex-basis: 60px;
+  margin-inline-end: 44px;
+}
+.properties-panel .with-function > .function-editor {
+  width: 34px;
+  margin-inline-start: -44px;
+}
+.properties-panel .check-field,
+.cells-page .check-field {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  column-gap: 6px;
+}
+.properties-panel .check-field > input,
+.cells-page .check-field > input {
+  flex: none;
+}
+
 /* An effect's number (M7 design note 5 §5.1): the label, the slider, the field and the function editor's control in one
    line at the panel's default width, in a group too, where the label gives way to the slider's 120 pixels; in a narrower
    panel the slider takes a line of its own. */
 .effect-row {
   display: grid;
-  grid-template-columns: minmax(52px, 88px) minmax(120px, 1fr) 58px 34px;
+  grid-template-columns: minmax(min-content, 88px) minmax(120px, 1fr) 58px 34px;
   align-items: center;
   gap: 2px 6px;
   margin: 4px 0;
@@ -627,22 +692,34 @@ select:focus-visible {
 .effect-page {
   container-type: inline-size;
 }
-/* A group is never wider than the page, whatever is in it. */
-.effect-page fieldset {
-  min-inline-size: 0;
-}
-@container (max-width: 199px) {
-  .effect-page .field {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @container (max-width: 310px) {
   .effect-row {
-    grid-template-columns: minmax(0, 1fr) 58px 34px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .effect-row > .effect-label {
+    flex: 1 1 auto;
+  }
+  /* The field keeps the function editor's room beside it, so the two never part; a label that does not fit before them
+     stands above. */
+  .effect-row > input {
+    flex: none;
+    width: 58px;
+    margin-inline-end: 40px;
+  }
+  .effect-row > .function-editor {
+    flex: none;
+    width: 34px;
+    margin-inline-start: -40px;
   }
   .effect-row > input[type='range'] {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    order: 1;
+    width: 100%;
+    margin-inline: 0;
+  }
+  .effect-row > .field-problem {
+    order: 2;
+    flex: 1 0 100%;
   }
 }
 /* The presets as buttons, a picture over a name (06 §3.7). */

@@ -9,6 +9,14 @@ import type { FxPreview } from '../ipc/engine';
 
 /** The window's notice that the kernel's held value is another one: a Camera view asks for its scene again. */
 export const EFFECT_HELD_EVENT = 'tt-effect-held';
+/** The page holds another value, which the kernel has not taken yet: a view that shows the final renderer's picture says
+ *  that it is updating, until it has asked after the last `EFFECT_HELD_EVENT` (ruling G-47 item 4). */
+export const EFFECT_HOLDING_EVENT = 'tt-effect-holding';
+
+/** What `EFFECT_HELD_EVENT` says: whether the value the kernel has now is the page's newest. */
+export interface EffectHeldNotice {
+  newest: boolean;
+}
 
 /** The number of no press: a release that names it is refused, as one whose effect changed. */
 const NO_PRESS = 0;
@@ -71,8 +79,9 @@ export class HeldEffect {
     return this.commit(async () => {
       const refusal = await commit(this.number);
       this.number = NO_PRESS;
-      // The kernel holds nothing after a refused release either, and no change of the document says so.
-      if (refusal !== null) this.tell();
+      // The kernel holds nothing after a refused release either, and no change of the document says so; and a value taken
+      // back unsent is waited for no more.
+      this.tell();
       return refusal;
     }, false);
   }
@@ -93,6 +102,7 @@ export class HeldEffect {
 
   private value(value: FxPreview | null): void {
     this.unsent();
+    window.dispatchEvent(new Event(EFFECT_HOLDING_EVENT));
     this.queue.push({
       kind: 'value',
       ready: true,
@@ -115,7 +125,8 @@ export class HeldEffect {
   }
 
   private tell(): void {
-    window.dispatchEvent(new Event(EFFECT_HELD_EVENT));
+    const detail: EffectHeldNotice = { newest: !this.queue.some((c) => c.kind === 'value') };
+    window.dispatchEvent(new CustomEvent(EFFECT_HELD_EVENT, { detail }));
   }
 
   private pump(): void {

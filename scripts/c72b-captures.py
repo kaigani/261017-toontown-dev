@@ -81,6 +81,16 @@ async def session(d: dict, out: Path) -> None:
                 await asyncio.sleep(0.5)
                 shot(page.cdp, out / f"page-{kind}-refused.png")
 
+        # The Timeline's two lists (ruling G-47 item 5).
+        for opener, menu in (("timeline.add", "timeline.addMenu"), ("timeline.addEffect", "timeline.addEffectMenu")):
+            press(page.cdp, opener)
+            await wait(page, menu)
+            await asyncio.sleep(0.4)
+            shot(page.cdp, out / f"{menu}.png")
+            page.cdp.js("(() => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', "
+                        "{ key: 'Escape', bubbles: true, cancelable: true })); return true })()")
+            await asyncio.sleep(0.4)
+
         await cmd("app.context.set", {"elementId": made["blur"], "frame": 1})
         await asyncio.sleep(0.8)
         press(page.cdp, PRESETS + ".save")

@@ -9,6 +9,7 @@ import { MotionPointPage } from './MotionPointPage';
 import { PenPanel } from './PenPanel';
 import { PROPERTIES_PAGE_EVENT } from './propertiesPage';
 import { ToolOptionsPage } from './ToolOptionsPage';
+import { useShell } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 
 const PAGES = [
@@ -24,18 +25,32 @@ type Page = (typeof PAGES)[number]['id'];
 
 export function PropertiesPanel() {
   useRenderProbe('PropertiesPanel');
+  const { engine } = useShell();
   const [page, setPage] = useState<Page>('toolOptions');
-  // A person's own selection may bring its page forward (F-101 item 2: a motion point clicked or stepped to).
+  // A person's own act may bring its page forward (F-101 item 2, G-47 item 10), also one in another window.
   useEffect(() => {
-    const on = (e: Event) => {
-      const want: unknown = e instanceof CustomEvent ? (e.detail as unknown) : null;
+    const show = (want: unknown) => {
       if (PAGES.some((p) => p.id === want)) setPage(want as Page);
     };
+    const on = (e: Event) => {
+      show(e instanceof CustomEvent ? (e.detail as unknown) : null);
+    };
     window.addEventListener(PROPERTIES_PAGE_EVENT, on);
+    let stopped = false;
+    let off: (() => void) | null = null;
+    void engine
+      .onPropertiesPage?.(show)
+      .then((u) => {
+        if (stopped) u();
+        else off = u;
+      })
+      .catch(() => undefined);
     return () => {
+      stopped = true;
+      off?.();
       window.removeEventListener(PROPERTIES_PAGE_EVENT, on);
     };
-  }, []);
+  }, [engine]);
   return (
     <div className="properties-panel" data-tt-role="panel" data-tt-id="properties" data-tt-label="Properties">
       <div className="tabs" role="tablist" aria-label="Properties pages">

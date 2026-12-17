@@ -43,9 +43,11 @@ to write a value, and it refuses what the release would be refused for, at once.
 No document change tells the view of a held value, so the page tells it: each time the kernel has taken, refused or dropped one, the
 window's Camera views ask for their scene again (`effects/heldEffect.ts`).
 
-**Who reads it** (G-30 condition 1). Two requests of the window: its own scene answer (`canvas_scene`, the Camera view) and
+**Who reads it** (G-30 condition 1, amended by G-47 item 2). Two requests of the window: its own scene answer (`canvas_scene`, the Camera view) and
 its fallback picture (`canvas_picture`, §7.4). No other reads the hold: `fx.params.get` with its `derived`,
-`fx.renderList.get`, `render.frame.run`, `inspect.hitTest`, `fx.hitTest.run`, `inspect.frame.describe`, `inspect.screenshot`. A list made
+`fx.renderList.get`, `render.frame.run`, `inspect.hitTest`, `fx.hitTest.run`, `inspect.frame.describe`, and `inspect.screenshot` of a headless
+session, whose virtual view is the committed document. With a window attached, `inspect.screenshot` is a picture of that window (11 line
+627): it shows what the person sees, a held value included, and the command's description says so. A list made
 in a dry run is never kept (`render_list::shared` keeps lists of the committed document only), so none reaches a reader
 without the hold. The answer carries the document's own revision.
 
@@ -75,13 +77,18 @@ compares nothing itself.
 default place. It parents no selected element (06 line 133). The new effect becomes the current element and the
 Properties panel comes to its page, as a click on a node does (F-138 item 2).
 
+**Every route of a person does that** (ruling G-47 item 10), in one place: `effectMade` in `shell/makeActions.tsx`'s `run`, after any command that made an effect. Where
+the Properties panel stands in a window of its own, the host hands the page on (`properties_page`). An agent's `fx.create` moves no panel.
+
 **Other places** send `element.create {type}`, which can also say above which row (`above`; `fx.create` has no such
-parameter) and makes the same effect: Element menu › Add Effect ›, the Timeline's add control and row menu, the
-Exposure Sheet's context menu (Drop Shadow). "New Elements…" keeps its count and name form (`element.create`) and lists
+parameter) and makes the same effect: Element menu › Add Effect ›, the Timeline's Add and row menu, the Exposure Sheet's column
+header menu and the menu of its empty grid (Drop Shadow; the kernel's default place in both).
+*The Timeline's Add* (ruling G-47 item 5; 04 line 226, 06 line 137) opens a list of every element type, the particle types disabled with their owner until
+C7.3b. Beside it stand quick-adds for a drawing, a peg, a parent peg and an effect; the last opens the list of effect types. "New Elements…" keeps its count and name form (`element.create`) and lists
 the effect types already.
 
 **In drawing mode** the answer's `fx.notVisibleInDrawingMode` is shown on the status line with how to switch, and the
-button's tooltip says it before. No message box.
+button's tooltip says it before: both say that it shows in Staging Mode only and where to switch (View › Staging Mode; ruling G-47 item 7). No message box.
 
 ## 4. The Timeline
 
@@ -126,6 +133,11 @@ parameter can be animated come from `fx.types.get`, so a field and the kernel's 
   the panel's default width, 340 pixels. The eight of a Colour Transform are two groups, Multiply and Add, of four rows
   each, Red, Green, Blue and Alpha, so a label is one word and the slider keeps at least 120 pixels. A narrower panel puts the slider
   on a line of its own; nothing is cut and nothing scrolls sideways.
+- **At 160 pixels** (rulings G-45 item 2 and G-47 item 11), on every page of the Properties panel: a label is whole. It stands above its field when it
+  does not fit beside it, and a box to tick stands beside its words at every width. The layout check judges each page, docked and 160 wide, at
+  100 and 150 %: "no label is cut by the control beside it", "a box stands beside its words", nothing reaches sideways out of the page. Each rule has a planted defect that it
+  must find.
+- **A slider's ends** (G-47 item 12): the thumb reaches both ends of its track. A range control has none of a text field's padding.
 - **A slider's move** (G-30 condition 8): the newest value only. One preview is on its way at a time and the next one sent is
   the last move's. Escape during the drag gives the thumb and the view the committed value back and sends nothing.
 - **A number** is a slider and the shared numeric field. The field commits on Enter or on leaving it, as everywhere. The
@@ -164,7 +176,9 @@ are `fx.preset.get {includeThumbnail: true}`, read for the buttons in view only 
 - **Save as Preset…** asks for a name, prefilled and selected (R1B's rule). A name that is taken asks Replace, Keep Both or Cancel, Cancel the
   default (D-49).
 - A preset's context menu: Apply, Rename…, Export…, Delete…. The last asks, Cancel the default. For a built-in preset
-  Rename and Delete are disabled with the reason.
+  Rename and Delete are disabled with the reason. *Why Rename was not at first* (ruling G-47 item 8): the menu's reference has no name yet, since the dialog asks for it,
+  and the kernel judged a reference that is not complete by its static checks alone. Its precheck runs too now, and a refusal counts when it is about
+  a parameter that the reference gives (design note `M4-design-availability.md`).
 - The grid's menu: Import…, Export All of Mine….
 
 ### 5.4 Renderer options
@@ -325,8 +339,9 @@ renderer, up to 31 levels apart inside a shape. The first pixel row found it (SI
 The view then shows **the final renderer's picture**: the kernel draws this view's list at the view's size, as `inspect.screenshot`
 does (with the held preview, §2). The canvas puts its overlays over it. A label is **in the view**, at its lower edge:
 "Effects shown from the final render", and the reason. The picture is asked for when the view rests, off the document thread, the
-newest request only. During a drag or playback the last one stays, and the label says "not updated while you drag" or "... while
-it plays".
+newest request only. During playback and **during a gesture on the canvas** the last one stays, and the label says "not updated while it plays" or "not
+updated while you drag". **A value held on the page** (a slider, a shadow's field) is no such gesture: the picture is asked for with the held
+value, the newest only, as §2 says. While the picture shown is not yet of the value held, the label says "updating" (ruling G-47 item 4).
 
 It is the whole view's picture and not one scope's, because a scope stands between others in depth, and a picture laid over
 the canvas would be in the wrong order. G-30 confirms this reading of G-10 condition 9.
@@ -351,8 +366,10 @@ through the hooks that lower the byte bound and name the context software.
 - *A slow redraw* is timed to the end of the device's work, and only in a software context that draws a scope.
 - *Until the first picture is here* the view keeps its own last draw when that still is the scene (speed), else it shows the scene without its effects,
   and the label says that the final render is being made.
-- *The picture follows a pan and a zoom* through the mapping it was made under, so it stays under the overlays; the label says it
-  is being updated. Of another scene, project or engine it is dropped at once.
+- *The picture follows a pan and a zoom* through the mapping it was made under, so it stays under the overlays; the label says
+  "updating". Of another scene, project or engine it is dropped at once.
+- *While a value is held on the page* the label says "updating" from the move itself, before the kernel has taken the value and the scene answer with it is here
+  (`EFFECT_HOLDING_EVENT`, `effectFallback.test.ts`).
 - *While a colour is being chosen* in the colour editor (its value is in this window only) the picture counts as during a drag.
 - *What is asked again:* the picture's content alone counts (the revision, the frame, the tree, the entries, the mapping, the size): a
   selection asks for nothing. A view that changes while a picture is being made asks anew after 150 ms of rest, and the kernel

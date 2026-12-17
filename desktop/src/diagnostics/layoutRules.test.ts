@@ -2,7 +2,7 @@
 // (`data-box="left top right bottom"`) and what lies at a point is the last element in the page whose box holds it.
 // The check itself runs in the application (`LayoutCheck.tsx`), whose last row puts the first build's defects back.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { layoutProblems, sideways } from './layoutRules';
+import { cutWords, layoutProblems, partedTicks, sideways } from './layoutRules';
 
 const rectOf = (el: Element | null): DOMRect => {
   const [l = 0, t = 0, r = 0, b = 0] = (el?.closest('[data-box]')?.getAttribute('data-box') ?? '')
@@ -126,5 +126,51 @@ describe('the layout check', () => {
 
   it('leaves out what is hidden on purpose', () => {
     expect(broken(`<div style="display: none">${field('0 0 0 0')}</div>`)).toEqual([]);
+  });
+});
+
+describe('words that cannot be read whole (ruling G-47 item 11)', () => {
+  const cut = (html: string) => {
+    document.body.innerHTML = `<div id="d" data-box="0 0 160 300">${html}</div>`;
+    const root = document.getElementById('d');
+    if (!root) throw new Error('no page');
+    return cutWords(root).map((p) => `${p.id}: ${p.detail}`);
+  };
+
+  it.each([
+    ['beside its field', '<span data-box="0 0 40 20">Green</span>' + field('46 0 104 20'), []],
+    ['above its field', '<span data-box="0 0 40 20">Green</span>' + field('0 22 58 42'), []],
+    [
+      'under its field',
+      '<span data-box="0 0 40 20">Green</span>' + field('20 0 78 20'),
+      ['"Green": under f'],
+    ],
+    [
+      'cut by its own box',
+      '<div data-tt-id="b" data-box="0 0 14 20" style="overflow-x: hidden"><i data-box="0 0 40 20">Green</i></div>',
+      ['"Green": by b'],
+    ],
+    // A button's and a list's words are the control's own.
+    ['in a control', '<button data-tt-id="b" data-box="0 0 40 20">Go</button>', []],
+    [
+      'folded away',
+      '<details><summary data-box="0 100 40 120">More</summary><span data-box="0 0 40 20">Green</span></details>' +
+        field('20 0 78 20'),
+      [],
+    ],
+  ])('a label %s', (_where, html, expected) => {
+    expect(cut(html)).toEqual(expected);
+  });
+
+  it.each([
+    ['beside it', '20 0 90 14', []],
+    ['on the next line', '0 16 70 30', ['t: its words do not stand beside it']],
+    ['before it', '-60 0 -2 14', ['t: its words do not stand beside it']],
+  ])("a box to tick, its words %s, another's before it", (_where, box, expected) => {
+    document.body.innerHTML = `<div id="d"><label><span data-box="-80 0 -4 14">Other</span></label>
+      <label><input type="checkbox" data-tt-id="t" data-box="0 0 13 13"><span data-box="${box}">Draw Behind</span></label></div>`;
+    const root = document.getElementById('d');
+    if (!root) throw new Error('no page');
+    expect(partedTicks(root).map((p) => `${p.id}: ${p.detail}`)).toEqual(expected);
   });
 });

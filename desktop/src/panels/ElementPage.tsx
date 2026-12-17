@@ -52,7 +52,7 @@ const CURRENT = new Set(['cell.selection.changed', 'app.state.changed', 'timelin
 function ReadOnly(props: { id: string; label: string; value: string }) {
   return (
     <div className="field">
-      <span>{props.label}</span>{' '}
+      <span className="field-label">{props.label}</span>{' '}
       <span data-tt-role="text" data-tt-id={props.id} data-tt-value={props.value}>
         {props.value}
       </span>
@@ -247,7 +247,7 @@ export function ElementPage() {
           <ReadOnly id="properties.element.type" label="Type" value="Annotation" />
         ) : (
           <label className="field">
-            Type{' '}
+            <span className="field-label">Type</span>{' '}
             <select
               aria-label="Type"
               value={el.role}
@@ -273,7 +273,7 @@ export function ElementPage() {
             </select>
           </label>
         )}
-        <label className="field">
+        <label className="field check-field">
           <input
             type="checkbox"
             checked={el.deformable}
@@ -315,7 +315,7 @@ export function ElementPage() {
         {common}
         {velocity}
         <label className="field">
-          Loops (1: not looped){' '}
+          <span className="field-label">Loops (1: not looped)</span>{' '}
           <NumericField
             id={`properties.${kind}.loops`}
             label="Loops"
@@ -330,7 +330,7 @@ export function ElementPage() {
             }}
           />
         </label>
-        <label className="field">
+        <label className="field check-field">
           <input
             type="checkbox"
             checked={depthFacts?.checked === true}

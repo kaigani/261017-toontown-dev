@@ -126,6 +126,23 @@ describe('a motion point selected by the person shows its page (F-101)', () => {
     });
   });
 
+  it("G-47 item 10: a page asked for in another window arrives; an agent's new effect asks for none", async () => {
+    const h = await mount();
+    act(() => {
+      // What an agent's `fx.create` is to the window: the kernel's events, and no more.
+      h.event('element.created', { elementIds: ['el_blur'], sceneId: 'sc_1' });
+      h.event('doc.changed', { documentRev: 7, changes: [] });
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(selected('toolOptions')).toBe('true');
+    await act(async () => {
+      await createHostApi(h).engine.propertiesPage?.('element');
+    });
+    await waitFor(() => {
+      expect(selected('element')).toBe('true');
+    });
+  });
+
   it("the commit answer's commands tell a motion point selection", () => {
     expect(selectedMotionPoint({ commands: [{ commandId: 'anim.path.point.select', params: {} }] })).toBe(
       true,

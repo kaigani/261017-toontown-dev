@@ -164,6 +164,10 @@ export interface EngineApi {
   fillPreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
   motionPoints?(request: Record<string, unknown>): Promise<unknown>;
+  /** Asks for a page of the Properties panel in whichever window shows it (ruling G-47 item 10): a host relay, no state. */
+  propertiesPage?(page: string): Promise<void>;
+  /** The relay's messages, from this window or another's. */
+  onPropertiesPage?(handler: (page: string) => void): Promise<Unlisten>;
   /** The colour editor's preview relay (`colour_preview`; M7 design note 3 §2, §4.2): the pending value of one colour
    *  in one style, or `null` to clear it, sent on to every window. It stores nothing in the kernel. */
   colourPreview?(preview: ColourPreview): Promise<void>;
@@ -602,6 +606,16 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async motionPoints(request) {
       return decode(await invoke('motion_points', { ...request, generation }));
+    },
+    async propertiesPage(page) {
+      await invoke('properties_page', { page });
+    },
+    onPropertiesPage(handler) {
+      return transport.listen('properties-page', (payload) => {
+        const v: unknown = decode(payload);
+        const page = typeof v === 'object' && v !== null ? (v as Record<string, unknown>)['page'] : null;
+        if (typeof page === 'string') handler(page);
+      });
     },
     async colourPreview(preview) {
       await invoke('colour_preview', { ...preview });

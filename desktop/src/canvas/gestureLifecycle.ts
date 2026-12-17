@@ -161,6 +161,15 @@ export class GestureLifecycle {
     return true;
   }
 
+  /** Another project, or the same file opened again (ruling G-47 item 1): as a new generation. A clearing armed at a
+   *  revision of the project before it would otherwise wait for a revision this one may never reach. */
+  leave(): void {
+    if (this.gone) return;
+    this.latest = null;
+    this.clear = null;
+    this.discard();
+  }
+
   /** The window closes: the preview's resources are dropped and no later answer acts. */
   unmount(): void {
     if (this.gone) return;

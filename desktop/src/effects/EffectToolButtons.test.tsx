@@ -113,18 +113,18 @@ describe('the Effect tools palette (06 §2.5)', () => {
     window.removeEventListener('tt-properties-page', heard);
     expect(sent(h, 'fx.create')).toEqual([{ type: 'blur' }]);
     expect(pages).toEqual(['element']);
-    expect(document.body.textContent).not.toContain('scene-planning mode only');
+    expect(document.body.textContent).not.toContain('Staging Mode only');
   });
 
   it('in drawing mode the tooltip says where it shows, and the status line after', async () => {
     await shell('drawing', null, [{ code: 'fx.notVisibleInDrawingMode', message: 'm' }]);
     await waitFor(() => {
-      expect(el('effectTools.blur').title).toBe('Blur: seen in scene-planning mode only');
+      expect(el('effectTools.blur').title).toBe('Blur: seen in Staging Mode only (View › Staging Mode)');
     });
     await press('effectTools.blur');
     await waitFor(() => {
       expect(document.body.textContent).toContain(
-        'The effect is made. It shows in scene-planning mode only.',
+        'The effect is made. It shows in Staging Mode only (View › Staging Mode).',
       );
     });
   });

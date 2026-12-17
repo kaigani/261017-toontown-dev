@@ -51,11 +51,13 @@ function scene(
   entries: [number, number | bigint][],
   stamp = 1,
   documentRev?: number,
+  opening?: number,
 ) {
   return {
     generation,
     scene: {
       viewId: 'drawingView',
+      ...(opening === undefined ? {} : { opening }),
       ...(documentRev === undefined ? {} : { documentRev }),
       background: [240, 240, 240, 255],
       grid: { visible: false, type: 'normal', overlay: false },
@@ -690,5 +692,111 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     expect(model.scene).toBeNull();
     expect(host.knowns.length).toBe(2);
     expect(host.knowns[1]).toBeUndefined();
+  });
+});
+
+/** Ruling G-47 item 1 (C72B-R1L-01): a file opened again starts at the revision it was saved at, and its ids at that
+ *  revision may name other content than the project before it had. */
+describe('a project opened in place of another (§24.8)', () => {
+  /** The canvas showing opening 1 at document revision 9, drawing 0 at revision 5 resident. */
+  async function shown() {
+    const s = setup();
+    s.model.setGeneration(1);
+    s.model.frame();
+    s.host.scenes[0]?.resolve(scene(1, [[0, 5]], 1, 9, 1));
+    await flush();
+    s.model.frame();
+    s.host.loads[0]?.resolve(payload(ULIDS[0] ?? '', 1, 5));
+    await flush();
+    s.model.frame();
+    expect(s.sink.uploads.length).toBe(1);
+    expect(s.model.covers(9n)).toBe(true);
+    return s;
+  }
+
+  it('shows the other project though its revision is lower, pushed or asked for', async () => {
+    for (const push of [true, false]) {
+      const { host, model } = await shown();
+      const next = scene(1, [[1, 2]], 1, 3, 2);
+      if (push) model.pushAnswer(next);
+      else {
+        model.markDirty();
+        model.frame();
+        host.scenes[1]?.resolve(next);
+        await flush();
+      }
+      model.frame();
+      expect(model.scene?.documentRev).toBe(3n);
+      expect(model.scene?.entries.map((e) => e.drawingId)).toEqual([id(1)]);
+    }
+  });
+
+  it('loads a drawing again whose id and revision are the old project’s', async () => {
+    const { host, sink, model } = await shown();
+    model.pushAnswer(scene(1, [[0, 5]], 1, 9, 2));
+    model.frame();
+    expect(sink.drops).toContain(id(0));
+    expect(host.loads.length).toBe(2);
+    host.loads[1]?.resolve(payload(ULIDS[0] ?? '', 1, 5));
+    await flush();
+    model.frame();
+    expect(sink.uploads.length).toBe(2);
+  });
+
+  it('drops a drawing asked for before, when it arrives', async () => {
+    const { host, sink, model } = await shown();
+    model.pushAnswer(scene(1, [[1, 5]], 1, 10, 1));
+    model.frame();
+    expect(host.loads.length).toBe(2); // drawing 1 of opening 1, in flight
+    model.pushAnswer(scene(1, [[1, 5]], 1, 10, 2));
+    model.frame();
+    expect(host.loads.length).toBe(3); // and the same id and revision of opening 2
+    host.loads[1]?.resolve(payload(ULIDS[1] ?? '', 1, 5));
+    await flush();
+    model.frame();
+    expect(sink.uploads.length).toBe(1); // opening 1's is not taken
+    host.loads[2]?.resolve(payload(ULIDS[1] ?? '', 1, 5));
+    await flush();
+    model.frame();
+    expect(sink.uploads.length).toBe(2);
+  });
+
+  it('drops an answer of the earlier opening that arrives late, whatever its revision', async () => {
+    const { model } = await shown();
+    model.pushAnswer(scene(1, [[1, 2]], 1, 3, 2));
+    model.pushAnswer(scene(1, [[0, 5]], 1, 30, 1));
+    model.frame();
+    expect(model.scene?.documentRev).toBe(3n);
+  });
+
+  it('takes no change of the other project as applied on the old one’s revision', async () => {
+    const { host, model } = await shown();
+    model.markDirty();
+    model.frame(); // asked before the notice
+    model.projectChanged();
+    expect(model.covers(3n)).toBe(false);
+    host.scenes[1]?.resolve(scene(1, [[0, 5]], 1, 9, 1)); // the old project's, built before the opening
+    await flush();
+    model.frame();
+    expect(model.covers(3n)).toBe(false);
+    expect(host.scenes.length).toBe(3); // and the view asks again
+    host.scenes[2]?.resolve(scene(1, [[1, 2]], 1, 3, 2));
+    await flush();
+    model.frame();
+    expect(model.scene?.documentRev).toBe(3n);
+    expect(model.covers(3n)).toBe(true);
+  });
+
+  it('tells the canvas once, so a gesture of the old project ends', async () => {
+    const { model } = await shown();
+    let told = 0;
+    model.onProject = () => told++;
+    model.pushAnswer(scene(1, [[0, 5]], 1, 10, 1));
+    model.frame();
+    expect(told).toBe(0);
+    model.pushAnswer(scene(1, [[0, 5]], 1, 3, 2));
+    model.pushAnswer(scene(1, [[0, 5]], 1, 4, 2));
+    model.frame();
+    expect(told).toBe(1);
   });
 });

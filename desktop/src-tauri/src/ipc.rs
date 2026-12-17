@@ -102,10 +102,12 @@ fn window_scene(host: &Host, view_id: &str, known: Option<&Value>) -> Result<Val
 
 /// The window's form of a built scene: the plane conversion, the cut by `known` and the build sequence (§13, §14, §16).
 fn window_value(generation: u64, scene: tt_executor::canvas::Scene, seq: u64, known: Option<&Value>) -> Value {
+    let opening = scene.opening;
     let mut v = json!({ "generation": generation, "scene": scene });
     tt_executor::canvas::plane_answer(&mut v["scene"]);
     tt_executor::canvas::cut_answer(&mut v["scene"], known);
     v["scene"]["buildSeq"] = json!(seq);
+    v["scene"]["opening"] = json!(opening);
     v
 }
 
@@ -988,6 +990,39 @@ pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, Str
     window_read(app, json, |h, r| h.motion_points(r)).await
 }
 
+/// Event name of the relay that asks for a Properties page.
+pub const PROPERTIES_PAGE_EVENT: &str = "properties-page";
+
+/// `properties_page` request.
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PropertiesPage {
+    page: SelectionPage,
+}
+
+/// The pages a person's own act may ask for (`desktop/src/panels/propertiesPage.ts`).
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+enum SelectionPage {
+    Element,
+    MotionPoint,
+}
+
+/// A person's act in one window asks for a page of the Properties panel, which may stand in another (a floated palette or
+/// view; ruling G-47 item 10): sent on to every window. It stores nothing, the kernel does not see it, and no MCP client
+/// can send it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request.
+#[tauri::command]
+pub fn properties_page(app: AppHandle, json: String) -> Result<Response, String> {
+    use tauri::Emitter;
+    let p: PropertiesPage = parse(&json)?;
+    app.emit(PROPERTIES_PAGE_EVENT, to_wire_json(&p).map_err(|e| error_json(&e))?)
+        .map_err(|e| internal(e.to_string()))?;
+    respond(&json!({}))
+}
+
 /// Event name of the colour preview relay (M7 design note 3 §2, §4.2).
 pub const COLOUR_PREVIEW_EVENT: &str = "colour-preview";
 
@@ -1429,6 +1464,19 @@ mod tests {
         }
     }
 
+    /// Ruling G-47 item 10: the two pages a person's act asks for, by the names the window listens for; nothing else.
+    #[test]
+    fn the_properties_page_relay_takes_the_two_pages() {
+        for page in ["element", "motionPoint"] {
+            let p: PropertiesPage = parse(&json!({ "page": page }).to_string()).unwrap();
+            assert_eq!(serde_json::to_value(&p).unwrap(), json!({ "page": page }));
+        }
+        for bad in [json!({}), json!({ "page": null }), json!({ "page": "pen" }), json!({ "page": "element", "x": 1 })]
+        {
+            assert_eq!(code(&parse::<PropertiesPage>(&bad.to_string())).as_deref(), Some("arg.invalid"), "{bad}");
+        }
+    }
+
     /// M7 design note 3 §2: the colour preview relay sends a well-formed request on unchanged, and refuses a malformed
     /// or oversized one with `arg.invalid`, at its bounds and one past them.
     #[test]
@@ -1576,6 +1624,27 @@ mod tests {
         ] {
             assert_eq!(code(&presence(bad.clone())).as_deref(), Some("arg.invalid"), "{bad}");
         }
+    }
+
+    /// Ruling G-47 item 1 (`docs/canvas-format.md` §24.8): the window's answer names the project's opening, 0 included, so
+    /// the canvas never orders two projects by their revisions.
+    #[test]
+    fn every_scene_answer_names_the_projects_opening() {
+        let h = tt_executor::ExecutorHandle::spawn(tt_executor::ExecutorConfig::default()).unwrap();
+        let openings: Vec<u64> = (0..2)
+            .map(|_| {
+                let made = h.invoke(tt_executor::Invocation::user(
+                    "project.create",
+                    json!({ "name": "Walk", "onUnsaved": "discard" }),
+                ));
+                assert!(made.is_ok(), "{made:?}");
+                let (scene, seq) = h.canvas_scene_numbered("cameraView").unwrap();
+                let answer = window_value(1, scene, seq, None);
+                assert_eq!(answer["scene"]["buildSeq"], json!(seq));
+                answer["scene"]["opening"].as_u64().unwrap()
+            })
+            .collect();
+        assert!(openings[0] < openings[1], "{openings:?}");
     }
 
     /// F-75 (design note 4 §8.5): a call made a step when it succeeded and changed the document; the `scenes` ask is

@@ -104,6 +104,11 @@ export function createPreviewSource(readStyles: () => Promise<Record<string, str
           (p['changed'] as unknown[]).includes('scene'));
       if (!scene) return;
       stale = true;
+      // A pending value is of the project it was chosen in; the next one may have the same colour ids (G-47 item 1).
+      if (previews.size > 0 && (e.name === 'project.opened' || e.name === 'project.closed')) {
+        previews.clear();
+        changed();
+      }
       if (previews.size > 0) refresh();
     },
     subscribe(fn: () => void) {

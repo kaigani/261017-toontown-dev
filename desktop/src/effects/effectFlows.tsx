@@ -1,11 +1,11 @@
-// What a person's `fx.create` is followed by (06 §2.5; design note 5 §3), and
-// the preset commands that collect a value first (06 §3.7; M7 C7.2b, design note 5 §5.3): Save as Preset's name with its
+// What a person's creation of an effect is followed by (06 §2.5; design note 5 §3), and the preset commands that collect a value first (06 §3.7; M7 C7.2b, design note 5 §5.3): Save as Preset's name with its
 // question about a taken one, Rename, Delete's confirmation, the files of Import and Export. The preset grid, its menus
 // and a menu bar reach them through the actions' `perform`; a reference that already holds the value runs as it is.
 import { answerOf, named, type ColourFlowContext } from '../colour/colourFlows';
 import { freeName } from '../colour/colourModel';
-import type { Envelope } from '../ipc';
+import type { EngineApi, Envelope } from '../ipc';
 import { showPropertiesPage } from '../panels/propertiesPage';
+import { isEffect } from './effectRow';
 import { parsePresets } from './presetModel';
 
 type Params = Record<string, unknown>;
@@ -20,6 +20,33 @@ const nameOf = (env: Envelope): string => {
   return typeof c?.name === 'string' ? c.name : 'this preset';
 };
 
+/** How a person gets to see an effect that was made in Drawing Mode (06 lines 148-151): the menu's own words. */
+export const SEEN_IN_STAGING = 'Staging Mode only (View › Staging Mode)';
+
+/**
+ * What follows every command of a person that made an effect, whichever control sent it (06 §2.5; rulings G-47 items 7 and
+ * 10): the effect is the current element and its page comes forward, as a click on a node does (F-138 item 2); made in Drawing
+ * Mode, the status line says where it shows and how to get there. An agent's call does not come through here: it moves
+ * no person's panels.
+ */
+export async function effectMade(
+  command: string,
+  p: Params,
+  env: Envelope,
+  engine: EngineApi,
+  messages: ColourFlowContext['messages'],
+): Promise<void> {
+  const creates = command === 'fx.create' || command === 'element.create';
+  if (!creates || env.status !== 'ok' || typeof p['type'] !== 'string' || !isEffect(p['type'])) return;
+  const made = (env.result as { effectIds?: unknown } | undefined)?.effectIds;
+  const id: unknown = Array.isArray(made) ? made[0] : undefined;
+  // `element.create` makes what it created current itself; `fx.create` leaves that to its caller.
+  if (typeof id === 'string') await engine.run('element.current.set', { elementId: id }).done;
+  showPropertiesPage('element', engine);
+  if (env.warnings.some((w) => w.code === 'fx.notVisibleInDrawingMode'))
+    messages.status(`The effect is made. It shows in ${SEEN_IN_STAGING}.`);
+}
+
 /** The flow of `command`, or null when the command has none (it then runs as it is). */
 export function effectFlow(
   command: string,
@@ -28,19 +55,6 @@ export function effectFlow(
 ): Promise<Envelope | null> | null {
   const presets = async () => parsePresets(await answerOf(cx.services.engine.run('fx.preset.list', {})));
   switch (command) {
-    case 'fx.create':
-      return (async () => {
-        const env = await cx.run(command, p);
-        const made = (env.result as { effectIds?: unknown } | undefined)?.effectIds;
-        const id: unknown = Array.isArray(made) ? made[0] : undefined;
-        if (env.status !== 'ok' || typeof id !== 'string') return env;
-        // The new effect becomes the current element and its page comes forward, as a click on a node does (F-138 item 2).
-        await cx.run('element.current.set', { elementId: id });
-        showPropertiesPage('element');
-        if (env.warnings.some((w) => w.code === 'fx.notVisibleInDrawingMode'))
-          cx.messages.status('The effect is made. It shows in scene-planning mode only.');
-        return env;
-      })();
     case 'fx.preset.create': {
       if (p['name'] !== undefined) return null;
       return (async () => {

@@ -776,6 +776,11 @@ pub struct Scene {
     /// The document revision the scene was built at (C43B-R3S-02, ruling D-48): the canvas lets a gesture's preview
     /// go only when a scene at the revision its commit answered with is resident, never on an answer requested before.
     pub document_rev: u64,
+    /// The project's opening (ruling G-47 item 1): a number no other opening in this engine has had, also not of the same
+    /// file. Revisions and ids repeat between two openings with other content, so a canvas orders answers by it first.
+    /// Written by the window's host beside `buildSeq` (`docs/canvas-format.md` §24.8).
+    #[serde(skip)]
+    pub opening: u64,
     /// The view (`drawingView`, `cameraView`, or a float of either).
     pub view_id: String,
     /// `drawing` or `camera`.
@@ -1296,6 +1301,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
     Ok(Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
+        opening: s.project.as_ref().map_or(0, |p| p.generation),
         view_id: view_id.to_owned(),
         view_type: "drawing".to_owned(),
         background,
@@ -1442,6 +1448,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let mut out = Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
+        opening: cx.project().map_or(0, |p| p.generation),
         view_id: view_id.to_owned(),
         view_type: "camera".to_owned(),
         background,
@@ -1758,6 +1765,7 @@ pub(crate) fn ortho_composition(
     let mut out = Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
+        opening: cx.project().map_or(0, |p| p.generation),
         view_id: view_id.to_owned(),
         view_type: w.ty.as_str().to_owned(),
         background,

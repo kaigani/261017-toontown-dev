@@ -9,7 +9,7 @@
 
 import { useContext, useEffect, useRef, useState } from 'react';
 
-import { EFFECT_HELD_EVENT } from '../effects/heldEffect';
+import { EFFECT_HELD_EVENT, EFFECT_HOLDING_EVENT, type EffectHeldNotice } from '../effects/heldEffect';
 import { GENERATION_EVENT, type AgentInput, type EngineApi } from '../ipc';
 import { refusalOf } from '../ipc/engine';
 import { stringifyWireJson } from '../ipc/wireJson';
@@ -371,6 +371,9 @@ export function CanvasView({
       },
     );
     let effectsShown: FallbackShown | null = null;
+    /** A page holds a value the kernel has not answered, or has and the scene shown was asked for before. */
+    let heldWaits = false;
+    let heldBehind = false;
     let timelinePlays = false;
     // The Camera view (camera-view note §6): the scene tool and family (SI-148, SI-152: a new session runs the scene
     // tools, Select), the active view for click-to-activate (V9), the drawing mapping asked again per scene revision.
@@ -735,12 +738,15 @@ export function CanvasView({
     // D-7b: a new engine generation discards every gesture in progress, the user's and the agent's (playing or
     // queued), with nothing committed; the host has already answered the agent's calls (the SI-120 refusal). Run on
     // the first event of the new generation and when the window adopts it, whichever comes first.
-    const adoptGeneration = (generation: number) => {
-      if (generation === life.generation) return;
+    const dropGestures = () => {
       cancelGesture();
       if (playing) reportGesture(false);
       playing = null;
       agentQueue.splice(0);
+    };
+    const adoptGeneration = (generation: number) => {
+      if (generation === life.generation) return;
+      dropGestures();
       // Discards the overlay and the preview with its parts even after the release, while a commit is unanswered.
       life.adopt(generation);
     };
@@ -876,6 +882,12 @@ export function CanvasView({
         );
         model = new CanvasModel(viewId, engine, textures, { now: () => performance.now() });
         model.setGeneration(engine.generation());
+        // The first answer of another project (ruling G-47 item 1): what is held or waited for is the old one's.
+        model.onProject = () => {
+          dropGestures();
+          life.leave();
+          effects.forget();
+        };
         {
           // F-75 (design note 4 §8.5): the window's commit, undo and redo bring this view's scene back in their trip.
           const own = model;
@@ -971,13 +983,10 @@ export function CanvasView({
         // "no window shows `drawingView`" after the Drawing workspace was selected, the view on screen).
         if (event.name === 'shell.playbackFrame')
           timelinePlays = (event.payload as { playing?: unknown } | null)?.playing === true;
-        // Another scene or project: its effects are not the picture's.
-        if (
-          event.name === 'project.opened' ||
-          event.name === 'project.closed' ||
-          (event.name === 'app.state.changed' && changedScene(event.payload))
-        )
-          effects.forget();
+        // Another scene or project: its effects are not the picture's. The new project's revisions start anywhere.
+        const project = event.name === 'project.opened' || event.name === 'project.closed';
+        if (project) model?.projectChanged();
+        if (project || (event.name === 'app.state.changed' && changedScene(event.payload))) effects.forget();
         if (event.name === 'workspace.changed') {
           requestAnimationFrame(() => {
             if (!stopped && size.width >= 1 && size.height >= 1) reportPresence(true);
@@ -1258,6 +1267,7 @@ export function CanvasView({
       const toView = camera?.camera?.cameraToView ?? null;
       const shownToView = grabbed && toView ? compose(grabbed, toView) : toView;
       let effectsTick: FallbackTick | null = null;
+      if (heldBehind && !heldWaits && !model.asking) heldBehind = false;
       if (camera) {
         const verdict = renderer.scopesFit(
           camera.draws ?? null,
@@ -1280,6 +1290,7 @@ export function CanvasView({
             : playing !== null || collector.pressed || pv !== null || colourPreviews.applying().size > 0
               ? 'drag'
               : null,
+          behind: heldBehind,
           toDevice,
           now: began,
         };
@@ -1695,10 +1706,10 @@ export function CanvasView({
         // A refused gesture: the status line, as every input's refusal (rulings D-81, D-87; `refusals.ts`).
         if (env.status === 'error') messagesRef.current?.refused(env.error, `tool:${tool}`);
         // The person's click selected a motion point: its page comes forward (F-101 item 2).
-        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint');
+        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint', engine);
         // The person's click selected a node in the view: it is current in the Timeline, its page comes forward (05
         // line 396, F-138 item 2).
-        else if (madeNodeCurrent(env.result)) showPropertiesPage('element');
+        else if (madeNodeCurrent(env.result)) showPropertiesPage('element', engine);
         else if (atLeast)
           messagesRef.current?.status(
             'The shadow stops here: drawn as a line it would have no handles to bring it back with.',
@@ -2426,7 +2437,12 @@ export function CanvasView({
     window.addEventListener(GENERATION_EVENT, onGeneration);
     window.addEventListener(PATH_PREVIEW_EVENT, onPathPreview);
     // A slider's held value (M7 design note 5 §5.1): it is in the next scene answer, and no document change tells of it.
-    const onEffectHeld = () => {
+    const onEffectHolding = () => {
+      heldWaits = heldBehind = true;
+    };
+    window.addEventListener(EFFECT_HOLDING_EVENT, onEffectHolding);
+    const onEffectHeld = (e: Event) => {
+      heldWaits = !(e as CustomEvent<EffectHeldNotice>).detail.newest;
       if (model?.scene?.viewType === 'camera') model.markDirty();
     };
     window.addEventListener(EFFECT_HELD_EVENT, onEffectHeld);
@@ -2472,6 +2488,7 @@ export function CanvasView({
       canvas.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onSpace, true);
       window.removeEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+      window.removeEventListener(EFFECT_HOLDING_EVENT, onEffectHolding);
       window.removeEventListener(EFFECT_HELD_EVENT, onEffectHeld);
       pageAsk?.stop();
       window.removeEventListener('keyup', onSpace, true);

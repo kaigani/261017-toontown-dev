@@ -1,0 +1,57 @@
+ok   the default palette's Colour 2 and Colour 3 are found
+ok   the fixture has a Drop Shadow
+ok   the application saves the fixture project
+ok   the window reports its Camera view's size
+toontown: system fonts read in 6 ms (169 faces)
+toontown: system fonts read in 5 ms (169 faces)
+ok   D-32: engine 2's Camera view has the window's size
+ok   the Camera view's canvas is located in the window (OS input)
+ok   C43B-R1S-07: every row states the spec's expectation before it runs
+ok   three-way scene select: click (os): each path does what the spec states (05 §5.0 line 396 (selection sync: the Timeline's rows and the current node, F-138 item 2, design note 2 §6); M4-design-gestures.md line 101: a click sends `edit.selection.set`; selection is UI state, no undo step (05 §17))
+ok   three-way scene select: click (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way scene select: move (os): each path does what the spec states (05 §5.1 lines 405-406 (static values, drag inside moves, no keys; 05 line 397: Select never keys); M4-design-gestures.md line 103; reviews/M4-design-gestures.md lines 113-118 (SI-144: 05 §17 line 1135))
+ok   three-way scene select: move (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way scene transform: move (os): each path does what the spec states (05 §5.2 line 416 (drag inside translates, keys `position`), line 399 (keyed channels: only `position`); M4-design-gestures.md line 103; reviews/M4-design-gestures.md lines 113-118 (SI-144: 05 §17 line 1135))
+ok   three-way scene transform: move (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way scene transform: corner scale (os): each path does what the spec states (05 §5.2 line 416 (drag a scale handle scales), line 399 (keys `scale.x`/`scale.y`); M4-design-gestures.md line 104; reviews/M4-design-gestures.md lines 113-118 (SI-144: 05 §17 line 1135))
+ok   three-way scene transform: corner scale (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way scene transform: skew (os): each path does what the spec states (05 §5.2 line 418 (drag a skew handle skews), line 399 (keys `skew`); M4-design-gestures.md line 106; reviews/M4-design-gestures.md lines 113-118 (SI-144: 05 §17 line 1135))
+ok   three-way scene transform: skew (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way scene transform: pivot (os): each path does what the spec states (05 §5.2 line 418 (drag the pivot moves the static pivot, no key); M4-design-gestures.md line 107; reviews/M4-design-gestures.md lines 113-118 (SI-144: 05 §17 line 1135))
+ok   three-way scene transform: pivot (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: move (os): each path does what the spec states (06 §3.4 line 348 (drag inside to move), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: move (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: corner scale (os): each path does what the spec states (06 §3.4 line 348 (drag handles to scale), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: corner scale (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: side scale (os): each path does what the spec states (06 §3.4 line 348 (drag handles to scale), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: side scale (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way shadow: skew (os): each path does what the spec states (06 §3.4 line 348 (or skew it), line 972 and line 1023 (`fx.dropShadow.transform.set`, label "Change Drop Shadow"); which handle does which is SI-267's interim (M7-design-effects-window.md §6))
+ok   three-way shadow: skew (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way brush (os): each path does what the spec states (02 §13.3 line 1207 (`draw.stroke.add`, kind brush by default, 02 line 1318); 02 §7.2 line 495 (label))
+ok   three-way brush (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way rectangle (os): each path does what the spec states (02 §13.3 line 1210 (`draw.rectangle.add {from, to}`); 02 line 513 (label))
+ok   three-way rectangle (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way ellipse (os): each path does what the spec states (02 §13.3 line 1211 (`draw.ellipse.add {from, to}`); 02 line 520 (label))
+ok   three-way ellipse (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way line (os): each path does what the spec states (02 §13.3 line 1212 (`draw.line.add {from, to}`); 02 line 543 (label))
+ok   three-way line (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way eraser (os): each path does what the spec states (02 §13.3 line 1220 (`draw.erase.apply {path}`); 02 line 639 (label))
+ok   three-way eraser (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way cutter (os): each path does what the spec states (02 §13.3 line 1221 (`draw.cut.apply {polygon}`); 02 line 647 (label))
+ok   three-way cutter (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way paint (os): each path does what the spec states (02 §13.3 line 1214 (a click: `colour.paint.apply {points}`); 03 §8.1 line 589 (label "Paint"))
+ok   three-way paint (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+ok   three-way select (drawing) (os): each path does what the spec states (02 §7.1 line 427 (a drag on empty space is a marquee selection); 02 §13.3 line 1223 (`draw.selection.set {by: rect}`); a ui command, no undo step (02 line 1329))
+ok   three-way select (drawing) (os): the window, the recorded samples replayed headless and the produced commands sent directly give the same commands, content and undo step
+{
+ "kind": "toontown.c43.gesture-equivalence",
+ "platform": "win32",
+ "seconds": 29.5,
+ "rows": 18,
+ "input": [
+  "os"
+ ],
+ "replayNotExact": [],
+ "geometryChanged": [],
+ "failures": []
+}

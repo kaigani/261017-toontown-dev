@@ -4,7 +4,7 @@
 
 export interface LayoutProblem {
   readonly id: string;
-  readonly rule: 'size' | 'label' | 'outside' | 'covered' | 'sideways';
+  readonly rule: 'size' | 'label' | 'outside' | 'covered' | 'sideways' | 'cut';
   readonly detail: string;
 }
 
@@ -33,8 +33,10 @@ function nameOf(el: Element): string {
   );
 }
 
-/** Not drawn on purpose: `display: none` or `visibility: hidden`, on it or around it. */
+/** Not drawn on purpose: `display: none` or `visibility: hidden`, on it or around it, or folded away. */
 function hidden(el: Element): boolean {
+  const folded = el.closest('details:not([open])');
+  if (folded && el.closest('summary')?.parentElement !== folded) return true;
   for (let a: Element | null = el; a; a = a.parentElement) {
     const s = getComputedStyle(a);
     if (s.display === 'none') return true;
@@ -124,10 +126,80 @@ export function sideways(root: Element): LayoutProblem[] {
   for (let a: Element | null = root; a; a = a.parentElement) {
     if (!/(auto|scroll)/.test(getComputedStyle(a).overflowX)) continue;
     if (a.scrollWidth <= a.clientWidth + 1) return [];
-    const detail = `${String(a.scrollWidth)} wide in ${String(a.clientWidth)}`;
+    // Of what reaches farthest, the innermost: usually the cause.
+    const ends = Array.from(root.querySelectorAll('*'), (el) => ({
+      el,
+      at: el.getBoundingClientRect().right,
+    }));
+    const last = ends.reduce<(typeof ends)[number] | null>(
+      (far, e) => (far && far.at > e.at ? far : e),
+      null,
+    );
+    const by = last ? `, by ${nameOf(last.el)}` : '';
+    const detail = `${String(a.scrollWidth)} wide in ${String(a.clientWidth)}${by}`;
     return [{ id: nameOf(root), rule: 'sideways', detail }];
   }
   return [];
+}
+
+/** The words of `root` a person cannot read whole: a control lies over a part of them, or a box around them cuts them
+ *  off (ruling G-47 item 11). What only has to be scrolled to is not cut. */
+export function cutWords(root: Element): LayoutProblem[] {
+  const controls = Array.from(root.querySelectorAll(CONTROLS))
+    .filter((el) => !hidden(el))
+    .map((el) => ({ id: nameOf(el), box: el.getBoundingClientRect() }));
+  const problems: LayoutProblem[] = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = (n.nodeValue ?? '').trim();
+    const el = n.parentElement;
+    // A control's own words (a list's choices, a button's) are its own.
+    if (text === '' || !el || el.closest(`${CONTROLS}, script, style`) || hidden(el)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const id = `"${text.slice(0, 40)}"`;
+    for (const w of Array.from(range.getClientRects())) {
+      const over = controls.find(
+        (c) =>
+          overlap(w.left, w.right, c.box.left, c.box.right) > 1 &&
+          overlap(w.top, w.bottom, c.box.top, c.box.bottom) > 2,
+      );
+      if (over) {
+        problems.push({ id, rule: 'cut', detail: `under ${over.id}` });
+        break;
+      }
+      let by: Element | null = null;
+      for (let a: Element | null = el; a && a !== root && !by; a = a.parentElement) {
+        const r = a.getBoundingClientRect();
+        if (
+          /(hidden|clip)/.test(getComputedStyle(a).overflowX) &&
+          (w.right > r.right + 1 || w.left < r.left - 1)
+        )
+          by = a;
+      }
+      if (by) {
+        problems.push({ id, rule: 'cut', detail: `by ${nameOf(by)}` });
+        break;
+      }
+    }
+  }
+  return problems;
+}
+
+/** The boxes to tick whose own words do not start beside them (ruling G-47 item 11). */
+export function partedTicks(root: Element): LayoutProblem[] {
+  const ticks = Array.from(root.querySelectorAll('label input[type="checkbox"], label input[type="radio"]'));
+  return ticks.flatMap((el) => {
+    const label = el.closest('label');
+    const words_ = label && !hidden(el) ? words(label) : [];
+    const b = el.getBoundingClientRect();
+    const beside = words_.some(
+      ({ box: w }) => overlap(w.top, w.bottom, b.top, b.bottom) > 0 && w.left >= b.right - 1,
+    );
+    return words_.length === 0 || beside
+      ? []
+      : [{ id: nameOf(el), rule: 'label' as const, detail: 'its words do not stand beside it' }];
+  });
 }
 
 /** The problems of every control in `root`, after scrolling each into view. `names: false` leaves out the label rule (a

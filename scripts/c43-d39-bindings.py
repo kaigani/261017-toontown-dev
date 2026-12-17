@@ -71,6 +71,9 @@ def _load(name: str, file: str):
 
 e6 = _load("c43e6", "c43-e6-coexistence.py")
 e2e, c42 = e6.e2e, e6.c42
+#: The types the window's add menus make (the coverage names their rows).
+_COVERAGE = _load("c43d39tables", "c43_d39_coverage.py")
+TL_ADD_TYPES, FX_TYPES = _COVERAGE.TL_ADD_TYPES, _COVERAGE.FX_TYPES
 
 
 def clipboard_text() -> str | None:
@@ -454,6 +457,9 @@ def type_path(path) -> None:
         time.sleep(0.25)
         field = file_name_field()
         if field is None:
+            cls = ctypes.create_unicode_buffer(128)
+            u32.GetClassNameW(wintypes.HWND(u32.GetForegroundWindow()), cls, 128)
+            print(f"note no file dialog to read the path back from: in front is a window of class {cls.value!r}", flush=True)
             return
         got = ctypes.create_unicode_buffer(1024)
         u32.SendMessageW(wintypes.HWND(field), 0x000D, wintypes.WPARAM(1024), got)  # WM_GETTEXT
@@ -471,6 +477,10 @@ def menu_labels(handle) -> list[str]:
         u32.GetMenuStringW(handle, i, b, 256, 0x400)
         out.append(b.value.replace("&", "").split("\t")[0].rstrip("….").strip())
     return out
+
+
+#: Why the rows of a secondary click during a drag have no agent form.
+SECOND_REASON = "the secondary click during a drag is the person's; an agent's gesture is sent whole"
 
 
 def native_item(path: list[str]):
@@ -494,6 +504,12 @@ def native_enabled(path: list[str]) -> bool | None:
         return None
     flags = u32.GetMenuState(found[0], found[1], 0x400)
     return not bool(flags & 3)
+
+
+def native_checked(path: list[str]) -> bool | None:
+    """Whether the native menu item at `path` carries its check mark."""
+    found = native_item(path)
+    return bool(u32.GetMenuState(found[0], found[1], 0x400) & 8) if found else None
 
 
 def choose_menu(path: list[str]) -> None:
@@ -884,21 +900,26 @@ class Table:
         to(0)
         time.sleep(0.15)
         e6._send_button(True)
+        # A button is let go once: the system makes a menu event of a secondary release that follows no press.
+        right = False
         try:
             for i in range(1, 7):
                 time.sleep(0.04)
                 to(i / 8)
             await asyncio.sleep(0.4)
             _send_right(True)
+            right = True
             time.sleep(0.06)
             _send_right(False)
+            right = False
             await asyncio.sleep(0.4)
-            opened = menu()
+            opened = menu() and f"{menu()} while the first button was down"
             for i in (7, 8):
                 time.sleep(0.04)
                 to(i / 8)
         finally:
-            _send_right(False)
+            if right:
+                _send_right(False)
             e6._send_button(False)
         await asyncio.sleep(0.4)
         opened = opened or menu()
@@ -4039,7 +4060,6 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
 
     # Ruling G-46 item 5 (M7 C7.2b): a secondary click while a scene tool holds something cancels it as Escape does. The
     # same press without it commits: the rows above and below, and the three-way rows, drag these same places.
-    second_reason = "the secondary click during a drag is the person's; an agent's gesture is sent whole"
 
     async def transform_tool():
         await cmd("anim.tool.set", {"tool": "transform"})
@@ -4053,7 +4073,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "action": ("none",), "custom": box_cancelled, "expect": None, "label": None,
                  "setup": tree_setup(camera_unsqueezed, plain_display, detach_ann, ann_square, ann_box_centre, transform_tool),
                  "state": ann_static_and_status, "effect": lambda b, a, k: a["static"] == b["static"],
-                 "disabled": None, "osOnly": True, "family": "scene", "mcpReason": second_reason})
+                 "disabled": None, "osOnly": True, "family": "scene", "mcpReason": SECOND_REASON})
 
     # ----- M6 C6.3b (05 §13.4; design note 13 §8): the bone tools' gestures in the Camera view, in both forms: a real drag
     # (the OS form) and an agent's pointer gesture played by the window (the MCP form); the commands each commits are
@@ -4228,7 +4248,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": "05 §13.4; ruling G-46 item 5", "action": ("none",), "custom": tip_cancelled, "expect": None,
                  "label": None, "setup": scene_setup(rigged("boneSetup", "hand")), "state": rig_state,
                  "effect": lambda b, a, k: a["bones"] == b["bones"], "after": rig_gone, "disabled": None,
-                 "osOnly": True, "family": "scene", "mcpReason": second_reason})
+                 "osOnly": True, "family": "scene", "mcpReason": SECOND_REASON})
 
     # Ruling F-113 (SI-246): after an Alt drag with the Bone creator, Windows' menu bar does not take the next key: a real
     # Alt drag, then the real key Shift+R in the Camera view changes the tool (with the menu bar awake the key would go
@@ -5731,6 +5751,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     menu_row("header", "duplicate", "Duplicate", "element.duplicate", ids("a"), "a",
              lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
     menu_row("header", "delete", "Delete", "element.delete", ids("a"), "a", lambda b, a, k: el(a, "a") is None)
+    # 06 line 138 (ruling G-47 item 6): an effect from the sheet, at the kernel's own place.
+    menu_row("header", "add.dropShadow", "Add Drop Shadow", "element.create", {"type": "dropShadow"}, "a",
+             lambda b, a, k: len(new_of(b, a, "dropShadow")) == 1, spec="06 line 138")
     menu_row("header", "lightTable", "Send to Static Light Table", "xsheet.lightTable.add",
              lambda: {"items": [{"elementId": ctx["a"], "frame": 2}]}, "a",
              lambda b, a, k: len(a["lt"]) == len(b["lt"]) + 1, spec="04 §12.8; 04 §13.18")
@@ -5743,6 +5766,8 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                          ("annotation", "Annotation")):
         menu_row("grid", f"add.{type_}", f"Add {label} Element", "element.create", {"type": type_}, "peg",
                  (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_), where=peg_cell)
+    menu_row("grid", "add.dropShadow", "Add Drop Shadow", "element.create", {"type": "dropShadow"}, "peg",
+             lambda b, a, k: len(new_of(b, a, "dropShadow")) == 1, where=peg_cell, spec="06 line 138")
     for field, label in (("thumbnails", "Thumbnails"), ("exposureText", "Exposure"), ("elementNames", "Element Name"),
                          ("notes", "Notes")):
         menu_row("grid", field, label, "xsheet.display.set",
@@ -7679,7 +7704,7 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "spec": "05 §9.4; ruling G-46 item 5", "action": ("none",), "custom": point_cancelled, "expect": None,
                  "label": None, "setup": motion_click_setup(), "state": path_state,
                  "effect": lambda b, a, k: a == b, "after": motion_click_after, "disabled": None, "osOnly": True,
-                 "family": "scene", "mcpReason": second_reason})
+                 "family": "scene", "mcpReason": SECOND_REASON})
 
     # Ruling F-107 item 1 (SI-245; 05 lines 702, 457): two motion points selected by real clicks in the Top view (a click
     # on the keyframe at 6, a Shift-click on the one at 12), then the Tension slider: both change, one step; and Delete:
@@ -8056,8 +8081,7 @@ async def timeline_rows(t: Table, bob: str) -> list:
     for type_, label in (("drawing", "Drawing"), ("annotation", "Annotation"), ("image", "Image"), ("sound", "Sound"),
                          ("media", "Media"), ("peg", "Peg"), ("camera", "Camera"), ("skeleton", "Skeleton"),
                          ("colourTransform", "Colour Transform"), ("clipping", "Clipping"),
-                         ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"),
-                         ("particleNature", "Particle Nature"), ("particleImpact", "Particle Impact")):
+                         ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake")):
         menu_row("row", f"add.{type_}", f"Add {label}", "element.create",
                  (lambda ty: lambda: {"type": ty, "above": ctx["a"]})(type_), "a", "a",
                  (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_))
@@ -8594,8 +8618,29 @@ async def timeline_rows(t: Table, bob: str) -> list:
                      "mcpReason": "the name is typed by the person into the editor a real double click opens; an agent's "
                                   "element.rename answers the refusal to the agent"})
 
-    dom_row("toolbar Add", "timeline.add", "element.create", {"type": "drawing"}, "a", "a",
-            lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
+    # The quick-adds (04 line 226; ruling G-47 item 5): a drawing, a peg, a parent peg, an effect (the effects' rows).
+    for type_, label in (("drawing", "Drawing"), ("peg", "Peg")):
+        dom_row(f"toolbar {label}", f"timeline.add.{type_}", "element.create", {"type": type_}, "a", "a",
+                (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_))
+
+    def from_add(type_):
+        async def flow():
+            how = t.click("timeline.add")
+            await shown(f"timeline.addMenu.timeline.addMenu.{type_}")
+            await asyncio.sleep(0.5)
+            t.clear()
+            return f"{how} on Add, then {t.click(f'timeline.addMenu.timeline.addMenu.{type_}')} on the type"
+        return flow
+
+    # Add: the control that lists every element type (the two particle types wait for C7.3, disabled with that owner).
+    for type_, label in TL_ADD_TYPES.items():
+        rows.append({"name": f"Timeline › toolbar Add › {label}", "spec": f"{spec_line('element.create')}; 04 line 226",
+                     "action": ("none",), "custom": from_add(type_), "expect": ("element.create", {"type": type_}),
+                     "undoOf": "element.create", "setup": setup("a", "a"), "state": state,
+                     "effect": (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_), "disabled": None,
+                     "osOnly": True, "strict": True,
+                     "mcpReason": "the list opens with a click on the toolbar's Add (window state); an agent sends the "
+                                  "command the row expects"})
     dom_row("toolbar Parent Peg", "timeline.addParentPeg", "element.parentPeg.create",
             lambda b: {"elementIds": [ctx["a"]]}, "a", "a",
             lambda b, a, k: any(e["id"] == el(a, "a")["parentId"] and e["type"] == "peg" for e in new_of(b, a)),
@@ -10170,11 +10215,55 @@ async def effects_rows(t: Table, bob: str) -> list:
                      "action": ("dom", f"effectTools.{type_}"), "expect": ("fx.create", {"type": type_}),
                      "sentMatch": made_and_current(type_), "undoOf": "fx.create", "setup": palette(),
                      "effect": one_more(type_), "wait": 1.5, "disabled": ("dom", f"effectTools.{type_}")})
+
+    # Ruling G-47 items 5 and 10: the Timeline's quick-add for an effect; its page comes forward as from the palette.
+    def from_effect_menu(type_):
+        async def flow():
+            how = t.click("timeline.addEffect")
+            await shown(f"timeline.addEffectMenu.timeline.addEffectMenu.{type_}")
+            await asyncio.sleep(0.5)
+            t.clear()
+            return f"{how} on Effect, then {t.click(f'timeline.addEffectMenu.timeline.addEffectMenu.{type_}')} on the type"
+        return flow
+
+    for type_, label in FX_TYPES.items():
+        rows.append({**base, "name": f"Timeline › toolbar Effect › {label}",
+                     "spec": f"{spec_line('element.create')}; 04 line 226; 06 line 137", "action": ("none",),
+                     "custom": from_effect_menu(type_), "expect": ("element.create", {"type": type_}),
+                     "undoOf": "element.create", "setup": palette(), "effect": one_more(type_), "osOnly": True,
+                     "mcpReason": "the list opens with a click on the toolbar's Effect (window state); an agent sends the "
+                                  "command the row expects"})
     rows.append({**base, "name": "Effect tools › Effects in Views", "spec": f"{spec_line('fx.allEffects.set')}; 06 §2.9",
                  "action": ("dom", "effectTools.allEffects"),
                  "expect": lambda b: ("fx.allEffects.set", {"enabled": not b["inViews"]}), "label": None, "toggle": True,
                  "setup": palette(), "effect": lambda b, a, k: a["inViews"] is (not b["inViews"]),
                  "disabled": ("dom", "effectTools.allEffects")})
+    # Ruling G-47 item 9: the native menu's mark follows the switch, whoever changes it.
+    IN_VIEWS = ["View", "Staging Display", "Effects in Views"]
+
+    async def marks():
+        async def follows(want, who):
+            for _ in range(40):
+                if native_checked(IN_VIEWS) is want:
+                    return
+                await asyncio.sleep(0.1)
+            raise RuntimeError(f"the menu's mark is {native_checked(IN_VIEWS)} after {who} made it {want}")
+
+        was = (await cmd("fx.allEffects.get"))["enabled"]
+        await follows(was, "the start")
+        for value in (not was, was):
+            await cmd("fx.allEffects.set", {"enabled": value})
+            await follows(value, "an agent's call")
+        t.clear()
+        how = t.click("effectTools.allEffects")
+        await follows(not was, "the palette's button")
+        return f"two agent calls, then {how}: the mark followed each"
+
+    rows.append({**base, "name": "View menu › Staging Display › Effects in Views, its mark",
+                 "spec": "06 §2.9; ruling G-47 item 9", "action": ("none",), "custom": marks,
+                 "expect": lambda b: ("fx.allEffects.set", {"enabled": not b["inViews"]}), "label": None, "toggle": True,
+                 "setup": palette(), "effect": lambda b, a, k: a["inViews"] is (not b["inViews"]), "disabled": None,
+                 "osOnly": True, "mcpReason": "the mark is the system's own menu; an agent reads the switch with fx.allEffects.get"})
     rows.append({**base, "name": "Effect tools › Parameter Rows",
                  "spec": f"{spec_line('timeline.effectParameterRows.set')}; 06 §2.8",
                  "action": ("dom", "effectTools.parameterRows"),

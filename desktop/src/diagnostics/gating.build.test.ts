@@ -106,6 +106,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'record_dots',
       'motion_points',
       'colour_preview',
+      'properties_page',
       'colour_editor_target',
       'colour_editor_done',
       'colour_editor_refused',

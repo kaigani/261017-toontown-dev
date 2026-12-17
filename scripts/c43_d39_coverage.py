@@ -110,8 +110,7 @@ PEN_SLIDERS = {"minSize": "Minimum size", "maxSize": "Maximum size", "smoothness
 TL_ROW_MENU = {**{f"add.{t}": f"Add {label}" for t, label in (
     ("drawing", "Drawing"), ("annotation", "Annotation"), ("image", "Image"), ("sound", "Sound"), ("media", "Media"),
     ("peg", "Peg"), ("camera", "Camera"), ("skeleton", "Skeleton"), ("colourTransform", "Colour Transform"),
-    ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"),
-    ("particleNature", "Particle Nature"), ("particleImpact", "Particle Impact"))},
+    ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"))},
     "addParentPeg": "Add Parent Peg", "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
     "arrange.front": "Bring to Front", "arrange.forward": "Bring Forward", "arrange.backward": "Send Backward",
     "arrange.back": "Send to Back", "collapse": "Collapse", "select.parent": "Select Parent",
@@ -153,14 +152,17 @@ XS_CELL_MENU = {"addExposure": "Add Exposure", "removeExposure": "Remove Exposur
                 "clearDrawing": "Clear Drawing", "lock": "Lock Drawing", "lightTable": "Send to Static Light Table",
                 "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
                 "pasteNewDrawings": "Paste as New Drawings"}
+#: The types of the Timeline's Add that the window makes today (04 line 226; the particles are C7.3's).
+TL_ADD_TYPES = {k[4:]: v[4:] for k, v in TL_ROW_MENU.items() if k.startswith("add.")}
 XS_HEADER_MENU = {"arrange.front": "Bring to Front", "arrange.forward": "Bring Forward",
                   "arrange.backward": "Send Backward", "arrange.back": "Send to Back", "hide": "Hide",
                   "showAll": "Show All", "hideOthers": "Hide All Others", "defaultColour": "Default Colour",
                   "cut": "Cut", "copy": "Copy", "clone": "Clone", "duplicate": "Duplicate", "delete": "Delete",
-                  "lightTable": "Send to Static Light Table"}
+                  "lightTable": "Send to Static Light Table", "add.dropShadow": "Add Drop Shadow"}
 XS_GRID_MENU = {"add.drawing": "Add Drawing Element", "add.image": "Add Image Element",
                 "add.sound": "Add Sound Element", "add.media": "Add Media Element",
-                "add.annotation": "Add Annotation Element", "thumbnails": "Thumbnails", "exposureText": "Exposure",
+                "add.annotation": "Add Annotation Element", "add.dropShadow": "Add Drop Shadow",
+                "thumbnails": "Thumbnails", "exposureText": "Exposure",
                 "elementNames": "Element Name", "notes": "Notes", "resetWidths": "Reset Column Width"}
 XS_LIGHT_PANEL = {"showAll": "Show All", "hideAll": "Hide All", "overlayAll": "Overlay All",
                   "underlayAll": "Underlay All", "deleteAll": "Delete All"}
@@ -375,7 +377,12 @@ COVERAGE: dict[str, dict] = {
     # toolbar's playback items.
     "mainToolbar.playStop": {"rows": ["main toolbar › playStop"]},
     "mainToolbar.lastFrame": {"rows": ["main toolbar › lastFrame"]},
-    "timeline.add": {"rows": ["Timeline › toolbar Add"]},
+    "timeline.add.drawing": {"rows": ["Timeline › toolbar Drawing"]},
+    "timeline.add.peg": {"rows": ["Timeline › toolbar Peg"]},
+    **{f"timeline.addMenu.timeline.addMenu.{i}": {"rows": [f"Timeline › toolbar Add › {label}"]}
+       for i, label in TL_ADD_TYPES.items()},
+    **{f"timeline.addEffectMenu.timeline.addEffectMenu.{i}": {"rows": [f"Timeline › toolbar Effect › {label}"]}
+       for i, label in FX_TYPES.items()},
     "timeline.addParentPeg": {"rows": ["Timeline › toolbar Parent Peg"]},
     "timeline.solo": {"rows": ["Timeline › toolbar Solo"]},
     "timeline.showAll": {"rows": ["Timeline › toolbar Show All"]},

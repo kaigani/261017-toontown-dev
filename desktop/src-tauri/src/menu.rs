@@ -188,6 +188,15 @@ pub fn refreshes(event: &str) -> bool {
             | "draw.selection.changed"
             | "edit.selection.changed"
             | "shell.view"
+            | "shell.fontsLoading"
+            | "anim.display.changed"
+            | "timeline.playbackRange.changed"
+            | "shell.playbackOptions"
+            | "shell.colourNames"
+            | "colour.current.changed"
+            | "colour.swatch.changed"
+            | "colour.palette.changed"
+            | "colour.style.changed"
     )
 }
 
@@ -497,6 +506,93 @@ mod tests {
         );
         assert_eq!(accelerator(&keymap, &item("view.zoom.set", Some(json!({ "steps": -1 })))), None);
         assert_eq!(native_label("CmdOrCtrl+Shift+Z"), "Ctrl+Shift+Z");
+    }
+
+    /// The menu and the window's controls ask the same availability: what makes the window ask again makes the menu ask
+    /// again (`AVAILABILITY_EVENTS`, `desktop/src/state/store.ts`).
+    #[test]
+    fn the_menu_reads_again_on_every_event_the_window_does() {
+        let store = include_str!("../../src/state/store.ts");
+        let list = store.split("AVAILABILITY_EVENTS: ReadonlySet<string> = new Set([").nth(1).unwrap();
+        let list = list.split("]);").next().unwrap();
+        let events: Vec<&str> = list.lines().filter_map(|l| l.trim().strip_prefix('\'')?.strip_suffix("',")).collect();
+        assert!(events.len() >= 12, "{events:?}");
+        let missed: Vec<&&str> = events.iter().filter(|e| !refreshes(e)).collect();
+        assert_eq!(missed, Vec::<&&str>::new());
+    }
+
+    /// Ruling G-47 item 9: every item of the menu with a check mark follows the kernel, whoever changes it. Each one's
+    /// command is run as a person's palette button and as an agent's call run it, there and back; when its mark changes,
+    /// one of the events that follow must make the menu read its facts again. (The mark itself is the availability's,
+    /// `facts`.)
+    #[test]
+    fn every_check_mark_of_the_menu_follows_its_command() {
+        let h = tt_executor::ExecutorHandle::spawn(tt_executor::ExecutorConfig::default()).unwrap();
+        let made = h
+            .invoke(tt_executor::Invocation::user("project.create", json!({ "name": "Walk", "onUnsaved": "discard" })));
+        assert!(made.is_ok(), "{made:?}");
+        let manifest = Manifest::embedded().unwrap();
+        let items: Vec<&CommandItem> =
+            manifest.commands(Platform::Windows).into_iter().filter(|c| c.check.is_some()).collect();
+        let facts = |items: &[&CommandItem]| {
+            let refs = items.iter().map(|i| (i.command.clone(), i.params_object())).collect();
+            h.availability(refs).unwrap()
+        };
+        // Every answer, in pieces: one request evaluates a bounded number of references.
+        let (swept, later): (Vec<&CommandItem>, Vec<&CommandItem>) = items
+            .iter()
+            .partition(|i| !facts(&[**i])[0].reason.as_deref().is_some_and(|r| r.starts_with("arrives with")));
+        let marks = || swept.iter().map(|i| facts(&[*i])[0].checked).collect::<Vec<_>>();
+        let label = |i: &CommandItem| format!("{} {}", i.command, json!(i.params_object()));
+        let mut seen = vec![std::collections::BTreeSet::new(); swept.len()];
+        let mut stale = Vec::new();
+        let mut before = marks();
+        for at in 0..swept.len() {
+            // A toggle goes there and back; a radio item is left by another of its kind.
+            let item = swept[at];
+            let other = swept.iter().find(|o| o.check == item.check && label(o) != label(item)).copied();
+            for agent in [false, true] {
+                for step in [Some(item), other.or(Some(item)), other.map(|_| item)].into_iter().flatten() {
+                    // The central view cannot be hidden: another one takes its place first.
+                    if step.command == "window.panel.set" {
+                        let id = step.params_object()["panelId"].clone();
+                        let centre = if id == "drawingView" { "cameraView" } else { "drawingView" };
+                        let moved = json!({ "panelId": centre, "area": "central" });
+                        let e = h.invoke(tt_executor::Invocation::user("window.panel.move", moved));
+                        assert!(e.is_ok(), "{e:?}");
+                        before = marks();
+                    }
+                    let params = facts(&[step])[0].params.clone();
+                    let events = h.subscribe();
+                    let mut call = tt_executor::Invocation::user(&step.command, params);
+                    if agent {
+                        call.origin = tt_executor::Origin::Agent {
+                            session: "ag_sweep".into(),
+                            name: "Sweep".into(),
+                            scopes: tt_executor::Scope::ALL.into_iter().collect(),
+                        };
+                    }
+                    let e = h.invoke(call);
+                    assert!(e.is_ok(), "{} (agent {agent}): {e:?}", label(step));
+                    let now = marks();
+                    let names: Vec<String> = events.try_iter().map(|e| e.name.clone()).collect();
+                    if now != before && !names.iter().any(|n| refreshes(n)) {
+                        stale.push(format!("{} (agent {agent}): {names:?}", label(step)));
+                    }
+                    for (s, m) in seen.iter_mut().zip(before.iter().zip(&now)) {
+                        s.extend([*m.0, *m.1]);
+                    }
+                    before = now;
+                }
+            }
+        }
+        assert_eq!(stale, Vec::<String>::new());
+        for (item, s) in swept.iter().zip(&seen) {
+            assert_eq!(*s, [Some(false), Some(true)].into(), "{}: both marks must have been seen", label(item));
+        }
+        // What a later checkpoint brings is not swept yet (M8's sound).
+        let later: Vec<_> = later.iter().map(|i| i.command.as_str()).collect();
+        assert_eq!(later, ["sound.playback.set", "sound.scrubbing.set"]);
     }
 
     #[test]

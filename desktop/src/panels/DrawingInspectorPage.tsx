@@ -139,7 +139,7 @@ export function DrawingInspectorPage() {
         {element.name} · frames {exposure.join(', ')}
       </p>
       <NameField key={current.id} drawing={current} />
-      <label>
+      <label className="check-field">
         <input
           type="checkbox"
           checked={preview}
@@ -164,8 +164,11 @@ export function DrawingInspectorPage() {
         />
       )}
       {drawings.length > 0 && (
-        <label title={drawings.length > 1 ? undefined : 'The element has one drawing: nothing to browse.'}>
-          Browse
+        <label
+          className="field"
+          title={drawings.length > 1 ? undefined : 'The element has one drawing: nothing to browse.'}
+        >
+          <span className="field-label">Browse</span>{' '}
           <input
             type="range"
             min={0}
@@ -217,8 +220,8 @@ function NameField({ drawing }: { drawing: Drawing }) {
       });
   };
   return (
-    <label>
-      Name
+    <label className="field">
+      <span className="field-label">Name</span>{' '}
       <input
         value={draft}
         data-tt-role="textField"
