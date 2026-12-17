@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
 import { apply, compose, type Affine } from './geometry';
-import { copyInView, copyMap, currentUnder, drawFrame, type Drawn, type LayerOps } from './layers';
+import { copyInView, currentUnder, drawFrame, type Drawn, type LayerOps } from './layers';
 import { parseSceneAnswer, residentKey, type Matrix, type Scene, type SceneEntry } from './scene';
-import { drawsOf, MAX_DRAWS, MAX_NESTING, type SceneDraw } from './sceneDraws';
+import { copyMap, drawsOf, MAX_DRAWS, MAX_NESTING, type SceneDraw } from './sceneDraws';
 
 const here = fileURLToPath(new URL('./testdata/scene/', import.meta.url));
 const load = (name: string): unknown => parseWireJson(readFileSync(`${here}${name}`, 'utf8'));
@@ -102,6 +102,7 @@ function recorder(): { ops: LayerOps; calls: string[]; drawn: { e: SceneEntry; h
     },
     begin: (s, part) => calls.push(`${s.kind} ${part} {`),
     end: (s, part) => calls.push(`} ${s.kind} ${part}`),
+    particles: () => calls.push('particles'),
     picture: () => calls.push('picture'),
     endStatic: () => calls.push('static'),
     overlay: () => calls.push('overlay'),

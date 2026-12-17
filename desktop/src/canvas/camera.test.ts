@@ -35,6 +35,7 @@ function recorder(): { ops: LayerOps; drawn: SceneEntry[] } {
     drawing: (e) => drawn.push(e),
     begin: () => undefined,
     end: () => undefined,
+    particles: () => undefined,
     picture: () => undefined,
     endStatic: () => undefined,
     overlay: () => undefined,

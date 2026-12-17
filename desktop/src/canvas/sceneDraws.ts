@@ -2,6 +2,7 @@
 // design note reviews/M7-design-effects-window.md §7.2) with its particles (form 1.12, §25; C7.3b). Validated here, rules
 // R30-R33 and R36: a malformed tree refuses the answer, never half-applied.
 
+import { compose, invert, type Affine } from './geometry';
 import type { Matrix, Rgba, SceneEntry } from './scene';
 
 /** `c × mult + add` on the straight colour, 0-255; red, green, blue, alpha. */
@@ -48,6 +49,9 @@ export type ScopeDraw =
       draws: SceneDraw[];
     };
 
+/** Places and pictures that are drawn together. */
+export type ParticlesShown = Pick<ParticlesDraw, 'stamp' | 'sprites' | 'through'>;
+
 /** A particle block at the frame, or a shadow's copy of it (form 1.12, §25.1). Its places and its sprites' pictures are
  *  asked for by their stamps, 16 lower-case hexadecimal digits each. */
 export interface ParticlesDraw {
@@ -64,7 +68,12 @@ export interface ParticlesDraw {
   background: [Rgba, Rgba] | null;
   /** The shadows around it, each plane at the depth of the effect's origin. */
   copy: DrawCopy[];
+  /** What the places have gone through: `copyMap` with the shadows as the kernel sent them. */
+  through: Affine | null;
   colour: DrawColour | null;
+  /** What is drawn while its own places or pictures are awaited, as an entry's `drawn`: the block's last that were
+   *  there. */
+  drawn?: ParticlesShown;
 }
 
 /** One part of the picture, back to front. */
@@ -72,6 +81,20 @@ export type SceneDraw = EntryDraw | StandDraw | ParticlesDraw | ScopeDraw;
 
 /** Why an answer with effects acting has no tree. */
 export type DrawsLimit = 'effectNesting' | 'draws';
+
+/** A copy's map (§24.2): through each shadow in turn, the innermost first, `plane × matrix × plane^-1`. `matrices` gives a
+ *  shadow's. */
+export function copyMap(copy: readonly DrawCopy[], matrices: ReadonlyMap<string, Affine>): Affine | null {
+  let out: Affine | null = null;
+  for (const c of copy) {
+    const m = matrices.get(c.effectId);
+    const back = invert(c.plane);
+    if (!m || !back) continue;
+    const k = compose(c.plane, compose(m, back));
+    out = out ? compose(k, out) : k;
+  }
+  return out;
+}
 
 /** The bounds of R32, the kernel's (`effect_scene::MAX_NESTING`, `MAX_DRAWS`). */
 export const MAX_NESTING = 32;
@@ -158,6 +181,7 @@ export function drawsOf(
   const drawn = new Map<number, number>();
   // The shadows around, the outermost first.
   const around: string[] = [];
+  const sent = new Map<string, Affine>();
 
   const list = (x: unknown, where: string, depth: number, mask: boolean): SceneDraw[] => {
     if (!Array.isArray(x)) throw new TypeError(`${where}: not an array`);
@@ -215,6 +239,7 @@ export function drawsOf(
     if (minor < 12) throw new TypeError(`${at}/particles: only in an answer of form 1.12 or later`);
     if (!p) throw new TypeError(`${at}/particles: not an object`);
     if (o['entry'] !== undefined) throw new TypeError(`${at}/particles: beside an entry`);
+    const copy = copies(o, at);
     return {
       kind: 'particles',
       effectId: idOf(p['effectId'], `${at}/particles/effectId`),
@@ -223,7 +248,8 @@ export function drawsOf(
       sprites: stampOf(p['sprites'], `${at}/particles/sprites`),
       opacity: within(p['opacity'], 0, 1, `${at}/particles/opacity`),
       background: skyOf(p['background'], `${at}/particles/background`),
-      copy: copies(o, at),
+      copy,
+      through: copyMap(copy, sent),
       colour: drawColour(o, at),
     };
   };
@@ -267,6 +293,7 @@ export function drawsOf(
         const matrix = matrixOf(o['matrix'], `${at}/matrix`);
         const opacity = within(o['opacity'], 0, 1, `${at}/opacity`);
         around.push(effectId);
+        sent.set(effectId, matrix);
         const draws = inside();
         around.pop();
         return {

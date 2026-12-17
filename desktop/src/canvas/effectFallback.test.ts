@@ -321,6 +321,7 @@ describe('the picture itself', () => {
       },
       begin: push('begin'),
       end: push('end'),
+      particles: push('particles'),
       picture: push('picture'),
       endStatic: push('static'),
       overlay: push('overlay'),

@@ -9,10 +9,9 @@ import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
 import type { Affine } from './geometry';
-import { copyMap } from './layers';
 import type { Pt } from './preview';
 import { parseSceneAnswer, type Scene } from './scene';
-import type { SceneDraw } from './sceneDraws';
+import { copyMap, type SceneDraw } from './sceneDraws';
 import { sceneDragPreview } from './sceneDragPreview';
 import { stagingTris } from './sceneOverlay';
 import { cameraOverlay } from './cameraOverlay';
@@ -118,6 +117,7 @@ describe("a Drop Shadow's held drag", () => {
       opacity: 1,
       background: null,
       copy: [],
+      through: null,
       colour: null,
     };
     const draws: SceneDraw[] = [

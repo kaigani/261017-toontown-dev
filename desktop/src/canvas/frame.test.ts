@@ -53,6 +53,7 @@ function recorder() {
     drawing: (e) => calls.push(`${e.role} ${e.drawingId}`),
     begin: () => undefined,
     end: () => undefined,
+    particles: () => calls.push('particles'),
     picture: () => calls.push('picture'),
     endStatic: () => calls.push('static done'),
     overlay: () => calls.push('9 overlay'),

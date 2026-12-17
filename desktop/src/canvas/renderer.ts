@@ -7,6 +7,7 @@ import type { HeldFill, TexturePixels } from './fillPaint';
 import type { Affine, AnchorTris, ViewTris } from './geometry';
 import type { ResidentSink } from './model';
 import type { EffectPicture, ScopeVerdict } from './effectFallback';
+import type { BlockPlaces, SpriteSheet } from './particles';
 import type { Scene } from './scene';
 import type { SceneDraw } from './sceneDraws';
 
@@ -86,6 +87,10 @@ export interface BackendStats {
 
 export interface Renderer extends ResidentSink {
   readonly kind: BackendKind;
+  /** A particle block's places by their stamp (docs/canvas-format.md §25.3); `null` drops them. */
+  setPlaces(stamp: string, places: BlockPlaces | null): void;
+  /** The pictures of an artwork's sprites (§25.6); `null` drops them. A block is drawn when both are there. */
+  setSheet(sprites: string, sheet: SpriteSheet | null): void;
   /** Solid colour values from the scene (06 §6.3): slots of these ids take the new value without geometry. */
   setColours(colours: Record<string, [number, number, number, number]>): void;
   /** The colour editor's gradient previews (M7 design note 3 §4.2): colour id → stops (position, RGBA), drawn in

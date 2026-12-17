@@ -21,6 +21,8 @@ import type { DrawColour, SceneDraw } from './sceneDraws';
 import { keepImages, MAX_SCOPE_BYTES, planScopes, ScopeStack, type Region, type ScopesPlan } from './scopes';
 import { drawingToClip, KEEP_SCOPES, SHADE_OPACITY, toDevicePixels } from './webgl2';
 import { deviceToPicture } from './webgl2Picture';
+import { heldMove, packParticles, packSky, PARTICLE_FLOATS, shownOf } from './particleDraw';
+import { createGpuParticles } from './webgpuParticles';
 import { createGpuPicture } from './webgpuPicture';
 import { unitColour } from './webgl2Scopes';
 import { createGpuScopes, FX_WGSL, type GpuScopeImage } from './webgpuScopes';
@@ -613,6 +615,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     );
   let reserving = false;
   const still = createGpuPicture(device, format, uniformLayout, premul);
+  const swarm = createGpuParticles(device, format, uniformLayout, premul);
+  const block = new Float32Array(PARTICLE_FLOATS);
   const groupOf = (m: GpuMesh): GPUBindGroup | null => {
     const img = m.image ? images.get(m.image.id) : undefined;
     if (!img || !m.image) return null;
@@ -879,6 +883,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     setEffectPicture(p) {
       still.set(p);
     },
+    setPlaces: swarm.setPlaces,
+    setSheet: swarm.setSheet,
     frame(input: FrameInput) {
       const W = canvas.width;
       const H = canvas.height;
@@ -1232,6 +1238,29 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
             drawMeshes(d, toClip(p.toView), e.tint, p.kind, p.data, stencil, how?.colour ?? null);
           }
         },
+        particles(d, matrices, mask) {
+          const shown = shownOf(d);
+          const sheet = swarm.has(shown.stamp, shown.sprites) ? swarm.sheet(shown.sprites) : null;
+          const camera = input.scene?.camera?.size;
+          if (!camera || (!sheet && !d.background)) return;
+          counters.drawn++;
+          paintAt(mask ? 1 : d.opacity);
+          const p = pass;
+          if (!p) return;
+          const r = region();
+          const of = { toDevice, camera, region: r, size: [r?.w ?? W, r?.h ?? H] as [number, number] };
+          const uniforms = () => {
+            p.setBindGroup(0, uniformGroup, [
+              nextSlot((f) => {
+                f.set(block);
+              }),
+            ]);
+          };
+          if (packSky(block, d, of)) swarm.sky(p, samples, uniforms);
+          if (!sheet) return;
+          packParticles(block, d, heldMove(d, matrices, input), of, sheet);
+          swarm.draw(p, samples, shown.stamp, shown.sprites, uniforms);
+        },
         begin(scope) {
           flushGroup();
           stack?.begin(scope);
@@ -1334,7 +1363,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     },
     stats(): BackendStats {
       let residentBytes =
-        scene.bytes() + group.bytes() + movingTarget.bytes() + scopes.bytes() + still.bytes();
+        scene.bytes() + group.bytes() + movingTarget.bytes() + scopes.bytes() + swarm.bytes() + still.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
       for (const i of images.values()) residentBytes += i.bytes;
       return { kind: 'webgpu', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
@@ -1348,6 +1377,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       group.destroy();
       scopes.release();
       still.destroy();
+      swarm.destroy();
       movingTarget.destroy();
       canvasMsaa?.destroy();
       uniforms.destroy();

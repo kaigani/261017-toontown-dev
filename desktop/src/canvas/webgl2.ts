@@ -24,6 +24,8 @@ import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer }
 import { type SceneEntry } from './scene';
 import type { DrawColour, SceneDraw } from './sceneDraws';
 import { keepImages, MAX_SCOPE_BYTES, planScopes, ScopeStack, type Region, type ScopesPlan } from './scopes';
+import { heldMove, packParticles, packSky, PARTICLE_FLOATS, shownOf } from './particleDraw';
+import { createGlParticles } from './webgl2Particles';
 import { createGlPicture, deviceToPicture } from './webgl2Picture';
 import { createGlScopes, FX_GLSL, unitColour, type ScopeImage } from './webgl2Scopes';
 
@@ -826,6 +828,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       mostBytes,
     );
   let errorSeen: string | null = null;
+  const swarm = createGlParticles(gl, (vs, fs) => program(gl, vs, fs));
+  const uniforms = new Float32Array(PARTICLE_FLOATS);
   const still = createGlPicture(gl, (vs, fs) => program(gl, vs, fs));
 
   const noMap = new Float32Array(12);
@@ -977,6 +981,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     setEffectPicture(p) {
       still.set(p);
     },
+    setPlaces: swarm.setPlaces,
+    setSheet: swarm.setSheet,
     frame(input: FrameInput) {
       const W = gl.drawingBufferWidth;
       const H = gl.drawingBufferHeight;
@@ -1075,6 +1081,20 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
             const stencil = found.whole && d.def ? target : null;
             drawMeshes(d, toClip(p.toView), e.tint, p.kind, p.data, stencil, how?.colour ?? null);
           }
+        },
+        particles(d, matrices, mask) {
+          const shown = shownOf(d);
+          const sheet = swarm.has(shown.stamp, shown.sprites) ? swarm.sheet(shown.sprites) : null;
+          const camera = input.scene?.camera?.size;
+          if (!camera || (!sheet && !d.background)) return;
+          counters.drawn++;
+          paintAt(mask ? 1 : d.opacity);
+          const r = region();
+          const of = { toDevice, camera, region: r, size: [r?.w ?? W, r?.h ?? H] as [number, number] };
+          if (packSky(uniforms, d, of)) swarm.sky(uniforms);
+          if (!sheet) return;
+          packParticles(uniforms, d, heldMove(d, matrices, input), of, sheet);
+          swarm.draw(shown.stamp, shown.sprites, uniforms);
         },
         begin(scope) {
           flushGroup();
@@ -1205,6 +1225,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
         overlayTarget.bytes() +
         movingTarget.bytes() +
         scopes.bytes() +
+        swarm.bytes() +
         still.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
       for (const i of images.values()) residentBytes += i.bytes;
@@ -1230,6 +1251,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       scene.destroy();
       group.destroy();
       scopes.destroy();
+      swarm.destroy();
       still.destroy();
       overlayTarget.destroy();
       movingTarget.destroy();

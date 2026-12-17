@@ -5,7 +5,7 @@ import { packMap, type PreviewMap } from './envelope';
 import { compose, invert, type Affine } from './geometry';
 import { entryMatrix, residentKey, type Rgba, type Scene, type SceneEntry, type SceneGrid } from './scene';
 import type { FrameInput } from './renderer';
-import type { DrawColour, DrawCopy, SceneDraw, ScopeDraw } from './sceneDraws';
+import { copyMap, type DrawColour, type ParticlesDraw, type SceneDraw, type ScopeDraw } from './sceneDraws';
 
 /** How a drawing under effects is drawn (docs/canvas-format.md §24.2). */
 export interface Drawn {
@@ -27,6 +27,9 @@ export interface LayerOps {
   grid(grid: SceneGrid, placement: 'under' | 'over'): void;
   /** Layers 3 to 7: one resident drawing; `how` under effects. */
   drawing(entry: SceneEntry, how?: Drawn): void;
+  /** A particle block, or a shadow's copy of it (§25). `matrices`: the shadows around it as they are drawn now; `mask`:
+   *  part of a clip's mask, as `Drawn.mask`. */
+  particles(d: ParticlesDraw, matrices: ReadonlyMap<string, Affine>, mask: boolean): void;
   /** Under effects: the drawings until the matching `end` go into an image of their own. */
   begin(scope: ScopeDraw, part: ScopePart): void;
   /** That image is complete. After `content` the scope's operation changes it, and it is drawn over what is below. */
@@ -81,20 +84,6 @@ export function ordered(entries: readonly SceneEntry[], scene?: Scene | null): S
     .map((e, i) => ({ e, i }))
     .sort((a, b) => ROLE_RANK[a.e.role] - ROLE_RANK[b.e.role] || a.i - b.i)
     .map((x) => x.e);
-}
-
-/** A copy's map (§24.2): through each shadow in turn, the innermost first, `plane × matrix × plane^-1`. `matrices` gives a
- *  shadow's. */
-export function copyMap(copy: readonly DrawCopy[], matrices: ReadonlyMap<string, Affine>): Affine | null {
-  let out: Affine | null = null;
-  for (const c of copy) {
-    const m = matrices.get(c.effectId);
-    const back = invert(c.plane);
-    if (!m || !back) continue;
-    const k = compose(c.plane, compose(m, back));
-    out = out ? compose(k, out) : k;
-  }
-  return out;
 }
 
 /** One resident drawing of an entry, and how it lies in the view. */
@@ -204,7 +193,10 @@ function drawTree(
   held: HeldInk | null,
 ): void {
   for (const d of draws) {
-    if (d.kind === 'particles') continue;
+    if (d.kind === 'particles') {
+      ops.particles(d, matrices, mask);
+      continue;
+    }
     if (d.kind === 'entry') {
       const e = entries[d.entry];
       if (!e) continue;
