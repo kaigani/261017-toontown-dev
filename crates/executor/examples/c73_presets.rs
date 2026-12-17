@@ -22,6 +22,8 @@ fn main() {
     let out = PathBuf::from(std::env::args().nth(1).expect("the folder to write to"));
     let h = ExecutorHandle::spawn(ExecutorConfig { budget: std::time::Duration::from_secs(600) }).unwrap();
     let mut all = 0;
+    // The list is a project's: its saved presets stand beside the built-in ones.
+    ok(&h, "project.create", json!({ "name": "Presets", "onUnsaved": "discard" }));
     for (effect, types) in [
         ("natureParticles", ["rain", "snow", "hail", "fog", "cloud", "eruption"]),
         ("actionParticles", ["shatter", "magic", "explosion", "splash", "fire", "celestial"]),

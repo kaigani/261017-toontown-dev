@@ -837,7 +837,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 3000,
-                "default": 800,
+                "default": 1000,
                 "animatable": false,
                 "description": "The most particles alive at once; births beyond it are lost."
               },

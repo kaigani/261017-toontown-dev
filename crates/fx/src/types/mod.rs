@@ -129,7 +129,7 @@ impl Kind {
         match (self.ty, self.variant) {
             (T::Rain, _) => defaults(1500, -1, false, WEATHER, 0.0, values(30.0, 0.0, [28.0, 36.0], DOWN)),
             (T::Snow, _) => defaults(1500, -1, true, WEATHER, FLOOR, values(5.0, 0.0, [3.0, 6.0], DOWN)),
-            (T::Hail, _) => defaults(800, -1, true, WEATHER, FLOOR, values(10.0, 35.0, [24.0, 32.0], DOWN)),
+            (T::Hail, _) => defaults(1000, -1, true, WEATHER, FLOOR, values(10.0, 35.0, [24.0, 32.0], DOWN)),
             (T::Fog, _) => defaults(30, -1, false, [1700.0, 700.0, 400.0], 100.0, values(2.0, 0.0, [1.0, 3.0], EAST)),
             (T::Cloud, _) => {
                 defaults(14, -1, false, [1700.0, 1100.0, 400.0], 650.0, values(1.0, 0.0, [1.0, 2.0], EAST))
@@ -147,7 +147,7 @@ impl Kind {
             (T::Magic, 2 | 3) => {
                 defaults(600, 48, true, [1200.0, 1200.0, 1200.0], 0.0, values(3.0, 0.0, [6.0, 12.0], NONE))
             }
-            (T::Magic, 4) => defaults(40, 120, true, [900.0, 1200.0, 700.0], 0.0, values(0.4, 0.0, [12.0, 18.0], NONE)),
+            (T::Magic, 4) => defaults(60, 120, true, [900.0, 1200.0, 700.0], 0.0, values(0.4, 0.0, [12.0, 18.0], NONE)),
             (T::Magic, _) => defaults(600, 48, true, [1200.0, 1200.0, 400.0], 0.0, values(5.0, 0.0, [2.0, 5.0], DOWN)),
             // Electric sparks, fireworks; the blast.
             (T::Explosion, 1) => {

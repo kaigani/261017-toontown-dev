@@ -30,7 +30,11 @@ def sheet(folder: Path, out: Path) -> int:
             with Image.open(folder / f"{name}-{frame}.png") as one:
                 small = one.convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
             page.paste(small, (x + c * WIDTH, y + LINE))
-    page.save(out, quality=82, optimize=True)
+    # No file of the repository's evidence is over 200 KB (D-42): a busy sheet gives some of its quality.
+    for quality in range(82, 40, -6):
+        page.save(out, quality=quality, optimize=True)
+        if out.stat().st_size <= 195_000:
+            break
     return len(names)
 
 

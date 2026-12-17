@@ -132,7 +132,7 @@
   "builtin.eruption.geyser": [
     "a4d6695f5892fafe",
     "cdb6fded74aa4781",
-    "3032c46781298de3"
+    "aa7994a2b0c87105"
   ],
   "builtin.eruption.hearts": [
     "a40f90edf1def474",
@@ -381,8 +381,8 @@
   ],
   "builtin.hail.heavy": [
     "807752ef4f598fb8",
-    "54847136775e4436",
-    "43006e0f99bb53c5"
+    "13b5c68d48f890e5",
+    "527ccef724701399"
   ],
   "builtin.hail.ice": [
     "867513acfa83c8b9",
@@ -407,12 +407,12 @@
   "builtin.hail.normal": [
     "13c81edeb567f5f2",
     "6c46bd48f96312fd",
-    "4902fee6fd82ff0d"
+    "8c5d6b0482747147"
   ],
   "builtin.hail.pebbles": [
-    "e32ca4760eeee1b1",
-    "c462ea6d9f35386c",
-    "a6fb9b210c6aeffe"
+    "e0455d1ffac31611",
+    "4171cfde56f0335a",
+    "e76741742b1b7ffc"
   ],
   "builtin.hail.petals": [
     "c218056c6eecec47",
@@ -455,9 +455,9 @@
     "620ca6b2e6dcd4b4"
   ],
   "builtin.magic.circlingStars.light": [
-    "0f64bf385d74fbe3",
-    "a40c568a7d194d5d",
-    "94ec62d6b1cefb66"
+    "660d5d1b7246204c",
+    "178de726ce04a277",
+    "df6fd2cff9cfb1ac"
   ],
   "builtin.magic.circlingStars.normal": [
     "d3bc00568c4add86",
@@ -690,9 +690,9 @@
     "b349a0bb6dc0ddbb"
   ],
   "builtin.snow.soft": [
-    "2f891e9ad0308368",
-    "c22592d70400c54f",
-    "bfab6d61a74c31fd"
+    "79af5a947892ab84",
+    "9ba93d8381b04993",
+    "8493bb2faa720e29"
   ],
   "builtin.snow.stars": [
     "d025de04783d82ad",

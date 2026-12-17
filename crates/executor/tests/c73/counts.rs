@@ -12,7 +12,7 @@ use crate::common::*;
 const COUNTS: [(&str, u64); 12] = [
     ("rain", 1500),
     ("snow", 1500),
-    ("hail", 800),
+    ("hail", 1000),
     ("fog", 30),
     ("cloud", 14),
     ("eruption", 1200),

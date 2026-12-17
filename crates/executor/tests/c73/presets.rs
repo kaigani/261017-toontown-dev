@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Value, json};
 use tt_executor::ExecutorHandle;
 
+use crate::c13_support::job_ok;
 use crate::common::*;
 use crate::support::*;
 
@@ -128,6 +129,29 @@ fn a_default_preset_is_the_types_own_look() {
         was["spriteSetId"] = now["spriteSetId"].clone();
         assert_eq!(now, was, "{id}");
     }
+}
+
+/// A block at its cap discards its births until many particles end at once, so a fall or a spray stops and comes back.
+/// No built-in preset that bears all along reaches its cap: 480 frames of each. Fog, cloud and shatter are their cap: they
+/// have all their particles from the first frame.
+#[test]
+fn no_preset_that_bears_all_along_reaches_its_cap() {
+    let h = fixture();
+    let mut near = Vec::new();
+    for ty in NATURE.iter().chain(&ACTION).filter(|t| !matches!(**t, "fog" | "cloud" | "shatter")) {
+        for p in listed(&h, ty, &[]) {
+            let blocks = json!([{ "type": ty, "seed": 5, "static": { "duration": 480 } }]);
+            let id = effect(&h, effect_type(ty), json!({ "startFrame": 1, "blocks": blocks }));
+            ok(&h, "fx.preset.apply", json!({ "effectId": id, "presetId": p["id"], "frame": 1 }));
+            let b = ok(&h, "fx.block.get", json!({ "effectId": id, "frame": 1 }));
+            let cap = b["static"]["maxParticles"].as_u64().unwrap();
+            let peak = job_ok(&h, "fx.simulation.run", json!({ "effectId": id, "toFrame": 480 }))["peakCount"].clone();
+            if peak.as_u64().unwrap() * 100 > cap * 95 {
+                near.push(format!("{}: {peak} of {cap}", p["id"]));
+            }
+        }
+    }
+    assert!(near.is_empty(), "{near:#?}");
 }
 
 /// "Natural-phenomena types MUST each also include at least 6 stylised alternatives using different sprite sets, together

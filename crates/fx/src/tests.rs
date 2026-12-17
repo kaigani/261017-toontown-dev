@@ -463,7 +463,7 @@ fn the_default_particles_are_the_recorded_ones() {
 const RECORDED: &[(&str, &str, [u64; 3])] = &[
     ("Rain", "", [0x7824_2e57_09ce_f5f7, 0x1ac1_24b0_4cd8_01a1, 0x419b_f427_3183_db6f]),
     ("Snow", "", [0xb084_ec43_20be_71f9, 0x680f_86f4_9a2d_8b69, 0x211d_2235_8016_13f5]),
-    ("Hail", "", [0x187d_2639_6181_76c6, 0x55be_2308_d33c_60bf, 0xadb4_77f6_d7a4_9347]),
+    ("Hail", "", [0x187d_2639_6181_76c6, 0x55be_2308_d33c_60bf, 0xc1c0_41a6_1902_0d05]),
     ("Fog", "", [0x9d7a_b393_0b8d_6b45, 0xa395_7905_473e_4547, 0xb22d_b9e0_9e2b_209a]),
     ("Cloud", "", [0x8468_80de_dd5e_e313, 0x0fd5_9250_c821_2021, 0xda28_4b8b_499b_c7bf]),
     ("Eruption", "", [0x5f5c_9ac7_1e51_41e0, 0x109b_bb9b_6e4c_3229, 0x2865_b7d3_cd09_5883]),
@@ -472,7 +472,7 @@ const RECORDED: &[(&str, &str, [u64; 3])] = &[
     ("Magic", "bubbles", [0x8576_6ebe_6ccd_e829, 0x4d7a_6fcf_babd_6df1, 0x91f4_6676_057b_40aa]),
     ("Magic", "radiatingStars", [0x50c8_f841_ebd6_f33b, 0x2473_0d23_ed40_2481, 0x610a_1d73_536f_5f4a]),
     ("Magic", "spinningStars", [0x74ec_6f54_87c6_16a3, 0x7049_46f1_182e_9648, 0x53eb_8a39_59d0_2945]),
-    ("Magic", "circlingStars", [0xaf63_bd4c_8601_b7df, 0x1838_9470_7581_553f, 0xe79a_f8e3_c7fd_aaec]),
+    ("Magic", "circlingStars", [0xaf63_bd4c_8601_b7df, 0x1838_9470_7581_553f, 0xb5fd_5146_bd42_d4ed]),
     ("Explosion", "blast", [0x23da_0305_ea7a_180a, 0x1c6a_05b8_5239_df3c, 0x6875_7f49_1a7c_2129]),
     ("Explosion", "electricSparks", [0x4412_ed4f_927a_d283, 0xc7b0_b94a_28aa_f32e, 0x61d8_9ce2_fe0b_4eac]),
     ("Explosion", "fireworks", [0x820e_5f76_894c_ca7d, 0xd5fb_e083_f556_ead9, 0xfef8_4abf_c32a_d36a]),
