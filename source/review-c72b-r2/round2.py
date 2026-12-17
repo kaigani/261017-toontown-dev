@@ -354,6 +354,8 @@ async def step8(t):
         held(t,'properties.effect.radius.slider',at);L.button(False,h=t.handle);await asyncio.sleep(.3)
         t.check('slider end '+str(at),(await t.c('fx.params.get',{'effectId':fx,'frame':4}))['values']['radius']==100*at)
         t.rec('sliderStyle'+str(at),t.js('(()=>{let e='+t.q('properties.effect.radius.slider')+',s=getComputedStyle(e);return {value:e.value,paddingLeft:s.paddingLeft,paddingRight:s.paddingRight}})()'))
+        style=t.out['sliderStyle'+str(at)];t.check('range padding zero '+str(at),style['paddingLeft']=='0px' and style['paddingRight']=='0px')
+        await t.shot('thumb-'+str(at),'properties')
     await old.run_case(t,19)
     # Snapshot the native menu tree to inventory all marked items and their actual command references.
     env=await L.e.tree(t.t.s)
