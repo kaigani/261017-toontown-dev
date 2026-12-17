@@ -1,0 +1,687 @@
+# scripts/c73b-particle-views.py: 456 rows, 0 failures, 1036.6 s, both back ends, WebView2, release build.
+# view | inside shapes 99.5 % (bound), its pixels | mean of pixels with a particle (bound; hard-edged picture's) | the control's mean (another frame) | antialiasing on against off, worst
+ok   colour-leaves, 640 px, antialiasing off (webgl2): 1.0 (4) of 23 | 2.07 (-; -) of 24330 | 27.22 | -
+ok   flatten-leaves, 640 px, antialiasing off (webgl2): 1.0 (5) of 23 | 1.58 (-; -) of 24054 | 19.11 | -
+ok   add-alpha-leaves, 640 px, antialiasing off (webgl2): 1.0 (5) of 20 | 6.62 (-; -) of 23917 | 37.24 | -
+ok   add-alpha-flat-leaves, 640 px, antialiasing off (webgl2): 0.0 (5) of 22 | 2.07 (-; -) of 21888 | 37.31 | -
+ok   shadow-leaves, 640 px, antialiasing off (webgl2): 0.0 (5) of 997 | 2.41 (-; -) of 43301 | 41.74 | -
+ok   shadow-alone-leaves, 640 px, antialiasing off (webgl2): 0.0 (5) of 2673 | 1.84 (-; -) of 24290 | 29.73 | -
+ok   blur-leaves, 640 px, antialiasing off (webgl2): 0.0 (10) of 0 | 1.72 (-; -) of 38090 | 28.98 | -
+ok   shake-leaves, 640 px, antialiasing off (webgl2): 0.0 (4) of 25 | 2.98 (-; -) of 24610 | 59.76 | -
+ok   clip-leaves, 640 px, antialiasing off (webgl2): 0.0 (4) of 0 | 3.97 (-; -) of 6624 | 54.56 | -
+ok   mask-leaves, 640 px, antialiasing off (webgl2): 0.0 (4) of 1073 | 4.05 (-; -) of 12738 | 56.29 | -
+ok   mask-inverted-leaves, 640 px, antialiasing off (webgl2): 0.0 (4) of 83150 | 1.34 (-; -) of 108782 | 8.45 | -
+ok   nested-leaves, 640 px, antialiasing off (webgl2): 1.0 (5) of 86 | 2.17 (-; -) of 13949 | 25.57 | -
+ok   mirrored-leaves, 640 px, antialiasing off (webgl2): 0.0 (3) of 0 | 3.15 (16; 10.91) of 24699 | 49.87 | -
+ok   sky-leaves, 640 px, antialiasing off (webgl2): 1.0 (3) of 169827 | 0.62 (16; 1.29) of 224436 | 7.81 | -
+ok   colour-bubbles, 640 px, antialiasing off (webgl2): 1.0 (4) of 10289 | 0.62 (-; -) of 99905 | 6.06 | -
+ok   flatten-bubbles, 640 px, antialiasing off (webgl2): 1.0 (5) of 10282 | 0.74 (-; -) of 99874 | 6.08 | -
+ok   add-alpha-bubbles, 640 px, antialiasing off (webgl2): 0.0 (5) of 0 | 3.33 (-; -) of 37471 | 12.72 | -
+ok   add-alpha-flat-bubbles, 640 px, antialiasing off (webgl2): 1.0 (5) of 810 | 1.46 (-; -) of 45616 | 11.35 | -
+ok   shadow-bubbles, 640 px, antialiasing off (webgl2): 1.0 (5) of 1965 | 2.08 (-; -) of 138131 | 24.09 | -
+ok   shadow-alone-bubbles, 640 px, antialiasing off (webgl2): 1.0 (5) of 9283 | 1.74 (-; -) of 99301 | 24.51 | -
+ok   blur-bubbles, 640 px, antialiasing off (webgl2): 2.0 (10) of 7715 | 0.77 (-; -) of 116804 | 6.78 | -
+ok   shake-bubbles, 640 px, antialiasing off (webgl2): 1.0 (4) of 9853 | 1.54 (-; -) of 101162 | 12.6 | -
+ok   clip-bubbles, 640 px, antialiasing off (webgl2): 1.0 (4) of 3081 | 1.12 (-; -) of 37739 | 12.06 | -
+ok   mask-bubbles, 640 px, antialiasing off (webgl2): 0.0 (4) of 4930 | 3.51 (-; -) of 60387 | 47.01 | -
+ok   mask-inverted-bubbles, 640 px, antialiasing off (webgl2): 0.0 (4) of 34716 | 2.35 (-; -) of 117458 | 27.62 | -
+ok   nested-bubbles, 640 px, antialiasing off (webgl2): 1.0 (5) of 451 | 1.63 (-; -) of 54777 | 19.28 | -
+ok   mirrored-bubbles, 640 px, antialiasing off (webgl2): 1.0 (3) of 6794 | 1.59 (16; 2.48) of 89116 | 12.53 | -
+ok   sky-bubbles, 640 px, antialiasing off (webgl2): 1.0 (3) of 87504 | 1.95 (16; 4.54) of 224434 | 25.7 | -
+ok   colour-leaves, 640 px, antialiasing on (webgl2): 1.0 (4) of 23 | 2.07 (-; -) of 24330 | 27.22 | -
+ok   flatten-leaves, 640 px, antialiasing on (webgl2): 1.0 (5) of 23 | 1.58 (-; -) of 24054 | 19.11 | -
+ok   add-alpha-leaves, 640 px, antialiasing on (webgl2): 1.0 (5) of 20 | 6.62 (-; -) of 23917 | 37.24 | -
+ok   add-alpha-flat-leaves, 640 px, antialiasing on (webgl2): 0.0 (5) of 22 | 2.07 (-; -) of 21888 | 37.31 | -
+ok   shadow-leaves, 640 px, antialiasing on (webgl2): 0.0 (5) of 997 | 2.41 (-; -) of 43301 | 41.74 | -
+ok   shadow-alone-leaves, 640 px, antialiasing on (webgl2): 0.0 (5) of 2673 | 1.84 (-; -) of 24290 | 29.73 | -
+ok   blur-leaves, 640 px, antialiasing on (webgl2): 0.0 (4) of 0 | 1.72 (-; -) of 38090 | 28.98 | -
+ok   shake-leaves, 640 px, antialiasing on (webgl2): 0.0 (4) of 25 | 2.98 (-; -) of 24610 | 59.76 | -
+ok   clip-leaves, 640 px, antialiasing on (webgl2): 0.0 (4) of 0 | 3.54 (-; -) of 6627 | 54.24 | -
+ok   mask-leaves, 640 px, antialiasing on (webgl2): 0.0 (4) of 1073 | 3.65 (-; -) of 12735 | 55.92 | -
+ok   mask-inverted-leaves, 640 px, antialiasing on (webgl2): 0.0 (4) of 83150 | 0.66 (-; -) of 108779 | 7.78 | -
+ok   nested-leaves, 640 px, antialiasing on (webgl2): 1.0 (5) of 86 | 2.01 (-; -) of 13953 | 25.45 | -
+ok   mirrored-leaves, 640 px, antialiasing on (webgl2): 0.0 (3) of 0 | 3.15 (16; 10.91) of 24699 | 49.87 | 0
+ok   sky-leaves, 640 px, antialiasing on (webgl2): 1.0 (3) of 169827 | 0.62 (16; 1.29) of 224436 | 7.81 | 1
+ok   colour-bubbles, 640 px, antialiasing on (webgl2): 1.0 (4) of 10289 | 0.62 (-; -) of 99905 | 6.06 | -
+ok   flatten-bubbles, 640 px, antialiasing on (webgl2): 1.0 (5) of 10282 | 0.74 (-; -) of 99874 | 6.08 | -
+ok   add-alpha-bubbles, 640 px, antialiasing on (webgl2): 0.0 (5) of 0 | 3.33 (-; -) of 37471 | 12.72 | -
+ok   add-alpha-flat-bubbles, 640 px, antialiasing on (webgl2): 1.0 (5) of 810 | 1.46 (-; -) of 45616 | 11.35 | -
+ok   shadow-bubbles, 640 px, antialiasing on (webgl2): 1.0 (5) of 1965 | 2.08 (-; -) of 138131 | 24.09 | -
+ok   shadow-alone-bubbles, 640 px, antialiasing on (webgl2): 1.0 (5) of 9283 | 1.74 (-; -) of 99301 | 24.51 | -
+ok   blur-bubbles, 640 px, antialiasing on (webgl2): 2.0 (4) of 7715 | 0.77 (-; -) of 116804 | 6.78 | -
+ok   shake-bubbles, 640 px, antialiasing on (webgl2): 1.0 (4) of 9853 | 1.54 (-; -) of 101162 | 12.6 | -
+ok   clip-bubbles, 640 px, antialiasing on (webgl2): 1.0 (4) of 3081 | 1.07 (-; -) of 37740 | 12.02 | -
+ok   mask-bubbles, 640 px, antialiasing on (webgl2): 0.0 (4) of 4930 | 3.24 (-; -) of 60385 | 46.79 | -
+ok   mask-inverted-bubbles, 640 px, antialiasing on (webgl2): 0.0 (4) of 34716 | 1.81 (-; -) of 117456 | 27.08 | -
+ok   nested-bubbles, 640 px, antialiasing on (webgl2): 1.0 (5) of 451 | 1.57 (-; -) of 54742 | 19.25 | -
+ok   mirrored-bubbles, 640 px, antialiasing on (webgl2): 1.0 (3) of 6794 | 1.59 (16; 2.48) of 89116 | 12.53 | 1
+ok   sky-bubbles, 640 px, antialiasing on (webgl2): 1.0 (3) of 87504 | 1.95 (16; 4.54) of 224434 | 25.7 | 0
+ok   light-snow, 960 px, antialiasing off (webgl2): 0.0 (3) of 0 | 2.74 (11; 10.46) of 12200 | 19.95 | -
+ok   confetti, 960 px, antialiasing off (webgl2): 0.0 (3) of 9692 | 1.23 (11; 7.54) of 69392 | 51.34 | -
+ok   autumn-leaves, 960 px, antialiasing off (webgl2): 0.0 (3) of 852 | 2.22 (11; 7.75) of 39603 | 56.76 | -
+ok   fog, 960 px, antialiasing off (webgl2): 2.0 (3) of 295247 | 0.79 (11; 0.06) of 295247 | 2.95 | -
+ok   blast, 960 px, antialiasing off (webgl2): 1.0 (3) of 29262 | 1.21 (11; 2.5) of 170218 | 35.57 | -
+ok   flame, 960 px, antialiasing off (webgl2): 1.0 (3) of 673 | 1.93 (11; 4.21) of 34360 | 49.69 | -
+ok   fireworks, 960 px, antialiasing off (webgl2): 0.0 (3) of 0 | 4.74 (11; 17.05) of 13893 | 48.94 | -
+ok   glass-small, 960 px, antialiasing off (webgl2): 1.0 (3) of 21323 | 0.5 (11; 0.65) of 80254 | 14.61 | -
+ok   bubbles, 960 px, antialiasing off (webgl2): 1.0 (3) of 9572 | 1.33 (11; 1.68) of 38297 | 12.42 | -
+ok   rain-blur, 960 px, antialiasing off (webgl2): 3.0 (10) of 3952 | 1.1 (-; -) of 35968 | 6.42 | -
+ok   colour-leaves, 960 px, antialiasing off (webgl2): 1.0 (4) of 781 | 1.8 (-; -) of 39210 | 29.0 | -
+ok   flatten-leaves, 960 px, antialiasing off (webgl2): 1.0 (5) of 935 | 1.44 (-; -) of 38910 | 20.4 | -
+ok   add-alpha-leaves, 960 px, antialiasing off (webgl2): 1.0 (5) of 758 | 5.92 (-; -) of 38651 | 39.25 | -
+ok   add-alpha-flat-leaves, 960 px, antialiasing off (webgl2): 0.0 (5) of 865 | 1.48 (-; -) of 36384 | 38.81 | -
+ok   shadow-leaves, 960 px, antialiasing off (webgl2): 0.0 (5) of 7310 | 1.77 (-; -) of 71357 | 43.89 | -
+ok   shadow-alone-leaves, 960 px, antialiasing off (webgl2): 0.0 (5) of 11319 | 1.33 (-; -) of 40651 | 31.04 | -
+ok   blur-leaves, 960 px, antialiasing off (webgl2): 0.0 (10) of 7 | 1.29 (-; -) of 64839 | 28.83 | -
+ok   shake-leaves, 960 px, antialiasing off (webgl2): 0.0 (4) of 828 | 2.23 (-; -) of 39638 | 63.59 | -
+ok   clip-leaves, 960 px, antialiasing off (webgl2): 0.0 (4) of 65 | 3.07 (-; -) of 14152 | 57.89 | -
+ok   mask-leaves, 960 px, antialiasing off (webgl2): 0.0 (4) of 6703 | 2.91 (-; -) of 27187 | 59.0 | -
+ok   mask-inverted-leaves, 960 px, antialiasing off (webgl2): 0.0 (4) of 204989 | 0.91 (-; -) of 243265 | 8.24 | -
+ok   nested-leaves, 960 px, antialiasing off (webgl2): 1.0 (5) of 1261 | 1.73 (-; -) of 30209 | 26.53 | -
+ok   mirrored-leaves, 960 px, antialiasing off (webgl2): 0.0 (3) of 846 | 2.33 (11; 7.73) of 38547 | 54.92 | -
+ok   sky-leaves, 960 px, antialiasing off (webgl2): 1.0 (3) of 315987 | 0.48 (11; 0.86) of 388170 | 7.69 | -
+ok   colour-bubbles, 960 px, antialiasing off (webgl2): 1.0 (4) of 33882 | 0.52 (-; -) of 177401 | 6.4 | -
+ok   flatten-bubbles, 960 px, antialiasing off (webgl2): 1.0 (5) of 33840 | 0.64 (-; -) of 177409 | 6.42 | -
+ok   add-alpha-bubbles, 960 px, antialiasing off (webgl2): 0.0 (5) of 0 | 2.83 (-; -) of 61083 | 14.44 | -
+ok   add-alpha-flat-bubbles, 960 px, antialiasing off (webgl2): 1.0 (5) of 2652 | 1.2 (-; -) of 79423 | 12.59 | -
+ok   shadow-bubbles, 960 px, antialiasing off (webgl2): 1.0 (5) of 16037 | 1.62 (-; -) of 244175 | 25.48 | -
+ok   shadow-alone-bubbles, 960 px, antialiasing off (webgl2): 1.0 (5) of 30640 | 1.28 (-; -) of 172150 | 26.16 | -
+ok   blur-bubbles, 960 px, antialiasing off (webgl2): 2.0 (10) of 52744 | 0.67 (-; -) of 210087 | 6.93 | -
+ok   shake-bubbles, 960 px, antialiasing off (webgl2): 2.0 (4) of 33321 | 1.33 (-; -) of 180147 | 13.32 | -
+ok   clip-bubbles, 960 px, antialiasing off (webgl2): 1.0 (4) of 15040 | 0.86 (-; -) of 83548 | 12.57 | -
+ok   mask-bubbles, 960 px, antialiasing off (webgl2): 0.0 (4) of 23500 | 2.48 (-; -) of 133310 | 49.17 | -
+ok   mask-inverted-bubbles, 960 px, antialiasing off (webgl2): 0.0 (4) of 110826 | 1.62 (-; -) of 264121 | 28.24 | -
+ok   nested-bubbles, 960 px, antialiasing off (webgl2): 1.0 (5) of 6121 | 1.28 (-; -) of 122777 | 19.5 | -
+ok   mirrored-bubbles, 960 px, antialiasing off (webgl2): 1.0 (3) of 27093 | 1.38 (11; 1.75) of 165756 | 13.16 | -
+ok   sky-bubbles, 960 px, antialiasing off (webgl2): 1.0 (3) of 183340 | 1.54 (11; 3.38) of 388170 | 28.31 | -
+ok   light-snow, 960 px, antialiasing on (webgl2): 0.0 (3) of 0 | 2.74 (11; 10.46) of 12200 | 19.95 | 1
+ok   confetti, 960 px, antialiasing on (webgl2): 0.0 (3) of 9692 | 1.23 (11; 7.54) of 69392 | 51.34 | 0
+ok   autumn-leaves, 960 px, antialiasing on (webgl2): 0.0 (3) of 852 | 2.22 (11; 7.75) of 39603 | 56.76 | 0
+ok   fog, 960 px, antialiasing on (webgl2): 2.0 (3) of 295247 | 0.79 (11; 0.06) of 295247 | 2.95 | 0
+ok   blast, 960 px, antialiasing on (webgl2): 1.0 (3) of 29262 | 1.21 (11; 2.5) of 170218 | 35.57 | 1
+ok   flame, 960 px, antialiasing on (webgl2): 1.0 (3) of 673 | 1.93 (11; 4.21) of 34360 | 49.69 | 0
+ok   fireworks, 960 px, antialiasing on (webgl2): 0.0 (3) of 0 | 4.74 (11; 17.05) of 13893 | 48.94 | 1
+ok   glass-small, 960 px, antialiasing on (webgl2): 1.0 (3) of 21323 | 0.5 (11; 0.65) of 80254 | 14.61 | 0
+ok   bubbles, 960 px, antialiasing on (webgl2): 1.0 (3) of 9572 | 1.33 (11; 1.68) of 38297 | 12.42 | 0
+ok   rain-blur, 960 px, antialiasing on (webgl2): 3.0 (4) of 3952 | 1.1 (-; -) of 35968 | 6.42 | -
+ok   colour-leaves, 960 px, antialiasing on (webgl2): 1.0 (4) of 781 | 1.8 (-; -) of 39210 | 29.0 | -
+ok   flatten-leaves, 960 px, antialiasing on (webgl2): 1.0 (5) of 935 | 1.44 (-; -) of 38910 | 20.4 | -
+ok   add-alpha-leaves, 960 px, antialiasing on (webgl2): 1.0 (5) of 758 | 5.92 (-; -) of 38651 | 39.25 | -
+ok   add-alpha-flat-leaves, 960 px, antialiasing on (webgl2): 0.0 (5) of 865 | 1.48 (-; -) of 36384 | 38.81 | -
+ok   shadow-leaves, 960 px, antialiasing on (webgl2): 0.0 (5) of 7310 | 1.77 (-; -) of 71357 | 43.89 | -
+ok   shadow-alone-leaves, 960 px, antialiasing on (webgl2): 0.0 (5) of 11319 | 1.33 (-; -) of 40651 | 31.04 | -
+ok   blur-leaves, 960 px, antialiasing on (webgl2): 0.0 (4) of 7 | 1.29 (-; -) of 64839 | 28.83 | -
+ok   shake-leaves, 960 px, antialiasing on (webgl2): 0.0 (4) of 828 | 2.23 (-; -) of 39638 | 63.59 | -
+ok   clip-leaves, 960 px, antialiasing on (webgl2): 0.0 (4) of 65 | 2.62 (-; -) of 14156 | 57.61 | -
+ok   mask-leaves, 960 px, antialiasing on (webgl2): 0.0 (4) of 6703 | 2.65 (-; -) of 27190 | 58.86 | -
+ok   mask-inverted-leaves, 960 px, antialiasing on (webgl2): 0.0 (4) of 204989 | 0.45 (-; -) of 243269 | 7.8 | -
+ok   nested-leaves, 960 px, antialiasing on (webgl2): 1.0 (5) of 1261 | 1.51 (-; -) of 30231 | 26.41 | -
+ok   mirrored-leaves, 960 px, antialiasing on (webgl2): 0.0 (3) of 846 | 2.33 (11; 7.73) of 38547 | 54.92 | 0
+ok   sky-leaves, 960 px, antialiasing on (webgl2): 1.0 (3) of 315987 | 0.48 (11; 0.86) of 388170 | 7.69 | 0
+ok   colour-bubbles, 960 px, antialiasing on (webgl2): 1.0 (4) of 33882 | 0.52 (-; -) of 177401 | 6.4 | -
+ok   flatten-bubbles, 960 px, antialiasing on (webgl2): 1.0 (5) of 33840 | 0.64 (-; -) of 177409 | 6.42 | -
+ok   add-alpha-bubbles, 960 px, antialiasing on (webgl2): 0.0 (5) of 0 | 2.83 (-; -) of 61083 | 14.44 | -
+ok   add-alpha-flat-bubbles, 960 px, antialiasing on (webgl2): 1.0 (5) of 2652 | 1.2 (-; -) of 79423 | 12.59 | -
+ok   shadow-bubbles, 960 px, antialiasing on (webgl2): 1.0 (5) of 16037 | 1.62 (-; -) of 244175 | 25.48 | -
+ok   shadow-alone-bubbles, 960 px, antialiasing on (webgl2): 1.0 (5) of 30640 | 1.28 (-; -) of 172150 | 26.16 | -
+ok   blur-bubbles, 960 px, antialiasing on (webgl2): 2.0 (4) of 52744 | 0.67 (-; -) of 210087 | 6.93 | -
+ok   shake-bubbles, 960 px, antialiasing on (webgl2): 2.0 (4) of 33321 | 1.33 (-; -) of 180147 | 13.32 | -
+ok   clip-bubbles, 960 px, antialiasing on (webgl2): 1.0 (4) of 15040 | 0.82 (-; -) of 83555 | 12.56 | -
+ok   mask-bubbles, 960 px, antialiasing on (webgl2): 0.0 (4) of 23500 | 2.3 (-; -) of 133317 | 49.07 | -
+ok   mask-inverted-bubbles, 960 px, antialiasing on (webgl2): 0.0 (4) of 110826 | 1.26 (-; -) of 264121 | 27.96 | -
+ok   nested-bubbles, 960 px, antialiasing on (webgl2): 1.0 (5) of 6121 | 1.18 (-; -) of 122865 | 19.47 | -
+ok   mirrored-bubbles, 960 px, antialiasing on (webgl2): 1.0 (3) of 27093 | 1.38 (11; 1.75) of 165756 | 13.16 | 1
+ok   sky-bubbles, 960 px, antialiasing on (webgl2): 1.0 (3) of 183340 | 1.54 (11; 3.38) of 388170 | 28.31 | 0
+ok   light-snow, 1920 px, antialiasing off (webgl2): 0.0 (3) of 41 | 2.06 (11; -) of 7052 | 25.38 | -
+ok   confetti, 1920 px, antialiasing off (webgl2): 0.0 (3) of 25292 | 0.76 (11; -) of 61639 | 56.8 | -
+ok   autumn-leaves, 1920 px, antialiasing off (webgl2): 0.0 (3) of 5903 | 1.42 (11; -) of 30536 | 61.34 | -
+ok   fog, 1920 px, antialiasing off (webgl2): 2.0 (3) of 368259 | 0.77 (11; -) of 368259 | 3.16 | -
+ok   blast, 1920 px, antialiasing off (webgl2): 1.0 (3) of 125090 | 0.86 (11; -) of 377985 | 32.23 | -
+ok   flame, 1920 px, antialiasing off (webgl2): 1.0 (3) of 3302 | 1.61 (11; -) of 18947 | 74.03 | -
+ok   fireworks, 1920 px, antialiasing off (webgl2): 0.0 (3) of 0 | 4.19 (11; -) of 8041 | 55.78 | -
+ok   glass-small, 1920 px, antialiasing off (webgl2): 1.0 (3) of 35723 | 0.65 (11; -) of 62954 | 15.41 | -
+ok   bubbles, 1920 px, antialiasing off (webgl2): 1.0 (3) of 16597 | 1.07 (11; -) of 37482 | 12.91 | -
+ok   rain-blur, 1920 px, antialiasing off (webgl2): 2.0 (10) of 14337 | 0.87 (-; -) of 33174 | 6.51 | -
+ok   light-snow, 1920 px, antialiasing on (webgl2): 0.0 (3) of 41 | 2.06 (11; -) of 7052 | 25.38 | 0
+ok   confetti, 1920 px, antialiasing on (webgl2): 0.0 (3) of 25292 | 0.76 (11; -) of 61639 | 56.8 | 0
+ok   autumn-leaves, 1920 px, antialiasing on (webgl2): 0.0 (3) of 5903 | 1.42 (11; -) of 30536 | 61.34 | 0
+ok   fog, 1920 px, antialiasing on (webgl2): 2.0 (3) of 368259 | 0.77 (11; -) of 368259 | 3.16 | 0
+ok   blast, 1920 px, antialiasing on (webgl2): 1.0 (3) of 125090 | 0.86 (11; -) of 377985 | 32.23 | 0
+ok   flame, 1920 px, antialiasing on (webgl2): 1.0 (3) of 3302 | 1.61 (11; -) of 18947 | 74.03 | 0
+ok   fireworks, 1920 px, antialiasing on (webgl2): 0.0 (3) of 0 | 4.19 (11; -) of 8041 | 55.78 | 0
+ok   glass-small, 1920 px, antialiasing on (webgl2): 1.0 (3) of 35723 | 0.65 (11; -) of 62954 | 15.41 | 1
+ok   bubbles, 1920 px, antialiasing on (webgl2): 1.0 (3) of 16597 | 1.07 (11; -) of 37482 | 12.91 | 0
+ok   rain-blur, 1920 px, antialiasing on (webgl2): 2.0 (4) of 14337 | 0.87 (-; -) of 33174 | 6.51 | -
+ok   colour-leaves, 2560 px, antialiasing off (webgl2): 1.0 (4) of 11518 | 1.38 (-; -) of 32769 | 27.52 | -
+ok   flatten-leaves, 2560 px, antialiasing off (webgl2): 1.0 (5) of 11544 | 1.23 (-; -) of 32681 | 20.19 | -
+ok   add-alpha-leaves, 2560 px, antialiasing off (webgl2): 1.0 (5) of 11415 | 4.85 (-; -) of 32573 | 37.32 | -
+ok   add-alpha-flat-leaves, 2560 px, antialiasing off (webgl2): 0.0 (5) of 11394 | 0.67 (-; -) of 31827 | 36.43 | -
+ok   shadow-leaves, 2560 px, antialiasing off (webgl2): 0.0 (5) of 29079 | 0.79 (-; -) of 62544 | 41.9 | -
+ok   shadow-alone-leaves, 2560 px, antialiasing off (webgl2): 0.0 (5) of 21570 | 0.62 (-; -) of 34006 | 32.04 | -
+ok   blur-leaves, 2560 px, antialiasing off (webgl2): 1.0 (10) of 7949 | 0.76 (-; -) of 58781 | 26.24 | -
+ok   shake-leaves, 2560 px, antialiasing off (webgl2): 0.0 (4) of 10941 | 1.05 (-; -) of 32312 | 67.64 | -
+ok   clip-leaves, 2560 px, antialiasing off (webgl2): 0.0 (4) of 11333 | 1.04 (-; -) of 32902 | 55.02 | -
+ok   mask-leaves, 2560 px, antialiasing off (webgl2): 0.0 (4) of 20700 | 1.17 (-; -) of 32984 | 57.08 | -
+ok   mask-inverted-leaves, 2560 px, antialiasing off (webgl2): 0.0 (4) of 344222 | 0.11 (-; -) of 358241 | 6.11 | -
+ok   nested-leaves, 2560 px, antialiasing off (webgl2): 1.0 (5) of 20232 | 0.82 (-; -) of 72743 | 25.12 | -
+ok   mirrored-leaves, 2560 px, antialiasing off (webgl2): 0.0 (3) of 8264 | 1.14 (11; -) of 27492 | 62.63 | -
+ok   sky-leaves, 2560 px, antialiasing off (webgl2): 1.0 (3) of 355561 | 0.33 (11; -) of 388170 | 6.1 | -
+ok   colour-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (4) of 84504 | 0.43 (-; -) of 208580 | 7.2 | -
+ok   flatten-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (5) of 84494 | 0.55 (-; -) of 208573 | 7.12 | -
+ok   add-alpha-bubbles, 2560 px, antialiasing off (webgl2): 1.1 (5) of 179 | 2.3 (-; -) of 67702 | 17.43 | -
+ok   add-alpha-flat-bubbles, 2560 px, antialiasing off (webgl2): 2.0 (5) of 16755 | 0.83 (-; -) of 105715 | 13.79 | -
+ok   shadow-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (5) of 74413 | 0.99 (-; -) of 280997 | 28.09 | -
+ok   shadow-alone-bubbles, 2560 px, antialiasing off (webgl2): 0.0 (5) of 84662 | 0.59 (-; -) of 201428 | 27.74 | -
+ok   blur-bubbles, 2560 px, antialiasing off (webgl2): 2.0 (10) of 239012 | 0.54 (-; -) of 244640 | 7.43 | -
+ok   shake-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (4) of 84288 | 1.05 (-; -) of 211864 | 14.67 | -
+ok   clip-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (4) of 83378 | 0.46 (-; -) of 209042 | 14.17 | -
+ok   mask-bubbles, 2560 px, antialiasing off (webgl2): 0.0 (4) of 82264 | 1.01 (-; -) of 209773 | 53.56 | -
+ok   mask-inverted-bubbles, 2560 px, antialiasing off (webgl2): 0.0 (4) of 238205 | 0.58 (-; -) of 386625 | 32.64 | -
+ok   nested-bubbles, 2560 px, antialiasing off (webgl2): 2.0 (5) of 57931 | 0.77 (-; -) of 290852 | 21.21 | -
+ok   mirrored-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (3) of 85549 | 1.04 (11; -) of 235174 | 14.39 | -
+ok   sky-bubbles, 2560 px, antialiasing off (webgl2): 1.0 (3) of 238201 | 1.05 (11; -) of 388169 | 35.92 | -
+ok   colour-leaves, 2560 px, antialiasing on (webgl2): 1.0 (4) of 11518 | 1.38 (-; -) of 32769 | 27.52 | -
+ok   flatten-leaves, 2560 px, antialiasing on (webgl2): 1.0 (5) of 11544 | 1.23 (-; -) of 32681 | 20.19 | -
+ok   add-alpha-leaves, 2560 px, antialiasing on (webgl2): 1.0 (5) of 11415 | 4.85 (-; -) of 32573 | 37.32 | -
+ok   add-alpha-flat-leaves, 2560 px, antialiasing on (webgl2): 0.0 (5) of 11394 | 0.67 (-; -) of 31827 | 36.43 | -
+ok   shadow-leaves, 2560 px, antialiasing on (webgl2): 0.0 (5) of 29079 | 0.79 (-; -) of 62544 | 41.9 | -
+ok   shadow-alone-leaves, 2560 px, antialiasing on (webgl2): 0.0 (5) of 21570 | 0.62 (-; -) of 34006 | 32.04 | -
+ok   blur-leaves, 2560 px, antialiasing on (webgl2): 1.0 (8) of 7949 | 0.76 (-; -) of 58781 | 26.24 | -
+ok   shake-leaves, 2560 px, antialiasing on (webgl2): 0.0 (4) of 10941 | 1.05 (-; -) of 32312 | 67.64 | -
+ok   clip-leaves, 2560 px, antialiasing on (webgl2): 0.0 (4) of 11333 | 1.04 (-; -) of 32902 | 55.02 | -
+ok   mask-leaves, 2560 px, antialiasing on (webgl2): 0.0 (4) of 20700 | 1.17 (-; -) of 32984 | 57.08 | -
+ok   mask-inverted-leaves, 2560 px, antialiasing on (webgl2): 0.0 (4) of 344222 | 0.11 (-; -) of 358241 | 6.11 | -
+ok   nested-leaves, 2560 px, antialiasing on (webgl2): 1.0 (5) of 20232 | 0.82 (-; -) of 72743 | 25.12 | -
+ok   mirrored-leaves, 2560 px, antialiasing on (webgl2): 0.0 (3) of 8264 | 1.14 (11; -) of 27492 | 62.63 | 0
+ok   sky-leaves, 2560 px, antialiasing on (webgl2): 1.0 (3) of 355561 | 0.33 (11; -) of 388170 | 6.1 | 0
+ok   colour-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (4) of 84504 | 0.43 (-; -) of 208580 | 7.2 | -
+ok   flatten-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (5) of 84494 | 0.55 (-; -) of 208573 | 7.12 | -
+ok   add-alpha-bubbles, 2560 px, antialiasing on (webgl2): 1.1 (5) of 179 | 2.3 (-; -) of 67702 | 17.43 | -
+ok   add-alpha-flat-bubbles, 2560 px, antialiasing on (webgl2): 2.0 (5) of 16755 | 0.83 (-; -) of 105715 | 13.79 | -
+ok   shadow-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (5) of 74413 | 0.99 (-; -) of 280997 | 28.09 | -
+ok   shadow-alone-bubbles, 2560 px, antialiasing on (webgl2): 0.0 (5) of 84662 | 0.59 (-; -) of 201428 | 27.74 | -
+ok   blur-bubbles, 2560 px, antialiasing on (webgl2): 2.0 (8) of 239012 | 0.54 (-; -) of 244640 | 7.43 | -
+ok   shake-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (4) of 84288 | 1.05 (-; -) of 211864 | 14.67 | -
+ok   clip-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (4) of 83378 | 0.46 (-; -) of 209042 | 14.17 | -
+ok   mask-bubbles, 2560 px, antialiasing on (webgl2): 0.0 (4) of 82264 | 1.01 (-; -) of 209773 | 53.56 | -
+ok   mask-inverted-bubbles, 2560 px, antialiasing on (webgl2): 0.0 (4) of 238205 | 0.58 (-; -) of 386625 | 32.64 | -
+ok   nested-bubbles, 2560 px, antialiasing on (webgl2): 2.0 (5) of 57931 | 0.77 (-; -) of 290852 | 21.21 | -
+ok   mirrored-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (3) of 85549 | 1.04 (11; -) of 235174 | 14.39 | 1
+ok   sky-bubbles, 2560 px, antialiasing on (webgl2): 1.0 (3) of 238201 | 1.05 (11; -) of 388169 | 35.92 | 0
+ok   light-snow, 3840 px, antialiasing off (webgl2): 0.0 (3) of 102 | 1.23 (11; -) of 6959 | 29.99 | -
+ok   confetti, 3840 px, antialiasing off (webgl2): 0.0 (3) of 44933 | 0.42 (11; -) of 71290 | 56.53 | -
+ok   autumn-leaves, 3840 px, antialiasing off (webgl2): 0.0 (3) of 15873 | 0.75 (11; -) of 33012 | 61.69 | -
+ok   fog, 3840 px, antialiasing off (webgl2): 2.0 (3) of 388170 | 0.81 (11; -) of 388170 | 3.19 | -
+ok   blast, 3840 px, antialiasing off (webgl2): 1.0 (3) of 190842 | 0.75 (11; -) of 388170 | 37.21 | -
+ok   flame, 3840 px, antialiasing off (webgl2): 1.0 (3) of 9817 | 0.91 (11; -) of 16033 | 72.03 | -
+ok   fireworks, 3840 px, antialiasing off (webgl2): 0.0 (3) of 106 | 2.19 (11; -) of 1900 | 75.37 | -
+ok   glass-small, 3840 px, antialiasing off (webgl2): 1.0 (3) of 24362 | 1.15 (11; -) of 37261 | 22.93 | -
+ok   bubbles, 3840 px, antialiasing off (webgl2): 1.0 (3) of 11678 | 0.93 (11; -) of 18780 | 13.54 | -
+ok   rain-blur, 3840 px, antialiasing off (webgl2): 2.0 (10) of 23890 | 0.76 (-; -) of 24050 | 6.51 | -
+ok   light-snow, 3840 px, antialiasing on (webgl2): 0.0 (3) of 102 | 1.23 (11; -) of 6959 | 29.99 | 0
+ok   confetti, 3840 px, antialiasing on (webgl2): 0.0 (3) of 44933 | 0.42 (11; -) of 71290 | 56.53 | 0
+ok   autumn-leaves, 3840 px, antialiasing on (webgl2): 0.0 (3) of 15873 | 0.75 (11; -) of 33012 | 61.69 | 0
+ok   fog, 3840 px, antialiasing on (webgl2): 2.0 (3) of 388170 | 0.81 (11; -) of 388170 | 3.19 | 0
+ok   blast, 3840 px, antialiasing on (webgl2): 1.0 (3) of 190842 | 0.75 (11; -) of 388170 | 37.21 | 0
+ok   flame, 3840 px, antialiasing on (webgl2): 1.0 (3) of 9817 | 0.91 (11; -) of 16033 | 72.03 | 0
+ok   fireworks, 3840 px, antialiasing on (webgl2): 0.0 (3) of 106 | 2.19 (11; -) of 1900 | 75.37 | 0
+ok   glass-small, 3840 px, antialiasing on (webgl2): 1.0 (3) of 24362 | 1.15 (11; -) of 37261 | 22.93 | 0
+ok   bubbles, 3840 px, antialiasing on (webgl2): 1.0 (3) of 11678 | 0.93 (11; -) of 18780 | 13.54 | 0
+ok   rain-blur, 3840 px, antialiasing on (webgl2): 2.0 (10) of 23890 | 0.76 (-; -) of 24050 | 6.51 | -
+ok   colour-leaves, 640 px, antialiasing off (webgpu): 1.0 (4) of 23 | 2.07 (-; -) of 24330 | 27.22 | -
+ok   flatten-leaves, 640 px, antialiasing off (webgpu): 1.0 (5) of 23 | 1.58 (-; -) of 24054 | 19.11 | -
+ok   add-alpha-leaves, 640 px, antialiasing off (webgpu): 1.0 (5) of 20 | 6.62 (-; -) of 23917 | 37.24 | -
+ok   add-alpha-flat-leaves, 640 px, antialiasing off (webgpu): 0.0 (5) of 22 | 2.07 (-; -) of 21888 | 37.31 | -
+ok   shadow-leaves, 640 px, antialiasing off (webgpu): 0.0 (5) of 997 | 2.41 (-; -) of 43301 | 41.74 | -
+ok   shadow-alone-leaves, 640 px, antialiasing off (webgpu): 0.0 (5) of 2673 | 1.84 (-; -) of 24290 | 29.73 | -
+ok   blur-leaves, 640 px, antialiasing off (webgpu): 0.0 (10) of 0 | 1.72 (-; -) of 38090 | 28.98 | -
+ok   shake-leaves, 640 px, antialiasing off (webgpu): 0.0 (4) of 25 | 2.98 (-; -) of 24610 | 59.76 | -
+ok   clip-leaves, 640 px, antialiasing off (webgpu): 0.0 (4) of 0 | 3.97 (-; -) of 6624 | 54.56 | -
+ok   mask-leaves, 640 px, antialiasing off (webgpu): 0.0 (4) of 1073 | 4.05 (-; -) of 12738 | 56.29 | -
+ok   mask-inverted-leaves, 640 px, antialiasing off (webgpu): 0.0 (4) of 83150 | 1.34 (-; -) of 108782 | 8.45 | -
+ok   nested-leaves, 640 px, antialiasing off (webgpu): 1.0 (5) of 86 | 2.17 (-; -) of 13949 | 25.57 | -
+ok   mirrored-leaves, 640 px, antialiasing off (webgpu): 0.0 (3) of 0 | 3.15 (16; 10.91) of 24699 | 49.87 | -
+ok   sky-leaves, 640 px, antialiasing off (webgpu): 1.0 (3) of 169827 | 0.62 (16; 1.29) of 224436 | 7.81 | -
+ok   colour-bubbles, 640 px, antialiasing off (webgpu): 1.0 (4) of 10289 | 0.62 (-; -) of 99905 | 6.06 | -
+ok   flatten-bubbles, 640 px, antialiasing off (webgpu): 1.0 (5) of 10282 | 0.74 (-; -) of 99875 | 6.08 | -
+ok   add-alpha-bubbles, 640 px, antialiasing off (webgpu): 0.0 (5) of 0 | 3.33 (-; -) of 37471 | 12.72 | -
+ok   add-alpha-flat-bubbles, 640 px, antialiasing off (webgpu): 1.0 (5) of 810 | 1.46 (-; -) of 45616 | 11.35 | -
+ok   shadow-bubbles, 640 px, antialiasing off (webgpu): 1.0 (5) of 1965 | 2.08 (-; -) of 138131 | 24.09 | -
+ok   shadow-alone-bubbles, 640 px, antialiasing off (webgpu): 1.0 (5) of 9283 | 1.74 (-; -) of 99301 | 24.51 | -
+ok   blur-bubbles, 640 px, antialiasing off (webgpu): 2.0 (10) of 7715 | 0.77 (-; -) of 116804 | 6.78 | -
+ok   shake-bubbles, 640 px, antialiasing off (webgpu): 1.0 (4) of 9853 | 1.54 (-; -) of 101162 | 12.6 | -
+ok   clip-bubbles, 640 px, antialiasing off (webgpu): 1.0 (4) of 3081 | 1.12 (-; -) of 37739 | 12.06 | -
+ok   mask-bubbles, 640 px, antialiasing off (webgpu): 0.0 (4) of 4930 | 3.51 (-; -) of 60387 | 47.01 | -
+ok   mask-inverted-bubbles, 640 px, antialiasing off (webgpu): 0.0 (4) of 34716 | 2.35 (-; -) of 117458 | 27.62 | -
+ok   nested-bubbles, 640 px, antialiasing off (webgpu): 1.0 (5) of 451 | 1.63 (-; -) of 54778 | 19.28 | -
+ok   mirrored-bubbles, 640 px, antialiasing off (webgpu): 1.0 (3) of 6794 | 1.59 (16; 2.48) of 89116 | 12.53 | -
+ok   sky-bubbles, 640 px, antialiasing off (webgpu): 1.0 (3) of 87504 | 1.95 (16; 4.54) of 224434 | 25.7 | -
+ok   colour-leaves, 640 px, antialiasing on (webgpu): 1.0 (4) of 23 | 2.07 (-; -) of 24330 | 27.22 | -
+ok   flatten-leaves, 640 px, antialiasing on (webgpu): 1.0 (5) of 23 | 1.58 (-; -) of 24054 | 19.11 | -
+ok   add-alpha-leaves, 640 px, antialiasing on (webgpu): 1.0 (5) of 20 | 6.62 (-; -) of 23917 | 37.24 | -
+ok   add-alpha-flat-leaves, 640 px, antialiasing on (webgpu): 0.0 (5) of 22 | 2.07 (-; -) of 21888 | 37.31 | -
+ok   shadow-leaves, 640 px, antialiasing on (webgpu): 0.0 (5) of 997 | 2.41 (-; -) of 43301 | 41.74 | -
+ok   shadow-alone-leaves, 640 px, antialiasing on (webgpu): 0.0 (5) of 2673 | 1.84 (-; -) of 24290 | 29.73 | -
+ok   blur-leaves, 640 px, antialiasing on (webgpu): 0.0 (4) of 0 | 1.72 (-; -) of 38090 | 28.98 | -
+ok   shake-leaves, 640 px, antialiasing on (webgpu): 0.0 (4) of 25 | 2.98 (-; -) of 24610 | 59.76 | -
+ok   clip-leaves, 640 px, antialiasing on (webgpu): 0.0 (4) of 0 | 3.54 (-; -) of 6627 | 54.24 | -
+ok   mask-leaves, 640 px, antialiasing on (webgpu): 0.0 (4) of 1073 | 3.65 (-; -) of 12735 | 55.92 | -
+ok   mask-inverted-leaves, 640 px, antialiasing on (webgpu): 0.0 (4) of 83150 | 0.66 (-; -) of 108779 | 7.78 | -
+ok   nested-leaves, 640 px, antialiasing on (webgpu): 1.0 (5) of 86 | 2.01 (-; -) of 13953 | 25.45 | -
+ok   mirrored-leaves, 640 px, antialiasing on (webgpu): 0.0 (3) of 0 | 3.15 (16; 10.91) of 24699 | 49.87 | 1
+ok   sky-leaves, 640 px, antialiasing on (webgpu): 1.0 (3) of 169827 | 0.62 (16; 1.29) of 224436 | 7.81 | 0
+ok   colour-bubbles, 640 px, antialiasing on (webgpu): 1.0 (4) of 10289 | 0.62 (-; -) of 99905 | 6.06 | -
+ok   flatten-bubbles, 640 px, antialiasing on (webgpu): 1.0 (5) of 10282 | 0.74 (-; -) of 99875 | 6.08 | -
+ok   add-alpha-bubbles, 640 px, antialiasing on (webgpu): 0.0 (5) of 0 | 3.33 (-; -) of 37471 | 12.72 | -
+ok   add-alpha-flat-bubbles, 640 px, antialiasing on (webgpu): 1.0 (5) of 810 | 1.46 (-; -) of 45616 | 11.35 | -
+ok   shadow-bubbles, 640 px, antialiasing on (webgpu): 1.0 (5) of 1965 | 2.08 (-; -) of 138131 | 24.09 | -
+ok   shadow-alone-bubbles, 640 px, antialiasing on (webgpu): 1.0 (5) of 9283 | 1.74 (-; -) of 99301 | 24.51 | -
+ok   blur-bubbles, 640 px, antialiasing on (webgpu): 2.0 (4) of 7715 | 0.77 (-; -) of 116804 | 6.78 | -
+ok   shake-bubbles, 640 px, antialiasing on (webgpu): 1.0 (4) of 9853 | 1.54 (-; -) of 101162 | 12.6 | -
+ok   clip-bubbles, 640 px, antialiasing on (webgpu): 1.0 (4) of 3081 | 1.07 (-; -) of 37739 | 12.02 | -
+ok   mask-bubbles, 640 px, antialiasing on (webgpu): 0.0 (4) of 4930 | 3.24 (-; -) of 60385 | 46.79 | -
+ok   mask-inverted-bubbles, 640 px, antialiasing on (webgpu): 0.0 (4) of 34716 | 1.81 (-; -) of 117456 | 27.08 | -
+ok   nested-bubbles, 640 px, antialiasing on (webgpu): 1.0 (5) of 451 | 1.57 (-; -) of 54743 | 19.25 | -
+ok   mirrored-bubbles, 640 px, antialiasing on (webgpu): 1.0 (3) of 6794 | 1.59 (16; 2.48) of 89116 | 12.53 | 1
+ok   sky-bubbles, 640 px, antialiasing on (webgpu): 1.0 (3) of 87504 | 1.95 (16; 4.54) of 224434 | 25.7 | 0
+ok   light-snow, 960 px, antialiasing off (webgpu): 0.0 (3) of 0 | 2.74 (11; 10.46) of 12200 | 19.95 | -
+ok   confetti, 960 px, antialiasing off (webgpu): 0.0 (3) of 9692 | 1.23 (11; 7.54) of 69392 | 51.34 | -
+ok   autumn-leaves, 960 px, antialiasing off (webgpu): 0.0 (3) of 852 | 2.22 (11; 7.75) of 39603 | 56.76 | -
+ok   fog, 960 px, antialiasing off (webgpu): 2.0 (3) of 295247 | 0.79 (11; 0.06) of 295247 | 2.95 | -
+ok   blast, 960 px, antialiasing off (webgpu): 1.0 (3) of 29262 | 1.21 (11; 2.5) of 170218 | 35.57 | -
+ok   flame, 960 px, antialiasing off (webgpu): 1.0 (3) of 673 | 1.93 (11; 4.21) of 34360 | 49.69 | -
+ok   fireworks, 960 px, antialiasing off (webgpu): 0.0 (3) of 0 | 4.74 (11; 17.05) of 13893 | 48.94 | -
+ok   glass-small, 960 px, antialiasing off (webgpu): 1.0 (3) of 21323 | 0.5 (11; 0.65) of 80254 | 14.61 | -
+ok   bubbles, 960 px, antialiasing off (webgpu): 1.0 (3) of 9572 | 1.33 (11; 1.68) of 38297 | 12.42 | -
+ok   rain-blur, 960 px, antialiasing off (webgpu): 3.0 (10) of 3952 | 1.1 (-; -) of 35968 | 6.42 | -
+ok   colour-leaves, 960 px, antialiasing off (webgpu): 1.0 (4) of 781 | 1.8 (-; -) of 39210 | 29.0 | -
+ok   flatten-leaves, 960 px, antialiasing off (webgpu): 1.0 (5) of 935 | 1.44 (-; -) of 38910 | 20.4 | -
+ok   add-alpha-leaves, 960 px, antialiasing off (webgpu): 1.0 (5) of 758 | 5.92 (-; -) of 38651 | 39.25 | -
+ok   add-alpha-flat-leaves, 960 px, antialiasing off (webgpu): 0.0 (5) of 865 | 1.48 (-; -) of 36384 | 38.81 | -
+ok   shadow-leaves, 960 px, antialiasing off (webgpu): 0.0 (5) of 7310 | 1.77 (-; -) of 71358 | 43.89 | -
+ok   shadow-alone-leaves, 960 px, antialiasing off (webgpu): 0.0 (5) of 11319 | 1.33 (-; -) of 40652 | 31.04 | -
+ok   blur-leaves, 960 px, antialiasing off (webgpu): 0.0 (10) of 7 | 1.29 (-; -) of 64839 | 28.83 | -
+ok   shake-leaves, 960 px, antialiasing off (webgpu): 0.0 (4) of 828 | 2.23 (-; -) of 39638 | 63.59 | -
+ok   clip-leaves, 960 px, antialiasing off (webgpu): 0.0 (4) of 65 | 3.07 (-; -) of 14152 | 57.89 | -
+ok   mask-leaves, 960 px, antialiasing off (webgpu): 0.0 (4) of 6703 | 2.91 (-; -) of 27187 | 59.0 | -
+ok   mask-inverted-leaves, 960 px, antialiasing off (webgpu): 0.0 (4) of 204989 | 0.91 (-; -) of 243265 | 8.24 | -
+ok   nested-leaves, 960 px, antialiasing off (webgpu): 1.0 (5) of 1261 | 1.73 (-; -) of 30209 | 26.53 | -
+ok   mirrored-leaves, 960 px, antialiasing off (webgpu): 0.0 (3) of 846 | 2.33 (11; 7.73) of 38547 | 54.92 | -
+ok   sky-leaves, 960 px, antialiasing off (webgpu): 1.0 (3) of 315987 | 0.48 (11; 0.86) of 388170 | 7.69 | -
+ok   colour-bubbles, 960 px, antialiasing off (webgpu): 1.0 (4) of 33882 | 0.52 (-; -) of 177402 | 6.4 | -
+ok   flatten-bubbles, 960 px, antialiasing off (webgpu): 1.0 (5) of 33840 | 0.64 (-; -) of 177409 | 6.42 | -
+ok   add-alpha-bubbles, 960 px, antialiasing off (webgpu): 0.0 (5) of 0 | 2.83 (-; -) of 61083 | 14.44 | -
+ok   add-alpha-flat-bubbles, 960 px, antialiasing off (webgpu): 1.0 (5) of 2652 | 1.2 (-; -) of 79423 | 12.59 | -
+ok   shadow-bubbles, 960 px, antialiasing off (webgpu): 1.0 (5) of 16037 | 1.62 (-; -) of 244175 | 25.48 | -
+ok   shadow-alone-bubbles, 960 px, antialiasing off (webgpu): 1.0 (5) of 30640 | 1.28 (-; -) of 172150 | 26.16 | -
+ok   blur-bubbles, 960 px, antialiasing off (webgpu): 2.0 (10) of 52744 | 0.67 (-; -) of 210087 | 6.93 | -
+ok   shake-bubbles, 960 px, antialiasing off (webgpu): 2.0 (4) of 33321 | 1.33 (-; -) of 180147 | 13.32 | -
+ok   clip-bubbles, 960 px, antialiasing off (webgpu): 1.0 (4) of 15040 | 0.86 (-; -) of 83548 | 12.57 | -
+ok   mask-bubbles, 960 px, antialiasing off (webgpu): 0.0 (4) of 23500 | 2.48 (-; -) of 133310 | 49.17 | -
+ok   mask-inverted-bubbles, 960 px, antialiasing off (webgpu): 0.0 (4) of 110826 | 1.62 (-; -) of 264121 | 28.24 | -
+ok   nested-bubbles, 960 px, antialiasing off (webgpu): 1.0 (5) of 6121 | 1.28 (-; -) of 122777 | 19.5 | -
+ok   mirrored-bubbles, 960 px, antialiasing off (webgpu): 1.0 (3) of 27093 | 1.38 (11; 1.75) of 165756 | 13.16 | -
+ok   sky-bubbles, 960 px, antialiasing off (webgpu): 1.0 (3) of 183340 | 1.54 (11; 3.38) of 388170 | 28.31 | -
+ok   light-snow, 960 px, antialiasing on (webgpu): 0.0 (3) of 0 | 2.74 (11; 10.46) of 12200 | 19.95 | 1
+ok   confetti, 960 px, antialiasing on (webgpu): 0.0 (3) of 9692 | 1.23 (11; 7.54) of 69392 | 51.34 | 1
+ok   autumn-leaves, 960 px, antialiasing on (webgpu): 0.0 (3) of 852 | 2.22 (11; 7.75) of 39603 | 56.76 | 0
+ok   fog, 960 px, antialiasing on (webgpu): 2.0 (3) of 295247 | 0.79 (11; 0.06) of 295247 | 2.95 | 0
+ok   blast, 960 px, antialiasing on (webgpu): 1.0 (3) of 29262 | 1.21 (11; 2.5) of 170218 | 35.57 | 1
+ok   flame, 960 px, antialiasing on (webgpu): 1.0 (3) of 673 | 1.93 (11; 4.21) of 34360 | 49.69 | 0
+ok   fireworks, 960 px, antialiasing on (webgpu): 0.0 (3) of 0 | 4.74 (11; 17.05) of 13893 | 48.94 | 1
+ok   glass-small, 960 px, antialiasing on (webgpu): 1.0 (3) of 21323 | 0.5 (11; 0.65) of 80254 | 14.61 | 1
+ok   bubbles, 960 px, antialiasing on (webgpu): 1.0 (3) of 9572 | 1.33 (11; 1.68) of 38297 | 12.42 | 0
+ok   rain-blur, 960 px, antialiasing on (webgpu): 3.0 (4) of 3952 | 1.1 (-; -) of 35968 | 6.42 | -
+ok   colour-leaves, 960 px, antialiasing on (webgpu): 1.0 (4) of 781 | 1.8 (-; -) of 39210 | 29.0 | -
+ok   flatten-leaves, 960 px, antialiasing on (webgpu): 1.0 (5) of 935 | 1.44 (-; -) of 38910 | 20.4 | -
+ok   add-alpha-leaves, 960 px, antialiasing on (webgpu): 1.0 (5) of 758 | 5.92 (-; -) of 38651 | 39.25 | -
+ok   add-alpha-flat-leaves, 960 px, antialiasing on (webgpu): 0.0 (5) of 865 | 1.48 (-; -) of 36384 | 38.81 | -
+ok   shadow-leaves, 960 px, antialiasing on (webgpu): 0.0 (5) of 7310 | 1.77 (-; -) of 71358 | 43.89 | -
+ok   shadow-alone-leaves, 960 px, antialiasing on (webgpu): 0.0 (5) of 11319 | 1.33 (-; -) of 40652 | 31.04 | -
+ok   blur-leaves, 960 px, antialiasing on (webgpu): 0.0 (4) of 7 | 1.29 (-; -) of 64839 | 28.83 | -
+ok   shake-leaves, 960 px, antialiasing on (webgpu): 0.0 (4) of 828 | 2.23 (-; -) of 39638 | 63.59 | -
+ok   clip-leaves, 960 px, antialiasing on (webgpu): 0.0 (4) of 65 | 2.62 (-; -) of 14156 | 57.61 | -
+ok   mask-leaves, 960 px, antialiasing on (webgpu): 0.0 (4) of 6703 | 2.65 (-; -) of 27190 | 58.86 | -
+ok   mask-inverted-leaves, 960 px, antialiasing on (webgpu): 0.0 (4) of 204989 | 0.45 (-; -) of 243269 | 7.8 | -
+ok   nested-leaves, 960 px, antialiasing on (webgpu): 1.0 (5) of 1261 | 1.51 (-; -) of 30231 | 26.41 | -
+ok   mirrored-leaves, 960 px, antialiasing on (webgpu): 0.0 (3) of 846 | 2.33 (11; 7.73) of 38547 | 54.92 | 0
+ok   sky-leaves, 960 px, antialiasing on (webgpu): 1.0 (3) of 315987 | 0.48 (11; 0.86) of 388170 | 7.69 | 0
+ok   colour-bubbles, 960 px, antialiasing on (webgpu): 1.0 (4) of 33882 | 0.52 (-; -) of 177402 | 6.4 | -
+ok   flatten-bubbles, 960 px, antialiasing on (webgpu): 1.0 (5) of 33840 | 0.64 (-; -) of 177409 | 6.42 | -
+ok   add-alpha-bubbles, 960 px, antialiasing on (webgpu): 0.0 (5) of 0 | 2.83 (-; -) of 61083 | 14.44 | -
+ok   add-alpha-flat-bubbles, 960 px, antialiasing on (webgpu): 1.0 (5) of 2652 | 1.2 (-; -) of 79423 | 12.59 | -
+ok   shadow-bubbles, 960 px, antialiasing on (webgpu): 1.0 (5) of 16037 | 1.62 (-; -) of 244175 | 25.48 | -
+ok   shadow-alone-bubbles, 960 px, antialiasing on (webgpu): 1.0 (5) of 30640 | 1.28 (-; -) of 172150 | 26.16 | -
+ok   blur-bubbles, 960 px, antialiasing on (webgpu): 2.0 (4) of 52744 | 0.67 (-; -) of 210087 | 6.93 | -
+ok   shake-bubbles, 960 px, antialiasing on (webgpu): 2.0 (4) of 33321 | 1.33 (-; -) of 180147 | 13.32 | -
+ok   clip-bubbles, 960 px, antialiasing on (webgpu): 1.0 (4) of 15040 | 0.82 (-; -) of 83555 | 12.56 | -
+ok   mask-bubbles, 960 px, antialiasing on (webgpu): 0.0 (4) of 23500 | 2.3 (-; -) of 133317 | 49.07 | -
+ok   mask-inverted-bubbles, 960 px, antialiasing on (webgpu): 0.0 (4) of 110826 | 1.26 (-; -) of 264121 | 27.96 | -
+ok   nested-bubbles, 960 px, antialiasing on (webgpu): 1.0 (5) of 6121 | 1.18 (-; -) of 122865 | 19.47 | -
+ok   mirrored-bubbles, 960 px, antialiasing on (webgpu): 1.0 (3) of 27093 | 1.38 (11; 1.75) of 165756 | 13.16 | 1
+ok   sky-bubbles, 960 px, antialiasing on (webgpu): 1.0 (3) of 183340 | 1.54 (11; 3.38) of 388170 | 28.31 | 0
+ok   light-snow, 1920 px, antialiasing off (webgpu): 0.0 (3) of 41 | 2.06 (11; -) of 7052 | 25.38 | -
+ok   confetti, 1920 px, antialiasing off (webgpu): 0.0 (3) of 25292 | 0.76 (11; -) of 61639 | 56.8 | -
+ok   autumn-leaves, 1920 px, antialiasing off (webgpu): 0.0 (3) of 5903 | 1.42 (11; -) of 30536 | 61.34 | -
+ok   fog, 1920 px, antialiasing off (webgpu): 2.0 (3) of 368259 | 0.77 (11; -) of 368259 | 3.16 | -
+ok   blast, 1920 px, antialiasing off (webgpu): 1.0 (3) of 125090 | 0.86 (11; -) of 377985 | 32.23 | -
+ok   flame, 1920 px, antialiasing off (webgpu): 1.0 (3) of 3302 | 1.61 (11; -) of 18947 | 74.03 | -
+ok   fireworks, 1920 px, antialiasing off (webgpu): 0.0 (3) of 0 | 4.19 (11; -) of 8041 | 55.78 | -
+ok   glass-small, 1920 px, antialiasing off (webgpu): 1.0 (3) of 35723 | 0.65 (11; -) of 62952 | 15.41 | -
+ok   bubbles, 1920 px, antialiasing off (webgpu): 1.0 (3) of 16597 | 1.07 (11; -) of 37482 | 12.91 | -
+ok   rain-blur, 1920 px, antialiasing off (webgpu): 2.0 (10) of 14337 | 0.87 (-; -) of 33174 | 6.51 | -
+ok   light-snow, 1920 px, antialiasing on (webgpu): 0.0 (3) of 41 | 2.06 (11; -) of 7052 | 25.38 | 1
+ok   confetti, 1920 px, antialiasing on (webgpu): 0.0 (3) of 25292 | 0.76 (11; -) of 61639 | 56.8 | 0
+ok   autumn-leaves, 1920 px, antialiasing on (webgpu): 0.0 (3) of 5903 | 1.42 (11; -) of 30536 | 61.34 | 0
+ok   fog, 1920 px, antialiasing on (webgpu): 2.0 (3) of 368259 | 0.77 (11; -) of 368259 | 3.16 | 0
+ok   blast, 1920 px, antialiasing on (webgpu): 1.0 (3) of 125090 | 0.86 (11; -) of 377985 | 32.23 | 0
+ok   flame, 1920 px, antialiasing on (webgpu): 1.0 (3) of 3302 | 1.61 (11; -) of 18947 | 74.03 | 0
+ok   fireworks, 1920 px, antialiasing on (webgpu): 0.0 (3) of 0 | 4.19 (11; -) of 8041 | 55.78 | 0
+ok   glass-small, 1920 px, antialiasing on (webgpu): 1.0 (3) of 35723 | 0.65 (11; -) of 62952 | 15.41 | 1
+ok   bubbles, 1920 px, antialiasing on (webgpu): 1.0 (3) of 16597 | 1.07 (11; -) of 37482 | 12.91 | 0
+ok   rain-blur, 1920 px, antialiasing on (webgpu): 2.0 (4) of 14337 | 0.87 (-; -) of 33174 | 6.51 | -
+ok   colour-leaves, 2560 px, antialiasing off (webgpu): 1.0 (4) of 11518 | 1.38 (-; -) of 32769 | 27.52 | -
+ok   flatten-leaves, 2560 px, antialiasing off (webgpu): 1.0 (5) of 11544 | 1.23 (-; -) of 32681 | 20.19 | -
+ok   add-alpha-leaves, 2560 px, antialiasing off (webgpu): 1.0 (5) of 11415 | 4.85 (-; -) of 32573 | 37.32 | -
+ok   add-alpha-flat-leaves, 2560 px, antialiasing off (webgpu): 0.0 (5) of 11394 | 0.67 (-; -) of 31827 | 36.43 | -
+ok   shadow-leaves, 2560 px, antialiasing off (webgpu): 0.0 (5) of 29079 | 0.79 (-; -) of 62544 | 41.9 | -
+ok   shadow-alone-leaves, 2560 px, antialiasing off (webgpu): 0.0 (5) of 21570 | 0.62 (-; -) of 34006 | 32.04 | -
+ok   blur-leaves, 2560 px, antialiasing off (webgpu): 1.0 (10) of 7949 | 0.76 (-; -) of 58781 | 26.24 | -
+ok   shake-leaves, 2560 px, antialiasing off (webgpu): 0.0 (4) of 10941 | 1.05 (-; -) of 32312 | 67.64 | -
+ok   clip-leaves, 2560 px, antialiasing off (webgpu): 0.0 (4) of 11333 | 1.04 (-; -) of 32902 | 55.02 | -
+ok   mask-leaves, 2560 px, antialiasing off (webgpu): 0.0 (4) of 20700 | 1.17 (-; -) of 32984 | 57.08 | -
+ok   mask-inverted-leaves, 2560 px, antialiasing off (webgpu): 0.0 (4) of 344222 | 0.11 (-; -) of 358241 | 6.11 | -
+ok   nested-leaves, 2560 px, antialiasing off (webgpu): 1.0 (5) of 20232 | 0.82 (-; -) of 72743 | 25.12 | -
+ok   mirrored-leaves, 2560 px, antialiasing off (webgpu): 0.0 (3) of 8264 | 1.14 (11; -) of 27492 | 62.63 | -
+ok   sky-leaves, 2560 px, antialiasing off (webgpu): 1.0 (3) of 355561 | 0.33 (11; -) of 388170 | 6.1 | -
+ok   colour-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (4) of 84504 | 0.43 (-; -) of 208580 | 7.2 | -
+ok   flatten-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (5) of 84494 | 0.55 (-; -) of 208573 | 7.12 | -
+ok   add-alpha-bubbles, 2560 px, antialiasing off (webgpu): 1.1 (5) of 179 | 2.3 (-; -) of 67702 | 17.43 | -
+ok   add-alpha-flat-bubbles, 2560 px, antialiasing off (webgpu): 2.0 (5) of 16755 | 0.83 (-; -) of 105715 | 13.79 | -
+ok   shadow-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (5) of 74413 | 0.99 (-; -) of 280998 | 28.09 | -
+ok   shadow-alone-bubbles, 2560 px, antialiasing off (webgpu): 0.0 (5) of 84662 | 0.59 (-; -) of 201428 | 27.74 | -
+ok   blur-bubbles, 2560 px, antialiasing off (webgpu): 2.0 (10) of 239012 | 0.54 (-; -) of 244640 | 7.43 | -
+ok   shake-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (4) of 84288 | 1.04 (-; -) of 211863 | 14.67 | -
+ok   clip-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (4) of 83378 | 0.46 (-; -) of 209043 | 14.17 | -
+ok   mask-bubbles, 2560 px, antialiasing off (webgpu): 0.0 (4) of 82264 | 1.01 (-; -) of 209773 | 53.56 | -
+ok   mask-inverted-bubbles, 2560 px, antialiasing off (webgpu): 0.0 (4) of 238205 | 0.58 (-; -) of 386625 | 32.64 | -
+ok   nested-bubbles, 2560 px, antialiasing off (webgpu): 2.0 (5) of 57931 | 0.77 (-; -) of 290852 | 21.21 | -
+ok   mirrored-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (3) of 85549 | 1.04 (11; -) of 235174 | 14.39 | -
+ok   sky-bubbles, 2560 px, antialiasing off (webgpu): 1.0 (3) of 238201 | 1.05 (11; -) of 388169 | 35.92 | -
+ok   colour-leaves, 2560 px, antialiasing on (webgpu): 1.0 (4) of 11518 | 1.38 (-; -) of 32769 | 27.52 | -
+ok   flatten-leaves, 2560 px, antialiasing on (webgpu): 1.0 (5) of 11544 | 1.23 (-; -) of 32681 | 20.19 | -
+ok   add-alpha-leaves, 2560 px, antialiasing on (webgpu): 1.0 (5) of 11415 | 4.85 (-; -) of 32573 | 37.32 | -
+ok   add-alpha-flat-leaves, 2560 px, antialiasing on (webgpu): 0.0 (5) of 11394 | 0.67 (-; -) of 31827 | 36.43 | -
+ok   shadow-leaves, 2560 px, antialiasing on (webgpu): 0.0 (5) of 29079 | 0.79 (-; -) of 62544 | 41.9 | -
+ok   shadow-alone-leaves, 2560 px, antialiasing on (webgpu): 0.0 (5) of 21570 | 0.62 (-; -) of 34006 | 32.04 | -
+ok   blur-leaves, 2560 px, antialiasing on (webgpu): 1.0 (8) of 7949 | 0.76 (-; -) of 58781 | 26.24 | -
+ok   shake-leaves, 2560 px, antialiasing on (webgpu): 0.0 (4) of 10941 | 1.05 (-; -) of 32312 | 67.64 | -
+ok   clip-leaves, 2560 px, antialiasing on (webgpu): 0.0 (4) of 11333 | 1.04 (-; -) of 32902 | 55.02 | -
+ok   mask-leaves, 2560 px, antialiasing on (webgpu): 0.0 (4) of 20700 | 1.17 (-; -) of 32984 | 57.08 | -
+ok   mask-inverted-leaves, 2560 px, antialiasing on (webgpu): 0.0 (4) of 344222 | 0.11 (-; -) of 358241 | 6.11 | -
+ok   nested-leaves, 2560 px, antialiasing on (webgpu): 1.0 (5) of 20232 | 0.82 (-; -) of 72743 | 25.12 | -
+ok   mirrored-leaves, 2560 px, antialiasing on (webgpu): 0.0 (3) of 8264 | 1.14 (11; -) of 27492 | 62.63 | 0
+ok   sky-leaves, 2560 px, antialiasing on (webgpu): 1.0 (3) of 355561 | 0.33 (11; -) of 388170 | 6.1 | 0
+ok   colour-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (4) of 84504 | 0.43 (-; -) of 208580 | 7.2 | -
+ok   flatten-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (5) of 84494 | 0.55 (-; -) of 208573 | 7.12 | -
+ok   add-alpha-bubbles, 2560 px, antialiasing on (webgpu): 1.1 (5) of 179 | 2.3 (-; -) of 67702 | 17.43 | -
+ok   add-alpha-flat-bubbles, 2560 px, antialiasing on (webgpu): 2.0 (5) of 16755 | 0.83 (-; -) of 105715 | 13.79 | -
+ok   shadow-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (5) of 74413 | 0.99 (-; -) of 280998 | 28.09 | -
+ok   shadow-alone-bubbles, 2560 px, antialiasing on (webgpu): 0.0 (5) of 84662 | 0.59 (-; -) of 201428 | 27.74 | -
+ok   blur-bubbles, 2560 px, antialiasing on (webgpu): 2.0 (8) of 239012 | 0.54 (-; -) of 244640 | 7.43 | -
+ok   shake-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (4) of 84288 | 1.04 (-; -) of 211863 | 14.67 | -
+ok   clip-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (4) of 83378 | 0.46 (-; -) of 209043 | 14.17 | -
+ok   mask-bubbles, 2560 px, antialiasing on (webgpu): 0.0 (4) of 82264 | 1.01 (-; -) of 209773 | 53.56 | -
+ok   mask-inverted-bubbles, 2560 px, antialiasing on (webgpu): 0.0 (4) of 238205 | 0.58 (-; -) of 386625 | 32.64 | -
+ok   nested-bubbles, 2560 px, antialiasing on (webgpu): 2.0 (5) of 57931 | 0.77 (-; -) of 290852 | 21.21 | -
+ok   mirrored-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (3) of 85549 | 1.04 (11; -) of 235174 | 14.39 | 0
+ok   sky-bubbles, 2560 px, antialiasing on (webgpu): 1.0 (3) of 238201 | 1.05 (11; -) of 388169 | 35.92 | 0
+ok   light-snow, 3840 px, antialiasing off (webgpu): 0.0 (3) of 102 | 1.23 (11; -) of 6959 | 29.99 | -
+ok   confetti, 3840 px, antialiasing off (webgpu): 0.0 (3) of 44933 | 0.42 (11; -) of 71290 | 56.53 | -
+ok   autumn-leaves, 3840 px, antialiasing off (webgpu): 0.0 (3) of 15873 | 0.75 (11; -) of 33012 | 61.69 | -
+ok   fog, 3840 px, antialiasing off (webgpu): 2.0 (3) of 388170 | 0.81 (11; -) of 388170 | 3.19 | -
+ok   blast, 3840 px, antialiasing off (webgpu): 1.0 (3) of 190842 | 0.75 (11; -) of 388170 | 37.21 | -
+ok   flame, 3840 px, antialiasing off (webgpu): 1.0 (3) of 9817 | 0.91 (11; -) of 16033 | 72.03 | -
+ok   fireworks, 3840 px, antialiasing off (webgpu): 0.0 (3) of 106 | 2.19 (11; -) of 1900 | 75.37 | -
+ok   glass-small, 3840 px, antialiasing off (webgpu): 1.0 (3) of 24362 | 1.15 (11; -) of 37261 | 22.93 | -
+ok   bubbles, 3840 px, antialiasing off (webgpu): 1.0 (3) of 11678 | 0.93 (11; -) of 18780 | 13.54 | -
+ok   rain-blur, 3840 px, antialiasing off (webgpu): 2.0 (10) of 23890 | 0.76 (-; -) of 24050 | 6.51 | -
+ok   light-snow, 3840 px, antialiasing on (webgpu): 0.0 (3) of 102 | 1.23 (11; -) of 6959 | 29.99 | 0
+ok   confetti, 3840 px, antialiasing on (webgpu): 0.0 (3) of 44933 | 0.42 (11; -) of 71290 | 56.53 | 0
+ok   autumn-leaves, 3840 px, antialiasing on (webgpu): 0.0 (3) of 15873 | 0.75 (11; -) of 33012 | 61.69 | 0
+ok   fog, 3840 px, antialiasing on (webgpu): 2.0 (3) of 388170 | 0.81 (11; -) of 388170 | 3.19 | 0
+ok   blast, 3840 px, antialiasing on (webgpu): 1.0 (3) of 190842 | 0.75 (11; -) of 388170 | 37.21 | 0
+ok   flame, 3840 px, antialiasing on (webgpu): 1.0 (3) of 9817 | 0.91 (11; -) of 16033 | 72.03 | 0
+ok   fireworks, 3840 px, antialiasing on (webgpu): 0.0 (3) of 106 | 2.19 (11; -) of 1900 | 75.37 | 0
+ok   glass-small, 3840 px, antialiasing on (webgpu): 1.0 (3) of 24362 | 1.15 (11; -) of 37261 | 22.93 | 0
+ok   bubbles, 3840 px, antialiasing on (webgpu): 1.0 (3) of 11678 | 0.93 (11; -) of 18780 | 13.54 | 0
+ok   rain-blur, 3840 px, antialiasing on (webgpu): 2.0 (10) of 23890 | 0.76 (-; -) of 24050 | 6.51 | -
+# WebGL2 against WebGPU: the worst pixel; judged where no scope is above (bound 2)
+ok   colour-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-leaves, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   add-alpha-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   shake-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   clip-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   mirrored-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-bubbles, 640 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 40, 1 px over 2 (measured)
+ok   mask-inverted-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 48, 8 px over 2 (measured)
+ok   nested-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 14, 2 px over 2 (measured)
+ok   mirrored-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-leaves, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   add-alpha-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   shake-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   clip-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 3, 3 px over 2 (measured)
+ok   mask-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 48, 8 px over 2 (measured)
+ok   nested-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 9, 5 px over 2 (measured)
+ok   mirrored-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-bubbles, 640 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   light-snow, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   confetti, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   autumn-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fog, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   blast, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   flame, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fireworks, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   glass-small, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   rain-blur, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   colour-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-leaves, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   mask-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-bubbles, 960 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   light-snow, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   confetti, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   autumn-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fog, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   blast, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   flame, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fireworks, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   glass-small, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   rain-blur, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   colour-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-leaves, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   mask-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-bubbles, 960 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   light-snow, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   confetti, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   autumn-leaves, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fog, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   blast, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   flame, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fireworks, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   glass-small, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   bubbles, 1920 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   rain-blur, 1920 px, antialiasing off: WebGL2 against WebGPU: 0, 0 px over 2 (measured)
+ok   light-snow, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   confetti, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   autumn-leaves, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fog, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   blast, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   flame, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fireworks, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   glass-small, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   bubbles, 1920 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   rain-blur, 1920 px, antialiasing on: WebGL2 against WebGPU: 0, 0 px over 2 (measured)
+ok   colour-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-leaves, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   add-alpha-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   mask-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-bubbles, 2560 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-leaves, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   colour-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   flatten-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   add-alpha-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   add-alpha-flat-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shadow-alone-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   blur-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   shake-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   clip-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 2, 0 px over 2 (measured)
+ok   mask-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mask-inverted-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   nested-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   mirrored-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   sky-bubbles, 2560 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   light-snow, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   confetti, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   autumn-leaves, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fog, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   blast, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   flame, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fireworks, 3840 px, antialiasing off: WebGL2 against WebGPU: 0, 0 px over 2
+ok   glass-small, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   bubbles, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2
+ok   rain-blur, 3840 px, antialiasing off: WebGL2 against WebGPU: 1, 0 px over 2 (measured)
+ok   light-snow, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   confetti, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   autumn-leaves, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fog, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   blast, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   flame, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   fireworks, 3840 px, antialiasing on: WebGL2 against WebGPU: 0, 0 px over 2
+ok   glass-small, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   bubbles, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2
+ok   rain-blur, 3840 px, antialiasing on: WebGL2 against WebGPU: 1, 0 px over 2 (measured)

@@ -146,6 +146,8 @@ pub struct Sheet {
     pub stamp: String,
     pub step: i32,
     pub soft: bool,
+    /// Of the scene's own drawings.
+    pub own: bool,
     pub size: [u32; 2],
     /// Left, top, width, height; where the origin lies.
     pub cells: Vec<([u32; 4], [f64; 2])>,
@@ -177,7 +179,8 @@ pub fn read_sheet(bytes: &[u8]) -> Sheet {
         opening: u64_at(16),
         stamp: format!("{:016x}", u64_at(24)),
         step: u32_at(32).cast_signed(),
-        soft: u32_at(36) == 1,
+        soft: u32_at(36) & 1 == 1,
+        own: u32_at(36) & 2 == 2,
         size,
         cells: (0..count).map(cell).collect(),
         levels,
@@ -186,7 +189,8 @@ pub fn read_sheet(bytes: &[u8]) -> Sheet {
 
 pub fn sprites_request(h: &ExecutorHandle, draw: &Value, step: i32, most_bytes: u64) -> tt_executor::SpritesRequest {
     let opening = h.canvas_scene("drawingView").unwrap().opening;
-    tt_executor::SpritesRequest { view_id: "cameraView".to_owned(), sprites: artwork(draw), step, most_bytes, opening }
+    let (view_id, sprites) = ("cameraView".to_owned(), artwork(draw));
+    tt_executor::SpritesRequest { view_id, sprites, step, most_bytes, held: Vec::new(), opening }
 }
 
 /// The pictures of a draw's artwork.

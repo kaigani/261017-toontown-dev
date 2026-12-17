@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use tt_fx::engine::{Block, Simulation, Stopped};
 
 /// A state is kept every so many frames.
-const EVERY: i64 = 24;
+pub(crate) const EVERY: i64 = 24;
 
 /// Most bytes kept, over all blocks: the inputs of each once, its states, and [`RUN_BYTES`] and [`STATE_BYTES`].
 pub(crate) const MAX_BYTES: usize = 128 << 20;
@@ -81,6 +81,13 @@ impl Runs {
         self.before(block, i64::from(frame)).is_some_and(|s| s.frame() == i64::from(frame))
     }
 
+    /// The steps from the nearest state kept of `block` to a frame.
+    pub(crate) fn frames_to(&mut self, block: &Arc<Block>, frame: i32) -> u64 {
+        let to = i64::from(frame);
+        let from = self.before(block, to).map_or_else(|| i64::from(block.start) - 1, |s| s.frame());
+        u64::try_from(to - from).unwrap_or(0)
+    }
+
     /// Keeps a state of `block`, unless it and the block's inputs alone are over the bound.
     fn keep(&mut self, block: &Arc<Block>, state: Simulation) {
         self.tick += 1;
@@ -136,7 +143,17 @@ pub(crate) fn at(
     frame: i32,
     stop: &mut dyn FnMut() -> bool,
 ) -> Result<Arc<Simulation>, Stopped> {
-    let to = i64::from(frame);
+    walk(runs, block, i64::from(frame), stop, &mut |_| ())
+}
+
+/// As [`at`]; `seen` sees the state after each step.
+pub(crate) fn walk(
+    runs: &SharedRuns,
+    block: &Arc<Block>,
+    to: i64,
+    stop: &mut dyn FnMut() -> bool,
+    seen: &mut dyn FnMut(&Simulation),
+) -> Result<Arc<Simulation>, Stopped> {
     let found = lock(runs).before(block, to);
     if let Some(state) = found.as_ref().filter(|s| s.frame() == to) {
         return Ok(Arc::clone(state));
@@ -147,6 +164,7 @@ pub(crate) fn at(
             return Err(Stopped);
         }
         state.step();
+        seen(&state);
         let mut runs = lock(runs);
         #[cfg(test)]
         {

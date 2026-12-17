@@ -20,6 +20,8 @@ back ends unless one is named, each in an application of its own. The cases:
   without an effect's tree the held ink lies over the view, as it has since M4, and what stands in front of the drawing would be
   judged in place of the width.
 - `move under <effect>`: a child of the effect, and a clip's mask, moved with the Select tool.
+- `particles …` (M7 C7.3b, design note 7 §4.4, §5): a swarm of leaves in a deep region. A peg above it, plain and mirrored, moved with the Select tool:
+  each place by its own distance, as its depth has it. A slider on a Colour Transform over it, and a Drop Shadow of it by its inside.
 
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
 the release once the view rests. Judged, the largest difference in a channel:
@@ -121,6 +123,12 @@ def case_list() -> dict:
             for line in ("first", "later"):
                 out[f"width of a {line} line {f'under {scope}' if scope else 'alone'}, depth {z}"] = {
                     "kind": "tool", "tool": "rectangle", "scope": scope, "on": "pulled", "z": z, "later": line == "later", "pen": 40}
+    for name, scale in (("a peg", {"x": 1, "y": 1}), ("a mirrored peg", {"x": -0.8, "y": 1.1})):
+        out[f"particles under {name}"] = {"kind": "move", "scope": None, "on": "swarm", "scale": scale}
+    out["particles, slider flatten alpha"] = {"kind": "slider", "type": "colourTransform", "start": {"multAlpha": 1.0, "flatten": True},
+                                              "param": "multAlpha", "to": 0.35, "on": "swarm"}
+    out["particles, slider colour multiply"] = {"kind": "slider", "type": "colourTransform", "start": {"multRed": 1.0}, "param": "multRed", "to": 0.2, "on": "swarm"}
+    out["particles, shadow inside"] = {"kind": "shadow", "part": "inside", "on": "swarm"}
     out["rectangle on the mask"] = {"kind": "tool", "tool": "rectangle", "scope": "clip", "on": "mask"}
     out["move of the mask"] = {"kind": "move", "scope": "clip", "on": "mask"}
     return out
@@ -368,6 +376,18 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 await hide(True)
             return fx
 
+        async def swarm(scale: dict) -> None:
+            """Leaves from the near edge of a deep region to its far one, and the near patch, under a peg."""
+            own = (await res("fx.create", {"type": "natureParticles", "name": "Swarm", "startFrame": 1,
+                                           "blocks": [{"type": "snow", "seed": 1234, "static": {"duration": 24}}]}))["effectIds"][0]
+            blk = (await res("fx.block.get", {"effectId": own, "frame": 1}))["id"]
+            await res("fx.preset.apply", {"presetId": "builtin.snow.leaves", "effectId": own, "blockId": blk})
+            await res("fx.block.set", {"blockId": blk, "values": {"duration": 24}})
+            peg = (await res("element.create", {"type": "peg", "name": "Over"}))["elementIds"][0]
+            await res("anim.transform.set", {"nodeIds": [peg], "target": "static", "scale": scale})
+            await res("element.parent.set", {"elementIds": [own, ids["near"]], "parentId": peg})
+            ids.update(swarm=own, over=peg)
+
         async def position() -> int:
             return (await res("edit.history.get", {}))["position"]
 
@@ -380,6 +400,9 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             both = [ids["near"], ids["far"]]
             name = f"{backend}-{label.replace(' ', '-')}"
             row = {"name": f"{label} ({backend})", "file": name, "kind": kind}
+            if spec.get("on") == "swarm":
+                await swarm(spec.get("scale", {"x": 1, "y": 1}))
+                both = [ids["swarm"]]
             if kind == "shadow":
                 fx = await effect("dropShadow", {"colour": SHADE, "opacity": 100, "hideElements": spec["part"] == "inside"}, both)
                 await res("app.context.set", {"elementId": fx, "frame": 4})
@@ -403,11 +426,13 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 if "pen" in spec:
                     await res("app.context.set", {"elementId": ids["aside"], "frame": 4})
                     await asyncio.sleep(0.6)
-                await res("app.context.set", {"elementId": ids[spec["on"]], "frame": 4})
+                # A swarm is pressed on the patch beside it, under the peg that is selected.
+                pressed, moved = ("near", "over") if spec["on"] == "swarm" else (spec["on"], spec["on"])
+                await res("app.context.set", {"elementId": ids[pressed], "frame": 4})
                 if kind == "tool":
                     await res("tool.active.set", {"toolId": spec["tool"]})
                 else:
-                    await res("edit.selection.set", {"context": "staging", "ids": [ids[spec["on"]]]})
+                    await res("edit.selection.set", {"context": "staging", "ids": [ids[moved]]})
                     # Select moves the static place, so there is no path: a path's keyframe marks follow at the release (M6
                     # C6.1b), and these rows are about effects.
                     await res("anim.tool.set", {"tool": "select"})
@@ -441,7 +466,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 path = slider(f"properties.effect.{spec['param']}.slider", spec["to"])
             else:
                 m = (await res("draw.viewMapping.get", {"view": VIEW}))["drawingToView"]
-                b = boxes[spec["on"]]
+                b = boxes[pressed]
                 centre = c42.apply(m, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
                 if kind == "move":
                     path = client(run_to(centre, (30, -18)))
@@ -482,7 +507,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             after = await summary()
             row["backend"], row["lastError"] = after.get("backend"), after.get("lastError")
             if kind == "shadow" and spec["part"] == "inside":
-                row["shade"] = list(bytes.fromhex(SHADE[1:7]))
+                row["shade"] = None if spec.get("on") == "swarm" else list(bytes.fromhex(SHADE[1:7]))
                 row["ground"] = list(bytes.fromhex("F0E8D0"))
             if fallback:
                 row["labels"] = labels

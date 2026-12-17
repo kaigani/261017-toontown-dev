@@ -24,6 +24,10 @@ export interface ParticlePlaces {
   blocks: ReadonlyMap<string, BlockPlaces>;
   /** By stamp, why the final renderer refuses a block too. */
   refused: ReadonlyMap<string, string>;
+  /** By stamp, the job that simulates a block whose frame is far away. */
+  pending: ReadonlyMap<string, string>;
+  /** The blocks whose job the person cancelled. */
+  cancelled: ReadonlySet<string>;
 }
 
 /** Decodes a `canvas_particles` answer. Throws `TypeError` naming what it refuses. */
@@ -42,7 +46,9 @@ export function decodePlaces(payload: ArrayBuffer): ParticlePlaces {
     throw new TypeError('TTPP: size');
   const blocks = new Map<string, BlockPlaces>();
   const refused = new Map<string, string>();
-  // The places follow one another in the blocks' order, then the refusals' texts.
+  const pending = new Map<string, string>();
+  const cancelled = new Set<string>();
+  // The places follow one another in the blocks' order, then the texts.
   let place = first;
   let text = first + total * PLACE_BYTES;
   for (let i = 0; i < count; i += 1) {
@@ -56,15 +62,28 @@ export function decodePlaces(payload: ArrayBuffer): ParticlePlaces {
       place += n * PLACE_BYTES;
       if (place > first + total * PLACE_BYTES) throw new TypeError(`TTPP: block ${String(i)}: count`);
       blocks.set(stamp, { count: n, bytes: new Uint8Array(payload, from, n * PLACE_BYTES) });
-    } else if (state === 1) {
+    } else if (state <= 3) {
       if (from !== text) throw new TypeError(`TTPP: block ${String(i)}: offset`);
       text += n;
-      if (text > payload.byteLength) throw new TypeError(`TTPP: block ${String(i)}: count`);
-      refused.set(stamp, new TextDecoder().decode(new Uint8Array(payload, from, n)));
+      if (text > payload.byteLength || (state === 3 && n !== 0))
+        throw new TypeError(`TTPP: block ${String(i)}: count`);
+      if (state === 3) cancelled.add(stamp);
+      else
+        (state === 1 ? refused : pending).set(
+          stamp,
+          new TextDecoder().decode(new Uint8Array(payload, from, n)),
+        );
     } else throw new TypeError(`TTPP: block ${String(i)}: state`);
   }
   if (place !== first + total * PLACE_BYTES || text !== payload.byteLength) throw new TypeError('TTPP: size');
-  return { generation: v.getBigUint64(8, true), opening: v.getBigUint64(16, true), blocks, refused };
+  return {
+    generation: v.getBigUint64(8, true),
+    opening: v.getBigUint64(16, true),
+    blocks,
+    refused,
+    pending,
+    cancelled,
+  };
 }
 
 const SHEET_HEADER = 64;
@@ -72,6 +91,8 @@ const CELL = 16;
 /** The kernel's bounds of a sheet (`sprite_view`): its bytes, and the steps of its scale. */
 export const MAX_SHEET_BYTES = 64 * 1024 * 1024;
 export const MAX_STEP = 20;
+/** The kernel's bound of the colours a sheet is drawn in that are being chosen (`sprite_view::MAX_HELD`). */
+export const MAX_HELD = 16;
 const MAX_SIDE = 4096;
 const LEVELS = 4;
 
@@ -86,6 +107,8 @@ export interface SpriteSheet {
   scale: number;
   /** Nothing in it is finer than a gradient: half a texel a pixel shows it whole. */
   soft: boolean;
+  /** The sprites are the scene's own drawings: a colour being chosen can be in them. */
+  own: boolean;
   width: number;
   height: number;
   /** Premultiplied RGBA8, each half the size of the one before. */
@@ -121,13 +144,13 @@ export function decodeSheet(payload: ArrayBuffer): SpriteSheet {
     throw new TypeError('TTSP: magic');
   if (v.getUint32(4, true) !== 1) throw new TypeError('TTSP: version');
   const step = v.getInt32(32, true);
-  const soft = v.getUint32(36, true);
+  const flags = v.getUint32(36, true);
   const [width, height] = [v.getUint32(40, true), v.getUint32(44, true)];
   const count = v.getUint32(52, true);
   const least = 2 ** (LEVELS - 1);
   if (
     Math.abs(step) > MAX_STEP ||
-    soft > 1 ||
+    flags > 3 ||
     v.getUint32(48, true) !== LEVELS ||
     count > MAX_PLACES ||
     [width, height].some((n) => n < least || n > MAX_SIDE || n % least !== 0)
@@ -162,7 +185,8 @@ export function decodeSheet(payload: ArrayBuffer): SpriteSheet {
     stamp: v.getBigUint64(24, true).toString(16).padStart(16, '0'),
     step,
     scale: stepScale(step),
-    soft: soft === 1,
+    soft: (flags & 1) === 1,
+    own: (flags & 2) === 2,
     width,
     height,
     levels,

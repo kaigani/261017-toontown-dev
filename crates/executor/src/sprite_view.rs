@@ -7,7 +7,8 @@
 use std::sync::Arc;
 
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Value, json};
+use tt_model::entities::palette::{SwatchKind, SwatchValue};
 use tt_persist::container::Blobs;
 use tt_registry::CommandError;
 use tt_render::scope::{Batch, Node, Stamp, Variant};
@@ -19,7 +20,7 @@ use crate::commands::render;
 use crate::commands::render_list::Picture;
 use crate::offload::Work;
 use crate::particle_view::{Kept, Shown, hex, read_stamp};
-use crate::particles::{self, Swarm};
+use crate::particles::{self, Sprites, Swarm};
 use crate::planar::SharedCache;
 
 /// Most bytes of one sheet, its halvings included.
@@ -32,6 +33,8 @@ const MAX_SIDE: u32 = 4096;
 const LEVELS: u32 = 4;
 /// What a sprite's cell begins and ends on, so that it does in every halving.
 const GRID: u32 = 1 << (LEVELS - 1);
+/// Most colours being chosen in one request.
+pub const MAX_HELD: usize = 16;
 /// Clear texels around a sprite: two of the last halving.
 const MARGIN: u32 = 2 * GRID;
 
@@ -47,8 +50,21 @@ pub struct SpritesRequest {
     pub step: i32,
     /// The most bytes of pixels. The scale is lowered a step at a time until they suffice.
     pub most_bytes: u64,
+    /// The colours being chosen in the colour editor, with their values before the release.
+    #[serde(default)]
+    pub held: Vec<HeldColour>,
     /// The scene answer's `opening`.
     pub opening: u64,
+}
+
+/// A colour being chosen in the colour editor.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HeldColour {
+    /// The colour.
+    pub colour: String,
+    /// `{rgba}` or `{stops}`, as a swatch's value (03 §13.2).
+    pub value: Value,
 }
 
 /// A sprite's cell in the sheet.
@@ -67,6 +83,8 @@ pub struct SpriteSheet {
     stamp: u64,
     step: i32,
     soft: bool,
+    /// The sprites are the scene's own drawings, in its palettes' colours.
+    own: bool,
     size: [u32; 2],
     cells: Vec<Cell>,
     /// The levels one after another, each premultiplied RGBA8.
@@ -91,7 +109,8 @@ impl SpriteSheet {
             out.extend_from_slice(&n.to_le_bytes());
         }
         out.extend_from_slice(&self.step.to_le_bytes());
-        for n in [u32::from(self.soft), self.size[0], self.size[1], LEVELS, count(self.cells.len())] {
+        let flags = u32::from(self.soft) | u32::from(self.own) << 1;
+        for n in [flags, self.size[0], self.size[1], LEVELS, count(self.cells.len())] {
             out.extend_from_slice(&n.to_le_bytes());
         }
         out.extend_from_slice(&u64::try_from(total).unwrap_or(u64::MAX).to_le_bytes());
@@ -130,6 +149,7 @@ pub(crate) fn plan(
     if !(1..=MAX_SHEET_BYTES).contains(&r.most_bytes) {
         return Err(bad("/mostBytes", format!("a sheet holds 1 to {MAX_SHEET_BYTES} bytes, not {}", r.most_bytes)));
     }
+    let chosen = chosen(&r.held, &bad)?;
     let stamp = read_stamp(&r.sprites).ok_or_else(|| bad("/sprites", format!("`{}` is not a stamp", r.sprites)))?;
     let found = kept.filter(|_| r.opening == opening).and_then(|k| k.artwork(stamp));
     let (shown, swarm) = found.ok_or_else(|| {
@@ -138,7 +158,7 @@ pub(crate) fn plan(
     let (shown, swarm) = (Arc::clone(shown), swarm.clone());
     let (step, most) = (r.step, r.most_bytes);
     Ok(Box::new(move || {
-        let (variants, work) = drawn(&shown, &swarm, blobs.as_ref(), &cache)?;
+        let (variants, work) = drawn(&shown, &swarm, (blobs.as_ref(), chosen), &cache)?;
         let soft = !variants.is_empty() && variants.iter().all(|v| v.cut.is_none() && soft(&v.items));
         let (step, size, cells) = fitted(&variants, step, most).ok_or_else(|| {
             CommandError::with_details(
@@ -148,18 +168,37 @@ pub(crate) fn plan(
             )
         })?;
         let pixels = levels(variants, size, &cells, (scale(step), work))?;
-        Ok(SpriteSheet { opening, stamp, step, soft, size, cells, pixels })
+        let own = matches!(swarm.sprites, Sprites::Drawings(_));
+        Ok(SpriteSheet { opening, stamp, step, soft, own, size, cells, pixels })
     }))
+}
+
+/// The values of the colours being chosen.
+fn chosen(
+    held: &[HeldColour],
+    bad: &dyn Fn(&str, String) -> CommandError,
+) -> Result<Vec<(String, SwatchValue)>, CommandError> {
+    if held.len() > MAX_HELD {
+        return Err(bad("/held", format!("at most {MAX_HELD} colours are held at once, not {}", held.len())));
+    }
+    let value = |(i, h): (usize, &HeldColour)| {
+        let at = format!("/held/{i}/value");
+        let kind = if h.value.get("stops").is_some() { SwatchKind::LinearGradient } else { SwatchKind::Solid };
+        let value = tt_colour::value::value(kind, &h.value, &at).map_err(|e| bad(&e.pointer, e.message))?;
+        Ok((h.colour.clone(), value))
+    };
+    held.iter().enumerate().map(value).collect()
 }
 
 /// The sprites as the final renderer draws them, without the effects' colours, and the work that took.
 fn drawn(
     shown: &Shown,
     s: &Swarm,
-    blobs: Option<&Blobs>,
+    (blobs, chosen): (Option<&Blobs>, Vec<(String, SwatchValue)>),
     cache: &SharedCache,
 ) -> Result<(Vec<Variant>, u64), CommandError> {
     let mut b = Builder::in_drawing_units(&shown.doc, blobs, shown.styles.clone(), 0);
+    b.choosing(chosen);
     let pictures = particles::pictures(&mut b, &shown.doc, cache, &s.sprites)?;
     let broken = particles::broken(&shown.doc, cache, &s.sprites, &s.input)?;
     Ok((particles::variants(pictures, broken.as_ref()), b.work()))

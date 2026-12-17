@@ -19,9 +19,11 @@ use tt_model::entities::effect::ParticleType;
 use tt_registry::CommandError;
 
 use crate::commands::colour_model::Styles;
+use crate::jobs::JobTable;
 use crate::offload::Work;
 use crate::particles::{self, Sprites, Swarm};
 use crate::planar::SharedCache;
+use crate::swarm_jobs::{Need, Stand, SwarmJobs, Viewer};
 
 /// Most blocks one request asks for.
 pub const MAX_STAMPS: usize = 64;
@@ -80,6 +82,12 @@ impl PartialEq for Shown {
 }
 
 impl Shown {
+    /// The blocks, each with its frame.
+    pub(crate) fn needs(&self) -> Vec<Need> {
+        let of = |s: &Swarm| Need { block: s.block.clone(), input: Arc::clone(&s.input), frame: s.frame };
+        self.blocks.iter().map(|b| of(&b.swarm)).collect()
+    }
+
     fn stamps(&self) -> impl Iterator<Item = u64> {
         self.blocks.iter().map(|b| b.stamp)
     }
@@ -244,6 +252,10 @@ enum Made {
     Places(Vec<Place>),
     /// The renderer refuses the block too: why.
     Refused(String),
+    /// Its frame is far away: the job that simulates it.
+    Pending(String),
+    /// The person cancelled that job, and the view still needs the same.
+    Cancelled,
 }
 
 /// The places of a scene answer's blocks.
@@ -261,14 +273,16 @@ const PLACE: usize = 32;
 
 impl Places {
     /// The binary answer (`docs/canvas-format.md` §25.3): little-endian, a header of 40 bytes, 24 bytes for each block
-    /// and 32 for each place, then the refusals' texts.
+    /// and 32 for each place, then the texts: a refused
+    /// block's reason, a pending one's job.
     #[must_use]
     pub fn to_bytes(&self, generation: u64) -> Vec<u8> {
         let len = |n: usize| u64::try_from(n).unwrap_or(u64::MAX);
         let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
         let size = |m: &Made| match m {
             Made::Places(p) => p.len() * PLACE,
-            Made::Refused(why) => why.len(),
+            Made::Refused(text) | Made::Pending(text) => text.len(),
+            Made::Cancelled => 0,
         };
         let places: usize = self.blocks.iter().map(|(_, m)| if let Made::Places(p) = m { p.len() } else { 0 }).sum();
         let first = HEADER + self.blocks.len() * ENTRY;
@@ -287,6 +301,8 @@ impl Places {
             let (state, n, from) = match made {
                 Made::Places(p) => (0u32, p.len(), &mut at),
                 Made::Refused(why) => (1, why.len(), &mut text),
+                Made::Pending(job) => (2, job.len(), &mut text),
+                Made::Cancelled => (3, 0, &mut text),
             };
             out.extend_from_slice(&stamp.to_le_bytes());
             out.extend_from_slice(&state.to_le_bytes());
@@ -305,8 +321,8 @@ impl Places {
             }
         }
         for (_, made) in &self.blocks {
-            if let Made::Refused(why) = made {
-                out.extend_from_slice(why.as_bytes());
+            if let Made::Refused(text) | Made::Pending(text) = made {
+                out.extend_from_slice(text.as_bytes());
             }
         }
         out
@@ -355,7 +371,7 @@ impl Kept {
 pub(crate) fn plan(
     r: &PlacesRequest,
     (opening, kept): (u64, Option<&Kept>),
-    cache: SharedCache,
+    with: With,
 ) -> Result<Work<Places>, CommandError> {
     let bad = |pointer: String, why: String| {
         CommandError::with_details(tt_registry::codes::ARG_INVALID, why, json!({ "pointer": pointer }))
@@ -374,22 +390,58 @@ pub(crate) fn plan(
         let (shown, swarm) = kept.and_then(|k| k.find(stamp)).ok_or_else(gone)?;
         asked.push((stamp, Arc::clone(shown), swarm.clone()));
     }
-    Ok(Box::new(move || made(opening, &asked, &cache)))
+    let viewer = Viewer { opening, view: r.view_id.clone() };
+    Ok(Box::new(move || made(&viewer, asked, &with)))
 }
 
-/// Steps the blocks and places their particles.
-fn made(opening: u64, asked: &[(u64, Arc<Shown>, Swarm)], cache: &SharedCache) -> Result<Places, CommandError> {
-    let mut blocks = Vec::with_capacity(asked.len());
-    let mut count = 0usize;
+/// What the places of a request are made with.
+pub(crate) struct With {
+    pub cache: SharedCache,
+    pub jobs: Arc<JobTable>,
+    pub swarms: Arc<SwarmJobs>,
+}
+
+/// Steps the blocks that are near enough and places their particles; the others go to a job ([`crate::swarm_jobs`]).
+fn made(viewer: &Viewer, asked: Vec<(u64, Arc<Shown>, Swarm)>, with: &With) -> Result<Places, CommandError> {
+    let cache = &with.cache;
+    let mut found = Vec::with_capacity(asked.len());
+    let mut needs = Vec::new();
     for (stamp, shown, s) in asked {
-        let of = match particles::stepped(&shown.doc, cache, &s.sprites, (&s.block, &s.input), s.frame) {
-            Ok(of) => of,
+        let of = match s.prepared(&shown.doc, cache) {
+            Ok(of) => {
+                needs.push(Need { block: s.block.clone(), input: Arc::clone(of.input()), frame: s.frame });
+                Ok(of)
+            }
             // What the renderer refuses too: the block's own reason, beside the others' places.
-            Err(e) if e.code == tt_registry::codes::LIMIT_EXCEEDED => {
-                blocks.push((*stamp, Made::Refused(e.message)));
+            Err(e) if e.code == tt_registry::codes::LIMIT_EXCEEDED => Err(e.message),
+            Err(e) => return Err(e),
+        };
+        found.push((stamp, shown, s, of));
+    }
+    // A caller that no longer waits starts no job.
+    crate::commands::render::observe_cancel()?;
+    let runs = Arc::clone(&crate::planar::lock(cache).runs);
+    let mut stands = with.swarms.ask(&with.jobs, &runs, viewer, &needs)?.into_iter();
+    let mut blocks = Vec::with_capacity(found.len());
+    let mut count = 0usize;
+    for (stamp, shown, s, of) in found {
+        let of = match of {
+            Ok(of) => of,
+            Err(why) => {
+                blocks.push((stamp, Made::Refused(why)));
                 continue;
             }
-            Err(e) => return Err(e),
+        };
+        let of = match stands.next() {
+            Some(Stand::Pending(job)) => {
+                blocks.push((stamp, Made::Pending(job)));
+                continue;
+            }
+            Some(Stand::Cancelled) => {
+                blocks.push((stamp, Made::Cancelled));
+                continue;
+            }
+            Some(Stand::Here) | None => of.run(cache)?,
         };
         let world = s.to_scene();
         let depth = |at: [f64; 3]| shown.view.project(at).depth;
@@ -415,11 +467,11 @@ fn made(opening: u64, asked: &[(u64, Arc<Shown>, Swarm)], cache: &SharedCache) -
         };
         let made = placed.into_iter().map(place).collect::<Option<Vec<_>>>();
         blocks.push((
-            *stamp,
+            stamp,
             made.map_or_else(|| Made::Refused("a block has more than 65,536 sprites".to_owned()), Made::Places),
         ));
     }
-    Ok(Places { opening, blocks })
+    Ok(Places { opening: viewer.opening, blocks })
 }
 
 impl Swarm {
@@ -470,11 +522,13 @@ mod tests {
             blocks: Vec::new(),
         });
         // In a batch a block past the step's bound is refused before it is stepped, as a shatter past a planar map's is.
-        let asked = [
+        let asked = vec![
             (4, Arc::clone(&shown), swarm(ParticleType::Snow, 300, 30)),
             (3, shown, swarm(ParticleType::Snow, 3000, 5000)),
         ];
-        let made = particles::in_batch(|| made(9, &asked, &SharedCache::default())).unwrap();
+        let viewer = Viewer { opening: 9, view: "cameraView".to_owned() };
+        let with = With { cache: SharedCache::default(), jobs: Arc::default(), swarms: Arc::default() };
+        let made = particles::in_batch(|| made(&viewer, asked, &with)).unwrap();
         let [(4, Made::Places(places)), (3, Made::Refused(why))] = &*made.blocks else { panic!("{made:?}") };
         assert!(why.contains("particle steps") && !places.is_empty());
         let bytes = made.to_bytes(5);

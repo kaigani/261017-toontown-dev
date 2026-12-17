@@ -78,6 +78,8 @@ mod skin_jobs;
 mod sprite_view;
 mod sprites;
 mod store;
+mod swarm_ahead;
+mod swarm_jobs;
 pub mod text_edit;
 pub mod thumbnails;
 
@@ -378,6 +380,31 @@ impl ExecutorHandle {
     #[must_use]
     pub fn wait_pictures_held(&self, n: usize, timeout: Duration) -> bool {
         self.pictures.gate.wait_held(n, timeout)
+    }
+
+    /// The jobs that simulate particles for a view wait before each step, until `false`.
+    pub fn hold_particle_jobs(&self, hold: bool) {
+        let _ = Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                s.swarm_jobs.held.store(hold, std::sync::atomic::Ordering::Release);
+            }
+        });
+    }
+
+    /// Whether the particles of an effect at a frame need no step any more.
+    #[must_use]
+    pub fn particles_stepped(&self, effect_id: &str, frame: u32) -> bool {
+        let id = effect_id.to_owned();
+        let found = Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let s = core.session()?;
+            let doc = &s.project.as_ref()?.doc;
+            let e = doc.elements().find(|e| e.id().as_str() == id)?;
+            let (_, input, _) = crate::particles::shown(doc, e, None, frame).ok()??;
+            let runs = Arc::clone(&crate::planar::lock(&s.planar).runs);
+            let ready = crate::runs::lock(&runs).ready(&input, i32::try_from(frame).ok()?);
+            Some(ready)
+        });
+        found.ok().flatten().unwrap_or(false)
     }
 
     /// The effect preview's job waits between what a frame is rendered from and its pixels, until `false`.
@@ -847,7 +874,14 @@ impl ExecutorHandle {
         // Attached mode (M4 C4.2b; D-6): what the user sees, captured by the host on this thread (never the document
         // thread), in the headless answer's shape (S3).
         if let Some(io) = _slot.as_ref().and_then(|_| self.shell.attached_io()) {
-            return (attached_screenshot(io.as_ref(), &params, self.config.budget), false);
+            let mut env = attached_screenshot(io.as_ref(), &params, self.config.budget);
+            if env.is_ok() {
+                let target = params.get("target").and_then(Value::as_str).unwrap_or("window").to_owned();
+                let notices =
+                    Poster(self.tx.clone()).run(self.config.budget, move |core| particle_notices(core, &target));
+                env.warnings.extend(notices.into_iter().flatten());
+            }
+            return (env, false);
         }
         // Ruling G-11: a palette import's file is read, parsed, checked and its textures decoded here, on the caller's
         // thread, so the document thread answers other calls meanwhile; its handler takes the result.
@@ -2312,6 +2346,31 @@ fn wait_cancelled_error(job: &str) -> CommandError {
         serde_json::json!({ "jobId": job, "reason": "cancelled" }),
     )
     .hint("wait for it with job.wait, or cancel it with job.cancel")
+}
+
+/// What the captured views say of particles they do not show as they are at the frame (M7 design note 7 §11): an agent is
+/// told what a person reads beside the picture.
+fn particle_notices(core: &mut run::Core, target: &str) -> Vec<types::Warning> {
+    fn walk(node: &Value, target: &str, out: &mut Vec<types::Warning>) {
+        let text = |key: &str| node.get(key).and_then(Value::as_str);
+        if let Some((view, message)) = text("id").and_then(|id| id.strip_suffix(".particlesNotice")).zip(text("label"))
+            && (target == "window" || target == view)
+        {
+            out.push(types::Warning {
+                code: "view.particlesPending".to_owned(),
+                message: format!("{view}: {message}"),
+                object_ids: Vec::new(),
+            });
+        }
+        for child in node.get("children").and_then(Value::as_array).into_iter().flatten() {
+            walk(child, target, out);
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(tree) = core.session().and_then(|s| s.ui.shell().sensors.ui_tree.as_ref()) {
+        walk(tree, target, &mut out);
+    }
+    out
 }
 
 /// `inspect.screenshot` in attached mode (M4 C4.2b; design note 5 §2, D-6): the host's capture of what the user sees,

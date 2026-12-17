@@ -2,7 +2,7 @@
 // instanced call a block. `webgpuParticles.ts` is the same in the other language.
 
 import { PLACE_BYTES, sheetSize, type BlockPlaces, type SheetSize, type SpriteSheet } from './particles';
-import { CELLS_WIDTH, MARGIN, PARTICLE_FLOATS, packCells } from './particleDraw';
+import { CELLS_WIDTH, MARGIN, PARTICLE_FLOATS, packCells, REACH_PX, REACH_TEXELS } from './particleDraw';
 import { FX_GLSL } from './webgl2Scopes';
 
 const VS = `#version 300 es
@@ -43,7 +43,10 @@ void main() {
   v_alpha = float(a_of.y) / 65535.0;
   float texel = exp2(v_level);
   v_within = vec4(rect.xy + 0.5 * texel, rect.xy + rect.zw - 0.5 * texel);
-  float edge = ${String(MARGIN)}.0 - min(${String(MARGIN)}.0, 2.5 * texel);
+  // A quad ends where nothing of its sprite is left, for a pixel that its border only touches too: past the margin the
+  // reads stay in the cell.
+  vec2 out_by = ${String(REACH_PX)} * u[6].x / abs(det) * vec2(length(l[1]), length(l[0])) + ${String(REACH_TEXELS)} * texel;
+  vec2 edge = ${String(MARGIN)}.0 - min(out_by, 65536.0);
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
   v_at = mix(rect.xy + edge, rect.xy + rect.zw - edge, corner);
   vec2 p = at + l * ((v_at - origin) / u[6].x);

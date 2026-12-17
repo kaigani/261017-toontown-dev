@@ -1179,10 +1179,19 @@ select:focus-visible {
   white-space: nowrap;
 }
 
+/* Under the first, when both are there: the skins' and the particles'. */
+.view-canvas-notice-second {
+  top: 34px;
+}
+
 /* What the view shows of the scene's effects, at its lower edge (M7 design note 5 §7.4). */
 .view-canvas-notice-low {
   top: auto;
   bottom: 6px;
+}
+
+.view-canvas-notice-low,
+.view-canvas-notice-wrap {
   width: max-content;
   max-width: calc(100% - 12px);
   box-sizing: border-box;

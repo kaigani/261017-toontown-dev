@@ -1237,6 +1237,15 @@ Request, the host command's `json`: `{viewId, stamps, opening, generation}`. `st
 The kernel keeps what the view's last two answers were made from, so a stamp can be asked for after a newer answer, also when the
 document has changed. The simulation runs off the document's thread; an edit does not wait for it.
 
+A request steps its blocks itself while that takes at most 750,000 steps of a particle (one a frame and one a particle the block may hold, from the
+nearest state kept). What is further is `pending`: the kernel simulates it in a job (`fx.simulation.run` among the jobs), one for a view, and one
+for all views that need the same. **The job is the view's**: no action, no undo step. It goes on while the view's answers show the block at a frame that it
+passes or goes on to, and its requests name it, so a request names every block that is missing. It ends with another need, with the effect, the effects' switch, the view's window and the project. After a person
+cancels it the block is `cancelled` until the view needs another simulation or another frame of it.
+
+While a scene plays, an answer for a Camera view has the particles of the next frame stepped beside it, and the first frame of a block that
+begins within 24 frames, the range's first one included when it plays again.
+
 Refusals: `canvas.stale` (another engine or opening, a stamp of neither of the two answers, or a newer request of the same
 view has taken this one's place), `arg.invalid` (a stamp that is not 16 such digits, or more than 64 of them), `limit.exceeded` (more than
 65,536 places in all), `command.timeout`.
@@ -1256,10 +1265,16 @@ Binary, little-endian:
 | 32 | u64 | bytes in all |
 | 40 | *b* × 24 bytes | the blocks, in the order asked for |
 | 40 + 24*b* | *p* × 32 bytes | the places, block after block |
-| then | bytes | the reasons of the refused blocks, UTF-8, block after block |
+| then | bytes | the texts, UTF-8, block after block |
 
-A block: `stamp` u64; `state` u32, 0 with places and 1 refused; `count` u32, its places, or the bytes of its reason; `offset` u64, where
-they begin. The final renderer refuses a refused block for the same reason.
+A block: `stamp` u64; `state` u32; `count` u32, its places, or the bytes of its text; `offset` u64, where they begin.
+
+| State | Its text |
+|---|---|
+| 0: places | none |
+| 1: refused | why; the final renderer refuses the block for the same reason |
+| 2: pending | the id of the job that simulates it |
+| 3: cancelled | none, `count` 0 |
 
 A place:
 
@@ -1288,10 +1303,13 @@ its two stamps, `testdata/places.ttpp`, and its artwork at step -4, lowered from
 
 ### 25.6 `canvas_sprites` and TTSP: the sprites' pictures
 
-Request, the host command's `json`: `{viewId, sprites, step, mostBytes, opening, generation}`. `sprites` is a draw's. `step` is -20 to 20: the
+Request, the host command's `json`: `{viewId, sprites, step, mostBytes, held?, opening, generation}`. `sprites` is a draw's. `step` is -20 to 20: the
 pictures have the square root of two to that power texels a drawing unit. `mostBytes` is 1 to 67,108,864: the kernel lowers the step, one at a
 time, until the pixels fit it and a side of 4,096. Refusals as §25.2; `limit.exceeded` when no step fits. The newest request of a view for an
 artwork ends the older one, and the kernel keeps no picture.
+
+`held` are the colours being chosen in the colour editor, at most 16 `{colour, value}`, a value as a swatch has it (`{rgba}` or `{stops}`). The
+scene's own drawings are drawn in them as the release would make them; a value of another kind than its swatch's changes nothing.
 
 The final renderer draws every sprite of the artwork once, for a shatter every piece, about its own origin, into one image with three halvings,
 each drawn anew and not averaged. Binary, little-endian:
@@ -1304,7 +1322,7 @@ each drawn anew and not averaged. Binary, little-endian:
 | 16 | u64 | opening |
 | 24 | u64 | the artwork, as a draw's `sprites` |
 | 32 | i32 | the step it has |
-| 36 | u32 | 1 when it is soft: nothing in it is finer than a gradient that ends clear; else 0 |
+| 36 | u32 | flags: 1 it is soft, nothing in it is finer than a gradient that ends clear; 2 the sprites are the scene's own drawings |
 | 40 | 2 x u32 | width and height, multiples of 8, at most 4,096 |
 | 48 | u32 | levels, 4 |
 | 52 | u32 | sprites, *s* |
@@ -1324,10 +1342,18 @@ each drawn anew and not averaged. Binary, little-endian:
 3. **A pixel** reads the level `clamp(floor(log2(d / 2)), 0, 3)`, where `d` is the texels a device pixel along the place's longest way, four times
    between the texels, a quarter of a pixel from its middle each way, inside the cell.
 4. **The colour** of the draw applies to what was read, on the straight colour, then the place's opacity multiplies it.
+   A quad ends 1.1 device pixels and 1.5 texels of the level it reads outside its sprite, so that a pixel its border only touches has nothing to show,
+   with antialiasing and without; a read past the cell stays at its clear rim.
 5. **The sky** is the draw's two colours, linear from the top of the frame to its bottom, and goes past the edges.
 
 **Until the places are here** the canvas keeps the frame it has, for 100 ms at most; then it shows the scene with the last places of the same
-block, artwork and camera size, and nothing for a block that has none. The sky shows at once.
+block, artwork and camera size, and nothing for a block that has none. The sky shows at once. A pending or cancelled block does not make the scene
+wait. The view asks for a pending one again every 50 ms, and for a cancelled one with its next answer. While the shown scene lacks a block's own places or pictures a notice line
+says which of these it is ("Particles: frame 900 is being simulated"), and it goes with its cause.
+
+**A colour being chosen.** While the colour editor holds a value, the view asks again for the pictures of the artworks that are the scene's own
+drawings, with `held`, one request an artwork at a time and the newest value next. Let go, they stay 250 ms: the release made an artwork of its own,
+and without one the committed colours are asked for.
 
 **Memory.** The pictures count with the images of the scopes (§24.5) against one bound of 256 MiB; those shown longest ago go first. When they
 do not fit, when the largest place has less than half a texel a pixel (a soft artwork's an eighth), or when a scene has more places than one

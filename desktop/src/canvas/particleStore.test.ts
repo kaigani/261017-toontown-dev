@@ -3,9 +3,19 @@
 // what is asked for and when, what stands in for a block meanwhile, and that everything is let go of again.
 import { describe, expect, it } from 'vitest';
 
+import type { PreviewValue } from './colourPreview';
 import { CanvasModel, PLACES_WAIT_MS, type CanvasHost, type ResidentSink } from './model';
 import { MAX_SHEET_BYTES, MAX_STAMPS, PLACE_BYTES, type BlockPlaces, type SpriteSheet } from './particles';
-import { FIRST_BYTES, KEEP_MS, longestOf, ParticleStore, particlesOf, stepFor } from './particleStore';
+import {
+  FIRST_BYTES,
+  KEEP_MS,
+  LET_GO_MS,
+  longestOf,
+  ParticleStore,
+  particlesOf,
+  POLL_MS,
+  stepFor,
+} from './particleStore';
 import { parseSceneAnswer, type Scene } from './scene';
 
 const hex = (n: number) => n.toString(16).padStart(16, '0');
@@ -13,8 +23,15 @@ const hex = (n: number) => n.toString(16).padStart(16, '0');
 /** A place: its sprite's size in output pixels, where it lies, its sprite and its opacity. */
 type At = [size: number, x: number, y: number, sprite?: number, alpha?: number];
 
-function placesOf(blocks: Record<string, At[] | string>): ArrayBuffer {
-  const list = Object.entries(blocks);
+/** A refused block's reason, the job of one far away, or nothing for a cancelled one. */
+type Text = string | { job: string } | null;
+
+function placesOf(blocks: Record<string, At[] | Text>): ArrayBuffer {
+  const list = Object.entries(blocks).map(([stamp, b]) => {
+    if (Array.isArray(b)) return [stamp, b, 0] as const;
+    if (typeof b === 'string') return [stamp, b, 1] as const;
+    return b ? ([stamp, b.job, 2] as const) : ([stamp, '', 3] as const);
+  });
   const total = list.reduce((n, [, b]) => n + (typeof b === 'string' ? 0 : b.length), 0);
   const texts = list.reduce((n, [, b]) => n + (typeof b === 'string' ? b.length : 0), 0);
   const first = 40 + list.length * 24;
@@ -26,10 +43,10 @@ function placesOf(blocks: Record<string, At[] | string>): ArrayBuffer {
   v.setUint32(28, total, true);
   v.setBigUint64(32, BigInt(out.byteLength), true);
   let [at, text] = [first, first + total * PLACE_BYTES];
-  list.forEach(([stamp, b], i) => {
+  list.forEach(([stamp, b, state], i) => {
     const e = 40 + i * 24;
     v.setBigUint64(e, BigInt(`0x${stamp}`), true);
-    v.setUint32(e + 8, typeof b === 'string' ? 1 : 0, true);
+    v.setUint32(e + 8, state, true);
     v.setUint32(e + 12, b.length, true);
     v.setBigUint64(e + 16, BigInt(typeof b === 'string' ? text : at), true);
     if (typeof b === 'string') {
@@ -50,7 +67,7 @@ function placesOf(blocks: Record<string, At[] | string>): ArrayBuffer {
 }
 
 /** A sheet of one sprite of 16 by 16 texels without its margin, its origin in the middle. */
-function sheetOf(sprites: string, step: number, soft = false, side = 48): ArrayBuffer {
+function sheetOf(sprites: string, step: number, soft = false, side = 48, own = false): ArrayBuffer {
   const pixels = [0, 1, 2, 3].reduce((n, k) => n + (side >> k) ** 2 * 4, 0);
   const out = new ArrayBuffer(64 + 16 + pixels);
   const v = new DataView(out);
@@ -58,7 +75,7 @@ function sheetOf(sprites: string, step: number, soft = false, side = 48): ArrayB
   v.setUint32(4, 1, true);
   v.setBigUint64(24, BigInt(`0x${sprites}`), true);
   v.setInt32(32, step, true);
-  [soft ? 1 : 0, side, side, 4, 1].forEach((n, i) => {
+  [(soft ? 1 : 0) + (own ? 2 : 0), side, side, 4, 1].forEach((n, i) => {
     v.setUint32(36 + i * 4, n, true);
   });
   v.setBigUint64(56, BigInt(out.byteLength), true);
@@ -125,6 +142,7 @@ interface Asked {
   stamps: readonly string[];
   step: number;
   mostBytes: number;
+  held?: unknown;
   resolve: (b: ArrayBuffer) => void;
   reject: (e: unknown) => void;
 }
@@ -143,13 +161,19 @@ class Kernel implements CanvasHost {
       this.asked.push({ of: 'places', stamps: r.stamps, step: 0, mostBytes: 0, resolve, reject });
     });
   }
-  canvasSprites(r: { sprites: string; step: number; mostBytes: number }): Promise<ArrayBuffer> {
+  canvasSprites(r: {
+    sprites: string;
+    step: number;
+    mostBytes: number;
+    held?: unknown;
+  }): Promise<ArrayBuffer> {
     return new Promise((resolve, reject) => {
       this.asked.push({
         of: 'sheet',
         stamps: [r.sprites],
         step: r.step,
         mostBytes: r.mostBytes,
+        held: r.held,
         resolve,
         reject,
       });
@@ -370,14 +394,14 @@ describe("the particles' store", () => {
     store.show(s, 5n);
     kernel.take('places').resolve(placesOf({ [hex(2)]: 'too many lines' }));
     await settle();
-    expect([store.refused(s), drawn(s), store.ready(s), store.settled(s)]).toEqual([
-      ['too many lines'],
+    expect([store.notice(), drawn(s), store.ready(s), store.settled(s)]).toEqual([
+      'Particles: too many lines',
       [null],
       true,
       true,
     ]);
-    store.want(sceneOf([{ stamp: 1 }]), 5n);
-    expect(store.refused(sceneOf([{ stamp: 1 }]))).toEqual([]);
+    await whole(sceneOf([{ stamp: 1 }]));
+    expect(store.notice()).toBeNull();
   });
 
   it('asks for the scene again when the kernel has moved on, but not for a scene that is gone', async () => {
@@ -458,12 +482,181 @@ describe("the particles' store", () => {
   });
 });
 
+describe('a block whose frame is far away (design note 7 §3.3; ruling G-58 conditions 1 and 2)', () => {
+  const simulated = 'Particles: frame 1 is being simulated';
+  const cancelled = 'Particles: frame 1 is not simulated (cancelled)';
+  /** The second frame of a block is shown while a job simulates it. */
+  const far = async () => {
+    const r = rig();
+    await r.whole(sceneOf([{ stamp: 1 }]));
+    expect(r.store.notice()).toBeNull();
+    const s = sceneOf([{ stamp: 2 }]);
+    r.store.want(s, 5n);
+    expect(r.store.ready(s)).toBe(false);
+    const says = async (b: At[] | Text) => {
+      const asked = r.kernel.take('places');
+      asked.resolve(placesOf(Object.fromEntries(asked.stamps.map((x) => [x, b]))));
+      return r.settle();
+    };
+    expect(await says({ job: 'job-1' })).toBe(false);
+    // The scene does not wait for it.
+    expect(r.store.ready(s)).toBe(true);
+    r.store.show(s, 5n);
+    return { ...r, s, says };
+  };
+
+  it('shows the last frame and says so, and asks again now and then until it is here', async () => {
+    const { clock, kernel, store, s, says, settle } = await far();
+    expect([store.notice(), drawn(s)]).toEqual([simulated, [hex(1)]]);
+    for (let i = 0; i < 3; i++) {
+      clock.t += POLL_MS - 1;
+      await settle();
+      expect(kernel.asked).toEqual([]);
+      clock.t += 1;
+      await settle();
+      expect(await says({ job: 'job-1' }), 'nothing new to draw').toBe(false);
+      expect(store.notice()).toBe(simulated);
+    }
+    clock.t += POLL_MS;
+    await settle();
+    expect(await says([[4, 160, 90]])).toBe(true);
+    expect([store.notice(), s.draws?.map((d) => d.kind === 'particles' && d.drawn)]).toEqual([
+      null,
+      [undefined],
+    ]);
+  });
+
+  it('says that it was cancelled, and asks again only when the view needs something else', async () => {
+    const { clock, kernel, store, says, settle } = await far();
+    clock.t += POLL_MS;
+    await settle();
+    await says(null);
+    expect(store.notice()).toBe(cancelled);
+    clock.t += 100 * POLL_MS;
+    await settle();
+    expect(kernel.asked).toEqual([]);
+    // Another answer with the same block: the kernel is asked, and what it said stands until it says something else.
+    store.want(sceneOf([{ stamp: 2 }], { rev: 2 }), 5n);
+    store.show(sceneOf([{ stamp: 2 }], { rev: 2 }), 5n);
+    expect(store.notice()).toBe(cancelled);
+    await says(null);
+    expect([store.notice(), kernel.asked.length]).toEqual([cancelled, 0]);
+  });
+
+  it('is asked for beside every other block that is missing, so that its job goes on', async () => {
+    const { clock, kernel, store, settle } = await far();
+    const s = sceneOf([{ stamp: 2 }, { stamp: 3, block: 'blk_2' }]);
+    store.want(s, 5n);
+    store.show(s, 5n);
+    const first = kernel.take('places');
+    expect(first.stamps).toEqual([hex(2), hex(3)]);
+    first.resolve(placesOf({ [hex(2)]: { job: 'job-1' }, [hex(3)]: null }));
+    await settle();
+    // A cancelled block goes before one that is on its way.
+    expect(store.notice()).toBe(cancelled);
+    clock.t += POLL_MS;
+    await settle();
+    expect(kernel.take('places').stamps).toEqual([hex(2), hex(3)]);
+  });
+
+  it.each([
+    ['the effect is deleted, hidden, or the effects are off', sceneOf([])],
+    ['a frame that is here', sceneOf([{ stamp: 1 }])],
+    ['another project', null],
+  ])('says nothing any more after %s', async (_, next) => {
+    for (const b of [{ job: 'job-1' }, null]) {
+      const { clock, kernel, store, settle, says } = await far();
+      if (!b) {
+        clock.t += POLL_MS;
+        await settle();
+        await says(b);
+      }
+      expect(store.notice()).toBe(b ? simulated : cancelled);
+      if (next) {
+        store.want(next, 5n);
+        store.show(next, 5n);
+      } else store.leave();
+      expect(store.notice()).toBeNull();
+      clock.t += 10 * POLL_MS;
+      await settle();
+      expect(kernel.asked).toEqual([]);
+    }
+  });
+
+  it('names what else can be missing', async () => {
+    const { kernel, store, settle } = rig();
+    const s = sceneOf([{ stamp: 1 }]);
+    store.want(s, 5n);
+    store.show(s, 5n);
+    expect(store.notice()).toBe(simulated);
+    kernel.take('places').resolve(placesOf({ [hex(1)]: [[4, 160, 90]] }));
+    await settle();
+    expect(store.notice()).toBe('Particles: their pictures are being drawn');
+    kernel.take('sheet').reject('lost');
+    await settle();
+    expect(store.notice()).toBe('Particles: their pictures could not be loaded');
+    const other = sceneOf([{ stamp: 2 }]);
+    store.want(other, 5n);
+    store.show(other, 5n);
+    kernel.take('places').reject('lost');
+    await settle();
+    expect(store.notice()).toBe('Particles: their pictures could not be loaded');
+    const third = sceneOf([{ stamp: 3, sprites: 101 }]);
+    store.want(third, 5n);
+    store.show(third, 5n);
+    kernel.take('places').reject('lost');
+    await settle();
+    expect(store.notice()).toBe('Particles: frame 1 could not be loaded');
+  });
+});
+
 describe('the longest way of a sprite', () => {
   const block = (places: At[]): BlockPlaces => {
     const bytes = placesOf({ [hex(1)]: places });
     return { count: places.length, bytes: new Uint8Array(bytes, 64) };
   };
   const cells = new Float32Array([0, 0, 48, 48, 24, 24, 0, 0]);
+  it("draws the scene's own drawings in a colour while it is chosen, the newest only, and no built-in set", async () => {
+    const { kernel, clock, store, settle } = rig();
+    const s = sceneOf([{ stamp: 1 }, { stamp: 2, block: 'blk_2', sprites: 200 }]);
+    store.want(s, 5n);
+    store.show(s, 5n);
+    const at: At = [4, 160, 90];
+    kernel.take('places').resolve(placesOf({ [hex(1)]: [at], [hex(2)]: [at] }));
+    await settle();
+    kernel.take('sheet').resolve(sheetOf(hex(100), 6));
+    kernel.take('sheet').resolve(sheetOf(hex(200), 6, false, 48, true));
+    await settle();
+    expect([kernel.asked.length, store.settled(s)]).toEqual([0, true]);
+    const red = (n: number) => new Map<string, PreviewValue>([['col_a', { solid: [n, 0, 0, 255] }]]);
+    const held = (rgba: string) => [{ colour: 'col_a', value: { rgba } }];
+    store.hold(red(16));
+    // Two more while the first is drawn: only the last is asked for.
+    store.hold(red(32));
+    store.hold(red(48));
+    expect(kernel.asked.map((a) => [a.stamps[0], a.step, a.held])).toEqual([
+      [hex(200), 6, held('#100000ff')],
+    ]);
+    expect(store.settled(s)).toBe(false);
+    kernel.take('sheet').resolve(sheetOf(hex(200), 6, false, 48, true));
+    await settle();
+    expect(kernel.asked.map((a) => a.held)).toEqual([held('#300000ff')]);
+    kernel.take('sheet').resolve(sheetOf(hex(200), 6, false, 48, true));
+    await settle();
+    expect([kernel.asked.length, store.settled(s)]).toEqual([0, true]);
+    // Let go: what stands stays a moment, for the release has an artwork of its own.
+    store.hold(new Map());
+    clock.t += LET_GO_MS - 1;
+    await settle();
+    expect([kernel.asked.length, store.settled(s)]).toEqual([0, false]);
+    clock.t += 1;
+    await settle();
+    expect(kernel.asked.map((a) => [a.stamps[0], a.held])).toEqual([[hex(200), undefined]]);
+    kernel.take('sheet').resolve(sheetOf(hex(200), 6, false, 48, true));
+    await settle();
+    expect([kernel.asked.length, store.settled(s)]).toEqual([0, true]);
+  });
+
   it('counts the places that reach into the frame, and no clear one', () => {
     const b = block([
       [2, 10, 10],

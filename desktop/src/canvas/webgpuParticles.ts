@@ -1,6 +1,6 @@
 // Particle blocks on WebGPU (M7 C7.3b, design note M7-design-particles-window.md §4): as `webgl2Particles.ts`.
 
-import { CELLS_WIDTH, MARGIN, packCells, PARTICLE_FLOATS } from './particleDraw';
+import { CELLS_WIDTH, MARGIN, packCells, PARTICLE_FLOATS, REACH_PX, REACH_TEXELS } from './particleDraw';
 import { PLACE_BYTES, sheetSize, type BlockPlaces, type SheetSize, type SpriteSheet } from './particles';
 import { FX_WGSL } from './webgpuScopes';
 
@@ -11,7 +11,7 @@ ${FX_WGSL}
 @group(1) @binding(0) var pixels: texture_2d<f32>;
 @group(1) @binding(1) var smoothly: sampler;
 @group(1) @binding(2) var cells: texture_2d<f32>;
-struct Place { @location(0) m: vec4f, @location(1) at: vec3f, @location(2) of: vec2u };
+struct Place { @location(0) m: vec4f, @location(1) at: vec3f, @location(2) which: vec2u };
 struct VOut {
   @builtin(position) pos: vec4f,
   @location(0) at: vec2f,
@@ -22,12 +22,12 @@ struct VOut {
   @location(4) @interpolate(flat) within: vec4f,
 };
 @vertex fn vs(@builtin(vertex_index) i: u32, p: Place) -> VOut {
-  let move = mat2x2f(u.v[0].xy, u.v[0].zw);
+  let held = mat2x2f(u.v[0].xy, u.v[0].zw);
   let view = mat2x2f(u.v[2].xy, u.v[2].zw);
-  let l = view * move * mat2x2f(p.m.xy, p.m.zw);
-  let at = view * (move * (p.at.xy - u.v[1].zw) + u.v[1].zw + p.at.z * u.v[1].xy) + u.v[3].xy;
+  let l = view * held * mat2x2f(p.m.xy, p.m.zw);
+  let at = view * (held * (p.at.xy - u.v[1].zw) + u.v[1].zw + p.at.z * u.v[1].xy) + u.v[3].xy;
   let det = l[0].x * l[1].y - l[1].x * l[0].y;
-  let cell = p.of.x * 2u;
+  let cell = p.which.x * 2u;
   let c = vec2u(cell % ${String(CELLS_WIDTH)}u, cell / ${String(CELLS_WIDTH)}u);
   let rect = textureLoad(cells, c, 0);
   let origin = textureLoad(cells, c + vec2u(1u, 0u), 0).xy;
@@ -39,10 +39,13 @@ struct VOut {
   let longest = sqrt(q + sqrt(max(q * q - det * det, 0.0)));
   o.level = clamp(floor(log2(u.v[6].x / longest * 0.5)), 0.0, u.v[6].y);
   o.step = vec4f(l[1].y, -l[0].y, -l[1].x, l[0].x) * (u.v[6].x / det);
-  o.alpha = f32(p.of.y) / 65535.0;
+  o.alpha = f32(p.which.y) / 65535.0;
   let texel = exp2(o.level);
   o.within = vec4f(rect.xy + 0.5 * texel, rect.xy + rect.zw - 0.5 * texel);
-  let edge = ${String(MARGIN)}.0 - min(${String(MARGIN)}.0, 2.5 * texel);
+  // A quad ends where nothing of its sprite is left, for a pixel that its border only touches too: past the margin the
+  // reads stay in the cell.
+  let out_by = ${String(REACH_PX)} * u.v[6].x / abs(det) * vec2f(length(l[1]), length(l[0])) + ${String(REACH_TEXELS)} * texel;
+  let edge = ${String(MARGIN)}.0 - min(out_by, vec2f(65536.0));
   let corner = vec2f(f32(i & 1u), f32(i >> 1u));
   o.at = mix(rect.xy + edge, rect.xy + rect.zw - edge, corner);
   let d = at + l * ((o.at - origin) / u.v[6].x);

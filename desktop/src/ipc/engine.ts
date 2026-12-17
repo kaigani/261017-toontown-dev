@@ -3,6 +3,7 @@
 //
 // Every value crosses as JSON text (ADR-0012). Command parameters are validated against the generated schemas
 // before they are sent and every answer is validated as a command envelope, so UI code only ever sees checked data.
+import type { HeldColour } from '../canvas/particleStore';
 import { projectLeft } from '../state/readGate';
 import { isAvailability, type Availability, type CommandRef } from '../shell/availability';
 import { COMMAND_DEFS, COMMAND_INDEX } from './generated/commands';
@@ -238,12 +239,14 @@ export interface EngineApi {
   /** `canvas_sprites` (canvas-format §25.6): the pictures of an artwork's sprites, TTSP (decoded by
    *  `canvas/particles.ts`). `step`: the square root of two to this power is the texels a drawing unit, lowered until the
    *  pixels take at most `mostBytes`. Rejects with the host's error value (`canvas.stale` when the view shows others or
-   *  has asked again for this artwork, `limit.exceeded`). */
+   *  has asked again for this artwork, `limit.exceeded`). `held`: the colours being chosen in the colour editor, which a
+   *  custom sprite is drawn in. */
   canvasSprites?(request: {
     viewId: string;
     sprites: string;
     step: number;
     mostBytes: number;
+    held?: readonly HeldColour[];
     opening: bigint;
     generation: bigint;
   }): Promise<ArrayBuffer>;

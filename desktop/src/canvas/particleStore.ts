@@ -6,6 +6,7 @@
 import {
   decodePlaces,
   decodeSheet,
+  MAX_HELD,
   MAX_SHEET_BYTES,
   MAX_STAMPS,
   MAX_STEP,
@@ -13,8 +14,15 @@ import {
   type BlockPlaces,
   type SpriteSheet,
 } from './particles';
+import type { PreviewValue } from './colourPreview';
 import type { Scene } from './scene';
 import type { ParticlesDraw, ParticlesShown, SceneDraw } from './sceneDraws';
+
+/** A colour being chosen in the colour editor, with its value before the release (§25.6). */
+export interface HeldColour {
+  colour: string;
+  value: { rgba: string } | { stops: { position: number; rgba: string }[] };
+}
 
 export interface ParticleHost {
   canvasParticles?(request: {
@@ -28,6 +36,7 @@ export interface ParticleHost {
     sprites: string;
     step: number;
     mostBytes: number;
+    held?: readonly HeldColour[];
     opening: bigint;
     generation: bigint;
   }): Promise<ArrayBuffer>;
@@ -46,6 +55,11 @@ export const FIRST_BYTES = 4 * 1024 * 1024;
 export const DENSITY = { sharp: { wanted: 2, least: 0.5 }, soft: { wanted: 0.5, least: 0.125 } } as const;
 /** Pictures that are not shown go after this long, in milliseconds. */
 export const KEEP_MS = 10_000;
+/** A block that a job simulates is asked for again after this long, in milliseconds. */
+export const POLL_MS = 50;
+/** The pictures in a colour that was let go stay this long, in milliseconds: what its release changed has an artwork of
+ *  its own by then, and the colour of before does not flash between the two. */
+export const LET_GO_MS = 250;
 /** Requests for pictures under way at once. */
 const MAX_ASKED = 4;
 
@@ -60,12 +74,14 @@ interface Held {
   by: SpriteSize | null;
 }
 
-type SpriteSize = Pick<SpriteSheet, 'step' | 'scale' | 'soft' | 'bytes' | 'cells'>;
+type SpriteSize = Pick<SpriteSheet, 'step' | 'scale' | 'soft' | 'own' | 'bytes' | 'cells'>;
 
 interface Sheet {
   of: SpriteSize;
   /** The kernel lowered it to its own bound: no larger one can be had. */
   full: boolean;
+  /** The colours being chosen that it was drawn in (`hold`). */
+  held: string;
   shownAt: number;
 }
 
@@ -79,6 +95,7 @@ interface Of {
 interface Ask {
   step: number;
   mostBytes: number;
+  held: string;
 }
 
 type Arrived =
@@ -164,6 +181,9 @@ export class ParticleStore {
   private readonly sheets = new Map<string, Sheet>();
   /** Why the final renderer refuses a block, by stamp. */
   private readonly refusals = new Map<string, string>();
+  /** Blocks whose frame is far away: when the kernel last said so, and whether the person cancelled the job. `again`: a
+   *  newer answer needs them too, so they are asked for once more. */
+  private readonly far = new Map<string, { at: number; cancelled: boolean; again: boolean }>();
   /** Asked for and not given, until the next scene answer. */
   private readonly notNow = new Set<string>();
   /** Pictures the device or the kernel could not give: from which step on, or null when no smaller ones are tried. */
@@ -181,6 +201,12 @@ export class ParticleStore {
   private turn = 0;
   /** Device pixels a camera output pixel. */
   private device = 1;
+  /** The colours being chosen, and as text; since when. */
+  private held: { colours: readonly HeldColour[]; as: string; since: number } = {
+    colours: [],
+    as: '',
+    since: 0,
+  };
 
   constructor(
     private readonly viewId: string,
@@ -201,6 +227,16 @@ export class ParticleStore {
   want(scene: Scene, generation: bigint): void {
     this.wanted = { scene, draws: particlesOf(scene.draws), generation };
     this.notNow.clear();
+    for (const f of this.far.values()) f.again = true;
+    this.pump();
+  }
+
+  /** The colours being chosen now: the pictures of the scene's own drawings are shown in them, the newest only. */
+  hold(values: ReadonlyMap<string, PreviewValue>): void {
+    const colours = heldColours(values);
+    const as = colours.length > 0 ? JSON.stringify(colours) : '';
+    if (as === this.held.as) return;
+    this.held = { colours, as, since: this.now() };
     this.pump();
   }
 
@@ -265,7 +301,11 @@ export class ParticleStore {
       this.arrived.length === 0 &&
       this.drawsOf(scene).every(
         (d) =>
-          this.hopeless(d) || (this.own(d) && !this.askedSheets.has(d.sprites) && !this.askOf(d.sprites)),
+          this.hopeless(d) ||
+          (this.own(d) &&
+            !this.askedSheets.has(d.sprites) &&
+            !this.askOf(d.sprites) &&
+            !this.recoloured(d.sprites)),
       )
     );
   }
@@ -283,9 +323,25 @@ export class ParticleStore {
     return null;
   }
 
-  /** The text of each block of `scene` that the final renderer refuses too. */
-  refused(scene: Scene): string[] {
-    return this.drawsOf(scene).flatMap((d) => this.refusals.get(d.stamp) ?? []);
+  /** What a person is told of the blocks of the shown scene that are not shown as they are at its frame; null: nothing is
+   *  missing. It is made from the scene each time, so it never outlives its cause (ruling G-58 condition 2). */
+  notice(): string | null {
+    const { scene, draws } = this.shown ?? { scene: null, draws: [] };
+    const frame = `frame ${String(scene?.frame ?? '')}`;
+    const of = (d: ParticlesDraw): [rank: number, text: string] | null => {
+      const why = this.refusals.get(d.stamp);
+      if (why !== undefined) return [0, why];
+      if (this.own(d)) return null;
+      const far = this.far.get(d.stamp);
+      if (far?.cancelled) return [1, `${frame} is not simulated (cancelled)`];
+      if (this.barred(d.sprites)) return [2, 'their pictures could not be loaded'];
+      if (this.notNow.has(d.stamp)) return [2, `${frame} could not be loaded`];
+      return this.places.has(d.stamp)
+        ? [4, 'their pictures are being drawn']
+        : [3, `${frame} is being simulated`];
+    };
+    const [first] = draws.flatMap((d) => [of(d)].filter((x) => x !== null)).sort((a, b) => a[0] - b[0]);
+    return first ? `Particles: ${first[1]}` : null;
   }
 
   /** The shown scene has particles. */
@@ -327,6 +383,7 @@ export class ParticleStore {
     this.places.clear();
     this.sheets.clear();
     this.refusals.clear();
+    this.far.clear();
     this.notNow.clear();
     this.noSheet.clear();
     this.last.clear();
@@ -362,6 +419,7 @@ export class ParticleStore {
     return (
       this.tooMany ||
       this.refusals.has(d.stamp) ||
+      this.far.has(d.stamp) ||
       this.notNow.has(d.stamp) ||
       this.barred(d.sprites) ||
       !this.host.canvasParticles ||
@@ -389,16 +447,24 @@ export class ParticleStore {
     return p.longest;
   }
 
+  /** Its pictures are not in the colours that are being chosen now. */
+  private recoloured(sprites: string): boolean {
+    const s = this.sheets.get(sprites);
+    return s !== undefined && s.of.own && s.held !== this.held.as;
+  }
+
   /** What is to be asked for an artwork now; null: what is here serves. */
   private askOf(sprites: string): Ask | null {
     const long = this.longest(sprites) * this.device;
     if (long === 0 || this.barred(sprites)) return null;
     const s = this.sheets.get(sprites);
-    if (!s) return { step: stepFor(long, DENSITY.sharp.wanted), mostBytes: FIRST_BYTES };
+    const held = this.held.as;
+    if (!s) return { step: stepFor(long, DENSITY.sharp.wanted), mostBytes: FIRST_BYTES, held };
     const step = stepFor(long, DENSITY[s.of.soft ? 'soft' : 'sharp'].wanted);
     const finer = step > s.of.step && !s.full;
     const coarser = step <= s.of.step - 2 && s.of.bytes > FIRST_BYTES;
-    return finer || coarser ? { step, mostBytes: MAX_SHEET_BYTES } : null;
+    const other = this.recoloured(sprites) && (held !== '' || this.now() - this.held.since >= LET_GO_MS);
+    return finer || coarser || other ? { step, mostBytes: MAX_SHEET_BYTES, held } : null;
   }
 
   private pump(): void {
@@ -409,7 +475,14 @@ export class ParticleStore {
     const turn = this.turn;
     const all = [...new Set(of.draws.map((d) => d.stamp))];
     const missing = all.filter((s) => !this.places.has(s) && !this.refusals.has(s));
-    const stamps = missing.filter((s) => !this.notNow.has(s));
+    const now = this.now();
+    const due = (s: string) => {
+      const far = this.far.get(s);
+      return !far || far.again || (!far.cancelled && now - far.at >= POLL_MS);
+    };
+    // A request names all that is missing: the kernel ends what it simulates for a view that no longer asks for it.
+    const open = missing.filter((s) => !this.notNow.has(s));
+    const stamps = open.some(due) ? open : [];
     // A view past the bound stays so until it has the places of a scene within it.
     if (all.length > MAX_STAMPS) this.tooMany = true;
     else if (missing.length === 0) this.tooMany = false;
@@ -430,14 +503,18 @@ export class ParticleStore {
       const ask = this.askOf(sprites);
       if (!ask) continue;
       this.askedSheets.set(sprites, ask);
-      void host.canvasSprites({ viewId: this.viewId, sprites, ...ask, opening, generation }).then(
-        (bytes) => {
-          this.take(turn, { kind: 'sheet', sprites, ask, bytes });
-        },
-        (error: unknown) => {
-          this.take(turn, { kind: 'refused', stamps: [], sprites, error });
-        },
-      );
+      const { step, mostBytes } = ask;
+      const held = this.held.colours.length > 0 ? { held: this.held.colours } : {};
+      void host
+        .canvasSprites({ viewId: this.viewId, sprites, step, mostBytes, ...held, opening, generation })
+        .then(
+          (bytes) => {
+            this.take(turn, { kind: 'sheet', sprites, ask, bytes });
+          },
+          (error: unknown) => {
+            this.take(turn, { kind: 'refused', stamps: [], sprites, error });
+          },
+        );
     }
   }
 
@@ -451,12 +528,12 @@ export class ParticleStore {
         const of = this.asked;
         this.asked = null;
         try {
-          this.placed(item, of);
+          return this.placed(item, of);
         } catch (e) {
           for (const s of item.stamps) this.notNow.add(s);
           this.fail('particles', e);
+          return true;
         }
-        return true;
       }
       case 'sheet':
         this.askedSheets.delete(item.sprites);
@@ -504,8 +581,13 @@ export class ParticleStore {
     }
   }
 
-  private placed(item: { stamps: readonly string[]; bytes: ArrayBuffer }, of: Of | null): void {
-    const { blocks, refused } = decodePlaces(item.bytes);
+  /** Whether there is something new to show. */
+  private placed(item: { stamps: readonly string[]; bytes: ArrayBuffer }, of: Of | null): boolean {
+    const { blocks, refused, pending, cancelled } = decodePlaces(item.bytes);
+    for (const s of item.stamps) this.far.delete(s);
+    const at = this.now();
+    for (const s of pending.keys()) this.far.set(s, { at, cancelled: false, again: false });
+    for (const s of cancelled) this.far.set(s, { at, cancelled: true, again: false });
     const frame = frameOf(of?.scene ?? null);
     for (const [stamp, places] of blocks) {
       this.places.set(stamp, { places, longest: longestOf(places, frame, null), by: null });
@@ -513,18 +595,21 @@ export class ParticleStore {
     }
     for (const [stamp, why] of refused) this.refusals.set(stamp, why);
     // An answer without one of its stamps is no answer for it.
-    for (const s of item.stamps) if (!blocks.has(s) && !refused.has(s)) this.notNow.add(s);
+    for (const s of item.stamps)
+      if (!blocks.has(s) && !refused.has(s) && !this.far.has(s)) this.notNow.add(s);
     // The newest that stand in, also when a newer scene has come since.
     for (const d of of?.draws ?? [])
       if (blocks.has(d.stamp) && this.own(d)) this.last.set(standsFor(d, frame), shownBy(d));
+    return blocks.size > 0 || refused.size > 0;
   }
 
   private pictured(item: { sprites: string; ask: Ask; bytes: ArrayBuffer }): void {
     const s = decodeSheet(item.bytes);
     if (s.stamp !== item.sprites) throw new TypeError('TTSP: another artwork');
-    const { step, scale, soft, bytes, cells } = s;
+    const { step, scale, soft, own, bytes, cells } = s;
     this.sheets.set(item.sprites, {
-      of: { step, scale, soft, bytes, cells },
+      of: { step, scale, soft, own, bytes, cells },
+      held: item.ask.held,
       full: item.ask.mostBytes === MAX_SHEET_BYTES && step < item.ask.step,
       shownAt: this.now(),
     });
@@ -562,7 +647,23 @@ export class ParticleStore {
         this.sink.setPlaces(stamp, null);
       }
     for (const stamp of this.refusals.keys()) if (!keep.has(stamp)) this.refusals.delete(stamp);
+    for (const stamp of this.far.keys()) if (!keep.has(stamp)) this.far.delete(stamp);
   }
+}
+
+/** The colours being chosen as a request takes them, in the order of their ids; none past the kernel's bound. */
+function heldColours(values: ReadonlyMap<string, PreviewValue>): HeldColour[] {
+  const hex = (c: readonly number[]) => `#${c.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+  return [...values]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .slice(0, MAX_HELD)
+    .map(([colour, v]) => ({
+      colour,
+      value:
+        'solid' in v
+          ? { rgba: hex(v.solid) }
+          : { stops: v.stops.map(([position, c]) => ({ position, rgba: hex(c) })) },
+    }));
 }
 
 /** The camera's output size. */

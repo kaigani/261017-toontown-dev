@@ -1324,6 +1324,7 @@ impl Core {
                     .or_else(|| self.with_lent_session(|cx| camera_answer(cx, &view)))
                     .unwrap_or_else(|| Err(crate::cx::no_project()))?;
                 self.keep_particles(view, scene.particles.clone());
+                self.particles_ahead();
                 return Ok(scene);
             }
             Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, _)) => {
@@ -1349,9 +1350,22 @@ impl Core {
 
     /// Keeps what the places of a Camera view's newest answer are made from, for as long as the view is there.
     fn keep_particles(&mut self, view: String, shown: Option<std::sync::Arc<crate::particle_view::Shown>>) {
-        let Some(Session { project: Some(p), ui, .. }) = self.session_mut() else { return };
+        let Some(Session { project: Some(p), ui, jobs, swarm_jobs, planar, .. }) = self.session_mut() else { return };
+        let viewer = crate::swarm_jobs::Viewer { opening: p.generation, view: view.clone() };
+        let runs = std::sync::Arc::clone(&crate::planar::lock(planar).runs);
+        swarm_jobs.shown(jobs, &runs, &viewer, &shown.as_ref().map(|s| s.needs()).unwrap_or_default());
         p.particle_views.entry(view).or_default().keep(shown);
         p.particle_views.retain(|view, kept| !kept.is_empty() && ui.shell().view(view).is_ok());
+    }
+
+    /// While the scene plays, steps the particles of the next frames before they are asked for ([`crate::swarm_ahead`]).
+    fn particles_ahead(&self) {
+        let Some(Session { project: Some(p), app, timeline, planar, swarm_jobs, .. }) = self.session() else { return };
+        let Some(scene) = app.scene.as_ref().filter(|_| timeline.playback.playing) else { return };
+        let len = crate::commands::timeline::length_of(&p.doc, scene);
+        let (_, first, last) = crate::commands::timeline::effective_range(&timeline.ranges, scene, len);
+        let frames = crate::swarm_ahead::played(app.frame, (first, last), timeline.playback.loop_on);
+        crate::swarm_ahead::start(&p.doc, scene, (frames, first), planar, swarm_jobs);
     }
 
     /// What the places of a Camera view's particles need ([`crate::particle_view`]).
@@ -1362,7 +1376,9 @@ impl Core {
         let s = self.session().ok_or_else(crate::cx::no_project)?;
         let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
         let kept = p.particle_views.get(&r.view_id);
-        let work = crate::particle_view::plan(r, (p.generation, kept), s.planar.clone())?;
+        let with =
+            crate::particle_view::With { cache: s.planar.clone(), jobs: s.jobs.clone(), swarms: s.swarm_jobs.clone() };
+        let work = crate::particle_view::plan(r, (p.generation, kept), with)?;
         Ok(crate::offload::Planned::new(p.generation, work))
     }
 
@@ -1472,6 +1488,12 @@ impl Core {
     /// Repairs the context after a change and emits the state events.
     pub(crate) fn settle(s: &mut Session, before: &Observed) {
         crate::effect_preview::settle(s);
+        let opening = s.project.as_ref().map(|p| p.generation);
+        let there = |v: &crate::swarm_jobs::Viewer| {
+            let camera = s.ui.shell().view(&v.view).is_ok_and(|w| w.ty == crate::shell::ViewType::Camera);
+            Some(v.opening) == opening && camera && s.ui.panel_visible(&v.view)
+        };
+        s.swarm_jobs.follow(&s.jobs, there);
         if let Some(p) = &s.project {
             let doc = p.doc.clone();
             let cache = s.planar.clone();
@@ -1887,6 +1909,8 @@ impl Core {
         if let Some(s) = self.session.as_mut() {
             let copy = crate::preview_cache::lock(&s.previews).copy();
             s.previews = std::sync::Arc::new(std::sync::Mutex::new(copy));
+            // Nor does it end what is simulated for the views.
+            s.swarm_jobs = std::sync::Arc::default();
         }
         let out = f(self);
         self.simulating = was;

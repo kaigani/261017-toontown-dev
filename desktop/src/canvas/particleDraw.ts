@@ -14,6 +14,10 @@ export const PARTICLE_FLOATS = 36;
 export const CELLS_WIDTH = 2048;
 /** Clear texels around a sprite in its cell, at the sheet's own size (§25.6). */
 export const MARGIN = 16;
+/** How far outside its sprite a quad ends: in device pixels, what the four reads and half a pixel's diagonal reach; and
+ *  in texels of the halving that is read, what the filter and the last covered texel reach. */
+export const REACH_PX = 1.1;
+export const REACH_TEXELS = 1.5;
 
 /** What of a frame moves a block while something is held. */
 export interface Held {

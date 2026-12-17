@@ -37268,7 +37268,9 @@
     {
       "command": "canvas.stale",
       "files": [
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src-tauri/src/ipc.rs",
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/canvas/particleStore.ts"
       ]
     },
     {
@@ -39785,6 +39787,7 @@
     {
       "command": "limit.exceeded",
       "files": [
+        "desktop/src/canvas/particleStore.ts",
         "desktop/src/ipc/mockTransport.ts"
       ]
     },

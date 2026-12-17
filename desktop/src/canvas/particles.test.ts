@@ -49,8 +49,9 @@ describe('the places of the particles', () => {
     }
   });
 
-  it('say why a block has none', () => {
-    const why = new TextEncoder().encode('too many lines — fewer');
+  /** An answer of one block without places, in a state with its text. */
+  const without = (state: number, text: string): ArrayBuffer => {
+    const why = new TextEncoder().encode(text);
     const whole = new Uint8Array(40 + 24 + why.length);
     const v = new DataView(whole.buffer);
     whole.set(new TextEncoder().encode('TTPP'));
@@ -58,13 +59,25 @@ describe('the places of the particles', () => {
     v.setUint32(24, 1, true);
     v.setBigUint64(32, BigInt(whole.length), true);
     v.setBigUint64(40, 10n, true);
-    v.setUint32(48, 1, true);
+    v.setUint32(48, state, true);
     v.setUint32(52, why.length, true);
     v.setBigUint64(56, 64n, true);
     whole.set(why, 64);
-    const of = decodePlaces(whole.buffer);
-    expect(of.blocks.size).toBe(0);
-    expect([...of.refused]).toEqual([['000000000000000a', 'too many lines — fewer']]);
+    return whole.buffer;
+  };
+
+  it('say why a block has none', () => {
+    const at = '000000000000000a';
+    const parts = (state: number, text: string) => {
+      const of = decodePlaces(without(state, text));
+      return [of.blocks.size, [...of.refused], [...of.pending], [...of.cancelled]];
+    };
+    expect(parts(1, 'too many lines — fewer')).toEqual([0, [[at, 'too many lines — fewer']], [], []]);
+    expect(parts(2, 'job-7')).toEqual([0, [], [[at, 'job-7']], []]);
+    expect(parts(3, '')).toEqual([0, [], [], [at]]);
+    // A cancelled one has no text, and no state is past it.
+    expect(() => parts(3, 'x')).toThrow('TTPP: block 0: count');
+    expect(() => parts(4, '')).toThrow('TTPP: block 0: state');
   });
 
   it('are refused when a part is damaged', () => {
@@ -156,7 +169,7 @@ describe("the sprites' pictures", () => {
     const [draw] = parseSceneAnswer(parseWireJson(answer)).scene.draws ?? [];
     expect(answer).toContain(`"sprites": "${s.stamp}"`);
     expect(draw).toBeDefined();
-    expect([s.generation, s.opening, s.step, s.soft]).toEqual([1n, 3n, -4, false]);
+    expect([s.generation, s.opening, s.step, s.soft, s.own]).toEqual([1n, 3n, -4, false, false]);
     expect(s.scale).toBe(stepScale(-4));
     expect(stepScale(4)).toBe(4);
     s.levels.forEach((l, i) => {
@@ -209,7 +222,7 @@ describe("the sprites' pictures", () => {
       [
         'TTSP: bounds',
         (v) => {
-          v.setUint32(36, 2, true);
+          v.setUint32(36, 4, true);
         },
       ],
       [

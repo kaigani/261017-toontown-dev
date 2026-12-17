@@ -321,8 +321,18 @@ pub(crate) fn stepped(
 ) -> Result<Stepped, CommandError> {
     charge(id, input, frame)?;
     let (input, broken) = whole(doc, cache, sprites, input)?;
+    run_to(cache, &input, broken, frame)
+}
+
+/// Steps what [`whole`] made ready to a frame.
+fn run_to(
+    cache: &SharedCache,
+    input: &Arc<engine::Block>,
+    broken: Option<Broken>,
+    frame: i32,
+) -> Result<Stepped, CommandError> {
     let runs = Arc::clone(&crate::planar::lock(cache).runs);
-    let places = match crate::runs::at(&runs, &input, frame, &mut tt_vector::work::cancel_requested) {
+    let places = match crate::runs::at(&runs, input, frame, &mut tt_vector::work::cancel_requested) {
         Ok(state) => state.places(),
         Err(Stopped) => {
             crate::commands::render::observe_cancel()?;
@@ -350,7 +360,60 @@ pub(crate) fn simulated_whole(
     Ok(crate::runs::whole(&runs, &input, frame, &mut |s| each(s.count())).is_ok())
 }
 
+/// Steps a block to a frame for whoever asks later, unless that takes more than `most` steps of a particle.
+///
+/// # Errors
+/// As [`stepped`].
+pub(crate) fn step_ahead(
+    doc: &Document,
+    cache: &SharedCache,
+    sprites: &Sprites,
+    (id, input): (&Id, &Arc<engine::Block>),
+    frame: i32,
+    most: u64,
+) -> Result<(), CommandError> {
+    charge(id, input, frame)?;
+    let (input, broken) = whole(doc, cache, sprites, input)?;
+    let runs = Arc::clone(&crate::planar::lock(cache).runs);
+    let frames = crate::runs::lock(&runs).frames_to(&input, frame);
+    if frames > 0 && frames.saturating_mul(u64::from(input.max_particles)) <= most {
+        run_to(cache, &input, broken, frame)?;
+    }
+    Ok(())
+}
+
+/// A block whose pieces are known, so that its steps can be counted before they are made.
+pub(crate) struct Prepared {
+    input: Arc<engine::Block>,
+    broken: Option<Broken>,
+    frame: i32,
+}
+
+impl Prepared {
+    pub(crate) const fn input(&self) -> &Arc<engine::Block> {
+        &self.input
+    }
+
+    /// Steps it to its frame.
+    ///
+    /// # Errors
+    /// `command.timeout` when the caller no longer waits.
+    pub(crate) fn run(self, cache: &SharedCache) -> Result<Stepped, CommandError> {
+        run_to(cache, &self.input, self.broken, self.frame)
+    }
+}
+
 impl Swarm {
+    /// What its simulation needs (ruling G-58 condition 1).
+    ///
+    /// # Errors
+    /// As [`stepped`], which is this and then [`Prepared::run`].
+    pub(crate) fn prepared(&self, doc: &Document, cache: &SharedCache) -> Result<Prepared, CommandError> {
+        charge(&self.block, &self.input, self.frame)?;
+        let (input, broken) = whole(doc, cache, &self.sprites, &self.input)?;
+        Ok(Prepared { input, broken, frame: self.frame })
+    }
+
     /// Whether its particles at its frame need no step: the document thread, which never steps a block (ruling G-31
     /// item 7), asks before it draws one.
     pub(crate) fn ready(&self, doc: &Document, cache: &SharedCache) -> Result<bool, CommandError> {

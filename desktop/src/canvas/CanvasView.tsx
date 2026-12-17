@@ -225,6 +225,9 @@ export function CanvasView({
   // Form 1.9 (§19.2; F-93): the notice line of the view's skin entries, pending or cancelled.
   const [notice, setNotice] = useState<string | null>(null);
   const noticeRef = useRef<string | null>(null);
+  // What is missing of the view's particles at its frame (docs/canvas-format.md §25.7).
+  const [particlesNotice, setParticlesNotice] = useState<string | null>(null);
+  const particlesNoticeRef = useRef<string | null>(null);
   // What the view shows of the scene's effects, when it does not draw them itself (M7 design note 5 §7.4).
   const [effectsLabel, setEffectsLabel] = useState<string | null>(null);
   const setEditorRef = useRef(setEditor);
@@ -1114,6 +1117,7 @@ export function CanvasView({
         const applying = colourPreviews.applying();
         if (colourPreviews.version !== lastPreviews) {
           renderer.setGradientStops(gradientPreviews(applying));
+          model.particles?.hold(applying);
           previewRedraw = true;
         }
         renderer.setColours(withSolidPreviews(scene.colours, applying));
@@ -1320,6 +1324,12 @@ export function CanvasView({
       if ((nowShown?.label ?? null) !== (effectsShown?.label ?? null))
         setEffectsLabel(nowShown?.label ?? null);
       effectsShown = nowShown;
+      // What is missing of the particles, where this view draws them itself: the final renderer's picture has them whole.
+      const missing = camera && (nowShown?.mode ?? 'tree') === 'tree' ? model.particles?.notice() : null;
+      if ((missing ?? null) !== particlesNoticeRef.current) {
+        particlesNoticeRef.current = missing ?? null;
+        setParticlesNotice(missing ?? null);
+      }
       const ink =
         here &&
         overlay &&
@@ -1453,6 +1463,7 @@ export function CanvasView({
       const publish = metrics !== null && began - metricsAt >= 500;
       if (publish) metricsAt = began;
       const stats = renderer.stats();
+      const particlesWhole = scene && model.particles?.shows ? model.particles.settled(scene) : null;
       const shadowDrawn = (scene && here ? withShadow(scene) : scene)?.staging?.shadow ?? null;
       const inputs = JSON.stringify([
         renderer.kind,
@@ -1481,6 +1492,7 @@ export function CanvasView({
         effectsShown?.mode ?? null,
         effectsShown?.label ?? null,
         effectsShown ? drawnVersion : null,
+        particlesWhole,
         fillShown,
         contourShown,
         contourDrawn,
@@ -1513,6 +1525,8 @@ export function CanvasView({
         ...(effectsShown
           ? { effects: { shows: effectsShown.mode, label: effectsShown.label, drawn: drawnVersion } }
           : {}),
+        // Whether the particles shown are the frame's own, in their finest pictures (M7 C7.3b): what a capture waits for.
+        ...(particlesWhole === null ? {} : { particles: { settled: particlesWhole } }),
         // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
         // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
@@ -2540,14 +2554,30 @@ export function CanvasView({
     >
       <canvas ref={canvasRef} className="view-canvas-surface" />
       {notice && (
-        <div className="view-canvas-notice" role="status" data-tt-id={`${viewId}.skinNotice`}>
+        <div
+          className="view-canvas-notice"
+          role="status"
+          data-tt-role="text"
+          data-tt-id={`${viewId}.skinNotice`}
+        >
           {notice}
+        </div>
+      )}
+      {particlesNotice && (
+        <div
+          className={`view-canvas-notice view-canvas-notice-wrap${notice ? ' view-canvas-notice-second' : ''}`}
+          role="status"
+          data-tt-role="text"
+          data-tt-id={`${viewId}.particlesNotice`}
+        >
+          {particlesNotice}
         </div>
       )}
       {effectsLabel && (
         <div
           className="view-canvas-notice view-canvas-notice-low"
           role="status"
+          data-tt-role="text"
           data-tt-id={`${viewId}.effectsNotice`}
         >
           {effectsLabel}

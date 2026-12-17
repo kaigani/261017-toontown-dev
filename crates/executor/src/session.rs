@@ -329,6 +329,8 @@ pub(crate) struct Session {
     pub jobs: Arc<JobTable>,
     /// Long skin weight computations (F-93): shared with the handle, which starts them.
     pub skin_jobs: Arc<crate::skin_jobs::SkinJobs>,
+    /// The particle frames simulated for views ([`crate::swarm_jobs`]): shared with the requests that need them.
+    pub swarm_jobs: Arc<crate::swarm_jobs::SwarmJobs>,
     /// Palette files the handle prepared off the document thread (ruling G-11), taken by the import's handler.
     pub imports: Arc<crate::commands::colour_file::PreparedImports>,
     /// What the running call does at its picture (ruling G-31, Q15): the document thread's, set around a call.

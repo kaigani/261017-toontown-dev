@@ -202,6 +202,8 @@ pub(crate) struct Builder<'a> {
     blobs: Option<&'a tt_persist::container::Blobs>,
     /// The style each palette is drawn in (`colour_model::styles_in`).
     styles: Styles,
+    /// Values that stand in for the palettes': of the colours being chosen in the colour editor.
+    chosen: Vec<(String, SwatchValue)>,
     d2p: Affine,
     scale: f64,
     pub(crate) items: Vec<Item>,
@@ -284,6 +286,7 @@ impl<'a> Builder<'a> {
             doc,
             blobs,
             styles,
+            chosen: Vec::new(),
             d2p: Affine::IDENTITY,
             scale: 1.0,
             items: Vec::new(),
@@ -392,12 +395,20 @@ impl<'a> Builder<'a> {
         Ok(out)
     }
 
+    /// Draws these colours in values that no palette has yet. One of another kind than its swatch is passed over.
+    pub(crate) fn choosing(&mut self, values: Vec<(String, SwatchValue)>) {
+        self.chosen = values;
+    }
+
     /// A colour as the project's palettes define it, in their current styles.
     fn defined(&self, colour: &str) -> Option<(SwatchKind, SwatchValue)> {
-        self.doc.palettes().find_map(|pal| {
+        let (kind, value) = self.doc.palettes().find_map(|pal| {
             let sw = pal.swatches().iter().find(|s| s.colour_id().as_str() == colour)?;
-            sw.values().get(self.styles.get(pal.id())?).cloned().map(|v| (*sw.kind(), v))
-        })
+            sw.values().get(self.styles.get(pal.id())?).map(|v| (*sw.kind(), v))
+        })?;
+        let chosen = self.chosen.iter().find(|(id, _)| id == colour).map(|(_, v)| v);
+        let same = |v: &&SwatchValue| std::mem::discriminant(*v) == std::mem::discriminant(value);
+        Some((kind, chosen.filter(same).unwrap_or(value).clone()))
     }
 
     /// Takes the items built so far.
@@ -949,6 +960,7 @@ pub(crate) fn rasterise_with(
         doc,
         blobs: src.blobs,
         styles,
+        chosen: Vec::new(),
         d2p,
         scale: s,
         items: Vec::new(),

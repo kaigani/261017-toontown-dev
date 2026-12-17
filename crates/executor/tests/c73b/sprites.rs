@@ -171,6 +171,41 @@ fn the_pictures_at_the_places_make_the_final_renderers_picture() {
     }
 }
 
+/// The controls of the case above (design note 7 §5): the places drawn front to back, and the opacity counted twice, are
+/// each past the bound inside shapes that the block as it is keeps far under. Squares of two colours that
+/// lie over each other, of 60 in 100 opacity.
+#[test]
+fn the_order_and_the_opacity_of_the_places_are_seen() {
+    let size = (640, 360);
+    let h = empty();
+    let (id, block_id) = block(&h, "Swarm", "snow", json!({}));
+    let colours = solids(&h, 2);
+    let own = [("Red", &colours[0].0), ("Blue", &colours[1].0)].map(|(name, colour)| square(&h, name, 120.0, colour));
+    ok(&h, "fx.paramElement.add", json!({ "effectId": id, "slot": "sprites", "elementIds": own }));
+    let crowd = json!({ "simulationStart": -20, "maxParticles": 40 });
+    ok(&h, "fx.block.set", json!({ "blockId": block_id, "values": crowd }));
+    let dense = json!({ "intensity": 60, "scale": 100 });
+    ok(&h, "fx.params.set", json!({ "effectId": id, "frame": 10, "values": dense }));
+    over(&h, "colourTransform", "Pale", &["Swarm"], json!({ "multAlpha": 0.6 }));
+    frame(&h, 10);
+    let draw = only(&h);
+    let scale = f64::from(size.0) / scene(&h)["camera"]["size"][0].as_f64().unwrap();
+    let mut places = places(&h, &draw);
+    places.iter_mut().for_each(|p| p.alpha = (f64::from(p.alpha) * 0.6).round() as u16);
+    let sheet = sheet(&h, &draw, step_for(&places, scale), FULL).unwrap();
+    let want = picture(&h, 10, size);
+    let off = |places: &[Place]| apart(&want, &laid(&sheet, places, scale, size), size);
+    let (mean, right) = off(&places);
+    places.reverse();
+    let (_, turned) = off(&places);
+    places.reverse();
+    places.iter_mut().for_each(|p| p.alpha = (f64::from(p.alpha) * 0.6).round() as u16);
+    let (_, twice) = off(&places);
+    println!("mean {mean:.2}, inside shapes {right:.4}; reversed {turned:.4}; the opacity twice {twice:.4}");
+    assert!(mean <= 16.0 && right <= 0.005, "mean {mean:.2}, {right:.4}");
+    assert!(turned > 0.05 && twice > 0.5, "the controls: reversed {turned:.4}, the opacity twice {twice:.4}");
+}
+
 /// Each sprite has a cell of its own with a clear rim in every halving, at multiples of eight.
 #[test]
 fn a_sheets_cells_are_apart_and_clear_around() {
@@ -404,4 +439,54 @@ fn another_type_has_an_artwork_of_its_own() {
         assert!(!seen.contains(&now), "{set} has the artwork of one before it");
         seen.push(now);
     }
+}
+
+/// Design note 7 §4.2: a colour being chosen in the colour editor is drawn in its value of the moment, a solid and a
+/// gradient, as the release then makes it (D-53). Only the scene's own drawings take one, the sheet says which they are,
+/// and a value of another kind than the swatch's changes nothing.
+#[test]
+fn a_colour_being_chosen_is_drawn_as_its_release_makes_it() {
+    let h = empty();
+    let (id, _) = block(&h, "Own", "snow", json!({}));
+    let solid = solids(&h, 1)[0].0.clone();
+    let palette = ok(&h, "colour.palette.list", json!({}))["palettes"][0]["id"].clone();
+    let stops = |a: &str, b: &str| json!({ "stops": [{ "position": 0, "rgba": a }, { "position": 1, "rgba": b }] });
+    let blend = json!({ "paletteId": palette, "name": "Blend", "kind": "linearGradient", "value": stops("#FF0000FF", "#00FF00FF") });
+    let blend = ok(&h, "colour.swatch.create", blend)["colourId"].as_str().unwrap().to_owned();
+    let cards = [square(&h, "Card", 40.0, &solid), square(&h, "Sweep", 40.0, &blend)];
+    ok(&h, "fx.paramElement.add", json!({ "effectId": id, "slot": "sprites", "elementIds": cards }));
+    let drawn = |held: Value| {
+        let mut of = sprites_request(&h, &only(&h), 2, FULL);
+        of.held = serde_json::from_value(held).unwrap();
+        h.canvas_sprites(of).map(|s| read_sheet(&s.to_bytes(7)))
+    };
+    let before = drawn(json!([])).unwrap();
+    assert!(before.own);
+    let blue = json!({ "rgba": "#1020F0C0" });
+    let sweep = stops("#0000FFFF", "#FFFF0080");
+    let held = drawn(json!([{ "colour": solid, "value": blue }, { "colour": blend, "value": sweep }])).unwrap();
+    assert!(held.own && held.levels != before.levels);
+    assert_eq!(held.stamp, before.stamp, "the answer is for the artwork that was asked for");
+    let wrong = drawn(json!([{ "colour": solid, "value": sweep }, { "colour": blend, "value": blue }])).unwrap();
+    assert!(wrong.levels == before.levels, "a value of another kind");
+    assert!(drawn(json!([{ "colour": "nobody", "value": blue }])).unwrap().levels == before.levels);
+    // The release.
+    ok(&h, "colour.swatch.set", json!({ "colourId": solid, "rgba": "#1020F0C0" }));
+    let mut release = sweep.clone();
+    release["colourId"] = json!(blend);
+    ok(&h, "colour.swatch.set", release);
+    let after = drawn(json!([])).unwrap();
+    assert!(after.stamp != before.stamp && after.levels == held.levels && after.cells == held.cells);
+    // The bound, and a value that is none.
+    let many = |n: usize| json!(vec![json!({ "colour": solid, "value": blue }); n]);
+    assert!(drawn(many(16)).is_ok());
+    for bad in
+        [many(17), json!([{ "colour": solid, "value": { "rgba": "blue" } }]), json!([{ "colour": solid, "value": 4 }])]
+    {
+        assert_eq!(drawn(bad).err().unwrap().code, "arg.invalid");
+    }
+    // A built-in set has colours of its own.
+    ok(&h, "fx.paramElement.remove", json!({ "effectId": id, "slot": "sprites", "elementIds": cards }));
+    let plain = drawn(json!([])).unwrap();
+    assert!(!plain.own && drawn(json!([{ "colour": solid, "value": blue }])).unwrap().levels == plain.levels);
 }

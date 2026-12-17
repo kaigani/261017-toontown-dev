@@ -17,6 +17,8 @@ mod support;
 
 #[path = "c73b/corpus.rs"]
 mod c73b_corpus;
+#[path = "c73b/far.rs"]
+mod c73b_far;
 #[path = "c73b/places.rs"]
 mod c73b_places;
 #[path = "c73b/reach.rs"]
