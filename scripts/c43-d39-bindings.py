@@ -499,6 +499,12 @@ def native_enabled(path: list[str]) -> bool | None:
     return not bool(flags & 3)
 
 
+def native_checked(path: list[str]) -> bool | None:
+    """Whether the native menu item at `path` carries its check mark."""
+    found = native_item(path)
+    return bool(u32.GetMenuState(found[0], found[1], 0x400) & 8) if found else None
+
+
 def choose_menu(path: list[str]) -> None:
     """Opens each menu of `path` with a real click and clicks the item."""
     h = front()
@@ -10221,6 +10227,32 @@ async def effects_rows(t: Table, bob: str) -> list:
                  "expect": lambda b: ("fx.allEffects.set", {"enabled": not b["inViews"]}), "label": None, "toggle": True,
                  "setup": palette(), "effect": lambda b, a, k: a["inViews"] is (not b["inViews"]),
                  "disabled": ("dom", "effectTools.allEffects")})
+    # Ruling G-47 item 9: the native menu's mark follows the switch, whoever changes it.
+    IN_VIEWS = ["View", "Staging Display", "Effects in Views"]
+
+    async def marks():
+        async def follows(want, who):
+            for _ in range(40):
+                if native_checked(IN_VIEWS) is want:
+                    return
+                await asyncio.sleep(0.1)
+            raise RuntimeError(f"the menu's mark is {native_checked(IN_VIEWS)} after {who} made it {want}")
+
+        was = (await cmd("fx.allEffects.get"))["enabled"]
+        await follows(was, "the start")
+        for value in (not was, was):
+            await cmd("fx.allEffects.set", {"enabled": value})
+            await follows(value, "an agent's call")
+        t.clear()
+        how = t.click("effectTools.allEffects")
+        await follows(not was, "the palette's button")
+        return f"two agent calls, then {how}: the mark followed each"
+
+    rows.append({**base, "name": "View menu › Staging Display › Effects in Views, its mark",
+                 "spec": "06 §2.9; ruling G-47 item 9", "action": ("none",), "custom": marks,
+                 "expect": lambda b: ("fx.allEffects.set", {"enabled": not b["inViews"]}), "label": None, "toggle": True,
+                 "setup": palette(), "effect": lambda b, a, k: a["inViews"] is (not b["inViews"]), "disabled": None,
+                 "osOnly": True, "mcpReason": "the mark is the system's own menu; an agent reads the switch with fx.allEffects.get"})
     rows.append({**base, "name": "Effect tools › Parameter Rows",
                  "spec": f"{spec_line('timeline.effectParameterRows.set')}; 06 §2.8",
                  "action": ("dom", "effectTools.parameterRows"),
