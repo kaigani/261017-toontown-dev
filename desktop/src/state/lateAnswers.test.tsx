@@ -8,6 +8,7 @@ import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { openIn } from '../test-support/canvasHarness';
 import { createScriptedHost, ok, type Handler } from '../test-support/scriptedHost';
+import { createStore } from './store';
 
 afterEach(cleanup);
 
@@ -213,5 +214,62 @@ describe("the old project's answer after the notice is not shown (G-51)", () => 
     };
     await waitFor(shows('Old'));
     await page.leave('doc.changed', { documentRev: 2 }, shows('New'));
+  });
+
+  it("the store's slices: an older read does not undo what was read after it", async () => {
+    const answers: ((v: unknown) => void)[] = [];
+    const h = createScriptedHost({ 'app.state.get': () => new Promise((r) => answers.push(r)) });
+    const store = createStore(createHostApi(h).engine);
+    const old = store.refresh(['appState']);
+    const next = store.refresh(['appState']);
+    await waitFor(() => {
+      expect(answers).toHaveLength(2);
+    });
+    answers[1]?.(ok({ project: 'New' }));
+    await next;
+    answers[0]?.(ok({ project: 'Old' }));
+    await old;
+    expect(store.getState().slices.appState).toEqual({ project: 'New' });
+  });
+
+  it("the palette's count of a swatch's uses goes with its project", async () => {
+    const style = { id: 'sty_1', name: 'Day', index: 0, sceneIds: ['sc_1'] };
+    const counts: ((v: unknown) => void)[] = [];
+    const swatch = {
+      colourId: 'col_1',
+      name: 'Ink',
+      kind: 'solid',
+      index: 0,
+      deformable: false,
+      value: { rgba: '#FF0000FF' },
+    };
+    const h = createScriptedHost({
+      'app.state.get': () => ok({ ...openIn('cameraView', 'camera'), activeView: null }),
+      'colour.palette.list': () =>
+        ok({
+          palettes: [{ id: 'pal_1', name: 'Main', hidden: false, styles: [style], swatchCount: 1 }],
+          currentPaletteId: 'pal_1',
+        }),
+      'colour.swatch.list': () => ok({ paletteId: 'pal_1', styleId: 'sty_1', swatches: [swatch] }),
+      'colour.style.list': () => ok({ styles: [style] }),
+      'colour.usage.list': () => new Promise((r) => counts.push(r)),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App floatPanel="colour" />
+      </HostProvider>,
+    );
+    fireEvent.pointerEnter(await waitFor(() => el('colour.swatch.col_1')));
+    await waitFor(() => {
+      expect(counts).toHaveLength(1);
+    });
+    expect(el('colour.usage').textContent).toBe('Counting uses of Ink…');
+    act(() => {
+      h.event('project.opened', {});
+    });
+    expect(el('colour.usage').textContent).toBe('');
+    counts[0]?.(ok({ uses: [], pens: [], total: 0 }));
+    await settle();
+    expect(el('colour.usage').textContent).toBe('');
   });
 });
