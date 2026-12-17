@@ -13,6 +13,11 @@ shows the right picture whatever it kept):
   same revision of it and of the project.
 - `new project`: a new project in place of A, with shapes of its own.
 - `checkpoint`: changed, a checkpoint made before the change restored.
+- `held stroke` (Camera and Drawing view; Windows, a real press): B on the screen, at a higher revision than A; a brush stroke held
+  while an agent opens A, then let go (ruling G-49). The opening waits for the release, finds the stroke in B and is refused
+  (`project.unsavedChanges`): B stays open with one step more, and the view shows it.
+- `held stroke, saved`: the same with an opening that saves first. It goes through right after the release: A is open without a step,
+  and nothing of the stroke is left on the canvas, though its commit was answered at a revision A does not have.
 
 Judged: the Camera view against the final renderer's picture at 960 px, inside shapes, as scripts/c72b-effect-views.py
 does, with its bounds. The Drawing, Top and Side views, which the renderer does not draw, against themselves made again (another
@@ -29,9 +34,11 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -53,7 +60,9 @@ from mcp.types import ListRootsResult, Root  # noqa: E402
 
 CAMERA = "cameraView"
 VIEWS = (CAMERA, "drawingView", "topView", "sideView")
-CASES = ("reopened", "reopened with effects", "same steps", "new project", "checkpoint")
+CASES = ("reopened", "reopened with effects", "same steps", "new project", "checkpoint", "held stroke", "held stroke, saved")
+#: The views a drawing tool draws in.
+STROKES = (CAMERA, "drawingView")
 WIDTH = 960
 FRAME = 4
 
@@ -80,7 +89,7 @@ def judge_self(view: bytes, again: bytes) -> dict:
     return {"pixels": int(off.size), "worst": int(off.max()), "over": int((off > 0).sum()), "bound": 0}
 
 
-async def session_run(endpoint: str, token: str, run, out: Path, work: Path, backend: str, view_ids: list, cases: list) -> list:
+async def session_run(endpoint: str, token: str, run, out: Path, work: Path, backend: str, view_ids: list, cases: list, port: int) -> list:
     rows: list = []
     async with contextlib.AsyncExitStack() as stack:
         client = await stack.enter_async_context(
@@ -206,6 +215,52 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
             (x0, y0), _ = (await summary(CAMERA))["cameraFrame"]
             return round(x0 * ratio), round(y0 * ratio)
 
+        async def held_open(view: str, row: dict, unsaved: str) -> bytes:
+            """A brush stroke held in the view of B while an agent opens A; let go. The view before the stroke."""
+            for i in range(4):
+                await change((-380 + 40 * i, 60, -300 + 40 * i, 200), 1 + i, None)
+            await save("B")
+            before = await rest(view)
+            await res("tool.active.set", {"toolId": "brush"})
+            await asyncio.sleep(0.6)
+            page = _load("c43d39reopen", "c43-d39-bindings.py").Cdp(port)
+            box = page.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]').getBoundingClientRect();"
+                          " return {x: b.x, y: b.y, w: b.width, h: b.height, dpr: window.devicePixelRatio || 1}; })()" % view)
+            cx, cy = box["x"] + box["w"] / 2, box["y"] + box["h"] / 2
+            path = [((cx - 90 + 15 * i) * box["dpr"], (cy + 10 * (i % 3)) * box["dpr"]) for i in range(13)]
+            start = (await res("edit.history.get", {}))["position"]
+            times: dict = {}
+            th = threading.Thread(target=e6.os_drag, args=(e2e.APP_PID["pid"], path, 0.6, 4.0, times))
+            th.start()
+            asked, opened = None, {}
+            while th.is_alive() and "error" not in times:
+                since = time.monotonic() - times["press"] if "press" in times else 0.0
+                if asked is None and since > 1.6:
+
+                    async def opening() -> dict:
+                        env = await rc(s, "project.open", {"path": str(work / "A.animpkg"), "onUnsaved": unsaved})
+                        job_id = (env.get("result") or {}).get("jobId")
+                        if env.get("status") == "ok" and job_id:
+                            got = await res("job.wait", {"jobId": job_id, "timeoutMs": 60000})
+                            got = got.get("record") or got
+                            env = {"status": got.get("state"), "error": got.get("error")}
+                        opened["at"] = time.monotonic()
+                        return env
+
+                    asked = asyncio.create_task(opening())
+                await asyncio.sleep(0.05)
+            th.join()
+            if asked is None:
+                raise RuntimeError(f"the stroke was not held: {times}")
+            env = await asked
+            row["opening"] = {"status": env.get("status"), "code": (env.get("error") or {}).get("code"),
+                              "secondsAfterTheRelease": round(opened["at"] - times["release"], 2)}
+            await asyncio.sleep(1.0)
+            project = (await res("app.state.get", {}))["project"]["path"]
+            row["shown"] = Path(project).stem
+            row["steps"] = (await res("edit.history.get", {}))["position"] - (start if row["shown"] == "B" else 0)
+            return before
+
         async def case(view: str, label: str) -> None:
             shown["view"] = view
             other = "drawingView" if view != "drawingView" else CAMERA
@@ -219,7 +274,11 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
                 await place()
             await rest(view)
             bound = views.BOUNDS["plain"]
-            if label.startswith("reopened"):
+            row: dict = {}
+            if label.startswith("held stroke"):
+                before = await held_open(view, row, "save" if label.endswith("saved") else "fail")
+                await setting()
+            elif label.startswith("reopened"):
                 fx = label.endswith("effects")
                 for i in range(4):
                     await change((-380 + 40 * i, 60, -300 + 40 * i, 200), 1 + i, ("colourTransform", {"multRed": 0.3, "flatten": False}) if fx and i == 0 else None)
@@ -249,7 +308,7 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
                 await res("checkpoint.restore", {"name": "before"})
                 await setting()
             name = f"{backend}-{view}-{label.replace(' ', '-')}"
-            row = {"name": f"{label}, {view} ({backend})", "file": name}
+            row = {"name": f"{label}, {view} ({backend})", "file": name, **row}
             after = await rest(view)
             if view == CAMERA:
                 at = await place()
@@ -273,6 +332,12 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
             row["ok"] = row["worst"] <= row["bound"] and row["pixels"] > 5000 and row["control"]["over"] > 200
             rows.append(row)
             run.check(row["ok"], row["name"], {k: row.get(k) for k in ("worst", "over", "bound", "control")})
+            if label.startswith("held stroke"):
+                want = ("A", 0, None) if label.endswith("saved") else ("B", 1, "project.unsavedChanges")
+                run.check((row["shown"], row["steps"], row["opening"]["code"]) == want, f"{row['name']}: the project, its new steps, the refusal",
+                          [row["shown"], row["steps"], row["opening"]])
+                run.check(row["opening"]["secondsAfterTheRelease"] >= 0, f"{row['name']}: the opening waited for the release", row["opening"])
+                print(f"note {row['name']}: the opening {row['opening']}, then {row['shown']} is open with {row['steps']} new steps", flush=True)
             run.check(row["backend"] == backend and not row["lastError"], f"{row['name']}: drawn by that back end, no error", [row["backend"], row["lastError"]])
             if label == "new project":
                 made.clear()
@@ -284,6 +349,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
         await save("A")
         for view in view_ids:
             for label in cases:
+                if label.startswith("held stroke") and view not in STROKES:
+                    continue
                 try:
                     await case(view, label)
                 except Exception as ex:  # noqa: BLE001 - a case that did not run is a failure with its reason
@@ -300,13 +367,16 @@ def one(app: str, out: Path, backend: str, run, view_ids: list, cases: list) -> 
     (user / "Settings" / "preferences.json").write_text(
         json.dumps({"format": "toontown-settings", "kind": "preferences", "formatVersion": "1.0", "data": seed}), encoding="utf-8")
     discovery = user / "discovery.json"
+    port = 9243 if backend == "webgl2" else 9244
+    env = {**os.environ, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={port}",
+           "WEBVIEW2_USER_DATA_FOLDER": str(user / "webview2")}
     with open(user / "app.log", "ab") as log:
         proc = subprocess.Popen([app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery),
-                                 "--canvas-backend", backend], stdout=log, stderr=subprocess.STDOUT)
+                                 "--canvas-backend", backend], stdout=log, stderr=subprocess.STDOUT, env=env)
         e2e.APP_PID["pid"] = proc.pid
         try:
             d = e2e.wait_discovery(discovery, proc)
-            return asyncio.run(session_run(d["endpoint"], d["token"], run, out, user / "work", backend, view_ids, cases))
+            return asyncio.run(session_run(d["endpoint"], d["token"], run, out, user / "work", backend, view_ids, cases, port))
         finally:
             e2e.stop(proc)
 
@@ -330,6 +400,8 @@ def main() -> int:
     run = e2e.Run(out)
     rows: list = []
     started = time.monotonic()
+    if sys.platform == "win32":
+        e6.dpi_aware()
     for backend in picked["--backend"]:
         try:
             rows += one(app, out, backend, run, picked["--view"], picked["--case"])
@@ -337,7 +409,7 @@ def main() -> int:
             while isinstance(ex, BaseExceptionGroup):
                 ex = ex.exceptions[0]
             run.check(False, f"the {backend} session ran", repr(ex))
-    want = len(picked["--backend"]) * len(picked["--view"]) * len(picked["--case"])
+    want = len(picked["--backend"]) * sum(1 for v in picked["--view"] for c in picked["--case"] if not c.startswith("held stroke") or v in STROKES)
     run.check(len(rows) == want, f"{want} rows ran", len(rows))
     manifest = {"kind": "toontown.c72b.reopen-views", "platform": sys.platform, "backends": picked["--backend"],
                 "seconds": round(time.monotonic() - started, 1), "rows": len(rows), "failures": run.failures}

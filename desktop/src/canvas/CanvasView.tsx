@@ -882,6 +882,12 @@ export function CanvasView({
         );
         model = new CanvasModel(viewId, engine, textures, { now: () => performance.now() });
         model.setGeneration(engine.generation());
+        // The first answer of another project (ruling G-47 item 1): what is held or waited for is the old one's.
+        model.onProject = () => {
+          dropGestures();
+          life.leave();
+          effects.forget();
+        };
         {
           // F-75 (design note 4 §8.5): the window's commit, undo and redo bring this view's scene back in their trip.
           const own = model;
@@ -899,11 +905,6 @@ export function CanvasView({
           });
         }
         if (metrics) {
-          model.onProject = () => {
-            dropGestures();
-            life.leave();
-            effects.forget();
-          };
           model.onLoaded = (key, bytes, ms) => {
             metrics.load(key, bytes, ms);
             metrics.keyStage('loaded', performance.now());
