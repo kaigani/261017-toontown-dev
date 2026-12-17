@@ -296,6 +296,7 @@ fn b15_wrap_and_collapsed_regions() {
             b.area = area;
             b.max_particles = 7;
             let mut sim = Simulation::new(Arc::new(b));
+            sim.step(); // Check after the first simulated step as well as at birth.
             for _ in 0..100 {
                 sim.step();
                 assert_eq!(sim.count(), 7);
@@ -431,6 +432,21 @@ fn b21_all_presets_one_step_and_user_roundtrip() {
 
 // Build a folder from committed raw JSON bytes. Neither the model serializer nor
 // the package writer is used to create hostile inputs.
+fn raw_bytes(value: &Value) -> Vec<u8> {
+    let mut ascii = String::new();
+    for c in serde_json::to_string(value).unwrap().chars() {
+        if c.is_ascii() {
+            ascii.push(c);
+        } else {
+            let mut units = [0_u16; 2];
+            for unit in c.encode_utf16(&mut units) {
+                ascii.push_str(&format!("\\u{unit:04x}"));
+            }
+        }
+    }
+    ascii.into_bytes()
+}
+
 fn raw_folder(root: &std::path::Path) -> (std::path::PathBuf, String) {
     use std::collections::BTreeMap;
     fn read(p: &std::path::Path) -> Value {
@@ -439,7 +455,7 @@ fn raw_folder(root: &std::path::Path) -> (std::path::PathBuf, String) {
     fn put(root: &std::path::Path, name: &str, value: &Value) {
         let p = root.join(name);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
-        std::fs::write(p, serde_json::to_vec(value).unwrap()).unwrap();
+        std::fs::write(p, raw_bytes(value)).unwrap();
     }
     let source = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../model/tests/golden/sample");
     std::fs::create_dir_all(root).unwrap();
@@ -499,7 +515,7 @@ fn b22_unknown_type_without_extra_members() {
     assert!(baseline.doc.element(&tt_model::Id::parse(&id).unwrap()).is_some());
     let mut v: Value = serde_json::from_slice(&std::fs::read(&entry).unwrap()).unwrap();
     v["blocks"][0]["particleType"] = json!("lava");
-    std::fs::write(&entry, serde_json::to_vec(&v).unwrap()).unwrap();
+    std::fs::write(&entry, raw_bytes(&v)).unwrap();
     let h = c13_support::spawn(&d.join("user"));
     c13_support::job_ok(&h, "project.open", json!({"path":folder}));
     assert_eq!(ok(&h, "fx.block.get", json!({"effectId":id,"frame":1}))["type"], "lava");
@@ -519,7 +535,7 @@ fn b22_unknown_type_preserved_and_replaced() {
     v["blocks"][0]["particleType"] = json!("lava");
     v["blocks"][0]["reviewUnknown"] = json!({"keep":[1,"two",{"three":true}]});
     v["blocks"][0]["static"]["maxParticles"] = json!(17);
-    std::fs::write(&entry, serde_json::to_vec(&v).unwrap()).unwrap();
+    std::fs::write(&entry, raw_bytes(&v)).unwrap();
     let h = c13_support::spawn(&d.join("user"));
     c13_support::job_ok(&h, "project.open", json!({"path":folder}));
     let b = ok(&h, "fx.block.get", json!({"effectId":id,"frame":1}));
@@ -574,7 +590,7 @@ fn b23_hostile_block_files_are_named_and_bounded() {
             "missingSprites" => v["blocks"][0]["spriteSetId"] = json!("builtin.sprites.missing"),
             _ => v["blocks"][0]["seed"] = json!(4294967296_u64),
         }
-        std::fs::write(&entry, serde_json::to_vec(&v).unwrap()).unwrap();
+        std::fs::write(&entry, raw_bytes(&v)).unwrap();
         let start = Instant::now();
         let result = tt_persist::load(&folder, &Default::default());
         assert!(start.elapsed() < Duration::from_secs(5), "{case}: {:?}", start.elapsed());
@@ -751,15 +767,18 @@ fn b24_worst_block_and_complex_sprite_leave_queries_responsive() {
     }
     node["strokes"] = json!(strokes);
     value["nodes"] = json!([node]);
-    std::fs::write(&drawing, serde_json::to_vec(&value).unwrap()).unwrap();
+    std::fs::write(&drawing, raw_bytes(&value)).unwrap();
     let mut value: Value = serde_json::from_slice(&std::fs::read(&entry).unwrap()).unwrap();
     value["blocks"][0]["static"]["simulationStart"] = json!(-998);
     value["blocks"][0]["static"]["maxParticles"] = json!(3000);
     value["blocks"][0]["dynamic"]["intensity"] = json!({"value":999});
     value["blocks"][0]["dynamic"]["scale"] = json!({"value":199});
-    std::fs::write(&entry, serde_json::to_vec(&value).unwrap()).unwrap();
+    std::fs::write(&entry, raw_bytes(&value)).unwrap();
     let h = c13_support::spawn(&d.join("user"));
     c13_support::job_ok(&h, "project.open", json!({"path":folder}));
+    let doc = h.snapshot().unwrap().unwrap();
+    let drawing_id = tt_model::Id::parse("dr_01K742SG0KKMCAP9X1E6Z5P4SW").unwrap();
+    assert_eq!(doc.drawing(&drawing_id).unwrap().nodes()[0].strokes().as_ref().unwrap().len(), 2000);
     ok(&h, "fx.paramElement.add", json!({"effectId":id,"slot":"sprites","elementIds":[el("Bob")]}));
     for (command, args) in [
         ("fx.particles.get", json!({"effectId":id,"frame":1})),

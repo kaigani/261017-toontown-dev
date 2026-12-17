@@ -288,6 +288,53 @@ fn a09_duplicate_keeps_seed_and_is_independent() {
 }
 
 #[test]
+fn a09_whole_element_clipboard_keeps_seed() {
+    let h = fixture();
+    let id = made(&h);
+    let want = snapshot(&h, &id, 60);
+    ok(&h, "cell.clipboard.set", json!({"elementIds":[id],"wholeElements":true}));
+    let r = ok(&h, "cell.clipboard.apply", json!({"elementId":id,"frame":7}));
+    let copy = r["elementIds"][0].as_str().unwrap();
+    assert_eq!(blocks(&h, copy)[0]["seed"], 73);
+    assert_eq!(snapshot(&h, copy, 60), want);
+    set(&h, copy, 7, json!({"scale":31}));
+    assert_eq!(snapshot(&h, &id, 60), want);
+}
+
+#[test]
+fn a05_keyed_speeds_push_both_directions() {
+    let h = fixture();
+    let id = made(&h);
+    for keyed in [false, true] {
+        if keyed {
+            ok(&h, "fx.keyframe.add", json!({"effectId":id,"frame":7}));
+        }
+        set(&h, &id, 7, json!({"speedMin":3,"speedMax":8}));
+        set(&h, &id, 20, json!({"speedMin":12}));
+        assert_eq!(
+            (values(&h, &id, 20)["speedMin"].clone(), values(&h, &id, 20)["speedMax"].clone()),
+            (json!(12.0), json!(12.0))
+        );
+        set(&h, &id, 20, json!({"speedMax":2}));
+        assert_eq!(
+            (values(&h, &id, 20)["speedMin"].clone(), values(&h, &id, 20)["speedMax"].clone()),
+            (json!(2.0), json!(2.0))
+        );
+    }
+}
+
+#[test]
+fn a04_first_frame_moves_simulation_start_with_it() {
+    let h = fixture();
+    let id = made(&h);
+    let bid = blocks(&h, &id)[0]["id"].clone();
+    ok(&h, "fx.block.set", json!({"blockId":bid,"values":{"firstFrame":3}}));
+    let now = blocks(&h, &id);
+    assert_eq!(now[0]["static"]["firstFrame"], 3);
+    assert_eq!(now[0]["static"]["simulationStart"], 3);
+}
+
+#[test]
 fn a10_seeded_walk_with_reopen() {
     let d = c13_support::tmp();
     let h = c13_support::spawn(&d);
