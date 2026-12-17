@@ -1,7 +1,7 @@
 //! Magic (06 §3.8.5): glitter, bubbles, and stars that radiate, spin or circle.
 
 use super::Constant;
-use super::common::{GRAVITY_ABOUT, SPREAD_ABOUT, UP, aged, constant, ends, every, speed, thrown, wind};
+use super::common::{GRAVITY_ABOUT, SPREAD_ABOUT, UP, aged, constant, ends, every, speed, thrown, wind, within};
 use crate::actions::{Action, Particle};
 use crate::domain::{Domain, V3, add, scale};
 use crate::engine::{Rule, Source, Step};
@@ -102,10 +102,11 @@ fn star_actions(s: &Step) -> Vec<Action> {
     ends(s, 0, false, true).into()
 }
 
-/// The orbit's two half axes: across the region, and into its depth leaning up.
+/// The orbit's two half axes: across the region, and into its depth leaning up, no higher than the region.
 fn axes(s: &Step) -> (V3, V3) {
-    let [w, _, d] = s.block.area;
-    ([w * 0.45, 0.0, 0.0], [0.0, d * 0.45 * LEAN, d * 0.45])
+    let [w, h, d] = s.block.area;
+    let up = d * 0.45 * LEAN;
+    ([w * 0.45, 0.0, 0.0], [0.0, up * within(h, up), d * 0.45])
 }
 
 /// On the ellipse around the middle, a little inside or above it.
