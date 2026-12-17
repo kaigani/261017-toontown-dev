@@ -1,0 +1,2825 @@
+{
+  "types": [
+    {
+      "type": "skeleton",
+      "displayName": "Skeleton",
+      "flags": {
+        "compositing": false,
+        "transform": true,
+        "loopable": true,
+        "sequenced": false,
+        "animatable": false
+      },
+      "slots": [
+        "bones",
+        "skin"
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "particleTypes": null
+    },
+    {
+      "type": "colourTransform",
+      "displayName": "Colour Transform",
+      "flags": {
+        "compositing": false,
+        "transform": false,
+        "loopable": true,
+        "sequenced": false,
+        "animatable": true
+      },
+      "slots": [],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "multRed": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 1.0,
+            "animatable": true,
+            "description": "Factor of the red channel."
+          },
+          "multGreen": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 1.0,
+            "animatable": true,
+            "description": "Factor of the green channel."
+          },
+          "multBlue": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 1.0,
+            "animatable": true,
+            "description": "Factor of the blue channel."
+          },
+          "multAlpha": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 1.0,
+            "animatable": true,
+            "description": "Factor of the opacity."
+          },
+          "addRed": {
+            "type": "integer",
+            "minimum": -255,
+            "maximum": 255,
+            "default": 0,
+            "animatable": true,
+            "description": "Added to red after the factor."
+          },
+          "addGreen": {
+            "type": "integer",
+            "minimum": -255,
+            "maximum": 255,
+            "default": 0,
+            "animatable": true,
+            "description": "Added to green after the factor."
+          },
+          "addBlue": {
+            "type": "integer",
+            "minimum": -255,
+            "maximum": 255,
+            "default": 0,
+            "animatable": true,
+            "description": "Added to blue after the factor."
+          },
+          "addAlpha": {
+            "type": "integer",
+            "minimum": -255,
+            "maximum": 255,
+            "default": 0,
+            "animatable": true,
+            "description": "Added to the opacity after the factor."
+          },
+          "flatten": {
+            "type": "boolean",
+            "default": false,
+            "animatable": false,
+            "description": "Make one picture of the elements first, then change that."
+          }
+        }
+      },
+      "particleTypes": null
+    },
+    {
+      "type": "clipping",
+      "displayName": "Clipping",
+      "flags": {
+        "compositing": true,
+        "transform": false,
+        "loopable": true,
+        "sequenced": false,
+        "animatable": false
+      },
+      "slots": [
+        "mask"
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inverted": {
+            "type": "boolean",
+            "default": false,
+            "animatable": false,
+            "description": "Show the elements outside the mask instead of inside it."
+          }
+        }
+      },
+      "particleTypes": null
+    },
+    {
+      "type": "dropShadow",
+      "displayName": "Drop Shadow",
+      "flags": {
+        "compositing": false,
+        "transform": false,
+        "loopable": true,
+        "sequenced": false,
+        "animatable": false
+      },
+      "slots": [],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "parentColourTransformMode": {
+            "enum": [
+              "drawingsOnly",
+              "drawingsAndShadow",
+              "shadowOnly"
+            ],
+            "default": "drawingsOnly",
+            "animatable": false,
+            "description": "What a Colour Transform above the effect changes."
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+            "default": "#000000FF",
+            "animatable": false,
+            "description": "The shadow's colour; its alpha is ignored."
+          },
+          "opacity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "unit": "percent",
+            "default": 50,
+            "animatable": false,
+            "description": "The shadow's opacity."
+          },
+          "hideElements": {
+            "type": "boolean",
+            "default": false,
+            "animatable": false,
+            "description": "Draw the shadow without the elements."
+          },
+          "transform": {
+            "type": "object",
+            "required": [
+              "xAxis",
+              "yAxis",
+              "origin"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "xAxis": {
+                "type": "object",
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  }
+                }
+              },
+              "yAxis": {
+                "type": "object",
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  }
+                }
+              },
+              "origin": {
+                "type": "object",
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  }
+                }
+              }
+            },
+            "unit": "fields",
+            "default": {
+              "xAxis": {
+                "x": 1.0,
+                "y": 0.0
+              },
+              "yAxis": {
+                "x": 0.0,
+                "y": 1.0
+              },
+              "origin": {
+                "x": 0.2,
+                "y": -0.2
+              }
+            },
+            "animatable": false,
+            "description": "The shadow's place, scale and skew in the effect's space."
+          }
+        }
+      },
+      "particleTypes": null
+    },
+    {
+      "type": "blur",
+      "displayName": "Blur",
+      "flags": {
+        "compositing": true,
+        "transform": false,
+        "loopable": true,
+        "sequenced": false,
+        "animatable": true
+      },
+      "slots": [],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "radial": {
+            "type": "boolean",
+            "default": true,
+            "animatable": false,
+            "description": "Blur alike in all directions (off: along the angle)."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "unit": "pixels",
+            "default": 4.0,
+            "animatable": true,
+            "description": "Strength, in pixels of the full output size."
+          },
+          "angle": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 360.0,
+            "unit": "degrees",
+            "default": 0.0,
+            "animatable": true,
+            "description": "Direction when not radial: 0 east, counter-clockwise."
+          }
+        }
+      },
+      "particleTypes": null
+    },
+    {
+      "type": "shake",
+      "displayName": "Shake",
+      "flags": {
+        "compositing": false,
+        "transform": true,
+        "loopable": true,
+        "sequenced": false,
+        "animatable": true
+      },
+      "slots": [],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y",
+              "xy",
+              "z",
+              "xyz"
+            ],
+            "default": "xy",
+            "animatable": false,
+            "description": "The directions the elements move in."
+          },
+          "waveTime": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999,
+            "unit": "frames",
+            "default": 4,
+            "animatable": false,
+            "description": "Frames of one full swing."
+          },
+          "decayHalfLifeFrames": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 999.0,
+            "unit": "frames",
+            "default": 6.0,
+            "animatable": false,
+            "description": "Frames until the swing is half as wide."
+          },
+          "amplitude": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "unit": "fields",
+            "default": 0.5,
+            "animatable": true,
+            "description": "Widest displacement; each keyframe is a new jolt."
+          }
+        }
+      },
+      "particleTypes": null
+    },
+    {
+      "type": "natureParticles",
+      "displayName": "Natural-phenomena Particles",
+      "flags": {
+        "compositing": false,
+        "transform": false,
+        "loopable": false,
+        "sequenced": true,
+        "animatable": true
+      },
+      "slots": [
+        "sprites"
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "particleTypes": [
+        {
+          "type": "rain",
+          "maxParticles": 3000,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 1500,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": -1,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": false,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 600.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 0.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 30.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 28.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 36.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": -1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.rain.streaks",
+            "builtin.sprites.rain.drops",
+            "builtin.sprites.rain.ink",
+            "builtin.sprites.rain.neon",
+            "builtin.sprites.falling.stars",
+            "builtin.sprites.falling.petals",
+            "builtin.sprites.falling.leaves",
+            "builtin.sprites.falling.sweets",
+            "builtin.sprites.falling.coins",
+            "builtin.sprites.falling.confetti",
+            "builtin.sprites.falling.hearts",
+            "builtin.sprites.falling.lights"
+          ],
+          "constants": [
+            {
+              "name": "gravity",
+              "value": 1.2,
+              "about": "added to the fall each frame, units a frame"
+            },
+            {
+              "name": "terminalSpeed",
+              "value": 42.0,
+              "about": "the fastest fall, units a frame; one born faster keeps its speed"
+            }
+          ]
+        },
+        {
+          "type": "snow",
+          "maxParticles": 3000,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 1500,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": -1,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 600.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 170.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 5.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 3.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 6.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": -1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.snow.flakes",
+            "builtin.sprites.snow.soft",
+            "builtin.sprites.snow.cartoon",
+            "builtin.sprites.falling.stars",
+            "builtin.sprites.falling.petals",
+            "builtin.sprites.falling.leaves",
+            "builtin.sprites.falling.sweets",
+            "builtin.sprites.falling.coins",
+            "builtin.sprites.falling.confetti",
+            "builtin.sprites.falling.hearts",
+            "builtin.sprites.falling.lights"
+          ],
+          "constants": [
+            {
+              "name": "swaySpeed",
+              "value": 1.2,
+              "about": "the fastest sideways swing, units a frame"
+            },
+            {
+              "name": "swayFrames",
+              "value": 40.0,
+              "about": "frames of one swing"
+            }
+          ]
+        },
+        {
+          "type": "hail",
+          "maxParticles": 3000,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 800,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": -1,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 600.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 170.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 10.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 35.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 24.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 32.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": -1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.hail.stones",
+            "builtin.sprites.snow.cartoon",
+            "builtin.sprites.hail.ice",
+            "builtin.sprites.falling.stars",
+            "builtin.sprites.falling.petals",
+            "builtin.sprites.falling.leaves",
+            "builtin.sprites.falling.sweets",
+            "builtin.sprites.falling.coins",
+            "builtin.sprites.falling.confetti",
+            "builtin.sprites.falling.hearts",
+            "builtin.sprites.falling.lights"
+          ],
+          "constants": [
+            {
+              "name": "gravity",
+              "value": 1.2,
+              "about": "added to the fall each frame, units a frame"
+            },
+            {
+              "name": "terminalSpeed",
+              "value": 48.0,
+              "about": "the fastest fall, units a frame; one born faster keeps its speed"
+            },
+            {
+              "name": "friction",
+              "value": 0.3,
+              "about": "the part of its sideways speed a bounce takes"
+            }
+          ]
+        },
+        {
+          "type": "fog",
+          "maxParticles": 50,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "default": 30,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": -1,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": false,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1700.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 700.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 400.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 100.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 2.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 1.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 3.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.drift.fog",
+            "builtin.sprites.drift.steam",
+            "builtin.sprites.drift.smoke",
+            "builtin.sprites.drift.glow",
+            "builtin.sprites.drift.rays",
+            "builtin.sprites.drift.forest",
+            "builtin.sprites.drift.bushes",
+            "builtin.sprites.cloud.wisps"
+          ],
+          "constants": [
+            {
+              "name": "openingFrames",
+              "value": 24.0,
+              "about": "frames' worth of intensity born at once at the start of the simulation"
+            },
+            {
+              "name": "overhang",
+              "value": 320.0,
+              "about": "units past the region's sides at which a sprite enters again on the other side"
+            }
+          ]
+        },
+        {
+          "type": "cloud",
+          "maxParticles": 50,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "default": 14,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": -1,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": false,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1700.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1100.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 400.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 650.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 1.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 1.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 2.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.cloud.fair",
+            "builtin.sprites.drift.fog",
+            "builtin.sprites.drift.steam",
+            "builtin.sprites.drift.smoke",
+            "builtin.sprites.drift.glow",
+            "builtin.sprites.drift.rays",
+            "builtin.sprites.drift.forest",
+            "builtin.sprites.drift.bushes",
+            "builtin.sprites.cloud.storm",
+            "builtin.sprites.cloud.wisps"
+          ],
+          "constants": [
+            {
+              "name": "openingFrames",
+              "value": 24.0,
+              "about": "frames' worth of intensity born at once at the start of the simulation"
+            },
+            {
+              "name": "overhang",
+              "value": 320.0,
+              "about": "units past the region's sides at which a sprite enters again on the other side"
+            }
+          ]
+        },
+        {
+          "type": "eruption",
+          "maxParticles": 3000,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 1200,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": 96,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 170.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 12.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 30.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 26.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 38.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.eruption.lava",
+            "builtin.sprites.falling.stars",
+            "builtin.sprites.falling.petals",
+            "builtin.sprites.falling.leaves",
+            "builtin.sprites.falling.sweets",
+            "builtin.sprites.falling.coins",
+            "builtin.sprites.falling.confetti",
+            "builtin.sprites.falling.hearts",
+            "builtin.sprites.falling.lights",
+            "builtin.sprites.eruption.rock",
+            "builtin.sprites.eruption.geyser",
+            "builtin.sprites.fire.smoke",
+            "builtin.sprites.fire.sparks"
+          ],
+          "constants": [
+            {
+              "name": "gravity",
+              "value": 1.2,
+              "about": "added to the fall each frame, units a frame"
+            },
+            {
+              "name": "spread",
+              "value": 16.0,
+              "about": "the half angle, in degrees, a direction of full strength throws them within"
+            },
+            {
+              "name": "friction",
+              "value": 0.35,
+              "about": "the part of its speed along the floor a bounce takes"
+            },
+            {
+              "name": "sourceRadius",
+              "value": 0.03,
+              "about": "the radius of the place they come from, in parts of the region's width"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "actionParticles",
+      "displayName": "Action Particles",
+      "flags": {
+        "compositing": false,
+        "transform": false,
+        "loopable": false,
+        "sequenced": true,
+        "animatable": true
+      },
+      "slots": [
+        "sprites"
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "particleTypes": [
+        {
+          "type": "shatter",
+          "maxParticles": 3000,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 160,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": -1,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 170.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 1.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 25.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 6.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 18.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.shatter.masonry",
+            "builtin.sprites.shatter.glass",
+            "builtin.sprites.shatter.ceramic"
+          ],
+          "constants": [
+            {
+              "name": "gravity",
+              "value": 1.0,
+              "about": "added to the fall each frame, units a frame"
+            },
+            {
+              "name": "friction",
+              "value": 0.4,
+              "about": "the part of its speed along the floor a bounce takes"
+            },
+            {
+              "name": "farShare",
+              "value": 0.45,
+              "about": "the part of its speed a piece at the region's edge flies at"
+            }
+          ]
+        },
+        {
+          "type": "magic",
+          "maxParticles": 3000,
+          "variants": [
+            "glitter",
+            "bubbles",
+            "radiatingStars",
+            "spinningStars",
+            "circlingStars"
+          ],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 600,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": 48,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 400.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 0.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 5.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 2.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 5.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": -1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.magic.glitter",
+            "builtin.sprites.falling.stars",
+            "builtin.sprites.falling.hearts",
+            "builtin.sprites.falling.lights",
+            "builtin.sprites.magic.bubbles",
+            "builtin.sprites.magic.stars",
+            "builtin.sprites.celestial.light"
+          ],
+          "constants": [
+            {
+              "name": "gravity",
+              "value": 0.08,
+              "about": "added to the fall each frame, units a frame"
+            },
+            {
+              "name": "twinkleFrames",
+              "value": 14.0,
+              "about": "frames of one twinkle"
+            }
+          ]
+        },
+        {
+          "type": "explosion",
+          "maxParticles": 3000,
+          "variants": [
+            "blast",
+            "electricSparks",
+            "fireworks"
+          ],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 800,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": 30,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1600.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 170.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 6.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 20.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 12.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 36.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.explosion.blast",
+            "builtin.sprites.falling.confetti",
+            "builtin.sprites.eruption.rock",
+            "builtin.sprites.explosion.electric",
+            "builtin.sprites.explosion.fireworks",
+            "builtin.sprites.fire.smoke",
+            "builtin.sprites.fire.sparks"
+          ],
+          "constants": [
+            {
+              "name": "openingFrames",
+              "value": 24.0,
+              "about": "frames' worth of intensity born at once at the start of the simulation"
+            },
+            {
+              "name": "debrisShare",
+              "value": 0.5,
+              "about": "the part of the births that is debris; the rest is smoke"
+            },
+            {
+              "name": "gravity",
+              "value": 0.9,
+              "about": "added to the fall of debris each frame, units a frame"
+            },
+            {
+              "name": "drag",
+              "value": 0.86,
+              "about": "the part of its speed smoke keeps each frame"
+            },
+            {
+              "name": "growth",
+              "value": 1.04,
+              "about": "the factor smoke grows by each frame"
+            },
+            {
+              "name": "spread",
+              "value": 40.0,
+              "about": "the half angle, in degrees, a direction of full strength throws them within"
+            }
+          ]
+        },
+        {
+          "type": "splash",
+          "maxParticles": 3000,
+          "variants": [],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 600,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": 48,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1400.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 260.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 12.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 10.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 12.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 24.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.splash.water",
+            "builtin.sprites.rain.drops",
+            "builtin.sprites.eruption.geyser",
+            "builtin.sprites.splash.slime",
+            "builtin.sprites.splash.mud"
+          ],
+          "constants": [
+            {
+              "name": "gravity",
+              "value": 1.2,
+              "about": "added to the fall each frame, units a frame"
+            },
+            {
+              "name": "spread",
+              "value": 42.0,
+              "about": "the half angle, in degrees, a direction of full strength throws them within"
+            },
+            {
+              "name": "sourceRadius",
+              "value": 0.03,
+              "about": "the radius of the place they come from, in parts of the region's width"
+            }
+          ]
+        },
+        {
+          "type": "fire",
+          "maxParticles": 3000,
+          "variants": [
+            "flame",
+            "smoke",
+            "sparks"
+          ],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 500,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": 30,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 420.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 120.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 220.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 7.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 8.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 15.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 1000.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.fire.flames",
+            "builtin.sprites.explosion.electric",
+            "builtin.sprites.fire.smoke",
+            "builtin.sprites.fire.sparks"
+          ],
+          "constants": [
+            {
+              "name": "shrink",
+              "value": 0.965,
+              "about": "the factor a flame shrinks by each frame"
+            },
+            {
+              "name": "swaySpeed",
+              "value": 1.2,
+              "about": "the fastest sideways swing, units a frame"
+            },
+            {
+              "name": "swayFrames",
+              "value": 18.0,
+              "about": "frames of one swing"
+            }
+          ]
+        },
+        {
+          "type": "celestial",
+          "maxParticles": 3000,
+          "variants": [
+            "fireBurst",
+            "lightBurst",
+            "meteorRain"
+          ],
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "enum": [
+                  "transparent",
+                  "darkSkyGradient",
+                  "lightSkyGradient"
+                ],
+                "default": "transparent",
+                "animatable": false,
+                "description": "A sky over the whole frame behind the particles."
+              },
+              "simulationStart": {
+                "type": "integer",
+                "minimum": -998,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame simulated: up to 999 before the first one shown."
+              },
+              "firstFrame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "First frame shown."
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "unit": "frames",
+                "animatable": false,
+                "description": "Frames shown; the blocks after it move."
+              },
+              "maxParticles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 600,
+                "animatable": false,
+                "description": "The most particles alive at once; births beyond it are lost."
+              },
+              "lifetimeFrames": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 512,
+                "unit": "frames",
+                "default": 36,
+                "animatable": false,
+                "description": "The age a particle may reach; -1: any."
+              },
+              "fade": {
+                "type": "boolean",
+                "default": true,
+                "animatable": false,
+                "description": "Particles fade as they near that age and after landing."
+              },
+              "areaWidth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1400.0,
+                "animatable": false,
+                "description": "Width of the region."
+              },
+              "areaHeight": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1200.0,
+                "animatable": false,
+                "description": "Height of the region, from the effect's origin up."
+              },
+              "areaDepth": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 1400.0,
+                "animatable": false,
+                "description": "Depth of the region."
+              },
+              "floorLevel": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1999.0,
+                "unit": "particleUnits",
+                "default": 0.0,
+                "animatable": false,
+                "description": "Height of the floor above the region's bottom."
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 999.0,
+                "default": 4.0,
+                "animatable": true,
+                "description": "Particles born a frame."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "percent",
+                "default": 100.0,
+                "animatable": true,
+                "description": "Sprite size."
+              },
+              "bounciness": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 99.0,
+                "unit": "percent",
+                "default": 0.0,
+                "animatable": true,
+                "description": "The part of the speed a bounce keeps."
+              },
+              "speedMin": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 10.0,
+                "animatable": true,
+                "description": "Least speed at birth."
+              },
+              "speedMax": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 199.0,
+                "unit": "particleUnitsPerFrame",
+                "default": 32.0,
+                "animatable": true,
+                "description": "Greatest speed at birth."
+              },
+              "directionEW": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: east."
+              },
+              "directionNS": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: up."
+              },
+              "directionFB": {
+                "type": "number",
+                "minimum": -1000.0,
+                "maximum": 1000.0,
+                "default": 0.0,
+                "animatable": true,
+                "description": "Direction of emission and wind: towards the camera."
+              }
+            }
+          },
+          "spriteSets": [
+            "builtin.sprites.celestial.fire",
+            "builtin.sprites.falling.lights",
+            "builtin.sprites.magic.stars",
+            "builtin.sprites.explosion.fireworks",
+            "builtin.sprites.celestial.light",
+            "builtin.sprites.celestial.meteors"
+          ],
+          "constants": [
+            {
+              "name": "openingFrames",
+              "value": 24.0,
+              "about": "frames' worth of intensity born at once at the start of the simulation"
+            },
+            {
+              "name": "drag",
+              "value": 0.95,
+              "about": "the part of its speed a particle keeps each frame"
+            },
+            {
+              "name": "spread",
+              "value": 30.0,
+              "about": "the half angle, in degrees, a direction of full strength throws them within"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

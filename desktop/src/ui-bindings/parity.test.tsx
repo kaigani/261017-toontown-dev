@@ -1705,10 +1705,10 @@ async function surfaces(): Promise<Surface[]> {
   // M7 C7.2b (design note 5 §5): an effect's page for each type, with the kernel's own facts of the type, and under Shake
   // the presets with their two menus and the dialogs that ask for a name.
   const effectTypes = (
-    readJson('crates/registry/src/example-results.json') as {
-      'fx.types.list': [{ result: { types: { type: string; paramsSchema: EffectSchema }[] } }];
+    readJson('desktop/src/test-support/effect-types.json') as {
+      types: { type: string; paramsSchema: EffectSchema }[];
     }
-  )['fx.types.list'][0].result.types;
+  ).types;
   for (const type of ['colourTransform', 'clipping', 'dropShadow', 'blur', 'shake']) {
     const facts = effectTypes.find((t) => t.type === type);
     if (!facts) throw new Error(`no facts of ${type}`);

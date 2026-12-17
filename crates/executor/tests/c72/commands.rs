@@ -608,3 +608,17 @@ fn a_preset_file_that_does_not_all_read_is_kept_before_it_is_written() {
     drop(h);
     let _ = std::fs::remove_dir_all(d);
 }
+
+/// The window's tests draw an effect's page from the kernel's own facts of its type: `effect-types.json` is the answer of
+/// `fx.types.list`, whole. `TT_UPDATE_GOLDEN=1 cargo test -p tt-executor --test c72_effects facts` records it again.
+#[test]
+fn the_windows_tests_have_the_kernels_facts_of_each_type() {
+    let file =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../desktop/src/test-support/effect-types.json");
+    let now = serde_json::to_string_pretty(&ok(&fixture(), "fx.types.list", json!({}))).unwrap() + "\n";
+    if std::env::var("TT_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
+        std::fs::write(&file, &now).unwrap();
+    }
+    let kept = std::fs::read_to_string(&file).unwrap_or_default().replace("\r\n", "\n");
+    assert!(kept == now, "effect-types.json is not the kernel's answer");
+}
