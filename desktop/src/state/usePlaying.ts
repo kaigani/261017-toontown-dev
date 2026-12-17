@@ -35,6 +35,8 @@ export function usePlaying(engine: EngineApi): boolean | null {
         )
           setPlaying(true);
         else if (e.name === 'playback.stopped') setPlaying(false);
+        // A state asked for in the project before is dropped with it.
+        else if (e.name === 'project.opened') reader.current();
       })
       .then((u) => {
         if (stopped) {

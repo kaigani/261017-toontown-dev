@@ -22,7 +22,13 @@ type Obj = Record<string, unknown>;
 const COMMAND = 'anim.camera.set';
 const PREFIX = 'properties.camera';
 /** Events after which the camera is read again. */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'element.state.changed',
+  'project.opened',
+  'project.closed',
+]);
 const FOV_MODES: readonly (readonly ['static' | 'dynamic', string])[] = [
   ['static', 'Static'],
   ['dynamic', 'Dynamic (the fov channel)'],

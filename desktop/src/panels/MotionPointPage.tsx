@@ -31,7 +31,13 @@ const PAGE_ACTIONS = [
   { id: 'next', label: 'Next', command: 'anim.path.point.select', relation: 'next' },
 ] as const;
 /** Events after which the points are read again (none of them comes per played frame). */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'edit.selection.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'edit.selection.changed',
+  'project.opened',
+  'project.closed',
+]);
 
 /** The scene views' path preview for a TCB drag (`null` ends it): `CanvasView` answers it in each scene view. */
 export const PATH_PREVIEW_EVENT = 'tt-path-preview';

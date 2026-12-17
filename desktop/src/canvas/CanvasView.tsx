@@ -985,7 +985,11 @@ export function CanvasView({
           timelinePlays = (event.payload as { playing?: unknown } | null)?.playing === true;
         // Another scene or project: its effects are not the picture's. The new project's revisions start anywhere.
         const project = event.name === 'project.opened' || event.name === 'project.closed';
-        if (project) model?.projectChanged();
+        if (project) {
+          model?.projectChanged();
+          // A mapping asked for in the project before is dropped with it.
+          refreshMapping();
+        }
         if (project || (event.name === 'app.state.changed' && changedScene(event.payload))) effects.forget();
         if (event.name === 'workspace.changed') {
           requestAnimationFrame(() => {

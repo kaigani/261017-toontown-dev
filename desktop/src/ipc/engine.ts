@@ -3,6 +3,7 @@
 //
 // Every value crosses as JSON text (ADR-0012). Command parameters are validated against the generated schemas
 // before they are sent and every answer is validated as a command envelope, so UI code only ever sees checked data.
+import { projectLeft } from '../state/readGate';
 import { isAvailability, type Availability, type CommandRef } from '../shell/availability';
 import { COMMAND_DEFS, COMMAND_INDEX } from './generated/commands';
 import type { Defs, Schema } from './schema';
@@ -552,6 +553,8 @@ export function createEngineApi(transport: HostTransport): EngineApi {
   const invoke = async (command: string, args: unknown): Promise<unknown> =>
     transport.invoke(command, { json: stringifyWireJson(args) });
   let generation = 0;
+  /** The last notice of a project opened or closed that was heard: its generation and number. */
+  let leftAt = '';
   // F-75 (design note 4 §8.5): the open canvas views, asked in the window's commit trip.
   const sceneViews = new Map<string, SceneTripView>();
   const sceneAsks = (command: string, sentAt: number): Record<string, unknown>[] =>
@@ -933,6 +936,13 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       return transport.invokeBinary('canvas_picture', { json: stringifyWireJson(request) });
     },
     onEvent(handler) {
+      // Each listener is told of every event; the notice counts once, at the first of them.
+      const left = (seq: number, g: unknown) => {
+        const notice = `${typeof g === 'number' ? String(g) : ''}/${String(seq)}`;
+        if (notice === leftAt) return;
+        leftAt = notice;
+        projectLeft();
+      };
       return transport.listen(ENGINE_EVENT, (payload) => {
         try {
           const v = decode(payload);
@@ -940,6 +950,7 @@ export function createEngineApi(transport: HostTransport): EngineApi {
           const o = v as Record<string, unknown>;
           if (typeof o['seq'] !== 'number' || typeof o['name'] !== 'string') return;
           const g = o['generation'];
+          if (o['name'] === 'project.opened' || o['name'] === 'project.closed') left(o['seq'], g);
           handler({
             seq: o['seq'],
             name: o['name'],

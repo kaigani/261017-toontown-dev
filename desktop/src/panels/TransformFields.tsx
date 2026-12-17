@@ -42,7 +42,13 @@ const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.
 const UNIT_PREFS = ['staging.units.coordinate', 'staging.units.showSuffix'];
 
 /** Events after which the node is read again. */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'element.state.changed',
+  'project.opened',
+  'project.closed',
+]);
 /** How long the current frame stays put before the hint is read again (a frame change during playback comes every
  *  frame's duration, about 42 ms at 24 fps). */
 const HINT_SETTLE_MS = 200;
@@ -228,7 +234,7 @@ export function TransformFields({
   const playingRef = useRef<boolean | null>(null);
   const nodeGate = useReadGate();
   const animatedGate = useReadGate();
-  const unitsGate = useReadGate();
+  const unitsGate = useReadGate('window');
   const playbackGate = useReadGate();
 
   // The fields show static values and options, which no frame changes: the node is read without one, so a frame change
@@ -306,6 +312,8 @@ export function TransformFields({
           readers.current.readNode();
           if (playingRef.current === false) readers.current.readAnimated();
         }
+        // A state asked for in the project before is dropped with it.
+        if (e.name === 'project.opened') readers.current.readPlayback();
         if (e.name === 'prefs.changed') {
           const keys = obj(e.payload)['keys'];
           if (Array.isArray(keys) && keys.some((k) => UNIT_PREFS.includes(String(k))))

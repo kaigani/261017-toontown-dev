@@ -79,7 +79,8 @@ export const PresetGrid = memo(function PresetGrid({ effectId, type }: { effectI
   const actions = useActions();
   const [all, setAll] = useState<readonly PresetRef[] | null>(null);
   const [menu, setMenu] = useState<{ at: MenuAt; preset: PresetRef | null } | null>(null);
-  const gate = useReadGate();
+  // The presets are the application's, the same in every project.
+  const gate = useReadGate('window');
 
   const read = useCallback(() => {
     const live = gate();

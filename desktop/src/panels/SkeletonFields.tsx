@@ -26,7 +26,13 @@ import { distanceField, useDistanceUnits } from './useDistanceUnits';
 
 type Obj = Record<string, unknown>;
 /** Events after which the skeleton is read again. */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'element.state.changed',
+  'project.opened',
+  'project.closed',
+]);
 /** The length's floor in fields, itself refused (05 line 989: "distance > 0.01"; ruling F-130 item 2). */
 const MIN_LENGTH = 0.01;
 
@@ -74,7 +80,7 @@ function useSkeletonRead(ref: string, frame: number, tool: boolean) {
     void engine
       .onEvent((e) => {
         if (REREAD.has(e.name)) queue(() => readers.current.read());
-        if (e.name === 'anim.tool.changed') readers.current.readTool();
+        if (e.name === 'anim.tool.changed' || e.name === 'project.opened') readers.current.readTool();
       })
       .then((u) => {
         if (stopped) {

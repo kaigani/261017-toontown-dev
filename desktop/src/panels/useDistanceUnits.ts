@@ -32,7 +32,7 @@ const obj = (v: unknown): Record<string, unknown> =>
 /** The staging distance units, read at mount and on each `prefs.changed` that names one of them. */
 export function useDistanceUnits(): DistanceUnits {
   const { engine } = useShell();
-  const gate = useReadGate();
+  const gate = useReadGate('window');
   const [units, setUnits] = useState<DistanceUnits>(DEFAULT_UNITS);
   const read = useCallback(() => {
     const live = gate();
