@@ -1464,10 +1464,12 @@ fn document_thread(
     let flush = |core: &mut run::Core| {
         if let Some(s) = core.session() {
             shell.publish_floats(s);
-            // The thumbnails follow the open project's generation (rulings E-70, E-71).
+            // The thumbnails and the preview's frames follow the open project's generation (rulings E-70, E-71, G-56).
+            let generation = s.project.as_ref().map_or(0, |p| p.generation);
             if let Some(t) = &s.thumbs {
-                t.follow(s.project.as_ref().map_or(0, |p| p.generation));
+                t.follow(generation);
             }
+            preview_cache::lock(&s.previews).follow(generation);
         }
         broadcast(subscribers, &core.take_events());
     };
