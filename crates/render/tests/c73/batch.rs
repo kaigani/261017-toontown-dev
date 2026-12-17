@@ -3,8 +3,10 @@
 
 use std::sync::Arc;
 
-use tt_render::scope::{Batch, ColourTransform, Node, Scope, ScopeKind, Stamp, Variant, fit};
-use tt_render::{El, Item, Options, Paint, Rgba, Rule, render_nodes};
+use tt_render::scope::{
+    Batch, ColourTransform, NO_SCOPE, Node, Refused, Scope, ScopeKind, Stamp, Variant, check_offscreen, fit,
+};
+use tt_render::{El, Item, Options, Paint, RenderError, Rgba, Rule, render_nodes};
 
 const CLEAR: Rgba = [0; 4];
 const SKY: Rgba = [40, 90, 160, 255];
@@ -174,4 +176,39 @@ fn three_thousand_places_are_drawn() {
         println!("3,000 places at alpha {alpha}: {:.0} ms", started.elapsed().as_secs_f64() * 1e3);
         assert!(out.iter().any(|v| *v != 0));
     }
+}
+
+/// G-56 item 5: a place that fades or is cut is drawn in a layer, and the largest of a batch counts as the images of the
+/// scopes do, with those around it.
+#[test]
+fn the_layers_of_a_batch_count_as_offscreen_images() {
+    let block = || vec![square(0.0, 0.0, 6.0, [200, 30, 30, 255])];
+    let (full, part) = (|x: f64| at(x, 4.0, 0.0, 1.0, 1.0), |x: f64| at(x, 4.0, 0.0, 1.0, 0.5));
+    // 6 pixels and one on each side.
+    let layer = 8 * 8 * 4;
+    let peak = |nodes: &[Node]| check_offscreen(nodes, (16, 16), u64::MAX).unwrap();
+    assert_eq!(peak(&[batch(vec![block()], vec![full(1.0), full(5.0)])]), 0, "opaque and whole: none");
+    assert_eq!(peak(&[batch(vec![block()], vec![part(4.0), part(2.0)])]), layer, "one after another");
+    let large = Stamp { transform: [1e6, 0.0, 0.0, 1e6, -5e6, -5e6], ..part(0.0) };
+    assert_eq!(peak(&[batch(vec![block()], vec![part(4.0), large])]), 16 * 16 * 4, "the part in the frame");
+    assert_eq!(peak(&[batch(vec![block()], vec![part(40.0)])]), 0, "outside it");
+    assert_eq!(peak(&[batch(vec![block()], vec![Stamp { alpha: 0.0, ..part(4.0) }])]), 0, "clear: not drawn");
+    let outline = vec![El::MoveTo(1.0, 1.0), El::LineTo(5.0, 1.0), El::LineTo(5.0, 5.0), El::LineTo(1.0, 5.0)];
+    let cut = || Batch { variants: vec![Variant::piece(&block(), outline.clone())], places: vec![full(4.0)] };
+    assert_eq!(peak(&[Node::Batch(cut())]), 6 * 6 * 4, "a cut place though opaque");
+    // On top of what the scope around it holds, and refused with that scope's name before any pixel.
+    let whole = ScopeKind::Flatten(ColourTransform::IDENTITY);
+    let faded = || vec![batch(vec![block()], vec![part(4.0)])];
+    let nodes = [Node::Scope(Scope { kind: whole, bounds: [0, 0, 16, 16], nodes: faded(), tag: 9 })];
+    let image = 16 * 16 * 4;
+    assert_eq!(peak(&nodes), image + layer);
+    let drawn = |nodes: &[Node], max_offscreen: u64| {
+        render_nodes((16, 16), CLEAR, nodes, Options { max_offscreen, ..Options::default() }, &mut |_| Ok(()))
+    };
+    assert!(drawn(&nodes, image + layer).is_ok());
+    let max = image + layer - 1;
+    let refused = RenderError::Scopes(Refused::Offscreen { tag: 9, held: image, next: layer, max });
+    assert_eq!(drawn(&nodes, max).unwrap_err(), refused);
+    let refused = RenderError::Scopes(Refused::Offscreen { tag: NO_SCOPE, held: 0, next: layer, max: 0 });
+    assert_eq!(drawn(&faded(), 0).unwrap_err(), refused);
 }

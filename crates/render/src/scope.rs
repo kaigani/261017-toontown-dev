@@ -14,6 +14,8 @@ use vello_cpu::kurbo;
 
 /// The most bytes of offscreen images held at once in one render (768 MiB; ruling G-10 condition 4).
 pub const MAX_OFFSCREEN_BYTES: u64 = 805_306_368;
+/// The tag of no scope.
+pub const NO_SCOPE: usize = usize::MAX;
 /// The deepest nesting of scopes.
 pub const MAX_NESTING: usize = 32;
 /// The largest blur radius in the scene's output pixels (06 §3.5).
@@ -144,6 +146,33 @@ impl Variant {
     }
 }
 
+impl Stamp {
+    /// Whether it is drawn in a layer of its own: one that is not opaque or that is cut.
+    pub(crate) fn layered(&self, cut: bool) -> bool {
+        self.alpha > 0.0 && (self.alpha < 1.0 || cut)
+    }
+
+    /// The whole pixels its layer covers, for a picture within `own`, and one more on each side.
+    pub(crate) fn layer(&self, own: kurbo::Rect, base: kurbo::Affine) -> kurbo::Rect {
+        (base * kurbo::Affine::new(self.transform)).transform_rect_bbox(own).inflate(1.0, 1.0).expand()
+    }
+}
+
+impl Batch {
+    /// The bytes of the largest layer one of its places is drawn in, within the pixel box `target`.
+    fn layer_bytes(&self, target: [i32; 4]) -> u64 {
+        let target = kurbo::Rect::new(target[0].into(), target[1].into(), target[2].into(), target[3].into());
+        let boxes: Vec<_> = self.variants.iter().map(|v| v.reach().map(|own| (own, v.cut.is_some()))).collect();
+        let of = |p: &Stamp| {
+            let (own, cut) = (*boxes.get(usize::try_from(p.variant).ok()?)?)?;
+            let held = p.layered(cut).then(|| p.layer(own, kurbo::Affine::IDENTITY).intersect(target))?;
+            // Whole pixels within the target.
+            Some(held.width() as u64 * held.height() as u64 * 4)
+        };
+        self.places.iter().filter_map(of).max().unwrap_or(0)
+    }
+}
+
 impl From<Vec<Item>> for Variant {
     fn from(items: Vec<Item>) -> Self {
         Self { items, cut: None }
@@ -225,7 +254,8 @@ pub enum Refused {
     },
     /// More offscreen bytes at once than the bound.
     Offscreen {
-        /// The scope whose image would pass it.
+        /// The scope whose image would pass it, or that the layer of a batch's place stands in; [`NO_SCOPE`] for a
+        /// layer in none.
         tag: usize,
         /// The bytes held when it opens.
         held: u64,
@@ -263,29 +293,46 @@ pub fn work(nodes: &[Node]) -> u64 {
 
 /// Walks the scopes as the renderer opens and closes them and refuses the first that would pass a bound: an image is
 /// 4 bytes a pixel, a clip's mask 1 byte a pixel beside its content (the mask is drawn first, in an image of its own
-/// that is freed once its alpha is kept), and a blur along a line a second image while it is applied. Answers the most bytes held at once.
+/// that is freed once its alpha is kept), and a blur along a line a second image while it is applied. A batch's places
+/// that fade or are cut are each drawn in a layer, one after another: the largest counts, 4 bytes a pixel of the part in
+/// the picture it is drawn into (ruling G-56 item 5). Answers the most bytes held at once for a frame of `size`.
 ///
 /// # Errors
 /// [`Refused`], before any pixel is drawn.
-pub fn check_offscreen(nodes: &[Node], max: u64) -> Result<u64, Refused> {
+pub fn check_offscreen(nodes: &[Node], size: (u32, u32), max: u64) -> Result<u64, Refused> {
+    let side = |n: u32| i32::try_from(n).unwrap_or(i32::MAX);
     let mut peak = 0;
-    walk(nodes, 0, 0, max, &mut peak)?;
+    let frame = Target { tag: NO_SCOPE, bounds: [0, 0, side(size.0), side(size.1)] };
+    walk(nodes, &frame, 0, 0, max, &mut peak)?;
     Ok(peak)
 }
 
-/// Counts an image of `next` bytes opened for `s` while `held` are held; answers the new total.
-fn open(s: &Scope, max: u64, peak: &mut u64, held: u64, next: u64) -> Result<u64, Refused> {
+/// What nodes are drawn into: the frame or a scope's image.
+struct Target {
+    tag: usize,
+    bounds: [i32; 4],
+}
+
+/// Counts an image of `next` bytes opened for scope `tag` while `held` are held; answers the new total.
+fn open(tag: usize, max: u64, peak: &mut u64, held: u64, next: u64) -> Result<u64, Refused> {
     let total = held.saturating_add(next);
     if total > max {
-        return Err(Refused::Offscreen { tag: s.tag, held, next, max });
+        return Err(Refused::Offscreen { tag, held, next, max });
     }
     *peak = (*peak).max(total);
     Ok(total)
 }
 
-fn walk(nodes: &[Node], depth: usize, held: u64, max: u64, peak: &mut u64) -> Result<(), Refused> {
+fn walk(nodes: &[Node], target: &Target, depth: usize, held: u64, max: u64, peak: &mut u64) -> Result<(), Refused> {
     for node in nodes {
-        let Node::Scope(s) = node else { continue };
+        let s = match node {
+            Node::Items(_) => continue,
+            Node::Batch(b) => {
+                open(target.tag, max, peak, held, b.layer_bytes(target.bounds))?;
+                continue;
+            }
+            Node::Scope(s) => s,
+        };
         let depth = depth + 1;
         if depth > MAX_NESTING {
             return Err(Refused::Nesting { tag: s.tag, depth });
@@ -297,17 +344,18 @@ fn walk(nodes: &[Node], depth: usize, held: u64, max: u64, peak: &mut u64) -> Re
             return Err(Refused::Radius { tag: s.tag, pixels: radius.ceil() as u64 });
         }
         let pixels = u64::from(w) * u64::from(h);
+        let own = Target { tag: s.tag, bounds: s.bounds };
         let mut held = held;
         if let ScopeKind::Clip { mask, .. } = &s.kind {
-            let inside = open(s, max, peak, held, pixels * 4)?;
-            walk(mask, depth, inside, max, peak)?;
+            let inside = open(s.tag, max, peak, held, pixels * 4)?;
+            walk(mask, &own, depth, inside, max, peak)?;
             held += pixels;
         }
-        let inside = open(s, max, peak, held, pixels * 4)?;
-        walk(&s.nodes, depth, inside, max, peak)?;
+        let inside = open(s.tag, max, peak, held, pixels * 4)?;
+        walk(&s.nodes, &own, depth, inside, max, peak)?;
         // A blur along a line reads the image while it writes another.
         if let ScopeKind::Blur { angle: Some(_), .. } = &s.kind {
-            open(s, max, peak, inside, pixels * 4)?;
+            open(s.tag, max, peak, inside, pixels * 4)?;
         }
     }
     Ok(())

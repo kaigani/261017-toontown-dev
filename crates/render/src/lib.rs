@@ -344,7 +344,7 @@ fn draw_batch(
             continue;
         }
         let to = base * kurbo::Affine::new(p.transform);
-        if p.alpha >= 1.0 && cut.is_none() {
+        if !p.layered(cut.is_some()) {
             draw_items(ctx, items, to, smooth, keep_going, counter)?;
             continue;
         }
@@ -354,8 +354,7 @@ fn draw_batch(
         } else {
             // The layer is cut to whole pixels around the picture: its own edge stays the only one.
             ctx.set_fill_rule(PenikoFill::NonZero);
-            let b = to.transform_rect_bbox(*own).inflate(1.0, 1.0);
-            kurbo::Shape::to_path(&kurbo::Rect::new(b.x0.floor(), b.y0.floor(), b.x1.ceil(), b.y1.ceil()), 0.1)
+            kurbo::Shape::to_path(&p.layer(*own, base), 0.1)
         };
         ctx.set_transform(kurbo::Affine::IDENTITY);
         ctx.reset_paint_transform();
@@ -544,7 +543,7 @@ pub fn render_nodes(
     keep_going: &mut dyn FnMut(usize) -> Result<(), String>,
 ) -> Result<Vec<u8>, RenderError> {
     let mut pixmap = frame(width, height)?;
-    scope::check_offscreen(nodes, options.max_offscreen).map_err(RenderError::Scopes)?;
+    scope::check_offscreen(nodes, (width, height), options.max_offscreen).map_err(RenderError::Scopes)?;
     Work { keep_going, counter: 0, smooth: options.smooth }.paint(&mut pixmap, (0, 0), background, nodes)?;
     Ok(pixmap.data_as_u8_slice().to_vec())
 }
