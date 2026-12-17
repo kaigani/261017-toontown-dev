@@ -30,6 +30,12 @@ pub(super) fn opening(s: &Step) -> f64 {
     if s.first { (s.values.intensity * OPENING).round() } else { s.values.intensity }
 }
 
+/// What a birth's reach to either side of the region's middle is multiplied by on an axis this long: 1 where it has the
+/// room, 0 on an axis without size.
+pub(super) fn within(size: f64, reach: f64) -> f64 {
+    if reach > 0.0 { (size / 2.0 / reach).clamp(0.0, 1.0) } else { 1.0 }
+}
+
 /// A speed of the block's, between its least and its greatest.
 pub(super) fn speed(s: &Step, rng: &mut Rng) -> f64 {
     let v = s.values;
