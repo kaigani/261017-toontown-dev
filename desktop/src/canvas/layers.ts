@@ -83,7 +83,7 @@ export function ordered(entries: readonly SceneEntry[], scene?: Scene | null): S
     .map((x) => x.e);
 }
 
-/** A copy's map (§24.2): through each shadow in turn, the innermost first, `plane × matrix × plane⁻¹`. `matrices` gives a
+/** A copy's map (§24.2): through each shadow in turn, the innermost first, `plane × matrix × plane^-1`. `matrices` gives a
  *  shadow's. */
 export function copyMap(copy: readonly DrawCopy[], matrices: ReadonlyMap<string, Affine>): Affine | null {
   let out: Affine | null = null;

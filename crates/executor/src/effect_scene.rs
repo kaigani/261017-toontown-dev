@@ -66,7 +66,7 @@ pub struct SceneCopy {
     /// The Drop Shadow: a `shadowPass` around the copy.
     pub effect_id: String,
     /// The effect's own space in fields, at the copied element's depth → camera output pixels. The copy is drawn through
-    /// `plane × matrix × plane⁻¹` after the entry's own matrix, `matrix` being the pass's.
+    /// `plane × matrix × plane^-1` after the entry's own matrix, `matrix` being the pass's.
     pub plane: [f64; 6],
 }
 

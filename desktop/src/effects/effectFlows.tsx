@@ -71,7 +71,7 @@ export function effectFlow(
             severity: 'question',
             messageId: 'fx.presetExists',
             title: 'Save as Preset',
-            text: `You already have a preset named “${nameOf(env)}” for this effect type.`,
+            text: `You already have a preset named \u201c${nameOf(env)}\u201d for this effect type.`,
             // A destructive question defaults to Cancel (D-49).
             buttons: [
               { id: 'replace', label: 'Replace', role: 'destructive' },
@@ -101,7 +101,7 @@ export function effectFlow(
           severity: 'question',
           messageId: 'fx.deletePreset',
           title: 'Delete Preset',
-          text: `Delete the preset “${nameOf(asked)}”? This cannot be undone.`,
+          text: `Delete the preset \u201c${nameOf(asked)}\u201d? This cannot be undone.`,
           buttons: [
             { id: 'delete', label: 'Delete', role: 'destructive' },
             { id: 'cancel', label: 'Cancel', role: 'cancel' },
