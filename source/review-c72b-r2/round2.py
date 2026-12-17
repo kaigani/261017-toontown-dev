@@ -297,6 +297,7 @@ async def step6(t):
     await t.shot('fallback','cameraView')
     # Every Properties page and each effect page, default dock and a 160-pixel float.
     ids={ty:(await t.c('fx.create',{'type':ty,'duration':24}))['effectIds'][0] for ty in old.TYPES}
+    L.OUT=RUNTIME/'page-captures';L.OUT.mkdir(exist_ok=True)
     for width in (340,160):
         if width==160:
             await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':110,'width':160,'height':700}});await asyncio.sleep(.6)
@@ -305,12 +306,20 @@ async def step6(t):
         captures=[]
         for page in pages:
             await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});t.click(page);await asyncio.sleep(.3)
+            box=t.rect('properties');t.move(box['x']+box['width']/2,min(box['bottom']-40,t.js('innerHeight')-40))
+            for _ in range(20):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,120,0);time.sleep(.01)
             p=await t.shot(str(width)+'-'+page,'properties');captures.append((page,p))
+            for _ in range(20):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120),0);time.sleep(.01)
+            p=await t.shot(str(width)+'-'+page+'-bottom','properties');captures.append((page+' bottom',p))
+            bounds=t.js('(()=>{let root=document.querySelector("[data-tt-id=\\"properties\\"]"),rb=root.getBoundingClientRect();return [...root.querySelectorAll(".field-label,.effect-label,label")].flatMap(e=>[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>{let r=new Range();r.selectNodeContents(n);let b=r.getBoundingClientRect();return {text:n.textContent.trim(),left:b.left,right:b.right,rootLeft:rb.left,rootRight:rb.right}}))})()')
+            bad=[r for r in bounds if r['left']<r['rootLeft']-1 or r['right']>r['rootRight']+1]
+            t.rec(str(width)+page+'labels',bounds);t.check(str(width)+page+' labels in panel',not bad,bad)
         for ty,ident in ids.items():
             await t.c('app.context.set',{'elementId':ident,'frame':4});t.click('properties.page.element');await asyncio.sleep(.3)
             p=await t.shot(str(width)+'-'+ty,'properties');captures.append((ty,p))
             reach(t,'properties.effect.presets.save');p=await t.shot(str(width)+'-'+ty+'-bottom','properties');captures.append((ty+' bottom',p))
-        contact(captures,OUT/('step06-pages-'+str(width)+'.png'),width)
+        for index,start in enumerate(range(0,len(captures),11)):
+            contact(captures[start:start+11],OUT/('step06-pages-'+str(width)+'-'+str(index)+'.png'),width)
         for _,p in captures:p.unlink()
         t.out['captures']=[p for p in t.out.get('captures',[]) if (OUT/p).exists()]
 
