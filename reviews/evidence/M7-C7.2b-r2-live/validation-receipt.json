@@ -1,0 +1,179 @@
+{
+  "kind": "toontown.c72b.r2.live.validation",
+  "startingHead": "39b2d71ff80df5ac3f5f1c55dd469ea6863be6ec",
+  "binarySha256": "90c095332d80b1ce936d09e87b15888cee4681c6cd117f73eb0c24f478c05644",
+  "build": [
+    {
+      "command": "pnpm install --frozen-lockfile",
+      "exitCode": 0
+    },
+    {
+      "command": "npm --prefix desktop run build:diagnostics",
+      "exitCode": 0
+    },
+    {
+      "command": "cargo build --release -p tt-desktop --features m0-diagnostics,tauri/custom-protocol -j 4",
+      "exitCode": 0
+    }
+  ],
+  "canvasMetrics": false,
+  "runtimeRemoved": true,
+  "runtimeTrackedFiles": 0,
+  "scopeOnlyAllowedFiles": true,
+  "freeDiskGiB": 273.6,
+  "timingsIndicative": true,
+  "findings": {
+    "P1": 0,
+    "P2": 1,
+    "P3": 0
+  },
+  "notDone": [
+    {
+      "step": 8,
+      "cause": "The playback-rate radio items have no palette buttons; product files must not be changed."
+    }
+  ],
+  "fileCountIncludingReceipt": 29,
+  "files": [
+    {
+      "file": "empty-shake-detail.png",
+      "bytes": 35581,
+      "sha256": "f64f8423ea222d1f2f2a70629ef6571a5e2a7eced493994c3ac9418dae6cdf95"
+    },
+    {
+      "file": "rectangle-shake-0-detail.png",
+      "bytes": 10298,
+      "sha256": "6579375121aea09fdd39d9a3be7a681e98630656bc3ef1b816073f8d17565d91"
+    },
+    {
+      "file": "rectangle-shake-0.5-detail.png",
+      "bytes": 10272,
+      "sha256": "d888fc1bd28edb02229afb0c32464d11719740fb90279cbd854c7b512838c37c"
+    },
+    {
+      "file": "step01.json",
+      "bytes": 115085,
+      "sha256": "a154f9a6f6c00e80a0224bfd5df4a67ac3ca903c98c2e3adaa5e255dc9b79a2b"
+    },
+    {
+      "file": "step02.json",
+      "bytes": 17433,
+      "sha256": "c7dca8b45e2f34c2e8548104d36594f8845ff7ff3eb395cc84a2dd7ff76c78ed"
+    },
+    {
+      "file": "step03.json",
+      "bytes": 5034,
+      "sha256": "ce54d5cb36634ffc1dd9cd6ced883a46729cf2463a76e9451111bedbe0d3fedc"
+    },
+    {
+      "file": "step04-empty-frames.png",
+      "bytes": 80705,
+      "sha256": "83d6d0068415ac9fd809596ac14f1eeea8d283ab18ee03014836658272e8d742"
+    },
+    {
+      "file": "step04-missing-frames.png",
+      "bytes": 78887,
+      "sha256": "256a49da9200f2b7cb092eb88c84aa791de15bbfa67e34b7bd37ce241c629d9b"
+    },
+    {
+      "file": "step04.json",
+      "bytes": 34817,
+      "sha256": "bd86f3c0521c33f4ffcd8667332383d25dd7f223ade9b845dc718528a34b3432"
+    },
+    {
+      "file": "step05-shadow-fields.png",
+      "bytes": 16683,
+      "sha256": "84476b4760b22819028349e3d3fc9b1d091a1bf1bc3550854953a41d021be1b1"
+    },
+    {
+      "file": "step05.json",
+      "bytes": 19418,
+      "sha256": "1e95fa6831b1c3725274a442ac26d86b3fec09ba838188a0369f4da3fde7ac07"
+    },
+    {
+      "file": "step06-fallback.png",
+      "bytes": 37133,
+      "sha256": "157bd861f5b95c0b25d188bc4143e39ca86bf6e39f0c09026ca0c1c443e54e4a"
+    },
+    {
+      "file": "step06-pages-160-0.png",
+      "bytes": 91352,
+      "sha256": "29a9dfd05cd05f19549056f75ef566665b11c5c0aab611d903e66df4692078c5"
+    },
+    {
+      "file": "step06-pages-160-1.png",
+      "bytes": 144075,
+      "sha256": "1d7fb5fdaa9d9a9dd434b53c9cfa480f77212378c4f4eac728c68681ef082e76"
+    },
+    {
+      "file": "step06-pages-340-0.png",
+      "bytes": 186116,
+      "sha256": "a60afdd99120cf24157669316e306463b5491f4b219c2fa77a06f4cb7844a5bf"
+    },
+    {
+      "file": "step06-pages-340-1.png",
+      "bytes": 118522,
+      "sha256": "f66306a1b9ba4bdcd59b661df43a54b2e121edacbee2b84310bcab0d65f475d4"
+    },
+    {
+      "file": "step06.json",
+      "bytes": 61896,
+      "sha256": "fdf0ff6528da72a5dccb524807125849f00667b1377dc0eb47058f8e89cfe205"
+    },
+    {
+      "file": "step07.json",
+      "bytes": 28427,
+      "sha256": "63d3105e0540d3ff4c74bebc49a1fdc3fed85b1bb0de7594caed36b5d7fbb0f6"
+    },
+    {
+      "file": "step08-switchMenuFalse.png",
+      "bytes": 66881,
+      "sha256": "8851880eaab14bc65fd3d042ee5b21848bb44ce8757ee847024746232c541964"
+    },
+    {
+      "file": "step08-switchMenuTrue.png",
+      "bytes": 92333,
+      "sha256": "e64a48de34419cf75a4067120f3c6df3fcc5b04c74c22c83bd40fa2183408454"
+    },
+    {
+      "file": "step08-thumb-0.png",
+      "bytes": 23566,
+      "sha256": "118bd16d1bc9d658710d7a14aac96f86a91a2af8d1a8f46af81acdf7ad51db37"
+    },
+    {
+      "file": "step08-thumb-1.png",
+      "bytes": 23585,
+      "sha256": "551f0609e23e79e1fdfe640d69fa48a48b99a47442551ae6b2a012f8336f9cf1"
+    },
+    {
+      "file": "step08.json",
+      "bytes": 130232,
+      "sha256": "1aae7955bbc9339d33428fa96bdf1f32a2f2dd6e1ecf4300a64414e7f9a179a0"
+    },
+    {
+      "file": "step09.json",
+      "bytes": 14800,
+      "sha256": "bf244db4bcbfff287b86e027e8eaaf7fe95e74876589d3acb09f386ccf592c51"
+    },
+    {
+      "file": "step10.json",
+      "bytes": 18796,
+      "sha256": "7ea243797e9308a877cf54b12adfaa9cacf12305fcb69cf109ca8f8f4fcb58fc"
+    },
+    {
+      "file": "step44-stroke-controls.png",
+      "bytes": 15984,
+      "sha256": "1408353b94567f23d784a3da79d4ace241c8d16f0826a07f2872155e4330860c"
+    },
+    {
+      "file": "step66-pages-160.png",
+      "bytes": 73861,
+      "sha256": "062be2f6f7479ae2321a46627448346735be85c4cb0bfac16560c8f0cd618393"
+    },
+    {
+      "file": "step66-pages-340.png",
+      "bytes": 150043,
+      "sha256": "eb4246c150641827574688d03c72e72a16de3cb6fc9957d9fe334fa785f69544"
+    }
+  ]
+}
