@@ -369,7 +369,7 @@ through the hooks that lower the byte bound and name the context software.
 - *Until the first picture is here* the view keeps its own last draw when that still is the scene (speed), else it shows the scene without its effects,
   and the label says that the final render is being made.
 - *The picture follows a pan and a zoom* through the mapping it was made under, so it stays under the overlays; the label says
-  "updating". Of another scene, project or engine it is dropped at once.
+  "updating". Of another scene, project or engine it is dropped at once, the one that is being made too (the engine's: ruling G-51 item 3).
 - *While a value is held on the page* the label says "updating" from the move itself, before the kernel has taken the value and the scene answer with it is here
   (`EFFECT_HOLDING_EVENT`, `effectFallback.test.ts`).
 - *While a colour is being chosen* in the colour editor (its value is in this window only) the picture counts as during a drag.

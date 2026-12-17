@@ -749,6 +749,10 @@ export function CanvasView({
       dropGestures();
       // Discards the overlay and the preview with its parts even after the release, while a commit is unanswered.
       life.adopt(generation);
+      // The scene and the final renderer's picture are the old engine's: the new one may answer the same revision with
+      // other content (ruling G-51 item 3).
+      model?.setGeneration(generation);
+      effects.forget();
     };
 
     // The display preferences the canvas honours (01 §7.2, 06 §6.9): `display.antiAliasing` and
@@ -970,7 +974,6 @@ export function CanvasView({
       .onEvent((event) => {
         if (typeof event.generation === 'number') {
           adoptGeneration(event.generation);
-          model?.setGeneration(event.generation);
         }
         if (
           event.name === 'tool.active.changed' ||
