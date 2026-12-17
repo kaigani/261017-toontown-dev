@@ -36751,6 +36751,7 @@
     {
       "command": "anim.display.changed",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/panels/MotionRecordingPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
@@ -37486,6 +37487,7 @@
     {
       "command": "colour.current.changed",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/state/store.ts"
@@ -37647,6 +37649,7 @@
     {
       "command": "colour.palette.changed",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/colour/TintDialog.tsx",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
@@ -37796,6 +37799,7 @@
     {
       "command": "colour.style.changed",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/TintDialog.tsx",
         "desktop/src/colour/colourModel.ts",
@@ -37837,6 +37841,7 @@
     {
       "command": "colour.swatch.changed",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/colour/TintDialog.tsx",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
@@ -40191,6 +40196,7 @@
       "files": [
         "desktop/src-tauri/src/host.rs",
         "desktop/src-tauri/src/ipc.rs",
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/shell/actionsApi.ts",
         "desktop/src/shell/makeActions.tsx",
@@ -40533,12 +40539,14 @@
     {
       "command": "shell.colourNames",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/state/store.ts"
       ]
     },
     {
       "command": "shell.fontsLoading",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/state/store.ts"
@@ -40560,6 +40568,13 @@
       "command": "shell.playbackFrame",
       "files": [
         "desktop/src/canvas/CanvasView.tsx"
+      ]
+    },
+    {
+      "command": "shell.playbackOptions",
+      "files": [
+        "desktop/src-tauri/src/menu.rs",
+        "desktop/src/state/store.ts"
       ]
     },
     {
@@ -40657,12 +40672,14 @@
     {
       "command": "sound.playback.set",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/timeline/menus.ts"
       ]
     },
     {
       "command": "sound.scrubbing.set",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -41256,6 +41273,8 @@
     {
       "command": "timeline.playbackRange.changed",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
+        "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
     },
@@ -42234,6 +42253,7 @@
     {
       "command": "window.panel.move",
       "files": [
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/dock/DockArea.tsx"
       ]
     },
@@ -42241,6 +42261,7 @@
       "command": "window.panel.set",
       "files": [
         "desktop/src-tauri/src/floats.rs",
+        "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/dock/DockArea.tsx",
         "desktop/src/effects/EffectFields.tsx",

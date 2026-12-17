@@ -61801,7 +61801,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       target: {
-        description: "Window, view, panel or dialog.",
+        description: "Window, view, panel or dialog. Attached, the picture is of the real window as it is at that moment: a value or a\nshape that a person holds before its release is in it, though the document has it only after. Headless, it is the\ncommitted document.",
         type: "string",
         default: "window",
       },
@@ -61860,7 +61860,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       source: {
-        description: "`virtual` (headless) or `gui` (attached, C4.2b).",
+        description: "`virtual` (headless: the committed document) or `gui` (attached: what the window shows, a value held before its\nrelease included).",
         type: "string",
       },
       drawingId: {
@@ -100526,7 +100526,7 @@ export interface inspect_screenshot_Rect {
 
 /** `inspect.screenshot` parameters. */
 export interface inspect_screenshot_params {
-  /** Window, view, panel or dialog. */
+  /** Window, view, panel or dialog. Attached, the picture is of the real window as it is at that moment: a value or a shape that a person holds before its release is in it, though the document has it only after. Headless, it is the committed document. */
   target?: string;
   /** Region. */
   region?: inspect_screenshot_Rect | null;
@@ -100546,7 +100546,7 @@ export interface inspect_screenshot_result {
   target: string;
   /** The view window captured. */
   viewId: string;
-  /** `virtual` (headless) or `gui` (attached, C4.2b). */
+  /** `virtual` (headless: the committed document) or `gui` (attached: what the window shows, a value held before its release included). */
   source: string;
   /** The drawing shown. */
   drawingId?: string | null;
