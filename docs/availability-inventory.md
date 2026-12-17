@@ -50,7 +50,7 @@ copied); `clipboard-point` (Bob's keyframe at frame 24 copied, `anim.point.copy`
 rotation keys copied, `anim.channel.copy`; M6 C6.2a); `point-pasted-special` (a paste special of the copied point's X
 onto Bob's first keyframe, `anim.point.paste {properties}`; M6 C6.2a); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
 the Camera view focused); `frame-3` (Bob current at frame 3); `blur-current` (the sample's Blur current), `snow-current` (its particle effect Snow
-current at frame 1; one block), `snow-two-blocks` (`snow-current`, a block added at frame 10) and `snow-outside` (Snow
+current at frame 1, its second block removed), `snow-two-blocks` (the same with both) and `snow-outside` (Snow
 current at frame 60, past its block; M7 C7.3a); `frame-60` (Bob current at frame 60, after his motion path's last point); `no-project` (no project open); `drawing-view` (the
 Drawing view window made active, M4 C4.2); `painted-zone-selected` (a closed rectangle on a new layer, its zone
 painted and selected, no brush stroke; M4 C4.2); `drawing-view-as-camera` (the Drawing view window switched to the
