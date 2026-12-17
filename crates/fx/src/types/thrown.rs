@@ -1,7 +1,7 @@
 //! Eruption and splash (06 §3.8.5): thrown up from a small place on the floor, falling back under gravity.
 
 use super::Constant;
-use super::common::{GRAVITY_ABOUT, SPREAD_ABOUT, UP, aged, constant, ends, every, floor, thrown};
+use super::common::{GRAVITY_ABOUT, SPREAD_ABOUT, UP, aged, constant, ends, every, floor, thrown, within};
 use super::fire::billow;
 use crate::actions::{Action, Particle};
 use crate::domain::{Domain, V3};
@@ -37,10 +37,12 @@ pub(super) const ERUPTION: &[Rule] =
 pub(super) const SPLASH: &[Rule] =
     &[Rule { source: Source::Rate { rate: every, birth: splash }, actions: splash_actions, rest: 8, life: None }];
 
-/// A place on the floor, at the region's middle.
+/// A place on the floor, at the region's middle: no deeper than the region, so on its plane where it has no depth (06
+/// §3.7).
 fn source(s: &Step, rng: &mut Rng) -> V3 {
-    let centre = [0.0, s.block.floor, 0.0];
-    Domain::Disc { centre, normal: UP, radius: s.block.area[0] * SOURCE }.point(rng)
+    let radius = s.block.area[0] * SOURCE;
+    let [x, y, z] = Domain::Disc { centre: [0.0, s.block.floor, 0.0], normal: UP, radius }.point(rng);
+    [x, y, z * within(s.block.area[2], radius)]
 }
 
 fn eruption(s: &Step, rng: &mut Rng) -> Particle {

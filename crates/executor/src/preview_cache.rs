@@ -304,15 +304,16 @@ fn unseen(key: &EntryKey, entry: &mut Value) {
                 item.remove("name");
             }
             if list == "swatches" {
-                items.sort_by(|a, b| id_of(a).cmp(id_of(b)));
+                items.sort_by(|a, b| swatch(a).cmp(swatch(b)));
             }
         }
     }
     revisions(entry);
 }
 
-fn id_of(v: &Value) -> &str {
-    v.get("id").and_then(Value::as_str).unwrap_or_default()
+/// A swatch's own id.
+fn swatch(v: &Value) -> &str {
+    v.get("colourId").and_then(Value::as_str).unwrap_or_default()
 }
 
 /// Takes every object's revision out: it counts the changes of its members, seen or not.
@@ -365,6 +366,22 @@ mod tests {
         let t = p.begin(&s);
         assert!(p.keep(&t, key(&s, 6), picture(401), 400).is_some());
         assert_eq!((p.frames(&s).len(), p.bytes()), (0, 0));
+    }
+
+    /// The order of a palette's swatches is no renderer's, and their colours are.
+    #[test]
+    fn a_palette_reads_the_same_in_another_order() {
+        let doc = tt_model::fixture::sample_document(1).unwrap();
+        let key = EntryKey::Palette(doc.palettes().find(|p| p.swatches().len() > 1).unwrap().id().clone());
+        let read = |change: &dyn Fn(&mut Vec<Value>)| {
+            let mut entry = doc.entry_json(&key).unwrap();
+            change(entry["swatches"].as_array_mut().unwrap());
+            unseen(&key, &mut entry);
+            entry
+        };
+        let own = read(&|_| ());
+        assert_eq!(read(&|s| s.reverse()), own);
+        assert_ne!(read(&|s| drop(s.pop())), own);
     }
 
     /// A change drops the pictures of the scenes it reaches and the frames being made of them, and no others.

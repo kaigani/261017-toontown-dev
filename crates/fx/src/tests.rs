@@ -697,6 +697,31 @@ fn every_type_stays_in_its_region() {
 
 /// The middle of a drifting sprite goes past the sides by 320 units or half the region's width, whichever is less (G-57
 /// item 2): all of that width is used and nothing beyond it.
+/// A region without width or depth has every birth on its plane, whatever shape the type's births have (06 §3.7).
+#[test]
+fn an_axis_without_size_has_no_birth_beside_it() {
+    for kind in kinds() {
+        // How far off the plane a particle is seen that nothing throws, and until which frame.
+        let (last, most) = match (kind.ty(), kind.variant()) {
+            // Its pieces stand where the picture has them.
+            (ParticleType::Shatter, _) => continue,
+            // These swing, in their first frame already.
+            (ParticleType::Snow, _) | (_, Some("bubbles" | "flame")) => (1, 1.2),
+            // A rocket climbs within a narrow cone from the plane.
+            (_, Some("fireworks")) => (1, 6.0),
+            _ => (60, 0.0),
+        };
+        for axis in [0, 2] {
+            let mut b = with(of(kind), |v| (v.speed_min, v.speed_max, v.direction) = (0.0, 0.0, [0.0; 3]));
+            b.area[axis] = 0.0;
+            for p in (1..=last).flat_map(|f| at(&b, f)) {
+                let way = (kind.ty(), kind.variant(), axis);
+                assert!(p.pos[axis].abs() <= most, "{way:?}: {:?}", p.pos);
+            }
+        }
+    }
+}
+
 #[test]
 fn a_drifting_sprite_stays_by_its_region() {
     for ty in [ParticleType::Fog, ParticleType::Cloud] {

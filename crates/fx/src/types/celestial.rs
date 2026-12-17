@@ -1,7 +1,7 @@
 //! Celestial (06 §3.8.5): bursts of fire or light from a centre, and meteors with trails.
 
 use super::Constant;
-use super::common::{OPENING_CONSTANT, SPREAD_ABOUT, UP, aged, constant, ends, opening, thrown, wind};
+use super::common::{OPENING_CONSTANT, SPREAD_ABOUT, UP, aged, constant, ends, opening, thrown, wind, within};
 use super::falling::fall;
 use crate::actions::{Action, Particle};
 use crate::domain::{V3, scale};
@@ -91,9 +91,11 @@ fn meteor_actions(s: &Step) -> Vec<Action> {
     ends(s, 0, true, false).into()
 }
 
-/// What a meteor leaves where it was: small, slow, its way the meteor's.
+/// What a meteor leaves where it was, or a little beside it across the region's width: small, slow, its way the
+/// meteor's.
 fn trail(s: &Step, head: &Particle, rng: &mut Rng) -> Particle {
-    let stray = rng.range(-6.0, 6.0) * head.size;
+    let most = 6.0 * head.size;
+    let stray = rng.range(-6.0, 6.0) * head.size * within(s.block.area[0], most);
     let size = head.size * rng.range(0.25, 0.5);
     let variant = rng.below(s.block.variants);
     let [x, y, z] = head.previous;
