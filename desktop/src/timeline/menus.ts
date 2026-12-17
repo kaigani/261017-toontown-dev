@@ -70,8 +70,9 @@ export const ADD_TYPES: readonly {
   { type: 'particleImpact', label: 'Particle Impact', owner: 'M7 C7.3' },
 ];
 
-/** The owner of an item whose type a later checkpoint brings: the menu disables it and names the owner. */
-const later = (t: { readonly owner?: string }) => (t.owner ? { owner: t.owner } : {});
+/** An item whose type a later checkpoint brings has an owner and no command: the menu disables it and names the owner. */
+const later = (t: { readonly owner?: string }) =>
+  t.owner ? { owner: t.owner, command: '', params: {} } : {};
 
 const addItems = (id: string, effects: boolean) =>
   ADD_TYPES.filter((t) => isEffect(t.type) === effects).map((t) => ({
