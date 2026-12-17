@@ -284,16 +284,26 @@ def contact(paths,target,width=300):
     for i,(name,im) in enumerate(images):
         x=i%cols*width;y=i//cols*h;out.paste(im,(x,y+22));draw.text((x+2,y+2),name,fill='black')
     out.save(target,optimize=True)
+    if target.stat().st_size>=300000:out.quantize(colors=128).save(target,optimize=True)
     if target.stat().st_size>=300000:raise RuntimeError('contact capture exceeds 300 kB')
 
 async def step6(t):
     fx=await effect(t,'blur',{'radius':20})
-    t.js('window.__reviewLabels=[];window.__reviewLabelGo=true;(()=>{function tick(now){if(!window.__reviewLabelGo)return;const e=document.querySelector("[data-tt-id=\\"cameraView.canvas\\"]");window.__reviewLabels.push({now,effects:JSON.parse(e.getAttribute("data-tt-value")).effects});requestAnimationFrame(tick)}requestAnimationFrame(tick)})()')
+    t.js('''window.__reviewLabels=[];window.__reviewLabelGo=true;(()=>{function tick(now){
+      if(!window.__reviewLabelGo)return;
+      const e=document.querySelector('[data-tt-id="cameraView.canvas"]');
+      const slider=document.querySelector('[data-tt-id="properties.effect.radius.slider"]');
+      const png=e.querySelector('canvas').toDataURL();let hash=2166136261;
+      for(let i=0;i<png.length;i++){hash^=png.charCodeAt(i);hash=Math.imul(hash,16777619)}
+      window.__reviewLabels.push({now,value:+slider.value,pictureHash:hash>>>0,effects:JSON.parse(e.getAttribute('data-tt-value')).effects});
+      requestAnimationFrame(tick)}requestAnimationFrame(tick)})()''')
     held(t,'properties.effect.radius.slider',.7);await asyncio.sleep(1)
     L.button(False,h=t.handle);await asyncio.sleep(.5)
     labels=t.js('window.__reviewLabelGo=false;window.__reviewLabels');t.rec('fallbackFrames',labels)
     t.check('fallback says updating',any('updating' in (r['effects'].get('label') or '') for r in labels))
     t.check('fallback reason returns',not 'updating' in (labels[-1]['effects'].get('label') or ''))
+    final=labels[-1];bad=[r for r in labels if r['value']==final['value'] and 'updating' not in (r['effects'].get('label') or '') and r['pictureHash']!=final['pictureHash']]
+    t.check('no unlabelled older picture at held value',not bad,bad)
     await t.shot('fallback','cameraView')
     # Every Properties page and each effect page, default dock and a 160-pixel float.
     ids={ty:(await t.c('fx.create',{'type':ty,'duration':24}))['effectIds'][0] for ty in old.TYPES}
@@ -305,7 +315,7 @@ async def step6(t):
         pages=[x['id'] for x in t.tree('properties.page.')]
         captures=[]
         for page in pages:
-            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});t.click(page);await asyncio.sleep(.3)
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4});reach(t,page);t.click(page);await asyncio.sleep(.3)
             box=t.rect('properties');t.move(box['x']+box['width']/2,min(box['bottom']-40,t.js('innerHeight')-40))
             for _ in range(20):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,120,0);time.sleep(.01)
             p=await t.shot(str(width)+'-'+page,'properties');captures.append((page,p))
@@ -315,7 +325,7 @@ async def step6(t):
             bad=[r for r in bounds if r['left']<r['rootLeft']-1 or r['right']>r['rootRight']+1]
             t.rec(str(width)+page+'labels',bounds);t.check(str(width)+page+' labels in panel',not bad,bad)
         for ty,ident in ids.items():
-            await t.c('app.context.set',{'elementId':ident,'frame':4});t.click('properties.page.element');await asyncio.sleep(.3)
+            await t.c('app.context.set',{'elementId':ident,'frame':4});reach(t,'properties.page.element');t.click('properties.page.element');await asyncio.sleep(.3)
             p=await t.shot(str(width)+'-'+ty,'properties');captures.append((ty,p))
             reach(t,'properties.effect.presets.save');p=await t.shot(str(width)+'-'+ty+'-bottom','properties');captures.append((ty+' bottom',p))
         for index,start in enumerate(range(0,len(captures),11)):
@@ -383,6 +393,28 @@ async def step7(t):
     t.check('status tells switch','View' in body and 'Staging Mode' in body)
     D.choose_menu(['View']);t.rec('viewMenuExists',D.native_item(['View','Staging Mode']) is not None);L.key(0x1b,h=t.handle)
 
+async def active_page_probes(t):
+    point=(await t.c('anim.path.point.add',{'nodeId':t.ids['Peg'],'kind':'key','frame':12,'position':{'x':.2,'y':.1,'z':0}}))['pointId']
+    L.OUT=RUNTIME/'active-page-captures';L.OUT.mkdir(exist_ok=True)
+    for width in (340,160):
+        if width==160:
+            await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':110,'width':160,'height':700}});await asyncio.sleep(.5)
+            t.page=old.float_page('properties');t.handle=D.u32.FindWindowW(None,'Properties')
+        caps=[]
+        for page in ('cells','motionPoint','pen'):
+            if page=='cells':await t.c('cell.select',{'elementIds':[t.ids['Bob']],'from':4,'to':4})
+            elif page=='motionPoint':await t.c('anim.path.point.select',{'pointIds':[point]})
+            reach(t,'properties.page.'+page);t.click('properties.page.'+page);await asyncio.sleep(.3)
+            if page=='pen':reach(t,'pen.advanced');t.click('pen.advanced');await asyncio.sleep(.2)
+            box=t.rect('properties');t.move(box['right']-8,min(box['bottom']-30,t.js('innerHeight')-30))
+            for _ in range(25):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,120,0);time.sleep(.01)
+            p=await t.shot(str(width)+page+'top','properties');caps.append((page+' top',p))
+            for _ in range(25):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120),0);time.sleep(.01)
+            p=await t.shot(str(width)+page+'bottom','properties');caps.append((page+' bottom',p))
+            bounds=t.js('''(()=>{let e=document.querySelector('[data-tt-id="properties"]'),r=e.getBoundingClientRect();return {clientWidth:e.clientWidth,scrollWidth:e.scrollWidth,viewport:innerWidth,bad:[...e.querySelectorAll('input,select,button,p,span,label')].map(n=>({id:n.dataset.ttId,text:n.textContent?.slice(0,60),rect:n.getBoundingClientRect().toJSON()})).filter(n=>n.rect.width>0&&(n.rect.left<r.left-1||n.rect.right>r.right+1))}})()''')
+            t.rec(str(width)+page,bounds);t.check(str(width)+page+' nothing sideways',not bounds['bad'],bounds['bad'])
+        contact(caps,OUT/('step66-pages-'+str(width)+'.png'),width)
+
 async def step8(t):
     fx=await effect(t,'blur',{'radius':10})
     preset=next(p for p in (await t.c('fx.preset.list',{}))['presets'] if p['effectType']=='blur' and p['source']=='builtin')
@@ -420,13 +452,49 @@ async def step8(t):
         answer=await L.e.run_cmd(t.t.s,cid,params);await asyncio.sleep(.15)
         got=await L.e.tree(t.t.s);fresh=next((r for r in walk((got.get('result') or {}).get('root') or {}) if r.get('id')==item.get('id')),None)
         want=next((params[k] for k in ('enabled','visible','value') if isinstance(params.get(k),bool)),True)
+        native_path=[p.replace('&','').split('\t')[0].rstrip('\u2026.').strip() for p in item['path']]
         try:
-            native=D.native_item(list(item['path']));actual=bool(D.u32.GetMenuState(native[0],native[1],0x400)&8)
+            native=D.native_item(native_path);actual=bool(D.u32.GetMenuState(native[0],native[1],0x400)&8)
         except Exception as ex:actual=None
         row={'path':item['path'],'command':cid,'params':params,'status':answer.get('status'),'expected':want,'model':fresh.get('checked') if fresh else None,'native':actual}
         sweep.append(row)
         if answer.get('status')=='ok':t.check('agent native mark '+str(item['path']),actual==want,row)
         else:row['refusal']=answer.get('error')
+        if answer.get('status')!='ok':continue
+        controls=t.js('''[...document.querySelectorAll('button[data-tt-command],input[type=checkbox][data-tt-command]')].filter(e=>!e.disabled).map(e=>({id:e.dataset.ttId,command:e.dataset.ttCommand,params:e.dataset.ttParams||'{}',rect:e.getBoundingClientRect().toJSON()})).filter(e=>e.id&&e.rect.width>0&&e.rect.y>=0&&e.rect.bottom<=innerHeight)''')
+        choices=[]
+        for control in controls:
+            if control['command']!=cid:continue
+            cp=json.loads(control['params'])
+            if set(cp)!=set(params):continue
+            if any(not isinstance(v,bool) and cp[k]!=v for k,v in params.items()):continue
+            choices.append(control)
+        if choices:
+            control=choices[0];before=D.native_checked(native_path)
+            try:
+                t.click(control['id']);await asyncio.sleep(.2);after=D.native_checked(native_path)
+                row['palette']={'control':control['id'],'before':before,'after':after}
+                want_palette=not before if any(isinstance(v,bool) for v in params.values()) else True
+                t.check('palette native mark '+str(item['path']),after==want_palette,row['palette'])
+            except RuntimeError as ex:row['palette']={'cause':str(ex)}
+        else:row['palette']={'cause':'No enabled, visible palette button has this command and parameter keys in this workspace.'}
+        shortcut=item.get('shortcut')
+        if shortcut:
+            names=shortcut.split('+');mods=[];vk=None
+            for name in names:
+                if name in ('Primary','Ctrl','Control'):mods.append(0x11)
+                elif name=='Shift':mods.append(0x10)
+                elif name in ('Alt','Option'):mods.append(0x12)
+                elif len(name)==1:vk=ord(name.upper())
+                elif name.startswith('F') and name[1:].isdigit():vk=0x6f+int(name[1:])
+                else:vk={'Space':0x20,'Tab':9,'Enter':13,'Escape':27,'Home':0x24,'End':0x23,'Left':0x25,'Right':0x27}.get(name)
+            if vk is not None:
+                before=D.native_checked(native_path);L.key(vk,*mods,h=t.handle);await asyncio.sleep(.2);after=D.native_checked(native_path)
+                row['key']={'shortcut':shortcut,'before':before,'after':after}
+                want_key=not before if any(isinstance(v,bool) for v in params.values()) else True
+                t.check('key native mark '+str(item['path']),after==want_key,row['key'])
+            else:row['key']={'cause':'Shortcut key spelling is unsupported by this scan-code harness.','shortcut':shortcut}
+        else:row['key']={'cause':'This native item has no assigned key.'}
     t.rec('nativeMarkSweep',sweep)
 
 async def step9(t):
@@ -495,4 +563,5 @@ async def run_case(t,n):
     elif n==9:await step9(t)
     elif n==10:await step10(t)
     elif n==44:await stroke_probes(t)
+    elif n==66:await active_page_probes(t)
     else:raise RuntimeError('round 2 step not yet implemented '+str(n))
