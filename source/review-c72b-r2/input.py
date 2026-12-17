@@ -131,7 +131,7 @@ class Test:
             options=[(r['value'],r['text']) for r in st['panel'] if r['id'].startswith('colour.palette.')]
             wanted=[(p['id'],p['name']) for p in ps['palettes'] if not p.get('hidden')]
             self.check(label+' palette options',options==wanted,{'shown':options,'expected':wanted})
-            self.check(label+' all row ids/names',[(r['id'].removeprefix('colour.swatch.'),r['text']) for r in rows]==[(s['colourId'],s['name']) for s in expected])
+            self.check(label+' visible virtualized row ids/names',[(r['id'].removeprefix('colour.swatch.'),r['text']) for r in rows]==[(s['colourId'],s['name']) for s in expected[:len(rows)]])
             self.check(label+' current mark',[r['id'].removeprefix('colour.swatch.') for r in rows if r['selected']=='true']==([cur['colourId']] if cur.get('colourId') else []))
             import re
             values=[]

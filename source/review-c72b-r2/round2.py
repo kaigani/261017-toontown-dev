@@ -497,6 +497,68 @@ async def remaining_menu_marks(t):
         L.key(0x78,h=t.handle);await marks(name,'assigned key')
     await t.c('keymap.reset',{'all':True})
 
+async def palette_and_key_sweep(t):
+    refs=json.loads((OUT/'step08.json').read_text())['nativeMarkSweep']
+    await t.c('keymap.reset',{'all':True})
+    layout=await t.c('workspace.get',{})
+    toolbar_ids={r['params']['toolbarId'] for r in refs if r['command']=='window.toolbar.set' and r['params'].get('toolbarId')!='main'}
+    for arrangement in (layout,layout['fullScreen']):
+        have={p['id'] for p in arrangement['toolPalettes']}
+        arrangement['toolPalettes'].extend({'id':name,'visible':False,'floating':False} for name in sorted(toolbar_ids-have))
+    await t.c('workspace.layout.set',{'layout':layout});await asyncio.sleep(.4)
+    path=['View','Staging Display','Effects in Views']
+    for want in (False,True):
+        t.click('effectTools.allEffects');await asyncio.sleep(.3)
+        t.check('Effects palette '+str(want),D.native_checked(path)==want and (await t.c('fx.allEffects.get',{}))['enabled']==want)
+    # The customizable main toolbar supplies the ordinary no-parameter toggle buttons.
+    for item in refs:
+        params=item['params'];cid=item['command']
+        if len(params)!=1 or not isinstance(next(iter(params.values())),bool):continue
+        layout=await t.c('workspace.get',{});layout['mainToolbar']={'visible':True,'items':[cid]};layout['fullScreen']['mainToolbar']={'visible':True,'items':[cid]}
+        await t.c('workspace.layout.set',{'layout':layout});await asyncio.sleep(.25)
+        ident='mainToolbar.'+cid
+        if t.js(t.q(ident)+'.disabled'):
+            t.rec(cid+'paletteUnavailable',t.js(t.q(ident)+'.title'));continue
+        before=D.native_checked(list(item['path']));t.click(ident);await asyncio.sleep(.4 if cid!='window.fullScreen.set' else 1.2)
+        t.check('custom palette '+str(item['path']),D.native_checked(list(item['path']))==(not before))
+    await t.c('window.fullScreen.set',{'enabled':False});await asyncio.sleep(.7)
+    await t.c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await t.c('tool.active.set',{'toolId':'paint'});await asyncio.sleep(.4)
+    reach(t,'properties.page.toolOptions');t.click('properties.page.toolOptions');await asyncio.sleep(.3)
+    for mode,label in [('off','Off'),('small','Small'),('medium','Medium'),('large','Large')]:
+        t.select('toolOptions.gapClosing',mode);t.check('gap palette '+mode,D.native_checked(['Colour','Auto Close Gap',label]))
+    # Assign a real key to each remaining command reference in this isolated user directory.
+    for item in refs:
+        cid=item['command'];params=item['params'];path=list(item['path'])
+        opposite={k:(not v if isinstance(v,bool) else v) for k,v in params.items()}
+        radio=not any(isinstance(v,bool) for v in params.values())
+        if radio:
+            other=next((r for r in refs if r['command']==cid and r['params']!=params),None)
+            if other:opposite=other['params']
+        await t.c(cid,opposite)
+        await t.c('keymap.set',{'commandId':cid,'params':params,'keys':'F9','onConflict':'override','replaceExisting':True});await asyncio.sleep(.8 if cid=='window.fullScreen.set' else .3)
+        L.key(0x78,h=t.handle);await asyncio.sleep(1.2)
+        want=next((v for v in params.values() if isinstance(v,bool)),True)
+        t.check('assigned key '+str(item['path']),D.native_checked(path)==want)
+    await t.c('keymap.reset',{'all':True})
+
+async def toolbar_key_probe(t):
+    await t.c('keymap.reset',{'all':True})
+    layout=await t.c('workspace.get',{})
+    for a in (layout,layout['fullScreen']):
+        a['toolPalettes']=[{'id':name,'visible':False,'floating':False} for name in ('drawingTools','animationTools','boneTools','effectTools','soundTools')]
+    await t.c('workspace.layout.set',{'layout':layout});rows=[]
+    for fs in (False,True):
+        await t.c('window.fullScreen.set',{'enabled':fs});await asyncio.sleep(.8)
+        for toolbar,label in [('drawingTools','Drawing Tools'),('animationTools','Animation Tools'),('boneTools','Bone Tools'),('effectTools','Effect Tools'),('soundTools','Sound Tools')]:
+            await t.c('window.toolbar.set',{'toolbarId':toolbar,'visible':False});await t.c('keymap.set',{'commandId':'window.toolbar.set','params':{'toolbarId':toolbar,'visible':True},'keys':'F9','onConflict':'override','replaceExisting':True});await asyncio.sleep(.5)
+            path=['Window','Tool Palettes',label];start=len(t.page.calls);before=D.native_checked(path)
+            L.key(0x78,h=t.handle);await asyncio.sleep(1)
+            after=D.native_checked(path);current=await t.c('workspace.get',{})
+            row={'fullScreen':fs,'toolbar':toolbar,'before':before,'after':after,'enabled':D.native_enabled(path),'foreground':int(D.u32.GetForegroundWindow()),'expectedHandle':int(t.handle),'layout':current,'calls':[x for x in t.page.calls[start:] if x.get('command')=='window.toolbar.set']}
+            rows.append(row);t.check('toolbar key '+toolbar+' fullscreen '+str(fs),after==True,row)
+    t.rec('toolbarKeyProbe',rows)
+    await t.c('keymap.reset',{'all':True})
+
 @contextlib.asynccontextmanager
 async def second_agent(t):
     disc=json.loads((RUNTIME/f'step{t.n:02}'/'discovery.json').read_text())
@@ -626,19 +688,25 @@ async def step9(t):
     large=Image.open(RUNTIME/'large.png').convert('RGB');small=Image.open(RUNTIME/'B-small.png').convert('RGB');a=np.asarray(large.resize(small.size,Image.Resampling.LANCZOS),dtype=np.int16);b=np.asarray(small,dtype=np.int16);mask=old.inner_mask(b)
     diff=np.abs(a-b).max(axis=2);t.rec('largePixels',{'dimensions':list(large.size),'worstInterior':int(diff[mask].max()),'over6':int((diff[mask]>6).sum())})
     t.check('large picture is B interior',int((diff[mask]>6).sum())==0)
+    await playback_probe(t)
+
+async def playback_probe(t):
     await old.reopened(t,False)
     fx=await effect(t,'blur',{'radius':{'keyframes':[{'frame':1,'value':4},{'frame':24,'value':36}]}})
-    await t.c('fx.create',{'type':'dropShadow','childIds':[fx],'params':{'opacity':70},'duration':24})
+    shake=(await t.c('fx.create',{'type':'shake','childIds':[fx],'params':{'amplitude':.5,'waveTime':8},'duration':8}))['effectIds'][0]
+    await t.c('anim.loop.set',{'nodeId':shake,'loops':3})
+    await t.c('fx.create',{'type':'dropShadow','childIds':[shake],'params':{'opacity':70},'duration':24})
     await t.c('app.context.set',{'elementId':fx,'frame':1});t.click('properties.page.element');await t.c('playback.loop.set',{'enabled':True})
     t.js('window.__reviewPlaybackTicks=[];window.__reviewPlaying=true;(()=>{let prev=performance.now();function tick(now){if(!window.__reviewPlaying)return;window.__reviewPlaybackTicks.push(now-prev);prev=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)})()')
-    start=len(t.page.calls);await t.c('playback.start',{'fromFrame':1});await asyncio.sleep(.25);rows=[]
+    before=await pic(t);start=len(t.page.calls);await t.c('playback.start',{'fromFrame':1});await asyncio.sleep(.25);rows=[]
     for _ in range(8):
         rows.append({'state':await t.c('playback.state.get',{}),'page':t.js(t.q('properties.effect.radius')+'.value')});await asyncio.sleep(.25)
-    calls=t.page.calls[start:];await t.c('playback.stop',{});await asyncio.sleep(.3)
+    during=await pic(t);calls=t.page.calls[start:];await t.c('playback.stop',{});await asyncio.sleep(.3)
     ticks=t.js('window.__reviewPlaying=false;window.__reviewPlaybackTicks');ticks=sorted(ticks)
     t.rec('playback',{'samples':rows,'displayCallbackMs':{'n':len(ticks),'p50':ticks[len(ticks)//2],'p95':ticks[int(len(ticks)*.95)],'max':max(ticks)},'timingsIndicative':'Another checkout may compile on this machine.'})
     t.check('playback page still',len({r['page'] for r in rows})==1)
     t.check('playback no parameter reads',not any(x.get('command') in ('fx.get','fx.params.get') for x in calls))
+    t.check('animated blur, looped shake and shadow picture changes',before!=during)
 
 async def step10(t):
     for ty in old.TYPES:
@@ -684,4 +752,7 @@ async def run_case(t,n):
     elif n==110:
         fx=await effect(t,'blur');await colour_over_effect(t,fx)
     elif n==81:await remaining_menu_marks(t)
+    elif n==99:await playback_probe(t)
+    elif n==82:await palette_and_key_sweep(t)
+    elif n==83:await toolbar_key_probe(t)
     else:raise RuntimeError('round 2 step not yet implemented '+str(n))
