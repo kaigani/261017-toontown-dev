@@ -897,21 +897,26 @@ class Table:
         to(0)
         time.sleep(0.15)
         e6._send_button(True)
+        # A button is let go once: the system makes a menu event of a secondary release that follows no press.
+        right = False
         try:
             for i in range(1, 7):
                 time.sleep(0.04)
                 to(i / 8)
             await asyncio.sleep(0.4)
             _send_right(True)
+            right = True
             time.sleep(0.06)
             _send_right(False)
+            right = False
             await asyncio.sleep(0.4)
-            opened = menu()
+            opened = menu() and f"{menu()} while the first button was down"
             for i in (7, 8):
                 time.sleep(0.04)
                 to(i / 8)
         finally:
-            _send_right(False)
+            if right:
+                _send_right(False)
             e6._send_button(False)
         await asyncio.sleep(0.4)
         opened = opened or menu()
