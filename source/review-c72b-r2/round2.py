@@ -133,9 +133,7 @@ def start_drag(t,a,b):
 
 async def stroke(t, release=False):
     await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':4})
-    await t.c('tool.active.set',{'toolId':'brush'})
-    pen=(await t.c('tool.pen.list',{}))['currentBrushPenId']
-    await t.c('tool.pen.set',{'penId':pen,'minSize':24,'maxSize':24,'smoothness':0});await asyncio.sleep(.3)
+    await t.c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.3)
     m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];r=t.rect('cameraView.canvas')
     a=D.c42.apply(m,-235,-100);b=D.c42.apply(m,-110,55)
     start_drag(t,[r['x']+a[0],r['y']+a[1]],[r['x']+b[0],r['y']+b[1]])
@@ -158,14 +156,15 @@ async def step2(t):
             m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-220,-70);r=t.rect('cameraView.canvas');a=[r['x']+pt[0],r['y']+pt[1]];start_drag(t,a,[a[0]+30,a[1]+15])
         else:
             await t.c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await asyncio.sleep(.4)
-            rows=t.tree('timeline');cells=[x for x in rows if 'cell' in x['id'] and t.ids['Bob'] in x['id'] and x['rect']['width']>0]
-            if not cells:raise RuntimeError('Timeline cell is absent from visible control tree')
-            a=t.centre(cells[0]['id']);start_drag(t,a,[a[0]+24,a[1]])
+            row=old.rowpoint(t,t.ids['Bob']);tracks=t.rect('timeline.tracks')
+            a=[tracks['x']+56,row[1]]
+            t.rec('cellGeometry',{'row':row,'tracks':tracks,'from':a,'frame':4,'cellWidth':16})
+            start_drag(t,a,[a[0]+32,a[1]])
         task=asyncio.create_task(L.e.run_cmd(t.t.s,'project.open',{'path':str(RUNTIME/'B.animpkg'),'onUnsaved':'fail' if kind=='brush fail' else 'save'}))
         await asyncio.sleep(.5);waiting=not task.done()
         L.button(False,h=t.handle)
         answer=await asyncio.wait_for(task,50);await asyncio.sleep(.6)
-        t.rec(kind,{'waitedForRelease':waiting,'answer':answer,'history':await position(t),'state':await t.c('app.state.get',{})})
+        t.rec(kind,{'waitedForRelease':waiting,'answer':answer,'beforeHistory':p,'history':await position(t),'state':await t.c('app.state.get',{})})
         if kind=='brush fail':
             t.check('held brush refuses unsaved opening','project.unsavedChanges' in json.dumps(answer));t.check('brush committed old project',await position(t)==p+1)
         else:
@@ -282,7 +281,8 @@ async def step6(t):
 async def step7(t):
     for floating in (False,True):
         if floating:
-            await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':100,'y':100,'width':340,'height':700}});await asyncio.sleep(.5)
+            bounds=D.wintypes.RECT();D.u32.GetWindowRect(t.mainhandle,L.ctypes.byref(bounds))
+            await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':bounds.right+12,'y':bounds.top,'width':340,'height':700}});await asyncio.sleep(.5)
         async def page_tool():
             if floating:
                 p=old.float_page('properties');h=D.u32.FindWindowW(None,'Properties');saved=t.page,t.handle;t.page,t.handle=p,h;t.click('properties.page.toolOptions');t.page,t.handle=saved
@@ -314,6 +314,10 @@ async def step7(t):
             before=await position(t);t.click(ident);await asyncio.sleep(.3);t.check(ident,await position(t)==before+1);await t.c('edit.undo',{})
         for label in ('Colour Transform','Clipping','Drop Shadow','Blur','Shake'):
             await created('Element menu '+label,lambda label=label:D.choose_menu(['Element','Add',label]))
+        for ty in old.TYPES:
+            def batch(ty=ty):
+                D.choose_menu(['Element','New Elements']);time.sleep(.3);t.select('timelineNewElements.type',ty);t.click('timelineNewElements.submit')
+            await created('New Elements '+ty,batch)
         for ty in old.TYPES:
             def row(ty=ty):t.click('timeline.row.'+t.ids['Bob'],right=True);t.click('timeline.rowMenu.timeline.row.add.'+ty)
             await created('Timeline row '+ty,row)

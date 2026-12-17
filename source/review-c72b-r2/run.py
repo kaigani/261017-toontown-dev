@@ -64,6 +64,8 @@ async def fixture(t):
     await asyncio.sleep(.5)
     t.rec('savedFixtureState',await c('app.state.get',{}))
     path=RUNTIME/'baseline.animpkg'
+    pen=(await c('tool.pen.list',{}))['currentBrushPenId']
+    await c('tool.pen.set',{'penId':pen,'minSize':24,'maxSize':24,'smoothness':0})
     await c('project.saveAs',{'path':str(path),'onExists':'overwrite'})
     await c('project.open',{'path':str(path),'onUnsaved':'discard'})
     t.ids=ids;t.rec('ids',ids);t.rec('colours',cols)
