@@ -135,7 +135,7 @@ describe('the overlay of every tool (SI-138)', () => {
     ['editTexture', false],
   ];
   it.each(cells)('%s: overlay %s', (tool, shown) => {
-    const o = gestureOverlay(drag, { tool, ink: [0, 0, 0, 255], width: 4 });
+    const o = gestureOverlay(drag, { tool, ink: [0, 0, 0, 255], size: 4 });
     expect(o !== null).toBe(shown);
   });
 
@@ -149,18 +149,18 @@ describe('the overlay of every tool (SI-138)', () => {
       false,
       false,
     ]);
-    const way = gestureWay(drag, { tool: 'brush', ink: [255, 0, 0, 255], width: 60 });
+    const way = gestureWay(drag, { tool: 'brush', ink: [255, 0, 0, 255], size: 60 });
     expect(way?.float32.slice(2, 6)).toEqual(
-      gestureOverlay(drag, { tool: 'brush', ink: ACCENT, width: 1 })?.float32.slice(2, 6),
+      gestureOverlay(drag, { tool: 'brush', ink: ACCENT, size: 1 })?.float32.slice(2, 6),
     );
-    const marquee = gestureOverlay(drag, { tool: 'select', ink: [9, 9, 9, 255], width: 9 });
+    const marquee = gestureOverlay(drag, { tool: 'select', ink: [9, 9, 9, 255], size: 9 });
     const colours = new Set<string>();
     const d = marquee?.data ?? [];
     for (let i = 0; i < d.length; i += 6) colours.add(d.slice(i + 2, i + 6).join(','));
     expect([...colours]).toEqual([[32, 128, 255, 255].map((c) => c / 255).join(',')]);
-    const ink = gestureOverlay(drag, { tool: 'brush', ink: [255, 0, 0, 255], width: 6 });
+    const ink = gestureOverlay(drag, { tool: 'brush', ink: [255, 0, 0, 255], size: 6 });
     expect(Array.from(ink?.data.slice(2, 6) ?? [])).toEqual([1, 0, 0, 1]);
-    expect(gestureOverlay([], { tool: 'brush', ink: [0, 0, 0, 255], width: 1 })).toBeNull();
+    expect(gestureOverlay([], { tool: 'brush', ink: [0, 0, 0, 255], size: 1 })).toBeNull();
   });
 });
 
@@ -191,14 +191,14 @@ describe('a held shape is the released one', () => {
     ['both', { constrain: true, alternate: true }, [40, 40, 160, 160]],
   ] as const)('a rectangle and an ellipse, %s', (_name, by, want) => {
     for (const tool of ['rectangle', 'ellipse'])
-      expect(extent(gestureOverlay(drag, { tool, ink, width: 4, ...by }))).toEqual(want);
+      expect(extent(gestureOverlay(drag, { tool, ink, size: 4, ...by }))).toEqual(want);
   });
   it('the squared box keeps the directions of the drag', () => {
     const back: [number, number][] = [
       [100, 100],
       [40, 130],
     ];
-    expect(extent(gestureOverlay(back, { tool: 'rectangle', ink, width: 4, constrain: true }))).toEqual([
+    expect(extent(gestureOverlay(back, { tool: 'rectangle', ink, size: 4, constrain: true }))).toEqual([
       40, 100, 100, 160,
     ]);
   });
@@ -210,7 +210,7 @@ describe('a held shape is the released one', () => {
       [200, 100],
     ];
     const map: [number, number, number, number, number, number] = [r, r, -r, r, 0, 0];
-    expect(extent(gestureOverlay(level, { tool: 'rectangle', ink, width: 4, map }))).toEqual([
+    expect(extent(gestureOverlay(level, { tool: 'rectangle', ink, size: 4, map }))).toEqual([
       100, 50, 200, 150,
     ]);
   });
@@ -219,15 +219,38 @@ describe('a held shape is the released one', () => {
       [100, 100],
       [200, 108],
     ];
-    const t = gestureOverlay(near, { tool: 'line', ink, width: 4, constrain: true });
+    const t = gestureOverlay(near, { tool: 'line', ink, size: 4, constrain: true });
     expect(extent(t)).toEqual([100, 100, 200, 100]);
-    expect(gestureOverlay(near, { tool: 'line', ink, width: 4, alternate: true })).toBeNull();
+    expect(gestureOverlay(near, { tool: 'line', ink, size: 4, alternate: true })).toBeNull();
   });
   it('a press shows nothing until it has an extent, a drag always does', () => {
     for (const tool of ['rectangle', 'ellipse', 'line', 'select', 'cutter', 'closeGap']) {
-      expect(gestureOverlay([[5, 5]], { tool, ink, width: 4 })).toBeNull();
-      expect(gestureOverlay(drag, { tool, ink, width: 4 })).not.toBeNull();
+      expect(gestureOverlay([[5, 5]], { tool, ink, size: 4 })).toBeNull();
+      expect(gestureOverlay(drag, { tool, ink, size: 4 })).not.toBeNull();
     }
+  });
+  it('the ink is as wide as the mapping of its points makes the pen, in every direction (G-52 item 1)', () => {
+    const level: [number, number][] = [
+      [100, 100],
+      [200, 100],
+    ];
+    const upright: [number, number][] = [
+      [100, 100],
+      [100, 200],
+    ];
+    /** How far the ink reaches beyond the way, across and along x and y. */
+    const reach = (way: [number, number][], map?: [number, number, number, number, number, number]) => {
+      const t = gestureOverlay(way, { tool: 'brush', ink, size: 20, ...(map ? { map } : {}) });
+      const [x0, y0, x1, y1] = extent(t, 0);
+      const [a, b] = way as [[number, number], [number, number]];
+      return [a[0] - (x0 ?? 0), a[1] - (y0 ?? 0), (x1 ?? 0) - b[0], (y1 ?? 0) - b[1]];
+    };
+    expect(reach(level)).toEqual([10, 10, 10, 10]);
+    expect(reach(level, [0.82, 0, 0, -0.82, 30, 40])).toEqual([8, 8, 8, 8]);
+    // A peg scaled 1.5 across and 0.6 up: the pen is 30 wide and 12 high in the view, for a line of any direction.
+    for (const way of [level, upright]) expect(reach(way, [1.5, 0, 0, -0.6, 30, 40])).toEqual([15, 6, 15, 6]);
+    // The same peg in a view turned by a quarter.
+    for (const way of [level, upright]) expect(reach(way, [0, 1.5, 0.6, 0, 30, 40])).toEqual([6, 15, 6, 15]);
   });
   it('the tool in use follows the pen’s end and the modifiers of the press (02 §5.2)', () => {
     const c = new GestureCollector('drawingView');

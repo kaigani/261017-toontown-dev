@@ -167,6 +167,9 @@ export class CanvasModel {
   peakInFlight = 0;
   /** Bumps whenever what the scene draws changed (a back end redraws its static layers then). */
   version = 0;
+  /** Bumps at every scene answer taken, also one whose picture is the one shown: the current element may be another, and
+   *  with it what is read beside the answer (the drawing's mapping; ruling G-52 item 1). */
+  answers = 0;
   /**
    * The latest `version` at which every drawing of the scene was resident at the scene's revision and the current
    * bucket: what the window shows is then the committed state. A new scene revision bumps `version` at once (the
@@ -851,6 +854,7 @@ export class CanvasModel {
         // its payload exists).
         this.skinRefused.clear();
         this.outlineRefused.clear();
+        this.answers++;
         const { selection, drawingPivot, ...composition } = scene;
         const selectionText = stringifyWireJson({ selection, drawingPivot });
         if (selectionText !== this.selectionText) {

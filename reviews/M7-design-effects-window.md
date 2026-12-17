@@ -407,6 +407,10 @@ says "Effects not shown" with the refusal's line. An empty picture, or one of an
   is itself a mask, or is made wholly clear by a colour: the window does not read back which pixels a mask hides.
   Held ink covers each sample once, by the stencil that skins use, so a half-clear colour does not darken where its triangles overlap. An
   element the picture does not show itself (a mask's, one that only casts a shadow) keeps its box and handles while it is selected.
+- *The ink's width* (ruling G-52 item 1) has one place, `gestureOverlay`: the pen's size in the drawing's units through the map that the points have.
+  Under a map that scales unevenly (a peg of 1.5 by 0.6) the held line is wider across one direction than the other, as the released one is.
+  The Camera view reads that map (`draw.viewMapping.get`) again at each scene answer, also one whose picture is the one shown: the current
+  element can change between two that have nothing drawn, and only its map differs then.
 - *The first stroke* (ruling G-46 item 2). A current drawing that has nothing to draw yet (new, empty at this frame, or not exposed) keeps its place
   in the tree: a stand, `{current: true, copy?, colour?}` without an `entry`, in its scopes, also inside a mask. Held ink goes there, and nothing else
   draws for it. It is sent only when an effect acts on the scene and the current drawing has no entry, so every other answer is unchanged

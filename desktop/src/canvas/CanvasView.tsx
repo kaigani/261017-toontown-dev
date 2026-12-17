@@ -280,7 +280,7 @@ export function CanvasView({
       const drawn: OverlayStyle = {
         tool,
         ink: style.ink,
-        width: inkWidth(tool),
+        size: inkSize(tool),
         map: d2v,
         constrain: by?.constrain ?? false,
         alternate: !sceneTools && (by?.alternate ?? false),
@@ -386,7 +386,7 @@ export function CanvasView({
     let menuSpent = false;
     const mac = isMac();
     let activeView: string | null = null;
-    let mappedVersion = -1;
+    let mappedAnswer = -1;
     let cameraShown: ReturnType<typeof cameraOverlay>['shown'] | null = null;
     // The live transform preview (preview note 8): the drag's press, the kind of preview it takes, its view-pixel
     // affine, and the selection's two overlay parts (only the selection moves with it). The staging selection's ids
@@ -449,7 +449,7 @@ export function CanvasView({
     let fallback: string | null = null;
     // Input (design note 2 §2 and §6): one gesture at a time; its overlay stays until the committed revision is drawn.
     const collector = new GestureCollector(viewId);
-    let style: OverlayStyle = { tool: 'select', ink: ACCENT, width: 1 };
+    let style: OverlayStyle = { tool: 'select', ink: ACCENT, size: null };
     let penSizes = { brush: 3, eraser: 10 };
     let currentColour: string | null = null;
     let lastGesture: { status: string; code?: string } | null = null;
@@ -462,8 +462,9 @@ export function CanvasView({
     let fixedThickness: { tool: string; thickness: number | null } = { tool: '', thickness: null };
     let thicknessAsked = 0;
     const SHAPES = ['pencil', 'polyline', 'rectangle', 'ellipse', 'line'];
-    /** A tool's ink width in view pixels: what the kernel will draw it with (`gesture::thickness`). */
-    const inkWidth = (tool: string): number => {
+    /** A tool's ink width in the drawing's units: what the kernel will draw it with (`gesture::thickness`). Its width in
+     *  the view is `gestureOverlay`'s, from the mapping the points have. */
+    const inkSize = (tool: string): number | null => {
       const fixed = SHAPES.includes(tool) && fixedThickness.tool === tool ? fixedThickness.thickness : null;
       const size =
         tool === 'eraser'
@@ -471,16 +472,15 @@ export function CanvasView({
           : tool === 'brush' || SHAPES.includes(tool)
             ? penSizes.brush
             : null;
-      return size === null ? 1 : (fixed ?? size) * scaleOf(d2v);
+      return size === null ? null : (fixed ?? size);
     };
     const refreshStyle = () => {
       const tool = style.tool;
-      const width = inkWidth(tool);
       // The current colour from `colour.current.changed`, else the scene answer's (a canvas that mounts after it was
       // chosen; D-85 item 2).
       const colourId = currentColour ?? model?.scene?.currentColour ?? null;
       const ink = (colourId ? model?.scene?.colours[colourId] : undefined) ?? ACCENT;
-      style = { tool, ink, width };
+      style = { tool, ink, size: inkSize(tool) };
     };
     const refreshSceneTool = () => {
       void engine
@@ -1119,9 +1119,10 @@ export function CanvasView({
       const pv = here ? preview : null;
       const ov = here ? combine(combine(overlay, motionOverlay), recordOverlay) : null;
       // The Camera view's drawing mapping depends on the composition (the current element, the frame, the camera):
-      // asked again once per scene revision (C43A-R1-01).
-      if (camera && model.version !== mappedVersion) {
-        mappedVersion = model.version;
+      // asked again at each scene answer (C43A-R1-01), also one with the same picture: between two elements of which
+      // neither has anything drawn the picture stays and the mapping does not (C72B-R2L-01).
+      if (camera && model.answers !== mappedAnswer) {
+        mappedAnswer = model.answers;
         refreshMapping();
       }
       const key = `${String(model.selectionVersion)}/${String(viewVersion)}/${String(model.version)}/${actingTool()}`;

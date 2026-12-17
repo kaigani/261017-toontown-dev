@@ -13,7 +13,10 @@ back ends unless one is named, each in an application of its own. The cases:
 - `slider …`: a parameter's slider on the effect's page.
 - `<tool> under <effect>`: a rectangle, a line or a brush stroke drawn on a child of the effect, and on a clip's mask.
 - `first <tool> under <effect>`: the same on a child whose drawing is empty, so the press finds nothing of it in the view (ruling
-  G-46 item 2), under a Blur, a Clipping and a Colour Transform.
+  G-46 item 2), under a Blur, a Clipping, a Colour Transform and a Shake, which needs no tree of its own (G-52 item 1).
+- `width of a <first|later> line <under effect|alone>, depth <z>` (ruling G-52 item 1): a rectangle with a pen of 40 on a drawing under a
+  peg scaled unevenly, empty or with a line in it, at three depths. The element current before it stands at another depth and
+  has nothing drawn, so nothing in the picture tells the view that its drawing's mapping is another one.
 - `move under <effect>`: a child of the effect, and a clip's mask, moved with the Select tool.
 
 Three captures of the view's own canvas a case (`inspect.screenshot`): before the press, held at the drag's end, and after
@@ -79,7 +82,9 @@ SCOPES = {
     "blur": ("blur", {"radius": 18}),
     "clip": ("clipping", {}),
     "shadow": ("dropShadow", {"colour": SHADE, "opacity": 70}),
+    "shake": ("shake", {"axis": "xy", "amplitude": 0.5, "waveTime": 8}),
 }
+DEPTHS = (-6, 0, 3)
 
 
 def case_list() -> dict:
@@ -100,9 +105,16 @@ def case_list() -> dict:
         for tool in ("rectangle", "line", "brush"):
             out[f"{tool} under {scope}"] = {"kind": "tool", "tool": tool, "scope": scope, "on": "near"}
         out[f"move under {scope}"] = {"kind": "move", "scope": scope, "on": "near"}
-    for scope in ("blur", "clip", "colour"):
+    for scope in ("blur", "clip", "colour", "shake"):
         for tool in ("rectangle", "brush"):
             out[f"first {tool} under {scope}"] = {"kind": "tool", "tool": tool, "scope": scope, "on": "fresh"}
+            if scope == "shake":
+                out[f"first {tool} under {scope}"]["pen"] = 40
+    for scope in (None, *(x for x in SCOPES if x != "flatten")):
+        for z in DEPTHS:
+            for line in ("first", "later"):
+                out[f"width of a {line} line {f'under {scope}' if scope else 'alone'}, depth {z}"] = {
+                    "kind": "tool", "tool": "rectangle", "scope": scope, "on": "pulled", "z": z, "later": line == "later", "pen": 40}
     out["rectangle on the mask"] = {"kind": "tool", "tool": "rectangle", "scope": "clip", "on": "mask"}
     out["move of the mask"] = {"kind": "move", "scope": "clip", "on": "mask"}
     return out
@@ -251,10 +263,18 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
         ids = {"near": await element("Near", boxes["near"], red, 3), "far": await element("Far", boxes["far"], green, -4)}
         ids["mask"] = await element("Mask", boxes["mask"], red, 0)
         ids["fresh"] = await element("Fresh", boxes["fresh"], None, 4)
+        # The pulled one: empty, under a peg scaled unevenly. The other peg, with nothing under it, stands at another depth.
+        boxes["pulled"] = (-110, -130, 50, 130)
+        ids["pulled"] = await element("Pulled", boxes["pulled"], None, 0)
+        for name, at in (("pull", {"scale": {"x": 1.5, "y": 0.6}}), ("aside", {"position": {"z": -12}})):
+            ids[name] = (await res("element.create", {"type": "peg", "name": name}))["elementIds"][0]
+            await res("anim.transform.set", {"nodeIds": [ids[name]], "target": "static", **at})
+        await res("element.parent.set", {"elementIds": [ids["pulled"]], "parentId": ids["pull"]})
         hide = lambda on: res("element.visibility.set", {"elementIds": [ids["mask"]], "scope": "scene", "visible": on})  # noqa: E731
         await hide(False)
         pen = (await res("tool.pen.list"))["currentBrushPenId"]
-        await res("tool.pen.set", {"penId": pen, "minSize": 16, "maxSize": 16, "smoothness": 0})
+        nib = lambda size: res("tool.pen.set", {"penId": pen, "minSize": size, "maxSize": size, "smoothness": 0})  # noqa: E731
+        await nib(16)
         for panel in (VIEW, "properties"):
             await res("window.panel.set", {"panelId": panel, "visible": True, "floating": False, "focus": True})
         await res("view.active.set", {"viewId": VIEW})
@@ -332,7 +352,18 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
                 await res("tool.active.set", {"toolId": "grabber"})
                 page.js("document.querySelector('[data-tt-id=\"properties.page.element\"]').click()")
             else:
-                await effect(*SCOPES[spec["scope"]], both + ([ids["fresh"]] if spec["on"] == "fresh" else []))
+                await nib(spec.get("pen", 16))
+                if spec["on"] == "pulled":
+                    await res("anim.transform.set", {"nodeIds": [ids["pulled"]], "target": "static", "position": {"z": spec["z"]}})
+                    if spec["later"]:
+                        await res("draw.rectangle.add", {"elementId": ids["pulled"], "frame": 4, "from": {"x": -60, "y": -60}, "to": {"x": 20, "y": 40},
+                                                         "layer": "new", "thickness": 8})
+                more = {"fresh": ["fresh"], "pulled": ["pull"]}.get(spec["on"], [])
+                if spec["scope"]:
+                    await effect(*SCOPES[spec["scope"]], both + [ids[x] for x in more])
+                if "pen" in spec:
+                    await res("app.context.set", {"elementId": ids["aside"], "frame": 4})
+                    await asyncio.sleep(0.6)
                 await res("app.context.set", {"elementId": ids[spec["on"]], "frame": 4})
                 if kind == "tool":
                     await res("tool.active.set", {"toolId": spec["tool"]})
@@ -436,7 +467,8 @@ async def session_run(endpoint: str, token: str, run, out: Path, backend: str, o
             rows.append(judge(row, out))
             run.check(row["steps"] == 1, f"{row['name']}: the release made one step", row["steps"])
             run.check(row["backend"] == backend and not row["lastError"], f"{row['name']}: drawn by that back end, no error", [row["backend"], row["lastError"]])
-            run.check((row["effects"] or {}).get("shows") == "tree", f"{row['name']}: the view draws the effects itself", row["effects"])
+            if spec.get("scope", "") not in (None, "shake"):
+                run.check((row["effects"] or {}).get("shows") == "tree", f"{row['name']}: the view draws the effects itself", row["effects"])
             run.check(row["ok"], row["name"], {x: row.get(x) for x in ("worst", "over", "judged", "controlWorst", "oneMap", "ways", "wayPixels")})
             for _ in range(await position() - start):
                 await res("edit.undo", {})
