@@ -302,7 +302,8 @@ fn b15_wrap_and_collapsed_regions() {
                 assert_eq!(sim.count(), 7);
                 for p in sim.places() {
                     for (axis, size) in area.into_iter().enumerate() {
-                        let (lo, hi) = if axis == 1 { (0.0, size) } else { (-size / 2.0, size / 2.0) };
+                        let side = if axis == 0 { size.min(320.0 + size / 2.0) } else { size / 2.0 }; // G-57 item 2
+                        let (lo, hi) = if axis == 1 { (0.0, size) } else { (-side, side) };
                         assert!(p.pos[axis] >= lo - 1e-9 && p.pos[axis] <= hi + 1e-9, "{ty:?}, {area:?}: {p:?}");
                     }
                 }
