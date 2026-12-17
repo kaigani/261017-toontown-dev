@@ -694,6 +694,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
           formMinor(sceneForm) >= 8,
           formMinor(sceneForm) >= 9,
           camera && formMinor(sceneForm) >= 11,
+          camera && formMinor(sceneForm) >= 12,
         );
   // R20 (§14.1): a Top or Side furniture gives its corners in plane units, a Camera view's its box in view pixels.
   const fu = staging?.furniture ?? null;

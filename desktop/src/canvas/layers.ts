@@ -1,11 +1,19 @@
 // One frame's layers in 02 §4.2's order (M4 C4.2b; design note 2 §1 step 2-3; invariant F3). The back ends implement
 // `LayerOps`; this module alone decides the order, and a recording implementation tests it.
 
+import { carriedCopy, heldWay, inCamera, type HeldPreview } from './carried';
 import { packMap, type PreviewMap } from './envelope';
 import { compose, invert, type Affine } from './geometry';
 import { entryMatrix, residentKey, type Rgba, type Scene, type SceneEntry, type SceneGrid } from './scene';
 import type { FrameInput } from './renderer';
-import { copyMap, type DrawColour, type ParticlesDraw, type SceneDraw, type ScopeDraw } from './sceneDraws';
+import {
+  copyMap,
+  type DrawColour,
+  type DrawCopy,
+  type ParticlesDraw,
+  type SceneDraw,
+  type ScopeDraw,
+} from './sceneDraws';
 
 /** How a drawing under effects is drawn (docs/canvas-format.md §24.2). */
 export interface Drawn {
@@ -57,12 +65,13 @@ export function entryToView(
   e: SceneEntry,
   cameraToView: Affine | null,
   drawingToView: Affine,
-  preview: { transform: Affine; elements: ReadonlySet<string> } | null = null,
+  preview: HeldPreview | null = null,
 ): Affine {
   const em = entryMatrix(e);
   const m = em && cameraToView ? compose(cameraToView, em) : drawingToView;
-  // The live preview moves the selected occurrences (preview note §3).
-  return preview && e.elementId && preview.elements.has(e.elementId) ? compose(preview.transform, m) : m;
+  // The live preview moves the selected occurrences (preview note §3) and those under a selected node (§25.8).
+  const way = heldWay(preview, e.elementId);
+  return way ? compose(way, m) : m;
 }
 
 /** The Camera view's order (camera-view note §6; CV1): the kernel's back-to-front order; with `currentOnTop` (02
@@ -182,6 +191,22 @@ export function copyInView(copy: Affine | null | undefined, cameraToView: Affine
   return copy && cameraToView && back ? compose(cameraToView, compose(copy, back)) : null;
 }
 
+/** What moves the picture while a drag is held: the preview, and the camera's output pixels in the view. */
+export type Moving = Pick<FrameInput, 'cameraToView' | 'preview'>;
+
+/** A copy's map as the drag held makes it: a shadow that goes along takes its map with it. */
+function heldCopy(
+  copy: readonly DrawCopy[],
+  matrices: ReadonlyMap<string, Affine>,
+  e: SceneEntry,
+  moving: Moving,
+) {
+  const { preview, cameraToView } = moving;
+  if (copy.length === 0 || !preview?.carried) return copyMap(copy, matrices);
+  const way = inCamera(heldWay(preview, e.elementId), cameraToView);
+  return copyMap(copy, matrices, (id, map) => carriedCopy(preview, id, way, map));
+}
+
 /** The picture with its effects: the tree as it stands, each scope an image of its own. */
 function drawTree(
   draws: readonly SceneDraw[],
@@ -191,6 +216,7 @@ function drawTree(
   matrices: Map<string, Affine>,
   mask: boolean,
   held: HeldInk | null,
+  moving: Moving,
 ): void {
   for (const d of draws) {
     if (d.kind === 'particles') {
@@ -200,7 +226,7 @@ function drawTree(
     if (d.kind === 'entry') {
       const e = entries[d.entry];
       if (!e) continue;
-      const how = { colour: d.colour, copy: copyMap(d.copy, matrices), mask };
+      const how = { colour: d.colour, copy: heldCopy(d.copy, matrices, e, moving), mask };
       if (isResident(residentKey(e))) ops.drawing(e, how);
       if (held && e.role === 'current' && !e.outline) held(how);
       continue;
@@ -212,11 +238,11 @@ function drawTree(
     if (d.kind === 'shadowPass') matrices.set(d.effectId, d.matrix);
     if (d.kind === 'clip') {
       ops.begin(d, 'mask');
-      drawTree(d.mask, entries, ops, isResident, matrices, true, held);
+      drawTree(d.mask, entries, ops, isResident, matrices, true, held, moving);
       ops.end(d, 'mask');
     }
     ops.begin(d, 'content');
-    drawTree(d.draws, entries, ops, isResident, matrices, mask, held);
+    drawTree(d.draws, entries, ops, isResident, matrices, mask, held, moving);
     ops.end(d, 'content');
   }
 }
@@ -224,7 +250,8 @@ function drawTree(
 /**
  * Draws one frame. `staticLayers` false reuses the cached static layers (only the overlay changed); `isResident`
  * (by resident key) skips drawings whose geometry has not arrived yet. `effects`: what the view shows of the scene's
- * effects, as `FrameInput.effects`; `held` draws a tool's ink after the current drawing, wherever the tree has it.
+ * effects, as `FrameInput.effects`; `held` draws a tool's ink after the current drawing, wherever the tree has it;
+ * `moving` is the drag held.
  */
 export function drawFrame(
   scene: Scene | null,
@@ -233,6 +260,7 @@ export function drawFrame(
   staticLayers: boolean,
   effects: 'tree' | 'plain' | 'picture' = 'tree',
   held: HeldInk | null = null,
+  moving: Moving = { cameraToView: null, preview: null },
 ): void {
   if (staticLayers) {
     ops.background(scene?.background ?? [240, 240, 240, 255]);
@@ -242,7 +270,7 @@ export function drawFrame(
       if (tree || effects === 'picture') {
         // Form 1.11: the kernel's tree, the current drawing already forward, or the picture; the selection's outlines
         // over it.
-        if (tree) drawTree(tree, scene.entries, ops, isResident, new Map(), false, held);
+        if (tree) drawTree(tree, scene.entries, ops, isResident, new Map(), false, held, moving);
         else ops.picture();
         for (const e of scene.entries) if (e.outline && isResident(residentKey(e))) ops.drawing(e);
       } else {

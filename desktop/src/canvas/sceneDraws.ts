@@ -83,14 +83,19 @@ export type SceneDraw = EntryDraw | StandDraw | ParticlesDraw | ScopeDraw;
 export type DrawsLimit = 'effectNesting' | 'draws';
 
 /** A copy's map (§24.2): through each shadow in turn, the innermost first, `plane × matrix × plane^-1`. `matrices` gives a
- *  shadow's. */
-export function copyMap(copy: readonly DrawCopy[], matrices: ReadonlyMap<string, Affine>): Affine | null {
+ *  shadow's, and `held` what a drag makes of its map (§25.8). */
+export function copyMap(
+  copy: readonly DrawCopy[],
+  matrices: ReadonlyMap<string, Affine>,
+  held?: (effectId: string, map: Affine) => Affine,
+): Affine | null {
   let out: Affine | null = null;
   for (const c of copy) {
     const m = matrices.get(c.effectId);
     const back = invert(c.plane);
     if (!m || !back) continue;
-    const k = compose(c.plane, compose(m, back));
+    const still = compose(c.plane, compose(m, back));
+    const k = held ? held(c.effectId, still) : still;
     out = out ? compose(k, out) : k;
   }
   return out;

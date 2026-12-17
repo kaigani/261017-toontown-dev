@@ -15,6 +15,8 @@ mod canonical;
 #[allow(dead_code, reason = "shared with c72b_window")]
 mod support;
 
+#[path = "c73b/carried.rs"]
+mod c73b_carried;
 #[path = "c73b/corpus.rs"]
 mod c73b_corpus;
 #[path = "c73b/far.rs"]

@@ -30,6 +30,8 @@ use crate::shell::Point;
 
 /// The most points one list carries per view (design note 2 §5); a longer list is thinned by a stride.
 pub(crate) const MAX_POINTS: usize = 10_000;
+/// The most elements an answer says the selection carries: the window's ceiling of a list by element (R15).
+const MAX_CARRIED: usize = 100_000;
 /// The most samples one path's polyline takes (05 §20 item 8 asks for 64 per segment; capped per path).
 const MAX_PATH_SAMPLES: usize = 2_000;
 
@@ -87,6 +89,26 @@ pub struct GhostAt {
     pub points: Vec<At>,
 }
 
+/// What a selected node carries along, as a held move of that node shows it (form 1.12).
+#[derive(Debug, Clone, Serialize, JsonSchema, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CarriedAt {
+    /// The selected node.
+    pub node_id: String,
+    /// Its pivot, in view pixels.
+    pub pivot: At,
+    pub elements: Vec<CarriedElement>,
+}
+
+/// An element under a selected node.
+#[derive(Debug, Clone, Serialize, JsonSchema, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CarriedElement {
+    pub element_id: String,
+    /// The depth of the node's origin over that of the element's own.
+    pub nearer: f64,
+}
+
 /// Element arms of a peg being rotated (05 line 374).
 #[derive(Debug, Clone, Serialize, JsonSchema, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -130,6 +152,9 @@ pub struct StagingOverlay {
     pub ghosts: Vec<GhostAt>,
     pub arms: Vec<ArmsAt>,
     pub nudge: Option<Nudge>,
+    /// Form 1.12 (`docs/canvas-format.md` §25.8): what the selected nodes carry with them, in the Camera view.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub carried: Vec<CarriedAt>,
     /// The scene tool's furniture over the selection, in view pixels (design note 2 §4).
     pub furniture: Option<crate::scene_gesture::Furniture>,
     /// Form 1.11 (`docs/canvas-format.md` §24.7): the current Drop Shadow's box and handles with the Transform tool, in
@@ -251,6 +276,65 @@ pub(crate) fn displayed(cx: &Cx, scene: &Id) -> Vec<Id> {
         .filter(|id| doc.scene_of(id) == Some(scene))
         .filter(|id| kind_of(doc, id).is_some_and(|k| !matches!(k, ElementType::Bone | ElementType::Sound)))
         .collect()
+}
+
+/// What the selected nodes carry with them (form 1.12, `docs/canvas-format.md` §25.8): the elements under them that
+/// `drawn` names, and the particle effects and shadows, each with how much nearer than its node it stands. None for a
+/// node that carries the camera.
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn carried(cx: &Cx, m: &SceneMapping, drawn: &BTreeSet<&str>) -> Result<Vec<CarriedAt>, CommandError> {
+    let SceneMapping::Camera(chain) = m else { return Ok(Vec::new()) };
+    let doc = cx.document()?;
+    let mut out = Vec::new();
+    let mut left = MAX_CARRIED;
+    let nodes = crate::scene_gesture::editable_selected(cx);
+    let Some(scene) = nodes.first().and_then(|n| doc.scene_of(n)).and_then(|s| doc.scene(s)) else { return Ok(out) };
+    let mut ev = crate::commands::anim_common::evaluator(doc, "what the selection carries");
+    let frame = f64::from(chain.frame);
+    let effects = crate::commands::anim_display::effects_shown(cx);
+    let mut depth = |id: &Id| -> Result<f64, CommandError> {
+        let world = ev.world(id, frame).map_err(eval_error)?;
+        let shift =
+            if effects { crate::commands::render_tree::shift_above(doc, &mut ev, id, frame)? } else { [0.0; 3] };
+        Ok(chain.view.project(crate::commands::render_list::moved_by(&world, shift).translation()).depth)
+    };
+    for node in &nodes {
+        let Some(found) = tt_anim::hierarchy::find(scene.tree(), node) else { continue };
+        let mut under = Vec::new();
+        let mut open: Vec<_> = found.children.iter().collect();
+        while let Some(n) = open.pop() {
+            under.push(&n.id);
+            open.extend(n.children.iter());
+        }
+        if under.is_empty() || under.contains(&&chain.camera) {
+            continue;
+        }
+        let own = depth(node)?;
+        let mut elements = Vec::new();
+        for id in under {
+            let shown = drawn.contains(id.as_str())
+                || matches!(
+                    kind_of(doc, id),
+                    Some(ElementType::ParticleNature | ElementType::ParticleImpact | ElementType::DropShadow)
+                );
+            if !shown {
+                continue;
+            }
+            let at = depth(id)?;
+            if own > tt_anim::camera::NEAR_PLANE && at > tt_anim::camera::NEAR_PLANE {
+                elements.push(CarriedElement { element_id: id.as_str().to_owned(), nearer: own / at });
+            }
+        }
+        elements.truncate(left);
+        left -= elements.len();
+        let pivot = crate::scene_gesture::pivot_marker(cx, m, node, crate::scene_gesture::PivotKind::Static)?;
+        if let Some(p) = pivot.filter(|_| !elements.is_empty()) {
+            out.push(CarriedAt { node_id: node.as_str().to_owned(), pivot: [p.x, p.y], elements });
+        }
+    }
+    Ok(out)
 }
 
 /// The scene frames of node `id`'s first and last key over every channel, `None` without a key.

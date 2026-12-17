@@ -409,7 +409,7 @@ pub(crate) struct Silhouette {
 }
 
 /// The silhouette of `effect` as a view shows it, each element measured in the effect's space at its own depth; `None`
-/// when it does not act or nothing casts it.
+/// when it does not act or nothing casts it. Particles have no box: a shadow of nothing else has the frame's.
 pub(crate) fn silhouette(list: &RenderList, shown: &Shown, effect: &tt_model::Id) -> Option<Silhouette> {
     let (world, t) = shown.shadows.get(effect)?;
     let mut bounds: Option<[f64; 4]> = None;
@@ -436,6 +436,7 @@ pub(crate) fn silhouette(list: &RenderList, shown: &Shown, effect: &tt_model::Id
         effect: &tt_model::Id,
         around: &mut Vec<&'d tt_model::Id>,
         inside: bool,
+        swarm: &mut bool,
         add: &mut dyn FnMut(&Placed, &[&tt_model::Id]) -> Option<()>,
     ) {
         for d in draws {
@@ -443,16 +444,17 @@ pub(crate) fn silhouette(list: &RenderList, shown: &Shown, effect: &tt_model::Id
                 Draw::One(p) if inside => {
                     add(p, around);
                 }
-                Draw::One(_) | Draw::Particles(_) => {}
+                Draw::Particles(_) => *swarm |= inside,
+                Draw::One(_) => {}
                 Draw::Scope(g) if !inside && g.effect == *effect && matches!(g.kind, Kind::Shadow { .. }) => {
-                    walk(&g.draws, effect, &mut Vec::new(), true, add);
+                    walk(&g.draws, effect, &mut Vec::new(), true, swarm, add);
                 }
                 Draw::Scope(g) => {
                     let shadow = inside && matches!(g.kind, Kind::Shadow { .. });
                     if shadow {
                         around.push(&g.effect);
                     }
-                    walk(&g.draws, effect, around, inside, add);
+                    walk(&g.draws, effect, around, inside, swarm, add);
                     if shadow {
                         around.pop();
                     }
@@ -460,7 +462,17 @@ pub(crate) fn silhouette(list: &RenderList, shown: &Shown, effect: &tt_model::Id
             }
         }
     }
-    walk(&shown.draws, effect, &mut Vec::new(), false, &mut add);
+    let mut swarm = false;
+    walk(&shown.draws, effect, &mut Vec::new(), false, &mut swarm, &mut add);
+    let plane = plane_at(list, world, 0.0)?;
+    if bounds.is_none() && swarm {
+        let back = invert(&plane)?;
+        let (w, h) = (f64::from(list.width), f64::from(list.height));
+        let c = [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)].map(|(x, y)| apply(&back, Point { x, y }));
+        bounds = Some(c.iter().fold([c[0].x, c[0].y, c[0].x, c[0].y], |b, q| {
+            [b[0].min(q.x), b[1].min(q.y), b[2].max(q.x), b[3].max(q.y)]
+        }));
+    }
     let bounds = bounds.filter(|b| b.iter().all(|v| v.is_finite()))?;
-    Some(Silhouette { matrix: six(t), plane: plane_at(list, world, 0.0)?, bounds })
+    Some(Silhouette { matrix: six(t), plane, bounds })
 }

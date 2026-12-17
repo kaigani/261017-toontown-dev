@@ -131,6 +131,8 @@ export interface StagingOverlay {
   pivotPaths: { nodeId: string; points: Pt2[] }[];
   ghosts: { elementId: string; pegId: string; points: Pt2[] }[];
   arms: { pegId: string; from: Pt2; to: Pt2[]; elementIds: string[] }[];
+  /** Form 1.12 (§25.8), Camera view: the elements that the selected nodes above them carry along; absent: none. */
+  carried?: Carried[];
   nudge: { nodeId: string; right: StagingDelta; up: StagingDelta } | null;
   furniture: StagingFurniture | null;
   /** Form 1.11 (§24.7), Camera view: the current Drop Shadow's box and handles, in the furniture's place. */
@@ -144,6 +146,33 @@ export interface StagingOverlay {
   /** Form 1.9 (§19.6), Camera view: each shown skeleton's bones, root marker and zones, overlay space; empty when
    *  absent. */
   bones?: StagingSkeleton[];
+}
+
+/** What a held move of a selected node carries: the elements under it, each by `nearer` times the way. */
+export interface Carried {
+  nodeId: string;
+  /** The node's pivot, in view pixels. */
+  pivot: Pt2;
+  elements: { elementId: string; nearer: number }[];
+}
+
+/** R37 (form 1.12, §25.8): `staging.carried`. */
+export function carriedOf(v: unknown): Carried[] {
+  return bounded(v, 'staging/carried', CEILINGS.perElement).map((x, i) => {
+    const at = `staging/carried/${String(i)}`;
+    const r = rec(x, at);
+    return {
+      nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
+      pivot: pt2(r['pivot'], `${at}/pivot`),
+      elements: bounded(r['elements'], `${at}/elements`, CEILINGS.perElement).map((y, k) => {
+        const on = `${at}/elements/${String(k)}`;
+        const e = rec(y, on);
+        const nearer = fin(e['nearer'], `${on}/nearer`);
+        if (!(nearer > 0)) throw new TypeError(`${on}/nearer: not positive`);
+        return { elementId: nonEmpty(e['elementId'], `${on}/elementId`), nearer };
+      }),
+    };
+  });
 }
 
 /** One skeleton of the bone overlay (§19.6). */
@@ -495,6 +524,7 @@ export function stagingOf(
   rotation = false,
   bones = false,
   shadows = false,
+  carrying = false,
 ): StagingOverlay {
   const o = rec(v, 'staging');
   for (const k of [
@@ -570,6 +600,9 @@ export function stagingOf(
   // R34 (form 1.11): a Drop Shadow's handles, in the furniture's place.
   if (!shadows && 'shadow' in o)
     throw new TypeError('staging/shadow: only in a Camera view answer of form 1.11 or later');
+  // R37 (form 1.12): what the selected nodes carry.
+  if (!carrying && 'carried' in o)
+    throw new TypeError('staging/carried: only in a Camera view answer of form 1.12 or later');
   const shadow = shadowHandlesOf(o['shadow']);
   if (shadow && o['furniture'] !== null) throw new TypeError('staging/shadow: beside furniture');
   return {
@@ -582,6 +615,7 @@ export function stagingOf(
     nudge,
     furniture: furnitureOf(o['furniture'], rotation, bones),
     ...(shadow ? { shadow } : {}),
+    ...('carried' in o ? { carried: carriedOf(o['carried']) } : {}),
     display: displayOf(o['display']),
     thinned: flag(o['thinned'], 'staging/thinned'),
     capped: flag(o['capped'], 'staging/capped'),

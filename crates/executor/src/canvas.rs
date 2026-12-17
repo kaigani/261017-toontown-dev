@@ -1732,6 +1732,9 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             staging.furniture = None;
         }
     }
+    // Form 1.12 (§25.8): what a held move of the selected nodes carries along.
+    let drawn = out.entries.iter().filter_map(|e| e.element_id.as_deref()).collect();
+    staging.carried = crate::scene_overlay::carried(cx, &mapping, &drawn)?;
     out.staging = Some(staging);
     recovered_colours(doc, &out.entries, &styles, &mut out.colours);
     Ok(out)

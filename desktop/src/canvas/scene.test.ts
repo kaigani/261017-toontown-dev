@@ -180,6 +180,14 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R36-background-colour.json': 'draws/1/particles/background/1: not an RGBA8',
     'R36-copy.json': 'draws/0/draws/0/copy: not the shadows around it',
     'R35-opening.json': 'opening: ',
+    // Form 1.12 (§25.8): what the selection carries.
+    'R37-form.json': 'staging/carried: only in a Camera view answer of form 1.12 or later',
+    'R37-not-array.json': 'staging/carried: not an array',
+    'R37-node-id.json': 'staging/carried/0/nodeId: empty',
+    'R37-pivot.json': 'staging/carried/0/pivot: not a point',
+    'R37-elements.json': 'staging/carried/0/elements: not an array',
+    'R37-element-id.json': 'staging/carried/0/elements/1/elementId: ',
+    'R37-nearer.json': 'staging/carried/0/elements/0/nearer: not positive',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {

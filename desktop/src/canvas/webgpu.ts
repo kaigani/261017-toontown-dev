@@ -1368,6 +1368,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
               target,
             );
           }),
+        input,
       );
       (pass as GPURenderPassEncoder | null)?.end();
       device.queue.writeBuffer(uniforms, 0, staging, 0, (slot * DRAW_STRIDE) / 4);

@@ -2,6 +2,7 @@
 // reviews/M7-design-particles-window.md §4): one instanced call for a block, each place a quad that shows its sprite from
 // the sheet, and the sky behind the block. The shaders' rules are stated once here, as the two languages spell them.
 
+import { carriedCopy, heldWay, inCamera, type HeldPreview } from './carried';
 import { compose, invert, type Affine } from './geometry';
 import type { SheetSize } from './particles';
 import type { Region } from './scopes';
@@ -22,7 +23,7 @@ export const REACH_TEXELS = 1.5;
 /** What of a frame moves a block while something is held. */
 export interface Held {
   cameraToView: Affine | null;
-  preview: { transform: Affine; elements: ReadonlySet<string> } | null;
+  preview: HeldPreview | null;
 }
 
 /** The places and the pictures a draw shows now. */
@@ -34,12 +35,10 @@ export const shownOf = (d: ParticlesDraw): ParticlesShown => d.drawn ?? d;
  * as they were (`through`), so it comes back out of them, takes the element's own move, and goes through them again.
  */
 export function heldMove(d: ParticlesDraw, matrices: ReadonlyMap<string, Affine>, held: Held): Affine | null {
-  const now = copyMap(d.copy, matrices);
+  const move = inCamera(heldWay(held.preview, d.effectId), held.cameraToView);
+  const now = copyMap(d.copy, matrices, (id, map) => carriedCopy(held.preview, id, move, map));
   const was = shownOf(d).through;
   const same = now === was || (now !== null && was !== null && now.every((v, i) => v === was[i]));
-  const c = held.cameraToView;
-  const back = c && held.preview?.elements.has(d.effectId) ? invert(c) : null;
-  const move = c && back && held.preview ? compose(back, compose(held.preview.transform, c)) : null;
   if (same && !move) return null;
   const out = was ? invert(was) : null;
   let m: Affine = out ?? [1, 0, 0, 1, 0, 0];

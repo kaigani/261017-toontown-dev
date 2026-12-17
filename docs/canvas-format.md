@@ -1293,13 +1293,15 @@ depth to `A(p - C) + C + t`, with `C` the middle of the frame, carries a place `
 - **R36** A particle draw: only in an answer of form 1.12 or later, beside no `entry`; a non-empty `effectId` and `blockId`; `stamp` and
   `sprites` 16 lower-case hexadecimal digits; `opacity` in 0 to 1; `background` two colours of four integers in 0 to 255; `copy` and
   `colour` by R31.
+- **R37** `staging.carried` (§25.8): only in a Camera view answer of form 1.12 or later; each item a non-empty `nodeId`, a `pivot` of two
+  finite numbers and at most 100,000 `elements`, each a non-empty `elementId` and a positive `nearer`.
 - `decodePlaces` refuses a payload whose magic, version, counts, offsets or length are not those of §25.3.
 
 ### 25.5 Golden corpus
 
 The kernel writes `testdata/scene/valid/camera-1.12-particles.json` (a block on a sky, with a colour, and its shadow) and the answer to
 its two stamps, `testdata/places.ttpp`, and its artwork at step -4, lowered from -3 to 40,000 bytes, `testdata/sheet.ttsp` (`c73b_window`, `TT_UPDATE_GOLDEN=1`).
-`corrupt/R36-*` each break one part of R36.
+`corrupt/R36-*` each break one part of R36. `valid/camera-1.12-carried.json` is the kernel's too (`c73b_carried`), and `corrupt/R37-*` break R37.
 
 ### 25.6 `canvas_sprites` and TTSP: the sprites' pictures
 
@@ -1363,3 +1365,16 @@ answer holds, the view shows the final renderer's picture (§24.6) and says why.
 One with an `addAlpha` other than 0 stays with each paint of a sprite in the final renderer, as it does for a drawing; a canvas applies it to the
 picture of the whole sprite. So the two differ where paints of one sprite overlap, and at edges, which a canvas sees as partly clear paint. The pixel row
 of `scripts/c72b-effect-views.py` measures that case; flatten makes both the same.
+
+### 25.8 `staging.carried`: what the selection carries
+
+Present in a Camera view's answer when a selected, unlocked node that does not carry the current camera has elements under it: for each such
+node `{nodeId, pivot, elements}`, `pivot` its pivot in view pixels, `elements` a list of `{elementId, nearer}`: every element below it, at any depth
+of the hierarchy, that the answer draws, and every particle effect and Drop Shadow. `nearer` is the depth of the node's origin over that of the
+element's. At most 100,000 elements in all.
+
+A held move of the node shows them before the release. With `p -> A(p - M) + M + t` the move on the screen at the depth of the node, `M` the middle of
+the frame, an element goes by `A(p - M) + M + nearer t`, and a place of its particles by the same with its own `nearer` on top, as §25.2 has it. A shadow in the
+list takes its map with it: the copy is made in the space that moved. With no drawing in the selection the box of the drag is `furniture.box`.
+
+The box of a Drop Shadow's handles (§24.7) is that of its drawings; a shadow of particles alone, which have no box, has the camera's frame.

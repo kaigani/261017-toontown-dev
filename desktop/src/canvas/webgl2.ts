@@ -1228,6 +1228,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
               target,
             );
           }),
+        input,
       );
     },
     stats(): BackendStats {

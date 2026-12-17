@@ -91,6 +91,7 @@ import {
 } from './gestureLifecycle';
 import { gestureOrder } from './gestureOrder';
 import { drawingPreview, grabberPreview } from './preview';
+import { carriedIn } from './carried';
 import { sceneDragPreview } from './sceneDragPreview';
 import { heldShadow, isShadowGrab, shadowCursor, withHeldShadow, type HeldShadow } from './shadowDrag';
 import { CanvasMetrics } from './metrics';
@@ -692,6 +693,8 @@ export function CanvasView({
     let movedTo: [number, number] | null = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
     let previewElements: ReadonlySet<string> | null = null;
+    /** The peg whose arm is dragged: what it carries goes along. */
+    let previewNode: string | null = null;
     /** Drops the press's grab; resolves once the abort has answered (at once with no grab). */
     const dropScenePress = (lost = false): Promise<void> => {
       const pending = scenePress;
@@ -1392,7 +1395,13 @@ export function CanvasView({
         drawingToView: grab ? compose(grab, d2v) : d2v,
         cameraToView: shownToView,
         preview:
-          previewKind === 'scene' && pv ? { transform: pv, elements: previewElements ?? selectedIds } : null,
+          previewKind === 'scene' && pv
+            ? {
+                transform: pv,
+                elements: previewElements ?? selectedIds,
+                carried: previewElements && !previewNode ? null : carriedIn(scene ?? null, previewNode),
+              }
+            : null,
         split:
           previewKind === 'drawing' && pv && parts?.ready === 2
             ? { drawingId: parts.drawingId, rest: parts.rest, selection: parts.selection, transform: pv }
@@ -1493,6 +1502,7 @@ export function CanvasView({
         effectsShown?.label ?? null,
         effectsShown ? drawnVersion : null,
         particlesWhole,
+        particlesWhole === null ? null : (scene?.frame ?? null),
         fillShown,
         contourShown,
         contourDrawn,
@@ -1525,8 +1535,11 @@ export function CanvasView({
         ...(effectsShown
           ? { effects: { shows: effectsShown.mode, label: effectsShown.label, drawn: drawnVersion } }
           : {}),
-        // Whether the particles shown are the frame's own, in their finest pictures (M7 C7.3b): what a capture waits for.
-        ...(particlesWhole === null ? {} : { particles: { settled: particlesWhole } }),
+        // Whether the particles shown are the frame's own, in their finest pictures (M7 C7.3b): what a capture waits for, and
+        // of which frame the scene is, for the measurements (design note 7 §10).
+        ...(particlesWhole === null
+          ? {}
+          : { particles: { frame: scene?.frame ?? null, settled: particlesWhole } }),
         // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
         // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
@@ -1871,6 +1884,7 @@ export function CanvasView({
       const vt = model?.scene?.viewType ?? windowType.current;
       void dropScenePress();
       previewElements = null;
+      previewNode = null;
       if (((inCamera && sceneFamily) || vt === 'top' || vt === 'side') && !navPan && !navZoom) {
         const modifiers = [
           ...(e.shiftKey ? ['shift'] : []),
@@ -1980,6 +1994,7 @@ export function CanvasView({
       // the dry runs', `motionAsk` and `boneAsk`); an arm's or a ghost's drag moves its elements.
       const r = sceneDragPreview(scene, pressGrab, pressTool, sceneTool, press, now);
       previewElements = r.elements;
+      previewNode = r.node ?? null;
       return r.affine;
     };
     /** The Motion tool's path preview for the press `pressed` (its grab id): each answer replaces the drawn path; a
