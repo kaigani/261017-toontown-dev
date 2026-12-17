@@ -83,6 +83,7 @@ command_registry![
     ipc::canvas_image,
     ipc::canvas_skin,
     ipc::canvas_picture,
+    ipc::canvas_particles,
     ipc::gesture_commit,
     ipc::gesture_abort,
     ipc::context_menu_answer,
@@ -130,6 +131,7 @@ command_registry![
     ipc::canvas_image,
     ipc::canvas_skin,
     ipc::canvas_picture,
+    ipc::canvas_particles,
     ipc::gesture_commit,
     ipc::gesture_abort,
     ipc::context_menu_answer,
@@ -379,6 +381,7 @@ mod tests {
                 "canvas_image",
                 "canvas_skin",
                 "canvas_picture",
+                "canvas_particles",
                 "gesture_commit",
                 "gesture_abort",
                 // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -453,6 +456,7 @@ mod tests {
             "canvas_image",
             "canvas_skin",
             "canvas_picture",
+            "canvas_particles",
             "gesture_commit",
             "gesture_abort",
             // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).

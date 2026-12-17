@@ -10,3 +10,4 @@
 *.gz binary
 *.ttf binary
 *.otf binary
+*.ttpp binary

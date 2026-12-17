@@ -1548,13 +1548,37 @@ impl ExecutorHandle {
     /// `arg.invalid`, `view.notFound`; `canvas.stale` when the view has asked again; the renderer's `limit.exceeded`;
     /// `command.timeout`.
     pub fn canvas_picture(&self, request: crate::PictureRequest) -> Result<crate::ViewPicture, CommandError> {
-        let deadline = Instant::now() + self.config.budget;
         let turn = self.pictures.newest(&request.view_id);
-        let planned =
-            crate::Poster(self.tx.clone()).run(self.config.budget, move |core| core.plan_view_picture(&request))??;
-        match self.pictures.work("canvas_picture", planned, deadline, &|| turn.is_over()) {
+        self.drawn_for_a_view("canvas_picture", &turn, move |core| core.plan_view_picture(&request))
+    }
+
+    /// The places of the particles a Camera view shows (M7 design note 7 §3.2; `docs/canvas-format.md` §25.2): those of
+    /// its last scene answer's blocks, or of the one before it, by their stamps. The blocks are stepped while this
+    /// caller waits, off the document thread. A newer request of the same view ends this one.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `canvas.stale` when the view shows other particles or has asked again; `limit.exceeded` past
+    /// [`crate::particle_view::MAX_PLACES`]; `command.timeout`.
+    pub fn canvas_particles(
+        &self,
+        request: crate::particle_view::PlacesRequest,
+    ) -> Result<crate::particle_view::Places, CommandError> {
+        let turn = self.pictures.newest(&format!("particles of {}", request.view_id));
+        self.drawn_for_a_view("canvas_particles", &turn, move |core| core.plan_places(&request))
+    }
+
+    /// Work planned on the document thread and done while this caller waits, until a newer request of the view.
+    fn drawn_for_a_view<T: 'static>(
+        &self,
+        what: &'static str,
+        turn: &crate::offload::Turn<'_>,
+        plan: impl FnOnce(&mut crate::run::Core) -> Result<crate::offload::Planned, CommandError> + Send + 'static,
+    ) -> Result<T, CommandError> {
+        let deadline = Instant::now() + self.config.budget;
+        let planned = crate::Poster(self.tx.clone()).run(self.config.budget, plan)??;
+        match self.pictures.work(what, planned, deadline, &|| turn.is_over()) {
             Ok(made) => made.take(),
-            Err(crate::offload::Stopped::Timeout) => Err(crate::timeout("canvas_picture", self.config.budget)),
+            Err(crate::offload::Stopped::Timeout) => Err(crate::timeout(what, self.config.budget)),
             Err(crate::offload::Stopped::Cancelled) => {
                 Err(CommandError::with_details("canvas.stale", "the view has asked for a newer picture", json!({})))
             }

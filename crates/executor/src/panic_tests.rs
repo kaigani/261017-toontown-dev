@@ -271,6 +271,8 @@ fn every_project_and_agent_hub_field_is_classified_against_the_rollback() -> Out
         store: _,
         // Set when the project is opened; never changed by a call.
         generation: _,
+        // Written only beside a view's scene answer, outside any call; each entry holds the documents it is of.
+        particle_views: _,
     } = OpenProject::new(doc, None, false);
     let crate::agents::AgentHub {
         // Restored by the `Rollback`.

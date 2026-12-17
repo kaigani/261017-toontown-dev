@@ -862,6 +862,10 @@ pub struct Scene {
     #[serde(skip)]
     #[schemars(skip)]
     pub current_shown: bool,
+    /// What the particles' places of this answer are made from, for `canvas_particles`. Not part of the scene answer.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub particles: Option<std::sync::Arc<crate::particle_view::Shown>>,
 }
 
 /// The Text tool's edit session for the window (§11.10), drawing units.
@@ -921,8 +925,9 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17; 1.10: the
-/// Edit Texture tool's manipulated object, §20; 1.11: the picture with its effects, §24).
-pub const SCENE_FORM: &str = "1.11";
+/// Edit Texture tool's manipulated object, §20; 1.11: the picture with its effects, §24; 1.12: particles in it,
+/// §25).
+pub const SCENE_FORM: &str = "1.12";
 
 /// The engine-wide counter of scene answers built (form 1.7, §16).
 static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -1321,6 +1326,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         skeletons: None,
         draws: None,
         draws_limit: None,
+        particles: None,
         contours: None,
         fill_mapping: None,
         tool_box: None,
@@ -1475,6 +1481,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         skeletons: None,
         draws: None,
         draws_limit: None,
+        particles: None,
     };
     let chain = match crate::camera_view::chain(cx, &w) {
         Ok(c) => c,
@@ -1606,8 +1613,11 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             let is_current = |at: usize| list.entries.get(at).is_some_and(|en| current.as_ref() == Some(&en.id));
             crate::effect_scene::bring_forward(&mut tree.to_mut().draws, &is_current);
         }
-        match crate::effect_scene::draws(&list, &tree, &places) {
+        let opacity = |effect: &Id| if fade && !selected.contains(effect) { FADED } else { 1.0 };
+        let mut particles = crate::particle_view::Writer::new(doc, &list.view, (&styles, palette_stamp), &opacity);
+        match crate::effect_scene::draws(&list, &tree, &places, &mut particles) {
             Ok((draws, plain)) => {
+                out.particles = particles.shown();
                 for (at, e) in out.entries.iter_mut().enumerate() {
                     e.effect_only = !plain.contains(&at);
                 }
@@ -1792,6 +1802,7 @@ pub(crate) fn ortho_composition(
         skeletons: None,
         draws: None,
         draws_limit: None,
+        particles: None,
     };
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     let kept: Vec<Id> = ["timeline", "xsheet", "staging"]

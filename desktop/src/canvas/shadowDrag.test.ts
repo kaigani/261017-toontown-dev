@@ -109,6 +109,17 @@ describe("a Drop Shadow's held drag", () => {
       opacity: 1,
       draws,
     });
+    const swarm: SceneDraw = {
+      kind: 'particles',
+      effectId: 'p',
+      blockId: 'b',
+      stamp: '0f1e2d3c4b5a6978',
+      sprites: '0f1e2d3c4b5a6978',
+      opacity: 1,
+      background: null,
+      copy: [],
+      colour: null,
+    };
     const draws: SceneDraw[] = [
       pass('other', 1, [pass(id, 2, [])]),
       {
@@ -116,7 +127,7 @@ describe("a Drop Shadow's held drag", () => {
         effectId: 'c',
         inverted: false,
         mask: [pass(id, 3, [])],
-        draws: [pass(id, 4, []), { kind: 'particles' }],
+        draws: [pass(id, 4, []), swarm],
       },
     ];
     const held = { effectId: id, matrix: [1, 0, 0, 1, 9, 8] as const, stopped: false };

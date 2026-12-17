@@ -2,7 +2,7 @@
 //! the application context, the window/workspace state and pending events. Nothing outside this crate can reach it;
 //! command handlers see it only through [`crate::Cx`].
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
 use serde::Serialize;
@@ -187,6 +187,8 @@ pub(crate) struct OpenProject {
     /// This opening's number, new for every project opened, created or reverted (never reused in the process): what
     /// the drawing thumbnails' cache belongs to (M5 rulings E-70, E-71).
     pub generation: u64,
+    /// By view, what the particles' places of its last scene answers are made from ([`crate::particle_view`]).
+    pub particle_views: BTreeMap<String, crate::particle_view::Kept>,
 }
 
 impl Session {
@@ -222,6 +224,7 @@ impl OpenProject {
             path,
             read_only,
             store: crate::store::Store::default(),
+            particle_views: BTreeMap::new(),
         }
     }
 

@@ -368,5 +368,5 @@ fn the_windows_cases_of_a_drag_are_the_kernels() {
         return;
     }
     let kept: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
-    crate::c72b_corpus::same(&now, &kept, "shadow-drag.json");
+    crate::canonical::same(&now, &kept, "shadow-drag.json");
 }

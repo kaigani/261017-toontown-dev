@@ -1092,7 +1092,7 @@ A draw is one of:
 | `scope: "flatten"` | `effectId`, `colour`, `draws` |
 | `scope: "blur"` | `effectId`, `radius` in camera output pixels, `angle?` in degrees (0 = east, counter-clockwise; absent: in all directions), `draws` |
 | `scope: "shadowPass"` | `effectId`, `matrix` (the shadow's transform in the effect's own space, fields), `rgb: [3]`, `opacity` 0 to 1, `draws` |
-| `particles` | reserved for M7 C7.3b: `{particles: {effectId, blockId, stamp}, colour?}`, one block's batch at its place. No kernel sends it yet; a reader passes over it, as over a drawing that is not resident |
+| `particles` | a particle block at the frame, from form 1.12 (§25.1) |
 
 ### 24.2 Meaning for the window
 
@@ -1130,8 +1130,8 @@ A draw is one of:
 
 In `desktop/src/canvas/testdata/scene/`. The kernel writes `valid/camera-1.11-effects.json` (a clip under a shadow, a blur and a
 flatten, a drawing with a colour of its own beside them), `camera-1.11-blur-line.json` and `camera-1.11-skin-shadow.json`
-(`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-particles.json` and
-`camera-1.11-limit.json` are the first one with a particle draw put in, and with `drawsLimit` for `draws`.
+(`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-limit.json` is the
+first one with `drawsLimit` for `draws`. The particles' are §25.5's.
 `camera-1.11-first-stroke.json` is the kernel's answer for an empty current drawing under a shadow and a clip. The files
 `corrupt/R30-*` to `R34-*` each break one part of those rules (`camera-1.11-shadow-handles.json` is R34's valid answer; `corrupt/R35-opening.json` is §24.8's); `scene.test.ts` names the field each is refused for.
 
@@ -1204,3 +1204,83 @@ revisions with other content, and neither a revision nor an id with a revision s
   a project that is under way in the window: its answer is not shown, and the read that follows starts without waiting for it
   (`state/readGate.ts`, told by the engine mirror before any surface hears the notice). Every surface that shows a project reads it again
   at the notice. A read of what is no project's (a preference, an effect type, the application's presets) is kept.
+
+## 25. Form 1.12: particles in the picture (M7 C7.3b; design note M7-design-particles-window §3)
+
+`sceneForm` is `"1.12"` from M7 C7.3b. A particle block at the answer's frame is one draw of `draws` (§24.1). The answer says
+which particles are shown, never where each is: the window asks for the places by the draw's stamp, so an answer is as fast
+with particles as without.
+
+### 25.1 The draw
+
+`{particles: {effectId, blockId, stamp, sprites, opacity, background?}, copy?, colour?}`
+
+| Member | Type | Meaning |
+|---|---|---|
+| `effectId`, `blockId` | strings | the particle effect and the block the frame lies in |
+| `stamp` | 16 lower-case hexadecimal digits | what the places depend on: the block's whole input, the frame, the way from the effect's space to the camera's output pixels, and for a shatter the artwork. Equal stamps have equal places |
+| `sprites` | 16 lower-case hexadecimal digits | what the sprites' pictures depend on: the set with the project's values of its colours, or the attached drawings' revisions with the project's colours, and for a shatter its pieces |
+| `opacity` | number, 0 to 1 | the display's, as an entry's |
+| `background` | 2 colours, else absent | the sky behind the block, over the whole frame: RGBA8 at the top and at the bottom, linear between. Absent in a shadow's copy |
+| `copy` | as an entry's (§24.1) | the shadows around the draw, the innermost first. The places of `stamp` **have gone through them already**; the planes, at the depth of the effect's origin, let the window move the places while a shadow is dragged |
+| `colour` | as an entry's | applied to each sprite after its own colours |
+
+An effect without a block at the frame, or whose block shows no particle there, has no draw. The kernel sends no count: it knows one
+only after a simulation, and an answer does not wait for one.
+
+### 25.2 `canvas_particles`: where the particles are
+
+Request, the host command's `json`: `{viewId, stamps, opening, generation}`. `stamps` are those of the view's scene answer, at most 64;
+`opening` and `generation` are the answer's own. Only the window's host has the read; an agent reads the same particles through
+`fx.particles.get`.
+
+The kernel keeps what the view's last two answers were made from, so a stamp can be asked for after a newer answer, also when the
+document has changed. The simulation runs off the document's thread; an edit does not wait for it.
+
+Refusals: `canvas.stale` (another engine or opening, a stamp of neither of the two answers, or a newer request of the same
+view has taken this one's place), `arg.invalid` (a stamp that is not 16 such digits, or more than 64 of them), `limit.exceeded` (more than
+65,536 places in all), `command.timeout`.
+
+### 25.3 TTPP, the answer
+
+Binary, little-endian:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | `TTPP` |
+| 4 | u32 | version, 1 |
+| 8 | u64 | engine generation |
+| 16 | u64 | opening |
+| 24 | u32 | blocks, *b* |
+| 28 | u32 | places in all, *p* |
+| 32 | u64 | bytes in all |
+| 40 | *b* × 24 bytes | the blocks, in the order asked for |
+| 40 + 24*b* | *p* × 32 bytes | the places, block after block |
+| then | bytes | the reasons of the refused blocks, UTF-8, block after block |
+
+A block: `stamp` u64; `state` u32, 0 with places and 1 refused; `count` u32, its places, or the bytes of its reason; `offset` u64, where
+they begin. The final renderer refuses a refused block for the same reason.
+
+A place:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 6 × f32 | the sprite's own space, drawing units about its middle, to the camera's output pixels |
+| 24 | f32 | `nearer`: the depth of the effect's origin over the place's own; 0 when that origin is not in front of the camera |
+| 28 | u16 | the sprite: its number in the artwork |
+| 30 | u16 | the opacity, 65,535 whole |
+
+The places are in the order the final renderer draws them. A held move of the effect that carries a point `p` at its origin's
+depth to `A(p - C) + C + t`, with `C` the middle of the frame, carries a place `p` to `A(p - C) + C + nearer × t`.
+
+### 25.4 Validation
+
+- **R36** A particle draw: only in an answer of form 1.12 or later, beside no `entry`; a non-empty `effectId` and `blockId`; `stamp` and
+  `sprites` 16 lower-case hexadecimal digits; `opacity` in 0 to 1; `background` two colours of four integers in 0 to 255; `copy` and
+  `colour` by R31.
+- `decodePlaces` refuses a payload whose magic, version, counts, offsets or length are not those of §25.3.
+
+### 25.5 Golden corpus
+
+The kernel writes `testdata/scene/valid/camera-1.12-particles.json` (a block on a sky, with a colour, and its shadow) and the answer to
+its two stamps, `testdata/places.ttpp` (`c73b_window`, `TT_UPDATE_GOLDEN=1`). `corrupt/R36-*` each break one part of R36.

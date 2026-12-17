@@ -1316,13 +1316,15 @@ impl Core {
                 // A drag's held value (M7 design note 5 §2): the scene as its release would leave it, at the revision
                 // the document has, since nothing is committed.
                 let rev = self.rev();
-                if let Some(mut scene) = self.with_hold(|cx| camera_answer(cx, &view)) {
+                let held = self.with_hold(|cx| camera_answer(cx, &view)).map(|mut scene| {
                     scene.document_rev = rev.unwrap_or(scene.document_rev);
-                    return Ok(scene);
-                }
-                return self
-                    .with_lent_session(move |cx| camera_answer(cx, &view))
-                    .unwrap_or_else(|| Err(crate::cx::no_project()));
+                    Ok(scene)
+                });
+                let scene = held
+                    .or_else(|| self.with_lent_session(|cx| camera_answer(cx, &view)))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+                self.keep_particles(view, scene.particles.clone());
+                return Ok(scene);
             }
             Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, _)) => {
                 // The Top and Side views' composition (M6 C6.1, design note 1 §3).
@@ -1343,6 +1345,25 @@ impl Core {
             (scene.text_edit, scene.text_boxes) = (edit, boxes);
         }
         Ok(scene)
+    }
+
+    /// Keeps what the places of a Camera view's newest answer are made from, for as long as the view is there.
+    fn keep_particles(&mut self, view: String, shown: Option<std::sync::Arc<crate::particle_view::Shown>>) {
+        let Some(Session { project: Some(p), ui, .. }) = self.session_mut() else { return };
+        p.particle_views.entry(view).or_default().keep(shown);
+        p.particle_views.retain(|view, kept| !kept.is_empty() && ui.shell().view(view).is_ok());
+    }
+
+    /// What the places of a Camera view's particles need ([`crate::particle_view`]).
+    pub(crate) fn plan_places(
+        &self,
+        r: &crate::particle_view::PlacesRequest,
+    ) -> Result<crate::offload::Planned, CommandError> {
+        let s = self.session().ok_or_else(crate::cx::no_project)?;
+        let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+        let kept = p.particle_views.get(&r.view_id);
+        let work = crate::particle_view::plan(r, (p.generation, kept), s.planar.clone())?;
+        Ok(crate::offload::Planned::new(p.generation, work))
     }
 
     /// What the picture of a Camera view needs ([`crate::effect_picture`]), a drag's held value in it.

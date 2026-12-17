@@ -9,6 +9,8 @@ mod common;
 
 mod c13_support;
 mod c33_support;
+#[path = "c72b/canonical.rs"]
+mod canonical;
 #[path = "c72b/support.rs"]
 mod support;
 

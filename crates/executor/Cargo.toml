@@ -59,6 +59,11 @@ required-features = ["test-hooks"]
 name = "c73_preview"
 required-features = ["test-hooks"]
 
+# A test of the particles in the window holds a request for their places.
+[[test]]
+name = "c73b_window"
+required-features = ["test-hooks"]
+
 # The reviewer's, for the same reason (M7 C7.3a round 1).
 [[test]]
 name = "c73a_r1_preview"

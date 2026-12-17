@@ -167,6 +167,18 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R34-handle-kind.json': 'staging/shadow/handles/0/kind: unknown',
     'R34-handle-index.json': "staging/shadow/handles/8/index: not a handle's",
     // §24.8 (ruling G-47 item 1): the project's opening.
+    // Form 1.12 (§25.4; M7 C7.3b): a particle block's draw.
+    'R36-form.json': 'draws/0/draws/0/particles: only in an answer of form 1.12 or later',
+    'R36-not-object.json': 'draws/1/particles: not an object',
+    'R36-entry.json': 'draws/1/particles: beside an entry',
+    'R36-effect-id.json': 'draws/1/particles/effectId: not an id',
+    'R36-block-id.json': 'draws/1/particles/blockId: not an id',
+    'R36-stamp.json': 'draws/1/particles/stamp: not 16 lower-case hexadecimal digits',
+    'R36-sprites.json': 'draws/1/particles/sprites: not 16 lower-case hexadecimal digits',
+    'R36-opacity.json': 'draws/1/particles/opacity: outside 0 to 1',
+    'R36-background.json': 'draws/1/particles/background: not two colours',
+    'R36-background-colour.json': 'draws/1/particles/background/1: not an RGBA8',
+    'R36-copy.json': 'draws/0/draws/0/copy: not the shadows around it',
     'R35-opening.json': 'opening: ',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));

@@ -1,0 +1,227 @@
+{
+  "generation": 1,
+  "scene": {
+    "sceneForm": "1.12",
+    "documentRev": 8,
+    "viewId": "cameraView",
+    "viewType": "camera",
+    "background": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "grid": {
+      "visible": false,
+      "type": "normal",
+      "overlay": false
+    },
+    "entries": [],
+    "colours": {
+      "col_01K742SG059XGSNZ6M9MACZ2ZY": [
+        140,
+        122,
+        138,
+        255
+      ],
+      "col_01K742SG09H7QE4RRR6XSYYS88": [
+        16,
+        16,
+        16,
+        255
+      ],
+      "col_01K742SG0CQ6FGRGT0FQ0QFDQQ": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "col_sprites_snow_flakes_1": [
+        247,
+        251,
+        255,
+        255
+      ],
+      "col_sprites_snow_flakes_2": [
+        207,
+        224,
+        242,
+        255
+      ]
+    },
+    "paletteStamp": 1956717930753934,
+    "drawingPivot": null,
+    "selection": null,
+    "frame": 3,
+    "camera": {
+      "elementId": "el_01K742SG0ZZYY8HE4MW501XMJV",
+      "size": [
+        1920,
+        1080
+      ],
+      "cameraToView": [
+        0.9999999999999999,
+        0.0,
+        0.0,
+        0.9999999999999999,
+        -479.9999999999999,
+        -269.9999999999999
+      ]
+    },
+    "overlays": {
+      "cameraFrame": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "pivots": [],
+      "selectionBoxes": [],
+      "selectionUnion": null,
+      "otherCameras": [],
+      "selectionDisplay": {
+        "outlineOnSelection": false,
+        "boxHighlighting": true,
+        "keepSelectionVisible": false
+      },
+      "currentOnTop": false
+    },
+    "currentColour": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+    "staging": {
+      "paths": [],
+      "pointSelection": [],
+      "markers": [],
+      "pivotPaths": [],
+      "ghosts": [],
+      "arms": [],
+      "nudge": null,
+      "furniture": null,
+      "thinned": false,
+      "capped": false,
+      "display": {
+        "allPegs": false,
+        "pivotPath": false,
+        "pegGhosts": false,
+        "arms": false,
+        "frameMarkers": true,
+        "effects": true,
+        "envelopes": false,
+        "smoothPaths": true,
+        "antialiasToolOverlays": true
+      },
+      "bones": [
+        {
+          "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+          "colour": [
+            127,
+            163,
+            200,
+            255
+          ],
+          "rootMarker": [
+            960.0,
+            540.0
+          ],
+          "bones": [
+            {
+              "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+              "parentBoneId": null,
+              "root": [
+                960.0,
+                380.0
+              ],
+              "tip": [
+                1200.0,
+                380.0
+              ],
+              "selected": false
+            }
+          ],
+          "zones": []
+        }
+      ]
+    },
+    "draws": [
+      {
+        "scope": "shadowPass",
+        "effectId": "el_01K7JJN800NAF57VT4TKA5WVYF",
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.5,
+          -0.75
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "opacity": 0.5,
+        "draws": [
+          {
+            "particles": {
+              "effectId": "el_01K7JJN800DDW44SJVC40KANBT",
+              "blockId": "blk_01K7JJN80667Q1CH7699KH7N9E",
+              "stamp": "f8578707e7fda9c8",
+              "sprites": "ab9e7af3e114cfc1",
+              "opacity": 1.0
+            },
+            "copy": [
+              {
+                "effectId": "el_01K7JJN800NAF57VT4TKA5WVYF",
+                "plane": [
+                  160.0,
+                  0.0,
+                  0.0,
+                  -160.0,
+                  960.0,
+                  540.0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "particles": {
+          "effectId": "el_01K7JJN800DDW44SJVC40KANBT",
+          "blockId": "blk_01K7JJN80667Q1CH7699KH7N9E",
+          "stamp": "bbc2bfed1614da16",
+          "sprites": "ab9e7af3e114cfc1",
+          "opacity": 1.0,
+          "background": [
+            [
+              0,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              256,
+              255
+            ]
+          ]
+        },
+        "colour": {
+          "mult": [
+            1.0,
+            1.0,
+            1.0,
+            0.5
+          ],
+          "add": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "buildSeq": 1
+  }
+}

@@ -2,12 +2,11 @@
 //! kernel. The window's decoder reads these files in Vitest (`desktop/src/canvas/sceneDraws.test.ts`); this test keeps them
 //! the kernel's answers. `TT_UPDATE_GOLDEN=1 cargo test -p tt-executor --test c72b_window corpus` rewrites them.
 
-use std::collections::BTreeMap;
-
 use serde_json::{Value, json};
 use tt_executor::ExecutorHandle;
 
 use crate::c33_support::{clear, project, solids, square};
+use crate::canonical::{answer, canonical, same};
 use crate::common::*;
 use crate::support::*;
 
@@ -15,66 +14,17 @@ fn file(name: &str) -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../desktop/src/canvas/testdata/scene/valid").join(name)
 }
 
-/// The answer as the shell sends it (desktop/src-tauri/src/ipc.rs `window_value`): planed, uncut, numbered.
-fn answer(h: &ExecutorHandle) -> Value {
-    let (built, _) = h.canvas_scene_numbered("cameraView").unwrap();
-    let mut answer = json!({ "generation": 1, "scene": built });
-    tt_executor::canvas::plane_answer(&mut answer["scene"]);
-    tt_executor::canvas::cut_answer(&mut answer["scene"], None);
-    answer["scene"]["buildSeq"] = json!(1);
-    answer
-}
-
-/// Ids are minted a run: each is named by its kind and its place among the ones seen. Stamps hash what they stand for,
-/// ids included.
-fn canonical(v: &Value) -> Value {
-    fn walk(v: &mut Value, seen: &mut BTreeMap<String, String>) {
-        match v {
-            Value::String(s) if s.len() > 20 && s.as_bytes().get(2) == Some(&b'_') => {
-                let n = seen.len();
-                *s = seen.entry(s.clone()).or_insert_with(|| format!("{}{n}", &s[..3])).clone();
-            }
-            Value::Array(a) => a.iter_mut().for_each(|x| walk(x, seen)),
-            Value::Object(o) => {
-                for k in ["paletteStamp", "stamp", "segmentsStamp", "pose", "rev", "documentRev"] {
-                    o.remove(k);
-                }
-                o.remove("colours");
-                o.values_mut().for_each(|x| walk(x, seen));
-            }
-            _ => {}
-        }
-    }
-    let mut v = v.clone();
-    walk(&mut v, &mut BTreeMap::new());
-    v
-}
-
 pub(crate) fn keeps(h: &ExecutorHandle, name: &str) {
-    let now = answer(h);
+    let mut now = answer(h);
+    // An answer without particles has the same members in every form since: the files stay form 1.11's.
+    assert_eq!(now["scene"]["sceneForm"], json!(tt_executor::canvas::SCENE_FORM), "{name}");
+    now["scene"]["sceneForm"] = json!("1.11");
     if std::env::var("TT_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
         std::fs::write(file(name), serde_json::to_string_pretty(&now).unwrap() + "\n").unwrap();
         return;
     }
     let kept: Value = serde_json::from_str(&std::fs::read_to_string(file(name)).unwrap()).unwrap();
     same(&canonical(&now), &canonical(&kept), name);
-}
-
-/// Equal, numbers within a billionth.
-pub(crate) fn same(a: &Value, b: &Value, at: &str) {
-    match (a, b) {
-        (Value::Number(x), Value::Number(y)) => {
-            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
-            assert!((x - y).abs() <= 1e-9 * (1.0 + x.abs()), "{at}: {x} {y}");
-        }
-        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
-            x.iter().zip(y).enumerate().for_each(|(i, (x, y))| same(x, y, &format!("{at}/{i}")));
-        }
-        (Value::Object(x), Value::Object(y)) if x.keys().eq(y.keys()) => {
-            x.iter().for_each(|(k, v)| same(v, &y[k], &format!("{at}/{k}")));
-        }
-        _ => assert_eq!(a, b, "{at}"),
-    }
 }
 
 /// Every scope, nested, with a mask, an inverted clip, copies through two shadows and a colour without a picture.

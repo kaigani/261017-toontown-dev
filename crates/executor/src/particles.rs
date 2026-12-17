@@ -464,6 +464,11 @@ pub(crate) fn ordered<'p>(places: &'p [Place], world: &Mat4) -> Vec<(&'p Place, 
 
 /// Where the particles are drawn, back to front.
 pub(crate) fn stamps(of: &Stepped, world: &Mat4, view: &CameraView) -> Vec<Stamp> {
+    placed(of, world, view).into_iter().map(|(p, _)| p).collect()
+}
+
+/// Where the particles are drawn, back to front, and the place of each in the scene.
+pub(crate) fn placed(of: &Stepped, world: &Mat4, view: &CameraView) -> Vec<(Stamp, [f64; 3])> {
     let pieces = of.broken.as_ref().map(|b| &b.pieces);
     ordered(&of.places, world)
         .into_iter()
@@ -476,19 +481,25 @@ pub(crate) fn stamps(of: &Stepped, world: &Mat4, view: &CameraView) -> Vec<Stamp
             }
             let transform = to_pixel.0;
             let drawn = transform.iter().all(|v| v.is_finite()) && p.alpha > 0.0;
-            drawn.then_some(Stamp { transform, variant: p.variant, alpha: p.alpha.min(1.0) as f32 })
+            let stamp = Stamp { transform, variant: p.variant, alpha: p.alpha.min(1.0) as f32 };
+            drawn.then(|| (stamp, m.translation()))
         })
         .collect()
 }
 
-/// The background of a block (06 §3.8.3): a vertical gradient over the frame, `width x height` output pixels. It goes on
-/// past the frame's edges, so a blur over it has something to take in there.
+/// A block's sky (06 §3.8.3): its colours at the frame's top and bottom.
+pub(crate) const fn sky(b: ParticleBackground) -> Option<[[u8; 4]; 2]> {
+    match b {
+        ParticleBackground::Transparent => None,
+        ParticleBackground::DarkSkyGradient => Some([[10, 16, 38, 255], [58, 78, 122, 255]]),
+        ParticleBackground::LightSkyGradient => Some([[86, 160, 226, 255], [214, 236, 250, 255]]),
+    }
+}
+
+/// The background of a block: a vertical gradient over the frame, `width x height` output pixels. It goes on past the
+/// frame's edges, so a blur over it has something to take in there.
 pub(crate) fn background(b: ParticleBackground, (width, height): (u32, u32)) -> Option<Item> {
-    let (top, bottom) = match b {
-        ParticleBackground::Transparent => return None,
-        ParticleBackground::DarkSkyGradient => ([10, 16, 38, 255], [58, 78, 122, 255]),
-        ParticleBackground::LightSkyGradient => ([86, 160, 226, 255], [214, 236, 250, 255]),
-    };
+    let [top, bottom] = sky(b)?;
     let (w, h) = (f64::from(width), f64::from(height));
     let past = w.max(h);
     let (x0, y0, x1, y1) = (-past, -past, w + past, h + past);

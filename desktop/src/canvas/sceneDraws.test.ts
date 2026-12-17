@@ -1,6 +1,6 @@
 // @vitest-environment node
 /// <reference types="node" />
-// Form 1.11 (docs/canvas-format.md §24; M7 C7.2b): the picture with its effects. The kernel's own answers decode to
+// Form 1.11 (docs/canvas-format.md §24; M7 C7.2b) and 1.12 (§25; C7.3b): the picture with its effects. The kernel's own answers decode to
 // their tree (scene.test.ts refuses one corrupt answer per part of R30-R33), and the walk opens, fills and closes each
 // scope in the renderer's order (a recording back end).
 import { readFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ const line = (draws: readonly SceneDraw[]): string =>
     .map((d) => {
       switch (d.kind) {
         case 'particles':
-          return 'particles';
+          return `particles${d.copy.length > 0 ? `*${String(d.copy.length)}` : ''}${d.colour ? '+' : ''}`;
         case 'stand':
           return `here${d.copy.length > 0 ? `*${String(d.copy.length)}` : ''}${d.colour ? '+' : ''}`;
         case 'entry':
@@ -49,8 +49,24 @@ describe('form 1.11: the draws', () => {
     expect(line(scene('camera-1.11-skin-shadow.json').draws ?? [])).toBe('shadowPass{ 0*1 } 0');
   });
 
-  it('passes over a particle draw, and reads why there is no tree', () => {
-    expect(line(scene('camera-1.11-particles.json').draws ?? [])).toContain('particles 2+');
+  it('reads a particle block and its copy in a shadow (form 1.12)', () => {
+    const draws = scene('camera-1.12-particles.json').draws ?? [];
+    expect(line(draws)).toBe('shadowPass{ particles*1 } particles+');
+    const [pass, own] = draws;
+    const copy = pass?.kind === 'shadowPass' ? pass.draws[0] : undefined;
+    if (own?.kind !== 'particles' || copy?.kind !== 'particles') throw new Error('not the particles');
+    expect([copy.effectId, copy.blockId, copy.sprites]).toEqual([own.effectId, own.blockId, own.sprites]);
+    expect(copy.stamp).not.toBe(own.stamp);
+    expect([copy.background, own.background]).toEqual([
+      null,
+      [
+        [10, 16, 38, 255],
+        [58, 78, 122, 255],
+      ],
+    ]);
+  });
+
+  it('reads why there is no tree', () => {
     const s = scene('camera-1.11-limit.json');
     expect([s.draws, s.drawsLimit]).toEqual([null, 'effectNesting']);
   });

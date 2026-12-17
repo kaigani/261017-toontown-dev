@@ -55,6 +55,7 @@ mod offload;
 mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
+mod particle_view;
 mod particles;
 mod persistence;
 /// The interactive-target rule for a person's contextual edits from keys, panels and menus (ruling D-83 item 3).
@@ -105,6 +106,7 @@ pub use history::MAX_STEPS as MAX_UNDO_STEPS;
 pub use host::{AttachedIo, CapturedPng};
 pub use jobs::{JobNotifier, JobProgress, JobRecord, JobState, JobTable};
 pub use maintenance::Timings as MaintenanceTimings;
+pub use particle_view::{Places, PlacesRequest};
 pub use run::LoadGrant;
 pub use session::Event;
 pub use store::{Maintenance, PersistOptions};

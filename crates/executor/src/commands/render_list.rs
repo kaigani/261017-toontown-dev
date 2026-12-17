@@ -1251,8 +1251,7 @@ impl Painter<'_> {
                 made
             }
         };
-        let world = s.moved.map_or(s.world, |m| m.mul(&s.world));
-        let places = particles::stamps(&of, &world, &self.list.view);
+        let places = particles::stamps(&of, &s.to_scene(), &self.list.view);
         if places.is_empty() {
             return Ok(());
         }

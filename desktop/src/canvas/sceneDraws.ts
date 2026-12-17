@@ -1,8 +1,8 @@
 // The Camera view's picture with effects: the scene answer's `draws` (form 1.11, docs/canvas-format.md §24; M7 C7.2b,
-// design note reviews/M7-design-effects-window.md §7.2). Validated here, rules R30-R33: a malformed tree refuses the
-// answer, never half-applied.
+// design note reviews/M7-design-effects-window.md §7.2) with its particles (form 1.12, §25; C7.3b). Validated here, rules
+// R30-R33 and R36: a malformed tree refuses the answer, never half-applied.
 
-import type { Matrix, SceneEntry } from './scene';
+import type { Matrix, Rgba, SceneEntry } from './scene';
 
 /** `c × mult + add` on the straight colour, 0-255; red, green, blue, alpha. */
 export interface DrawColour {
@@ -48,8 +48,27 @@ export type ScopeDraw =
       draws: SceneDraw[];
     };
 
-/** One part of the picture, back to front. `particles` is reserved for M7 C7.3b and passed over. */
-export type SceneDraw = EntryDraw | StandDraw | ScopeDraw | { kind: 'particles' };
+/** A particle block at the frame, or a shadow's copy of it (form 1.12, §25.1). Its places and its sprites' pictures are
+ *  asked for by their stamps, 16 lower-case hexadecimal digits each. */
+export interface ParticlesDraw {
+  kind: 'particles';
+  effectId: string;
+  blockId: string;
+  /** The places, which have gone through the shadows of `copy` already. */
+  stamp: string;
+  /** The artwork. */
+  sprites: string;
+  /** As an entry's: the display's. */
+  opacity: number;
+  /** The sky behind the block: its colours at the top and at the bottom of the frame. */
+  background: [Rgba, Rgba] | null;
+  /** The shadows around it, each plane at the depth of the effect's origin. */
+  copy: DrawCopy[];
+  colour: DrawColour | null;
+}
+
+/** One part of the picture, back to front. */
+export type SceneDraw = EntryDraw | StandDraw | ParticlesDraw | ScopeDraw;
 
 /** Why an answer with effects acting has no tree. */
 export type DrawsLimit = 'effectNesting' | 'draws';
@@ -57,6 +76,9 @@ export type DrawsLimit = 'effectNesting' | 'draws';
 /** The bounds of R32, the kernel's (`effect_scene::MAX_NESTING`, `MAX_DRAWS`). */
 export const MAX_NESTING = 32;
 export const MAX_DRAWS = 65_536;
+
+/** A stamp as the kernel writes it. */
+export const STAMP = /^[0-9a-f]{16}$/;
 
 const obj = (v: unknown): Record<string, unknown> | null =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -81,6 +103,23 @@ function colourOf(v: unknown, where: string): DrawColour {
   const o = obj(v);
   if (!o) throw new TypeError(`${where}: not an object`);
   return { mult: four(o['mult'], 0, 1, `${where}/mult`), add: four(o['add'], -255, 255, `${where}/add`) };
+}
+
+function stampOf(v: unknown, where: string): string {
+  if (typeof v !== 'string' || !STAMP.test(v))
+    throw new TypeError(`${where}: not 16 lower-case hexadecimal digits`);
+  return v;
+}
+
+/** R36: the sky of a block. */
+function skyOf(v: unknown, where: string): [Rgba, Rgba] | null {
+  if (v === undefined) return null;
+  if (!Array.isArray(v) || v.length !== 2) throw new TypeError(`${where}: not two colours`);
+  return v.map((c: unknown, i) => {
+    if (!Array.isArray(c) || c.length !== 4 || !c.every((n) => Number.isInteger(n) && n >= 0 && n <= 255))
+      throw new TypeError(`${where}/${String(i)}: not an RGBA8`);
+    return c as Rgba;
+  }) as [Rgba, Rgba];
 }
 
 function matrixOf(v: unknown, where: string): Matrix {
@@ -149,7 +188,7 @@ export function drawsOf(
     if (!o) throw new TypeError(`${at}: not an object`);
     count += 1;
     if (count > MAX_DRAWS) throw new TypeError(`${at}: more than ${String(MAX_DRAWS)} draws`);
-    if (o['particles'] !== undefined) return { kind: 'particles' };
+    if (o['particles'] !== undefined) return particles(o, at);
     if (o['scope'] !== undefined) return scope(o, at, depth + 1, mask);
     if (o['current'] !== undefined) {
       if (o['current'] !== true) throw new TypeError(`${at}/current: not true`);
@@ -168,6 +207,25 @@ export function drawsOf(
       drawn.set(entry, (drawn.get(entry) ?? 0) + 1);
     }
     return { kind: 'entry', entry, copy, colour: drawColour(o, at) };
+  };
+
+  // R36.
+  const particles = (o: Record<string, unknown>, at: string): ParticlesDraw => {
+    const p = obj(o['particles']);
+    if (minor < 12) throw new TypeError(`${at}/particles: only in an answer of form 1.12 or later`);
+    if (!p) throw new TypeError(`${at}/particles: not an object`);
+    if (o['entry'] !== undefined) throw new TypeError(`${at}/particles: beside an entry`);
+    return {
+      kind: 'particles',
+      effectId: idOf(p['effectId'], `${at}/particles/effectId`),
+      blockId: idOf(p['blockId'], `${at}/particles/blockId`),
+      stamp: stampOf(p['stamp'], `${at}/particles/stamp`),
+      sprites: stampOf(p['sprites'], `${at}/particles/sprites`),
+      opacity: within(p['opacity'], 0, 1, `${at}/particles/opacity`),
+      background: skyOf(p['background'], `${at}/particles/background`),
+      copy: copies(o, at),
+      colour: drawColour(o, at),
+    };
   };
 
   const scope = (o: Record<string, unknown>, at: string, depth: number, mask: boolean): ScopeDraw => {

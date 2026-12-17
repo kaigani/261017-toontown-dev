@@ -1,4 +1,4 @@
-//! The Camera view's picture with effects (`docs/canvas-format.md` §24, form 1.11; M7 C7.2b, design note
+//! The Camera view's picture with effects (`docs/canvas-format.md` §24, §25; M7 C7.2b and C7.3b, design note
 //! `reviews/M7-design-effects-window.md` §7.2): the scene answer's `draws`, written from the tree the final renderer
 //! draws, before anything outside the camera's frame is dropped from it (the view shows the table around the frame).
 
@@ -26,6 +26,8 @@ pub enum SceneDraw {
     Entry(SceneDrawn),
     /// Where the current drawing stands while it has nothing to draw.
     Stand(SceneStand),
+    /// A particle block at the frame, or a shadow's copy of it (form 1.12).
+    Particles(SceneSwarm),
     /// Parts drawn as one image that an effect changes.
     Scope(SceneScope),
 }
@@ -52,6 +54,21 @@ pub struct SceneStand {
     /// Always true.
     pub current: bool,
     /// As [`SceneDrawn::copy`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub copy: Vec<SceneCopy>,
+    /// As [`SceneDrawn::colour`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<SceneColour>,
+}
+
+/// The particles of a block (§25.1).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSwarm {
+    /// The block, and what its places and its sprites are asked for by.
+    pub particles: crate::particle_view::SceneParticles,
+    /// As [`SceneDrawn::copy`], each plane at the depth of the particle effect's origin. The places have gone through
+    /// the shadows already.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub copy: Vec<SceneCopy>,
     /// As [`SceneDrawn::colour`].
@@ -158,11 +175,12 @@ pub(crate) struct Shown {
 }
 
 impl Shown {
-    /// The tree, when the picture needs one: some scope, or a colour transform. A shake only moves elements.
+    /// The tree, when the picture needs one: some scope, a colour transform or a particle block. A shake only moves
+    /// elements.
     pub(crate) fn of(draws: &[Draw], shadows: BTreeMap<tt_model::Id, (Mat4, AxesTransform)>) -> Option<Self> {
         let needed = draws.iter().any(|d| match d {
             Draw::One(p) => p.colour != ColourTransform::IDENTITY,
-            Draw::Particles(_) => false,
+            Draw::Particles(s) => s.live,
             Draw::Scope(_) => true,
         });
         needed.then(|| Self { draws: draws.to_vec(), shadows })
@@ -211,7 +229,7 @@ pub(crate) fn bring_forward(draws: &mut Vec<Draw>, current: &dyn Fn(usize) -> bo
 }
 
 /// The answer's `draws`, and which entries are drawn as themselves (the others only shape a clip or cast a shadow).
-/// `entries` gives a list entry's place in the answer.
+/// `entries` gives a list entry's place in the answer; `particles` writes the blocks' draws.
 ///
 /// # Errors
 /// [`DrawsLimit`].
@@ -219,8 +237,9 @@ pub(crate) fn draws(
     list: &RenderList,
     shown: &Shown,
     entries: &BTreeMap<usize, usize>,
+    particles: &mut crate::particle_view::Writer<'_>,
 ) -> Result<(Vec<SceneDraw>, BTreeSet<usize>), DrawsLimit> {
-    let mut w = Writer { list, shown, entries, plain: BTreeSet::new(), count: 0 };
+    let mut w = Writer { list, shown, entries, particles, plain: BTreeSet::new(), count: 0 };
     let draws = w.nodes(&shown.draws, &mut Vec::new(), Place { depth: 0, mask: false })?;
     Ok((draws, w.plain))
 }
@@ -231,15 +250,16 @@ struct Place {
     mask: bool,
 }
 
-struct Writer<'a> {
+struct Writer<'a, 'p> {
     list: &'a RenderList,
     shown: &'a Shown,
     entries: &'a BTreeMap<usize, usize>,
+    particles: &'a mut crate::particle_view::Writer<'p>,
     plain: BTreeSet<usize>,
     count: usize,
 }
 
-impl Writer<'_> {
+impl Writer<'_, '_> {
     /// `around` are the shadows around these parts, the outermost first.
     fn nodes<'d>(
         &mut self,
@@ -251,8 +271,7 @@ impl Writer<'_> {
         for d in draws {
             let made = match d {
                 Draw::One(p) => self.one(p, around, place),
-                // Particles in the views are C7.3b's.
-                Draw::Particles(_) => None,
+                Draw::Particles(s) => self.swarm(s, around, place),
                 Draw::Scope(g) => {
                     let place = Place { depth: place.depth + 1, ..place };
                     let shadow = matches!(g.kind, Kind::Shadow { .. });
@@ -321,11 +340,7 @@ impl Writer<'_> {
         if !(p.live || itself && en.verdict == Verdict::Hidden) {
             return None;
         }
-        let mut copy = Vec::with_capacity(around.len());
-        for id in around.iter().rev() {
-            let plane = copy_plane(self.list, &self.shown.shadows.get(*id)?.0, en)?;
-            copy.push(SceneCopy { effect_id: id.as_str().to_owned(), plane });
-        }
+        let copy = self.copies(around, stands(en))?;
         let colour = (p.colour != ColourTransform::IDENTITY).then(|| SceneColour::of(&p.colour));
         if p.vacant {
             return Some(SceneDraw::Stand(SceneStand { current: true, copy, colour }));
@@ -335,6 +350,25 @@ impl Writer<'_> {
             self.plain.insert(entry);
         }
         Some(SceneDraw::Entry(SceneDrawn { entry, copy, colour }))
+    }
+
+    /// A block that shows: in place, or as a copy of it.
+    fn swarm(&mut self, s: &crate::particles::Swarm, around: &[&tt_model::Id], place: Place) -> Option<SceneDraw> {
+        if !s.live {
+            return None;
+        }
+        let copy = self.copies(around, s.world.translation())?;
+        let colour = (s.colour != ColourTransform::IDENTITY).then(|| SceneColour::of(&s.colour));
+        Some(SceneDraw::Particles(SceneSwarm { particles: self.particles.draw(s, place.mask), copy, colour }))
+    }
+
+    /// The shadows around a draw, the innermost first, each with its plane at the depth where what it copies `stands`.
+    fn copies(&self, around: &[&tt_model::Id], stands: [f64; 3]) -> Option<Vec<SceneCopy>> {
+        let copy = |id: &&tt_model::Id| {
+            let plane = copy_plane(self.list, &self.shown.shadows.get(*id)?.0, stands)?;
+            Some(SceneCopy { effect_id: id.as_str().to_owned(), plane })
+        };
+        around.iter().rev().map(copy).collect()
     }
 }
 
@@ -348,10 +382,13 @@ fn plane_at(list: &RenderList, world: &Mat4, depth: f64) -> Option<[f64; 6]> {
     (plane.iter().all(|v| v.is_finite()) && plane[0] * plane[3] - plane[1] * plane[2] != 0.0).then_some(plane)
 }
 
-/// [`plane_at`] the depth of a copied element.
-fn copy_plane(list: &RenderList, world: &Mat4, en: &Entry) -> Option<[f64; 6]> {
-    // A deformed skin is drawn in its skeleton's plane.
-    let stands = en.skin.as_ref().map_or_else(|| en.world.translation(), |s| s.origin());
+/// Where an element stands in the scene: a deformed skin is drawn in its skeleton's plane.
+fn stands(en: &Entry) -> [f64; 3] {
+    en.skin.as_ref().map_or_else(|| en.world.translation(), |s| s.origin())
+}
+
+/// [`plane_at`] the depth of what a shadow copies, from where that stands in the scene.
+fn copy_plane(list: &RenderList, world: &Mat4, stands: [f64; 3]) -> Option<[f64; 6]> {
     // Every turn is about Z, so the copied element's plane is one depth of the effect's space.
     plane_at(list, world, world.inverse()?.apply(stands)[2])
 }
@@ -383,10 +420,10 @@ pub(crate) fn silhouette(list: &RenderList, shown: &Shown, effect: &tt_model::Id
         // Through the shadows inside this one first, as its own copies go.
         for id in around.iter().rev() {
             let (world, t) = shown.shadows.get(*id)?;
-            let plane = copy_plane(list, world, en)?;
+            let plane = copy_plane(list, world, stands(en))?;
             map = compose(&compose(&plane, &compose(&six(t), &invert(&plane)?)), &map);
         }
-        let map = compose(&invert(&copy_plane(list, world, en)?)?, &map);
+        let map = compose(&invert(&copy_plane(list, world, stands(en))?)?, &map);
         for (x, y) in [(r.min_x, r.min_y), (r.max_x, r.min_y), (r.max_x, r.max_y), (r.min_x, r.max_y)] {
             let q = apply(&map, Point { x, y });
             let b = bounds.get_or_insert([q.x, q.y, q.x, q.y]);

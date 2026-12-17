@@ -226,6 +226,15 @@ export interface EngineApi {
     height: number;
     scale: number;
   }): Promise<ArrayBuffer>;
+  /** `canvas_particles` (canvas-format §25.2): the places of the particles a Camera view's scene answer shows, by the
+   *  draws' stamps, TTPP (decoded by `canvas/particles.ts`). `opening` and `generation` are the scene answer's. Rejects with
+   *  the host's error value (`canvas.stale` when the view shows others or has asked again, `limit.exceeded`). */
+  canvasParticles?(request: {
+    viewId: string;
+    stamps: readonly string[];
+    opening: bigint;
+    generation: bigint;
+  }): Promise<ArrayBuffer>;
   /** `gesture_commit` (M4 C4.2b; design note 2 §6): a gesture made in a view window, as `pointer` request fields; the
    *  host runs the headless `pointer` driver with the user's origin and answers its envelope. The request names the
    *  generation the window follows; a gesture of a replaced engine is refused, nothing run (D-7b). */
@@ -934,6 +943,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     async canvasPicture(request) {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_picture', { json: stringifyWireJson(request) });
+    },
+    async canvasParticles(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_particles', { json: stringifyWireJson(request) });
     },
     onEvent(handler) {
       // Each listener is told of every event; the notice counts once, at the first of them.

@@ -141,6 +141,7 @@ jobs:
             --skip c72a_ \
             --skip c72b_ \
             --skip c73a_ \
+            --skip c73b_ \
             --skip stroke_set_and_delete_match_the_oracle \
             --skip segment_cut_matches_the_oracle \
             --skip region_erase_matches_the_oracle \
@@ -381,7 +382,7 @@ jobs:
       # thread, with the hooks that delay the renderer and bound the cache. M7 C7.2b: `c72b_window`, whole, with the
       # hook that holds a picture at a gate.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window --test c73_preview --test c73a_r1_preview
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window --test c73_preview --test c73a_r1_preview --test c73b_window
 
       - uses: actions/upload-artifact@v7
         if: always()

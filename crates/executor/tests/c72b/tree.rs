@@ -153,7 +153,7 @@ fn effect_only(h: &ExecutorHandle, s: &Value) -> Vec<String> {
 fn a_scene_without_effects_has_no_draws() {
     let h = squares();
     let s = scene(&h);
-    assert_eq!(s["sceneForm"], "1.11");
+    assert_eq!(s["sceneForm"], "1.12");
     assert!(s.get("draws").is_none() && s.get("drawsLimit").is_none(), "{s}");
     assert_eq!(s["entries"].as_array().unwrap().len(), 2);
     // A shake moves the elements, so their own matrices say all.

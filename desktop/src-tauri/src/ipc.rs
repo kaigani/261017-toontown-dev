@@ -606,6 +606,34 @@ pub async fn canvas_picture(app: AppHandle, json: String) -> Result<Response, St
     answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
+/// The places of the particles a Camera view shows (TTPP, `docs/canvas-format.md` §25.2; M7 design note 7 §3):
+/// `{viewId, stamps, opening, generation}`, the stamps of one scene answer's particle draws with that answer's `opening`
+/// and `generation`. A newer request of the view ends an older one.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `canvas.stale` (another engine or project, or the view shows others by now),
+/// `limit.exceeded`, `command.timeout`.
+#[tauri::command]
+pub async fn canvas_particles(app: AppHandle, json: String) -> Result<Response, String> {
+    answered(move || {
+        let mut request: Value = parse(&json)?;
+        let generation = generation_of(&mut request)?;
+        let request: tt_executor::PlacesRequest =
+            serde_json::from_value(request).map_err(|e| arg_invalid("", &e.to_string()))?;
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(error_json(&tt_engine::ErrorInfo {
+                code: "canvas.stale".into(),
+                message: "the engine was started again since this view's scene was made".into(),
+                details: json!({}),
+            }));
+        }
+        let places = host.exec().canvas_particles(request).map_err(|e| error_json(&engine_error(&e)))?;
+        Ok(places.to_bytes(generation))
+    })
+    .await
+}
+
 /// A gesture the user made in a Drawing view window (M4 C4.2b; design note 2 §6): the `pointer` request's events,
 /// run by the same gesture driver as the headless `pointer` tool, with the user's origin, so the window path and the
 /// headless path produce the same command (G2, ruling D-4). Answers the `pointer` envelope. The request names the
@@ -1350,10 +1378,10 @@ fn stale_gesture(made_on: u64, now: u64) -> tt_executor::Envelope {
     )
 }
 
-/// The `generation` member of a `gesture_commit` request, removed from it (D-7e): required, the engine generation the
-/// window made the gesture on (a non-negative integer); absent, `null` or anything else is refused.
+/// The `generation` member of a request, removed from it (D-7e): required, the engine generation the window made it on (a
+/// non-negative integer); absent, `null` or anything else is refused.
 fn generation_of(request: &mut Value) -> Result<u64, String> {
-    let what = "the engine generation the gesture was made on (a non-negative integer)";
+    let what = "the engine generation the request was made on (a non-negative integer)";
     let m = request.as_object_mut().ok_or_else(|| arg_invalid("", "an object"))?;
     m.remove("generation").and_then(|v| v.as_u64()).ok_or_else(|| arg_invalid("/generation", what))
 }
