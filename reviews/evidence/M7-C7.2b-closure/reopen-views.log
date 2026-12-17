@@ -1,0 +1,179 @@
+ok   reopened, cameraView (webgl2)
+ok   reopened, cameraView (webgl2): drawn by that back end, no error
+ok   reopened with effects, cameraView (webgl2)
+ok   reopened with effects, cameraView (webgl2): drawn by that back end, no error
+ok   same steps, cameraView (webgl2)
+ok   same steps, cameraView (webgl2): drawn by that back end, no error
+ok   new project, cameraView (webgl2)
+ok   new project, cameraView (webgl2): drawn by that back end, no error
+ok   checkpoint, cameraView (webgl2)
+ok   checkpoint, cameraView (webgl2): drawn by that back end, no error
+ok   held stroke, cameraView (webgl2)
+ok   held stroke, cameraView (webgl2): the project, its new steps, the refusal
+ok   held stroke, cameraView (webgl2): the opening waited for the release
+note held stroke, cameraView (webgl2): the opening {'status': 'error', 'code': 'project.unsavedChanges', 'secondsAfterTheRelease': 0.04}, then B is open with 1 new steps
+ok   held stroke, cameraView (webgl2): drawn by that back end, no error
+ok   held stroke, saved, cameraView (webgl2)
+ok   held stroke, saved, cameraView (webgl2): the project, its new steps, the refusal
+ok   held stroke, saved, cameraView (webgl2): the opening waited for the release
+note held stroke, saved, cameraView (webgl2): the opening {'status': 'succeeded', 'code': None, 'secondsAfterTheRelease': 0.18}, then A is open with 0 new steps
+ok   held stroke, saved, cameraView (webgl2): drawn by that back end, no error
+ok   reopened, drawingView (webgl2)
+ok   reopened, drawingView (webgl2): drawn by that back end, no error
+ok   reopened with effects, drawingView (webgl2)
+ok   reopened with effects, drawingView (webgl2): drawn by that back end, no error
+ok   same steps, drawingView (webgl2)
+ok   same steps, drawingView (webgl2): drawn by that back end, no error
+ok   new project, drawingView (webgl2)
+ok   new project, drawingView (webgl2): drawn by that back end, no error
+ok   checkpoint, drawingView (webgl2)
+ok   checkpoint, drawingView (webgl2): drawn by that back end, no error
+ok   held stroke, drawingView (webgl2)
+ok   held stroke, drawingView (webgl2): the project, its new steps, the refusal
+ok   held stroke, drawingView (webgl2): the opening waited for the release
+note held stroke, drawingView (webgl2): the opening {'status': 'error', 'code': 'project.unsavedChanges', 'secondsAfterTheRelease': 0.05}, then B is open with 1 new steps
+ok   held stroke, drawingView (webgl2): drawn by that back end, no error
+ok   held stroke, saved, drawingView (webgl2)
+ok   held stroke, saved, drawingView (webgl2): the project, its new steps, the refusal
+ok   held stroke, saved, drawingView (webgl2): the opening waited for the release
+note held stroke, saved, drawingView (webgl2): the opening {'status': 'succeeded', 'code': None, 'secondsAfterTheRelease': 0.17}, then A is open with 0 new steps
+ok   held stroke, saved, drawingView (webgl2): drawn by that back end, no error
+ok   reopened, topView (webgl2)
+ok   reopened, topView (webgl2): drawn by that back end, no error
+ok   reopened with effects, topView (webgl2)
+ok   reopened with effects, topView (webgl2): drawn by that back end, no error
+ok   same steps, topView (webgl2)
+ok   same steps, topView (webgl2): drawn by that back end, no error
+ok   new project, topView (webgl2)
+ok   new project, topView (webgl2): drawn by that back end, no error
+ok   checkpoint, topView (webgl2)
+ok   checkpoint, topView (webgl2): drawn by that back end, no error
+ok   reopened, sideView (webgl2)
+ok   reopened, sideView (webgl2): drawn by that back end, no error
+ok   reopened with effects, sideView (webgl2)
+ok   reopened with effects, sideView (webgl2): drawn by that back end, no error
+ok   same steps, sideView (webgl2)
+ok   same steps, sideView (webgl2): drawn by that back end, no error
+ok   new project, sideView (webgl2)
+ok   new project, sideView (webgl2): drawn by that back end, no error
+ok   checkpoint, sideView (webgl2)
+ok   checkpoint, sideView (webgl2): drawn by that back end, no error
+ok   reopened, cameraView (webgpu)
+ok   reopened, cameraView (webgpu): drawn by that back end, no error
+ok   reopened with effects, cameraView (webgpu)
+ok   reopened with effects, cameraView (webgpu): drawn by that back end, no error
+ok   same steps, cameraView (webgpu)
+ok   same steps, cameraView (webgpu): drawn by that back end, no error
+ok   new project, cameraView (webgpu)
+ok   new project, cameraView (webgpu): drawn by that back end, no error
+ok   checkpoint, cameraView (webgpu)
+ok   checkpoint, cameraView (webgpu): drawn by that back end, no error
+ok   held stroke, cameraView (webgpu)
+ok   held stroke, cameraView (webgpu): the project, its new steps, the refusal
+ok   held stroke, cameraView (webgpu): the opening waited for the release
+note held stroke, cameraView (webgpu): the opening {'status': 'error', 'code': 'project.unsavedChanges', 'secondsAfterTheRelease': 0.05}, then B is open with 1 new steps
+ok   held stroke, cameraView (webgpu): drawn by that back end, no error
+ok   held stroke, saved, cameraView (webgpu)
+ok   held stroke, saved, cameraView (webgpu): the project, its new steps, the refusal
+ok   held stroke, saved, cameraView (webgpu): the opening waited for the release
+note held stroke, saved, cameraView (webgpu): the opening {'status': 'succeeded', 'code': None, 'secondsAfterTheRelease': 0.18}, then A is open with 0 new steps
+ok   held stroke, saved, cameraView (webgpu): drawn by that back end, no error
+ok   reopened, drawingView (webgpu)
+ok   reopened, drawingView (webgpu): drawn by that back end, no error
+ok   reopened with effects, drawingView (webgpu)
+ok   reopened with effects, drawingView (webgpu): drawn by that back end, no error
+ok   same steps, drawingView (webgpu)
+ok   same steps, drawingView (webgpu): drawn by that back end, no error
+ok   new project, drawingView (webgpu)
+ok   new project, drawingView (webgpu): drawn by that back end, no error
+ok   checkpoint, drawingView (webgpu)
+ok   checkpoint, drawingView (webgpu): drawn by that back end, no error
+ok   held stroke, drawingView (webgpu)
+ok   held stroke, drawingView (webgpu): the project, its new steps, the refusal
+ok   held stroke, drawingView (webgpu): the opening waited for the release
+note held stroke, drawingView (webgpu): the opening {'status': 'error', 'code': 'project.unsavedChanges', 'secondsAfterTheRelease': 0.04}, then B is open with 1 new steps
+ok   held stroke, drawingView (webgpu): drawn by that back end, no error
+ok   held stroke, saved, drawingView (webgpu)
+ok   held stroke, saved, drawingView (webgpu): the project, its new steps, the refusal
+ok   held stroke, saved, drawingView (webgpu): the opening waited for the release
+note held stroke, saved, drawingView (webgpu): the opening {'status': 'succeeded', 'code': None, 'secondsAfterTheRelease': 0.19}, then A is open with 0 new steps
+ok   held stroke, saved, drawingView (webgpu): drawn by that back end, no error
+ok   reopened, topView (webgpu)
+ok   reopened, topView (webgpu): drawn by that back end, no error
+ok   reopened with effects, topView (webgpu)
+ok   reopened with effects, topView (webgpu): drawn by that back end, no error
+ok   same steps, topView (webgpu)
+ok   same steps, topView (webgpu): drawn by that back end, no error
+ok   new project, topView (webgpu)
+ok   new project, topView (webgpu): drawn by that back end, no error
+ok   checkpoint, topView (webgpu)
+ok   checkpoint, topView (webgpu): drawn by that back end, no error
+ok   reopened, sideView (webgpu)
+ok   reopened, sideView (webgpu): drawn by that back end, no error
+ok   reopened with effects, sideView (webgpu)
+ok   reopened with effects, sideView (webgpu): drawn by that back end, no error
+ok   same steps, sideView (webgpu)
+ok   same steps, sideView (webgpu): drawn by that back end, no error
+ok   new project, sideView (webgpu)
+ok   new project, sideView (webgpu): drawn by that back end, no error
+ok   checkpoint, sideView (webgpu)
+ok   checkpoint, sideView (webgpu): drawn by that back end, no error
+ok   48 rows ran
+ok   reopened, cameraView (webgl2): worst 0 (0 px over 2), the picture before 208 (62142 px)
+ok   reopened with effects, cameraView (webgl2): worst 1 (0 px over 4), the picture before 230 (83304 px)
+ok   same steps, cameraView (webgl2): worst 0 (0 px over 2), the picture before 208 (57664 px)
+ok   new project, cameraView (webgl2): worst 0 (0 px over 2), the picture before 208 (81194 px)
+ok   checkpoint, cameraView (webgl2): worst 0 (0 px over 2), the picture before 208 (39360 px)
+ok   held stroke, cameraView (webgl2): worst 0 (0 px over 2), the picture before 200 (5284 px)
+ok   held stroke, saved, cameraView (webgl2): worst 0 (0 px over 2), the picture before 208 (44082 px)
+ok   reopened, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (56033 px)
+ok   reopened with effects, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (56033 px)
+ok   same steps, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (42646 px)
+ok   new project, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (97986 px)
+ok   checkpoint, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (19701 px)
+ok   held stroke, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (10356 px)
+ok   held stroke, saved, drawingView (webgl2): worst 0 (0 px over 0), the picture before 208 (30088 px)
+ok   reopened, topView (webgl2): worst 0 (0 px over 0), the picture before 191 (1664 px)
+ok   reopened with effects, topView (webgl2): worst 0 (0 px over 0), the picture before 191 (1664 px)
+ok   same steps, topView (webgl2): worst 0 (0 px over 0), the picture before 191 (1952 px)
+ok   new project, topView (webgl2): worst 0 (0 px over 0), the picture before 191 (1118 px)
+ok   checkpoint, topView (webgl2): worst 0 (0 px over 0), the picture before 191 (828 px)
+ok   reopened, sideView (webgl2): worst 0 (0 px over 0), the picture before 191 (904 px)
+ok   reopened with effects, sideView (webgl2): worst 0 (0 px over 0), the picture before 191 (904 px)
+ok   same steps, sideView (webgl2): worst 0 (0 px over 0), the picture before 191 (904 px)
+ok   new project, sideView (webgl2): worst 0 (0 px over 0), the picture before 191 (1944 px)
+ok   checkpoint, sideView (webgl2): worst 0 (0 px over 0), the picture before 191 (1079 px)
+ok   reopened, cameraView (webgpu): worst 0 (0 px over 2), the picture before 208 (62142 px)
+ok   reopened with effects, cameraView (webgpu): worst 1 (0 px over 4), the picture before 230 (83304 px)
+ok   same steps, cameraView (webgpu): worst 0 (0 px over 2), the picture before 208 (57664 px)
+ok   new project, cameraView (webgpu): worst 0 (0 px over 2), the picture before 208 (81194 px)
+ok   checkpoint, cameraView (webgpu): worst 0 (0 px over 2), the picture before 208 (39360 px)
+ok   held stroke, cameraView (webgpu): worst 0 (0 px over 2), the picture before 200 (5284 px)
+ok   held stroke, saved, cameraView (webgpu): worst 0 (0 px over 2), the picture before 208 (44082 px)
+ok   reopened, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (56034 px)
+ok   reopened with effects, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (56034 px)
+ok   same steps, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (42646 px)
+ok   new project, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (97986 px)
+ok   checkpoint, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (19701 px)
+ok   held stroke, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (10319 px)
+ok   held stroke, saved, drawingView (webgpu): worst 0 (0 px over 0), the picture before 208 (30089 px)
+ok   reopened, topView (webgpu): worst 0 (0 px over 0), the picture before 191 (1664 px)
+ok   reopened with effects, topView (webgpu): worst 0 (0 px over 0), the picture before 191 (1664 px)
+ok   same steps, topView (webgpu): worst 0 (0 px over 0), the picture before 191 (1952 px)
+ok   new project, topView (webgpu): worst 0 (0 px over 0), the picture before 191 (1118 px)
+ok   checkpoint, topView (webgpu): worst 0 (0 px over 0), the picture before 191 (828 px)
+ok   reopened, sideView (webgpu): worst 0 (0 px over 0), the picture before 191 (904 px)
+ok   reopened with effects, sideView (webgpu): worst 0 (0 px over 0), the picture before 191 (904 px)
+ok   same steps, sideView (webgpu): worst 0 (0 px over 0), the picture before 191 (904 px)
+ok   new project, sideView (webgpu): worst 0 (0 px over 0), the picture before 191 (1944 px)
+ok   checkpoint, sideView (webgpu): worst 0 (0 px over 0), the picture before 191 (1079 px)
+{
+ "kind": "toontown.c72b.reopen-views",
+ "platform": "win32",
+ "backends": [
+  "webgl2",
+  "webgpu"
+ ],
+ "seconds": 543.7,
+ "rows": 48
+} 0 failures
