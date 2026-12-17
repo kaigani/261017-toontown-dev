@@ -53577,7 +53577,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: -9223372036854775808n,
       },
       type: {
-        description: "The particle type (default: that of the block it follows).",
+        description: "The particle type (default: that of the block it follows, where this version knows it, else the effect type's\nfirst).",
         type: [
           "string",
           "null",
@@ -53684,8 +53684,8 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       type: {
-        description: "The particle type.",
-        $ref: "#/$defs/fx.block.defaults.apply.ParticleType",
+        description: "The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.",
+        type: "string",
       },
       variant: {
         description: "The variant; `null` for a type without variants.",
@@ -53733,71 +53733,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "seed",
       "static",
       "dynamic",
-    ],
-  },
-  "fx.block.defaults.apply.ParticleType": {
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-    oneOf: [
-      {
-        description: "Nature: rain.",
-        type: "string",
-        const: "rain",
-      },
-      {
-        description: "Nature: snow.",
-        type: "string",
-        const: "snow",
-      },
-      {
-        description: "Nature: hail.",
-        type: "string",
-        const: "hail",
-      },
-      {
-        description: "Nature: fog.",
-        type: "string",
-        const: "fog",
-      },
-      {
-        description: "Nature: cloud.",
-        type: "string",
-        const: "cloud",
-      },
-      {
-        description: "Nature: eruption.",
-        type: "string",
-        const: "eruption",
-      },
-      {
-        description: "Action: shatter.",
-        type: "string",
-        const: "shatter",
-      },
-      {
-        description: "Action: magic.",
-        type: "string",
-        const: "magic",
-      },
-      {
-        description: "Action: explosion.",
-        type: "string",
-        const: "explosion",
-      },
-      {
-        description: "Action: splash.",
-        type: "string",
-        const: "splash",
-      },
-      {
-        description: "Action: fire.",
-        type: "string",
-        const: "fire",
-      },
-      {
-        description: "Action: celestial.",
-        type: "string",
-        const: "celestial",
-      },
     ],
   },
   "fx.block.defaults.apply.BlockStatic": {
@@ -54011,71 +53946,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     },
     additionalProperties: false,
   },
-  "fx.block.get.ParticleType": {
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-    oneOf: [
-      {
-        description: "Nature: rain.",
-        type: "string",
-        const: "rain",
-      },
-      {
-        description: "Nature: snow.",
-        type: "string",
-        const: "snow",
-      },
-      {
-        description: "Nature: hail.",
-        type: "string",
-        const: "hail",
-      },
-      {
-        description: "Nature: fog.",
-        type: "string",
-        const: "fog",
-      },
-      {
-        description: "Nature: cloud.",
-        type: "string",
-        const: "cloud",
-      },
-      {
-        description: "Nature: eruption.",
-        type: "string",
-        const: "eruption",
-      },
-      {
-        description: "Action: shatter.",
-        type: "string",
-        const: "shatter",
-      },
-      {
-        description: "Action: magic.",
-        type: "string",
-        const: "magic",
-      },
-      {
-        description: "Action: explosion.",
-        type: "string",
-        const: "explosion",
-      },
-      {
-        description: "Action: splash.",
-        type: "string",
-        const: "splash",
-      },
-      {
-        description: "Action: fire.",
-        type: "string",
-        const: "fire",
-      },
-      {
-        description: "Action: celestial.",
-        type: "string",
-        const: "celestial",
-      },
-    ],
-  },
   "fx.block.get.BlockStatic": {
     description: "Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames.",
     type: "object",
@@ -54255,8 +54125,8 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       type: {
-        description: "The particle type.",
-        $ref: "#/$defs/fx.block.get.ParticleType",
+        description: "The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.",
+        type: "string",
       },
       variant: {
         description: "The variant; `null` for a type without variants.",
@@ -54336,8 +54206,8 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       type: {
-        description: "The particle type.",
-        $ref: "#/$defs/fx.block.list.ParticleType",
+        description: "The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.",
+        type: "string",
       },
       variant: {
         description: "The variant; `null` for a type without variants.",
@@ -54384,71 +54254,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "firstFrame",
       "duration",
       "animated",
-    ],
-  },
-  "fx.block.list.ParticleType": {
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-    oneOf: [
-      {
-        description: "Nature: rain.",
-        type: "string",
-        const: "rain",
-      },
-      {
-        description: "Nature: snow.",
-        type: "string",
-        const: "snow",
-      },
-      {
-        description: "Nature: hail.",
-        type: "string",
-        const: "hail",
-      },
-      {
-        description: "Nature: fog.",
-        type: "string",
-        const: "fog",
-      },
-      {
-        description: "Nature: cloud.",
-        type: "string",
-        const: "cloud",
-      },
-      {
-        description: "Nature: eruption.",
-        type: "string",
-        const: "eruption",
-      },
-      {
-        description: "Action: shatter.",
-        type: "string",
-        const: "shatter",
-      },
-      {
-        description: "Action: magic.",
-        type: "string",
-        const: "magic",
-      },
-      {
-        description: "Action: explosion.",
-        type: "string",
-        const: "explosion",
-      },
-      {
-        description: "Action: splash.",
-        type: "string",
-        const: "splash",
-      },
-      {
-        description: "Action: fire.",
-        type: "string",
-        const: "fire",
-      },
-      {
-        description: "Action: celestial.",
-        type: "string",
-        const: "celestial",
-      },
     ],
   },
   "fx.block.list.result": {
@@ -54598,8 +54403,8 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       type: {
-        description: "The particle type.",
-        $ref: "#/$defs/fx.block.set.ParticleType",
+        description: "The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.",
+        type: "string",
       },
       variant: {
         description: "The variant; `null` for a type without variants.",
@@ -54647,71 +54452,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "seed",
       "static",
       "dynamic",
-    ],
-  },
-  "fx.block.set.ParticleType": {
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-    oneOf: [
-      {
-        description: "Nature: rain.",
-        type: "string",
-        const: "rain",
-      },
-      {
-        description: "Nature: snow.",
-        type: "string",
-        const: "snow",
-      },
-      {
-        description: "Nature: hail.",
-        type: "string",
-        const: "hail",
-      },
-      {
-        description: "Nature: fog.",
-        type: "string",
-        const: "fog",
-      },
-      {
-        description: "Nature: cloud.",
-        type: "string",
-        const: "cloud",
-      },
-      {
-        description: "Nature: eruption.",
-        type: "string",
-        const: "eruption",
-      },
-      {
-        description: "Action: shatter.",
-        type: "string",
-        const: "shatter",
-      },
-      {
-        description: "Action: magic.",
-        type: "string",
-        const: "magic",
-      },
-      {
-        description: "Action: explosion.",
-        type: "string",
-        const: "explosion",
-      },
-      {
-        description: "Action: splash.",
-        type: "string",
-        const: "splash",
-      },
-      {
-        description: "Action: fire.",
-        type: "string",
-        const: "fire",
-      },
-      {
-        description: "Action: celestial.",
-        type: "string",
-        const: "celestial",
-      },
     ],
   },
   "fx.block.set.BlockStatic": {
@@ -54942,8 +54682,8 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       type: {
-        description: "The particle type.",
-        $ref: "#/$defs/fx.block.type.set.ParticleType",
+        description: "The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.",
+        type: "string",
       },
       variant: {
         description: "The variant; `null` for a type without variants.",
@@ -54991,71 +54731,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "seed",
       "static",
       "dynamic",
-    ],
-  },
-  "fx.block.type.set.ParticleType": {
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-    oneOf: [
-      {
-        description: "Nature: rain.",
-        type: "string",
-        const: "rain",
-      },
-      {
-        description: "Nature: snow.",
-        type: "string",
-        const: "snow",
-      },
-      {
-        description: "Nature: hail.",
-        type: "string",
-        const: "hail",
-      },
-      {
-        description: "Nature: fog.",
-        type: "string",
-        const: "fog",
-      },
-      {
-        description: "Nature: cloud.",
-        type: "string",
-        const: "cloud",
-      },
-      {
-        description: "Nature: eruption.",
-        type: "string",
-        const: "eruption",
-      },
-      {
-        description: "Action: shatter.",
-        type: "string",
-        const: "shatter",
-      },
-      {
-        description: "Action: magic.",
-        type: "string",
-        const: "magic",
-      },
-      {
-        description: "Action: explosion.",
-        type: "string",
-        const: "explosion",
-      },
-      {
-        description: "Action: splash.",
-        type: "string",
-        const: "splash",
-      },
-      {
-        description: "Action: fire.",
-        type: "string",
-        const: "fire",
-      },
-      {
-        description: "Action: celestial.",
-        type: "string",
-        const: "celestial",
-      },
     ],
   },
   "fx.block.type.set.BlockStatic": {
@@ -55932,8 +55607,8 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         minimum: 0,
       },
       type: {
-        description: "The particle type.",
-        $ref: "#/$defs/fx.get.ParticleType",
+        description: "The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.",
+        type: "string",
       },
       variant: {
         description: "The variant; `null` for a type without variants.",
@@ -55981,71 +55656,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "seed",
       "static",
       "dynamic",
-    ],
-  },
-  "fx.get.ParticleType": {
-    description: "Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004).",
-    oneOf: [
-      {
-        description: "Nature: rain.",
-        type: "string",
-        const: "rain",
-      },
-      {
-        description: "Nature: snow.",
-        type: "string",
-        const: "snow",
-      },
-      {
-        description: "Nature: hail.",
-        type: "string",
-        const: "hail",
-      },
-      {
-        description: "Nature: fog.",
-        type: "string",
-        const: "fog",
-      },
-      {
-        description: "Nature: cloud.",
-        type: "string",
-        const: "cloud",
-      },
-      {
-        description: "Nature: eruption.",
-        type: "string",
-        const: "eruption",
-      },
-      {
-        description: "Action: shatter.",
-        type: "string",
-        const: "shatter",
-      },
-      {
-        description: "Action: magic.",
-        type: "string",
-        const: "magic",
-      },
-      {
-        description: "Action: explosion.",
-        type: "string",
-        const: "explosion",
-      },
-      {
-        description: "Action: splash.",
-        type: "string",
-        const: "splash",
-      },
-      {
-        description: "Action: fire.",
-        type: "string",
-        const: "fire",
-      },
-      {
-        description: "Action: celestial.",
-        type: "string",
-        const: "celestial",
-      },
     ],
   },
   "fx.get.BlockStatic": {
@@ -74155,6 +73765,12 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maximum: 2147483647,
         minimum: 0,
       },
+      maxBatchParticleSteps: {
+        description: "Most particle steps (frames from the simulation's start × `maxParticles`, over the blocks asked for) that one\nstep of a batch makes; a command that needs more is asked outside the batch.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
       formats: {
         description: "Supported formats.",
         type: "array",
@@ -74168,6 +73784,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "maxInlineBytes",
       "maxWidth",
       "maxHeight",
+      "maxBatchParticleSteps",
       "formats",
     ],
   },
@@ -99693,7 +99310,7 @@ export interface fx_block_add_params {
   effectId: string;
   /** The new block's first scene frame (default: the current one): inside a block, which then ends before it, or just after the last one. */
   frame?: number | bigint | null;
-  /** The particle type (default: that of the block it follows). */
+  /** The particle type (default: that of the block it follows, where this version knows it, else the effect type's first). */
   type?: string | null;
   /** The variant (default: the type's). */
   variant?: string | null;
@@ -99729,8 +99346,8 @@ export interface fx_block_defaults_apply_BlockOut {
   id: string;
   /** Its place in the effect, 0 the first. */
   index: number;
-  /** The particle type. */
-  type: fx_block_defaults_apply_ParticleType;
+  /** The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has. */
+  type: string;
   /** The variant; `null` for a type without variants. */
   variant?: string | null;
   /** The preset it was last given; `null` for none. */
@@ -99744,9 +99361,6 @@ export interface fx_block_defaults_apply_BlockOut {
   /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
   dynamic: Record<string, fx_block_defaults_apply_DynamicParam>;
 }
-
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_block_defaults_apply_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
 
 /** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
 export interface fx_block_defaults_apply_BlockStatic {
@@ -99810,9 +99424,6 @@ export interface fx_block_get_params {
   frame?: number | bigint | null;
 }
 
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_block_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
-
 /** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
 export interface fx_block_get_BlockStatic {
   /** Background drawn behind the particles. */
@@ -99865,8 +99476,8 @@ export interface fx_block_get_result {
   id: string;
   /** Its place in the effect, 0 the first. */
   index: number;
-  /** The particle type. */
-  type: fx_block_get_ParticleType;
+  /** The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has. */
+  type: string;
   /** The variant; `null` for a type without variants. */
   variant?: string | null;
   /** The preset it was last given; `null` for none. */
@@ -99893,8 +99504,8 @@ export interface fx_block_list_BlockSummary {
   id: string;
   /** Its place in the effect, 0 the first. */
   index: number;
-  /** The particle type. */
-  type: fx_block_list_ParticleType;
+  /** The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has. */
+  type: string;
   /** The variant; `null` for a type without variants. */
   variant?: string | null;
   /** The preset it was last given; `null` for none. */
@@ -99908,9 +99519,6 @@ export interface fx_block_list_BlockSummary {
   /** Whether a value has a keyframe. */
   animated: boolean;
 }
-
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_block_list_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
 
 /** `{blocks}`. */
 export interface fx_block_list_result {
@@ -99964,8 +99572,8 @@ export interface fx_block_set_BlockOut {
   id: string;
   /** Its place in the effect, 0 the first. */
   index: number;
-  /** The particle type. */
-  type: fx_block_set_ParticleType;
+  /** The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has. */
+  type: string;
   /** The variant; `null` for a type without variants. */
   variant?: string | null;
   /** The preset it was last given; `null` for none. */
@@ -99979,9 +99587,6 @@ export interface fx_block_set_BlockOut {
   /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
   dynamic: Record<string, fx_block_set_DynamicParam>;
 }
-
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_block_set_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
 
 /** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
 export interface fx_block_set_BlockStatic {
@@ -100053,8 +99658,8 @@ export interface fx_block_type_set_BlockOut {
   id: string;
   /** Its place in the effect, 0 the first. */
   index: number;
-  /** The particle type. */
-  type: fx_block_type_set_ParticleType;
+  /** The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has. */
+  type: string;
   /** The variant; `null` for a type without variants. */
   variant?: string | null;
   /** The preset it was last given; `null` for none. */
@@ -100068,9 +99673,6 @@ export interface fx_block_type_set_BlockOut {
   /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
   dynamic: Record<string, fx_block_type_set_DynamicParam>;
 }
-
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_block_type_set_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
 
 /** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
 export interface fx_block_type_set_BlockStatic {
@@ -100314,8 +99916,8 @@ export interface fx_get_BlockOut {
   id: string;
   /** Its place in the effect, 0 the first. */
   index: number;
-  /** The particle type. */
-  type: fx_get_ParticleType;
+  /** The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has. */
+  type: string;
   /** The variant; `null` for a type without variants. */
   variant?: string | null;
   /** The preset it was last given; `null` for none. */
@@ -100329,9 +99931,6 @@ export interface fx_get_BlockOut {
   /** The values that take keyframes: `{value}`, or `{keyframes: [{frame, value}]}`. */
   dynamic: Record<string, fx_get_DynamicParam>;
 }
-
-/** Particle types (06 §3.8.1). Persisted as `particleType` because `type` is the envelope field (SI-004). */
-export type fx_get_ParticleType = 'rain' | 'snow' | 'hail' | 'fog' | 'cloud' | 'eruption' | 'shatter' | 'magic' | 'explosion' | 'splash' | 'fire' | 'celestial';
 
 /** Static parameters of a particle block (06 §3.8.3). Frames are absolute scene frames. */
 export interface fx_get_BlockStatic {
@@ -105224,6 +104823,8 @@ export interface render_limits_get_result {
   maxWidth: number;
   /** Largest height. */
   maxHeight: number;
+  /** Most particle steps (frames from the simulation's start × `maxParticles`, over the blocks asked for) that one step of a batch makes; a command that needs more is asked outside the batch. */
+  maxBatchParticleSteps: number | bigint;
   /** Supported formats. */
   formats: string[];
 }

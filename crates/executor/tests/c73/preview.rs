@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use tt_executor::{ExecutorHandle, InvokeOptions, JobRecord, JobState};
+use tt_executor::{ExecutorHandle, InvokeOptions, JobRecord, JobState, OpenOptions, Origin, UnsavedPolicy};
 
 use crate::common::*;
 use crate::support::*;
@@ -289,6 +289,37 @@ fn a_render_ends_with_its_project() {
     ok(&h, "project.close", json!({ "onUnsaved": "discard" }));
     let r = ended(&h, &job);
     assert_eq!((r.state, r.error.unwrap().code.as_str()), (JobState::Failed, "project.none"));
+}
+
+/// G-56 item 6: a read that began in a project closed since answers nothing of the one that is open, and takes nothing
+/// from it: neither its frames nor the one being rendered.
+#[test]
+fn a_late_read_leaves_the_open_projects_frames() {
+    let h = fixture();
+    assert_eq!(rendered(&h, json!({ "startFrame": 1, "endFrame": 1, "size": "quarter" })), 1);
+    h.hold_pictures(true);
+    let late = {
+        let h = h.clone();
+        std::thread::spawn(move || run(&h, "fx.preview.frame.get", json!({ "frame": 1, "size": "quarter" })))
+    };
+    assert!(h.wait_pictures_held(1, LONG));
+    let options = OpenOptions { path: None, read_only: false, on_unsaved: UnsavedPolicy::Discard };
+    let doc = tt_model::fixture::sample_document(1).unwrap();
+    assert!(h.open_document_with(doc, options, Origin::User).is_ok());
+    assert_eq!(cached(&h), [], "another opening has none of them");
+    assert_eq!(rendered(&h, json!({ "startFrame": 2, "endFrame": 3, "size": "quarter" })), 2);
+    h.hold_preview(true);
+    let job = start(&h, json!({ "startFrame": 4, "endFrame": 4, "size": "quarter" }));
+    assert!(h.wait_preview_begun(LONG));
+    h.let_one_picture();
+    // Read again for the open project (G-46 item 4), which has not rendered frame 1.
+    assert!(h.wait_pictures_held(1, LONG));
+    h.hold_pictures(false);
+    assert_eq!(late.join().unwrap().result.unwrap()["cached"], json!(false));
+    assert_eq!(cached(&h), quarter(2..=3));
+    h.hold_preview(false);
+    assert_eq!(ended(&h, &job).state, JobState::Succeeded);
+    assert_eq!(cached(&h), quarter(2..=4));
 }
 
 #[test]

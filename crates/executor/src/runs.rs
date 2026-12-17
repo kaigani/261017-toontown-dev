@@ -13,8 +13,13 @@ use tt_fx::engine::{Block, Simulation, Stopped};
 /// A state is kept every so many frames.
 const EVERY: i64 = 24;
 
-/// Most bytes of states kept, over all blocks.
+/// Most bytes kept, over all blocks: the inputs of each once, its states, and [`RUN_BYTES`] and [`STATE_BYTES`].
 pub(crate) const MAX_BYTES: usize = 128 << 20;
+
+/// What a kept simulation costs besides its inputs and states: its places in the lists.
+const RUN_BYTES: usize = 1024;
+/// What a kept state costs besides itself.
+const STATE_BYTES: usize = 128;
 
 /// A kept state, and when it was last used.
 #[derive(Debug)]
@@ -23,11 +28,22 @@ struct Kept {
     used: u64,
 }
 
-/// The states of one simulation by frame.
+impl Kept {
+    fn bytes(&self) -> usize {
+        self.state.bytes().saturating_add(STATE_BYTES)
+    }
+}
+
+/// The states of one simulation by frame. All share `block`.
 #[derive(Debug)]
 struct Run {
     block: Arc<Block>,
     states: BTreeMap<i64, Kept>,
+}
+
+/// What a simulation of `block` holds before any state.
+fn own_bytes(block: &Block) -> usize {
+    block.bytes().saturating_add(RUN_BYTES)
 }
 
 /// The simulations kept.
@@ -65,22 +81,25 @@ impl Runs {
         self.before(block, i64::from(frame)).is_some_and(|s| s.frame() == i64::from(frame))
     }
 
-    fn keep(&mut self, block: &Arc<Block>, state: Arc<Simulation>) {
-        let bytes = state.bytes();
-        if bytes > MAX_BYTES {
+    /// Keeps a state of `block`, unless it and the block's inputs alone are over the bound.
+    fn keep(&mut self, block: &Arc<Block>, state: Simulation) {
+        self.tick += 1;
+        let at = self.runs.iter().position(|r| Arc::ptr_eq(&r.block, block) || r.block == *block);
+        let block = at.and_then(|i| self.runs.get(i)).map_or_else(|| Arc::clone(block), |r| Arc::clone(&r.block));
+        let kept = Kept { used: self.tick, state: Arc::new(state.sharing(&block)) };
+        let (own, bytes, frame) = (own_bytes(&block), kept.bytes(), kept.state.frame());
+        if own.saturating_add(bytes) > MAX_BYTES {
             return;
         }
-        self.tick += 1;
-        let kept = Kept { used: self.tick, state };
-        let frame = kept.state.frame();
-        let at = self.runs.iter().position(|r| r.block == *block).unwrap_or_else(|| {
-            self.runs.push(Run { block: Arc::clone(block), states: BTreeMap::new() });
+        let at = at.unwrap_or_else(|| {
+            self.runs.push(Run { block, states: BTreeMap::new() });
+            self.bytes += own;
             self.runs.len() - 1
         });
         let Some(run) = self.runs.get_mut(at) else { return };
         self.bytes += bytes;
         if let Some(old) = run.states.insert(frame, kept) {
-            self.bytes = self.bytes.saturating_sub(old.state.bytes());
+            self.bytes = self.bytes.saturating_sub(old.bytes());
         }
         while self.bytes > MAX_BYTES && self.drop_oldest() {}
     }
@@ -96,9 +115,10 @@ impl Runs {
         let Some((_, i, frame)) = oldest else { return false };
         let Some(run) = self.runs.get_mut(i) else { return false };
         if let Some(old) = run.states.remove(&frame) {
-            self.bytes = self.bytes.saturating_sub(old.state.bytes());
+            self.bytes = self.bytes.saturating_sub(old.bytes());
         }
         if run.states.is_empty() {
+            self.bytes = self.bytes.saturating_sub(own_bytes(&run.block));
             self.runs.remove(i);
         }
         true
@@ -133,12 +153,11 @@ pub(crate) fn at(
             runs.steps += 1;
         }
         if state.frame().rem_euclid(EVERY) == 0 && state.frame() < to {
-            runs.keep(block, Arc::new(state.clone()));
+            runs.keep(block, state.clone());
         }
     }
-    let state = Arc::new(state);
-    lock(runs).keep(block, Arc::clone(&state));
-    Ok(state)
+    lock(runs).keep(block, state.clone());
+    Ok(Arc::new(state))
 }
 
 /// Simulates `block` from its first step to `frame` whatever is kept, and keeps the states an ordinary request does;
@@ -157,7 +176,7 @@ pub(crate) fn whole(
     while state.frame() < to {
         state.step();
         if state.frame().rem_euclid(EVERY) == 0 || state.frame() == to {
-            lock(runs).keep(block, Arc::new(state.clone()));
+            lock(runs).keep(block, state.clone());
         }
         if !each(&state) {
             return Err(Stopped);
@@ -168,6 +187,7 @@ pub(crate) fn whole(
 
 #[cfg(test)]
 mod tests {
+    use tt_fx::engine::Values;
     use tt_fx::types::{Kind, variants};
     use tt_model::entities::effect::ParticleType as T;
 
@@ -262,6 +282,53 @@ mod tests {
         assert!(lock(&runs).ready(&b, 24));
     }
 
+    /// The bytes kept, counted anew: the inputs of each simulation once, its states, the fixed charges.
+    fn held(r: &Runs) -> usize {
+        let of = |r: &Run| {
+            assert!(!r.states.is_empty());
+            let states: usize = r.states.values().map(|k| k.state.bytes() + STATE_BYTES).sum();
+            RUN_BYTES + r.block.bytes() + states
+        };
+        r.runs.iter().map(of).sum()
+    }
+
+    /// G-56 item 4: what a block's keyframes make of it counts, once for all its states.
+    #[test]
+    fn the_inputs_kept_stay_within_the_bytes() {
+        let kind = kinds().next().unwrap();
+        let runs = SharedRuns::default();
+        let keyed = |seed: u32, frames: usize| {
+            let b = block(kind, seed);
+            let values: Vec<Values> = (0..frames).map(|i| Values { scale: 1.0 + i as f64, ..b.values[0] }).collect();
+            Arc::new(Block { max_particles: 0, values: values.into(), ..(*b).clone() })
+        };
+        let one = 100_000 * size_of::<Values>();
+        for seed in 0..60 {
+            // Equal inputs made anew for every request, as a command makes them.
+            for frame in [1, 30, 2] {
+                at(&runs, &keyed(seed, 100_000), frame, &mut || false).unwrap();
+            }
+            let r = lock(&runs);
+            assert!(r.bytes <= MAX_BYTES, "{} bytes", r.bytes);
+            assert_eq!(r.bytes, held(&r));
+            // Every array in memory is one the bound counts.
+            let arrays: std::collections::BTreeSet<usize> = r
+                .runs
+                .iter()
+                .flat_map(|r| r.states.values().map(|k| k.state.block()).chain([&r.block]))
+                .map(|b| b.values.as_ptr() as usize)
+                .collect();
+            assert_eq!(arrays.len(), r.runs.len());
+            assert!(arrays.len() * one <= MAX_BYTES, "{} arrays", arrays.len());
+        }
+        assert!(lock(&runs).runs.len() > 10, "what fits is kept");
+        // One that alone is over the bound is simulated and not kept, and leaves the others.
+        let (before, large) = (lock(&runs).runs.len(), keyed(99, MAX_BYTES / size_of::<Values>() + 1));
+        assert_eq!(at(&runs, &large, 3, &mut || false).unwrap().frame(), 3);
+        assert!(!lock(&runs).ready(&large, 3));
+        assert_eq!(lock(&runs).runs.len(), before);
+    }
+
     #[test]
     fn the_states_kept_stay_within_their_bytes() {
         let kind = kinds().next().unwrap();
@@ -271,8 +338,7 @@ mod tests {
             at(&runs, &block(kind, seed), 240, &mut || false).unwrap();
             let r = lock(&runs);
             assert!(r.bytes <= MAX_BYTES);
-            let held: usize = r.runs.iter().flat_map(|r| r.states.values()).map(|k| k.state.bytes()).sum();
-            assert_eq!(r.bytes, held);
+            assert_eq!(r.bytes, held(&r));
             most = most.max(r.bytes);
         }
         // The last one asked for is there.

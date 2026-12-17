@@ -350,6 +350,12 @@ pub(crate) fn doc_schema_validate(cx: &mut Cx, p: SchemaValidateParams) -> Resul
         Ok(c) => c,
         Err(es) => return Ok(ValidateResult { valid: false, errors: errors_of(&es) }),
     };
+    // A particle type of another version comes with a file and is no value a command takes (06 §3.8.5).
+    if p.mode == ValidateMode::Create && tt_model::entities::effect::judged(&canonical).is_some() {
+        let found = tt_model::schema::validate(ty, &canonical, tt_model::object::MAX_ERRORS)?;
+        let es: Vec<tt_model::ModelError> = found.iter().map(tt_model::schema::Violation::to_error).collect();
+        return Ok(ValidateResult { valid: false, errors: errors_of(&es) });
+    }
     if p.mode == ValidateMode::Replace && cx.has_project() {
         // The replacement must satisfy the document's rules too (references, names, trees, limits).
         let id = canonical.get(id_field).and_then(Value::as_str).unwrap_or_default().to_owned();
@@ -397,8 +403,14 @@ pub(crate) fn doc_schema_validate(cx: &mut Cx, p: SchemaValidateParams) -> Resul
             old_value: None,
             elided: false,
         };
-        if let Err(es) = doc.with_patched_entries(&[(entry, vec![op])]) {
-            return Ok(ValidateResult { valid: false, errors: errors_of(&es) });
+        let next = match doc.with_patched_entries(&[(entry.clone(), vec![op])]) {
+            Ok((next, _)) => next,
+            Err(es) => return Ok(ValidateResult { valid: false, errors: errors_of(&es) }),
+        };
+        if let Err(e) = super::fx_blocks::no_new_unknown(doc, &next, &[entry]) {
+            let pointer = e.details["pointer"].as_str().unwrap_or_default().to_owned();
+            let error = ValidationError { pointer, code: e.code, message: e.message };
+            return Ok(ValidateResult { valid: false, errors: vec![error] });
         }
     }
     Ok(ValidateResult { valid: true, errors: Vec::new() })

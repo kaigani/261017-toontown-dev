@@ -113,3 +113,7 @@ opt-level = 1
 
 [profile.dev.package.tt-model]
 opt-level = 1
+
+# The particle steps of the tests: a block's whole simulation many times over, and every rate over 10,000 steps (M7 C7.3a).
+[profile.dev.package.tt-fx]
+opt-level = 1

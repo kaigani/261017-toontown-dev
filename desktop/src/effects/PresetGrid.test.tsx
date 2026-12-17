@@ -181,7 +181,9 @@ describe('the preset grid (06 §3.7)', () => {
       expect((el('fx.savePreset.value') as HTMLInputElement).value).toBe('Preset 1');
     });
     await typeName('Mine');
-    expect((await screen.findAllByText(/already have a preset named “Mine”/)).length).toBeGreaterThan(0);
+    expect(
+      (await screen.findAllByText(/already have a preset named \u201cMine\u201d/)).length,
+    ).toBeGreaterThan(0);
     fireEvent.click(await button('Cancel'));
     await waitFor(() => {
       expect((el('fx.savePreset.value') as HTMLInputElement).value).toBe('Mine');

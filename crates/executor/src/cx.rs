@@ -811,7 +811,9 @@ impl Cx {
             }
             keys.push(doc.locate(&key).map_or(key, |l| l.key.clone()));
         }
-        self.stage(&changes, keys, false)
+        let patched: Vec<EntryKey> = changes.iter().map(|(e, _)| e.clone()).collect();
+        self.stage(&changes, keys, false)?;
+        crate::commands::fx_blocks::no_new_unknown(&doc, self.document()?, &patched)
     }
 
     /// Stages raw entry patches that may create, delete or move objects (area commands from M2 on). Change records

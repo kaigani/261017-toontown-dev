@@ -1997,7 +1997,7 @@ impl Core {
                             options: InvokeOptions::default(),
                             origin: origin.clone(),
                         };
-                        let env = self.invoke(&inv);
+                        let env = crate::particles::in_batch(|| self.invoke(&inv));
                         self.finish_batched_wait(&inv, env, started)
                     }
                     Err(e) => Envelope::error(e, self.rev()),
@@ -2119,7 +2119,7 @@ impl Core {
                         if preview {
                             savepoint = Some(cx.savepoint());
                         }
-                        run_step(&mut cx, entry, params, &opts)
+                        crate::particles::in_batch(|| run_step(&mut cx, entry, params, &opts))
                     }
                     None => Err(unknown(&step.id, self.registry)),
                 });

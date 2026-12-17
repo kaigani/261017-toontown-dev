@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use crate::actions::{Action, Particle};
 use crate::domain::V3;
+use crate::due::Due;
 use crate::rng::Rng;
 use crate::types::Kind;
 
@@ -38,6 +39,23 @@ impl Values {
         Some((d, (crate::domain::length(self.direction) / 1000.0).min(1.0)))
     }
 }
+
+/// How the sprites of a set fly, where that is the sprite's own and not its type's (SI-280).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Flight {
+    /// As the type has it.
+    #[default]
+    Type,
+    /// Along its way, head first: a spark, driven snow.
+    Along,
+    /// Turned and spinning by chance, and lying on the floor for a while: a leaf, a petal, confetti.
+    Tumbling,
+    /// Slowed by the air, then rising, growing and thinning, where the type would let it fall: smoke.
+    Rising,
+}
+
+/// Frames a tumbling sprite lies on the floor before it fades.
+pub const LYING: u32 = 60;
 
 /// What a simulation depends on, and all of it.
 #[derive(Debug, Clone, PartialEq)]
@@ -79,6 +97,20 @@ impl Block {
         self.values.get(i).or_else(|| self.values.last()).copied().unwrap_or_else(|| self.kind.defaults().values)
     }
 
+    /// Frames a landed particle lies before it fades or goes.
+    #[must_use]
+    pub const fn lying(&self) -> u32 {
+        if matches!(self.kind.flight(), Flight::Tumbling) { LYING } else { 0 }
+    }
+
+    /// What it holds in memory, in bytes.
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        size_of::<Self>()
+            .saturating_add(size_of_val::<[Values]>(&self.values))
+            .saturating_add(size_of_val::<[V3]>(&self.pieces))
+    }
+
     /// Where a shatter is struck and a burst starts: the region's middle.
     #[must_use]
     pub fn middle(&self) -> V3 {
@@ -104,11 +136,13 @@ pub(crate) struct Step<'a> {
     pub first: bool,
     /// The age its group's particles may reach; below 0 any.
     pub life: i32,
+    /// Of a birth by a rate, its number in its group; 0 elsewhere.
+    pub number: u64,
 }
 
 /// Where a group's births come from.
 pub(crate) enum Source {
-    /// So many a step; a part of one is kept for the next.
+    /// So many a step; what parts of one make is born when it is whole ([`Due`]).
     Rate {
         /// Births of this step.
         rate: fn(&Step) -> f64,
@@ -155,8 +189,8 @@ impl Rule {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 struct Group {
-    /// The part of a birth left over.
-    carry: f64,
+    /// The births its rate makes.
+    due: Due,
     /// Births so far, those over the cap included.
     born: u64,
     alive: Vec<Particle>,
@@ -169,6 +203,8 @@ pub struct Place {
     pub group: u32,
     /// Its birth number in the group.
     pub number: u64,
+    /// Its place among all births of the block: equal depths are drawn in this order.
+    pub order: u64,
     /// Where, in particle units of the effect's own space.
     pub pos: V3,
     /// Units a frame.
@@ -195,6 +231,8 @@ pub struct Simulation {
     block: Arc<Block>,
     /// The frame of the last step; one before the start at first.
     frame: i64,
+    /// Births so far over all groups, those over the cap included.
+    born: u64,
     groups: Vec<Group>,
 }
 
@@ -203,7 +241,7 @@ impl Simulation {
     #[must_use]
     pub fn new(block: Arc<Block>) -> Self {
         let groups = block.kind.rules().iter().map(|_| Group::default()).collect();
-        Self { frame: i64::from(block.start) - 1, block, groups }
+        Self { frame: i64::from(block.start) - 1, block, born: 0, groups }
     }
 
     /// The frame of the last step.
@@ -212,12 +250,33 @@ impl Simulation {
         self.frame
     }
 
+    /// What it simulates.
+    #[must_use]
+    pub const fn block(&self) -> &Arc<Block> {
+        &self.block
+    }
+
     /// What the state holds in memory, in bytes, without the block.
     #[must_use]
     pub fn bytes(&self) -> usize {
         let of =
             |g: &Group| g.alive.capacity().saturating_mul(size_of::<Particle>()).saturating_add(size_of::<Group>());
         self.groups.iter().map(of).fold(size_of::<Self>(), usize::saturating_add)
+    }
+
+    /// The state with `block` for its own where the two are equal, so that equal states share one.
+    #[must_use]
+    pub fn sharing(mut self, block: &Arc<Block>) -> Self {
+        if !Arc::ptr_eq(&self.block, block) && self.block == *block {
+            self.block = Arc::clone(block);
+        }
+        self
+    }
+
+    /// Births so far, those over the cap included.
+    #[must_use]
+    pub const fn born(&self) -> u64 {
+        self.born
     }
 
     /// Particles alive.
@@ -233,29 +292,31 @@ impl Simulation {
         let at = i32::try_from(self.frame).unwrap_or(i32::MAX);
         let first = self.frame == i64::from(block.start);
         let values = block.at(at);
-        let step = |rule: &Rule| Step { block: &block, values, frame: at, first, life: rule.life(&block) };
+        let step = |rule: &Rule| Step { block: &block, values, frame: at, first, life: rule.life(&block), number: 0 };
         let cap = usize::try_from(block.max_particles).unwrap_or(usize::MAX);
         let rules = block.kind.rules();
         let mut alive = self.count();
+        let mut births = self.born;
         for (g, (n, rule)) in (0_u32..).zip(rules.iter().enumerate()) {
             let step = step(rule);
             let (before, rest) = self.groups.split_at_mut(n);
             let Some(group) = rest.first_mut() else { break };
             // A birth over the cap is discarded and keeps its number, so a higher cap does not change who the first are.
-            let bear = |group: &mut Group, alive: &mut usize, birth: &dyn Fn(&mut Rng) -> Particle| {
-                let number = group.born;
+            let mut bear = |group: &mut Group, alive: &mut usize, birth: &dyn Fn(&mut Rng) -> Particle| {
+                let (number, order) = (group.born, births);
                 group.born += 1;
+                births += 1;
                 if *alive < cap {
                     let born = birth(&mut Rng::birth(block.seed, block.index, g, number));
-                    group.alive.push(Particle { number, ..born });
+                    group.alive.push(Particle { number, order, ..born });
                     *alive += 1;
                 }
             };
             match rule.source {
                 Source::Rate { rate, birth } => {
-                    group.carry += rate(&step).max(0.0);
-                    while group.carry >= 1.0 {
-                        group.carry -= 1.0;
+                    let due = group.due.after(rate(&step).max(0.0));
+                    while group.born < due {
+                        let step = Step { number: group.born, ..step };
                         bear(group, &mut alive, &|rng| birth(&step, rng));
                     }
                 }
@@ -286,6 +347,7 @@ impl Simulation {
                 }
             }
         }
+        self.born = births;
         for (rule, group) in rules.iter().zip(&mut self.groups) {
             for action in (rule.actions)(&step(rule)) {
                 action.apply(&mut group.alive);
@@ -318,11 +380,12 @@ impl Simulation {
             out.extend(group.alive.iter().map(|p| Place {
                 group: g,
                 number: p.number,
+                order: p.order,
                 pos: p.pos,
                 vel: p.vel,
                 size: p.size * scale,
                 rotation: p.rotation,
-                alpha: if self.block.fade { p.alpha * faded(p, life) } else { p.alpha },
+                alpha: if self.block.fade { p.alpha * faded(p, life, self.block.lying()) } else { p.alpha },
                 age: p.age,
                 variant: p.variant,
             }));
@@ -332,8 +395,8 @@ impl Simulation {
 }
 
 /// The part of a particle's opacity its age and its landing leave: the last quarter of a life, and [`LANDING_FADE`]
-/// frames on the floor.
-fn faded(p: &Particle, lifetime: i32) -> f64 {
+/// frames on the floor after those it lies there.
+fn faded(p: &Particle, lifetime: i32, lying: u32) -> f64 {
     let ageing = if lifetime < 0 {
         1.0
     } else {
@@ -342,7 +405,8 @@ fn faded(p: &Particle, lifetime: i32) -> f64 {
         ((life - age + 1.0) / (quarter + 1.0)).clamp(0.0, 1.0)
     };
     let landed = p.landed.map_or(1.0, |n| {
-        ((f64::from(LANDING_FADE) + 1.0 - f64::from(n)) / (f64::from(LANDING_FADE) + 1.0)).clamp(0.0, 1.0)
+        let n = f64::from(n.saturating_sub(lying));
+        ((f64::from(LANDING_FADE) + 1.0 - n) / (f64::from(LANDING_FADE) + 1.0)).clamp(0.0, 1.0)
     });
     ageing * landed
 }

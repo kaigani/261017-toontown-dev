@@ -91,8 +91,10 @@ pub(crate) fn lock(p: &SharedPreviews) -> std::sync::MutexGuard<'_, Previews> {
 }
 
 impl Previews {
-    /// Forgets another project's pictures.
-    pub(crate) fn of(&mut self, generation: u64) -> &mut Self {
+    /// Belongs to the open project from now on (`0`: none is open) and forgets another's pictures. **Only the document
+    /// thread calls it**, after every call and where a job found its project open (ruling G-56 item 6): the copy of the
+    /// session a query reads off that thread may be of a project that is closed since.
+    pub(crate) fn follow(&mut self, generation: u64) -> &mut Self {
         if self.generation != generation {
             self.pictures.clear();
             self.making.clear();
@@ -100,6 +102,11 @@ impl Previews {
             self.generation = generation;
         }
         self
+    }
+
+    /// The pictures if they are of the opening `generation`.
+    pub(crate) fn of(&mut self, generation: u64) -> Option<&mut Self> {
+        (self.generation == generation).then_some(self)
     }
 
     /// The same pictures for a session that only simulates: what it does to them stays with it.
@@ -379,6 +386,12 @@ mod tests {
         assert!(!p.watching());
         // Another project has none of them.
         let t = p.begin(&a);
-        assert!(p.of(7).keep(&t, key(&a, 1), picture(10), 400).is_none());
+        assert!(p.follow(7).keep(&t, key(&a, 1), picture(10), 400).is_none());
+        // A reader of the older opening finds none, and takes nothing from the one that is open.
+        let t = p.begin(&a);
+        assert!(p.keep(&t, key(&a, 1), picture(10), 400).is_some());
+        let making = p.begin(&a);
+        assert!(p.of(0).is_none());
+        assert!(p.of(7).is_some_and(|p| p.frames(&a).len() == 1) && !making.lost());
     }
 }

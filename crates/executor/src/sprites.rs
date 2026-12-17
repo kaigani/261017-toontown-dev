@@ -4,6 +4,7 @@
 use std::sync::OnceLock;
 
 use serde::Deserialize;
+use tt_fx::engine::Flight;
 use tt_fx::types::Kind;
 use tt_model::entities::effect::ParticleType;
 use tt_model::entities::palette::{SwatchKind, SwatchValue};
@@ -20,8 +21,21 @@ pub(crate) struct SpriteSet {
     /// The particle types it is for.
     pub types: Vec<ParticleType>,
     pub palette: SetPalette,
+    /// How they fly, where the artwork says it and not the particle type (SI-280).
+    #[serde(default)]
+    flight: SetFlight,
     /// The pictures a birth chooses from.
     pub variants: Vec<Vec<Shape>>,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum SetFlight {
+    #[default]
+    Type,
+    Along,
+    Tumbling,
+    Rising,
 }
 
 /// The colours of a set, with the ids its palette has in every project.
@@ -63,6 +77,16 @@ struct File {
 }
 
 impl SpriteSet {
+    /// How its sprites fly.
+    pub(crate) const fn flight(&self) -> Flight {
+        match self.flight {
+            SetFlight::Type => Flight::Type,
+            SetFlight::Along => Flight::Along,
+            SetFlight::Tumbling => Flight::Tumbling,
+            SetFlight::Rising => Flight::Rising,
+        }
+    }
+
     /// Whether the set is for a particle type.
     pub(crate) fn fits(&self, ty: ParticleType) -> bool {
         self.types.contains(&ty)
@@ -179,6 +203,13 @@ mod tests {
 
     /// 06 §3.8.5: at least 3 variants a set, 20 for fog and cloud, each with colours of its own; every type and variant
     /// has a set, and no id is used twice.
+    /// The loader knows the sets by their names.
+    #[test]
+    fn the_names_of_the_sets_are_the_engines() {
+        let ids: Vec<&str> = sets().iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, tt_fx::types::SPRITE_SETS);
+    }
+
     #[test]
     fn every_set_is_whole() {
         assert!(sets().len() >= 40, "{}", sets().len());

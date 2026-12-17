@@ -13,8 +13,10 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::{Map, Value, json};
+use tt_fx::types::{Kind as ParticleKind, SPRITE_SETS, first_type};
 use tt_model::document::{Document, DocumentParts, EntryKey, Severity, slots_of};
 use tt_model::entities::drawing::{Drawing, DrawingBank};
+use tt_model::entities::effect::{ParticleType, is_unknown_block};
 use tt_model::entities::element::{Element, ElementType};
 use tt_model::entities::library::Library;
 use tt_model::entities::palette::Palette;
@@ -688,6 +690,8 @@ impl Work {
                     item.value.clone()
                 };
                 let expected = item.value.get("type").and_then(Value::as_str) == Some(kind.as_str());
+                self.fill_empty_blocks(&mut item);
+                self.frame_unknown_blocks(&mut item);
                 let result = if expected {
                     self.input_with_repairs(&mut item)
                 } else {
@@ -699,6 +703,7 @@ impl Work {
                 }
             }
         }
+        self.name_unknown_blocks();
         if let Some(mut lib) = self.library.take() {
             let raw = if lib.value.get("type").and_then(Value::as_str) == Some("unreadable") {
                 lib.value.get("raw").cloned().unwrap_or(Value::Null)
@@ -711,6 +716,123 @@ impl Work {
             }
         }
         Ok(())
+    }
+
+    /// Gives a particle effect without a block one over its bar, of its first type (06 §3.8.2: one or more): without one
+    /// nothing could be drawn, set or split (ruling G-57 item 3).
+    fn fill_empty_blocks(&mut self, item: &mut Item) {
+        let ty = match element_type(&item.value) {
+            Some(ElementType::ParticleNature) => first_type(true),
+            Some(ElementType::ParticleImpact) => first_type(false),
+            _ => return,
+        };
+        let none = match item.value.get("blocks") {
+            None | Some(Value::Null) => true,
+            Some(b) => b.as_array().is_some_and(Vec::is_empty),
+        };
+        let Some(kind) = ty.filter(|_| none).and_then(|ty| ParticleKind::new(ty, None)) else { return };
+        let whole = |k: &str| {
+            let v = item.value.get(k).and_then(Value::as_u64).and_then(|v| u32::try_from(v).ok());
+            v.filter(|v| (1..=100_000).contains(v)).unwrap_or(1)
+        };
+        let (first, length) = (whole("start"), whole("duration"));
+        let id = self.new_id(ObjectType::ParticleBlock);
+        // The same file gives the same block: the seed is its id's.
+        let seed = id.bytes().fold(0x811C_9DC5_u32, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193));
+        let block = json!({
+            "id": id, "type": "particleBlock", "rev": 0, "particleType": kind.ty(), "variant": kind.variant(),
+            "presetId": null, "seed": seed, "spriteSetId": null,
+            "static": kind.fixed(first, length, i32::try_from(first).unwrap_or(1)), "dynamic": kind.dynamic()
+        });
+        self.issues.repaired_error(
+            codes::SCHEMA_VIOLATION,
+            Some(&item.id()),
+            Some(&item.path),
+            "the particle effect had no block; it was given one of its default type over its bar",
+            json!({ "pointer": "/blocks", "old": item.value.get("blocks"), "new": [block] }),
+        );
+        item.value["blocks"] = json!([block]);
+        item.touched = true;
+    }
+
+    /// Gives a block of an unknown type that does not say which frames it has the ones after the block before it: the
+    /// frames are the effect's, and without them the effect would be lost with the block.
+    fn frame_unknown_blocks(&mut self, item: &mut Item) {
+        let id = item.id();
+        let (start, length) = (item.value.get("start").cloned(), item.value.get("duration").cloned());
+        let whole = |v: Option<&Value>| v.and_then(Value::as_u64).filter(|v| (1..=100_000).contains(v));
+        let (mut next, end) = (whole(start.as_ref()).unwrap_or(1), whole(start.as_ref()).zip(whole(length.as_ref())));
+        let end = end.map(|(s, d)| s + d);
+        let Some(blocks) = arr_mut(&mut item.value, "blocks") else { return };
+        let last = blocks.len().saturating_sub(1);
+        for (i, b) in blocks.iter_mut().enumerate() {
+            let has = (whole(b.pointer("/static/firstFrame")), whole(b.pointer("/static/duration")));
+            if let (true, (None, _) | (_, None)) = (is_unknown_block(b), has) {
+                let first = has.0.unwrap_or(next);
+                let left = end.filter(|_| i == last).map_or(1, |e| e.saturating_sub(first).max(1));
+                let old = b.get("static").cloned().unwrap_or(Value::Null);
+                if !old.is_object() {
+                    b["static"] = json!({});
+                }
+                b["static"]["firstFrame"] = json!(first);
+                b["static"]["duration"] = json!(has.1.unwrap_or(left));
+                item.touched = true;
+                self.issues.repaired_warning(
+                    codes::SCHEMA_VIOLATION,
+                    Some(&id),
+                    Some(&item.path),
+                    "a particle block did not say which frames it has; it was given the ones after the block before it",
+                    json!({ "pointer": format!("/blocks/{i}/static"), "old": old, "new": b["static"] }),
+                );
+            }
+            let here = (whole(b.pointer("/static/firstFrame")), whole(b.pointer("/static/duration")));
+            if let (Some(f), Some(d)) = here {
+                next = f + d;
+            }
+        }
+    }
+
+    /// Names what the particle blocks have that this version does not know. All of it is kept as the file has it
+    /// (06 §3.8.5): a block of an unknown type draws nothing, one of an unknown variant moves as its type's first.
+    fn name_unknown_blocks(&mut self) {
+        for item in &self.elements {
+            for (i, b) in arr(&item.value, "blocks").iter().enumerate() {
+                let Some(name) = str_of(b, "particleType") else { continue };
+                let at = |member: &str, value: &str| json!({ "pointer": format!("/blocks/{i}/{member}"), "blockId": b.get("id"), "value": value });
+                let (id, entry) = (item.id(), Some(item.path.as_str()));
+                let Some(ty) = ParticleType::named(name) else {
+                    self.issues.warning(
+                        codes::UNKNOWN_VALUE,
+                        Some(&id),
+                        entry,
+                        format!("a particle block is of the type `{name}`, which this version does not know; it is kept and draws nothing"),
+                        at("particleType", name),
+                    );
+                    continue;
+                };
+                if let Some(variant) = str_of(b, "variant")
+                    && ParticleKind::new(ty, Some(variant)).is_none()
+                {
+                    self.issues.warning(
+                        codes::UNKNOWN_VALUE,
+                        Some(&id),
+                        entry,
+                        format!("a particle block of the type `{name}` has no variant `{variant}`; it is kept and moves as the type does by default"),
+                        at("variant", variant),
+                    );
+                }
+                // It counts among the repairs, for the picture is made with another set; the file keeps what it has.
+                if let Some(set) = str_of(b, "spriteSetId").filter(|s| !SPRITE_SETS.contains(s)) {
+                    self.issues.repaired_warning(
+                        codes::UNKNOWN_VALUE,
+                        Some(&id),
+                        entry,
+                        format!("a particle block uses the sprite set `{set}`, which this version does not have; its name is kept and the pictures of the type `{name}` are drawn"),
+                        at("spriteSetId", set),
+                    );
+                }
+            }
+        }
     }
 
     fn list_mut(&mut self, ty: ObjectType) -> &mut Vec<Item> {

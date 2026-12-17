@@ -70,7 +70,8 @@ fn member_key(v: &Value, i: usize) -> String {
 }
 
 fn walk(defs: &Map<String, Value>, schema: &Value, v: &mut Value, at: &str, out: &mut Overlay, depth: usize) {
-    if depth > crate::MAX_JSON_DEPTH {
+    // A particle block of an unknown type keeps all its members itself.
+    if depth > crate::MAX_JSON_DEPTH || crate::entities::effect::is_unknown_block(v) {
         return;
     }
     match v {

@@ -3502,6 +3502,39 @@ lie in none of them, nor whether a third drawing means anything.
 the whole picture to fly draws shapes that cover it; `fx.particles.get` gives the number of pieces. With one drawing the pieces cover its whole box.
 **Alternative:** what is left over stays as one more piece, or stands still.
 
+## SI-278 — What a block of a particle type of another version answers and takes (M7 C7.3a; interim, ruling G-56 item 1)
+
+06 lines 568 to 569 keep such a block, let it draw nothing and let a known type take its place. They do not say what the commands answer for it, what of it
+may be changed besides, or what becomes of a known type's unknown variant or sprite set. 10 VER-02 makes an object of a newer version read-only.
+
+**Interim:** the block is held whole as the file has it and saved so. `type` is the name in the file, so the results' `type` is a text and no closed list;
+`static` and `dynamic` hold what of them this version can read. The block rule of 06 stands over VER-02: its type, a preset, its frames (the blocks of an
+effect are consecutive), its removal and copies work; every other change is refused with `doc.unknownValue`. A command never brings such a type in.
+An unknown variant is kept and moves as the type's first; an unknown sprite set is kept and the type's own is drawn. Opening names each with a warning.
+**Alternative:** the block is read-only but for its type.
+
+## SI-279 — Where a drifting sprite leaves its region (M7 C7.3a; interim, ruling G-57 item 2)
+
+06 line 539 lets the particles of fog and cloud that leave the region enter again on the opposite side, and lines 499 to 501 make the region a box of the
+block's size. It does not say what of a sprite has to have left. These sprites are up to some 640 units wide: one whose middle is the measure leaps while
+half of it is seen.
+
+**Interim:** the region's side is where a sprite's picture leaves it, not its middle. The middle goes on past each side by the lesser of 320 units and half
+the region's width, and the first places are spread over the same width. Height and depth have no such margin.
+**Alternative:** the middle is the measure, and a person hides the leap with a region wider than the frame.
+
+## SI-280 — Sprites that fly as what they are (M7 C7.3a; interim, ruling G-55 items 7, 8, 10 to 12)
+
+06 lines 533 to 543 give each particle type one way to move and to turn its sprites; lines 566 to 575 ask for presets of a type with quite other
+artwork. Rain turns its sprites along the fall, so petals in rain fell side on and stiff. An eruption throws everything in an arc, so smoke came down
+like water, and sparks spun.
+
+**Interim:** a built-in sprite set may say how its sprites fly, and the type's rules stand where it says nothing. *Along*: head first along the way, in
+snow and eruptions too (sparks, driven snow). *Tumbling*: a turn and a spin by chance in rain too, and 60 frames on the floor before the fade
+(petals, leaves, confetti). *Rising*: slowed by the air and then rising, growing and thinning in an eruption (smoke). A person's own drawings fly as the type
+has it. Nothing of it is a parameter or in a command's answer.
+**Alternative:** a block parameter for it, which spec A would have to declare; a person could then choose it for drawings of their own.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

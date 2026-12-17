@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use tt_anim::exposure as x;
 use tt_fx::types::{Kind, cap, variants};
 use tt_model::document::EntryKey;
-use tt_model::entities::effect::{BlockStatic, DynamicParam, ParticleType};
+use tt_model::entities::effect::{BlockStatic, DynamicParam, ParticleType, StoredType};
 use tt_model::{Id, ObjectType};
 use tt_registry::{CommandError, codes, command};
 
@@ -311,9 +311,10 @@ pub(crate) struct BlockOut {
     id: String,
     /// Its place in the effect, 0 the first.
     index: u32,
-    /// The particle type.
+    /// The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.
     #[serde(rename = "type")]
-    ty: ParticleType,
+    #[schemars(with = "String")]
+    ty: StoredType,
     /// The variant; `null` for a type without variants.
     variant: Option<String>,
     /// The preset it was last given; `null` for none.
@@ -339,7 +340,7 @@ impl BlockOut {
         Ok(Self {
             id: b.id.as_str().to_owned(),
             index: u32::try_from(index).map_err(internal)?,
-            ty: b.ty,
+            ty: b.ty.clone(),
             variant: b.variant.clone(),
             preset_id: b.preset.clone(),
             seed: b.seed,
@@ -358,9 +359,10 @@ pub(crate) struct BlockSummary {
     id: String,
     /// Its place in the effect, 0 the first.
     index: u32,
-    /// The particle type.
+    /// The particle type, one of `fx.types.list`'s; of a block that another version made, the name the file has.
     #[serde(rename = "type")]
-    ty: ParticleType,
+    #[schemars(with = "String")]
+    ty: StoredType,
     /// The variant; `null` for a type without variants.
     variant: Option<String>,
     /// The preset it was last given; `null` for none.
@@ -594,7 +596,7 @@ pub(crate) fn fx_block_list(cx: &mut Cx, p: ListParams) -> Result<ListResult, Co
     let blocks = blocks.list.iter().zip(0..).map(|(b, index)| BlockSummary {
         id: b.id.as_str().to_owned(),
         index,
-        ty: b.ty,
+        ty: b.ty.clone(),
         variant: b.variant.clone(),
         preset_id: b.preset.clone(),
         seed: b.seed,
@@ -652,7 +654,8 @@ pub(crate) struct AddParams {
     /// just after the last one.
     #[serde(default)]
     frame: Option<i64>,
-    /// The particle type (default: that of the block it follows).
+    /// The particle type (default: that of the block it follows, where this version knows it, else the effect type's
+    /// first).
     #[serde(default, rename = "type")]
     ty: Option<String>,
     /// The variant (default: the type's).
@@ -700,11 +703,9 @@ fn place(
     if blocks.list.len() >= MAX_BLOCKS {
         return Err(too_many("/effectId", blocks.list.len() + 1));
     }
+    let first = ty.particle_types().first().copied().ok_or_else(|| internal("a particle effect's types"))?;
     let (place, from) = match (blocks.list.last(), blocks.at(frame)) {
-        (None, _) => {
-            let first = ty.particle_types().first().copied().ok_or_else(|| internal("a particle effect's types"))?;
-            (Place::Only, first)
-        }
+        (None, _) => (Place::Only, first),
         (Some(_), Some(i)) => {
             let b = blocks.list.get(i).ok_or_else(|| internal("block"))?;
             if i64::from(b.first()) == frame {
@@ -714,9 +715,9 @@ fn place(
                     json!({ "pointer": "/frame", "frame": frame, "blockId": b.id.as_str() }),
                 ));
             }
-            (Place::Split(i), b.ty)
+            (Place::Split(i), b.ty.known().unwrap_or(first))
         }
-        (Some(b), None) if frame == i64::from(b.last()) + 1 => (Place::After, b.ty),
+        (Some(b), None) if frame == i64::from(b.last()) + 1 => (Place::After, b.ty.known().unwrap_or(first)),
         _ => return Err(outside(blocks, frame)),
     };
     let (kind, preset) = match (&p.preset_id, &p.ty) {
@@ -1004,13 +1005,16 @@ pub(crate) fn apply_fixed(
     clamp: bool,
     clamped: &mut Vec<String>,
 ) -> Result<(), CommandError> {
-    let most = cap(open.block()?.ty);
+    // The frames of a block are its effect's; the rest of it belongs to a type that this version knows.
+    let own = |name: &str| !matches!(name, "simulationStart" | "firstFrame" | "duration");
+    let ty = if values.keys().any(|k| own(k)) { Some(open.block()?.type_here()?) } else { open.block()?.ty.known() };
+    let most = ty.map_or(u32::MAX, cap);
     let mut frames: BTreeMap<&str, i64> = BTreeMap::new();
     let mut fixed = to_json(&open.block()?.fixed)?;
     for (name, v) in values {
         let at = format!("{pointer}/{}", tt_model::pointer::escape(name));
         if name == "spriteSetId" {
-            let ty = open.block()?.ty;
+            let ty = open.block()?.type_here()?;
             open.block_mut()?.sprites = sprite_set(v, ty, &at)?;
             continue;
         }
@@ -1149,6 +1153,7 @@ pub(crate) fn fx_block_seed_set(cx: &mut Cx, p: SeedSetParams) -> Result<SeedRes
         }
         None => new_seed(cx)?,
     };
+    open.block()?.type_here()?;
     open.block_mut()?.seed = seed;
     store(cx, &open.effect, &open.blocks)?;
     Ok(SeedResult { seed })
@@ -1185,6 +1190,7 @@ pub(crate) struct DefaultsParams {
 )]
 pub(crate) fn fx_block_defaults_apply(cx: &mut Cx, p: DefaultsParams) -> Result<BlockResult, CommandError> {
     let mut open = open_block(cx, &p.block_id, "/blockId")?;
+    open.block()?.type_here()?;
     let kind = open.block()?.kind().ok_or_else(|| internal("a block's kind"))?;
     load(&mut open, kind)?;
     let seed = if p.keep_seed { None } else { Some(new_seed(cx)?) };

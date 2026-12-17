@@ -282,3 +282,50 @@ fn the_sprite_sets_are_listed_drawn_and_chosen() {
     let (_, at) = refused(&h, "fx.block.set", choose(&other["id"]));
     assert_eq!(at, "/values/spriteSetId");
 }
+
+/// G-56 item 2: a batch holds the document thread, so a step of it makes at most 3,000,000 particle steps, whatever is
+/// kept; alone the same command has no such bound.
+#[test]
+fn a_step_of_a_batch_steps_only_so_much() {
+    let h = fixture();
+    let still = |most: u32| {
+        let p = json!({ "startFrame": 1, "blocks": [{ "type": "snow", "seed": 5,
+            "static": { "duration": 1100, "maxParticles": most }, "dynamic": { "intensity": { "value": 0.0 } } }] });
+        effect(&h, "natureParticles", p)
+    };
+    let (one, _two) = (still(1500), still(1500));
+    let picture = |frame: i64| json!({ "sceneId": INTRO, "frame": frame, "width": 64, "height": 36 });
+    // Two blocks of 1,500 over 1,000 frames are the bound itself.
+    let steps = |frame: i64| {
+        vec![
+            ("fx.particles.get", json!({ "effectId": one, "frame": frame }), frame * 1500),
+            ("fx.params.get", json!({ "effectId": one, "frame": frame }), frame * 1500),
+            ("render.frame.run", picture(frame), frame * 3000),
+            ("inspect.frame.describe", json!({ "sceneId": INTRO, "frame": frame, "detail": "full" }), frame * 3000),
+            ("fx.renderList.get", json!({ "sceneId": INTRO, "frame": frame, "includeParticles": true }), frame * 3000),
+        ]
+    };
+    for frame in [1000, 1001] {
+        for (id, params, wanted) in steps(frame) {
+            // Kept by the direct call, which has no such bound.
+            ok(&h, id, params.clone());
+            for (atomic, dry_run) in [(true, false), (true, true), (false, false), (false, true)] {
+                let req = json!({ "label": "b", "atomic": atomic, "dryRun": dry_run,
+                    "steps": [{ "id": id, "params": params }, { "id": id, "params": params }] });
+                let env = batch(&h, req);
+                let what = format!("{id} at {frame}, atomic {atomic}, dry run {dry_run}");
+                if wanted <= 3_000_000 {
+                    assert!(env.is_ok(), "{what}: {env:?}");
+                    continue;
+                }
+                let e = env.steps.unwrap()[0].error.clone().unwrap_or_else(|| panic!("{what}"));
+                assert_eq!(e.code, "limit.exceeded", "{what}");
+                assert!(e.message.contains("ask outside the batch"), "{}", e.message);
+                let d = e.details;
+                assert_eq!((&d["limit"], &d["maximum"]), (&json!("batchParticleSteps"), &json!(3_000_000)), "{what}");
+                assert_eq!(d["actual"], json!(wanted), "{what}");
+            }
+        }
+    }
+    assert_eq!(ok(&h, "render.limits.get", json!({}))["maxBatchParticleSteps"], json!(3_000_000));
+}

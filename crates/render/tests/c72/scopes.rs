@@ -12,6 +12,8 @@ use tt_render::{El, Item, Options, Paint, RenderError, Rgba, Rule, render_nodes}
 
 const CLEAR: Rgba = [0; 4];
 const WHITE: Rgba = [255; 4];
+/// The frame the boxes are in; it bounds the layers of batches alone.
+const FRAME: (u32, u32) = (4096, 4096);
 
 fn go(_: usize) -> Result<(), String> {
     Ok(())
@@ -410,7 +412,7 @@ fn a_blur_is_bounded_at_the_bound_and_one_past() {
     let square = || vec![Node::Items(vec![solid(1.0, 1.0, 3.0, 3.0, [10, 200, 30, 255])])];
     for angle in [None, Some(20.0)] {
         let wide = |radius| [scope(ScopeKind::Blur { radius, angle }, [0, 0, 4, 4], square())];
-        assert!(check_offscreen(&wide(MAX_KERNEL_RADIUS), u64::MAX).is_ok());
+        assert!(check_offscreen(&wide(MAX_KERNEL_RADIUS), FRAME, u64::MAX).is_ok());
         let past = wide(MAX_KERNEL_RADIUS + 1.0);
         let e = render_nodes((4, 4), CLEAR, &past, Options::default(), &mut go).unwrap_err();
         assert_eq!(e, RenderError::Scopes(Refused::Radius { tag: 7, pixels: 51_201 }));
@@ -441,17 +443,17 @@ fn the_work_of_scopes_counts_their_passes() {
 fn offscreen_bytes_are_bounded_at_the_bound_and_one_past() {
     // Two images of 4 x 4: 64 bytes each. A clip's mask holds 16 beside its content.
     let pair = nested(2, 4, false);
-    assert_eq!(check_offscreen(&pair, u64::MAX), Ok(128));
+    assert_eq!(check_offscreen(&pair, FRAME, u64::MAX), Ok(128));
     assert!(render_nodes((4, 4), CLEAR, &pair, held(128), &mut go).is_ok());
     let e = render_nodes((4, 4), CLEAR, &pair, held(127), &mut go).unwrap_err();
     assert_eq!(e, RenderError::Scopes(Refused::Offscreen { tag: 2, held: 64, next: 64, max: 127 }));
-    assert_eq!(check_offscreen(&nested(2, 4, true), u64::MAX), Ok(144));
+    assert_eq!(check_offscreen(&nested(2, 4, true), FRAME, u64::MAX), Ok(144));
     // One after another, each is freed before the next.
     let beside: Vec<Node> = (0..5).flat_map(|_| nested(1, 4, false)).collect();
-    assert_eq!(check_offscreen(&beside, u64::MAX), Ok(64));
+    assert_eq!(check_offscreen(&beside, FRAME, u64::MAX), Ok(64));
     // A blur along a line reads one image while it writes another.
     let line = ScopeKind::Blur { radius: 4.0, angle: Some(0.0) };
-    assert_eq!(check_offscreen(&[scope(line, [0, 0, 4, 4], vec![])], u64::MAX), Ok(128));
+    assert_eq!(check_offscreen(&[scope(line, [0, 0, 4, 4], vec![])], FRAME, u64::MAX), Ok(128));
 }
 
 #[test]
@@ -553,7 +555,7 @@ fn the_deepest_full_frame_nesting_fits_and_one_more_is_refused() {
                 widen(&mut nodes, side);
                 nodes
             };
-            let held = check_offscreen(&frame(deepest), MAX_OFFSCREEN_BYTES).unwrap();
+            let held = check_offscreen(&frame(deepest), FRAME, MAX_OFFSCREEN_BYTES).unwrap();
             println!("{w} x {h}, the innermost a clip: {clip}: {deepest} deep, {held} bytes");
             let size = (w as u32, h as u32);
             let e = render_nodes(size, CLEAR, &frame(deepest + 1), Options::default(), &mut go).unwrap_err();

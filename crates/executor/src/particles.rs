@@ -4,9 +4,11 @@
 //! A [`Swarm`] holds the block's inputs alone. Its simulation is stepped where the picture is made, off the document
 //! thread, as the rest of the picture is.
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use serde_json::json;
 use tt_anim::camera::CameraView;
 use tt_anim::matrix::Mat4;
 use tt_fx::engine::{self, Place, Stopped, Values};
@@ -55,6 +57,14 @@ impl Sprites {
         match self {
             Self::Set(s) => s.variants.len(),
             Self::Drawings(d) => d.len(),
+        }
+    }
+
+    /// How they fly: a set says it, a person's drawings fly as the type has it.
+    pub(crate) const fn flight(&self) -> engine::Flight {
+        match self {
+            Self::Set(s) => s.flight(),
+            Self::Drawings(_) => engine::Flight::Type,
         }
     }
 
@@ -114,6 +124,16 @@ pub(crate) fn input(b: &Block, kind: Kind, index: usize, variants: usize) -> eng
             ],
         }
     };
+    // Values that hold at either end are one value, so a block that never changes has one.
+    let mut values: Vec<Values> = (first..=last).map(at).collect();
+    while let [.., a, b] = &*values
+        && a == b
+    {
+        values.pop();
+    }
+    let held = values.windows(2).take_while(|w| w.first() == w.last()).count();
+    values.drain(..held);
+    let values_from = if values.len() == 1 { 1 } else { i64::from(first) + i64::try_from(held).unwrap_or(0) };
     let f = &b.fixed;
     engine::Block {
         kind,
@@ -127,8 +147,8 @@ pub(crate) fn input(b: &Block, kind: Kind, index: usize, variants: usize) -> eng
         floor: f.floor_level,
         variants: u32::try_from(variants).unwrap_or(u32::MAX),
         pieces: Arc::default(),
-        values: (first..=last).map(at).collect(),
-        values_from: i32::try_from(first).unwrap_or(i32::MAX),
+        values: values.into(),
+        values_from: i32::try_from(values_from).unwrap_or(i32::MAX),
     }
 }
 
@@ -207,7 +227,7 @@ pub(crate) fn of_block(
 ) -> Option<(Arc<engine::Block>, Sprites)> {
     let kind = b.kind()?;
     let sprites = sprites_of(doc, e, node, b, kind);
-    Some((Arc::new(input(b, kind, index, sprites.count())), sprites))
+    Some((Arc::new(input(b, kind.flying(sprites.flight()), index, sprites.count())), sprites))
 }
 
 /// A block's particles at a frame, in birth order, and for a shatter the picture that breaks and its pieces.
@@ -233,17 +253,72 @@ pub(crate) struct Piece {
     pub centre: P,
 }
 
-/// Steps a block to a frame. The work runs where the picture is made, off the document thread.
+/// Most steps, one a frame and one a particle a block may hold, that a step of a batch makes: a batch holds the document
+/// thread whole (ruling G-56 item 2).
+pub(crate) const MAX_BATCH_STEPS: u64 = 3_000_000;
+
+/// What the running step of a batch has asked for.
+#[derive(Debug, Default)]
+struct Asked {
+    blocks: BTreeSet<(Id, i32)>,
+    steps: u64,
+}
+
+thread_local! {
+    /// `None` outside a batch.
+    static ASKED: RefCell<Option<Asked>> = const { RefCell::new(None) };
+}
+
+/// Runs `f`, a step of a batch, within [`MAX_BATCH_STEPS`].
+pub(crate) fn in_batch<T>(f: impl FnOnce() -> T) -> T {
+    /// Puts back what was there, whichever way `f` ends.
+    struct Back(Option<Asked>);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            ASKED.with(|a| *a.borrow_mut() = self.0.take());
+        }
+    }
+    let _back = Back(ASKED.with(|a| a.borrow_mut().replace(Asked::default())));
+    f()
+}
+
+/// Refuses the frame of a block that takes a batch's step over [`MAX_BATCH_STEPS`]. What is kept does not count, so the
+/// answer depends on the document alone.
+fn charge(id: &Id, input: &engine::Block, frame: i32) -> Result<(), CommandError> {
+    let frames = u64::try_from(i64::from(frame) - i64::from(input.start) + 1).unwrap_or(0);
+    let steps = frames.saturating_mul(u64::from(input.max_particles));
+    let asked = ASKED.with(|a| {
+        let mut a = a.borrow_mut();
+        let a = a.as_mut()?;
+        if a.blocks.insert((id.clone(), frame)) {
+            a.steps = a.steps.saturating_add(steps);
+        }
+        Some(a.steps)
+    });
+    match asked.filter(|n| *n > MAX_BATCH_STEPS) {
+        None => Ok(()),
+        Some(n) => Err(CommandError::with_details(
+            tt_registry::codes::LIMIT_EXCEEDED,
+            format!("this step needs {n} particle steps; a step of a batch may make {MAX_BATCH_STEPS}: ask outside the batch"),
+            json!({ "limit": "batchParticleSteps", "maximum": MAX_BATCH_STEPS, "actual": n, "blockId": id.as_str(), "frame": frame }),
+        )
+        .hint("call the command by itself, not as a step of a batch")),
+    }
+}
+
+/// Steps block `id` to a frame. The work runs where the picture is made, off the document thread but in a batch.
 ///
 /// # Errors
-/// `command.timeout` when the caller no longer waits; the planar map's errors for a shatter's second drawing.
+/// `limit.exceeded` in a batch, past [`MAX_BATCH_STEPS`]; `command.timeout` when the caller no longer waits; the planar
+/// map's errors for a shatter's second drawing.
 pub(crate) fn stepped(
     doc: &Document,
     cache: &SharedCache,
     sprites: &Sprites,
-    input: &Arc<engine::Block>,
+    (id, input): (&Id, &Arc<engine::Block>),
     frame: i32,
 ) -> Result<Stepped, CommandError> {
+    charge(id, input, frame)?;
     let (input, broken) = whole(doc, cache, sprites, input)?;
     let runs = Arc::clone(&crate::planar::lock(cache).runs);
     let places = match crate::runs::at(&runs, &input, frame, &mut tt_vector::work::cancel_requested) {
@@ -379,12 +454,11 @@ pub(crate) fn ordered<'p>(places: &'p [Place], world: &Mat4) -> Vec<(&'p Place, 
             let [x, y, z] = in_fields(p.pos);
             let m =
                 world.mul(&Mat4::translate(x, y, z)).mul(&Mat4::rotate(p.rotation)).mul(&Mat4::scale(p.size, p.size));
-            (m.translation()[2], p, m)
+            // The two zeros are one depth.
+            (m.translation()[2] + 0.0, p, m)
         })
         .collect();
-    out.sort_by(|(az, a, _), (bz, b, _)| {
-        az.total_cmp(bz).then(b.age.cmp(&a.age)).then(a.group.cmp(&b.group)).then(a.number.cmp(&b.number))
-    });
+    out.sort_by(|(az, a, _), (bz, b, _)| az.total_cmp(bz).then(a.order.cmp(&b.order)));
     out.into_iter().map(|(_, p, m)| (p, m)).collect()
 }
 
@@ -423,4 +497,92 @@ pub(crate) fn background(b: ParticleBackground, (width, height): (u32, u32)) -> 
         rule: Rule::NonZero,
         paint: Paint::Linear { stops: vec![(0.0, top), (1.0, bottom)], unit_to_pixel: [0.0, h, 1.0, 0.0, 0.0, 0.0] },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::*;
+    use crate::commands::fx_blocks::Block as Stored;
+
+    /// G-56 item 4: frames where nothing changes hold one set of values, and every frame has its own all the same.
+    #[test]
+    fn values_that_hold_are_held_once() {
+        let kind = Kind::new(ParticleType::Snow, None).unwrap();
+        let id = tt_model::IdGenerator::seeded(1, 1).next(tt_model::ObjectType::ParticleBlock).unwrap();
+        for (keys, sets) in [
+            (vec![(1, 40.0), (100_000, 40.0)], 1),
+            (vec![(1, 40.0), (50_000, 40.0), (50_010, 90.0), (100_000, 90.0)], 11),
+            (vec![(7, 10.0), (12, 60.0)], 6),
+        ] {
+            let mut b = Stored::new(id.clone(), kind, 0, 1, 100_000);
+            let keyframes = serde_json::from_value(json!(
+                keys.iter().map(|(f, v)| json!({ "frame": f, "value": v })).collect::<Vec<_>>()
+            ))
+            .unwrap();
+            let scale = DynamicParam::Keyframes { keyframes };
+            let of = |f: i32| value_at(&scale, f64::from(f));
+            let wanted: Vec<f64> = [-5, 1, 7, 9, 12, 13, 50_000, 50_004, 50_010, 99_999].map(of).into();
+            b.dynamic.insert("scale".into(), scale);
+            let made = input(&b, kind, 0, 3);
+            assert_eq!(made.values.len(), sets, "{keys:?}");
+            let got = [-5, 1, 7, 9, 12, 13, 50_000, 50_004, 50_010, 99_999].map(|f| made.at(f).scale);
+            assert_eq!(got.to_vec(), wanted, "{keys:?}");
+        }
+    }
+
+    /// 06 §3.8.7: equal depths keep the order of the births, over all groups (G-56 item 3). A starting age, a group and
+    /// the sign of a zero say nothing about it.
+    #[test]
+    fn equal_depths_are_drawn_in_the_order_of_their_births() {
+        for (ty, variant) in [
+            (ParticleType::Explosion, Some("blast")),
+            (ParticleType::Explosion, Some("fireworks")),
+            (ParticleType::Magic, Some("glitter")),
+            (ParticleType::Splash, None),
+            (ParticleType::Celestial, Some("meteorRain")),
+        ] {
+            let kind = Kind::new(ty, variant).unwrap();
+            let id = tt_model::IdGenerator::seeded(1, 1).next(tt_model::ObjectType::ParticleBlock).unwrap();
+            let mut b = input(&Stored::new(id, kind, 0, 1, 24), kind, 0, 3);
+            b.area[2] = 0.0;
+            let still = |v: &Values| Values { speed_min: 0.0, speed_max: 0.0, direction: [0.0; 3], ..*v };
+            b.values = b.values.iter().map(still).collect();
+            let mut run = engine::Simulation::new(Arc::new(b));
+            let mut born: BTreeMap<(u32, u64), i64> = BTreeMap::new();
+            for _ in 0..24 {
+                run.step();
+                for p in run.places() {
+                    born.entry((p.group, p.number)).or_insert(run.frame());
+                }
+            }
+            for world in [Mat4::IDENTITY, Mat4::scale(1.0, -1.0), Mat4::translate(0.0, 0.0, -0.0)] {
+                let places = run.places();
+                let drawn = ordered(&places, &world);
+                // The frame of a birth, then the group: the order in which a step bears.
+                let key = |(p, m): &(&Place, Mat4)| (m.translation()[2], born[&(p.group, p.number)], p.group, p.number);
+                assert!(drawn.len() > 2, "{ty:?}: {}", drawn.len());
+                for pair in drawn.windows(2) {
+                    let (a, b) = (key(&pair[0]), key(&pair[1]));
+                    assert!(a < b, "{ty:?} {variant:?}: {a:?} before {b:?}");
+                }
+            }
+        }
+        let place = |order: u64, z: f64, age: u32| Place {
+            group: 0,
+            number: order,
+            order,
+            pos: [0.0, 0.0, z],
+            vel: [0.0; 3],
+            size: 1.0,
+            rotation: 0.0,
+            alpha: 1.0,
+            age,
+            variant: 0,
+        };
+        let two = [place(1, -0.0, 9), place(0, 0.0, 2), place(2, -5.0, 0)];
+        let order: Vec<u64> = ordered(&two, &Mat4::IDENTITY).iter().map(|(p, _)| p.order).collect();
+        assert_eq!(order, [2, 0, 1], "farther first, the zeros one depth");
+    }
 }

@@ -989,7 +989,8 @@ impl RenderList {
         const FAR: i32 = 1 << 24;
         let mut swarm = c.swarm.clone();
         swarm.background = ParticleBackground::Transparent;
-        let count = particles::stepped(doc, cache, &swarm.sprites, &swarm.input, swarm.frame)?.places.len();
+        let count =
+            particles::stepped(doc, cache, &swarm.sprites, (&swarm.block, &swarm.input), swarm.frame)?.places.len();
         let (mut nodes, _) = nodes_of(doc, blobs, cache, self, &[Draw::Particles(Box::new(swarm))], 0)?;
         let [x0, y0, x1, y1] = tt_render::scope::fit(&mut nodes, [-FAR, -FAR, FAR, FAR]).map(f64::from);
         Ok((count, (x0 < x1 && y0 < y1).then_some(Rect { min_x: x0, min_y: y0, max_x: x1, max_y: y1 })))
@@ -1244,7 +1245,8 @@ impl Painter<'_> {
         let of = match known {
             Some(p) => p,
             None => {
-                let made = Arc::new(particles::stepped(self.doc, self.cache, &s.sprites, &s.input, s.frame)?);
+                let made =
+                    Arc::new(particles::stepped(self.doc, self.cache, &s.sprites, (&s.block, &s.input), s.frame)?);
                 self.stepped.push((Arc::clone(&s.input), Arc::clone(&made)));
                 made
             }

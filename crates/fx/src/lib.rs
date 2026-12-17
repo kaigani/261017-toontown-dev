@@ -16,9 +16,11 @@
 
 pub mod actions;
 pub mod domain;
+pub mod due;
 pub mod engine;
 pub mod rng;
 pub mod shatter;
+mod spread;
 pub mod types;
 
 #[cfg(test)]

@@ -1029,6 +1029,9 @@ pub(crate) struct Limits {
     max_width: u32,
     /// Largest height.
     max_height: u32,
+    /// Most particle steps (frames from the simulation's start × `maxParticles`, over the blocks asked for) that one
+    /// step of a batch makes; a command that needs more is asked outside the batch.
+    max_batch_particle_steps: u64,
     /// Supported formats.
     formats: Vec<String>,
 }
@@ -1048,6 +1051,7 @@ pub(crate) fn render_limits_get(cx: &mut Cx, _p: NoParams) -> Result<Limits, Com
         max_inline_bytes: bytes,
         max_width: MAX_SIDE,
         max_height: MAX_SIDE,
+        max_batch_particle_steps: crate::particles::MAX_BATCH_STEPS,
         formats: ["png", "jpeg", "tga", "bmp"].iter().map(|s| (*s).to_owned()).collect(),
     })
 }

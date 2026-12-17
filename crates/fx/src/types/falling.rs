@@ -1,10 +1,10 @@
 //! Rain, snow and hail (06 §3.8.5): born across the top of the region, carried by the wind, ended by the floor.
 
 use super::Constant;
-use super::common::{GRAVITY_ABOUT, constant, ends, every, floor, speed, wind};
+use super::common::{GRAVITY_ABOUT, constant, ends, every, floor, speed, tumble, wind};
 use crate::actions::{Action, Particle};
 use crate::domain::V3;
-use crate::engine::{Rule, Source, Step};
+use crate::engine::{Flight, Rule, Source, Step};
 use crate::rng::Rng;
 
 const RAIN_GRAVITY: f64 = 1.2;
@@ -14,6 +14,8 @@ const HAIL_TERMINAL: f64 = 48.0;
 const HAIL_FRICTION: f64 = 0.3;
 const SNOW_SWAY: f64 = 1.2;
 const SNOW_PERIOD: f64 = 40.0;
+/// The fastest spin of a tumbling sprite in rain, degrees a frame.
+const RAIN_SPIN: f64 = 8.0;
 /// The part of the way to the wind a step goes.
 const WIND: f64 = 0.1;
 
@@ -71,7 +73,8 @@ fn rain(s: &Step, rng: &mut Rng) -> Particle {
     let p = fall(s, wind(s), rng);
     let size = rng.range(0.8, 1.2);
     let variant = rng.below(s.block.variants);
-    Particle { size, variant, ..p }
+    let p = Particle { size, variant, ..p };
+    if s.block.kind.flight() == Flight::Tumbling { tumble(p, RAIN_SPIN, rng) } else { p }
 }
 
 fn snow(s: &Step, rng: &mut Rng) -> Particle {
@@ -101,14 +104,14 @@ fn rain_actions(s: &Step) -> Vec<Action> {
     // One short splash where the floor throws back at all.
     let mut out = vec![Action::Gravity([0.0, -RAIN_GRAVITY, 0.0]), Action::Terminal(RAIN_TERMINAL), blow(s)];
     out.push(floor(s, 0.5, 2.0 * RAIN_GRAVITY, 1));
-    out.extend(ends(s, RAIN[0].rest, true, false));
+    out.extend(ends(s, RAIN[0].rest, s.block.kind.flight() != Flight::Tumbling, false));
     out
 }
 
 fn snow_actions(s: &Step) -> Vec<Action> {
     let mut out = vec![blow(s), Action::Sway { amplitude: [SNOW_SWAY, 0.0, SNOW_SWAY / 2.0], period: SNOW_PERIOD }];
     out.push(floor(s, 1.0, f64::INFINITY, 0));
-    out.extend(ends(s, SNOW[0].rest, false, false));
+    out.extend(ends(s, SNOW[0].rest, s.block.kind.flight() == Flight::Along, false));
     out
 }
 

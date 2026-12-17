@@ -7,7 +7,7 @@ use tt_model::entities::effect::ParticleType;
 
 use crate::actions::{Action, Particle, heading};
 use crate::domain::{Domain, V3, length, sub};
-use crate::engine::{Block, LANDING_FADE, Place, Simulation, Stopped, Values};
+use crate::engine::{Block, Flight, LANDING_FADE, LYING, Place, Simulation, Stopped, Values};
 use crate::rng::{BLOCK_STREAM, Rng};
 use crate::shatter::{MOST_CELLS, cells, centre};
 use crate::types::{Kind, TYPES, cap, variants};
@@ -373,6 +373,19 @@ fn kinds() -> Vec<Kind> {
         .collect()
 }
 
+/// Three births in ten frames at 0.3 a frame (G-57 item 1), and 999 in 100 at 9.99 whatever the cap discards.
+#[test]
+fn parts_of_a_birth_add_up() {
+    for (intensity, frames, cap, born, alive) in [(0.3, 10, 100, 3, 3), (9.99, 100, 5, 999, 5)] {
+        let mut b = block(ParticleType::Snow);
+        let still = Values { intensity, speed_min: 0.0, speed_max: 0.0, direction: [0.0; 3], ..b.values[0] };
+        (b.max_particles, b.lifetime, b.area, b.values) = (cap, -1, [1999.0; 3], [still].into());
+        let mut s = Simulation::new(Arc::new(b));
+        s.run_to(frames, &mut || false).unwrap();
+        assert_eq!((s.born(), s.count()), (born, alive), "{intensity} a frame");
+    }
+}
+
 fn block(ty: ParticleType) -> Block {
     of(Kind::new(ty, None).unwrap())
 }
@@ -464,8 +477,8 @@ const RECORDED: &[(&str, &str, [u64; 3])] = &[
     ("Rain", "", [0x7824_2e57_09ce_f5f7, 0x1ac1_24b0_4cd8_01a1, 0x419b_f427_3183_db6f]),
     ("Snow", "", [0xb084_ec43_20be_71f9, 0x680f_86f4_9a2d_8b69, 0x211d_2235_8016_13f5]),
     ("Hail", "", [0x187d_2639_6181_76c6, 0x55be_2308_d33c_60bf, 0xc1c0_41a6_1902_0d05]),
-    ("Fog", "", [0x9d7a_b393_0b8d_6b45, 0xa395_7905_473e_4547, 0xb22d_b9e0_9e2b_209a]),
-    ("Cloud", "", [0x8468_80de_dd5e_e313, 0x0fd5_9250_c821_2021, 0xda28_4b8b_499b_c7bf]),
+    ("Fog", "", [0x0461_558e_4554_eb70, 0x17b7_3427_3f38_c3fe, 0xb2ea_3f31_858d_6204]),
+    ("Cloud", "", [0xf100_5935_f060_f2a4, 0x4fcf_bff9_692d_9456, 0xcc0b_3e8b_e469_fa90]),
     ("Eruption", "", [0x5f5c_9ac7_1e51_41e0, 0x109b_bb9b_6e4c_3229, 0x2865_b7d3_cd09_5883]),
     ("Shatter", "", [0xf27d_4974_e3b9_9ec8, 0x9d96_5ddc_3a4e_5f6a, 0xaf63_bd4c_8601_b7df]),
     ("Magic", "glitter", [0x07b6_fca2_124b_b0be, 0xdf01_fa75_4305_04d0, 0x20b8_3328_3024_0401]),
@@ -475,10 +488,10 @@ const RECORDED: &[(&str, &str, [u64; 3])] = &[
     ("Magic", "circlingStars", [0xaf63_bd4c_8601_b7df, 0x1838_9470_7581_553f, 0xb5fd_5146_bd42_d4ed]),
     ("Explosion", "blast", [0x23da_0305_ea7a_180a, 0x1c6a_05b8_5239_df3c, 0x6875_7f49_1a7c_2129]),
     ("Explosion", "electricSparks", [0x4412_ed4f_927a_d283, 0xc7b0_b94a_28aa_f32e, 0x61d8_9ce2_fe0b_4eac]),
-    ("Explosion", "fireworks", [0x820e_5f76_894c_ca7d, 0xd5fb_e083_f556_ead9, 0xfef8_4abf_c32a_d36a]),
+    ("Explosion", "fireworks", [0x820e_5f76_894c_ca7d, 0xcc2b_d14f_5198_762c, 0x9aae_88d7_de3b_bd56]),
     ("Splash", "", [0xcd88_7e75_34c8_2b50, 0x105a_be9f_d0d6_8c97, 0x5ea0_9139_6abd_3caa]),
-    ("Fire", "flame", [0x380f_1153_e473_a2ae, 0x7ce9_e0de_f976_16e1, 0x102a_e211_8403_aa6c]),
-    ("Fire", "smoke", [0x5104_d4dc_19b3_4727, 0xf23a_c381_8c8a_1085, 0xadae_97f5_7fac_4799]),
+    ("Fire", "flame", [0xffc1_36d4_f6fb_0089, 0x14a8_bc3a_4395_34f6, 0x42d2_69c7_7ae4_4514]),
+    ("Fire", "smoke", [0xb54a_541b_f66c_9c15, 0x2ae3_3433_4fa2_f2f7, 0x7cf8_42a5_5fbd_3378]),
     ("Fire", "sparks", [0x502e_cac4_6ef5_26af, 0x4a30_ae71_6603_bf4d, 0xdcf9_1f79_c944_cb28]),
     ("Celestial", "fireBurst", [0xc68e_d326_74d0_8f40, 0x5406_3054_7196_a82a, 0x2c24_bf73_cea0_ed15]),
     ("Celestial", "lightBurst", [0x69d7_0f8f_7f4f_e08a, 0x556b_d67b_8130_79c4, 0xb2ff_ff02_8f2c_9ca6]),
@@ -665,7 +678,8 @@ fn every_type_stays_in_its_region() {
                 for p in s.places() {
                     let [x, y, z] = p.pos;
                     let (low, top) = (60.0 - 1e-9, if open { f64::INFINITY } else { h });
-                    let aside = x.abs() > w / 2.0 + if drifts { 320.0 } else { 0.0 } || z.abs() > d / 2.0;
+                    let aside =
+                        x.abs() > w / 2.0 + if drifts { f64::min(320.0, w / 2.0) } else { 0.0 } || z.abs() > d / 2.0;
                     // A fire's region is its base: the wind carries it past the sides.
                     assert!(
                         (!aside || kind.ty() == ParticleType::Fire) && y >= low && y <= top,
@@ -676,6 +690,64 @@ fn every_type_stays_in_its_region() {
                         p.size.is_finite() && p.size > 0.0 && (0.0..=1.0).contains(&p.alpha) && p.rotation.is_finite()
                     );
                 }
+            }
+        }
+    }
+}
+
+/// The middle of a drifting sprite goes past the sides by 320 units or half the region's width, whichever is less (G-57
+/// item 2): all of that width is used and nothing beyond it.
+#[test]
+fn a_drifting_sprite_stays_by_its_region() {
+    for ty in [ParticleType::Fog, ParticleType::Cloud] {
+        for (w, over) in [(1700.0, 320.0), (640.0, 320.0), (100.0, 50.0), (10.0, 5.0)] {
+            let mut b = with(block(ty), |v| (v.speed_min, v.speed_max) = (1.0, 3.0));
+            (b.area[0], b.max_particles) = (w, 50);
+            let mut s = Simulation::new(Arc::new(b));
+            let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
+            for _ in 0..400 {
+                s.step();
+                for p in s.places() {
+                    (least, most) = (least.min(p.pos[0]), most.max(p.pos[0]));
+                }
+            }
+            let side = w / 2.0 + over;
+            assert!(least >= -side && most <= side, "{ty:?} {w}: {least} to {most}");
+            assert!(most - least >= 1.9 * side, "{ty:?} {w}: {least} to {most}");
+        }
+    }
+}
+
+/// The sprites of fog and cloud start even over the room (G-55 item 1): with 2^k of them or more there is one in each of
+/// 2^k parts of every axis. Those of one speed stay so round the room when they wrap.
+#[test]
+fn drifting_sprites_start_even_over_the_room() {
+    for ty in [ParticleType::Fog, ParticleType::Cloud] {
+        for (seed, count) in (1..=20).flat_map(|s| [(s, 1_u32), (s, 4), (s, 7), (s, 30), (s, 50)]) {
+            let b = Block {
+                seed,
+                max_particles: count,
+                ..with(block(ty), |v| (v.intensity, v.speed_min, v.speed_max) = (3.0, 4.0, 4.0))
+            };
+            let parts = 1 << count.ilog2();
+            let (low, size) = ([-1170.0, b.floor, -200.0], [2340.0, b.area[1] - b.floor, 400.0]);
+            let first = at(&b, 1);
+            assert_eq!(first.len(), count as usize);
+            for i in 0..3 {
+                let mut met: Vec<u32> = first
+                    .iter()
+                    .map(|p| ((p.pos[i] - p.vel[i] - low[i]).rem_euclid(size[i]) / size[i] * f64::from(parts)) as u32)
+                    .collect();
+                met.sort_unstable();
+                met.dedup();
+                assert_eq!(met, (0..parts).collect::<Vec<_>>(), "{ty:?}, seed {seed}, {count}, axis {i}");
+            }
+            for f in [1, 150, 700] {
+                let mut x: Vec<f64> = at(&b, f).iter().map(|p| p.pos[0]).collect();
+                x.sort_by(f64::total_cmp);
+                let round = x[0] + 2340.0 - x[x.len() - 1];
+                let widest = x.windows(2).map(|p| p[1] - p[0]).fold(round, f64::max);
+                assert!(widest <= 2.0 * 2340.0 / f64::from(parts) + 1e-6, "{ty:?}, seed {seed}, frame {f}: {widest}");
             }
         }
     }
@@ -917,6 +989,88 @@ fn splash_fire_and_meteors_do_what_their_names_say() {
     let (heads, trail): (Vec<&Place>, Vec<&Place>) = meteors.iter().partition(|p| p.group == 0);
     assert!(heads.len() > 5 && trail.len() > heads.len() * 8, "{} {}", heads.len(), trail.len());
     assert!(heads.iter().all(|p| p.vel[0] > 0.0 && p.vel[1] < 0.0) && trail.iter().all(|p| p.age <= 14));
+}
+
+/// What the sprites are decides how they fly where the type leaves it open (G-55 items 7, 8, 11 and 12; SI-280).
+#[test]
+fn sprites_fly_as_what_they_are() {
+    let flying = |ty, flight| Block { kind: Kind::new(ty, None).unwrap().flying(flight), ..block(ty) };
+    let along = |p: &Place| (p.rotation - heading(p.vel).unwrap()).abs() < 1e-9;
+    // Rain falls head first; a leaf in it turns by chance and spins.
+    assert!(at(&flying(ParticleType::Rain, Flight::Type), 20).iter().all(along));
+    let leaves = flying(ParticleType::Rain, Flight::Tumbling);
+    let (a, z) = (at(&leaves, 20), at(&leaves, 21));
+    let turns: Vec<f64> = a.iter().map(|p| p.rotation.rem_euclid(360.0)).collect();
+    assert!((0..4).all(|q| turns.iter().any(|t| (t / 90.0) as i32 == q)), "{turns:?}");
+    assert!(
+        a.iter().all(|p| z
+            .iter()
+            .find(|q| q.number == p.number)
+            .is_none_or(|q| q.rotation.to_bits() != p.rotation.to_bits()))
+    );
+    // Sparks thrown up and snow driven by the wind point along their way; the same sets' types do not turn others so.
+    for ty in [ParticleType::Eruption, ParticleType::Snow] {
+        let moving = |b: &Block| at(b, 20).into_iter().filter(|p| length(p.vel) > 0.0).collect::<Vec<_>>();
+        assert!(moving(&flying(ty, Flight::Along)).iter().all(along), "{ty:?}");
+        assert!(!moving(&flying(ty, Flight::Type)).iter().all(along), "{ty:?}");
+    }
+    // Lava falls back; smoke from the same vent slows, rises on and grows.
+    let one = |flight, f| {
+        let b = with(flying(ParticleType::Eruption, flight), |v| (v.speed_min, v.speed_max) = (12.0, 12.0));
+        at(&b, f).into_iter().find(|p| p.number == 0).unwrap()
+    };
+    assert!(one(Flight::Type, 30).vel[1] <= 0.0);
+    let (a, b, c) = (one(Flight::Rising, 5), one(Flight::Rising, 30), one(Flight::Rising, 60));
+    assert!(a.vel[1] > b.vel[1] && b.vel[1] > c.vel[1] && c.vel[1] > 8.0, "{a:?} {b:?} {c:?}");
+    assert!(c.pos[1] > b.pos[1] + 200.0 && c.size > b.size * 1.5 && b.size > a.size * 1.4, "{a:?} {b:?} {c:?}");
+}
+
+/// A leaf on the floor lies there for a second or two before it fades (G-55 item 10); a hailstone fades at once.
+#[test]
+fn a_tumbling_sprite_lies_before_it_fades() {
+    for (flight, lies) in [(Flight::Type, 0), (Flight::Tumbling, LYING)] {
+        for fade in [true, false] {
+            let kind = Kind::new(ParticleType::Hail, None).unwrap().flying(flight);
+            let b = Block { fade, max_particles: 1, ..with(of(kind), |v| v.bounciness = 0.0) };
+            let mut s = Simulation::new(Arc::new(b));
+            let mut seen = Vec::new();
+            for _ in 0..200 {
+                s.step();
+                seen.extend(s.places().into_iter().filter(|p| p.number == 0 && length(p.vel) == 0.0).map(|p| p.alpha));
+            }
+            let whole = seen.iter().filter(|a| **a >= 1.0).count();
+            let (lying, after) = if fade { (lies, LANDING_FADE) } else { (lies + 24, 0) };
+            assert_eq!((whole, seen.len()), (lying as usize, (lying + after) as usize), "{flight:?} {fade}: {seen:?}");
+        }
+    }
+}
+
+/// The flames from the sides of a fire are lower and smaller than those from its middle (G-55 item 13).
+#[test]
+fn a_fire_is_lower_at_its_sides() {
+    for width in [120.0, 420.0, 1300.0] {
+        let mut b = with(variant(ParticleType::Fire, "flame"), |v| (v.intensity, v.direction) = (20.0, [0.0; 3]));
+        (b.area[0], b.max_particles) = (width, 3000);
+        // Each flame's place at birth, its size then and the highest it came.
+        let mut seen: std::collections::BTreeMap<u64, (f64, f64, f64)> = std::collections::BTreeMap::new();
+        let mut s = Simulation::new(Arc::new(b.clone()));
+        for _ in 0..90 {
+            s.step();
+            for p in s.places() {
+                let of = seen.entry(p.number).or_insert((p.pos[0].abs(), p.size, 0.0));
+                of.2 = of.2.max(p.pos[1] - b.floor);
+            }
+        }
+        let rim = f64::min(width / 2.0, 210.0);
+        let of = |here: &dyn Fn(f64) -> bool| {
+            let here: Vec<_> = seen.values().filter(|v| here(v.0)).collect();
+            let n = here.len() as f64;
+            (here.iter().map(|v| v.1).sum::<f64>() / n, here.iter().map(|v| v.2).fold(0.0, f64::max))
+        };
+        let (large, high) = of(&|x| x <= width / 2.0 - rim * 0.8);
+        let (small, low) = of(&|x| x >= width / 2.0 - rim * 0.2);
+        assert!(low < high * 0.7 && small < large * 0.7, "{width}: {low} of {high}, {small} of {large}");
+    }
 }
 
 /// A particle born with an age does not outlive its block's lifetime, and no frame sees a whole birth go at once.

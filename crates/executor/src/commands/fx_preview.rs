@@ -409,7 +409,7 @@ impl Work {
             let options = s.ui.drawing().renderer;
             let pixels = pixels(&p.doc, size, &options)?;
             let mut previews = lock(&s.previews);
-            if previews.of(generation).get(&key).is_some() {
+            if previews.follow(generation).get(&key).is_some() {
                 return Ok(None);
             }
             Ok(Some(Box::new(Taken {
@@ -459,7 +459,7 @@ impl Work {
             let size = key.size;
             let gone = {
                 let mut previews = lock(&s.previews);
-                let previews = previews.of(generation);
+                let previews = previews.follow(generation);
                 // A stopped job announces nothing more.
                 if progress.cancelled() {
                     previews.give_up(&ticket);
@@ -516,7 +516,7 @@ pub(crate) fn reached(
     after: &Document,
 ) -> Option<Value> {
     let mut previews = lock(previews);
-    let previews = previews.of(generation);
+    let previews = previews.of(generation)?;
     if !previews.watching() {
         return None;
     }
@@ -608,8 +608,8 @@ pub(crate) fn fx_preview_cache_delete(cx: &mut Cx, _p: NoParams) -> Result<Freed
     let generation = cx.project()?.generation;
     let freed = {
         let mut previews = lock(&cx.session().previews);
-        let previews = previews.of(generation);
-        if cx.dry_run() { previews.bytes() } else { previews.clear() }
+        let dry = cx.dry_run();
+        previews.of(generation).map_or(0, |p| if dry { p.bytes() } else { p.clear() })
     };
     if freed > 0 {
         cx.emit(INVALIDATED, gone(Gone::All(All::All)));
@@ -663,7 +663,7 @@ pub(crate) fn fx_preview_status_get(cx: &mut Cx, _p: NoParams) -> Result<Status,
     let job_id = running(cx.session());
     let mut previews = lock(&cx.session().previews);
     let previews = previews.of(generation);
-    let used = previews.bytes();
+    let used = previews.as_ref().map_or(0, |p| p.bytes());
     Ok(Status {
         rendering: job_id.is_some(),
         job_id,
@@ -671,7 +671,8 @@ pub(crate) fn fx_preview_status_get(cx: &mut Cx, _p: NoParams) -> Result<Status,
         cache_budget_mb: budget_mb,
         used_percent: (used as f64 / (f64::from(budget_mb) * MB as f64) * 1000.0).round() / 10.0,
         cached_frames: scene
-            .map(|s| previews.frames(&s))
+            .zip(previews)
+            .map(|(s, p)| p.frames(&s))
             .unwrap_or_default()
             .into_iter()
             .map(|(size, frame)| Cached { frame, size })
@@ -726,7 +727,7 @@ fn kept_frame(cx: &Cx, p: &FrameParams) -> Result<FrameOut, CommandError> {
     let frame = render::frame_param(cx, p.frame.and_then(|f| u32::try_from(f).ok()))?;
     let size = p.size.unwrap_or(cx.ui().drawing().effect_preview.size);
     let generation = cx.project()?.generation;
-    let found = lock(&cx.session().previews).of(generation).get(&Key { scene, size, frame });
+    let found = lock(&cx.session().previews).of(generation).and_then(|p| p.get(&Key { scene, size, frame }));
     let Some(picture) = found else {
         let (width, height) = pixels(cx.document()?, size, &cx.ui().drawing().renderer)?;
         return Ok(FrameOut { cached: false, width, height, png: None });

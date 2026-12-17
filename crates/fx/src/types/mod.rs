@@ -8,11 +8,14 @@ mod falling;
 mod fire;
 mod magic;
 mod shatter;
+mod stored;
 mod thrown;
 
 use tt_model::entities::effect::ParticleType;
 
-use crate::engine::{Rule, Values};
+use crate::engine::{Flight, Rule, Values};
+
+pub use stored::{SPRITE_SETS, first_type};
 
 /// A block's fixed parameters by default (06 §3.8.3).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -42,12 +45,13 @@ pub struct Constant {
     pub about: &'static str,
 }
 
-/// A particle type with a variant.
+/// A particle type with a variant, and how its sprites fly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Kind {
     ty: ParticleType,
     /// The variant's place in [`variants`].
     variant: usize,
+    flight: Flight,
 }
 
 /// The types in the specification's order.
@@ -100,7 +104,19 @@ impl Kind {
             None => 0,
             Some(name) => variants(ty).iter().position(|v| *v == name)?,
         };
-        Some(Self { ty, variant })
+        Some(Self { ty, variant, flight: Flight::Type })
+    }
+
+    /// The same with sprites that fly their own way.
+    #[must_use]
+    pub const fn flying(self, flight: Flight) -> Self {
+        Self { flight, ..self }
+    }
+
+    /// How its sprites fly.
+    #[must_use]
+    pub const fn flight(&self) -> Flight {
+        self.flight
     }
 
     /// The type.
@@ -163,7 +179,7 @@ impl Kind {
                 defaults(600, 48, true, [1400.0, 1200.0, 1200.0], 260.0, values(12.0, 10.0, [12.0, 24.0], UP))
             }
             // Smoke, sparks; the flame.
-            (T::Fire, 1) => defaults(200, 84, true, [160.0, 1200.0, 160.0], FLOOR, values(1.0, 0.0, [5.0, 9.0], UP)),
+            (T::Fire, 1) => defaults(250, 84, true, [120.0, 1200.0, 120.0], FLOOR, values(2.0, 0.0, [5.0, 9.0], UP)),
             (T::Fire, 2) => defaults(400, 24, true, [400.0, 1200.0, 200.0], FLOOR, values(8.0, 0.0, [12.0, 28.0], UP)),
             (T::Fire, _) => defaults(500, 30, true, [420.0, 1200.0, 120.0], 220.0, values(7.0, 0.0, [8.0, 15.0], UP)),
             // Light burst, meteor rain; the fire burst.
