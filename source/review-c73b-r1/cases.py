@@ -332,18 +332,30 @@ async def run(t,n):
         t.rec('waitingSamples',samples);t.rec('jobs',await t.c('job.list',{'all':True}));t.check('view simulation no undo',await position(t)==p)
         for enabled in (False,True):await t.c('fx.allEffects.set',{'enabled':enabled});await asyncio.sleep(.3)
         await shot(t,'waiting')
-    elif n in (11,211):
+    elif n in (11,211,311,411):
         import os,numpy as np
         from timing import figures
         t.rec('machine',os.environ.get('COMPUTERNAME'))
+        if n==411:
+            await t.c('timeline.currentFrame.set',{'frame':96});await asyncio.sleep(2);await t.c('timeline.currentFrame.set',{'frame':1});await asyncio.sleep(1)
         t.js('window.__reviewFrames=[];new MutationObserver(()=>{let v=JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue);window.__reviewFrames.push([performance.now(),v.particles,v.frame,v.timing]);}).observe('+t.q('cameraView.canvas')+',{attributes:true,attributeFilter:["data-tt-value"]});true')
         t.js('(async()=>{window.__reviewTold=[];let id=window.__TAURI_INTERNALS__.transformCallback(e=>{let p=typeof e.payload==="string"?JSON.parse(e.payload):e.payload;for(let x of Array.isArray(p)?p:[p])if(x?.name==="shell.playbackFrame")window.__reviewTold.push([performance.now(),x.payload?.frame,x.payload?.playing]);});await window.__TAURI_INTERNALS__.invoke("plugin:event|listen",{event:"engine-event",target:{kind:"Any"},handler:id});return true;})()')
         runs=[]
-        for label,start,end,pre in [('whole',1,96,False),('boundary',28,38,False),('preroll',28,38,True)]:
+        scenarios=[('whole',1,96,False),('boundary',28,38,False),('preroll',28,38,True)]
+        for label,start,end,pre in (scenarios[:1] if n in (311,411) else scenarios):
             if pre:await t.c('fx.block.set',{'blockId':t.blocks[1]['id'],'values':{'simulationStart':-200}})
             await t.c('playback.range.set',{'start':start,'end':end});await t.c('playback.loop.set',{'enabled':label!='whole'});await t.c('timeline.currentFrame.set',{'frame':start});await asyncio.sleep(.6)
             t.js('window.__reviewFrames=[[performance.now(),{frame:'+str(start)+',settled:true},null,null]];window.__reviewTold=[];true');before=t.js(t.q('properties.effect.block.place')+'.textContent');t.click('mainToolbar.playStop');await asyncio.sleep(2.2 if label=='whole' else .7)
-            during=t.js(t.q('properties.effect.block.place')+'.textContent');await asyncio.sleep(2.3 if label=='whole' else 1.3);state=await t.c('playback.state.get',{})
+            during=t.js(t.q('properties.effect.block.place')+'.textContent')
+            if n==311:
+                for _ in range(80):
+                    p=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue).particles')
+                    if p and p.get('frame',0)>=65 and not p.get('settled'):
+                        t.rec('gapNotice',t.js('document.body.innerText.slice(-500)'));await shot(t,'gap');break
+                    await asyncio.sleep(.01)
+                await asyncio.sleep(1.5)
+            else:await asyncio.sleep(2.3 if label=='whole' else 1.3)
+            state=await t.c('playback.state.get',{})
             if state.get('playing'):t.click('mainToolbar.playStop')
             samples=t.js('window.__reviewFrames');distinct=[]
             for row in samples:

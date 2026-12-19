@@ -27,7 +27,7 @@ if sys.argv[1]=='supplement':
   d['captures']=[x for x in d['captures'] if x!=name]
   if dest.name not in d['captures']:d['captures'].append(dest.name)
  encoded=json.dumps(d,separators=(',',':'))+'\n';assert len(encoded.encode())<200000;p.write_text(encoded,encoding='utf-8',newline='\n');remove(q)
- for name in ('step11-playback.jpg','step17-neighbours.jpg','step08-stopped.jpg','step14-stopped.jpg','step04-stopped.jpg','step08-short-blocks.jpg'):
+ for name in ('step11-playback.jpg','step17-neighbours.jpg','step08-stopped.jpg','step14-stopped.jpg','step04-stopped.jpg','step08-short-blocks.jpg','step10-stopped.jpg'):
   if (OUT/name).exists():remove(OUT/name)
 elif sys.argv[1]=='pictures':
  n=int(sys.argv[2]);files=sorted(OUT.glob(f'step{n:02}-[0-9][0-9].jpg'))

@@ -12,4 +12,4 @@ for n in (4,8,11,12,13,14,17):
  if n==17:print('BLUR',json.dumps(d.get('supplements',{}).get('117',{}).get('Blur preset'),ensure_ascii=True))
  if n==11:
   print('MACHINE',d.get('machine'))
-  for row in d.get('playbackRuns',[]):print(row['case'],row['frameIntervalsMs'],'frames',[(s[1] or {}).get('frame') for s in row['samples']])
+  for row in d.get('playbackRuns',[]):print(row['case'],row['frameIntervalsMs'],'FIGURES',{k:v for k,v in row.get('figures',{}).items() if k!='frames'})
