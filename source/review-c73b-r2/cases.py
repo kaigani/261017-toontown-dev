@@ -7,11 +7,11 @@ def load(name,path):
 def memory_read(t):
     def val(r):return r.get('result',{}).get('result',{})
     proto=val(t.page.call('Runtime.evaluate',{'expression':'Object.prototype','objectGroup':'reviewMemory'}))['objectId']
-    objects=val(t.page.call('Runtime.queryObjects',{'prototypeObjectId':proto,'objectGroup':'reviewMemory'}))['objectId']
+    objects=t.page.call('Runtime.queryObjects',{'prototypeObjectId':proto,'objectGroup':'reviewMemory'})['result']['objects']['objectId']
     found=val(t.page.call('Runtime.callFunctionOn',{'objectId':objects,'functionDeclaration':'function(){return this.find(x=>Object.prototype.hasOwnProperty.call(x,"shownBytes")&&typeof x.shownBytes==="function"&&typeof x.trim==="function")}','objectGroup':'reviewMemory'}))
     result={'available':False}
     if found.get('objectId'):
-        stores=val(t.page.call('Runtime.queryObjects',{'prototypeObjectId':found['objectId'],'objectGroup':'reviewMemory'}))['objectId']
+        stores=t.page.call('Runtime.queryObjects',{'prototypeObjectId':found['objectId'],'objectGroup':'reviewMemory'})['result']['objects']['objectId']
         result=val(t.page.call('Runtime.callFunctionOn',{'objectId':stores,'functionDeclaration':'function(){return {available:true,stores:this.map(s=>({shownBytes:s.shownBytes(),kept:s.sheets.size,allSheetBytes:[...s.sheets.values()].reduce((n,x)=>n+x.of.bytes+32768*Math.max(1,Math.ceil(x.of.cells.length/8192)),0)}))}}','returnByValue':True})).get('value',result)
     scopes=val(t.page.call('Runtime.callFunctionOn',{'objectId':objects,'functionDeclaration':'function(){return this.filter(x=>Object.prototype.hasOwnProperty.call(x,"scopeBytes")&&typeof x.scopeBytes==="function").flatMap(x=>{try{return [x.scopeBytes()]}catch{return []}})}','returnByValue':True})).get('value',[])
     result['scopeBytes']=scopes;t.page.call('Runtime.releaseObjectGroup',{'objectGroup':'reviewMemory'});return result
@@ -237,15 +237,17 @@ async def run(t,n):
                     t.check(mode+' switch '+str(switch)+' no stale jobs',not jobs.get('jobs'),jobs)
                     await t.c('project.open',{'path':str(second if switch else first),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(1);restored=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)');t.check(mode+' switch '+str(switch)+' particles return',bool(restored.get('particles',{}).get('settled')),restored.get('particles'))
                     t.out.setdefault('restarts',[]).append({'mode':mode,'switch':switch,'before':prior,'triggerError':env.get('error'),'restartSeconds':round(time.perf_counter()-start,2),'reset':reset,'restored':restored});await shot(t,mode+('-switch' if switch else ''))
-    elif n==9:
+    elif n in (9,109,209):
         prior=load('prior_cases',ROOT/'source/review-c73b-r1/cases.py')
-        for fx,types,frame in [(t.ids['Nature'],('rain','snow','hail','fog','cloud','eruption'),24),(t.ids['Action'],('shatter','magic','explosion','splash','fire','celestial'),60)]:
+        groups=[(t.ids['Nature'],('rain','snow','hail','fog','cloud','eruption'),24),(t.ids['Action'],('shatter','magic','explosion','splash','fire','celestial'),60)]
+        for fx,types,frame in (groups[:1] if n==9 else groups[1:] if n==109 else []):
             await t.c('app.context.set',{'elementId':fx,'frame':frame});bid=(await t.c('fx.block.get',{'effectId':fx,'frame':frame}))['id']
             for ty in types:
                 await t.c('fx.block.type.set',{'blockId':bid,'type':ty});await asyncio.sleep(.4)
                 sliders=[r['id'] for r in t.tree('properties.effect') if r['id'].endswith('.slider') and not r.get('disabled')]
                 for ident in sliders:
                     reach(t,ident);r=t.rect(ident);v=t.js('(()=>{let e='+t.q(ident)+';return {v:+e.value,min:+e.min,max:+e.max}})()');a=[r['x']+8+(r['width']-16)*(v['v']-v['min'])/(v['max']-v['min']),r['y']+r['height']/2];fraction=.2 if abs((v['v']-v['min'])/(v['max']-v['min'])-.65)<.1 else .65;p=await position(t);t.drag(a,[r['x']+8+(r['width']-16)*fraction,a[1]]);t.check(ty+' '+ident+' one step',await position(t)==p+1);await t.c('edit.undo',{})
+        if n!=209:return
         await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.4)
         await prior.run(t,8)
         await prior.run(t,312)
