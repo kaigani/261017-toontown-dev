@@ -301,6 +301,15 @@ async def run(t,n):
         t.click('properties.effect.block.next');await asyncio.sleep(.5)
         t.check('next moves to third',(await t.c('app.state.get',{}))['frame']==65)
         await shot(t,'outside')
+    elif n==408:
+        fx=t.ids['Nature'];await t.c('timeline.view.set',{'zoomLevel':3,'firstFrame':1});await asyncio.sleep(.5)
+        row='timeline.row.'+fx;reach(t,row);r=t.rect('timeline.tracks');rr=t.rect(row);x=r['x']+23.5*6;y=rr['y']+rr['height']/2
+        t.move(x,y);L.button(True,right=True,h=t.handle);L.button(False,right=True,h=t.handle);await asyncio.sleep(.4);t.rec('cellMenu',t.tree('timeline.cellMenu'));p=await position(t)
+        t.click('timeline.cellMenu.timeline.cell.removeBlock');await asyncio.sleep(.4);t.check('cell menu removes one block with one undo',len((await t.c('fx.block.list',{'effectId':fx}))['blocks'])==2 and await position(t)==p+1);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.3)
+        one=(await t.c('fx.create',{'type':'natureParticles','name':'Menu reasons','startFrame':1,'duration':96}))['effectIds'][0];await t.c('app.context.set',{'elementId':one,'frame':1});await asyncio.sleep(.5);row='timeline.row.'+one;reach(t,row);t.click(row,right=True);menu=t.tree('timeline.rowMenu');t.rec('disabledRowMenu',menu)
+        for action in ('splitBlock','removeBlock'):
+            e=next(x for x in menu if x['id']=='timeline.rowMenu.timeline.row.'+action);t.check(action+' disabled reason in row menu',(e.get('disabled') or e.get('ariaDisabled')=='true') and bool(e.get('title')),e)
+        L.key(0x1b,h=t.handle)
     elif n in (8,108):
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];pfx='properties.effect.'
         for frame,action in [(24,'block.add'),(24,'block.remove'),(110,'block.add')]:
