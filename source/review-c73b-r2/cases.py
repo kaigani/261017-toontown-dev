@@ -12,7 +12,7 @@ def memory_read(t):
     result={'available':False}
     if found.get('objectId'):
         stores=t.page.call('Runtime.queryObjects',{'prototypeObjectId':found['objectId'],'objectGroup':'reviewMemory'})['result']['objects']['objectId']
-        result=val(t.page.call('Runtime.callFunctionOn',{'objectId':stores,'functionDeclaration':'function(){return {available:true,stores:this.map(s=>({shownBytes:s.shownBytes(),kept:s.sheets.size,allSheetBytes:[...s.sheets.values()].reduce((n,x)=>n+x.of.bytes+32768*Math.max(1,Math.ceil(x.of.cells.length/8192)),0)}))}}','returnByValue':True})).get('value',result)
+        result=val(t.page.call('Runtime.callFunctionOn',{'objectId':stores,'functionDeclaration':'function(){return {available:this.length>0,stores:this.map(s=>({shownBytes:s.shownBytes(),shownArtworks:new Set((s.shown?.draws??[]).map(d=>d.sprites)).size,wantedArtworks:new Set((s.wanted?.draws??[]).map(d=>d.sprites)).size,kept:s.sheets.size,allSheetBytes:[...s.sheets.values()].reduce((n,x)=>n+x.of.bytes+32768*Math.max(1,Math.ceil(x.of.cells.length/8192)),0)}))}}','returnByValue':True})).get('value',result)
     scopes=val(t.page.call('Runtime.callFunctionOn',{'objectId':objects,'functionDeclaration':'function(){return this.filter(x=>Object.prototype.hasOwnProperty.call(x,"scopeBytes")&&typeof x.scopeBytes==="function").flatMap(x=>{try{return [x.scopeBytes()]}catch{return []}})}','returnByValue':True})).get('value',[])
     result['scopeBytes']=scopes;t.page.call('Runtime.releaseObjectGroup',{'objectGroup':'reviewMemory'});return result
 
@@ -120,6 +120,7 @@ async def run(t,n):
         from PIL import Image,ImageDraw
         import numpy as np
         await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False})
+        await t.c('view.transform.reset',{'viewId':'cameraView'});summary=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)');f=summary['cameraFrame'];await t.c('view.zoom.set',{'viewId':'cameraView','zoom':640/(f[1][0]-f[0][0])})
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'});await t.c('fx.block.set',{'blockId':bid,'values':{'simulationStart':-100,'maxParticles':80}})
         rows=[];sheet=Image.new('RGB',(1200,3*240),'white');dr=ImageDraw.Draw(sheet)
         for j,(label,a,b,thick) in enumerate([('tiny',[-.02,-.02],[.02,.02],.01),('long thin',[-500,-.05],[500,.05],.02),('stroke only',[-30,-15],[30,15],3)]):
@@ -137,31 +138,31 @@ async def run(t,n):
                 dr.text((k*600+3,j*240+3),label+' frame '+str(frame)+' view / final',fill='black')
             await t.c('element.parent.remove',{'elementIds':[el]})
         sheet.save(OUT/'step05-sprites.jpg',quality=80,optimize=True);t.rec('sprites',rows)
-    elif n==6:
-        await t.c('fx.preview.open',{});await asyncio.sleep(.5);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render')
+    elif n in (6,106):
+        await t.c('playback.range.set',{'start':12,'end':13});await t.c('fx.preview.open',{});await asyncio.sleep(.5);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render')
         for _ in range(400):
             status=await t.c('fx.preview.status.get',{})
             if not status.get('jobId'):break
             await asyncio.sleep(.1)
         t.rec('initialRange',status)
         await t.c('timeline.currentFrame.set',{'frame':12});await asyncio.sleep(.7)
-        t.js('window.__followReads=[];let real=window.fetch;window.fetch=function(url,...rest){let match=String(url).includes("preview_picture");let at=performance.now();let p=real.call(this,url,...rest);if(!match)return p;return p.then(r=>{let old=r.arrayBuffer.bind(r);r.arrayBuffer=async()=>{let b=await old();window.__followReads.push({start:at,end:performance.now(),bytes:b.byteLength});return b};return r})};window.__followToggle=[];document.addEventListener("click",e=>{if(e.target.dataset.ttId==="effectPreview.follow")window.__followToggle.push({at:performance.now(),caption:'+t.q('effectPreview.caption')+'?.textContent})},true);true')
+        t.js('window.__followReads=[];let real=window.fetch;window.fetch=function(url,...rest){let match=String(url).includes("preview_picture");let at=performance.now();let p=real.call(this,url,...rest);if(!match)return p;return p.then(r=>{let old=r.arrayBuffer.bind(r);r.arrayBuffer=async()=>{let b=await old();window.__followReads.push({start:at,end:performance.now(),bytes:b.byteLength});return b};return r})};window.__followToggle=[];document.addEventListener("click",e=>{if(e.target.dataset.ttId==="effectPreview.follow")window.__followToggle.push({at:performance.now(),checked:e.target.checked,caption:'+t.q('effectPreview.caption')+'?.textContent})},true);true')
         t.move(*t.centre('effectPreview.follow'));before=t.js(t.q('effectPreview.caption')+'.textContent')
         task=asyncio.create_task(t.c('timeline.currentFrame.set',{'frame':13}));await asyncio.sleep(.02);L.button(True,h=t.handle);L.button(False,h=t.handle);await task;await asyncio.sleep(.7)
         after=t.js(t.q('effectPreview.caption')+'.textContent');await t.c('timeline.currentFrame.set',{'frame':20});await asyncio.sleep(.5);later=t.js(t.q('effectPreview.caption')+'.textContent');reads=t.js('window.__followReads');toggle=t.js('window.__followToggle');t.rec('race',{'before':before,'after':after,'later':later,'reads':reads,'toggle':toggle});t.check('Follow clear retains shown frame12',before=='Frame 12' and after==before and later==before)
         overlap=bool(toggle and any(x['start']<toggle[0]['at']<x['end'] for x in reads));t.check('picture read in flight at toggle',overlap,{'reads':reads,'toggle':toggle})
-        await t.c('fx.preview.cache.delete',{});t.js('window.__rangeCaptions=[];new MutationObserver(()=>window.__rangeCaptions.push({at:performance.now(),caption:'+t.q('effectPreview.caption')+'?.textContent})).observe('+t.q('effectPreview.caption')+',{subtree:true,childList:true,characterData:true});true');t.click('effectPreview.render')
+        await t.c('playback.range.set',{'start':1,'end':96});await t.c('fx.preview.cache.delete',{});t.js('window.__rangeCaptions=[];new MutationObserver(()=>window.__rangeCaptions.push({at:performance.now(),caption:'+t.q('effectPreview.caption')+'?.textContent})).observe('+t.q('effectPreview.caption')+',{subtree:true,childList:true,characterData:true});true');t.click('effectPreview.render')
         for _ in range(400):
             status=await t.c('fx.preview.status.get',{})
             if not status.get('jobId'):break
             await asyncio.sleep(.05)
-        captions=t.js('window.__rangeCaptions');t.rec('rangeCaptions',captions);t.check('range advances with Follow off',len({x['caption'] for x in captions})>3 and t.js(t.q('effectPreview.caption')+'.textContent')=='Frame 96')
-        t.click('effectPreview.follow');await t.c('timeline.currentFrame.set',{'frame':24});await asyncio.sleep(.5);t.check('Follow on follows again',t.js(t.q('effectPreview.caption')+'.textContent')=='Frame 24');await shot(t,'follow')
+        await asyncio.sleep(.8);captions=t.js('window.__rangeCaptions');t.rec('rangeCaptions',captions);t.check('range advances with Follow off',len({x['caption'] for x in captions})>3 and t.js(t.q('effectPreview.caption')+'.textContent')=='Frame 96')
+        t.click('effectPreview.follow');await t.c('timeline.currentFrame.set',{'frame':95});await asyncio.sleep(.5);t.check('Follow on follows again',t.js(t.q('effectPreview.caption')+'.textContent')=='Frame 95');await shot(t,'follow')
     elif n==4:
         await t.c('element.visibility.set',{'elementIds':[t.ids['Nature'],t.ids['Action']],'scope':'scene','visible':False})
         rows=[];effects=[]
         for i in range(20):
-            fx=(await t.c('fx.create',{'type':'natureParticles','name':'Artwork '+str(i),'startFrame':1,'duration':96}))['effectIds'][0];effects.append(fx);bid=(await t.c('fx.block.get',{'effectId':fx,'frame':24}))['id'];await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'});await t.c('fx.block.set',{'blockId':bid,'values':{'maxParticles':4,'simulationStart':-100}})
+            fx=(await t.c('fx.create',{'type':'natureParticles','name':'Artwork '+str(i),'startFrame':1,'duration':96}))['effectIds'][0];effects.append(fx);await t.c('element.parent.remove',{'elementIds':[fx]});bid=(await t.c('fx.block.get',{'effectId':fx,'frame':24}))['id'];await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'});await t.c('fx.block.set',{'blockId':bid,'values':{'maxParticles':4,'simulationStart':-100,'lifetimeFrames':-1,'fade':False}})
             el=(await t.c('element.create',{'type':'drawing','name':'Artwork drawing '+str(i)}))['elementIds'][0];await t.c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':96});r=await t.c('draw.rectangle.add',{'elementId':el,'frame':1,'from':{'x':-1000-i,'y':-1000},'to':{'x':1000,'y':1000+i},'layer':'new','thickness':2});await t.c('colour.paint.apply',{'objectIds':r['zoneIds'],'colourId':t.cols['Bob']});await t.c('fx.paramElement.add',{'effectId':fx,'slot':'sprites','elementIds':[el]})
         for label,visible in [('all',effects),('first half',effects[:10]),('second half',effects[10:]),('all again',effects)]:
             await t.c('element.visibility.set',{'elementIds':effects,'scope':'scene','visible':False});await t.c('element.visibility.set',{'elementIds':visible,'scope':'scene','visible':True});await asyncio.sleep(3);samples=[]

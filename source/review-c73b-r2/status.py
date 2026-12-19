@@ -6,4 +6,5 @@ for n in sys.argv[1:]:
     if not p.exists():continue
     d=json.loads(p.read_text());print(n,d.get('notDoneCause'),d.get('trace',''));print('FAILS',[(a['check'],a.get('detail')) for a in d.get('assertions',[]) if not a['pass']])
     if d.get('memoryCases'):print('MEMORY',[(x['case'],x['memory'],x['summary'].get('fallback')) for x in d['memoryCases']])
-    if d.get('requests'):print('REQUESTS',d.get('seeks'),[x[2] for x in d['requests'] if x[0]=='places'])
+    if d.get('requests'):print('REQUESTS',d.get('seeks'),'maxMs',max(x[2] for x in d['requests'] if x[0]=='places'))
+    if d.get('race'):print('FOLLOW',d['race'],d.get('initialRange'),d.get('rangeCaptions'))
