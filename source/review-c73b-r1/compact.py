@@ -1,6 +1,6 @@
 import json,sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image,ImageDraw
 ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'reviews/evidence/M7-C7.3b-r1-live'
 def remove(p):
  assert p.resolve().parent==OUT.resolve()
@@ -16,6 +16,29 @@ if sys.argv[1]=='pictures':
    dest=OUT/f'step{n:02}-pairs-{group+1}.jpg';result.save(dest,quality=67,optimize=True);assert dest.stat().st_size<300000;names.append(dest.name)
   for p in files:remove(p)
   p=OUT/f'step{n:02}.json';d=json.loads(p.read_text());d['captures']=names;p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+elif sys.argv[1]=='layouts':
+ p=OUT/'step16.json';d=json.loads(p.read_text());d['scales']={}
+ for n,label in ((16,'100 percent'),(116,'150 percent')):
+  q=OUT/f'step{n}.json'
+  if not q.exists():continue
+  s=json.loads(q.read_text());d['scales'][label]={k:v for k,v in s.items() if k.endswith('overflow') or k in ('notDoneCause','assertions')}
+  files=[OUT/name for name in s.get('captures',[])];sheet=Image.new('RGB',(1400,940),'white');draw=ImageDraw.Draw(sheet)
+  for i,f in enumerate(files):
+   im=Image.open(f);im.thumbnail((340,900));sheet.paste(im,(i*350,30));draw.text((i*350,5),label+' '+f.stem.split('-',1)[1],fill='black')
+  dest=OUT/f'step16-{n}-layouts.jpg';sheet.save(dest,quality=72,optimize=True);assert dest.stat().st_size<300000
+  for f in files:remove(f)
+  if n!=16:remove(q)
+ for key in list(d):
+  if key not in ('step','scales'):d.pop(key)
+ d['captures']=['step16-16-layouts.jpg','step16-116-layouts.jpg'];p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+elif sys.argv[1]=='preview':
+ p=OUT/'step13.json';d=json.loads(p.read_text());q=OUT/'step113.json'
+ if q.exists():
+  s=json.loads(q.read_text());d['closeAndEdit']={k:v for k,v in s.items() if k not in ('controls','tools','timeline','fixture','diagnostic','trace','notDoneCause','captures')};remove(q)
+ d['harnessCorrection']='The generic helper tried to wait on a GUI-owned job id in a status query, then a GUI-only job-list read was refused. Raw preview-status reads establish the range continued after close; Jobs UI remains a separate check.'
+ for k in ('trace','notDoneCause','diagnostic'):d.pop(k,None)
+ p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+ for name in ('step13-stopped.jpg','step113-stopped.jpg'):remove(OUT/name)
 elif sys.argv[1]=='scopes':
  p=OUT/'step03.json';d=json.loads(p.read_text());s=json.loads((OUT/'step203.json').read_text());d['pictureComparisons']+=s['pictureComparisons'];d['captures']=[f'step03-{i:02}.jpg' for i in range(1,10)]
  for k in ('trace','notDoneCause','diagnostic'):d.pop(k,None)

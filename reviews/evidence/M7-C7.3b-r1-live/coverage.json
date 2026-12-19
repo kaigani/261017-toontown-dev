@@ -13,5 +13,6 @@
   "14": "NOT DONE: RuntimeError: setup project.open {'path': 'C:\\\\Users\\\\kaiga\\\\work\\\\review\\\\m7-c71b-r1\\\\source\\\\review-c73b-r1\\\\runtime\\\\second.animpkg', 'onUnsaved': 'discard'}: {\"status\": \"error\", \"changes\": [], \"warnings\": [], \"documentRev\": 21, \"error\": {\"code\": \"permission.denied\", \"message\": \"discarding unsaved changes needs the scope app\", \"details\": {\"commandId\": \"project.open\", \"missingScopes\": [\"app\"]}}}",
   "16": "NOT DONE: captures await visual inspection at both scales",
   "17": "NOT DONE: function editor and Blur preset paths not yet exercised",
-  "4": "NOT DONE: held colour and live artwork comparison not yet established"
+  "4": "NOT DONE: held colour and live artwork comparison not yet established",
+  "8": "NOT DONE: RuntimeError: control centre not reachable: timeline.rowMenu.timeline.row.removeBlock"
 }
