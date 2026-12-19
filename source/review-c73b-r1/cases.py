@@ -286,15 +286,15 @@ async def run(t,n):
     elif n==208:
         fx=t.ids['Nature'];pfx='properties.effect.'
         await t.c('fx.block.set',{'blockId':t.blocks[2]['id'],'values':{'duration':20}});await t.c('timeline.currentFrame.set',{'frame':96});await asyncio.sleep(.5);reach(t,pfx+'block.add');t.check('outside Add Block name',t.js(t.q(pfx+'block.add')+'.textContent')=='Add Block');p=await position(t);t.click(pfx+'block.add');await asyncio.sleep(.5);blocks=(await t.c('fx.block.list',{'effectId':fx}))['blocks'];t.check('append starts just after last',blocks[-1]['firstFrame']==85 and await position(t)==p+1,blocks);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
-        many=(await t.c('fx.create',{'type':'natureParticles','name':'Forty short blocks','startFrame':1,'duration':40}))['effectIds'][0]
-        for f in range(2,41):await t.c('fx.block.add',{'effectId':many,'frame':f})
+        many=(await t.c('fx.create',{'type':'natureParticles','name':'Forty short blocks','startFrame':21,'duration':40}))['effectIds'][0]
+        for f in range(22,61):await t.c('fx.block.add',{'effectId':many,'frame':f})
         for el in (t.ids['Action'],t.ids['Nature']):await t.c('element.collapsed.set',{'elementIds':[el],'collapsed':True})
         await t.c('app.context.set',{'elementId':many,'frame':20});await t.c('timeline.view.set',{'zoomLevel':2,'firstFrame':1});await asyncio.sleep(.5);row='timeline.row.'+many;reach(t,row);tracks=t.rect('timeline.tracks');rr=t.rect(row);y=rr['y']+rr['height']/2
-        for label,a,b in [('body',40,56),('right',79,87),('left',1,9)]:
+        for label,a,b in [('body',80,96),('right',119,127),('left',41,33)]:
             p=await position(t);t.drag([tracks['x']+a,y],[tracks['x']+b,y]);blocks=(await t.c('fx.block.list',{'effectId':many}))['blocks'];t.rec('many '+label,blocks);t.check('many '+label+' one step',await position(t)==p+1)
             t.check('many '+label+' consecutive',all(blocks[i]['firstFrame']+blocks[i]['duration']==blocks[i+1]['firstFrame'] for i in range(len(blocks)-1)) and all(b['duration']>=1 for b in blocks))
-            if label=='body':t.check('forty short blocks move',len(blocks)==40 and blocks[0]['firstFrame']==9)
-            if label=='right':t.check('right end extends last',blocks[-1]['firstFrame']+blocks[-1]['duration']-1==44)
+            if label=='body':t.check('forty short blocks move',len(blocks)==40 and blocks[0]['firstFrame']==29)
+            if label=='right':t.check('right end extends last',blocks[-1]['firstFrame']+blocks[-1]['duration']-1==64)
             L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5)
         one=(await t.c('fx.create',{'type':'natureParticles','name':'One block reasons','startFrame':1,'duration':96}))['effectIds'][0];await t.c('app.context.set',{'elementId':one,'frame':1});await asyncio.sleep(.5);reach(t,pfx+'block.add');t.rec('disabled page block buttons',t.tree(pfx+'block'))
         t.check('Split on first disabled with reason',t.js(t.q(pfx+'block.add')+'.disabled') and bool(t.js(t.q(pfx+'block.add')+'.title')));t.check('last Remove disabled with reason',t.js(t.q(pfx+'block.remove')+'.disabled') and bool(t.js(t.q(pfx+'block.remove')+'.title')))
