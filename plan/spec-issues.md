@@ -3542,6 +3542,17 @@ saved under `sound.playback`, `sound.scrubbing` and `sound.waveforms` with the o
 and `sound.waveforms.set` are one state (E-4).
 **Alternative:** limits and keys the user names in 07 and 01.
 
+## SI-283 — Fit Sound has no command (M8 C8.1b; interim)
+
+04 line 705 lists "edit/split/fit sound (07)" in the Timeline's cell menu; 07 describes editing and splitting a sound
+(§9, and `sound.placement.split` in its command table) but never fitting one, and neither 07 nor spec A declares a
+command for it. What fitting would change (the placement's stop frame to the sound's end, the element's length, or a
+time stretch) is not stated.
+
+**Interim:** the item is shown and disabled, its owner "the user (SI-283)"; no command is declared.
+**Alternative:** a `sound.placement.fit {placementId}` that sets the stop frame to the last frame the source covers at
+its loop count (07 §1.2), undoable as one step.
+
 ## SI-287 — A split inside one of several loops (M8 C8.1a; interim)
 
 07 §1.2 gives a placement one in-point, one out-point and a loop count; 07 §7.2 and `sound.placement.split` cut a

@@ -740,7 +740,7 @@ export function cellMenu(
     },
     blockGroup('timeline.cell', row, frame),
     {
-      // 07 §6: the sound items, owned by M8 (Fit Sound has no command yet).
+      // 07 §6: the sound items (Fit Sound has no command: SI-283, the user's to rule).
       label: 'Sound',
       items: [
         {
@@ -756,7 +756,7 @@ export function cellMenu(
           // The placement under the cell (design note reviews/M8-design-sound-timeline.md §5); none: disabled.
           params: soundClip ? { placementId: soundClip.clipId, frame } : { frame },
         },
-        { id: 'timeline.cell.fitSound', label: 'Fit Sound', command: '', owner: 'M8' },
+        { id: 'timeline.cell.fitSound', label: 'Fit Sound', command: '', owner: 'the user (SI-283)' },
       ],
     },
   ];

@@ -1295,6 +1295,14 @@ fn remember(cx: &mut Cx, key: &str, on: bool) {
     cx.defer(Effect::Settings(SettingsChange::LastUsed(key.to_owned(), json!(on))));
 }
 
+/// A Play menu switch changed: the menu's check marks and the window's availability read again (ruling G-47 item 9),
+/// as for the other Play menu switches.
+fn play_switch_changed(cx: &mut Cx, changed: bool) {
+    if changed {
+        cx.emit("shell.playbackOptions", json!({}));
+    }
+}
+
 #[command(
     id = "sound.playback.set",
     kind = toggle,
@@ -1305,8 +1313,10 @@ fn remember(cx: &mut Cx, key: &str, on: bool) {
     gui = "Play menu and Timeline ruler context: Sound Playback; the playback toolbar (M8 C8.1b)",
 )]
 pub(crate) fn sound_playback_set(cx: &mut Cx, p: EnabledParams) -> Result<EnabledResult, CommandError> {
+    let changed = cx.session().audio.playback != p.enabled;
     cx.session_mut().audio.playback = p.enabled;
     remember(cx, PLAYBACK_SETTING, p.enabled);
+    play_switch_changed(cx, changed);
     Ok(EnabledResult { enabled: p.enabled })
 }
 
@@ -1328,8 +1338,10 @@ pub(crate) struct ScrubbingResult {
     gui = "Play menu and Timeline ruler context: Sound Scrubbing (M8 C8.1b)",
 )]
 pub(crate) fn sound_scrubbing_set(cx: &mut Cx, p: EnabledParams) -> Result<ScrubbingResult, CommandError> {
+    let changed = cx.session().audio.scrubbing != p.enabled;
     cx.session_mut().audio.scrubbing = p.enabled;
     remember(cx, SCRUBBING_SETTING, p.enabled);
+    play_switch_changed(cx, changed);
     Ok(ScrubbingResult { enabled: p.enabled, effective: cx.session().audio.scrubbing_effective() })
 }
 

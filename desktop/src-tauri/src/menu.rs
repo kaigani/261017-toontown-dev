@@ -590,9 +590,9 @@ mod tests {
         for (item, s) in swept.iter().zip(&seen) {
             assert_eq!(*s, [Some(false), Some(true)].into(), "{}: both marks must have been seen", label(item));
         }
-        // What a later checkpoint brings is not swept yet (M8's sound).
+        // What a later checkpoint brings is not swept yet (M8 C8.1a implemented the sound switches: none is left).
         let later: Vec<_> = later.iter().map(|i| i.command.as_str()).collect();
-        assert_eq!(later, ["sound.playback.set", "sound.scrubbing.set"]);
+        assert_eq!(later, Vec::<&str>::new());
     }
 
     #[test]
