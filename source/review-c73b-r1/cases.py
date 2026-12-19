@@ -480,6 +480,24 @@ async def run(t,n):
             await t.c('anim.tool.set',{'tool':'transform'});await t.c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await asyncio.sleep(.4)
             m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-160,-20);a=[r['x']+pt[0],r['y']+pt[1]];p=await position(t);t.drag(a,[a[0]+18,a[1]+12]);t.check('Bob transform '+str(blur),await position(t)==p+1);t.rec('transform'+str(blur),await t.c('edit.history.get',{'limit':3}))
         await shot(t,'working')
+    elif n==713:
+        await t.c('fx.preview.open',{});await asyncio.sleep(.5)
+        t.select('effectPreview.size','quarter');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render')
+        for _ in range(100):
+            status=await t.c('fx.preview.status.get',{})
+            if not status.get('jobId'):break
+            await asyncio.sleep(.1)
+        t.rec('completedRange',status);await asyncio.sleep(.5)
+        if not t.js(t.q('effectPreview.follow')+'.checked'):t.click('effectPreview.follow')
+        await t.c('timeline.currentFrame.set',{'frame':1});await asyncio.sleep(.3);t.click('mainToolbar.playStop');await asyncio.sleep(.55)
+        on=t.js(t.q('effectPreview.caption')+'.textContent');t.rec('playingFollowOn',{'caption':on,'state':await t.c('app.state.get',{})});t.click('mainToolbar.playStop')
+        t.click('effectPreview.follow');before=t.js(t.q('effectPreview.caption')+'.textContent');await t.c('timeline.currentFrame.set',{'frame':1});t.click('mainToolbar.playStop');await asyncio.sleep(.55);after=t.js(t.q('effectPreview.caption')+'.textContent');t.click('mainToolbar.playStop');t.check('follow off holds during playback',before==after,{'before':before,'after':after});t.check('follow on shows played frame',on.startswith('Frame ') and on!='Frame 1',on)
+        t.click('effectPreview.clear');t.select('effectPreview.size','full');t.click('effectPreview.render');await asyncio.sleep(.08);t.rec('rangeFollowOff',t.tree('effectPreview'))
+        t.js('window.__stopStates=[];window.__stopObserver=new MutationObserver(()=>{let e=document.querySelector("[data-tt-id=\\"effectPreview.stop\\"]");if(e)window.__stopStates.push({text:e.textContent,disabled:e.disabled})});window.__stopObserver.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true})')
+        if t.js('!!'+t.q('effectPreview.stop')):fast_click(t,'effectPreview.stop');await asyncio.sleep(.5)
+        t.rec('stopStates',t.js('window.__stopObserver.disconnect();window.__stopStates'));t.check('Stop shows disabled Stopping',any(x['text']=='Stopping' and x['disabled'] for x in t.out['stopStates']))
+        t.click('effectPreview.follow');t.click('effectPreview.render');await asyncio.sleep(.15);t.rec('rangeFollowOn',t.tree('effectPreview'))
+        if t.js('!!'+t.q('effectPreview.stop')):t.click('effectPreview.stop');await asyncio.sleep(.4)
     elif n==13:
         await t.c('fx.preview.open',{});await asyncio.sleep(.7)
         t.rec('empty',t.tree('effectPreview'))
@@ -560,7 +578,7 @@ async def run(t,n):
             if situation=='rendering':
                 await t.c('fx.preview.open',{});await t.c('fx.preview.options.set',{'defaultRange':'playbackRange','size':'full'})
                 await L.e.run_cmd(t.t.s,'fx.preview.render',{'startFrame':1,'endFrame':96,'size':'full'})
-            if n==114:await t.c('project.save',{})
+            if n in (114,714):await t.c('project.save',{})
             await t.c('project.open',{'path':str(second),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.8)
             block=await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':24});t.check(situation+' shows second type',block['type']=='hail');t.rec(situation,{'page':t.tree('properties.effect.block'),'types':t.tree('properties.effect.type.'),'preview':t.tree('effectPreview'),'canvas':t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)')})
         if n==714:
