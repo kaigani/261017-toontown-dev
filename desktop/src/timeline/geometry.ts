@@ -150,13 +150,15 @@ export function moveMode(
 /** What a press in a row of the tracks hits (ruling E-35; the rule is stated in `timeline-layout.json`). */
 export type Zone =
   | { readonly zone: 'keyframe' | 'blockEdge'; readonly frame: number }
+  | { readonly zone: 'clipEnd' | 'clipBody'; readonly clip: number }
   | { readonly zone: 'loopHandle' | 'barEnd' | 'barStart' | 'barBody' | 'cell' };
 
 /** The zone under `x` in a row, in the kernel's priority order (`timing_gesture::zone_at`), each zone including its edge
  *  pixels: a keyframe symbol (`keys`: the keyed frames in the row's keyframe band, empty outside it; the earliest within
  *  the radius), the end column (the loop handle in the upper half of a loopable bar, else the end handle), the start
- *  handle, the line between two blocks, the body, a cell. `bar` is the bar's first and last frame (its first cycle),
- *  `edges` the first frames of the blocks after its first. */
+ *  handle, the line between two blocks, the body, a sound clip's end (the earliest clip), a sound clip's body (from its
+ *  start edge to before its end edge), a cell. `bar` is the bar's first and last frame (its first cycle), `edges` the
+ *  first frames of the blocks after its first, `clips` a sound row's placements (first and last frame). */
 export function zoneAt(
   v: ViewPosition,
   x: number,
@@ -165,6 +167,7 @@ export function zoneAt(
   loopable: boolean,
   keys: readonly number[],
   edges: readonly number[] = [],
+  clips: readonly (readonly [number, number])[] = [],
   l: Layout = LAYOUT,
 ): Zone {
   const cw = zoomOf(v.zoomLevel, l).cellWidth;
@@ -187,5 +190,10 @@ export function zoneAt(
     }
     if (x > xs && x < xe) return { zone: 'barBody' };
   }
+  const end = (stop: number) => xOf(v, stop, l) + cw;
+  const atEnd = clips.findIndex(([, stop]) => Math.abs(x - end(stop)) <= l.endHandleWidth);
+  if (atEnd >= 0) return { zone: 'clipEnd', clip: atEnd };
+  const inside = clips.findIndex(([start, stop]) => x >= xOf(v, start, l) && x < end(stop));
+  if (inside >= 0) return { zone: 'clipBody', clip: inside };
   return { zone: 'cell' };
 }

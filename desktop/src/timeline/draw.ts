@@ -160,6 +160,38 @@ function drawBlocks(
   }
 }
 
+/** A sound row's placements (07 §6.1; design note reviews/M8-design-sound-timeline.md §2): a bar from each start frame
+ *  to its stop frame in the element's colour, solid (the waveform comes with the audio engine), a line where one ends,
+ *  and the sound's name inside where it fits. */
+function drawClips(
+  ctx: Ctx2D,
+  row: TimelineRow,
+  top: number,
+  marker: string,
+  span: (a: number, b: number) => [number, number] | null,
+): void {
+  const rh = LAYOUT.rowHeight;
+  for (const c of row.clips ?? []) {
+    const s = span(c.from, c.to);
+    if (!s) continue;
+    ctx.fillStyle = marker;
+    ctx.fillRect(s[0], top + 3, s[1] - s[0], rh - 6);
+    ctx.fillStyle = GREY.held;
+    ctx.fillRect(s[1] - 1, top + 3, 1, rh - 6);
+    if (s[1] - s[0] >= CLIP_LABEL) {
+      ctx.save();
+      ctx.font = '10px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#101010';
+      ctx.fillText(c.file, s[0] + 3, top + rh / 2);
+      ctx.restore();
+    }
+  }
+}
+
+/** The width a clip needs for its sound's name. */
+const CLIP_LABEL = 48;
+
 /** Draws the tracks: background, rows in view (bar, cells, keyframes, child markers, states), the cell selection and the
  *  playhead. Draws nothing outside the rows and frames in view. */
 export function drawTracks(ctx: Ctx2D, m: TracksModel, g: TracksGeometry): void {
@@ -222,6 +254,7 @@ export function drawTracks(ctx: Ctx2D, m: TracksModel, g: TracksGeometry): void 
         }
       }
     }
+    drawClips(ctx, row, top, marker, span);
     const r = Math.min(LAYOUT.keyframeRadius, Math.max(2, cw / 2));
     drawBlocks(ctx, row, top, cw, r, x, span, m.icon);
     // Keyframes: upper half of a cell-based row, centred on a bar row; a line to the next interpolated key.

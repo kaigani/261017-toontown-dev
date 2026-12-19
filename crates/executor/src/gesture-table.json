@@ -557,6 +557,29 @@
       ]
     },
     {
+      "view": "timeline",
+      "tool": "tracks:soundClip",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "sound.range.select"
+      ]
+    },
+    {
+      "view": "timeline",
+      "tool": "tracks:soundMove",
+      "commands": [
+        "sound.placement.move"
+      ]
+    },
+    {
+      "view": "timeline",
+      "tool": "tracks:soundTrim",
+      "commands": [
+        "sound.placement.trim"
+      ]
+    },
+    {
       "view": "top",
       "tool": "*",
       "commands": [

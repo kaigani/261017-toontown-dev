@@ -68939,7 +68939,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: null,
       },
       elementId: {
-        description: "Every placement of a sound element.",
+        description: "Every placement of a sound element (default the current element).",
         type: [
           "string",
           "null",
@@ -79545,12 +79545,14 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         },
       },
       clips: {
-        description: "Sound clips (M8; empty until then).",
+        description: "Of a sound element: its placements' bars, by start frame.",
         type: [
           "array",
           "null",
         ],
-        items: true,
+        items: {
+          $ref: "#/$defs/timeline.rows.list.RowClip",
+        },
       },
     },
     required: [
@@ -79703,6 +79705,38 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "start",
       "end",
       "type",
+    ],
+  },
+  "timeline.rows.list.RowClip": {
+    description: "A sound placement's bar (04 line 1494; M8 C8.1b, design note 5 section 1).",
+    type: "object",
+    properties: {
+      clipId: {
+        description: "The placement.",
+        type: "string",
+      },
+      file: {
+        description: "The sound asset's name.",
+        type: "string",
+      },
+      from: {
+        description: "Start frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      to: {
+        description: "Stop frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "clipId",
+      "file",
+      "from",
+      "to",
     ],
   },
   "timeline.rows.list.result": {
@@ -103385,7 +103419,7 @@ export interface lipsync_track_changed_result {
 export interface lipsync_track_clear_params {
   /** One placement. */
   placementId?: string | null;
-  /** Every placement of a sound element. */
+  /** Every placement of a sound element (default the current element). */
   elementId?: string | null;
 }
 
@@ -106436,8 +106470,8 @@ export interface timeline_rows_list_Row {
   effect?: timeline_rows_list_RowEffect | null;
   /** Of a particle effect: its blocks, in their order. */
   blocks?: timeline_rows_list_RowBlock[] | null;
-  /** Sound clips (M8; empty until then). */
-  clips?: unknown[] | null;
+  /** Of a sound element: its placements' bars, by start frame. */
+  clips?: timeline_rows_list_RowClip[] | null;
 }
 
 /** A row's bar. */
@@ -106485,6 +106519,18 @@ export interface timeline_rows_list_RowBlock {
   end: number;
   /** The particle type, also one that this version does not know. */
   type: string;
+}
+
+/** A sound placement's bar (04 line 1494; M8 C8.1b, design note 5 section 1). */
+export interface timeline_rows_list_RowClip {
+  /** The placement. */
+  clipId: string;
+  /** The sound asset's name. */
+  file: string;
+  /** Start frame. */
+  from: number;
+  /** Stop frame. */
+  to: number;
 }
 
 /** `timeline.rows.list` result. */

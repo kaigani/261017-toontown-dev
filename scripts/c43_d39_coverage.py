@@ -218,10 +218,16 @@ FX_CHOICES = {"axis": ("Axis", {"x": "EW", "y": "NS", "xy": "EW and NS", "z": "F
 C71B = ("a C7.1b control, its window part still in progress: its D-39 row comes with C7.1b's colour rows in their own "
         "CI share (ruling G-4) before the C7.1b handoff, where no control may keep this reason; Vitest and the parity "
         "gate cover it meanwhile")
+#: M8 C8.1b, in progress (design note 5): the sound controls whose command C8.1a implemented. A row needs a sound
+#: placement in the window, and only the sample project holds one until sound.placement.add returns with the audio
+#: engine (design note 1, gated). `c81b_pending()` lists the patterns; none may remain at the C8.1b handoff.
+C81B = ("a C8.1b control, its window part still in progress (design note 5): its D-39 row, on a sound placement, comes "
+        "before the C8.1b handoff, where no control may keep this reason; Vitest, the gesture interpreter's tests and "
+        "the parity gate cover it meanwhile")
 LATER = "arrives with a later checkpoint (registered, not implemented): the item is disabled with that reason"
 XS_LATER = {"importArtwork": "import.file.run", "importImages": "import.file.run", "importMovie": "import.movie.run",
             "importSound": "sound.import", "play": "sound.play", "stop": "sound.stop",
-            "deleteSound": "sound.placement.remove", "lipSync": "lipsync.display.set",
+            "lipSync": "lipsync.display.set",
             "recomputeLipSync": "lipsync.detect"}
 XS_SUBMITS = {"cellExposureN.submit": "Set Exposure", "cellExtend.submit": "Extend Exposure",
               "cellInsert.submit": "Insert Cells", "cellCycle.submit": "Create Cycle",
@@ -435,12 +441,9 @@ COVERAGE: dict[str, dict] = {
        for i, c in (("importImage", "import.file.run"), ("importArtwork", "import.file.run"),
                     ("importSound", "sound.import"), ("importMovie", "import.movie.run"),
                     ("editSound", "sound.editor.open"))},
-    **{f"timeline.cellMenu.timeline.cell.{i}": {"reason": f"{c} arrives with M8 (registered, not implemented): the "
-                                                           "item is disabled with that reason"}
-       for i, c in (("editSound", "sound.editor.open"), ("splitSound", "sound.placement.split"))},
-    **{f"timeline.rulerMenu.timeline.ruler.{i}": {"reason": f"{c} arrives with M8 (registered, not implemented): "
-                                                             "the item is disabled with that reason"}
-       for i, c in (("soundPlayback", "sound.playback.set"), ("soundScrubbing", "sound.scrubbing.set"))},
+    # M8 C8.1b (C81B): the sound items whose command C8.1a implemented.
+    **{f"timeline.cellMenu.timeline.cell.{i}": {"reason": C81B} for i in ("editSound", "splitSound")},
+    **{f"timeline.rulerMenu.timeline.ruler.{i}": {"reason": C81B} for i in ("soundPlayback", "soundScrubbing")},
     **{c: {"d44": names} for c, names in TL_DIALOG_ITEMS.items()},
     **{c: {"d44": names} for c, names in TL_SUBMITS.items()},
     # M5 C5.2b: the Exposure Sheet, its contexts, the static light table panel and the Element page.
@@ -453,6 +456,8 @@ COVERAGE: dict[str, dict] = {
     **{f"xsheet.cellMenu.xsheet.cell.{i}": {"d44": d44_both(n)} for i, n in XS_DIALOGS.items()},
     **{f"timeline.cellMenu.timeline.cell.{i}": {"d44": d44_both(n)} for i, n in TL_CELL_DIALOGS.items()},
     **{f"xsheet.cellMenu.xsheet.cell.{i}": {"reason": f"{c} {LATER}"} for i, c in XS_LATER.items()},
+    **{f"xsheet.cellMenu.xsheet.cell.{i}": {"reason": C81B}
+       for i in ("deleteSound", "selectSound", "selectToStart", "selectToEnd")},
     "xsheet.cellMenu.xsheet.cell.resetMedia": {"reason": "element.mediaLength.set without a length is refused while the "
                                                          "media's natural length is unknown (command.disabled, owner M8 "
                                                          "C8.3, ruling E-75): the item is disabled with that reason"},
@@ -777,6 +782,11 @@ def named_rows() -> set[str]:
 def c71b_pending() -> list[str]:
     """The patterns still waiting for C7.1b's rows (C71B): empty at the C7.1b handoff."""
     return sorted(p for p, v in COVERAGE.items() if v.get("reason") == C71B)
+
+
+def c81b_pending() -> list[str]:
+    """The patterns still waiting for C8.1b's rows (C81B): empty at the C8.1b handoff."""
+    return sorted(p for p, v in COVERAGE.items() if v.get("reason") == C81B)
 
 
 def before_d39() -> list[str]:

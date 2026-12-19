@@ -49,6 +49,16 @@ export interface TimelineRow {
   readonly effect?: RowEffect;
   /** Of a particle effect, in their order. */
   readonly blocks?: readonly RowBlock[];
+  /** Of a sound element: its placements' bars, by start frame (04 line 1494; M8 C8.1b). */
+  readonly clips?: readonly RowClip[];
+}
+
+/** A sound placement's bar: the placement, its sound's name, its start and stop frames. */
+export interface RowClip {
+  readonly clipId: string;
+  readonly file: string;
+  readonly from: number;
+  readonly to: number;
 }
 
 export interface RowsAnswer {
@@ -125,6 +135,19 @@ function rowBlock(v: unknown): RowBlock | null {
   return { blockId: v['blockId'], start: v['start'], end: v['end'], type: v['type'] };
 }
 
+function rowClip(v: unknown): RowClip | null {
+  if (!isObj(v) || !str(v['clipId']) || !str(v['file']) || !num(v['from']) || !num(v['to'])) return null;
+  return { clipId: v['clipId'], file: v['file'], from: v['from'], to: v['to'] };
+}
+
+/** The clips of a sound row as frame spans, for the hit zones (`zoneAt`). */
+export const clipSpans = (row: TimelineRow): (readonly [number, number])[] =>
+  (row.clips ?? []).map((c) => [c.from, c.to] as const);
+
+/** The clip of a sound row at a frame. */
+export const clipAt = (row: TimelineRow, frame: number): RowClip | undefined =>
+  row.clips?.find((c) => c.from <= frame && frame <= c.to);
+
 /** The first frames of the blocks after the first: the lines a person drags. */
 export const blockEdges = (row: TimelineRow): number[] => (row.blocks ?? []).slice(1).map((b) => b.start);
 
@@ -155,6 +178,9 @@ function row(v: unknown): TimelineRow | null {
     ? v['blocks'].map(rowBlock).filter((b): b is RowBlock => b !== null)
     : [];
   const childFrames = Array.isArray(v['childKeyframeFrames']) ? v['childKeyframeFrames'].filter(num) : [];
+  const clips = Array.isArray(v['clips'])
+    ? v['clips'].map(rowClip).filter((c): c is RowClip => c !== null)
+    : null;
   return {
     elementId: v['elementId'],
     name: v['name'],
@@ -170,6 +196,7 @@ function row(v: unknown): TimelineRow | null {
     childKeyframeFrames: childFrames,
     ...(effect ? { effect } : {}),
     ...(blocks.length > 0 ? { blocks } : {}),
+    ...(clips ? { clips } : {}),
   };
 }
 

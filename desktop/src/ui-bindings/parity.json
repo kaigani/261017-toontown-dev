@@ -18419,6 +18419,42 @@
       }
     },
     {
+      "id": "xsheet.cellMenu.xsheet.cell.selectSound",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.range.select"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "mode": "whole",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.selectToEnd",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.range.select"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "mode": "toEnd",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.selectToStart",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.range.select"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "mode": "fromStart",
+        "frame": 1
+      }
+    },
+    {
       "id": "xsheet.cellMenu.xsheet.cell.stop",
       "surface": "xsheetContextMenu:soundCells",
       "commands": [
@@ -32864,21 +32900,6 @@
       "id": "xsheet.cellMenu.xsheet.cell.scanner",
       "surface": "xsheetContextMenu:imageCells",
       "reason": "placeholder"
-    },
-    {
-      "id": "xsheet.cellMenu.xsheet.cell.selectSound",
-      "surface": "xsheetContextMenu:soundCells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "xsheet.cellMenu.xsheet.cell.selectToEnd",
-      "surface": "xsheetContextMenu:soundCells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "xsheet.cellMenu.xsheet.cell.selectToStart",
-      "surface": "xsheetContextMenu:soundCells",
-      "reason": "placeholder"
     }
   ],
   "menu": [
@@ -36035,6 +36056,29 @@
       "tool": "tracks:moveCells",
       "commands": [
         "cell.range.move"
+      ]
+    },
+    {
+      "view": "timeline",
+      "tool": "tracks:soundClip",
+      "commands": [
+        "element.select",
+        "element.current.set",
+        "sound.range.select"
+      ]
+    },
+    {
+      "view": "timeline",
+      "tool": "tracks:soundMove",
+      "commands": [
+        "sound.placement.move"
+      ]
+    },
+    {
+      "view": "timeline",
+      "tool": "tracks:soundTrim",
+      "commands": [
+        "sound.placement.trim"
       ]
     },
     {
@@ -44799,6 +44843,12 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.range.select",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {

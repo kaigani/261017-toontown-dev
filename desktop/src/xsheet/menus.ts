@@ -249,9 +249,25 @@ export function sheetCellMenu(
       {
         label: 'Sound',
         items: [
-          { id: 'xsheet.cell.selectSound', label: 'Select Whole Sound', command: '', owner: 'M8 C8.1' },
-          { id: 'xsheet.cell.selectToStart', label: 'Select to Sound Start', command: '', owner: 'M8 C8.1' },
-          { id: 'xsheet.cell.selectToEnd', label: 'Select to Sound End', command: '', owner: 'M8 C8.1' },
+          // 07 §7.2: the placement under the cell (none: the command lacks `placementId` and is disabled).
+          {
+            id: 'xsheet.cell.selectSound',
+            label: 'Select Whole Sound',
+            command: 'sound.range.select',
+            params: clip ? { placementId: clip.clipId, mode: 'whole', frame: t.frame } : {},
+          },
+          {
+            id: 'xsheet.cell.selectToStart',
+            label: 'Select to Sound Start',
+            command: 'sound.range.select',
+            params: clip ? { placementId: clip.clipId, mode: 'fromStart', frame: t.frame } : {},
+          },
+          {
+            id: 'xsheet.cell.selectToEnd',
+            label: 'Select to Sound End',
+            command: 'sound.range.select',
+            params: clip ? { placementId: clip.clipId, mode: 'toEnd', frame: t.frame } : {},
+          },
           { id: 'xsheet.cell.play', label: 'Play', command: 'sound.play', params: el },
           { id: 'xsheet.cell.stop', label: 'Stop', command: 'sound.stop', params: {} },
           {

@@ -159,6 +159,18 @@ fn the_timeline_gesture_table_is_the_interpreters_both_ways() {
     let line = json!({"x": 192.0, "y": (there as f64 + 0.5) * 22.0});
     add("tracks:blockEdge", commands_of(&snow, "tracks", json!([line, at(there, 17, 0.5, &[])])));
 
+    // M8 C8.1b (design note `M8-design-sound-timeline.md` §3): the sample's Dialogue placement (frames 1-8) clicked,
+    // dragged and its end dragged.
+    let talk = fixture();
+    let dialogue = row_of(&talk, "Dialogue");
+    add("tracks:soundClip", commands_of(&talk, "tracks", json!([at(dialogue, 3, 0.5, &[])])));
+    add(
+        "tracks:soundMove",
+        commands_of(&talk, "tracks", json!([at(dialogue, 3, 0.5, &[]), at(dialogue, 6, 0.5, &[])])),
+    );
+    let end = json!({"x": 8.0 * 16.0 - 1.0, "y": (dialogue as f64 + 0.5) * 22.0});
+    add("tracks:soundTrim", commands_of(&talk, "tracks", json!([end, at(dialogue, 11, 0.5, &[])])));
+
     let seen: BTreeSet<&str> = produced.keys().copied().collect();
     let listed_rows: BTreeSet<&str> = rows.keys().map(String::as_str).collect();
     assert_eq!(seen, listed_rows, "the battery covers the table's rows");

@@ -13,7 +13,7 @@ import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xshe
 import { pasteAsNewDrawings } from '../xsheet/menus';
 import { isEffect, KEYED_EFFECTS } from '../effects/effectRow';
 import { NO_CURVE } from '../effects/particleModel';
-import { blockAt, CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
+import { blockAt, CELL_BASED, clipAt, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
 export type TimelineDialog =
@@ -574,6 +574,7 @@ export function cellMenu(
   range?: { readonly from: number; readonly to: number },
 ): TimelineMenu {
   const id = row.elementId;
+  const soundClip = clipAt(row, frame);
   const cells = { elementIds: [id], from: frame, to: frame };
   const span = range ?? { from: frame, to: frame };
   const keyChannels = KEY_CHANNELS[row.type];
@@ -752,7 +753,8 @@ export function cellMenu(
           id: 'timeline.cell.splitSound',
           label: 'Split Sound',
           command: 'sound.placement.split',
-          params: { frame },
+          // The placement under the cell (design note reviews/M8-design-sound-timeline.md §5); none: disabled.
+          params: soundClip ? { placementId: soundClip.clipId, frame } : { frame },
         },
         { id: 'timeline.cell.fitSound', label: 'Fit Sound', command: '', owner: 'M8' },
       ],

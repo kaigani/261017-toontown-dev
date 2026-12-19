@@ -588,6 +588,48 @@ impl RowBlock {
     }
 }
 
+/// A sound placement's bar (04 line 1494; M8 C8.1b, design note 5 section 1).
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RowClip {
+    /// The placement.
+    clip_id: String,
+    /// The sound asset's name.
+    file: String,
+    /// Start frame.
+    from: u32,
+    /// Stop frame.
+    to: u32,
+}
+
+impl RowClip {
+    /// The placements of a sound element by start frame; `None` for what is no sound element.
+    fn of(doc: &Document, e: &tt_model::entities::element::Element) -> Option<Vec<Self>> {
+        if *e.element_type() != ElementType::Sound {
+            return None;
+        }
+        let mut v: Vec<Self> = e
+            .placements()
+            .iter()
+            .flatten()
+            .map(|p| Self {
+                clip_id: p.id().as_str().to_owned(),
+                file: doc
+                    .project()
+                    .assets()
+                    .iter()
+                    .find(|a| a.id() == p.asset_id())
+                    .map(|a| a.name().clone())
+                    .unwrap_or_default(),
+                from: *p.start_frame(),
+                to: *p.stop_frame(),
+            })
+            .collect();
+        v.sort_by_key(|c| c.from);
+        Some(v)
+    }
+}
+
 /// Frames, both ends included.
 #[derive(Debug, Clone, Copy, Serialize, JsonSchema)]
 pub(crate) struct RowSpan {
@@ -629,9 +671,9 @@ pub(crate) struct Row {
     /// Of a particle effect: its blocks, in their order.
     #[serde(skip_serializing_if = "Option::is_none")]
     blocks: Option<Vec<RowBlock>>,
-    /// Sound clips (M8; empty until then).
+    /// Of a sound element: its placements' bars, by start frame.
     #[serde(skip_serializing_if = "Option::is_none")]
-    clips: Option<Vec<Value>>,
+    clips: Option<Vec<RowClip>>,
 }
 
 /// `timeline.rows.list` result.
@@ -820,6 +862,8 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
         if !listed {
             continue;
         }
+        let clips = RowClip::of(&doc, e);
+        budget.spend(clips.as_ref().map_or(0, Vec::len))?;
         rows.push(Row {
             element_id: q.id.as_str().to_owned(),
             name: e.name().clone(),
@@ -840,7 +884,7 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
                 RowEffect::at(frame, effects_shown, parent_hidden || !*e.visible_in_scene(), off, span)
             }),
             blocks: RowBlock::of(e),
-            clips: (*e.element_type() == ElementType::Sound).then(Vec::new),
+            clips,
         });
     }
     // A parent's child-keyframe markers: every frame a descendant has a key at (04 line 630).

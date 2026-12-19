@@ -37,7 +37,7 @@ import {
   type Zone,
 } from './geometry';
 import { rowDropRefused } from './rowDrop';
-import { TimelineGesture, type Preview } from './gesture';
+import { soundGhost, TimelineGesture, type Preview } from './gesture';
 import {
   addEffectMenu,
   addMenu,
@@ -50,6 +50,8 @@ import {
 import {
   blockAt,
   blockEdges,
+  clipAt,
+  clipSpans,
   CELL_BASED,
   cssColour,
   loopable,
@@ -785,9 +787,12 @@ export function TimelinePanel() {
     const [x, y] = [e.clientX - r.left, e.clientY - r.top];
     const row = rowAtY(y);
     const block = row && blockAt(row, frameAtX(x));
+    const clip = row && clipAt(row, frameAtX(x));
     const tip = block
       ? `${particleName(block.type)}, frames ${String(block.start)} to ${String(block.end)}`
-      : '';
+      : clip
+        ? `${clip.file}, frames ${String(clip.from)} to ${String(clip.to)}`
+        : '';
     if (el.title !== tip) el.title = tip;
     const cursor = row && SIZED.has(zoneOf(row, x, (y + scrollTop) % LAYOUT.rowHeight)) ? 'ew-resize' : '';
     if (el.style.cursor !== cursor) el.style.cursor = cursor;
@@ -801,6 +806,7 @@ export function TimelinePanel() {
       loopable(row.type),
       CELL_BASED.has(row.type) ? [] : row.keyframes.map((k) => k.frame),
       blockEdges(row),
+      clipSpans(row),
     ).zone;
   const openRowMenu = (e: React.MouseEvent<HTMLElement>, row: TimelineRow) => {
     e.preventDefault();
@@ -1341,7 +1347,13 @@ export function TimelinePanel() {
 }
 
 /** The zones whose drag makes something longer or shorter. */
-const SIZED: ReadonlySet<Zone['zone']> = new Set(['barStart', 'barEnd', 'loopHandle', 'blockEdge']);
+const SIZED: ReadonlySet<Zone['zone']> = new Set([
+  'barStart',
+  'barEnd',
+  'loopHandle',
+  'blockEdge',
+  'clipEnd',
+]);
 
 const icons = new Map<string, Path2D>();
 
@@ -1385,6 +1397,17 @@ function drawPreview(
     ctx.save();
     ctx.fillStyle = 'rgba(80, 140, 255, 0.9)';
     ctx.fillRect(xOf(v, frame) - 1, y, 2, LAYOUT.rowHeight);
+    ctx.restore();
+    return;
+  }
+  const clip = soundGhost(p);
+  if (clip) {
+    // A sound placement where the release puts it; red where the kernel will refuse the move (design note 5 §3).
+    const cw = z?.cellWidth ?? 16;
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = clip.valid ? 'rgba(80, 140, 255, 0.8)' : 'rgba(220, 60, 60, 0.8)';
+    ctx.fillRect(xOf(v, clip.from), y + 2, xOf(v, clip.to) + cw - xOf(v, clip.from), LAYOUT.rowHeight - 4);
     ctx.restore();
     return;
   }

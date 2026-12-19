@@ -29,7 +29,7 @@ def x_of(l, z, first, frame):
     return math.floor((frame - first) / per) * zoom(l, z)["cellWidth"]
 
 
-def zone(l, z, first, x, upper, bar, loopable, keys, edges=()):
+def zone(l, z, first, x, upper, bar, loopable, keys, edges=(), clips=()):
     cw = zoom(l, z)["cellWidth"]
     for k in keys:
         if abs(x - (x_of(l, z, first, k) + cw / 2)) <= l["keyframeRadius"]:
@@ -48,6 +48,14 @@ def zone(l, z, first, x, upper, bar, loopable, keys, edges=()):
                 return {"zone": "blockEdge", "frame": e}
         if xs < x < xe:
             return {"zone": "barBody"}
+    # A sound row's clips (M8 C8.1b): the end of the earliest clip within the end handle's width, then a body.
+    cw = zoom(l, z)["cellWidth"]
+    for i, (_, stop) in enumerate(clips):
+        if abs(x - (x_of(l, z, first, stop) + cw)) <= l["endHandleWidth"]:
+            return {"zone": "clipEnd", "clip": i}
+    for i, (start, stop) in enumerate(clips):
+        if x_of(l, z, first, start) <= x < x_of(l, z, first, stop) + cw:
+            return {"zone": "clipBody", "clip": i}
     return {"zone": "cell"}
 
 
@@ -70,15 +78,35 @@ def blocks(l, add):
             add(z, 1, x, False, [1, 48], False, [13], [13, 25])
 
 
+def sound(l, add):
+    """A sound row's clips (M8 C8.1b; design note 5 section 3): two clips with a gap, two that touch (the end handle of the
+    first takes the line), a one-frame clip, at three zooms; the edge pixels of each zone and the pixels beside them."""
+    for z in (0, 3, 6, 9):
+        cw = zoom(l, z)["cellWidth"]
+        for clips in ([[1, 8], [13, 20]], [[1, 8], [9, 16]], [[5, 5]]):
+            points = set()
+            for start, stop in clips:
+                xs, xe = x_of(l, z, 1, start), x_of(l, z, 1, stop) + cw
+                w = l["endHandleWidth"]
+                points.update([xs - 1, xs, xs + 1, (xs + xe) / 2, xe - w - 1, xe - w, xe, xe + w, xe + w + 1])
+            for x in sorted(points):
+                if x >= 0:
+                    add(z, 1, x, False, None, False, [], None, clips)
+
+
 def main():
     l = json.loads(LAYOUT.read_text(encoding="utf-8"))
     table = json.loads(CASES.read_text(encoding="utf-8"))
     cases = []
 
-    def add(z, first, x, upper, bar, loopable, keys, edges=None):
+    def add(z, first, x, upper, bar, loopable, keys, edges=None, clips=None):
         case = {"zoomLevel": z, "firstFrame": first, "x": x, "upper": upper, "bar": bar, "loopable": loopable,
-                "keys": keys, "zone": zone(l, z, first, x, upper, bar, loopable, keys, edges or ())}
-        cases.append({**case, "edges": edges} if edges else case)
+                "keys": keys, "zone": zone(l, z, first, x, upper, bar, loopable, keys, edges or (), clips or ())}
+        if edges:
+            case["edges"] = edges
+        if clips:
+            case["clips"] = clips
+        cases.append(case)
 
     for z in (3, 6, 9):
         cw = zoom(l, z)["cellWidth"]
@@ -103,6 +131,7 @@ def main():
         # No bar: a cell.
         add(z, 1, 40.0, False, None, False, [])
     blocks(l, add)
+    sound(l, add)
     table["zones"] = cases
     text = json.dumps(table, indent=1, ensure_ascii=True)
     CASES.write_text(text + "\n", encoding="utf-8", newline="\n")

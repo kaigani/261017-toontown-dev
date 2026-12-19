@@ -259,6 +259,28 @@ pub enum Target {
         element: String,
         frame: u32,
     },
+    /// A sound placement's bar (M8 C8.1b; design note 5 §3): its frames, and the start frames a move may reach without
+    /// meeting a neighbour.
+    #[serde(rename_all = "camelCase")]
+    SoundClip {
+        row: usize,
+        element: String,
+        placement: String,
+        start: u32,
+        stop: u32,
+        min_start: u32,
+        max_start: u32,
+    },
+    /// The end of a sound placement's bar: the stop frame a drag may reach before the next placement.
+    #[serde(rename_all = "camelCase")]
+    SoundClipEnd {
+        row: usize,
+        element: String,
+        placement: String,
+        start: u32,
+        stop: u32,
+        max_stop: u32,
+    },
     /// A cell: inside the cell selection or not.
     Cell {
         row: usize,
@@ -440,6 +462,16 @@ pub enum Zone {
     },
     /// Strictly between the bar's edges.
     BarBody,
+    /// The end of a sound row's clip (its index).
+    ClipEnd {
+        /// The clip's index in the row's clips.
+        clip: usize,
+    },
+    /// A sound row's clip elsewhere (its index).
+    ClipBody {
+        /// The clip's index in the row's clips.
+        clip: usize,
+    },
     /// Anywhere else: a cell.
     Cell,
 }
@@ -455,15 +487,18 @@ pub struct RowMarks<'a> {
     pub keys: &'a [u32],
     /// The first frames of a particle effect's blocks after its first.
     pub edges: &'a [u32],
+    /// A sound row's clips: each placement's first and last frame, by start frame.
+    pub clips: &'a [(u32, u32)],
 }
 
 /// The zone under `x` in a row (ruling E-35), in priority order, each zone including its edge pixels: a keyframe symbol
 /// (the earliest within `keyframeRadius`), the end column (`endHandleWidth`: the loop handle in the upper half of a
 /// loopable bar, else the end handle), the start handle (`startHandleWidth`), the line between two blocks, the body, a
-/// cell.
+/// sound clip's end (`endHandleWidth`, the earliest clip), a sound clip's body (from its start edge to before its end
+/// edge), a cell.
 #[must_use]
 pub fn zone_at(l: &Layout, g: &GestureLayout, x: f64, upper: bool, row: &RowMarks<'_>) -> Zone {
-    let RowMarks { bar, loopable, keys, edges } = *row;
+    let RowMarks { bar, loopable, keys, edges, clips } = *row;
     let cw = f64::from(l.zoom(g.zoom_level).cell_width);
     let radius = f64::from(l.keyframe_radius);
     if let Some(k) = keys.iter().find(|k| (x - (x_of(l, g, **k) + cw / 2.0)).abs() <= radius) {
@@ -494,7 +529,22 @@ pub fn zone_at(l: &Layout, g: &GestureLayout, x: f64, upper: bool, row: &RowMark
             return Zone::BarBody;
         }
     }
+    let end = |stop: u32| x_of(l, g, stop) + cw;
+    if let Some(i) = clips.iter().position(|(_, stop)| (x - end(*stop)).abs() <= f64::from(l.end_handle_width)) {
+        return Zone::ClipEnd { clip: i };
+    }
+    if let Some(i) = clips.iter().position(|(start, stop)| x >= x_of(l, g, *start) && x < end(*stop)) {
+        return Zone::ClipBody { clip: i };
+    }
     Zone::Cell
+}
+
+/// A sound element's placements: each one's id, first and last frame, by start frame. Empty for every other element.
+fn clips_of(doc: &Document, id: &Id) -> Vec<(Id, u32, u32)> {
+    let Some(list) = doc.element(id).and_then(|e| e.placements().as_ref()) else { return Vec::new() };
+    let mut v: Vec<(Id, u32, u32)> = list.iter().map(|p| (p.id().clone(), *p.start_frame(), *p.stop_frame())).collect();
+    v.sort_by_key(|c| c.1);
+    v
 }
 
 // ----- the press -----------------------------------------------------------------------------------------------------------
@@ -545,8 +595,11 @@ pub fn classify(doc: &Document, state: &State, g: &GestureLayout, s: &Sample) ->
             let bar = bar_of(doc, &row.id).map(|(start, end, ..)| (start, end));
             let blocks = blocks_of(doc, &row.id);
             let edges: Vec<u32> = blocks.iter().skip(1).map(|b| b.1).collect();
-            let marks = RowMarks { bar, loopable: loopable(row.ty), keys: &keys, edges: &edges };
-            match zone_at(l, g, s.x, top_half, &marks) {
+            let clips = clips_of(doc, &row.id);
+            let spans: Vec<(u32, u32)> = clips.iter().map(|c| (c.1, c.2)).collect();
+            let marks = RowMarks { bar, loopable: loopable(row.ty), keys: &keys, edges: &edges, clips: &spans };
+            let zone = zone_at(l, g, s.x, top_half, &marks);
+            match zone {
                 Zone::Keyframe { frame: k } => Target::Keyframe { row: r, element, frame: k },
                 Zone::LoopHandle => Target::LoopHandle { row: r, element },
                 Zone::BarEnd => Target::BarEnd { row: r, element },
@@ -558,6 +611,20 @@ pub fn classify(doc: &Document, state: &State, g: &GestureLayout, s: &Sample) ->
                     None => Target::BarBody { row: r, element, frame },
                 },
                 Zone::BarBody => Target::BarBody { row: r, element, frame },
+                Zone::ClipEnd { clip } | Zone::ClipBody { clip } => {
+                    let Some((id, start, stop)) = clips.get(clip).cloned() else { return Target::Nothing };
+                    let placement = id.as_str().to_owned();
+                    // The neighbours bound a move and a stop: a placement never meets another (07 §1.1).
+                    let before = clip.checked_sub(1).and_then(|i| clips.get(i)).map_or(0, |c| c.2);
+                    let after = clips.get(clip + 1).map_or(tt_audio::timing::MAX_FRAMES + 1, |c| c.1);
+                    let length = stop - start;
+                    if matches!(zone, Zone::ClipEnd { .. }) {
+                        Target::SoundClipEnd { row: r, element, placement, start, stop, max_stop: after - 1 }
+                    } else {
+                        let max_start = (after - 1).saturating_sub(length).max(before + 1);
+                        Target::SoundClip { row: r, element, placement, start, stop, min_start: before + 1, max_start }
+                    }
+                }
                 Zone::Cell => Target::Cell { row: r, element, frame, selected },
             }
         }
@@ -675,6 +742,26 @@ pub fn plan(doc: &Document, state: &State, g: &GestureLayout, samples: &[Sample]
             }
             one("element.timing.set", json!({ "elementIds": [rows[row].id.as_str()], "loops": n.min(100_000) }))
         }
+        Target::SoundClip { row, placement, .. } | Target::SoundClipEnd { row, placement, .. } if !dragged => {
+            sound_click(&rows, row, state, first, &mods, &placement, frame_at(l, g, first.x))
+        }
+        Target::SoundClip { placement, start, .. } => {
+            let to = i64::from(start) + delta;
+            // Outside the neighbours' bounds the move would meet a placement: the kernel refuses it (`sound.overlap`),
+            // as the preview shows; a move before frame 1 stops at frame 1.
+            let to = to.max(1);
+            if to == i64::from(start) {
+                return Plan::Nothing;
+            }
+            one("sound.placement.move", json!({ "placementId": placement, "startFrame": to }))
+        }
+        Target::SoundClipEnd { placement, start, stop, max_stop, .. } => {
+            let to = (i64::from(stop) + delta).min(i64::from(max_stop)).max(i64::from(start));
+            if to == i64::from(stop) {
+                return Plan::Nothing;
+            }
+            one("sound.placement.trim", json!({ "placementId": placement, "stopFrame": to }))
+        }
         Target::Keyframe { row, frame, .. } if !dragged => cell_click(state, &rows, row, frame, first, &mods, len),
         Target::Keyframe { row, frame, .. } => {
             let to = i64::from(frame) + delta;
@@ -738,6 +825,25 @@ pub fn plan(doc: &Document, state: &State, g: &GestureLayout, samples: &[Sample]
             }
         }
     }
+}
+
+/// A click on a sound clip (07 §6.2, design note 5 §3): the row's click, then the placement's frames selected as cells.
+fn sound_click(
+    rows: &[VisibleRow],
+    row: usize,
+    state: &State,
+    s: &Sample,
+    mods: &crate::timeline_layout::Modifiers,
+    placement: &str,
+    frame: u32,
+) -> Plan {
+    let mut commands = match row_click(rows, row, state, s, mods) {
+        Plan::Commands { commands } => commands,
+        _ => Vec::new(),
+    };
+    commands
+        .push(("sound.range.select".to_owned(), json!({ "placementId": placement, "mode": "whole", "frame": frame })));
+    Plan::Commands { commands }
 }
 
 /// A click on a row name (04 lines 685-686): replace and make current; extend: the rows between the current element
@@ -1522,12 +1628,18 @@ mod tests {
                 c[name].as_array().into_iter().flatten().filter_map(|k| u32::try_from(n(k)).ok()).collect()
             };
             let (keys, edges) = (list("keys"), list("edges"));
+            let clips: Vec<(u32, u32)> = c["clips"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|p| (u32::try_from(n(&p[0])).unwrap_or(1), u32::try_from(n(&p[1])).unwrap_or(1)))
+                .collect();
             let got = zone_at(
                 l,
                 &g(n(&c["zoomLevel"]), n(&c["firstFrame"])),
                 f(&c["x"]),
                 c["upper"] == true,
-                &RowMarks { bar, loopable: c["loopable"] == true, keys: &keys, edges: &edges },
+                &RowMarks { bar, loopable: c["loopable"] == true, keys: &keys, edges: &edges, clips: &clips },
             );
             assert_eq!(serde_json::to_value(got).unwrap_or_default(), c["zone"], "{c}");
         }

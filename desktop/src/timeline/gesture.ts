@@ -37,6 +37,24 @@ export interface Preview {
   readonly dragged: boolean;
 }
 
+/** The ghost of a sound placement's drag: its frames after the travel and whether the release can land there (a move
+ *  between the neighbours; an end stops at the next placement and at the start). `null` for other targets. */
+export function soundGhost(
+  p: Pick<Preview, 'target' | 'frames'>,
+): { from: number; to: number; valid: boolean } | null {
+  const t = p.target;
+  const n = (k: string) => (typeof t[k] === 'number' ? t[k] : 0);
+  if (t.kind === 'soundClip') {
+    const from = Math.max(1, n('start') + p.frames);
+    return { from, to: from + n('stop') - n('start'), valid: from >= n('minStart') && from <= n('maxStart') };
+  }
+  if (t.kind === 'soundClipEnd') {
+    const to = Math.min(Math.max(n('stop') + p.frames, n('start')), n('maxStop'));
+    return { from: n('start'), to, valid: true };
+  }
+  return null;
+}
+
 /** The travel between two samples in a surface's own units: frames and rows (the Timeline: frames across, rows down;
  *  the Exposure Sheet: frames down, columns across, as `rows`). */
 export type Measure = (

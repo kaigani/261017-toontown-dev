@@ -15065,7 +15065,14 @@
             "bar": null,
             "keyframes": [],
             "childKeyframeFrames": [],
-            "clips": []
+            "clips": [
+              {
+                "clipId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+                "file": "line1.wav",
+                "from": 1,
+                "to": 8
+              }
+            ]
           },
           {
             "elementId": "el_01K742SG1997BY67AWW1M4Q0ZJ",
@@ -15614,7 +15621,14 @@
             "bar": null,
             "keyframes": [],
             "childKeyframeFrames": [],
-            "clips": []
+            "clips": [
+              {
+                "clipId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+                "file": "line1.wav",
+                "from": 1,
+                "to": 8
+              }
+            ]
           },
           {
             "elementId": "el_01K742SG1997BY67AWW1M4Q0ZJ",
