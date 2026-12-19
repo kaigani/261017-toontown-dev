@@ -139,7 +139,8 @@ const COLOUR_PALETTE = {
 function host(project: boolean): ScriptedHost {
   return createScriptedHost({
     'app.state.get': () => ok(project ? PROJECT_STATE : NO_PROJECT_STATE),
-    // The rail with the Effect tools palette beside the drawing tools (M7 C7.2b, design note 5 §3), and the Effect
+    // The rail with the Effect and Sound tools palettes beside the drawing tools (M7 C7.2b, design note 5 §3; M8 C8.1b,
+    // design note 7), and the Effect
     // preview panel's tab beside the history's (M7 C7.3b, design note 7 §8).
     'workspace.get': () =>
       ok({
@@ -150,7 +151,11 @@ function host(project: boolean): ScriptedHost {
             d.current === 'history' ? { ...d, tabs: [...d.tabs, 'effectPreview'] } : d,
           ),
         },
-        toolPalettes: [...DEFAULT_LAYOUT.toolPalettes, { id: 'effectTools', visible: true, floating: false }],
+        toolPalettes: [
+          ...DEFAULT_LAYOUT.toolPalettes,
+          { id: 'effectTools', visible: true, floating: false },
+          { id: 'soundTools', visible: true, floating: false },
+        ],
         mainToolbar: { visible: true, items: TOOLBAR },
         fullScreen: DEFAULT_LAYOUT,
       }),

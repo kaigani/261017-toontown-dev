@@ -342,7 +342,6 @@ pub fn panel_owner(id: &str) -> Option<&'static str> {
         "drawingTools" => "M4 C4.2",
         "animationTools" => "M6 C6.1",
         "boneTools" => "M6 C6.3",
-        "soundTools" => "M8",
         _ => return None,
     })
 }

@@ -51,7 +51,7 @@ export const TOOL_PALETTES: readonly {
   { id: 'animationTools', title: 'Animation tools', owner: 'M6 C6.1' },
   { id: 'boneTools', title: 'Bone tools', owner: 'M6 C6.3' },
   { id: 'effectTools', title: 'Effect tools', owner: null },
-  { id: 'soundTools', title: 'Sound tools', owner: 'M8' },
+  { id: 'soundTools', title: 'Sound tools', owner: null },
 ];
 
 export function panelInfo(id: string): PanelInfo | undefined {

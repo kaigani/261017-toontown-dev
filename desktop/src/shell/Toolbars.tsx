@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { EffectToolButtons } from '../effects/EffectToolButtons';
+import { SoundToolButtons } from '../sound/SoundToolButtons';
 import { TOOL_PALETTES } from '../panels/catalogue';
 import { useShell, useSlice, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
@@ -484,6 +485,7 @@ export function ToolPaletteRail({ layout, fullScreen }: { layout: Layout | undef
             {p.id === 'drawingTools' && <DrawingToolButtons />}
             {p.id === 'animationTools' && <AnimationToolButtons />}
             {p.id === 'effectTools' && <EffectToolButtons />}
+            {p.id === 'soundTools' && <SoundToolButtons />}
           </div>
         );
       })}

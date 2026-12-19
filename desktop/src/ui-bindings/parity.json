@@ -9889,6 +9889,46 @@
       }
     },
     {
+      "id": "soundTools.edit",
+      "surface": "main",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {}
+    },
+    {
+      "id": "soundTools.import",
+      "surface": "main",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "soundTools.lipSync",
+      "surface": "main",
+      "commands": [
+        "lipsync.panel.open"
+      ],
+      "params": {}
+    },
+    {
+      "id": "soundTools.playback",
+      "surface": "main",
+      "commands": [
+        "sound.playback.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "soundTools.scrubbing",
+      "surface": "main",
+      "commands": [
+        "sound.scrubbing.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "tab.cameraView",
       "surface": "main",
       "commands": [
@@ -37583,6 +37623,10 @@
       "file": "desktop/src/prefs/PreferencesDialog.tsx"
     },
     {
+      "command": "lipsync.panel.open",
+      "file": "desktop/src/sound/SoundToolButtons.tsx"
+    },
+    {
       "command": "playback.state.get",
       "file": "desktop/src/panels/TransformFields.tsx"
     },
@@ -37736,6 +37780,10 @@
     },
     {
       "command": "sound.editor.open",
+      "file": "desktop/src/sound/SoundToolButtons.tsx"
+    },
+    {
+      "command": "sound.editor.open",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
     },
     {
@@ -37771,6 +37819,10 @@
       "file": "desktop/src/soundEditor/gesture.ts"
     },
     {
+      "command": "sound.import",
+      "file": "desktop/src/sound/SoundToolButtons.tsx"
+    },
+    {
       "command": "sound.placement.list",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
     },
@@ -37797,6 +37849,14 @@
     {
       "command": "sound.placement.trim",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.playback.set",
+      "file": "desktop/src/sound/SoundToolButtons.tsx"
+    },
+    {
+      "command": "sound.scrubbing.set",
+      "file": "desktop/src/sound/SoundToolButtons.tsx"
     },
     {
       "command": "timeline.currentFrame.set",
@@ -44720,6 +44780,7 @@
       "command": "lipsync.panel.open",
       "files": [
         "desktop/src/panels/elementModel.ts",
+        "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/xsheet/menus.ts"
       ]
     },
@@ -45622,6 +45683,7 @@
       "command": "sound.editor.open",
       "files": [
         "desktop/src/panels/elementModel.ts",
+        "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/menus.ts",
@@ -45687,6 +45749,7 @@
       "command": "sound.import",
       "files": [
         "desktop/src/panels/elementModel.ts",
+        "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
@@ -45742,6 +45805,7 @@
     {
       "command": "sound.playback.set",
       "files": [
+        "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -45754,6 +45818,7 @@
     {
       "command": "sound.scrubbing.set",
       "files": [
+        "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/timeline/menus.ts"
       ]
     },

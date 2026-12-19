@@ -494,6 +494,10 @@ COVERAGE: dict[str, dict] = {
                  "inPoint", "outPoint", "loops", "volume", "zoom", "scrubbing", "delete", "ok", "cancel")},
     **{f"soundEditor.contextMenu.soundEditor.{i}": {"reason": C81B}
        for i in ("fadeIn", "fadeOut", "fadeInOut", "removeEnvelope")},
+    # M8 C8.1b (design note 7): the Sound tools palette.
+    **{f"soundTools.{i}": {"reason": f"{c} {LATER}"} for i, c in (("import", "sound.import"),
+                                                                  ("lipSync", "lipsync.panel.open"))},
+    **{f"soundTools.{i}": {"reason": C81B} for i in ("edit", "playback", "scrubbing")},
     # M8 C8.1b (design note 5 section 7): 07 §5's sound panel.
     "properties.sound.edit": {"reason": C81B},
     **{f"properties.sound.{i}": {"reason": f"{c} {LATER}"}
