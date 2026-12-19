@@ -212,6 +212,8 @@ struct Rollback {
     timeline: crate::commands::timing::TimelineState,
     /// The colour editor, tint dialog and swatch names (M7 C7.1).
     colour_ui: crate::commands::colour_ui::ColourUi,
+    /// The sound switches, asset formats, recent sounds and the sound element editor's working copy (M8 C8.1a).
+    audio: crate::audio::AudioSession,
     events: usize,
 }
 
@@ -240,6 +242,7 @@ impl Rollback {
             },
             timeline: s.timeline.clone(),
             colour_ui: s.colour_ui.clone(),
+            audio: s.audio.clone(),
             events: s.events.len(),
         }
     }
@@ -248,6 +251,7 @@ impl Rollback {
         s.app = self.app;
         s.timeline = self.timeline;
         s.colour_ui = self.colour_ui;
+        s.audio = self.audio;
         s.ui = self.ui;
         s.clipboard = self.clipboard;
         s.edit_options = self.edit_options;
@@ -324,7 +328,7 @@ pub(crate) fn observe(s: &Session) -> Observed {
             }
             _ => None,
         },
-        view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
+        view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref(), s.audio.waveforms),
         editor: crate::commands::function_editor::notice(s),
         editor_selection: s.app.selections.get(crate::commands::common::EditContext::FunctionEditor.as_str()).cloned(),
         colour_palette: match (&s.project, &s.app.colour) {

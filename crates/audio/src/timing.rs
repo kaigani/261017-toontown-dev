@@ -41,19 +41,19 @@ pub fn frames_for(seconds: f64, fps: f64) -> Option<u32> {
 }
 
 impl Span {
-    /// The trimmed segment's length in seconds (`out − in`).
+    /// The trimmed segment's length in seconds (`out - in`).
     #[must_use]
     pub fn segment(&self) -> f64 {
         self.out_point - self.in_point
     }
 
-    /// Played duration: `(out − in) × loops` (07 line 73).
+    /// Played duration: `(out - in) × loops` (07 line 73).
     #[must_use]
     pub fn played(&self) -> f64 {
         self.segment() * f64::from(self.loops)
     }
 
-    /// The natural end frame `start + ⌈played × fps⌉ − 1` (07 line 74); `None` past [`MAX_FRAMES`] or for numbers
+    /// The natural end frame `start + ceil(played × fps) - 1` (07 line 74); `None` past [`MAX_FRAMES`] or for numbers
     /// that do not make a placement.
     #[must_use]
     pub fn natural_end(&self, fps: f64) -> Option<u32> {
@@ -77,7 +77,7 @@ impl Span {
         (f64::from(frame) - f64::from(self.start)) / fps
     }
 
-    /// The source time that frame `frame` starts at: `in + ((f − s)/fps mod (out − in))` (07 line 91).
+    /// The source time that frame `frame` starts at: `in + ((f - s)/fps mod (out - in))` (07 line 91).
     #[must_use]
     pub fn source_time(&self, frame: u32, fps: f64) -> f64 {
         let (_, offset) = self.loop_at(self.placement_time(frame, fps));
@@ -94,7 +94,7 @@ impl Span {
         }
         let q = (t / l + FRAME_EPS).floor();
         let offset = (t - q * l).max(0.0);
-        // q is a whole number ≥ 0 bounded by the placement's loops in practice; saturate otherwise.
+        // q is a whole number >= 0 bounded by the placement's loops in practice; saturate otherwise.
         let k = q as u64;
         (k, offset)
     }
@@ -110,7 +110,7 @@ impl Span {
     ///
     /// With one loop, or `from` on a loop boundary, one placement: the in-point advanced to the source time of `from`.
     /// Inside loop `k` of `n` with more loops to come, two: the rest of loop `k` (`in + offset … out`, one loop), then
-    /// the remaining `n − k − 1` whole loops from the first frame that starts at or after the loop boundary. That second
+    /// the remaining `n - k - 1` whole loops from the first frame that starts at or after the loop boundary. That second
     /// part is late by less than one frame unless the segment is a whole number of frames long (SI-287); the scene's
     /// last frame of audio stays at the original stop frame.
     #[must_use]
@@ -123,7 +123,13 @@ impl Span {
         if k >= self.loops {
             return None;
         }
-        let first = Span { start: from, stop: self.stop, in_point: self.in_point + offset, out_point: self.out_point, loops: 1 };
+        let first = Span {
+            start: from,
+            stop: self.stop,
+            in_point: self.in_point + offset,
+            out_point: self.out_point,
+            loops: 1,
+        };
         if offset <= 0.0 {
             let whole = Span { in_point: self.in_point, loops: self.loops - k, ..first };
             let end = whole.natural_end(fps)?;
@@ -153,7 +159,7 @@ mod tests {
 
     #[test]
     fn natural_end_counts_whole_frames_at_common_rates() {
-        // 2.5 s: 60 frames at 24, 59.94 → 60 at 23.976, 62.5 → 63 at 25, 75 at 30, 30 at 12, 150 at 60.
+        // 2.5 s: 60 frames at 24, 59.94 -> 60 at 23.976, 62.5 -> 63 at 25, 75 at 30, 30 at 12, 150 at 60.
         for (fps, frames) in [(24.0, 60), (23.976, 60), (25.0, 63), (30.0, 75), (12.0, 30), (60.0, 150), (29.97, 75)] {
             let s = span(1, 0.0, 2.5, 1, fps);
             assert_eq!(s.stop, frames, "at {fps} fps");
@@ -248,7 +254,7 @@ mod tests {
         let pieces = s.tail(5, 24.0).unwrap_or_default();
         assert_eq!(pieces.len(), 2);
         let late = s.placement_time(pieces[1].start, 24.0) - 0.9;
-        assert!(late >= 0.0 && late < 1.0 / 24.0, "late {late}");
+        assert!((0.0..1.0 / 24.0).contains(&late), "late {late}");
         assert_eq!(pieces[1].stop, s.stop);
     }
 

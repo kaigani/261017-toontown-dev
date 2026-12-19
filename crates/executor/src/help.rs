@@ -276,6 +276,14 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ("fx.presetNameExists", "Another preset of this effect type has that name."),
     ("fx.presetFileInvalid", "The file is not a preset file this version can read; details say where it fails."),
     ("fx.optionRequiresRestart", "The option applies when the application starts again."),
+    // M8 C8.1a: sound placements and the sound element editor (07 §15).
+    ("sound.notSoundElement", "The element is not a sound element."),
+    ("sound.placementNotFound", "There is no such sound placement; details name the reference."),
+    ("sound.outOfRange", "A value is outside what the placement allows; details give the allowed range."),
+    ("sound.overlap", "Placements of one sound element cannot overlap; details name the placements in the way."),
+    ("sound.assetMissing", "The sound file is missing or unreadable; relink it. Its placements keep their timing."),
+    ("sound.editorNotOpen", "The sound element editor is not open."),
+    ("sound.editorDirty", "The sound element editor holds edits of another element: close it with OK or Cancel first."),
 ];
 
 fn not_found(code: &str, what: &str, id: &str, pointer: &str) -> CommandError {

@@ -342,7 +342,7 @@ pub(crate) fn settle_timeline(
         s.emit("timeline.playbackRange.changed", json!({ "mode": mode, "start": start, "end": end }));
         s.emit("playback.range.changed", json!({ "sceneId": sc.as_str(), "mode": mode, "start": start, "end": end }));
     }
-    let view = super::timeline::view_notice(&s.timeline, scene.as_ref());
+    let view = super::timeline::view_notice(&s.timeline, scene.as_ref(), s.audio.waveforms);
     if &view != view_before {
         s.emit("shell.timelineView", view);
     }

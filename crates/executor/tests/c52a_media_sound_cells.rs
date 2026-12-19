@@ -8,8 +8,8 @@
 //!
 //! **Sound (B).** A sound column's cells are its placements (10 §4.14). Insert cells and insert blank move the
 //! placements at or after the insertion later, delete blank moves the following ones earlier (a lip-sync track's
-//! `producedFor.stopFrame` with them); an insertion strictly inside a placement would split the sound, which needs 07's
-//! placement timing: refused with owner M8 C8.1 (SI-219), and not offered.
+//! `producedFor.stopFrame` with them); an insertion strictly inside a placement splits it there and moves the second
+//! part later, its in-point advanced (07 §7.2; M8 C8.1a closed SI-219, which refused it with owner M8 C8.1).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
 
 mod common;
@@ -177,19 +177,33 @@ fn insert_blank_insert_cells_and_delete_blank_move_a_sound_columns_placements() 
 }
 
 #[test]
-fn an_insertion_inside_a_sound_is_refused_with_its_owner_and_not_offered() {
-    let h = fixture();
-    for (command, params) in [
-        ("cell.blank.add", json!({ "elementIds": [SOUND], "frame": 4 })),
-        ("cell.range.add", json!({ "elementIds": [SOUND], "frame": 3, "count": 2 })),
+fn an_insertion_inside_a_sound_splits_it_and_is_offered() {
+    // 07 §7.2: "A placement spanning the insertion point is split there and its second part moves later (its in-point
+    // is advanced accordingly)." M8 C8.1a; before it this was refused with owner M8 C8.1 (SI-219).
+    let rate = ok(&fixture(), "doc.object.get", json!({ "ref": "project" }))["object"]["frameRate"].as_f64().unwrap();
+    for (command, params, at, n) in [
+        ("cell.blank.add", json!({ "elementIds": [SOUND], "frame": 4 }), 4u64, 1u64),
+        ("cell.range.add", json!({ "elementIds": [SOUND], "frame": 3, "count": 2 }), 4, 2),
     ] {
-        let e = err(&h, command, params.clone());
-        assert_eq!(e.code, "cell.notApplicable", "{command}");
-        assert_eq!((e.details["reason"].as_str(), e.details["owner"].as_str()), (Some("splitsSound"), Some("M8 C8.1")));
-        assert_eq!(e.details["specIssue"], "SI-219");
+        let h = fixture();
         let m: Map<String, Value> = params.as_object().unwrap().clone();
         let a = h.availability(vec![(command.to_owned(), m)]).unwrap().remove(0);
-        assert!(!a.enabled, "{command}: offered though refused");
+        assert!(a.enabled, "{command}: not offered");
+        let before = ok(&h, "doc.object.get", json!({ "ref": SOUND, "depth": -1 }))["object"]["placements"][0].clone();
+        ok(&h, command, params);
+        let ps = ok(&h, "doc.object.get", json!({ "ref": SOUND, "depth": -1 }))["object"]["placements"]
+            .as_array()
+            .unwrap()
+            .clone();
+        assert_eq!(ps.len(), 2, "{command}");
+        let frames = |p: &Value| (p["startFrame"].as_u64().unwrap(), p["stopFrame"].as_u64().unwrap());
+        assert_eq!(frames(&ps[0]), (1, at - 1), "{command}: the head keeps the frames before the insertion");
+        assert_eq!(frames(&ps[1]), (at + n, 8 + n), "{command}: the tail moves later by the inserted count");
+        assert_eq!(ps[0]["id"], before["id"], "the head keeps the placement's id");
+        let advanced = ps[1]["inPoint"].as_f64().unwrap() - before["inPoint"].as_f64().unwrap();
+        assert!((advanced - (at - 1) as f64 / rate).abs() < 1e-9, "{command}: in-point advanced by {advanced}");
+        assert_eq!(ps[1]["outPoint"], before["outPoint"]);
+        ok(&h, "edit.undo", json!({}));
+        assert_eq!(placement(&h), (1, 8, 8), "{command}: undo joins it again");
     }
-    assert_eq!(placement(&h), (1, 8, 8));
 }

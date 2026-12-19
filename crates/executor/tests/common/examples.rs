@@ -250,6 +250,10 @@ pub fn clipboard_for(h: &ExecutorHandle, id: &str) {
             json!({ "skeletonId": "scene:\"Intro\"/element:\"Rig\"", "elementIds": ["scene:\"Intro\"/element:\"Bob\""] }),
         );
     }
+    // M8 C8.1a: the sound element editor's close and state examples act on an editor open on `Dialogue`.
+    if matches!(id, "sound.editor.close" | "sound.editor.state.set") {
+        ok(h, "sound.editor.open", json!({ "elementId": "scene:\"Intro\"/element:\"Dialogue\"" }));
+    }
     if id == "anim.camera.delete" {
         // A scene keeps at least one camera (05 §12.1): the example deletes a second one.
         ok(h, "anim.camera.create", json!({ "name": "Wide" }));

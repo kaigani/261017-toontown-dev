@@ -56,10 +56,85 @@
       "section": "09 §11.2 (Command table)",
       "location": "File > Export > Image Sequence"
     },
+    "sound.editor.close": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.1 (Purpose, access and commit model)",
+      "location": "The sound element editor: OK and Cancel"
+    },
+    "sound.editor.state.set": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.2 (Element panel), §9.4 (Zoom and scrubbing)",
+      "location": "The sound element editor: ruler, placements, zoom, scrubbing and loop controls"
+    },
+    "sound.element.streamed.set": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.2 (Element panel)",
+      "location": "The sound element editor: Streamed"
+    },
+    "sound.envelope.clear": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.5 (Volume, envelope and fades)",
+      "location": "The sound element editor's waveform context menu: Remove Envelope"
+    },
+    "sound.envelope.point.add": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.5 (Volume, envelope and fades)",
+      "location": "The sound element editor: click on the envelope line"
+    },
+    "sound.envelope.point.move": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.5 (Volume, envelope and fades)",
+      "location": "The sound element editor: drag an envelope point"
+    },
+    "sound.envelope.point.remove": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.5 (Volume, envelope and fades)",
+      "location": "The sound element editor: drag a point out, or Delete with it selected"
+    },
+    "sound.fade.apply": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.5 (Volume, envelope and fades)",
+      "location": "The sound element editor's waveform context menu: Fade In, Fade Out, Fade In and Out"
+    },
+    "sound.placement.move": {
+      "owner": "M8 C8.1",
+      "section": "07 §6.2 (Interaction), §9.2 (Element panel)",
+      "location": "Timeline: drag a sound bar; the sound element editor: drag a placement"
+    },
+    "sound.placement.set": {
+      "owner": "M8 C8.1",
+      "section": "07 §9.2 (Element panel), §9.3 (Current-sound panel)",
+      "location": "The sound element editor's fields: start and stop frame, in and out time, loops, volume"
+    },
+    "sound.placement.trim": {
+      "owner": "M8 C8.1",
+      "section": "07 §6.2 (Interaction), §9.3 (Current-sound panel)",
+      "location": "Timeline: drag a sound bar's end; the sound element editor: in, out and stop handles"
+    },
+    "sound.range.delete": {
+      "owner": "M8 C8.1",
+      "section": "07 §7.2 (Sound column cell commands)",
+      "location": "Exposure Sheet sound cell context menu: Delete, Cut"
+    },
+    "sound.range.select": {
+      "owner": "M8 C8.1",
+      "section": "07 §7.2 (Sound column cell commands)",
+      "location": "Exposure Sheet sound cell context menu: Select Whole Sound, Select from Start, Select to End"
+    },
+    "sound.recent.list": {
+      "owner": "M8 C8.1",
+      "section": "07 §4.1 (Entry points), §7.3 (Lip-sync mode cell commands)",
+      "location": "Exposure Sheet lip-sync cell context menu: Import Sound, recent sounds submenu"
+    },
+    "sound.waveforms.set": {
+      "owner": "M8 C8.1",
+      "section": "07 §8.1 (Sound toggles)",
+      "location": "View menu and the Timeline and Exposure Sheet sound contexts: Sound Waveforms"
+    },
     "timeline.soundWaveforms.set": {
       "owner": "M8 C8.1",
       "section": "04 §11.11 (Sound rows)",
-      "location": "Timeline row and ruler context: Sound Waveforms (ruling E-9: shown with its owner until sound rows exist)"
+      "location": "Timeline row and ruler context: Sound Waveforms (one state with sound.waveforms.set)"
     }
   }
 }

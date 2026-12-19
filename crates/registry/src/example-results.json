@@ -13968,6 +13968,507 @@
       "varies": []
     }
   ],
+  "sound.editor.close": [
+    {
+      "title": "Discard the editor's edits",
+      "result": {
+        "committed": false
+      },
+      "varies": []
+    }
+  ],
+  "sound.editor.open": [
+    {
+      "title": "Edit Dialogue",
+      "result": {
+        "editorId": "sound-editor-1"
+      },
+      "varies": []
+    }
+  ],
+  "sound.editor.state.get": [
+    {
+      "title": "The editor's state",
+      "result": {
+        "open": false,
+        "elementId": null,
+        "selectedPlacementId": null,
+        "currentFrame": null,
+        "zoom": null,
+        "scrubbing": null,
+        "loop": null,
+        "dirty": false
+      },
+      "varies": []
+    }
+  ],
+  "sound.editor.state.set": [
+    {
+      "title": "Go to frame 12 in the editor",
+      "result": {
+        "open": true,
+        "elementId": "el_01K742SG18FWWKH14N0RFB0V71",
+        "selectedPlacementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+        "currentFrame": 12,
+        "zoom": 50,
+        "scrubbing": false,
+        "loop": false,
+        "dirty": false
+      },
+      "varies": []
+    }
+  ],
+  "sound.element.streamed.set": [
+    {
+      "title": "Mark Dialogue for streamed export",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "sound.envelope.clear": [
+    {
+      "title": "Unity gain again",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "sound.envelope.get": [
+    {
+      "title": "Dialogue's first placement's envelope",
+      "result": {
+        "points": [
+          {
+            "time": 0.0,
+            "left": 0.0,
+            "right": 0.0
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "varies": [
+        "/points/0/time",
+        "/points/1/time"
+      ]
+    }
+  ],
+  "sound.envelope.point.add": [
+    {
+      "title": "Add a point at one second",
+      "result": {
+        "index": 2,
+        "points": [
+          {
+            "time": 0.0,
+            "left": 0.0,
+            "right": 0.0
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "time": 1.0,
+            "left": 0.5,
+            "right": 0.5
+          }
+        ]
+      },
+      "varies": [
+        "/points/0/time",
+        "/points/1/time",
+        "/points/2/time"
+      ]
+    }
+  ],
+  "sound.envelope.point.move": [
+    {
+      "title": "Lower the first point to a quarter",
+      "result": {
+        "points": [
+          {
+            "time": 0.0,
+            "left": 0.25,
+            "right": 0.25
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "varies": [
+        "/points/0/time",
+        "/points/1/time"
+      ]
+    }
+  ],
+  "sound.envelope.point.remove": [
+    {
+      "title": "Remove the first point",
+      "result": {
+        "points": [
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "varies": [
+        "/points/0/time"
+      ]
+    }
+  ],
+  "sound.envelope.set": [
+    {
+      "title": "Fade Dialogue's first placement in over half a second",
+      "result": {
+        "points": [
+          {
+            "time": 0.0,
+            "left": 0.0,
+            "right": 0.0
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "varies": [
+        "/points/0/time",
+        "/points/1/time"
+      ]
+    }
+  ],
+  "sound.fade.apply": [
+    {
+      "title": "Fade in and out by half a second",
+      "result": {
+        "points": [
+          {
+            "time": 0.0,
+            "left": 0.0,
+            "right": 0.0
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "time": 2.0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "time": 2.5,
+            "left": 0.0,
+            "right": 0.0
+          }
+        ]
+      },
+      "varies": [
+        "/points/0/time",
+        "/points/1/time",
+        "/points/2/time",
+        "/points/3/time"
+      ]
+    }
+  ],
+  "sound.placement.get": [
+    {
+      "title": "The first placement of Dialogue",
+      "result": {
+        "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+        "elementId": "el_01K742SG18FWWKH14N0RFB0V71",
+        "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+        "assetName": "line1.wav",
+        "startFrame": 1,
+        "stopFrame": 8,
+        "naturalEndFrame": 60,
+        "inPoint": 0.0,
+        "outPoint": 2.5,
+        "loops": 1,
+        "volume": -3,
+        "envelope": [
+          {
+            "time": 0.0,
+            "left": 0.0,
+            "right": 0.0
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "durationSec": 2.5,
+        "hasLipSync": true,
+        "lipSyncStale": false,
+        "missing": true
+      },
+      "varies": [
+        "/envelope/0/time",
+        "/envelope/1/time"
+      ]
+    }
+  ],
+  "sound.placement.list": [
+    {
+      "title": "Every placement of the current scene",
+      "result": {
+        "placements": [
+          {
+            "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+            "elementId": "el_01K742SG18FWWKH14N0RFB0V71",
+            "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+            "assetName": "line1.wav",
+            "startFrame": 1,
+            "stopFrame": 8,
+            "naturalEndFrame": 60,
+            "inPoint": 0.0,
+            "outPoint": 2.5,
+            "loops": 1,
+            "volume": -3,
+            "envelope": [
+              {
+                "time": 0.0,
+                "left": 0.0,
+                "right": 0.0
+              },
+              {
+                "time": 0.5,
+                "left": 1.0,
+                "right": 1.0
+              }
+            ],
+            "durationSec": 2.5,
+            "hasLipSync": true,
+            "lipSyncStale": false,
+            "missing": true
+          }
+        ]
+      },
+      "varies": [
+        "/placements/0/envelope/0/time",
+        "/placements/0/envelope/1/time"
+      ]
+    },
+    {
+      "title": "The placements of Dialogue",
+      "result": {
+        "placements": [
+          {
+            "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+            "elementId": "el_01K742SG18FWWKH14N0RFB0V71",
+            "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+            "assetName": "line1.wav",
+            "startFrame": 1,
+            "stopFrame": 8,
+            "naturalEndFrame": 60,
+            "inPoint": 0.0,
+            "outPoint": 2.5,
+            "loops": 1,
+            "volume": -3,
+            "envelope": [
+              {
+                "time": 0.0,
+                "left": 0.0,
+                "right": 0.0
+              },
+              {
+                "time": 0.5,
+                "left": 1.0,
+                "right": 1.0
+              }
+            ],
+            "durationSec": 2.5,
+            "hasLipSync": true,
+            "lipSyncStale": false,
+            "missing": true
+          }
+        ]
+      },
+      "varies": [
+        "/placements/0/envelope/0/time",
+        "/placements/0/envelope/1/time"
+      ]
+    }
+  ],
+  "sound.placement.move": [
+    {
+      "title": "Start the first placement of Dialogue at frame 13",
+      "result": {
+        "startFrame": 13,
+        "stopFrame": 20
+      },
+      "varies": []
+    }
+  ],
+  "sound.placement.remove": [
+    {
+      "title": "Remove Dialogue's first placement",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "sound.placement.set": [
+    {
+      "title": "Loop Dialogue's first placement twice at a lower level",
+      "result": {
+        "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+        "elementId": "el_01K742SG18FWWKH14N0RFB0V71",
+        "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+        "assetName": "line1.wav",
+        "startFrame": 1,
+        "stopFrame": 8,
+        "naturalEndFrame": 120,
+        "inPoint": 0.0,
+        "outPoint": 2.5,
+        "loops": 2,
+        "volume": -20,
+        "envelope": [
+          {
+            "time": 0.0,
+            "left": 0.0,
+            "right": 0.0
+          },
+          {
+            "time": 0.5,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "durationSec": 5.0,
+        "hasLipSync": true,
+        "lipSyncStale": true,
+        "missing": true
+      },
+      "varies": [
+        "/envelope/0/time",
+        "/envelope/1/time"
+      ]
+    }
+  ],
+  "sound.placement.split": [
+    {
+      "title": "Split Dialogue's first placement at frame 5",
+      "result": {
+        "firstPlacementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+        "secondPlacementId": "pl_01K7JJN800RXHD55052GG3NDRM"
+      },
+      "varies": []
+    }
+  ],
+  "sound.placement.trim": [
+    {
+      "title": "Skip the first quarter second of Dialogue's first placement",
+      "result": {
+        "inPoint": 0.25,
+        "outPoint": 2.5,
+        "startFrame": 1,
+        "stopFrame": 8,
+        "naturalEndFrame": 54,
+        "clamped": false
+      },
+      "varies": []
+    },
+    {
+      "title": "Cut it after frame 6",
+      "result": {
+        "inPoint": 0.0,
+        "outPoint": 2.5,
+        "startFrame": 1,
+        "stopFrame": 6,
+        "naturalEndFrame": 60,
+        "clamped": false
+      },
+      "varies": []
+    }
+  ],
+  "sound.playback.set": [
+    {
+      "title": "Play silently",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
+  "sound.range.delete": [
+    {
+      "title": "Empty frames 3 to 4 of Dialogue",
+      "result": {
+        "removedPlacementIds": [],
+        "createdPlacementIds": [
+          "pl_01K7JJN800RXHD55052GG3NDRM"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "sound.range.select": [
+    {
+      "title": "Select the whole first placement of Dialogue",
+      "result": {
+        "elementId": "el_01K742SG18FWWKH14N0RFB0V71",
+        "startFrame": 1,
+        "endFrame": 8
+      },
+      "varies": []
+    }
+  ],
+  "sound.recent.list": [
+    {
+      "title": "The last ten",
+      "result": {
+        "items": []
+      },
+      "varies": []
+    }
+  ],
+  "sound.scrubbing.set": [
+    {
+      "title": "Hear each frame while scrubbing",
+      "result": {
+        "enabled": true,
+        "effective": true
+      },
+      "varies": []
+    }
+  ],
+  "sound.settings.get": [
+    {
+      "title": "The switches and the device",
+      "result": {
+        "playback": true,
+        "scrubbing": false,
+        "waveforms": true,
+        "deviceAvailable": false,
+        "outputDevice": null
+      },
+      "varies": []
+    }
+  ],
+  "sound.waveforms.set": [
+    {
+      "title": "Solid bars",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
   "timeline.backgroundColour.set": [
     {
       "title": "A dark grey Timeline",

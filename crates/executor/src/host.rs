@@ -423,7 +423,10 @@ fn toggle_fill(
             let t = &s.timeline;
             ("visible", !t.parameter_rows.get(id).copied().unwrap_or(!t.parameter_rows_hidden))
         }
-        "timeline.soundWaveforms.set" => ("enabled", s.timeline.waveforms_off),
+        "timeline.soundWaveforms.set" | "sound.waveforms.set" => ("enabled", !s.audio.waveforms),
+        // The Play menu's sound switches (07 §8.1; M8 C8.1a).
+        "sound.playback.set" => ("enabled", !s.audio.playback),
+        "sound.scrubbing.set" => ("enabled", !s.audio.scrubbing),
         // The scene views' display options, peg-only mode and snap last keyframe (05 §4, §6.1, §6.5; M6 C6.1).
         "anim.display.allPegs.set" => ("enabled", !ui.drawing().staging.all_pegs),
         // Effects in Views (05 line 376; 06 §2.9): one state with `anim.display.get`'s `effects` (SI-226, F-44).

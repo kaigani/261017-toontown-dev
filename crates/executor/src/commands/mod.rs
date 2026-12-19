@@ -82,6 +82,8 @@ pub(crate) mod render;
 pub(crate) mod render_list;
 pub(crate) mod render_skin;
 pub(crate) mod render_tree;
+pub(crate) mod sound;
+pub(crate) mod sound_model;
 pub(crate) mod timeline;
 pub(crate) mod timing;
 pub(crate) mod tool;
@@ -703,4 +705,32 @@ pub(crate) static ALL: &[&Command] = &[
     &xsheet::XSHEET_EXPOSURES_SET,
     &xsheet::XSHEET_LIGHT_TABLE_LIST,
     &xsheet::XSHEET_LIGHT_TABLE_CHANGED,
+    // sound placements, envelopes, switches and the sound element editor (M8 C8.1a)
+    &sound::SOUND_PLACEMENT_LIST,
+    &sound::SOUND_PLACEMENT_GET,
+    &sound::SOUND_PLACEMENT_MOVE,
+    &sound::SOUND_PLACEMENT_TRIM,
+    &sound::SOUND_PLACEMENT_SET,
+    &sound::SOUND_PLACEMENT_SPLIT,
+    &sound::SOUND_PLACEMENT_REMOVE,
+    &sound::SOUND_RANGE_DELETE,
+    &sound::SOUND_RANGE_SELECT,
+    &sound::SOUND_ENVELOPE_GET,
+    &sound::SOUND_ENVELOPE_SET,
+    &sound::SOUND_ENVELOPE_POINT_ADD,
+    &sound::SOUND_ENVELOPE_POINT_MOVE,
+    &sound::SOUND_ENVELOPE_POINT_REMOVE,
+    &sound::SOUND_ENVELOPE_CLEAR,
+    &sound::SOUND_FADE_APPLY,
+    &sound::SOUND_ELEMENT_STREAMED_SET,
+    &sound::SOUND_PLAYBACK_SET,
+    &sound::SOUND_SCRUBBING_SET,
+    &sound::SOUND_WAVEFORMS_SET,
+    &sound::SOUND_SETTINGS_GET,
+    &sound::SOUND_RECENT_LIST,
+    &sound::SOUND_EDITOR_OPEN,
+    &sound::SOUND_EDITOR_CLOSE,
+    &sound::SOUND_EDITOR_STATE_GET,
+    &sound::SOUND_EDITOR_STATE_SET,
+    &sound::SOUND_ELEMENT_CHANGED,
 ];

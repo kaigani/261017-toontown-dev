@@ -11,8 +11,8 @@ use tt_registry::{Kind, Scope, Status, declared_sample, declared_schema, owner_o
 #[test]
 fn declarations_follow_the_current_spec_columns() {
     // A floor against an empty table: the count falls as checkpoints implement declared commands (599 after M2 C2.4,
-    // 412 after M4, 383 after M5 C5.1a, 280 after M7 C7.1a).
-    assert!(DECLARED.len() > 200, "{}", DECLARED.len());
+    // 412 after M4, 383 after M5 C5.1a, 280 after M7 C7.1a, 192 after M8 C8.1a).
+    assert!(DECLARED.len() > 120, "{}", DECLARED.len());
     for (i, c) in DECLARED.iter().enumerate() {
         let spec =
             INVENTORY.iter().find(|e| e.id == c.decl.id).unwrap_or_else(|| panic!("{} not in spec A", c.decl.id));
@@ -197,8 +197,8 @@ fn generated_schemas_reject_every_mutated_leaf_and_unknown_member() {
     }
     println!("mutated leaves {}, unknown members {}, model-typed parts {}", checked.0, checked.1, checked.2);
     // The floors fall as later checkpoints implement stubs (M6 C6.3a: 2722 leaves, 968 unknown members; M7
-    // C7.2a: 2214 and 741).
-    assert!(checked.0 > 1800 && checked.1 > 600, "{checked:?}");
+    // C7.2a: 2214 and 741; M8 C8.1a: 1816 and 572).
+    assert!(checked.0 > 1000 && checked.1 > 300, "{checked:?}");
 }
 
 /// Every placeholder (a position the owning section leaves undefined) is strict and belongs to a recorded spec issue.

@@ -1038,10 +1038,11 @@ pub(crate) fn timeline_single_cell_selection_set(cx: &mut Cx, p: Enabled) -> Res
     scopes = [ui],
     needs_project,
     example(title = "Solid bars for sound rows", params = r#"{"enabled": false}"#),
-    gui = "Timeline row and ruler context: Sound Waveforms (shown with its owner M8 until sound rows exist; ruling E-9)",
+    gui = "Timeline row and ruler context: Sound Waveforms (M8 C8.1b; one state with sound.waveforms.set, E-4)",
 )]
 pub(crate) fn timeline_sound_waveforms_set(cx: &mut Cx, p: Enabled) -> Result<Enabled, CommandError> {
-    cx.session_mut().timeline.waveforms_off = !p.enabled;
+    // One per-user state with `sound.waveforms.set` (07 §8.1 Waveform Display; M8 C8.1a).
+    super::sound::set_waveforms(cx, p.enabled);
     Ok(p)
 }
 
@@ -1225,14 +1226,14 @@ pub(crate) fn timeline_view_set(cx: &mut Cx, p: ViewSetParams) -> Result<ViewRes
 
 /// The host-only notice of the Timeline's view state (`shell.timelineView`; SI-210): what `timeline.view.set {}`
 /// answers, plus the display toggles. Never sent to an MCP client.
-pub(crate) fn view_notice(t: &super::timing::TimelineState, scene: Option<&Id>) -> Value {
+pub(crate) fn view_notice(t: &super::timing::TimelineState, scene: Option<&Id>, waveforms: bool) -> Value {
     let view = scene.map(|s| view_of(t, s));
     json!({
         "sceneId": scene.map(Id::as_str),
         "view": view,
         "revealElementId": t.reveal,
         "revealCount": t.reveal_count,
-        "soundWaveforms": !t.waveforms_off,
+        "soundWaveforms": waveforms,
         "effectParameterRowsHidden": t.parameter_rows_hidden,
         "effectParameterRows": t.parameter_rows,
     })

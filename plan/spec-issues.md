@@ -296,13 +296,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 
 - **Resolved:** no placeholder remains in `print.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
-## SI-038 — `sound.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
+## SI-038 — `sound.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
-- **Section:** 07 and spec A (`sound.*` command rows).
-- **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `sound.scrubbing.set` `/result/effective`: a member whose type is not stated (`effective`)
-- **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
-- **Question:** define these shapes in the owning section (field names and types).
+- **Resolved:** no placeholder remains in `sound.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
 ## SI-039 — `storyline.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
 
@@ -3534,6 +3530,42 @@ snow and eruptions too (sparks, driven snow). *Tumbling*: a turn and a spin by c
 (petals, leaves, confetti). *Rising*: slowed by the air and then rising, growing and thinning in an eruption (smoke). A person's own drawings fly as the type
 has it. Nothing of it is a parameter or in a command's answer.
 **Alternative:** a block parameter for it, which spec A would have to declare; a person could then choose it for drawings of their own.
+
+## SI-282 — Bounds and setting names 07 leaves open (M8 C8.1a; interim)
+
+07 §2.2 bounds a sound by a size warning (D1) and names no hard limits; 07 §8.1 makes three switches per-user and 01
+§7.3 has no key for them. F-127 asks every count a person or an agent can grow to have a bound.
+
+**Interim:** at most 10,000 placements in one sound element, 10,000 loops of one placement and 1,000 envelope points
+of one placement (refused with `sound.outOfRange` and the allowed range); frames 1 to 1,000,000 as the scene's other
+frame parameters. The decode bounds are design note 1's (`reviews/M8-design-audio-engine.md` §5). The switches are
+saved under `sound.playback`, `sound.scrubbing` and `sound.waveforms` with the other last-used values; `timeline.soundWaveforms.set`
+and `sound.waveforms.set` are one state (E-4).
+**Alternative:** limits and keys the user names in 07 and 01.
+
+## SI-287 — A split inside one of several loops (M8 C8.1a; interim)
+
+07 §1.2 gives a placement one in-point, one out-point and a loop count; 07 §7.2 and `sound.placement.split` cut a
+placement in two. When a placement loops and the cut falls inside a loop other than the last, the part after the cut
+is the rest of that loop and then whole loops, which one placement cannot hold. When the kept segment is not a whole
+number of frames, the whole loops cannot start on the exact sample where the earlier loop ended either.
+
+**Interim:** the part after the cut is two placements: the rest of the loop the cut falls in, then the remaining loops
+from the next frame on (late by less than one frame). `sound.placement.split` answers the second as `alsoCreated`;
+`sound.range.delete` lists both in `createdPlacementIds`. A cut on a loop boundary or in a placement of one loop makes
+one placement.
+**Alternative:** a placement with a start offset into its first loop (a new field in 10 §4.14).
+
+## SI-288 — The sound element editor and a second element (M8 C8.1a; interim)
+
+07 §9.1 commits the editor's edits at OK and discards them at Cancel, and lets it be opened from many places; it does
+not say what opening it on another element does while it holds edits.
+
+**Interim:** opening on the same element answers the same editor; opening on another drops a clean copy and refuses a
+dirty one with `sound.editorDirty` carrying `needs_confirmation {reason: "sound.editorDirty"}`, so the window asks
+whether to commit or discard first (`sound.editor.close {commit}`). While open, the sound commands on that element
+read and edit the working copy, and `sound.editor.close {commit: true}` stages it as one Edit Sound step.
+**Alternative:** a second editor per element.
 
 ## Spec A additions proposed by M4, for the user
 

@@ -9223,173 +9223,173 @@ export const COMMAND_INDEX = {
   },
   "sound.editor.close": {
     kind: "action",
-    label: "Close the editor, committing all its edits as one *Edit Sound* step or discardin",
+    label: "Close sound editor",
     summary: "Close the editor, committing all its edits as one *Edit Sound* step or discarding them",
     params: "sound.editor.close.params",
     result: "sound.editor.close.result",
     examples: [
       {
-        commit: true,
+        commit: false,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.editor.open": {
     kind: "ui",
-    label: "Open the sound element editor on an element",
+    label: "Edit sound",
     summary: "Open the sound element editor on an element",
     params: "sound.editor.open.params",
     result: "sound.editor.open.result",
     examples: [
       {
-        elementId: "scene:#1",
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.editor.state.get": {
     kind: "query",
-    label: "Editor state",
+    label: "Sound editor state",
     summary: "Editor state",
     params: "sound.editor.state.get.params",
     result: "sound.editor.state.get.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
   },
   "sound.editor.state.set": {
     kind: "ui",
-    label: "Set editor current frame, selection, zoom, scrubbing, loop",
+    label: "Set sound editor state",
     summary: "Set editor current frame, selection, zoom, scrubbing, loop",
     params: "sound.editor.state.set.params",
     result: "sound.editor.state.set.result",
     examples: [
-      {},
+      {
+        currentFrame: 12,
+      },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.element.changed": {
     kind: "event",
-    label: "Placements, envelope or flags of a sound element changed",
+    label: "Sound element changed",
     summary: "Placements, envelope or flags of a sound element changed",
     params: "sound.element.changed.params",
     result: "sound.element.changed.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
     event: true,
   },
   "sound.element.streamed.set": {
     kind: "toggle",
-    label: "Mark a sound element for streamed SWF export",
+    label: "Streamed sound",
     summary: "Mark a sound element for streamed SWF export",
     params: "sound.element.streamed.set.params",
     result: "sound.element.streamed.set.result",
     examples: [
       {
-        elementId: "scene:#1",
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
         enabled: true,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.envelope.clear": {
     kind: "action",
-    label: "Remove the envelope",
+    label: "Remove envelope",
     summary: "Remove the envelope (unity gain)",
     params: "sound.envelope.clear.params",
     result: "sound.envelope.clear.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.envelope.get": {
     kind: "query",
-    label: "Read a placement's envelope",
+    label: "Get a sound envelope",
     summary: "Read a placement's envelope",
     params: "sound.envelope.get.params",
     result: "sound.envelope.get.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.envelope.point.add": {
     kind: "action",
-    label: "Add one envelope point",
+    label: "Add envelope point",
     summary: "Add one envelope point",
     params: "sound.envelope.point.add.params",
     result: "sound.envelope.point.add.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
         time: 1,
+        level: 0.5,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.envelope.point.move": {
     kind: "action",
-    label: "Move/re-level one envelope point",
+    label: "Move envelope point",
     summary: "Move/re-level one envelope point (time clamped between neighbours)",
     params: "sound.envelope.point.move.params",
     result: "sound.envelope.point.move.result",
     examples: [
       {
-        placementId: "scene:#1",
-        index: 1,
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        index: 0,
+        level: 0.25,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.envelope.point.remove": {
     kind: "action",
-    label: "Remove one envelope point",
+    label: "Remove envelope point",
     summary: "Remove one envelope point",
     params: "sound.envelope.point.remove.params",
     result: "sound.envelope.point.remove.result",
     examples: [
       {
-        placementId: "scene:#1",
-        index: 1,
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        index: 0,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.envelope.set": {
     kind: "action",
-    label: "Replace the whole envelope",
+    label: "Set sound envelope",
     summary: "Replace the whole envelope",
     params: "sound.envelope.set.params",
     result: "sound.envelope.set.result",
     examples: [
       {
-        placementId: "scene:#1",
-        points: [],
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        points: [
+          {
+            time: 0,
+            level: 0,
+          },
+          {
+            time: 0.5,
+            level: 1,
+          },
+        ],
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.fade.apply": {
     kind: "action",
-    label: "Apply a fade preset",
+    label: "Apply fade",
     summary: "Apply a fade preset",
     params: "sound.fade.apply.params",
     result: "sound.fade.apply.result",
     examples: [
       {
-        placementId: "scene:#1",
-        type: "in",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        type: "inOut",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.import": {
     kind: "action",
@@ -9420,94 +9420,97 @@ export const COMMAND_INDEX = {
   },
   "sound.placement.get": {
     kind: "query",
-    label: "Full parameters of one placement",
+    label: "Get a sound placement",
     summary: "Full parameters of one placement",
     params: "sound.placement.get.params",
     result: "sound.placement.get.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.list": {
     kind: "query",
-    label: "List placements of an element or a scene",
+    label: "List sound placements",
     summary: "List placements of an element or a scene",
     params: "sound.placement.list.params",
     result: "sound.placement.list.result",
     examples: [
       {},
+      {
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
+      },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.move": {
     kind: "action",
-    label: "Move a placement to a new start frame, keeping its length",
+    label: "Move sound",
     summary: "Move a placement to a new start frame, keeping its length",
     params: "sound.placement.move.params",
     result: "sound.placement.move.result",
     examples: [
       {
-        placementId: "scene:#1",
-        startFrame: 1,
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        startFrame: 13,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.remove": {
     kind: "action",
-    label: "Remove a placement",
+    label: "Remove sound",
     summary: "Remove a placement (Remove Sound)",
     params: "sound.placement.remove.params",
     result: "sound.placement.remove.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.set": {
     kind: "action",
-    label: "Set loop count and/or volume",
+    label: "Set sound",
     summary: "Set loop count and/or volume (and any trim/move field) of a placement",
     params: "sound.placement.set.params",
     result: "sound.placement.set.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        loops: 2,
+        volume: -20,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.split": {
     kind: "action",
-    label: "Split a placement into two at a frame",
+    label: "Split sound",
     summary: "Split a placement into two at a frame",
     params: "sound.placement.split.params",
     result: "sound.placement.split.result",
     examples: [
       {
-        placementId: "scene:#1",
-        frame: 1,
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        frame: 5,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.trim": {
     kind: "action",
-    label: "Set in/out points",
+    label: "Trim sound",
     summary: "Set in/out points (source seconds) and/or truncate at a stop frame",
     params: "sound.placement.trim.params",
     result: "sound.placement.trim.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        inPoint: 0.25,
+      },
+      {
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        stopFrame: 6,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.play": {
     kind: "ui",
@@ -9522,59 +9525,55 @@ export const COMMAND_INDEX = {
   },
   "sound.playback.set": {
     kind: "toggle",
-    label: "Enable/disable sound during interactive playback",
+    label: "Sound playback",
     summary: "Enable/disable sound during interactive playback (per user)",
     params: "sound.playback.set.params",
     result: "sound.playback.set.result",
     examples: [
       {
-        enabled: true,
+        enabled: false,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.range.delete": {
     kind: "action",
-    label: "Empty a frame range of a sound element, splitting and trimming placements",
+    label: "Delete sound frames",
     summary: "Empty a frame range of a sound element, splitting and trimming placements (§7.2)",
     params: "sound.range.delete.params",
     result: "sound.range.delete.result",
     examples: [
       {
-        elementId: "scene:#1",
-        startFrame: 1,
-        endFrame: 1,
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        startFrame: 3,
+        endFrame: 4,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.range.select": {
     kind: "ui",
-    label: "Select frames of a placement in the Exposure Sheet/Timeline",
+    label: "Select sound frames",
     summary: "Select frames of a placement in the Exposure Sheet/Timeline (whole, from start, to end)",
     params: "sound.range.select.params",
     result: "sound.range.select.result",
     examples: [
       {
-        placementId: "scene:#1",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.recent.list": {
     kind: "query",
-    label: "Recently imported sounds",
+    label: "Recent sounds",
     summary: "Recently imported sounds (for quick re-import)",
     params: "sound.recent.list.params",
     result: "sound.recent.list.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
   },
   "sound.scrubbing.set": {
     kind: "toggle",
-    label: "Enable/disable Timeline sound scrubbing",
+    label: "Sound scrubbing",
     summary: "Enable/disable Timeline sound scrubbing (per user)",
     params: "sound.scrubbing.set.params",
     result: "sound.scrubbing.set.result",
@@ -9583,18 +9582,16 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.settings.get": {
     kind: "query",
-    label: "Read sound playback/scrubbing/waveform settings and audio device status",
+    label: "Sound settings",
     summary: "Read sound playback/scrubbing/waveform settings and audio device status",
     params: "sound.settings.get.params",
     result: "sound.settings.get.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
   },
   "sound.silence.list": {
     kind: "query",
@@ -9643,16 +9640,15 @@ export const COMMAND_INDEX = {
   },
   "sound.waveforms.set": {
     kind: "toggle",
-    label: "Show waveforms or solid bars in Timeline/Exposure Sheet",
+    label: "Sound waveforms",
     summary: "Show waveforms or solid bars in Timeline/Exposure Sheet (per user)",
     params: "sound.waveforms.set.params",
     result: "sound.waveforms.set.result",
     examples: [
       {
-        enabled: true,
+        enabled: false,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "storyline.changed": {
     kind: "event",
@@ -74662,21 +74658,23 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "sound.editor.close.params": {
-    title: "sound.editor.close parameters",
+    title: "EditorCloseParams",
+    description: "`sound.editor.close` parameters.",
     type: "object",
     properties: {
       commit: {
+        description: "Commit the edits as one Edit Sound step, or discard them.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "commit",
     ],
-    additionalProperties: false,
-    "x-spec": "`commit: bool`",
   },
   "sound.editor.close.result": {
-    title: "sound.editor.close result",
+    title: "EditorCloseResult",
+    description: "`{committed}`.",
     type: "object",
     properties: {
       committed: {
@@ -74686,244 +74684,156 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     required: [
       "committed",
     ],
-    "x-spec": "`{committed}`",
-    additionalProperties: false,
   },
   "sound.editor.open.params": {
-    title: "sound.editor.open parameters",
+    title: "EditorOpenParams",
+    description: "`sound.editor.open` parameters.",
     type: "object",
     properties: {
       elementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The placement to select.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "elementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`elementId: id; placementId?: id`",
   },
   "sound.editor.open.result": {
-    title: "sound.editor.open result",
+    title: "EditorOpenResult",
+    description: "`{editorId}`.",
     type: "object",
     properties: {
       editorId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "editorId",
     ],
-    "x-spec": "`{editorId}`",
-    additionalProperties: false,
   },
   "sound.editor.state.get.params": {
-    title: "sound.editor.state.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "sound.editor.state.get.result": {
-    title: "sound.editor.state.get result",
-    type: "object",
-    properties: {
-      open: {
-        type: "boolean",
-      },
-      elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      selectedPlacementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      currentFrame: {
-        type: "integer",
-      },
-      zoom: {
-        type: "integer",
-        minimum: 0,
-        maximum: 100,
-      },
-      scrubbing: {
-        type: "boolean",
-      },
-      loop: {
-        type: "boolean",
-      },
-      dirty: {
-        type: "boolean",
-      },
-    },
-    required: [
-      "open",
-      "elementId",
-      "selectedPlacementId",
-      "currentFrame",
-      "zoom",
-      "scrubbing",
-      "loop",
-      "dirty",
-    ],
-    "x-spec": "`{open, elementId, selectedPlacementId, currentFrame, zoom, scrubbing, loop, dirty}`",
-    additionalProperties: false,
+    title: "AnyValue",
   },
   "sound.editor.state.set.params": {
-    title: "sound.editor.state.set parameters",
+    title: "EditorStateParams",
+    description: "`sound.editor.state.set` parameters.",
     type: "object",
     properties: {
       currentFrame: {
-        type: "integer",
+        description: "The editor's current frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       selectedPlacementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The selected placement.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       zoom: {
-        type: "integer",
+        description: "Zoom 0-100.",
+        type: [
+          "integer",
+          "null",
+        ],
+        default: null,
         minimum: 0,
         maximum: 100,
       },
       scrubbing: {
-        type: "boolean",
+        description: "Scrubbing in the editor.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       loop: {
-        type: "boolean",
+        description: "The element transport's loop.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`currentFrame?: int; selectedPlacementId?: id; zoom?: int (0–100); scrubbing?: bool; loop?: bool`",
   },
   "sound.editor.state.set.result": {
-    title: "sound.editor.state.set result",
-    type: "object",
-    properties: {
-      open: {
-        type: "boolean",
-      },
-      elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      selectedPlacementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      currentFrame: {
-        type: "integer",
-      },
-      zoom: {
-        type: "integer",
-        minimum: 0,
-        maximum: 100,
-      },
-      scrubbing: {
-        type: "boolean",
-      },
-      loop: {
-        type: "boolean",
-      },
-      dirty: {
-        type: "boolean",
-      },
-    },
-    required: [
-      "open",
-      "elementId",
-      "selectedPlacementId",
-      "currentFrame",
-      "zoom",
-      "scrubbing",
-      "loop",
-      "dirty",
-    ],
-    "x-spec": "editor state",
-    additionalProperties: false,
+    title: "AnyValue",
   },
   "sound.element.changed.params": {
-    title: "sound.element.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "`{elementId, placementIds[]}`",
   },
   "sound.element.changed.result": {
-    title: "sound.element.changed result",
+    title: "ElementChanged",
+    description: "`sound.element.changed` payload.",
     type: "object",
     properties: {
       elementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       placementIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "elementId",
       "placementIds",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "—",
-    additionalProperties: false,
   },
   "sound.element.streamed.set.params": {
-    title: "sound.element.streamed.set parameters",
+    title: "StreamedParams",
+    description: "`sound.element.streamed.set` parameters.",
     type: "object",
     properties: {
       elementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       enabled: {
+        description: "Streamed or not.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "elementId",
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`elementId: id; enabled: bool`",
   },
   "sound.element.streamed.set.result": {
-    title: "sound.element.streamed.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
@@ -74933,427 +74843,512 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "sound.envelope.clear.params": {
-    title: "sound.envelope.clear parameters",
+    title: "PlacementParams",
+    description: "`{placementId}`.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id`",
   },
   "sound.envelope.clear.result": {
-    title: "sound.envelope.clear result",
+    title: "Empty",
+    description: "`{}`.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
   },
   "sound.envelope.get.params": {
-    title: "sound.envelope.get parameters",
+    title: "PlacementParams",
+    description: "`{placementId}`.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id`",
+  },
+  "sound.envelope.get.Point": {
+    description: "One envelope point (07 §9.5).",
+    type: "object",
+    properties: {
+      time: {
+        description: "Source time (seconds).",
+        type: "number",
+      },
+      left: {
+        description: "Left level 0-1.",
+        type: "number",
+      },
+      right: {
+        description: "Right level 0-1.",
+        type: "number",
+      },
+    },
+    required: [
+      "time",
+      "left",
+      "right",
+    ],
   },
   "sound.envelope.get.result": {
-    title: "sound.envelope.get result",
+    title: "PointsResult",
+    description: "`{points}`.",
     type: "object",
     properties: {
       points: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/sound.envelope.get.Point",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "points",
     ],
-    "x-spec": "`{points: [{time, left, right}]}`",
-    additionalProperties: false,
   },
   "sound.envelope.point.add.params": {
-    title: "sound.envelope.point.add parameters",
+    title: "PointAddParams",
+    description: "`sound.envelope.point.add` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       time: {
+        description: "Source time (seconds).",
         type: "number",
       },
       level: {
-        type: "number",
-        minimum: 0,
-        maximum: 1,
-        description: "Default: interpolated.",
+        description: "Both channels (default: the envelope's value there).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       left: {
-        type: "number",
+        description: "Left level.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       right: {
-        type: "number",
+        description: "Right level.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
       "time",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; time: number; level?: number (0–1) = interpolated; left?: number; right?: number`",
   },
-  "sound.envelope.point.add.result": {
-    title: "sound.envelope.point.add result",
+  "sound.envelope.point.add.Point": {
+    description: "One envelope point (07 §9.5).",
     type: "object",
     properties: {
-      index: {
-        type: "integer",
-      },
-      points: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
-      },
-    },
-    required: [
-      "index",
-      "points",
-    ],
-    "x-spec": "`{index, points[]}`",
-    additionalProperties: false,
-  },
-  "sound.envelope.point.move.params": {
-    title: "sound.envelope.point.move parameters",
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      index: {
-        type: "integer",
-      },
       time: {
+        description: "Source time (seconds).",
         type: "number",
-      },
-      level: {
-        type: "number",
-        minimum: 0,
-        maximum: 1,
       },
       left: {
+        description: "Left level 0-1.",
         type: "number",
       },
       right: {
+        description: "Right level 0-1.",
         type: "number",
       },
     },
     required: [
-      "placementId",
-      "index",
+      "time",
+      "left",
+      "right",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; index: int; time?: number; level?: number (0–1); left?: number; right?: number`",
   },
-  "sound.envelope.point.move.result": {
-    title: "sound.envelope.point.move result",
+  "sound.envelope.point.add.result": {
+    title: "PointAddResult",
+    description: "`{index, points}`.",
     type: "object",
     properties: {
-      points: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
-      },
-    },
-    required: [
-      "points",
-    ],
-    "x-spec": "`{points[]}`",
-    additionalProperties: false,
-  },
-  "sound.envelope.point.remove.params": {
-    title: "sound.envelope.point.remove parameters",
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
       index: {
         type: "integer",
+        format: "uint",
+        minimum: 0,
+      },
+      points: {
+        type: "array",
+        items: {
+          $ref: "#/$defs/sound.envelope.point.add.Point",
+        },
       },
     },
+    required: [
+      "index",
+      "points",
+    ],
+  },
+  "sound.envelope.point.move.params": {
+    title: "PointMoveParams",
+    description: "`sound.envelope.point.move` parameters.",
+    type: "object",
+    properties: {
+      placementId: {
+        description: "The placement.",
+        type: "string",
+      },
+      index: {
+        description: "The point's index (0-based, by time).",
+        type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
+      },
+      time: {
+        description: "New time (clamped between the neighbours).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      level: {
+        description: "Both channels.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      left: {
+        description: "Left level.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      right: {
+        description: "Right level.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+    },
+    additionalProperties: false,
     required: [
       "placementId",
       "index",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; index: int`",
   },
-  "sound.envelope.point.remove.result": {
-    title: "sound.envelope.point.remove result",
+  "sound.envelope.point.move.Point": {
+    description: "One envelope point (07 §9.5).",
+    type: "object",
+    properties: {
+      time: {
+        description: "Source time (seconds).",
+        type: "number",
+      },
+      left: {
+        description: "Left level 0-1.",
+        type: "number",
+      },
+      right: {
+        description: "Right level 0-1.",
+        type: "number",
+      },
+    },
+    required: [
+      "time",
+      "left",
+      "right",
+    ],
+  },
+  "sound.envelope.point.move.result": {
+    title: "PointsResult",
+    description: "`{points}`.",
     type: "object",
     properties: {
       points: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/sound.envelope.point.move.Point",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "points",
     ],
-    "x-spec": "`{points[]}`",
-    additionalProperties: false,
   },
-  "sound.envelope.set.params": {
-    title: "sound.envelope.set parameters",
+  "sound.envelope.point.remove.params": {
+    title: "PointRemoveParams",
+    description: "`sound.envelope.point.remove` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
+      index: {
+        description: "The point's index.",
+        type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "placementId",
+      "index",
+    ],
+  },
+  "sound.envelope.point.remove.Point": {
+    description: "One envelope point (07 §9.5).",
+    type: "object",
+    properties: {
+      time: {
+        description: "Source time (seconds).",
+        type: "number",
+      },
+      left: {
+        description: "Left level 0-1.",
+        type: "number",
+      },
+      right: {
+        description: "Right level 0-1.",
+        type: "number",
+      },
+    },
+    required: [
+      "time",
+      "left",
+      "right",
+    ],
+  },
+  "sound.envelope.point.remove.result": {
+    title: "PointsResult",
+    description: "`{points}`.",
+    type: "object",
+    properties: {
       points: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            level: {
-              type: "number",
-              minimum: 0,
-              maximum: 1,
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          required: [
-            "time",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/sound.envelope.point.remove.Point",
         },
-        maxItems: 100000,
       },
     },
+    required: [
+      "points",
+    ],
+  },
+  "sound.envelope.set.PointIn": {
+    description: "One envelope point as given: `level` sets both channels, `left` and `right` override it.",
+    type: "object",
+    properties: {
+      time: {
+        description: "Source time (seconds).",
+        type: "number",
+      },
+      level: {
+        description: "Both channels' level 0-1.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      left: {
+        description: "Left level 0-1.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      right: {
+        description: "Right level 0-1.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "time",
+    ],
+  },
+  "sound.envelope.set.params": {
+    title: "EnvelopeSetParams",
+    description: "`sound.envelope.set` parameters.",
+    type: "object",
+    properties: {
+      placementId: {
+        description: "The placement.",
+        type: "string",
+      },
+      points: {
+        description: "The points (any order; stored sorted by time).",
+        type: "array",
+        items: {
+          $ref: "#/$defs/sound.envelope.set.PointIn",
+        },
+      },
+    },
+    additionalProperties: false,
     required: [
       "placementId",
       "points",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; points: [{time: number, level?: number (0–1), left?: number, right?: number}]`",
+  },
+  "sound.envelope.set.Point": {
+    description: "One envelope point (07 §9.5).",
+    type: "object",
+    properties: {
+      time: {
+        description: "Source time (seconds).",
+        type: "number",
+      },
+      left: {
+        description: "Left level 0-1.",
+        type: "number",
+      },
+      right: {
+        description: "Right level 0-1.",
+        type: "number",
+      },
+    },
+    required: [
+      "time",
+      "left",
+      "right",
+    ],
   },
   "sound.envelope.set.result": {
-    title: "sound.envelope.set result",
+    title: "PointsResult",
+    description: "`{points}`.",
     type: "object",
     properties: {
       points: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/sound.envelope.set.Point",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "points",
     ],
-    "x-spec": "`{points[]}`",
-    additionalProperties: false,
+  },
+  "sound.fade.apply.FadeType": {
+    description: "The fade presets (07 §9.5).",
+    oneOf: [
+      {
+        description: "Fade in.",
+        type: "string",
+        const: "in",
+      },
+      {
+        description: "Fade out.",
+        type: "string",
+        const: "out",
+      },
+      {
+        description: "Both.",
+        type: "string",
+        const: "inOut",
+      },
+    ],
   },
   "sound.fade.apply.params": {
-    title: "sound.fade.apply parameters",
+    title: "FadeParams",
+    description: "`sound.fade.apply` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       type: {
-        type: "string",
-        enum: [
-          "in",
-          "out",
-          "inOut",
-        ],
+        description: "In, out, or both.",
+        $ref: "#/$defs/sound.fade.apply.FadeType",
       },
       inDuration: {
+        description: "Fade-in length (seconds).",
         type: "number",
         default: 0.5,
       },
       outDuration: {
+        description: "Fade-out length (seconds).",
         type: "number",
         default: 0.5,
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
       "type",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; type: enum \"in\"|\"out\"|\"inOut\"; inDuration?: number = 0.5; outDuration?: number = 0.5`",
+  },
+  "sound.fade.apply.Point": {
+    description: "One envelope point (07 §9.5).",
+    type: "object",
+    properties: {
+      time: {
+        description: "Source time (seconds).",
+        type: "number",
+      },
+      left: {
+        description: "Left level 0-1.",
+        type: "number",
+      },
+      right: {
+        description: "Right level 0-1.",
+        type: "number",
+      },
+    },
+    required: [
+      "time",
+      "left",
+      "right",
+    ],
   },
   "sound.fade.apply.result": {
-    title: "sound.fade.apply result",
+    title: "PointsResult",
+    description: "`{points}`.",
     type: "object",
     properties: {
       points: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            x: {
-              type: "number",
-            },
-            y: {
-              type: "number",
-            },
-          },
-          required: [
-            "x",
-            "y",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/sound.fade.apply.Point",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "points",
     ],
-    "x-spec": "`{points[]}`",
-    additionalProperties: false,
   },
   "sound.import.params": {
     title: "sound.import parameters",
@@ -75540,18 +75535,10 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "integer",
-        minimum: 1,
+        type: "number",
       },
       stopFrame: {
-        anyOf: [
-          {
-            type: "string",
-          },
-          {
-            type: "integer",
-          },
-        ],
+        type: "number",
       },
     },
     required: [
@@ -75563,624 +75550,393 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "sound.placement.get.params": {
-    title: "sound.placement.get parameters",
+    title: "PlacementParams",
+    description: "`{placementId}`.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-    },
-    required: [
-      "placementId",
-    ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id`",
-  },
-  "sound.placement.get.spec.Placement": {
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      assetName: {
-        type: "string",
-        maxLength: 65536,
-      },
-      startFrame: {
-        type: "integer",
-      },
-      stopFrame: {
-        type: "integer",
-      },
-      naturalEndFrame: {
-        type: "integer",
-      },
-      inPoint: {
-        type: "number",
-      },
-      outPoint: {
-        type: "number",
-      },
-      loops: {
-        type: "integer",
-      },
-      volume: {
-        type: "integer",
-      },
-      envelope: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-        },
-        maxItems: 100000,
-      },
-      durationSec: {
-        type: "number",
-      },
-      hasLipSync: {
-        type: "boolean",
-      },
-      lipSyncStale: {
-        type: "boolean",
-      },
-      missing: {
-        type: "boolean",
       },
     },
     additionalProperties: false,
     required: [
       "placementId",
-      "elementId",
-      "assetId",
-      "assetName",
-      "startFrame",
-      "stopFrame",
-      "naturalEndFrame",
-      "inPoint",
-      "outPoint",
-      "loops",
-      "volume",
-      "envelope",
-      "durationSec",
-      "hasLipSync",
-      "lipSyncStale",
-      "missing",
     ],
-    "x-specSection": "07",
   },
   "sound.placement.get.result": {
-    $ref: "#/$defs/sound.placement.get.spec.Placement",
-    title: "sound.placement.get result",
-    "x-spec": "`Placement` (§15.4)",
+    title: "AnyValue",
   },
   "sound.placement.list.params": {
-    title: "sound.placement.list parameters",
+    title: "ListParams",
+    description: "`sound.placement.list` parameters.",
     type: "object",
     properties: {
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One sound element.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Every sound element of a scene (default the current scene).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`elementId?: id; sceneId?: id`",
-  },
-  "sound.placement.list.spec.Placement": {
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      assetName: {
-        type: "string",
-        maxLength: 65536,
-      },
-      startFrame: {
-        type: "integer",
-      },
-      stopFrame: {
-        type: "integer",
-      },
-      naturalEndFrame: {
-        type: "integer",
-      },
-      inPoint: {
-        type: "number",
-      },
-      outPoint: {
-        type: "number",
-      },
-      loops: {
-        type: "integer",
-      },
-      volume: {
-        type: "integer",
-      },
-      envelope: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-        },
-        maxItems: 100000,
-      },
-      durationSec: {
-        type: "number",
-      },
-      hasLipSync: {
-        type: "boolean",
-      },
-      lipSyncStale: {
-        type: "boolean",
-      },
-      missing: {
-        type: "boolean",
-      },
-    },
-    additionalProperties: false,
-    required: [
-      "placementId",
-      "elementId",
-      "assetId",
-      "assetName",
-      "startFrame",
-      "stopFrame",
-      "naturalEndFrame",
-      "inPoint",
-      "outPoint",
-      "loops",
-      "volume",
-      "envelope",
-      "durationSec",
-      "hasLipSync",
-      "lipSyncStale",
-      "missing",
-    ],
-    "x-specSection": "07",
   },
   "sound.placement.list.result": {
-    title: "sound.placement.list result",
+    title: "ListResult",
+    description: "`{placements}`.",
     type: "object",
     properties: {
       placements: {
+        description: "07 §15.4 `Placement`s, by element in column order, then by start frame.",
         type: "array",
-        items: {
-          $ref: "#/$defs/sound.placement.list.spec.Placement",
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
       "placements",
     ],
-    "x-spec": "`{placements: [Placement]}` (§15.4)",
-    additionalProperties: false,
+  },
+  "sound.placement.move.MoveOverlap": {
+    description: "`onOverlap` of `sound.placement.move`.",
+    oneOf: [
+      {
+        description: "Refuse (default).",
+        type: "string",
+        const: "reject",
+      },
+      {
+        description: "Stop at the neighbour.",
+        type: "string",
+        const: "clamp",
+      },
+      {
+        description: "Insert and move later placements.",
+        type: "string",
+        const: "insertShift",
+      },
+    ],
   },
   "sound.placement.move.params": {
-    title: "sound.placement.move parameters",
+    title: "MoveParams",
+    description: "`sound.placement.move` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
+        description: "New start frame.",
         type: "integer",
+        maximum: 9223372036854775807n,
         minimum: 1,
       },
       onOverlap: {
-        type: "string",
-        enum: [
-          "reject",
-          "clamp",
-          "insertShift",
-        ],
-        default: "reject",
+        description: "What a move onto another placement does.",
+        $ref: "#/$defs/sound.placement.move.MoveOverlap",
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
       "startFrame",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; startFrame: int (≥1); onOverlap?: enum \"reject\"|\"clamp\"|\"insertShift\" = \"reject\"`",
   },
   "sound.placement.move.result": {
-    title: "sound.placement.move result",
+    title: "FramesResult",
+    description: "`{startFrame, stopFrame}`.",
     type: "object",
     properties: {
       startFrame: {
         type: "integer",
-        minimum: 1,
+        maximum: 2147483647,
+        minimum: 0,
       },
       stopFrame: {
-        anyOf: [
-          {
-            type: "string",
-          },
-          {
-            type: "integer",
-          },
-        ],
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
       "startFrame",
       "stopFrame",
     ],
-    "x-spec": "`{startFrame, stopFrame}`",
-    additionalProperties: false,
   },
   "sound.placement.remove.params": {
-    title: "sound.placement.remove parameters",
+    title: "PlacementParams",
+    description: "`{placementId}`.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id`",
   },
   "sound.placement.remove.result": {
-    title: "sound.placement.remove result",
+    title: "Empty",
+    description: "`{}`.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
+  },
+  "sound.placement.set.StopParam": {
+    description: "A stop frame or `\"natural\"`.",
+    anyOf: [
+      {
+        description: "A frame.",
+        type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
+      },
+      {
+        description: "The natural end.",
+        $ref: "#/$defs/sound.placement.set.Natural",
+      },
+    ],
+  },
+  "sound.placement.set.Natural": {
+    description: "`\"natural\"`: the stop frame at the natural end.",
+    oneOf: [
+      {
+        description: "The natural end (07 §1.2).",
+        type: "string",
+        const: "natural",
+      },
+    ],
   },
   "sound.placement.set.params": {
-    title: "sound.placement.set parameters",
+    title: "SetParams",
+    description: "`sound.placement.set` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       loops: {
-        type: "integer",
+        description: "Repetitions of the kept segment.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
         minimum: 1,
+        default: null,
       },
       volume: {
-        type: "integer",
+        description: "Gain -50…+50 (gain = 1 + v/100, D2).",
+        type: [
+          "integer",
+          "null",
+        ],
+        default: null,
         minimum: -50,
         maximum: 50,
       },
       inPoint: {
-        type: "number",
+        description: "In-point (source seconds).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       outPoint: {
-        type: "number",
+        description: "Out-point (source seconds).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       startFrame: {
-        type: "integer",
+        description: "New start frame (length kept; refused on overlap).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       stopFrame: {
+        description: "Stop frame, or `\"natural\"`.",
         anyOf: [
           {
-            type: "string",
-            enum: [
-              "natural",
-            ],
+            $ref: "#/$defs/sound.placement.set.StopParam",
           },
           {
-            type: "integer",
+            type: "null",
           },
         ],
-      },
-    },
-    required: [
-      "placementId",
-    ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; loops?: int (≥1); volume?: int (−50–50); inPoint?: number; outPoint?: number; startFrame?: int; stopFrame?: int | \"natural\"`",
-  },
-  "sound.placement.set.spec.Placement": {
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      assetName: {
-        type: "string",
-        maxLength: 65536,
-      },
-      startFrame: {
-        type: "integer",
-      },
-      stopFrame: {
-        type: "integer",
-      },
-      naturalEndFrame: {
-        type: "integer",
-      },
-      inPoint: {
-        type: "number",
-      },
-      outPoint: {
-        type: "number",
-      },
-      loops: {
-        type: "integer",
-      },
-      volume: {
-        type: "integer",
-      },
-      envelope: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            time: {
-              type: "number",
-            },
-            left: {
-              type: "number",
-            },
-            right: {
-              type: "number",
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "time",
-            "left",
-            "right",
-          ],
-        },
-        maxItems: 100000,
-      },
-      durationSec: {
-        type: "number",
-      },
-      hasLipSync: {
-        type: "boolean",
-      },
-      lipSyncStale: {
-        type: "boolean",
-      },
-      missing: {
-        type: "boolean",
+        default: null,
       },
     },
     additionalProperties: false,
     required: [
       "placementId",
-      "elementId",
-      "assetId",
-      "assetName",
-      "startFrame",
-      "stopFrame",
-      "naturalEndFrame",
-      "inPoint",
-      "outPoint",
-      "loops",
-      "volume",
-      "envelope",
-      "durationSec",
-      "hasLipSync",
-      "lipSyncStale",
-      "missing",
     ],
-    "x-specSection": "07",
   },
   "sound.placement.set.result": {
-    $ref: "#/$defs/sound.placement.set.spec.Placement",
-    title: "sound.placement.set result",
-    "x-spec": "`Placement`",
+    title: "AnyValue",
   },
   "sound.placement.split.params": {
-    title: "sound.placement.split parameters",
+    title: "SplitParams",
+    description: "`sound.placement.split` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
+        description: "The first frame of the second part.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
       "frame",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; frame: int`",
   },
   "sound.placement.split.result": {
-    title: "sound.placement.split result",
+    title: "SplitResult",
+    description: "`{firstPlacementId, secondPlacementId}`.",
     type: "object",
     properties: {
       firstPlacementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       secondPlacementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+      },
+      alsoCreated: {
+        description: "A third placement when the cut falls inside one of several loops (SI-287).",
+        type: "array",
+        items: {
+          type: "string",
+        },
       },
     },
     required: [
       "firstPlacementId",
       "secondPlacementId",
     ],
-    "x-spec": "`{firstPlacementId, secondPlacementId}`",
-    additionalProperties: false,
+  },
+  "sound.placement.trim.StopParam": {
+    description: "A stop frame or `\"natural\"`.",
+    anyOf: [
+      {
+        description: "A frame.",
+        type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
+      },
+      {
+        description: "The natural end.",
+        $ref: "#/$defs/sound.placement.trim.Natural",
+      },
+    ],
+  },
+  "sound.placement.trim.Natural": {
+    description: "`\"natural\"`: the stop frame at the natural end.",
+    oneOf: [
+      {
+        description: "The natural end (07 §1.2).",
+        type: "string",
+        const: "natural",
+      },
+    ],
   },
   "sound.placement.trim.params": {
-    title: "sound.placement.trim parameters",
+    title: "TrimParams",
+    description: "`sound.placement.trim` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       inPoint: {
-        type: "number",
+        description: "In-point (source seconds).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
         minimum: 0,
       },
       outPoint: {
-        type: "number",
-        description: "(≤ duration)",
+        description: "Out-point (source seconds, at most the sound's duration).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       stopFrame: {
+        description: "Truncate at a frame, or `\"natural\"`.",
         anyOf: [
           {
-            type: "string",
-            enum: [
-              "natural",
-            ],
+            $ref: "#/$defs/sound.placement.trim.StopParam",
           },
           {
-            type: "integer",
+            type: "null",
           },
         ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; inPoint?: number (≥0); outPoint?: number (≤ duration); stopFrame?: int | \"natural\"`",
   },
   "sound.placement.trim.result": {
-    title: "sound.placement.trim result",
+    title: "TrimResult",
+    description: "`{inPoint, outPoint, startFrame, stopFrame, naturalEndFrame, clamped}`.",
     type: "object",
     properties: {
       inPoint: {
         type: "number",
-        minimum: 0,
       },
       outPoint: {
         type: "number",
-        description: "(≤ duration)",
       },
       startFrame: {
         type: "integer",
-        minimum: 1,
+        maximum: 2147483647,
+        minimum: 0,
       },
       stopFrame: {
-        anyOf: [
-          {
-            type: "string",
-          },
-          {
-            type: "integer",
-          },
-        ],
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       naturalEndFrame: {
-        type: "number",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       clamped: {
+        description: "The stop frame was clamped to the natural end or to the next placement.",
         type: "boolean",
       },
     },
@@ -76192,8 +75948,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "naturalEndFrame",
       "clamped",
     ],
-    "x-spec": "`{inPoint, outPoint, startFrame, stopFrame, naturalEndFrame, clamped}`",
-    additionalProperties: false,
   },
   "sound.play.params": {
     title: "sound.play parameters",
@@ -76255,21 +76009,23 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "sound.playback.set.params": {
-    title: "sound.playback.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}` parameters.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "sound.playback.set.result": {
-    title: "sound.playback.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
@@ -76279,115 +76035,130 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "sound.range.delete.params": {
-    title: "sound.range.delete parameters",
+    title: "RangeDeleteParams",
+    description: "`sound.range.delete` parameters.",
     type: "object",
     properties: {
       elementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
+        description: "First frame emptied.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       endFrame: {
+        description: "Last frame emptied.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       closeGap: {
+        description: "Move later placements earlier by the range's length.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "elementId",
       "startFrame",
       "endFrame",
     ],
-    additionalProperties: false,
-    "x-spec": "`elementId: id; startFrame: int; endFrame: int; closeGap?: bool = false`",
   },
   "sound.range.delete.result": {
-    title: "sound.range.delete result",
+    title: "RangeDeleteResult",
+    description: "`{removedPlacementIds, createdPlacementIds}`.",
     type: "object",
     properties: {
       removedPlacementIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       createdPlacementIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "removedPlacementIds",
       "createdPlacementIds",
     ],
-    "x-spec": "`{removedPlacementIds[], createdPlacementIds[]}`",
-    additionalProperties: false,
+  },
+  "sound.range.select.RangeMode": {
+    description: "`mode` of `sound.range.select`.",
+    oneOf: [
+      {
+        description: "The whole placement.",
+        type: "string",
+        const: "whole",
+      },
+      {
+        description: "From its start to the frame.",
+        type: "string",
+        const: "fromStart",
+      },
+      {
+        description: "From the frame to its stop.",
+        type: "string",
+        const: "toEnd",
+      },
+    ],
   },
   "sound.range.select.params": {
-    title: "sound.range.select parameters",
+    title: "RangeSelectParams",
+    description: "`sound.range.select` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       mode: {
-        type: "string",
-        enum: [
-          "whole",
-          "fromStart",
-          "toEnd",
-        ],
-        default: "whole",
+        description: "Whole, from start, to end.",
+        $ref: "#/$defs/sound.range.select.RangeMode",
       },
       frame: {
-        type: "integer",
-        description: "Default: current frame.",
+        description: "The frame (default the current frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; mode: enum \"whole\"|\"fromStart\"|\"toEnd\" = \"whole\"; frame?: int = current frame`",
   },
   "sound.range.select.result": {
-    title: "sound.range.select result",
+    title: "RangeSelectResult",
+    description: "`{elementId, startFrame, endFrame}`.",
     type: "object",
     properties: {
       elementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       endFrame: {
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
@@ -76395,113 +76166,78 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "startFrame",
       "endFrame",
     ],
-    "x-spec": "`{elementId, startFrame, endFrame}`",
-    additionalProperties: false,
   },
   "sound.recent.list.params": {
-    title: "sound.recent.list parameters",
+    title: "RecentParams",
+    description: "`sound.recent.list` parameters.",
     type: "object",
     properties: {
       limit: {
+        description: "How many (1-50).",
         type: "integer",
+        default: 10,
         minimum: 1,
         maximum: 50,
-        default: 10,
       },
     },
     additionalProperties: false,
-    "x-spec": "`limit?: int = 10 (1–50)`",
   },
   "sound.recent.list.result": {
-    title: "sound.recent.list result",
+    title: "RecentResult",
+    description: "`{items}`.",
     type: "object",
     properties: {
       items: {
         type: "array",
-        items: {
-          type: "object",
-          properties: {
-            path: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "file-system path (11 §6.2)",
-            },
-            assetId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          required: [
-            "path",
-            "name",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
       "items",
     ],
-    "x-spec": "`{items: [{path, assetId?, name}]}`",
-    additionalProperties: false,
   },
   "sound.scrubbing.set.params": {
-    title: "sound.scrubbing.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}` parameters.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "sound.scrubbing.set.result": {
-    title: "sound.scrubbing.set result",
+    title: "ScrubbingResult",
+    description: "`{enabled, effective}`.",
     type: "object",
     properties: {
       enabled: {
         type: "boolean",
       },
       effective: {
-        type: [
-          "string",
-          "number",
-          "boolean",
-          "null",
-        ],
-        "x-placeholder": true,
-        description: "type not stated by the owning section (spec issue); a scalar",
-        "x-specIssue": "SI-038",
+        description: "Only while sound playback is on (07 line 314).",
+        type: "boolean",
       },
     },
     required: [
       "enabled",
       "effective",
     ],
-    "x-spec": "`{enabled, effective}`",
-    additionalProperties: false,
   },
   "sound.settings.get.params": {
-    title: "sound.settings.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "sound.settings.get.result": {
-    title: "sound.settings.get result",
+    title: "SettingsResult",
+    description: "`sound.settings.get` result.",
     type: "object",
     properties: {
       playback: {
@@ -76517,8 +76253,11 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "boolean",
       },
       outputDevice: {
-        type: "string",
-        maxLength: 65536,
+        description: "The output device's name, `null` without one.",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
@@ -76526,10 +76265,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "scrubbing",
       "waveforms",
       "deviceAvailable",
-      "outputDevice",
     ],
-    "x-spec": "`{playback, scrubbing, waveforms, deviceAvailable, outputDevice}`",
-    additionalProperties: false,
   },
   "sound.silence.list.params": {
     title: "sound.silence.list parameters",
@@ -76822,21 +76558,23 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "sound.waveforms.set.params": {
-    title: "sound.waveforms.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}` parameters.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "sound.waveforms.set.result": {
-    title: "sound.waveforms.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
@@ -76846,8 +76584,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "storyline.changed.params": {
     title: "storyline.changed parameters",
@@ -105163,186 +104899,250 @@ export interface sound_asset_relink_result {
   durationChanged: boolean;
 }
 
+/** `sound.editor.close` parameters. */
 export interface sound_editor_close_params {
+  /** Commit the edits as one Edit Sound step, or discard them. */
   commit: boolean;
 }
 
+/** `{committed}`. */
 export interface sound_editor_close_result {
   committed: boolean;
 }
 
+/** `sound.editor.open` parameters. */
 export interface sound_editor_open_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   elementId: string;
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
+  /** The placement to select. */
+  placementId?: string | null;
 }
 
+/** `{editorId}`. */
 export interface sound_editor_open_result {
-  /** object ID or path reference (10 §3) */
   editorId: string;
 }
 
+/** No parameters. */
 export type sound_editor_state_get_params = Record<string, unknown>;
 
-export interface sound_editor_state_get_result {
-  open: boolean;
-  /** object ID or path reference (10 §3) */
-  elementId: string;
-  /** object ID or path reference (10 §3) */
-  selectedPlacementId: string;
-  currentFrame: number | bigint;
-  zoom: number;
-  scrubbing: boolean;
-  loop: boolean;
-  dirty: boolean;
-}
+export type sound_editor_state_get_result = unknown;
 
+/** `sound.editor.state.set` parameters. */
 export interface sound_editor_state_set_params {
-  currentFrame?: number | bigint;
-  /** object ID or path reference (10 §3) */
-  selectedPlacementId?: string;
-  zoom?: number;
-  scrubbing?: boolean;
-  loop?: boolean;
+  /** The editor's current frame. */
+  currentFrame?: number | bigint | null;
+  /** The selected placement. */
+  selectedPlacementId?: string | null;
+  /** Zoom 0-100. */
+  zoom?: number | null;
+  /** Scrubbing in the editor. */
+  scrubbing?: boolean | null;
+  /** The element transport's loop. */
+  loop?: boolean | null;
 }
 
-export interface sound_editor_state_set_result {
-  open: boolean;
-  /** object ID or path reference (10 §3) */
-  elementId: string;
-  /** object ID or path reference (10 §3) */
-  selectedPlacementId: string;
-  currentFrame: number | bigint;
-  zoom: number;
-  scrubbing: boolean;
-  loop: boolean;
-  dirty: boolean;
-}
+export type sound_editor_state_set_result = unknown;
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type sound_element_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `sound.element.changed` payload. */
 export interface sound_element_changed_result {
-  /** object ID or path reference (10 §3) */
   elementId: string;
   placementIds: string[];
 }
 
+/** `sound.element.streamed.set` parameters. */
 export interface sound_element_streamed_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   elementId: string;
+  /** Streamed or not. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface sound_element_streamed_set_result {
   enabled: boolean;
 }
 
+/** `{placementId}`. */
 export interface sound_envelope_clear_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
 }
 
+/** `{}`. */
 export type sound_envelope_clear_result = Record<string, unknown>;
 
+/** `{placementId}`. */
 export interface sound_envelope_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
 }
 
-export interface sound_envelope_get_result {
-  points: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
-}
-
-export interface sound_envelope_point_add_params {
-  /** object ID or path reference (10 §3) */
-  placementId: string;
+/** One envelope point (07 §9.5). */
+export interface sound_envelope_get_Point {
+  /** Source time (seconds). */
   time: number;
-  /** Default: interpolated. */
-  level?: number;
-  left?: number;
-  right?: number;
+  /** Left level 0-1. */
+  left: number;
+  /** Right level 0-1. */
+  right: number;
 }
 
+/** `{points}`. */
+export interface sound_envelope_get_result {
+  points: sound_envelope_get_Point[];
+}
+
+/** `sound.envelope.point.add` parameters. */
+export interface sound_envelope_point_add_params {
+  /** The placement. */
+  placementId: string;
+  /** Source time (seconds). */
+  time: number;
+  /** Both channels (default: the envelope's value there). */
+  level?: number | null;
+  /** Left level. */
+  left?: number | null;
+  /** Right level. */
+  right?: number | null;
+}
+
+/** One envelope point (07 §9.5). */
+export interface sound_envelope_point_add_Point {
+  /** Source time (seconds). */
+  time: number;
+  /** Left level 0-1. */
+  left: number;
+  /** Right level 0-1. */
+  right: number;
+}
+
+/** `{index, points}`. */
 export interface sound_envelope_point_add_result {
   index: number | bigint;
-  points: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
+  points: sound_envelope_point_add_Point[];
 }
 
+/** `sound.envelope.point.move` parameters. */
 export interface sound_envelope_point_move_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
+  /** The point's index (0-based, by time). */
   index: number | bigint;
-  time?: number;
-  level?: number;
-  left?: number;
-  right?: number;
+  /** New time (clamped between the neighbours). */
+  time?: number | null;
+  /** Both channels. */
+  level?: number | null;
+  /** Left level. */
+  left?: number | null;
+  /** Right level. */
+  right?: number | null;
 }
 
+/** One envelope point (07 §9.5). */
+export interface sound_envelope_point_move_Point {
+  /** Source time (seconds). */
+  time: number;
+  /** Left level 0-1. */
+  left: number;
+  /** Right level 0-1. */
+  right: number;
+}
+
+/** `{points}`. */
 export interface sound_envelope_point_move_result {
-  points: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
+  points: sound_envelope_point_move_Point[];
 }
 
+/** `sound.envelope.point.remove` parameters. */
 export interface sound_envelope_point_remove_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
+  /** The point's index. */
   index: number | bigint;
 }
 
+/** One envelope point (07 §9.5). */
+export interface sound_envelope_point_remove_Point {
+  /** Source time (seconds). */
+  time: number;
+  /** Left level 0-1. */
+  left: number;
+  /** Right level 0-1. */
+  right: number;
+}
+
+/** `{points}`. */
 export interface sound_envelope_point_remove_result {
-  points: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
+  points: sound_envelope_point_remove_Point[];
 }
 
+/** One envelope point as given: `level` sets both channels, `left` and `right` override it. */
+export interface sound_envelope_set_PointIn {
+  /** Source time (seconds). */
+  time: number;
+  /** Both channels' level 0-1. */
+  level?: number | null;
+  /** Left level 0-1. */
+  left?: number | null;
+  /** Right level 0-1. */
+  right?: number | null;
+}
+
+/** `sound.envelope.set` parameters. */
 export interface sound_envelope_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
-  points: ({
-    time: number;
-    level?: number;
-    left?: number;
-    right?: number;
-  })[];
+  /** The points (any order; stored sorted by time). */
+  points: sound_envelope_set_PointIn[];
 }
 
+/** One envelope point (07 §9.5). */
+export interface sound_envelope_set_Point {
+  /** Source time (seconds). */
+  time: number;
+  /** Left level 0-1. */
+  left: number;
+  /** Right level 0-1. */
+  right: number;
+}
+
+/** `{points}`. */
 export interface sound_envelope_set_result {
-  points: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
+  points: sound_envelope_set_Point[];
 }
 
+/** The fade presets (07 §9.5). */
+export type sound_fade_apply_FadeType = 'in' | 'out' | 'inOut';
+
+/** `sound.fade.apply` parameters. */
 export interface sound_fade_apply_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
-  type: 'in' | 'out' | 'inOut';
+  /** In, out, or both. */
+  type: sound_fade_apply_FadeType;
+  /** Fade-in length (seconds). */
   inDuration?: number;
+  /** Fade-out length (seconds). */
   outDuration?: number;
 }
 
+/** One envelope point (07 §9.5). */
+export interface sound_fade_apply_Point {
+  /** Source time (seconds). */
+  time: number;
+  /** Left level 0-1. */
+  left: number;
+  /** Right level 0-1. */
+  right: number;
+}
+
+/** `{points}`. */
 export interface sound_fade_apply_result {
-  points: ({
-    x: number;
-    y: number;
-  })[];
+  points: sound_fade_apply_Point[];
 }
 
 export interface sound_import_params {
@@ -105391,167 +105191,128 @@ export interface sound_placement_add_params {
 export interface sound_placement_add_result {
   /** object ID or path reference (10 §3) */
   placementId: string;
-  startFrame: number | bigint;
-  stopFrame: string | number | bigint;
+  startFrame: number;
+  stopFrame: number;
 }
 
+/** `{placementId}`. */
 export interface sound_placement_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
 }
 
-export interface sound_placement_get_spec_Placement {
-  /** object ID or path reference (10 §3) */
-  placementId: string;
-  /** object ID or path reference (10 §3) */
-  elementId: string;
-  /** object ID or path reference (10 §3) */
-  assetId: string;
-  assetName: string;
-  startFrame: number | bigint;
-  stopFrame: number | bigint;
-  naturalEndFrame: number | bigint;
-  inPoint: number;
-  outPoint: number;
-  loops: number | bigint;
-  volume: number | bigint;
-  envelope: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
-  durationSec: number;
-  hasLipSync: boolean;
-  lipSyncStale: boolean;
-  missing: boolean;
-}
+export type sound_placement_get_result = unknown;
 
-export type sound_placement_get_result = sound_placement_get_spec_Placement;
-
+/** `sound.placement.list` parameters. */
 export interface sound_placement_list_params {
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** One sound element. */
+  elementId?: string | null;
+  /** Every sound element of a scene (default the current scene). */
+  sceneId?: string | null;
 }
 
-export interface sound_placement_list_spec_Placement {
-  /** object ID or path reference (10 §3) */
-  placementId: string;
-  /** object ID or path reference (10 §3) */
-  elementId: string;
-  /** object ID or path reference (10 §3) */
-  assetId: string;
-  assetName: string;
-  startFrame: number | bigint;
-  stopFrame: number | bigint;
-  naturalEndFrame: number | bigint;
-  inPoint: number;
-  outPoint: number;
-  loops: number | bigint;
-  volume: number | bigint;
-  envelope: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
-  durationSec: number;
-  hasLipSync: boolean;
-  lipSyncStale: boolean;
-  missing: boolean;
-}
-
+/** `{placements}`. */
 export interface sound_placement_list_result {
-  placements: sound_placement_list_spec_Placement[];
+  /** 07 §15.4 `Placement`s, by element in column order, then by start frame. */
+  placements: unknown[];
 }
 
+/** `onOverlap` of `sound.placement.move`. */
+export type sound_placement_move_MoveOverlap = 'reject' | 'clamp' | 'insertShift';
+
+/** `sound.placement.move` parameters. */
 export interface sound_placement_move_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
+  /** New start frame. */
   startFrame: number | bigint;
-  onOverlap?: 'reject' | 'clamp' | 'insertShift';
+  /** What a move onto another placement does. */
+  onOverlap?: sound_placement_move_MoveOverlap;
 }
 
+/** `{startFrame, stopFrame}`. */
 export interface sound_placement_move_result {
-  startFrame: number | bigint;
-  stopFrame: string | number | bigint;
+  startFrame: number;
+  stopFrame: number;
 }
 
+/** `{placementId}`. */
 export interface sound_placement_remove_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
 }
 
+/** `{}`. */
 export type sound_placement_remove_result = Record<string, unknown>;
 
+/** A stop frame or `"natural"`. */
+export type sound_placement_set_StopParam = number | bigint | sound_placement_set_Natural;
+
+/** `"natural"`: the stop frame at the natural end. */
+export type sound_placement_set_Natural = 'natural';
+
+/** `sound.placement.set` parameters. */
 export interface sound_placement_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
-  loops?: number | bigint;
-  volume?: number;
-  inPoint?: number;
-  outPoint?: number;
-  startFrame?: number | bigint;
-  stopFrame?: 'natural' | number | bigint;
+  /** Repetitions of the kept segment. */
+  loops?: number | bigint | null;
+  /** Gain -50…+50 (gain = 1 + v/100, D2). */
+  volume?: number | null;
+  /** In-point (source seconds). */
+  inPoint?: number | null;
+  /** Out-point (source seconds). */
+  outPoint?: number | null;
+  /** New start frame (length kept; refused on overlap). */
+  startFrame?: number | bigint | null;
+  /** Stop frame, or `"natural"`. */
+  stopFrame?: sound_placement_set_StopParam | null;
 }
 
-export interface sound_placement_set_spec_Placement {
-  /** object ID or path reference (10 §3) */
-  placementId: string;
-  /** object ID or path reference (10 §3) */
-  elementId: string;
-  /** object ID or path reference (10 §3) */
-  assetId: string;
-  assetName: string;
-  startFrame: number | bigint;
-  stopFrame: number | bigint;
-  naturalEndFrame: number | bigint;
-  inPoint: number;
-  outPoint: number;
-  loops: number | bigint;
-  volume: number | bigint;
-  envelope: ({
-    time: number;
-    left: number;
-    right: number;
-  })[];
-  durationSec: number;
-  hasLipSync: boolean;
-  lipSyncStale: boolean;
-  missing: boolean;
-}
+export type sound_placement_set_result = unknown;
 
-export type sound_placement_set_result = sound_placement_set_spec_Placement;
-
+/** `sound.placement.split` parameters. */
 export interface sound_placement_split_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
+  /** The first frame of the second part. */
   frame: number | bigint;
 }
 
+/** `{firstPlacementId, secondPlacementId}`. */
 export interface sound_placement_split_result {
-  /** object ID or path reference (10 §3) */
   firstPlacementId: string;
-  /** object ID or path reference (10 §3) */
   secondPlacementId: string;
+  /** A third placement when the cut falls inside one of several loops (SI-287). */
+  alsoCreated?: string[];
 }
 
+/** A stop frame or `"natural"`. */
+export type sound_placement_trim_StopParam = number | bigint | sound_placement_trim_Natural;
+
+/** `"natural"`: the stop frame at the natural end. */
+export type sound_placement_trim_Natural = 'natural';
+
+/** `sound.placement.trim` parameters. */
 export interface sound_placement_trim_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
-  inPoint?: number;
-  /** (≤ duration) */
-  outPoint?: number;
-  stopFrame?: 'natural' | number | bigint;
+  /** In-point (source seconds). */
+  inPoint?: number | null;
+  /** Out-point (source seconds, at most the sound's duration). */
+  outPoint?: number | null;
+  /** Truncate at a frame, or `"natural"`. */
+  stopFrame?: sound_placement_trim_StopParam | null;
 }
 
+/** `{inPoint, outPoint, startFrame, stopFrame, naturalEndFrame, clamped}`. */
 export interface sound_placement_trim_result {
   inPoint: number;
-  /** (≤ duration) */
   outPoint: number;
-  startFrame: number | bigint;
-  stopFrame: string | number | bigint;
+  startFrame: number;
+  stopFrame: number;
   naturalEndFrame: number;
+  /** The stop frame was clamped to the natural end or to the next placement. */
   clamped: boolean;
 }
 
@@ -105574,74 +105335,90 @@ export interface sound_play_result {
   playbackId: string;
 }
 
+/** `{enabled}` parameters. */
 export interface sound_playback_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface sound_playback_set_result {
   enabled: boolean;
 }
 
+/** `sound.range.delete` parameters. */
 export interface sound_range_delete_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   elementId: string;
+  /** First frame emptied. */
   startFrame: number | bigint;
+  /** Last frame emptied. */
   endFrame: number | bigint;
+  /** Move later placements earlier by the range's length. */
   closeGap?: boolean;
 }
 
+/** `{removedPlacementIds, createdPlacementIds}`. */
 export interface sound_range_delete_result {
   removedPlacementIds: string[];
   createdPlacementIds: string[];
 }
 
+/** `mode` of `sound.range.select`. */
+export type sound_range_select_RangeMode = 'whole' | 'fromStart' | 'toEnd';
+
+/** `sound.range.select` parameters. */
 export interface sound_range_select_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
-  mode?: 'whole' | 'fromStart' | 'toEnd';
-  /** Default: current frame. */
-  frame?: number | bigint;
+  /** Whole, from start, to end. */
+  mode?: sound_range_select_RangeMode;
+  /** The frame (default the current frame). */
+  frame?: number | bigint | null;
 }
 
+/** `{elementId, startFrame, endFrame}`. */
 export interface sound_range_select_result {
-  /** object ID or path reference (10 §3) */
   elementId: string;
-  startFrame: number | bigint;
-  endFrame: number | bigint;
+  startFrame: number;
+  endFrame: number;
 }
 
+/** `sound.recent.list` parameters. */
 export interface sound_recent_list_params {
+  /** How many (1-50). */
   limit?: number;
 }
 
+/** `{items}`. */
 export interface sound_recent_list_result {
-  items: ({
-    /** file-system path (11 §6.2) */
-    path: string;
-    /** object ID or path reference (10 §3) */
-    assetId?: string;
-    name: string;
-  })[];
+  items: unknown[];
 }
 
+/** `{enabled}` parameters. */
 export interface sound_scrubbing_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled, effective}`. */
 export interface sound_scrubbing_set_result {
   enabled: boolean;
-  /** type not stated by the owning section (spec issue); a scalar */
-  effective: string | number | boolean | null;
+  /** Only while sound playback is on (07 line 314). */
+  effective: boolean;
 }
 
+/** No parameters. */
 export type sound_settings_get_params = Record<string, unknown>;
 
+/** `sound.settings.get` result. */
 export interface sound_settings_get_result {
   playback: boolean;
   scrubbing: boolean;
   waveforms: boolean;
   deviceAvailable: boolean;
-  outputDevice: string;
+  /** The output device's name, `null` without one. */
+  outputDevice?: string | null;
 }
 
 export interface sound_silence_list_params {
@@ -105724,10 +105501,13 @@ export interface sound_waveform_ready_result {
   assetId: string;
 }
 
+/** `{enabled}` parameters. */
 export interface sound_waveforms_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface sound_waveforms_set_result {
   enabled: boolean;
 }

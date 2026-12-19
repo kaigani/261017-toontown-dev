@@ -28,6 +28,7 @@ mod addressing;
 pub mod agents;
 mod align;
 mod app;
+mod audio;
 mod bone_gesture;
 mod camera_view;
 pub mod canvas;
@@ -543,6 +544,8 @@ impl ExecutorHandle {
         // The playback rate chosen at the last run (09 line 161; SI-209).
         session.timeline.playback.rate =
             commands::playback::rate_of(session.env.settings.last_used.get(commands::playback::RATE_SETTING));
+        // The sound switches and the recent sounds as at the last run (07 §8.1; M8 C8.1a).
+        session.audio = audio::AudioSession::from_settings(&session.env.settings.last_used);
         // Swatch names shown or chips only, as at the last run (03 §5.6).
         session.colour_ui.names_visible =
             commands::colour_ui::names_of(session.env.settings.last_used.get(commands::colour_ui::NAMES_SETTING));

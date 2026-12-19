@@ -4877,6 +4877,7 @@ dependencies = [
  "stats_alloc",
  "trybuild",
  "tt-anim",
+ "tt-audio",
  "tt-colour",
  "tt-fx",
  "tt-io",

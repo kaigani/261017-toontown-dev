@@ -189,6 +189,7 @@ fn state(core: &Core) -> Result<Vec<(&'static str, String)>, String> {
         ("agents", format!("{:?}", (&s.agents.sessions, &s.agents.limits, s.agents.server_enabled, s.agents.ttl))),
         ("timeline", format!("{:?}", s.timeline)),
         ("colourUi", format!("{:?}", s.colour_ui)),
+        ("audio", format!("{:?}", s.audio)),
         ("events", format!("{:?}", s.events)),
     ])
 }
@@ -207,6 +208,7 @@ fn every_session_field_is_classified_against_the_rollback() {
         agents: _, // sessions, limits, policy restored; confirmation requests and the activity log kept on purpose
         timeline: _,
         colour_ui: _,
+        audio: _,
         events: _, // truncated to its length before the call
         // The open project: the staged document is never committed by a failed call (it lives in the call's `Cx`
         // until `accept`); its checkpoints are restored; history, log and store change only in `accept`.

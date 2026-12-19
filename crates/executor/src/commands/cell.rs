@@ -64,7 +64,7 @@ fn per_element(
             && is_sound(&doc, e)
         {
             budget.spend(1)?;
-            sound_write(&doc, e, edit, command, &mut changes, &mut out)?;
+            sound_write(&doc, e, edit, &mut placement_ids(cx), &mut changes, &mut out)?;
             continue;
         }
         applicable(&doc, e, command, allowed)?;
@@ -390,32 +390,24 @@ fn is_sound(doc: &Document, e: &Id) -> bool {
 /// A sound column's cells are its placements (10 §4.14; 04 §13.20 gives insert cells, insert blank and delete blank to
 /// sound columns). An insertion moves the placements that start at or after it later; a deletion of blank cells moves
 /// the following placements earlier, a lip-sync track's `producedFor.stopFrame` with its placement. An insertion
-/// strictly inside a placement would split the sound, which needs 07's placement timing (in and out points in seconds,
-/// loops, the mouth track): refused with owner M8 C8.1 (SI-219). The patch and the changed window; the precheck and the
-/// handler both use it (prechecks = handlers).
+/// strictly inside a placement splits it there and moves its second part later, its in-point advanced (07 §7.2; M8
+/// C8.1a closes SI-219 and SI-088). The patch and the changed window; the precheck and the handler both use it
+/// (prechecks = handlers; the precheck's ids are placeholders, the handler's come from the context).
 /// A sound column's patch and the frame window it changes (`None`: nothing moves).
 pub(crate) type SoundPatch = (Vec<PatchOp>, Option<(usize, usize)>);
 
-pub(crate) fn sound_shift(doc: &Document, e: &Id, edit: SoundEdit, command: &str) -> Result<SoundPatch, CommandError> {
+pub(crate) fn sound_shift(
+    doc: &Document,
+    e: &Id,
+    edit: SoundEdit,
+    ids: &mut dyn FnMut() -> Result<String, CommandError>,
+) -> Result<SoundPatch, CommandError> {
     let j = doc.entry_raw_json(&EntryKey::Element(e.clone())).map_err(super::timing::internal)?;
     let items = j.get("placements").and_then(Value::as_array).cloned().unwrap_or_default();
     let frame_of = |it: &Value, k: &str| it.get(k).and_then(Value::as_u64).and_then(|v| usize::try_from(v).ok());
     let span = |it: &Value| (frame_of(it, "startFrame").unwrap_or(0), frame_of(it, "stopFrame").unwrap_or(0));
     let (first_moved, delta): (usize, i64) = match edit {
-        SoundEdit::Insert { at, n } => {
-            if let Some((s, t)) = items.iter().map(span).find(|(s, t)| *s < at && at <= *t) {
-                return Err(err(
-                    "cell.notApplicable",
-                    format!(
-                        "inserting cells at frame {at} would split the sound at frames {s}-{t} of element `{e}`; \
-                         splitting a sound placement is M8 C8.1's (SI-219)"
-                    ),
-                    json!({ "elementId": e.as_str(), "frame": at, "commandId": command, "reason": "splitsSound",
-                            "owner": "M8 C8.1", "specIssue": "SI-219" }),
-                ));
-            }
-            (at, i64::try_from(n).unwrap_or(i64::MAX))
-        }
+        SoundEdit::Insert { at, n } => return sound_insert(doc, e, &j, items, at, n, ids),
         SoundEdit::RemoveBlank { at, n } => {
             let last = at + n - 1;
             if items.iter().map(span).any(|(s, t)| s <= last && t >= at) {
@@ -460,16 +452,82 @@ pub(crate) fn sound_shift(doc: &Document, e: &Id, edit: SoundEdit, command: &str
     Ok((ops, Some((lo.max(1), hi))))
 }
 
+/// [`sound_shift`]'s insertion: a placement the insertion falls strictly inside is split there (07 §7.2, the split of
+/// `sound.placement.split`), then every placement starting at or after it moves later by `n`.
+fn sound_insert(
+    doc: &Document,
+    e: &Id,
+    before: &Value,
+    items: Vec<Value>,
+    at: usize,
+    n: usize,
+    ids: &mut dyn FnMut() -> Result<String, CommandError>,
+) -> Result<SoundPatch, CommandError> {
+    use super::sound_model::{set_span, span_of, split_value};
+    let rate = super::sound_model::fps(doc);
+    let (at32, n32) = (as_u32(at), as_u32(n));
+    // Saturating: a placement pushed past the frame bound is refused by `check_length` below.
+    let shift = |p: &mut Value| -> Result<(), CommandError> {
+        let s = span_of(p);
+        let (start, stop) = (s.start.saturating_add(n32), s.stop.saturating_add(n32));
+        set_span(p, &tt_audio::timing::Span { start, stop, ..s });
+        Ok(())
+    };
+    let mut list = Vec::with_capacity(items.len() + 2);
+    let (mut lo, mut hi) = (usize::MAX, 0usize);
+    for it in items {
+        let s = span_of(&it);
+        if s.start < at32 && at32 <= s.stop {
+            let (head, tails) = split_value(&it, at32, rate, ids)?;
+            list.push(head);
+            for mut t in tails {
+                shift(&mut t)?;
+                hi = hi.max(span_of(&t).stop as usize);
+                list.push(t);
+            }
+            lo = lo.min(at);
+        } else if s.start >= at32 {
+            let mut t = it;
+            shift(&mut t)?;
+            lo = lo.min(s.start as usize);
+            hi = hi.max(span_of(&t).stop as usize);
+            list.push(t);
+        } else {
+            list.push(it);
+        }
+    }
+    if lo == usize::MAX {
+        return Ok((Vec::new(), None));
+    }
+    super::timing::check_length(hi, e)?;
+    let mut after = before.clone();
+    if let Some(m) = after.as_object_mut() {
+        m.insert("placements".into(), Value::Array(list));
+    }
+    let ops = tt_model::change::diff_json(before, &after, "", tt_model::types::ObjectType::Element);
+    Ok((ops, Some((lo.max(1), hi))))
+}
+
+/// A placeholder id supplier for a precheck (its patch is never staged).
+fn check_ids() -> impl FnMut() -> Result<String, CommandError> {
+    || Ok("pl_precheck".to_owned())
+}
+
+/// Ids for the placements a handler's split creates.
+fn placement_ids(cx: &mut Cx) -> impl FnMut() -> Result<String, CommandError> + '_ {
+    move || Ok(cx.new_id(tt_model::types::ObjectType::SoundPlacement)?.as_str().to_owned())
+}
+
 /// Stages [`sound_shift`]'s patch and records the change.
 fn sound_write(
     doc: &Document,
     e: &Id,
     edit: SoundEdit,
-    command: &str,
+    ids: &mut dyn FnMut() -> Result<String, CommandError>,
     changes: &mut Changes,
     out: &mut Vec<CellChange>,
 ) -> Result<(), CommandError> {
-    let (ops, window) = sound_shift(doc, e, edit, command)?;
+    let (ops, window) = sound_shift(doc, e, edit, ids)?;
     if let Some((lo, hi)) = window {
         changes.push(EntryKey::Element(e.clone()), ops);
         out.push(CellChange { element_id: e.as_str().to_owned(), from: as_u32(lo), to: as_u32(hi) });
@@ -489,7 +547,7 @@ fn precheck_kinds_or_sound(
     for e in &t.elements {
         match sound {
             Some(edit) if is_sound(doc, e) => {
-                sound_shift(doc, e, edit, command)?;
+                sound_shift(doc, e, edit, &mut check_ids())?;
             }
             _ => applicable(doc, e, command, allowed)?,
         }
@@ -587,7 +645,7 @@ pub(crate) fn cell_range_add(cx: &mut Cx, p: RangeAddParams) -> Result<RangeAddR
         .ok_or_else(no_target)?;
         let sc = doc.scene(&scene).ok_or_else(no_target)?;
         // Every cell-based column (media columns through their sequences, E-67). Sound placements that start at or
-        // after the insertion point move later with the columns; one spanning it is not split (SI-088).
+        // after the insertion point move later with the columns; one spanning it is split there (07 §7.2; SI-088).
         let mut cols = Vec::new();
         for e in sc.column_order() {
             let Some(el) = doc.element(e) else { continue };
@@ -613,7 +671,7 @@ pub(crate) fn cell_range_add(cx: &mut Cx, p: RangeAddParams) -> Result<RangeAddR
     for e in &t.elements {
         if !p.named && !p.all_elements && is_sound(&doc, e) {
             budget.spend(1)?;
-            sound_write(&doc, e, SoundEdit::Insert { at, n }, "cell.range.add", &mut changes, &mut out)?;
+            sound_write(&doc, e, SoundEdit::Insert { at, n }, &mut placement_ids(cx), &mut changes, &mut out)?;
             continue;
         }
         applicable(&doc, e, "cell.range.add", if p.named { VECTOR } else { BLANKS })?;
@@ -642,40 +700,11 @@ pub(crate) fn cell_range_add(cx: &mut Cx, p: RangeAddParams) -> Result<RangeAddR
         write_notes(&doc, e, &NoteEdit::moved(x::insert_map(at, n)), &mut changes, &mut out)?;
     }
     for e in &shifted {
-        let j = doc.entry_raw_json(&EntryKey::Element(e.clone())).map_err(super::timing::internal)?;
-        let mut ops = Vec::new();
-        let mut last = 0u64;
-        for slot in ["placements"] {
-            for (i, item) in j.get(slot).and_then(Value::as_array).into_iter().flatten().enumerate() {
-                budget.spend(1)?;
-                let start = item.get("startFrame").and_then(Value::as_u64).unwrap_or(0);
-                let stop = item.get("stopFrame").and_then(Value::as_u64).unwrap_or(0);
-                if start < at as u64 {
-                    continue;
-                }
-                let (ns, ne) = (start + n as u64, stop + n as u64);
-                last = last.max(ne);
-                ops.push(op("replace", &format!("/{slot}/{i}/startFrame"), Some(json!(ns))));
-                ops.push(op("replace", &format!("/{slot}/{i}/stopFrame"), Some(json!(ne))));
-                // Lip-sync mouths keep their timing relative to the moved clip.
-                if let Some(pf) = item.pointer("/mouthTrack/producedFor/stopFrame").and_then(Value::as_u64) {
-                    ops.push(op(
-                        "replace",
-                        &format!("/{slot}/{i}/mouthTrack/producedFor/stopFrame"),
-                        Some(json!(pf + n as u64)),
-                    ));
-                }
-            }
+        // Sound placements move with the columns; one the insertion falls inside is split there (07 §7.2, SI-088).
+        if is_sound(&doc, e) {
+            budget.spend(1)?;
+            sound_write(&doc, e, SoundEdit::Insert { at, n }, &mut placement_ids(cx), &mut changes, &mut out)?;
         }
-        super::timing::check_length(usize::try_from(last).unwrap_or(usize::MAX), e)?;
-        if !ops.is_empty() {
-            out.push(CellChange {
-                element_id: e.as_str().to_owned(),
-                from: as_u32(at),
-                to: as_u32(usize::try_from(last).unwrap_or(0)),
-            });
-        }
-        changes.push(EntryKey::Element(e.clone()), ops);
     }
     changes.stage(cx)?;
     emit_cells(cx, &out)?;
@@ -2077,14 +2106,54 @@ pub(crate) fn cell_select(cx: &mut Cx, p: SelectParams) -> Result<SelectResult, 
                 .unwrap_or(1)
                 .max(1);
         }
-        _ => {
-            return Err(err(
-                "cell.notApplicable",
-                "sound clip extents select sound placements, which are M8's (SI-088)",
-                json!({ "pointer": "/extent", "owner": "M8 C8.1", "specIssue": "SI-088" }),
-            ));
+        clip => {
+            // A sound clip extent (07 §7.2; M8 C8.1a): the placement under `from` of each sound element, whole, from
+            // its start to `from`, or from `from` to its stop; several elements select the union of their extents.
+            let mode = match clip {
+                Extent::SoundClipToStart => super::sound::RangeMode::FromStart,
+                Extent::SoundClipToEnd => super::sound::RangeMode::ToEnd,
+                _ => super::sound::RangeMode::Whole,
+            };
+            let at = as_u32(from);
+            let mut window: Option<(u32, u32)> = None;
+            for (i, e) in ids.iter().enumerate() {
+                if !doc.element(e).is_some_and(|x| *x.element_type() == ElementType::Sound) {
+                    return Err(err(
+                        "cell.notApplicable",
+                        "sound clip extents apply to sound elements",
+                        json!({ "pointer": format!("/elementIds/{i}") }),
+                    ));
+                }
+                let span = super::sound::placement_at(cx, e, at)?.ok_or_else(|| {
+                    err(
+                        "sound.placementNotFound",
+                        format!("no sound placement of `{e}` covers frame {at}"),
+                        json!({ "pointer": "/from", "elementId": e.as_str(), "frame": at }),
+                    )
+                })?;
+                let (a, b) = super::sound::clip_extent(&span, mode, at);
+                window = Some(window.map_or((a, b), |(x, y)| (x.min(a), y.max(b))));
+            }
+            let (a, b) = window.ok_or_else(no_target)?;
+            from = a as usize;
+            to = b as usize;
         }
     }
+    select_cells(cx, &ids, from, to, p.mode == SelectMode::Add)
+}
+
+/// Writes a cell selection of `ids` over frames `from..=to` (replacing, or adding to, the Exposure Sheet selection)
+/// and mirrors it to the Timeline; one rule for `cell.select` and `sound.range.select`.
+///
+/// # Errors
+/// `limit.exceeded` past [`MAX_SELECTED_CELLS`]; the watchdog's cancellation.
+pub(crate) fn select_cells(
+    cx: &mut Cx,
+    ids: &[Id],
+    from: usize,
+    to: usize,
+    add: bool,
+) -> Result<SelectResult, CommandError> {
     let count = ids.len().saturating_mul(to - from + 1);
     if count > MAX_SELECTED_CELLS {
         return Err(err(
@@ -2096,11 +2165,11 @@ pub(crate) fn cell_select(cx: &mut Cx, p: SelectParams) -> Result<SelectResult, 
     // Set-based membership keeping selection order, charged and cancellable (C31-R1-14): every generated, kept or
     // read-back cell costs a unit, and the work account observes the caller's watchdog at each charge.
     let mut budget = Budget::new("selecting cells");
-    let mut refs = if p.mode == SelectMode::Add { cx.app().selection_of("xsheet") } else { Vec::new() };
+    let mut refs = if add { cx.app().selection_of("xsheet") } else { Vec::new() };
     budget.spend(refs.len())?;
     let mut seen: std::collections::HashSet<String> = refs.iter().cloned().collect();
     const CHUNK: usize = 4096;
-    for e in &ids {
+    for e in ids {
         let mut f = from;
         while f <= to {
             let end = (f + CHUNK - 1).min(to);

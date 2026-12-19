@@ -12,6 +12,7 @@ use serde_json::{Map, Value, json};
 use tt_executor::{ExecutorHandle, Invocation};
 
 const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+const DIALOGUE: &str = "scene:\"Intro\"/element:\"Dialogue\"";
 
 /// Refusals that judge parameters a dialog supplies even when none is missing (a save without a path asks for one;
 /// discarding unsaved changes asks first): the GUI's dialog flow, not a state rule.
@@ -614,6 +615,25 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
             ok(h, "app.context.set", json!({ "elementId": c, "frame": 1 }));
         }
         "locked-element" => ok(h, "element.lock.set", json!({ "elementIds": [BOB], "locked": true })),
+        // M8 C8.1a: the sample's sound element Dialogue locked; the sound element editor open on it, and with an edit.
+        "locked-sound" => ok(h, "element.lock.set", json!({ "elementIds": [DIALOGUE], "locked": true })),
+        "sound-editor-open" => ok(h, "sound.editor.open", json!({ "elementId": DIALOGUE })),
+        "sound-editor-dirty" => {
+            apply_state(h, "sound-editor-open", vars);
+            ok(h, "sound.envelope.clear", json!({ "placementId": format!("{DIALOGUE}/placement:#1") }));
+        }
+        "second-sound" => {
+            let sound = created_id(h, "sound");
+            vars.insert("$sound2", sound);
+        }
+        "sound-editor-dirty-deleted" => {
+            apply_state(h, "sound-editor-dirty", vars);
+            ok(h, "element.delete", json!({ "elementIds": [DIALOGUE] }));
+        }
+        "sound-editor-dirty-locked" => {
+            apply_state(h, "sound-editor-dirty", vars);
+            apply_state(h, "locked-sound", vars);
+        }
         "blank-cell" => {
             ok(h, "cell.blank.add", json!({ "elementIds": [BOB], "frame": 1 }));
             ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 1 }));

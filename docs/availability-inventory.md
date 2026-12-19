@@ -55,7 +55,10 @@ current at frame 60, past its block; M7 C7.3a); `frame-60` (Bob current at frame
 Drawing view window made active, M4 C4.2); `painted-zone-selected` (a closed rectangle on a new layer, its zone
 painted and selected, no brush stroke; M4 C4.2); `drawing-view-as-camera` (the Drawing view window switched to the
 Camera view type; M4 C4.2); `top-view` (the Top view window made active; M4 C4.3a); `drawing-view-as-top` (the
-Drawing view window switched to the Top view type; M4 C4.3a). A JSON object after a state name gives the reference's parameters in that state.
+Drawing view window switched to the Top view type; M4 C4.3a); `locked-sound` (the sound element `Dialogue` locked),
+`sound-editor-open` (the sound element editor open on `Dialogue`), `sound-editor-dirty` (the same after an envelope
+edit in it), `sound-editor-dirty-locked` and `sound-editor-dirty-deleted` (that, then `Dialogue` locked or deleted)
+and `second-sound` (a new sound element, `$sound2`; M8 C8.1a). A JSON object after a state name gives the reference's parameters in that state.
 
 ## Every command
 
@@ -527,6 +530,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.range.add` | `cell.notBlank` | unreachable | `sound_shift` reports it only for deleting blank cells (`SoundEdit::RemoveBlank`); insert cells moves a sound column with `SoundEdit::Insert` (E-67) |  |
 | `cell.range.add` | `element.notCellBased` | unreachable | `applicable` admits only element kinds with a drawing bank, before `bank_of_element` |  |
 | `cell.range.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `cell.range.add` | `sound.outOfRange` | unreachable | `split_value` refuses a frame outside the placement; `sound_insert` splits only a placement the insertion falls strictly inside (`start < at ≤ stop`), and a placement pushed past the frame bound is refused by `check_length` (`doc.limitExceeded`) first |  |
 | `cell.range.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.range.move` | `cell.clipboardEmpty` | parameter | the source cells the caller names hold a drawing without content to move |  |
 | `cell.range.move` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
@@ -542,6 +546,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.select` | `cell.noTarget` | parameter | the elements and frames the caller names select no cell |  |
 | `cell.select` | `cell.notApplicable` | parameter | an element the caller names has no cells |  |
 | `cell.select` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `cell.select` | `sound.placementNotFound` | parameter | a sound clip extent: no placement of the sound elements the caller names covers the caller's `from` frame |  |
 | `colour.current.get` | `colour.notFound` | unreachable | a project always has a visible palette with a style: the last visible palette and a palette's only style are never deleted |  |
 | `colour.current.set` | `colour.notFound` | parameter | the colour the caller names is in no palette |  |
 | `colour.current.set` | `colour.paletteHidden` | parameter | the colour the caller names is in a hidden internal palette |  |
@@ -1618,6 +1623,58 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `fx.spriteSet.list` | `fx.particleTypeInvalid` | parameter | no particle type has the name the caller gives |  |
 | `keymap.remove` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `keymap.set` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
+| `sound.editor.close` | `element.locked` | precheck | a commit of the editor's edits to a sound element locked while it was open | refuse: sound-editor-dirty-locked {"commit": true} · pass: sound-editor-dirty {"commit": true} |
+| `sound.editor.close` | `sound.editorNotOpen` | precheck | the sound element editor is not open | refuse: element {"commit": false} · pass: sound-editor-open {"commit": false} |
+| `sound.editor.close` | `sound.notSoundElement` | precheck | a commit of the editor's edits to a sound element deleted while it was open | refuse: sound-editor-dirty-deleted {"commit": true} · pass: sound-editor-dirty {"commit": true} |
+| `sound.editor.close` | `sound.outOfRange` | unreachable | the working copy is settled at every write (`Placements::write`), so the commit's settle finds it within the bounds |  |
+| `sound.editor.close` | `sound.overlap` | unreachable | the working copy is settled at every write (`Placements::write`), so the commit's settle finds no overlap |  |
+| `sound.editor.open` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `sound.editor.open` | `sound.editorDirty` | precheck | the editor holds edits of another sound element (SI-288) | refuse: sound-editor-dirty+second-sound {"elementId": "$sound2"} · pass: sound-editor-open+second-sound {"elementId": "$sound2"} |
+| `sound.editor.open` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `sound.editor.open` | `sound.placementNotFound` | parameter | the placement the caller names is not one of the element's |  |
+| `sound.editor.state.set` | `sound.editorNotOpen` | precheck | the sound element editor is not open | refuse: element {"currentFrame": 12} · pass: sound-editor-open {"currentFrame": 12} |
+| `sound.editor.state.set` | `sound.outOfRange` | parameter | a frame or zoom the caller gives is out of range |  |
+| `sound.editor.state.set` | `sound.placementNotFound` | parameter | the placement the caller selects is not in the editor |  |
+| `sound.element.streamed.set` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "enabled": true} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "enabled": true} |
+| `sound.element.streamed.set` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `sound.element.streamed.set` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `sound.element.streamed.set` | `sound.outOfRange` | unreachable | the placement count bound refuses only a list that grew (`Placements::settle`); the flag changes no placement |  |
+| `sound.element.streamed.set` | `sound.overlap` | unreachable | stored placements are validated sorted and non-overlapping (`tt_model::validate`, 10 §4.14), and the flag changes no timing |  |
+| `sound.envelope.point.add` | `sound.outOfRange` | parameter | a time or level the caller gives is out of range |  |
+| `sound.envelope.point.move` | `sound.outOfRange` | parameter | the point index or a level the caller gives is out of range |  |
+| `sound.envelope.point.remove` | `sound.outOfRange` | parameter | the point index the caller gives is out of range |  |
+| `sound.fade.apply` | `sound.outOfRange` | parameter | a fade length the caller gives is not more than 0 |  |
+| `sound.fade.apply` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.placement.move` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound · pass: element |
+| `sound.placement.move` | `sound.outOfRange` | parameter | the caller's start frame, with the placement's length, passes the frame bound |  |
+| `sound.placement.move` | `sound.overlap` | parameter | with `onOverlap: "reject"` the caller's start frame lands on another placement |  |
+| `sound.placement.move` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.placement.remove` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound · pass: element |
+| `sound.placement.remove` | `sound.outOfRange` | unreachable | the count bound refuses only a list that grew (`Placements::settle`); a removal shrinks it |  |
+| `sound.placement.remove` | `sound.overlap` | unreachable | stored placements are validated non-overlapping (`tt_model::validate`), and a removal moves none |  |
+| `sound.placement.remove` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.placement.set` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound · pass: element |
+| `sound.placement.set` | `sound.outOfRange` | parameter | a value the caller gives is outside what the placement allows (07 §1.2) |  |
+| `sound.placement.set` | `sound.overlap` | parameter | the caller's start frame lands on another placement |  |
+| `sound.placement.set` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.placement.split` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"placementId": "scene:\"Intro\"/element:\"Dialogue\"/placement:#1", "frame": 5} · pass: element {"placementId": "scene:\"Intro\"/element:\"Dialogue\"/placement:#1", "frame": 5} |
+| `sound.placement.split` | `sound.outOfRange` | parameter | the frame the caller gives is not after the placement's first frame and within it |  |
+| `sound.placement.split` | `sound.overlap` | unreachable | the pieces of a split fill exactly the frames of the placement they replace (`split_value`), so they meet no other placement |  |
+| `sound.placement.split` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.placement.trim` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound · pass: element |
+| `sound.placement.trim` | `sound.outOfRange` | parameter | a point or stop frame the caller gives is outside what the placement allows (07 §1.2) |  |
+| `sound.placement.trim` | `sound.overlap` | unreachable | `retime` clamps the stop frame to the frame before the next placement and keeps the start, so a trim cannot reach another placement |  |
+| `sound.placement.trim` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.range.delete` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4} |
+| `sound.range.delete` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `sound.range.delete` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `sound.range.delete` | `sound.outOfRange` | parameter | the caller's frames are out of range or the end is before the start |  |
+| `sound.range.delete` | `sound.overlap` | unreachable | emptying frames shortens or removes placements, and `closeGap` moves the later ones by no more than the emptied length, so none meet |  |
+| `sound.range.select` | `cell.noTarget` | unreachable | `select_cells` reads back the selection it has just written, which holds the placement's frames |  |
+| `sound.range.select` | `sound.outOfRange` | parameter | the frame the caller gives is out of range |  |
+| `sound.range.select` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.recent.list` | `arg.invalid` | parameter | the caller's limit is outside 1-50 |  |
+| `sound.recent.list` | `project.none` | unreachable | the project's assets are read with `cx.document().map(..).unwrap_or_default()`: without a project the list is answered without asset ids |  |
 | `tool.pencil.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |
 | `tool.polyline.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |
 | `tool.select.options.set` | `arg.invalid` | unreachable | the only site is the check of the tool's id, and the command gives its own (`tool::set_options`) |  |

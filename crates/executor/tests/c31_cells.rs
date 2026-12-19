@@ -339,14 +339,18 @@ fn no_target_and_availability() {
     let e = err(&h, "cell.exposure.set", json!({ "elementIds": [], "length": 2 }));
     assert_eq!(e.code, "cell.noTarget");
     // 13.20: set exposure is not available on sound columns at all; blank cells are (M5 ruling E-67: the placements
-    // move), except inside a sound, whose split is M8's (SI-219).
+    // move); inside a sound the placement is split (07 §7.2; M8 C8.1a closed SI-219).
     let e =
         err(&h, "cell.exposure.set", json!({ "elementIds": ["scene:\"Intro\"/element:\"Dialogue\""], "length": 2 }));
     assert_eq!(e.code, "cell.notApplicable");
     assert!(e.details.get("owner").is_none());
-    let e = err(&h, "cell.blank.add", json!({ "elementIds": ["scene:\"Intro\"/element:\"Dialogue\""], "frame": 4 }));
-    assert_eq!(e.code, "cell.notApplicable");
-    assert_eq!(e.details["owner"], "M8 C8.1");
+    ok(&h, "cell.blank.add", json!({ "elementIds": ["scene:\"Intro\"/element:\"Dialogue\""], "frame": 4 }));
+    let placements = ok(&h, "doc.object.get", json!({ "ref": "scene:\"Intro\"/element:\"Dialogue\"", "depth": -1 }))
+        ["object"]["placements"]
+        .as_array()
+        .unwrap()
+        .len();
+    assert_eq!(placements, 2, "the sound was split at the insertion");
     let e = err(&h, "cell.exposure.set", json!({ "elementIds": ["scene:\"Intro\"/element:\"Nobody\""], "length": 2 }));
     assert_eq!(e.code, "element.notFound");
 }

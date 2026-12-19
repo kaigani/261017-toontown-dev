@@ -466,6 +466,10 @@ fn clipboard_for(h: &ExecutorHandle, id: &str) {
             json!({ "skeletonId": "scene:\"Intro\"/element:\"Rig\"", "elementIds": ["scene:\"Intro\"/element:\"Bob\""] }),
         );
     }
+    // M8 C8.1a: the sound element editor's close and state examples act on an editor open on `Dialogue`.
+    if matches!(id, "sound.editor.close" | "sound.editor.state.set") {
+        ok(h, "sound.editor.open", json!({ "elementId": "scene:\"Intro\"/element:\"Dialogue\"" }));
+    }
     if id == "anim.camera.delete" {
         // A scene keeps at least one camera (05 §12.1): the example deletes a second one.
         ok(h, "anim.camera.create", json!({ "name": "Wide" }));
@@ -670,6 +674,6 @@ fn every_generated_declaration_answers_with_its_owner() {
     println!("generated declarations: {n}");
     // A floor against an empty table: the count falls as checkpoints implement declared commands (599 after M2 C2.4
     // implemented `draw.vectorize.*`, 498 after M3 C3.2 implemented its `anim.*`, 383 after M5 C5.1a, 280 after
-    // M7 C7.1a).
-    assert!(n > 200, "{n}");
+    // M7 C7.1a, 192 after M8 C8.1a).
+    assert!(n > 120, "{n}");
 }

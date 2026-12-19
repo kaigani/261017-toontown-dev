@@ -45,7 +45,7 @@ commands use. Defaults are spec A's: `sound.import` `insertShift`, `sound.placem
 | `sound.import` | target element: `elementId`, else the selected sound element, else a new one named after the file (`newElementName` wins); a new element goes above the selection and is selected (line 154); frame: `frame`, else the current frame; the asset by design note 1 §3 (reused when the SHA-256 matches); `allowLarge` for D1; the receiving element is selected after (rule 5); the waveform job starts after (rule 7); the path joins the recent list | Import Sound |
 | `sound.asset.import` | the asset only | Import Sound |
 | `sound.asset.relink` | a new file for the asset: probe, hash, decode; placements keep their frames; `durationChanged` when the duration differs; a placement whose `outPoint` passes the new duration is clamped to it (and its stop frame by §1) | Relink Sound |
-| `sound.placement.add` | `assetId` or (M9) `libraryItemId`, which is refused until M9 (`command.notApplicable` with `details.owner: "M9 C9.1"`) | Add Sound |
+| `sound.placement.add` | `assetId` or (M9) `libraryItemId`, which is refused until M9 (`command.notApplicable` with `details.owner: "M9 C9.1"`). **Built with `sound.asset.import`** (after note 1): a new placement's natural end needs the sound's duration, read from its file; until then the declaration stays `notImplemented`, as every example must run (C8.1a build note) | Add Sound |
 | `sound.placement.remove` | — | Remove Sound |
 | `sound.placement.move` | length kept; `onOverlap` | Move Sound |
 | `sound.placement.trim` | `0 ≤ in < out ≤ duration` else `sound.outOfRange`; `stopFrame: "natural"` or `start ≤ stop ≤ min(naturalEnd, next − 1)` | Trim Sound |

@@ -848,8 +848,6 @@ pub(crate) struct TimelineState {
     /// The element the last Show Timeline Selection revealed, and how many reveals there were (SI-206).
     pub reveal: Option<String>,
     pub reveal_count: u64,
-    /// Sound rows drawn as solid bars (`timeline.soundWaveforms.set {enabled: false}`).
-    pub waveforms_off: bool,
     /// Effect-parameter rows shown or hidden per effect element, and the default for the others.
     pub parameter_rows: BTreeMap<String, bool>,
     pub parameter_rows_hidden: bool,
