@@ -139,7 +139,8 @@ async def run(t,n):
         t.check('preset under other heading changes type',(await t.c('fx.block.get',{'effectId':fx,'frame':24}))['type']=='snow')
         await shot(t,'types')
     elif n==7:
-        for f,index,start,end in [(1,1,1,32),(24,1,1,32),(33,2,33,64),(60,2,33,64),(65,3,65,96),(96,3,65,96),(110,3,65,96)]:
+        for f,index,start,end in [(1,1,1,32),(24,1,1,32),(33,2,33,64),(60,2,33,64),(65,3,65,96),(96,3,65,96),(110,3,65,84)]:
+            if f==110:await t.c('fx.block.set',{'blockId':t.blocks[2]['id'],'values':{'duration':20}})
             await t.c('timeline.currentFrame.set',{'frame':f});await asyncio.sleep(.5)
             head=t.js(t.q('properties.effect.block.place')+'.textContent')
             t.check('frame '+str(f)+' block header',head==f'Block {index} of 3, frames {start} to {end}',head)
