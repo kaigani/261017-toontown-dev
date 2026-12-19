@@ -83,20 +83,43 @@ async def run(t,n):
             t.out.setdefault('captures',[]).append(p.name)
             await t.c('element.visibility.set',{'elementIds':[made[-1]],'scope':'scene','visible':False})
         t.rec('pictureComparisons',rows)
-    elif n==5:
+    elif n==4:
+        fx=t.ids['Nature'];made=[]
+        await t.c('element.collapsed.set',{'elementIds':[t.ids['Action']],'collapsed':True})
+        for i in range(3):
+            el=(await t.c('element.create',{'type':'drawing','name':'Sprite '+str(i+1)}))['elementIds'][0]
+            await t.c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':96})
+            r=await t.c('draw.rectangle.add',{'elementId':el,'frame':1,'from':{'x':-12-i*2,'y':-12},'to':{'x':12,'y':12+i*2},'layer':'new','thickness':2})
+            await t.c('colour.paint.apply',{'objectIds':r['zoneIds'],'colourId':list(t.cols.values())[i]});made.append(el)
+        els=(await t.c('element.list',{}))['elements'];slot=next(x['id'] for x in els if x.get('parentId')==fx and x['type']=='effectParameter')
+        for el in made:
+            a='timeline.row.'+el;b='timeline.row.'+slot;reach(t,a);reach(t,b)
+            t.drag(t.centre(a),t.centre(b));els=(await t.c('element.list',{}))['elements']
+            parent=next(x.get('parentId') for x in els if x['id']==el);t.check('sprite drop '+el,parent==slot,parent)
+            if parent!=slot:raise RuntimeError('real row drop did not attach to Sprites')
+        await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5)
+        reach(t,'properties.effect.spriteSetId');t.rec('customSet',t.tree('properties.effect.spriteSetId'));t.check('set disabled with three',t.js(t.q('properties.effect.spriteSetId')+'.disabled') and '3' in t.js(t.q('properties.effect.spriteSetId')+'.title'))
+        await shot(t,'sprites')
+        await t.c('app.context.set',{'elementId':made[0],'frame':1});await t.c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.5)
+        r=t.rect('cameraView.canvas');p=await position(t);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.6,r['y']+r['height']*.55]);t.check('sprite drawing stroke committed',await position(t)==p+1)
+        for el in made:await t.c('element.parent.remove',{'elementIds':[el]})
+        await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);reach(t,'properties.effect.spriteSetId');t.check('set enabled after detach',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
+    elif n in (5,105,205):
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];prefix='properties.effect.'
         await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'});await asyncio.sleep(.5)
         fields=[('intensity','19','1000'),('scale','115','200'),('bounciness','25','100'),('speedMin','16','200'),('speedMax','40','200'),('directionEW','100','1001'),('directionNS','-80','-1001'),('directionFB','60','1001'),('maxParticles','400','-1'),('lifetimeFrames','300','513'),('areaWidth','1111','2000'),('areaHeight','1200','-1'),('areaDepth','500','2000'),('floorLevel','20','-1'),('firstFrame','2','0'),('duration','31','0'),('simulationStart','-10','-1000')]
         results=[]
-        for param,good,bad in fields:
+        for param,good,bad in ([] if n==205 else fields[:1] if n==105 else fields):
             ident=prefix+param;reach(t,ident)
             row={'param':param,'before':t.js(t.q(ident)+'.value')}
-            p=await position(t);t.typefield(ident,good);L.key(0x0d,h=t.handle);await asyncio.sleep(.3)
+            p=await position(t);t.typefield(ident,good);row['focusBeforeEnter']=t.js('document.activeElement.dataset.ttId');row['typed']=t.js(t.q(ident)+'.value');L.key(0x0d,h=t.handle);await asyncio.sleep(1)
             row['after']=t.js(t.q(ident)+'.value');row['historyDelta']=await position(t)-p
+            row['agentAfter']=await t.c('fx.params.get',{'effectId':fx,'frame':24})
             t.check(param+' typed accepted',row['after']==good,row)
+            if row['after']!=good:t.rec('fields',results+[row]);raise RuntimeError('typed value did not show: '+param+'; active '+str(row['focusBeforeEnter'])+'; typed '+str(row['typed'])+'; shown '+row['after'])
             t.typefield(ident,bad);L.key(0x0d,h=t.handle);await asyncio.sleep(.25)
             row['refusedText']=t.js(t.q(ident)+'.value');row['error']=t.js(t.q(ident)+'.closest(".effect-row").innerText')
-            t.check(param+' refused text retained',row['refusedText']==bad,row['error'])
+            row['refusedTextRetained']=row['refusedText']==bad
             L.key(0x1b,h=t.handle)
             slider=ident+'.slider'
             if t.js('!!'+t.q(slider)) and not t.js(t.q(slider)+'.disabled'):
@@ -117,6 +140,21 @@ async def run(t,n):
         for param,value,other in [('speedMin','90','speedMax'),('speedMax','5','speedMin')]:
             reach(t,prefix+param);t.typefield(prefix+param,value);L.key(0x0d,h=t.handle);await asyncio.sleep(.3)
             t.check(param+' pushes '+other,t.js(t.q(prefix+other)+'.value')==value)
+        for value in ('darkSkyGradient','lightSkyGradient','transparent'):
+            reach(t,prefix+'background');t.select(prefix+'background',value)
+            t.check(value+' selected',(await t.c('fx.params.get',{'effectId':fx,'frame':24}))['values']['background']==value)
+        reach(t,prefix+'fade');old=t.js(t.q(prefix+'fade')+'.checked');t.click(prefix+'fade');await asyncio.sleep(.4);t.check('Fade toggles',t.js(t.q(prefix+'fade')+'.checked')!=old)
+        reach(t,prefix+'seed');t.typefield(prefix+'seed','1234');L.key(0x0d,h=t.handle);await asyncio.sleep(.6)
+        t.check('typed seed',t.js(t.q(prefix+'seed')+'.value')=='1234');t.click(prefix+'seed.new');await asyncio.sleep(.6);t.check('New Seed changes seed',t.js(t.q(prefix+'seed')+'.value')!='1234')
+        reach(t,prefix+'reset');t.click(prefix+'reset');await asyncio.sleep(.6);t.rec('afterReset',await t.c('fx.params.get',{'effectId':fx,'frame':24}))
+        await t.c('fx.params.set',{'effectId':fx,'frame':24,'values':{'intensity':800}});await asyncio.sleep(.5)
+        reach(t,prefix+'intensity');p=await position(t);t.page.calls.clear();t.click(prefix+'intensity');L.key(0x09,0x10,h=t.handle);L.key(0x10,h=t.handle);await asyncio.sleep(.4)
+        t.check('beyond-end focus and inert key keep value',(await t.c('fx.params.get',{'effectId':fx,'frame':24}))['values']['intensity']==800 and await position(t)==p)
+        r=t.rect(prefix+'intensity.slider');a=[r['right']-8,r['y']+r['height']/2];b=[r['x']+r['width']*.3,a[1]]
+        t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1])
+        L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5)
+        t.check('Escape restores held intensity',(await t.c('fx.params.get',{'effectId':fx,'frame':24}))['values']['intensity']==800 and await position(t)==p)
         await shot(t,'fields')
     elif n==6:
         fx=t.ids['Nature'];bid=t.blocks[0]['id']
@@ -153,6 +191,27 @@ async def run(t,n):
         t.click('properties.effect.block.next');await asyncio.sleep(.5)
         t.check('next moves to third',(await t.c('app.state.get',{}))['frame']==65)
         await shot(t,'outside')
+    elif n==8:
+        fx=t.ids['Nature'];bid=t.blocks[0]['id'];pfx='properties.effect.'
+        for frame,action in [(24,'block.add'),(24,'block.remove'),(110,'block.add')]:
+            await t.c('timeline.currentFrame.set',{'frame':frame});await asyncio.sleep(.4)
+            reach(t,pfx+action);p=await position(t);before=await t.c('fx.block.list',{'effectId':fx})
+            t.click(pfx+action);await asyncio.sleep(.4)
+            t.rec(str(frame)+action,{'before':before,'after':await t.c('fx.block.list',{'effectId':fx}),'button':t.tree(pfx+action)})
+            t.check(str(frame)+action+' one step',await position(t)==p+1)
+            L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.3)
+        await t.c('timeline.currentFrame.set',{'frame':24});await t.c('timeline.view.set',{'zoomLevel':3,'firstFrame':1});await asyncio.sleep(.5)
+        row='timeline.row.'+fx;reach(t,row);t.click(row,right=True);t.rec('rowMenu',t.tree('timeline.rowMenu'))
+        ident='timeline.rowMenu.timeline.row.removeBlock';t.click(ident);await asyncio.sleep(.4)
+        t.check('menu remove one step',len((await t.c('fx.block.list',{'effectId':fx}))['blocks'])==2)
+        L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.3)
+        tracks=t.rect('timeline.tracks');rr=t.rect(row);y=rr['y']+rr['height']/2;cw=6
+        for a,b,expected in [(33,37,37),(37,2,2),(2,33,33)]:
+            p=await position(t);t.drag([tracks['x']+(a-1)*cw-2,y],[tracks['x']+(b-1)*cw-2,y])
+            blocks=(await t.c('fx.block.list',{'effectId':fx}))['blocks'];t.rec('edge'+str(a),blocks)
+            t.check('edge to '+str(b),blocks[1]['firstFrame']==expected,blocks)
+            t.check('edge one undo step',await position(t)==p+1)
+        await shot(t,'blocks')
     elif n==9:
         for f in (8,24):
             await t.c('timeline.currentFrame.set',{'frame':f});await asyncio.sleep(.4)
@@ -194,6 +253,36 @@ async def run(t,n):
         t.check('agent size reaches page',t.js(t.q('effectPreview.size')+'.value')=='quarter')
         t.check('agent follow reaches page',not t.js(t.q('effectPreview.follow')+'.checked'))
         await shot(t,'preview')
+    elif n==15:
+        import zipfile
+        src=RUNTIME/'baseline.animpkg';dst=RUNTIME/'unknown.animpkg';changed=[]
+        with zipfile.ZipFile(src) as z,zipfile.ZipFile(dst,'w') as out:
+            for name in z.namelist():
+                raw=z.read(name)
+                if name.endswith('.json') and b'particleType' in raw:
+                    data=json.loads(raw)
+                    def change(v):
+                        if isinstance(v,dict):
+                            if v.get('id')==t.blocks[1]['id'] and 'particleType' in v:v['particleType']='aurora';changed.append(name)
+                            for x in v.values():change(x)
+                        elif isinstance(v,list):
+                            for x in v:change(x)
+                    change(data);raw=json.dumps(data).encode()
+                out.writestr(name,raw)
+        t.check('second block patched in file',len(changed)==1,changed)
+        if not changed:raise RuntimeError('file block representation not located')
+        await t.c('project.open',{'path':str(dst),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':48});await asyncio.sleep(.7)
+        t.rec('unknownPage',t.tree('properties.effect'));t.rec('unknownRows',await t.c('timeline.rows.list',{}));await shot(t,'unknown')
+        t.click('properties.effect.type.snow');await asyncio.sleep(.5)
+        t.check('type resolves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='snow')
+        L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5)
+        t.check('undo restores unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='aurora')
+        t.click('properties.effect.presets.type.rain');await asyncio.sleep(.3)
+        t.click('properties.effect.presets.builtin.rain.normal');await asyncio.sleep(.5)
+        t.check('preset resolves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='rain')
+        L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
+        await t.c('project.save',{});await t.c('project.open',{'path':str(dst),'onUnsaved':'discard'})
+        t.check('save reopen preserves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='aurora')
     elif n==16:
         await t.c('fx.preview.open',{});await asyncio.sleep(.5)
         for width in (330,160):

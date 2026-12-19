@@ -62,7 +62,13 @@ class Test:
         for k in range(1,13):self.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
         button(False);time.sleep(.6)
     def typefield(self,id,s):
-        self.click(id);key(0x41,0x11,h=self.handle)
+        self.click(id)
+        focused=self.js('({id:document.activeElement.dataset.ttId,tag:document.activeElement.tagName,html:document.activeElement.outerHTML.slice(0,300)})')
+        if focused.get('id')!=id:
+            point=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(point));origin=D.wintypes.POINT();D.u32.ClientToScreen(self.handle,ctypes.byref(origin))
+            self.out['focusFailure']={'wanted':id,'active':focused,'rect':self.rect(id),'cursor':[point.x,point.y],'clientOrigin':[origin.x,origin.y],'enabled':not self.js(self.q(id)+'.disabled')}
+            raise RuntimeError('click did not focus '+id+'; '+str(self.out['focusFailure']))
+        key(0x41,0x11,h=self.handle)
         if s:text(s,h=self.handle)
         else:key(0x08,h=self.handle)
     def select(self,id,value):

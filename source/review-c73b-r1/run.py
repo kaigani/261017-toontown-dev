@@ -10,8 +10,10 @@ def reach(t,ident):
     for _ in range(65):
         r=t.rect(ident);x,y=t.centre(ident)
         if r['width'] and r['y']>=0 and r['bottom']<=t.js('innerHeight') and t.js('(()=>{let e='+t.q(ident)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):
-            return
-        box=t.rect('properties');t.move(box['x']+box['width']/2,min(box['bottom']-80,t.js('innerHeight')-80))
+            time.sleep(.35)
+            if t.rect(ident)==r:return
+            continue
+        box=t.rect('timeline' if ident.startswith('timeline.') else 'properties');t.move(box['x']+box['width']/2,min(box['bottom']-80,t.js('innerHeight')-80))
         L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120 if r['y']>100 else 120),0);time.sleep(.08)
     raise RuntimeError('physical wheel could not reveal '+ident)
 
