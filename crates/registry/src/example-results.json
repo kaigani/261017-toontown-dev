@@ -13300,6 +13300,348 @@
       "varies": []
     }
   ],
+  "lipsync.apply": [
+    {
+      "title": "Apply Dialogue's track to Bob",
+      "result": {
+        "drawingElementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+        "span": {
+          "startFrame": 1,
+          "endFrame": 8
+        },
+        "exposures": [
+          {
+            "startFrame": 1,
+            "length": 1,
+            "drawing": "10"
+          },
+          {
+            "startFrame": 2,
+            "length": 1,
+            "drawing": "2"
+          },
+          {
+            "startFrame": 3,
+            "length": 5,
+            "drawing": null
+          },
+          {
+            "startFrame": 8,
+            "length": 1,
+            "drawing": "10"
+          }
+        ],
+        "framesWritten": 8,
+        "framesSkipped": [],
+        "conflicts": [],
+        "unmappedMouths": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "elementExtended": false,
+        "dryRun": false
+      },
+      "varies": []
+    },
+    {
+      "title": "What applying to empty cells only would write",
+      "result": {
+        "drawingElementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+        "span": {
+          "startFrame": 1,
+          "endFrame": 8
+        },
+        "exposures": [
+          {
+            "startFrame": 7,
+            "length": 1,
+            "drawing": null
+          },
+          {
+            "startFrame": 8,
+            "length": 1,
+            "drawing": "10"
+          }
+        ],
+        "framesWritten": 2,
+        "framesSkipped": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "conflicts": [],
+        "unmappedMouths": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "elementExtended": false,
+        "dryRun": true
+      },
+      "varies": []
+    }
+  ],
+  "lipsync.mapping.get": [
+    {
+      "title": "Dialogue's mapping onto Bob",
+      "result": {
+        "mapping": {
+          "A": {
+            "drawingId": "dr_01K742SG0M5J3BAJSW8241WA87",
+            "drawingName": "2",
+            "rule": "stored"
+          },
+          "B": {
+            "rule": "stored"
+          },
+          "C": {
+            "rule": "stored"
+          },
+          "D": {
+            "rule": "stored"
+          },
+          "E": {
+            "rule": "stored"
+          },
+          "F": {
+            "rule": "stored"
+          },
+          "G": {
+            "rule": "stored"
+          },
+          "X": {
+            "drawingId": "dr_01K742SG0NG5HTFZRD7238FZXJ",
+            "drawingName": "10",
+            "rule": "stored"
+          }
+        },
+        "complete": false,
+        "autoReapply": true
+      },
+      "varies": []
+    }
+  ],
+  "lipsync.mapping.mouth.set": [
+    {
+      "title": "Map Dialogue's mouth B onto Bob's next drawing",
+      "result": {
+        "mouth": "B",
+        "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+        "drawingName": "1"
+      },
+      "varies": []
+    }
+  ],
+  "lipsync.mapping.set": [
+    {
+      "title": "Map Dialogue's A onto Bob's drawing 1 and leave B empty",
+      "result": {
+        "mapping": {
+          "A": {
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "drawingName": "1",
+            "rule": "stored"
+          },
+          "B": {
+            "rule": "stored"
+          },
+          "C": {
+            "rule": "stored"
+          },
+          "D": {
+            "rule": "stored"
+          },
+          "E": {
+            "rule": "stored"
+          },
+          "F": {
+            "rule": "stored"
+          },
+          "G": {
+            "rule": "stored"
+          },
+          "X": {
+            "drawingId": "dr_01K742SG0NG5HTFZRD7238FZXJ",
+            "drawingName": "10",
+            "rule": "stored"
+          }
+        },
+        "complete": false
+      },
+      "varies": []
+    }
+  ],
+  "lipsync.mouth.set": [
+    {
+      "title": "Mouth E on Dialogue's frames 3 to 4",
+      "result": {
+        "framesWritten": 2
+      },
+      "varies": []
+    }
+  ],
+  "lipsync.track.clear": [
+    {
+      "title": "Clear Dialogue's tracks",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "lipsync.track.get": [
+    {
+      "title": "The track of Dialogue's first placement",
+      "result": {
+        "tracks": [
+          {
+            "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+            "fps": 23.976,
+            "startFrame": 1,
+            "source": "detected",
+            "stale": false,
+            "frames": [
+              {
+                "frame": 1,
+                "mouth": "X",
+                "manual": false,
+                "label": "rest"
+              },
+              {
+                "frame": 2,
+                "mouth": "A",
+                "manual": false,
+                "label": null
+              },
+              {
+                "frame": 3,
+                "mouth": "B",
+                "manual": true,
+                "label": null
+              },
+              {
+                "frame": 4,
+                "mouth": "B",
+                "manual": true,
+                "label": null
+              },
+              {
+                "frame": 5,
+                "mouth": "C",
+                "manual": false,
+                "label": null
+              },
+              {
+                "frame": 6,
+                "mouth": "D",
+                "manual": false,
+                "label": null
+              },
+              {
+                "frame": 7,
+                "mouth": "E",
+                "manual": false,
+                "label": null
+              },
+              {
+                "frame": 8,
+                "mouth": "X",
+                "manual": false,
+                "label": null
+              }
+            ]
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Dialogue's tracks as letters",
+      "result": {
+        "tracks": [
+          {
+            "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+            "fps": 23.976,
+            "startFrame": 1,
+            "source": "detected",
+            "stale": false,
+            "mouths": "XABBCDEX"
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "lipsync.track.set": [
+    {
+      "title": "Write four mouths from Dialogue's frame 2",
+      "result": {
+        "framesWritten": 4,
+        "track": {
+          "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+          "fps": 23.976,
+          "startFrame": 1,
+          "source": "detected",
+          "stale": false,
+          "frames": [
+            {
+              "frame": 1,
+              "mouth": "X",
+              "manual": false,
+              "label": "rest"
+            },
+            {
+              "frame": 2,
+              "mouth": "A",
+              "manual": true,
+              "label": null
+            },
+            {
+              "frame": 3,
+              "mouth": "B",
+              "manual": true,
+              "label": null
+            },
+            {
+              "frame": 4,
+              "mouth": "C",
+              "manual": true,
+              "label": null
+            },
+            {
+              "frame": 5,
+              "mouth": "D",
+              "manual": true,
+              "label": null
+            },
+            {
+              "frame": 6,
+              "mouth": "D",
+              "manual": false,
+              "label": null
+            },
+            {
+              "frame": 7,
+              "mouth": "E",
+              "manual": false,
+              "label": null
+            },
+            {
+              "frame": 8,
+              "mouth": "X",
+              "manual": false,
+              "label": null
+            }
+          ]
+        }
+      },
+      "varies": []
+    }
+  ],
   "playback.forceRate.set": [
     {
       "title": "Drop frames to keep real time",

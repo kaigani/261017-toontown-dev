@@ -284,6 +284,10 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ("sound.assetMissing", "The sound file is missing or unreadable; relink it. Its placements keep their timing."),
     ("sound.editorNotOpen", "The sound element editor is not open."),
     ("sound.editorDirty", "The sound element editor holds edits of another element: close it with OK or Cancel first."),
+    ("lipsync.noTrack", "The sound has no lip-sync track there: detect one, or write one with lipsync.track.set."),
+    ("lipsync.notDrawingElement", "Lip-sync applies to a drawing element of the sound's scene; choose one."),
+    ("lipsync.noDrawingElement", "The scene has no drawing element to apply lip-sync to; create one first."),
+    ("lipsync.conflict", "Cells in the span are occupied; details list the frames. Use replace or emptyOnly."),
 ];
 
 fn not_found(code: &str, what: &str, id: &str, pointer: &str) -> CommandError {

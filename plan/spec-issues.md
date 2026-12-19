@@ -270,7 +270,6 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 
 - **Section:** 07 and spec A (`lipsync.*` command rows).
 - **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `lipsync.apply` `/params/mapping`: an object whose fields are not listed
   - `lipsync.detect` `/params/phonemeMap`: an object whose fields are not listed
   - `lipsync.settings.get` `/result/phonemeMap`: an object whose fields are not listed
   - `lipsync.settings.set` `/params/phonemeMap`: an object whose fields are not listed
@@ -3566,6 +3565,24 @@ dirty one with `sound.editorDirty` carrying `needs_confirmation {reason: "sound.
 whether to commit or discard first (`sound.editor.close {commit}`). While open, the sound commands on that element
 read and edit the working copy, and `sound.editor.close {commit: true}` stages it as one Edit Sound step.
 **Alternative:** a second editor per element.
+
+## SI-291 — A mapping name that matches no drawing (M8 C8.2a; interim)
+
+07 §10.8 keeps a name typed into the modify lip-sync mapping form that matches no drawing "as a cell label; the cell
+shows as missing until a drawing with that name exists". 10 §4.14 stores a mapping as drawing IDs (`MouthMapping`),
+and an exposure names a drawing ID or nothing (10 §4.7): neither has a place for a name without a drawing.
+
+**Interim:** `lipsync.mapping.set`, `lipsync.mapping.mouth.set` and `lipsync.apply`'s `mapping` refuse such a name with
+`drawing.notFound` and the pointer of the shape; an empty name (`null`) is a shape that writes empty cells.
+**Alternative:** a mapping entry that holds a name, resolved at apply time, and a placeholder cell form in 10 §4.7.
+
+## SI-292 — `LipTrack.segments` outside a detection (M8 C8.2a; interim)
+
+07 §15.4's `LipTrack` carries `segments` (time, mouth, phoneme), and `lipsync.track.get {includeSegments}` asks for
+them; 10 §4.14 stores a track as letters per frame, manual ranges and labels only.
+
+**Interim:** `lipsync.track.get` adds `segments: []` when asked; the detector's job result carries the segments of the
+detection it made (design note 3). **Alternative:** store the segments with the track (they go stale with it).
 
 ## Spec A additions proposed by M4, for the user
 

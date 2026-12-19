@@ -58,7 +58,7 @@ Camera view type; M4 C4.2); `top-view` (the Top view window made active; M4 C4.3
 Drawing view window switched to the Top view type; M4 C4.3a); `locked-sound` (the sound element `Dialogue` locked),
 `sound-editor-open` (the sound element editor open on `Dialogue`), `sound-editor-dirty` (the same after an envelope
 edit in it), `sound-editor-dirty-locked` and `sound-editor-dirty-deleted` (that, then `Dialogue` locked or deleted)
-and `second-sound` (a new sound element, `$sound2`; M8 C8.1a). A JSON object after a state name gives the reference's parameters in that state.
+and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the lip-sync tracks of `Dialogue` cleared) and `dialogue-late` (`Dialogue`'s placement moved to frames 50-57, past Bob's cells; M8 C8.2a). A JSON object after a state name gives the reference's parameters in that state.
 
 ## Every command
 
@@ -1231,6 +1231,48 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a). A JSON object aft
 | `keymap.import` | `arg.invalid` | parameter | a binding in the file gives its command parameters that do not fit it |  |
 | `keymap.reset` | `arg.missing` | parameter | a parameter the call needs is missing |  |
 | `keymap.reset` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
+| `lipsync.apply` | `arg.invalid` | parameter | neither a sound element nor a placement, a frame before 1 or an end before the start |  |
+| `lipsync.apply` | `drawing.notFound` | parameter | a mapping value the caller gives names no drawing of the mouth element (SI-291) |  |
+| `lipsync.apply` | `element.notCellBased` | unreachable | the mouth element is checked to be a drawing element first (`mouth_element`), and every drawing element has a bank |  |
+| `lipsync.apply` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `lipsync.apply` | `lipsync.conflict` | precheck | `failIfOccupied` meets occupied cells in the span (the precheck runs the handler's plan, `prepare_apply`) | refuse: element {"soundElementId": "scene:\"Intro\"/element:\"Dialogue\"", "drawingElementId": "scene:\"Intro\"/element:\"Bob\"", "overwrite": "failIfOccupied"} · pass: dialogue-late {"soundElementId": "scene:\"Intro\"/element:\"Dialogue\"", "drawingElementId": "scene:\"Intro\"/element:\"Bob\"", "overwrite": "failIfOccupied"} |
+| `lipsync.apply` | `lipsync.noDrawingElement` | parameter | the element the caller names is not a drawing element, in a scene without one |  |
+| `lipsync.apply` | `lipsync.noTrack` | precheck | the placements have no lip-sync track (detection is M8 C8.2c) | refuse: no-track {"soundElementId": "scene:\"Intro\"/element:\"Dialogue\"", "drawingElementId": "scene:\"Intro\"/element:\"Bob\"", "overwrite": "replace"} · pass: element {"soundElementId": "scene:\"Intro\"/element:\"Dialogue\"", "drawingElementId": "scene:\"Intro\"/element:\"Bob\"", "overwrite": "replace"} |
+| `lipsync.apply` | `lipsync.notDrawingElement` | parameter | the element the caller names is not a drawing element of the sound's scene |  |
+| `lipsync.apply` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `lipsync.apply` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `lipsync.mapping.get` | `element.notCellBased` | unreachable | the mouth element is checked to be a drawing element first (`mouth_element`), and every drawing element has a bank |  |
+| `lipsync.mapping.get` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `lipsync.mapping.get` | `lipsync.noDrawingElement` | parameter | the element the caller names is not a drawing element, in a scene without one |  |
+| `lipsync.mapping.get` | `lipsync.notDrawingElement` | parameter | the element the caller names is not a drawing element of the sound's scene |  |
+| `lipsync.mapping.get` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `lipsync.mapping.mouth.set` | `arg.invalid` | parameter | both a drawing and a step, or neither |  |
+| `lipsync.mapping.mouth.set` | `drawing.notFound` | parameter | the drawing the caller names is not one of the mouth element (SI-291) |  |
+| `lipsync.mapping.mouth.set` | `element.notCellBased` | unreachable | the mouth element is checked to be a drawing element first (`mouth_element`), and every drawing element has a bank |  |
+| `lipsync.mapping.mouth.set` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `lipsync.mapping.mouth.set` | `lipsync.noDrawingElement` | parameter | the element the caller names is not a drawing element, in a scene without one |  |
+| `lipsync.mapping.mouth.set` | `lipsync.notDrawingElement` | parameter | the element the caller names is not a drawing element of the sound's scene |  |
+| `lipsync.mapping.mouth.set` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `lipsync.mapping.set` | `drawing.notFound` | parameter | a mapping value the caller gives names no drawing of the mouth element (SI-291) |  |
+| `lipsync.mapping.set` | `element.notCellBased` | unreachable | the mouth element is checked to be a drawing element first (`mouth_element`), and every drawing element has a bank |  |
+| `lipsync.mapping.set` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `lipsync.mapping.set` | `lipsync.noDrawingElement` | parameter | the element the caller names is not a drawing element, in a scene without one |  |
+| `lipsync.mapping.set` | `lipsync.notDrawingElement` | parameter | the element the caller names is not a drawing element of the sound's scene |  |
+| `lipsync.mapping.set` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `lipsync.mouth.set` | `arg.invalid` | parameter | a frame before 1 or an end before the start |  |
+| `lipsync.mouth.set` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 1, "mouth": "A"} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 1, "mouth": "A"} |
+| `lipsync.mouth.set` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `lipsync.mouth.set` | `lipsync.noTrack` | precheck | no placement with a track covers the frames (07 §7.3: disabled there) | refuse: no-track {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 1, "mouth": "A"} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 1, "mouth": "A"} |
+| `lipsync.mouth.set` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `lipsync.mouth.set` | `sound.outOfRange` | unreachable | track edits change no timing: the list is settled as read (`Placements::settle` refuses only a list that grew, and stored placements are validated sorted and non-overlapping, 10 §4.14) |  |
+| `lipsync.mouth.set` | `sound.overlap` | unreachable | track edits change no timing: the list is settled as read (`Placements::settle` refuses only a list that grew, and stored placements are validated sorted and non-overlapping, 10 §4.14) |  |
+| `lipsync.track.clear` | `arg.invalid` | precheck | neither a placement nor a sound element given, and no sound element current | refuse: element {} · pass: sound-current {} |
+| `lipsync.track.clear` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\""} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\""} |
+| `lipsync.track.clear` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `lipsync.track.clear` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `lipsync.track.clear` | `sound.outOfRange` | unreachable | track edits change no timing: the list is settled as read (`Placements::settle` refuses only a list that grew, and stored placements are validated sorted and non-overlapping, 10 §4.14) |  |
+| `lipsync.track.clear` | `sound.overlap` | unreachable | track edits change no timing: the list is settled as read (`Placements::settle` refuses only a list that grew, and stored placements are validated sorted and non-overlapping, 10 §4.14) |  |
+| `lipsync.track.clear` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
 | `playback.rate.set` | `arg.invalid` | parameter | a rate outside 1-120 frames per second |  |
 | `playback.start` | `arg.invalid` | parameter | a `sceneId` other than the current scene |  |
 | `playback.state.get` | `command.disabled` | unreachable | the range read without a current scene is caught (`match current(cx)`: the range is `null`) |  |

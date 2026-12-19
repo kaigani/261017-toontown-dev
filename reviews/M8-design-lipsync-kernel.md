@@ -24,13 +24,17 @@ Spec: 07 §10.2-§10.10, §15.1, §15.4 (`LipTrack`, `ApplyResult`); 10 §4.14; 
   frame `X`, `source: "explicit"`, `producedFor` the placement's timing now. An existing track keeps its `source` and
   `producedFor` (a stale track stays stale). `markManual` (default true) adds the written frames to `manual`.
   Answers `{framesWritten, track}`.
-- `lipsync.track.clear`: removes the track of one placement, or of every placement of an element. Undo label
-  *Clear Lip-sync*.
+- `lipsync.track.clear`: removes the track of one placement, or of every placement of an element (default: the
+  current element when it is a sound element, else `arg.invalid`; the keymap's reference passes no element). Clearing
+  where there is no track changes nothing. Undo label *Clear Lip-sync*.
+- A locked sound element refuses the track edits (`element.locked`, as the sound edits of C8.1a); the mapping commands
+  and `lipsync.apply` write the mapping and the mouth element, so they stay available.
 - `lipsync.mouth.set` (*Set Mouth*): sets the frames `startFrame..endFrame` of a sound element that lie in placements
   with a track, and marks them manual; frames without a track are skipped (07 §7.3: disabled there); none written
   answers `lipsync.noTrack`.
 - After any track edit, each stored mapping of that sound element with `autoReapply` re-applies the edited placements
-  (policy `replace`, unmapped `empty`) in the same step (07 §10.9 last bullet).
+  (policy `replace`, unmapped `empty`) in the same step (07 §10.9 last bullet). Track edits made in the sound element
+  editor's working copy re-apply nothing until the editor commits; the re-apply at commit is C8.1b's (deferred).
 
 ## 2. Mapping (07 §10.8)
 
@@ -61,15 +65,19 @@ Spec: 07 §10.2-§10.10, §15.1, §15.4 (`LipTrack`, `ApplyResult`); 10 §4.14; 
 - Per frame: the mapped drawing of `mouth[f]`; an unmapped shape writes nothing (`empty`, a blank cell), the X drawing
   (`rest`; blank when X is unmapped too) or leaves the cell (`keep`). `replace` overwrites; `emptyOnly` writes only
   blank cells and lists the others in `framesSkipped`; `failIfOccupied` writes nothing when a frame it would write is
-  occupied and answers `lipsync.conflict` with the frames.
+  occupied and answers `lipsync.conflict` with the frames (a dry run is not refused: it lists them in `conflicts`
+  and writes nothing).
 - The drawing element is extended when shorter (`elementExtended`); the scene length is derived, so it follows.
 - `storeMapping` (default true) stores the mapping used, keeping the entry's `autoReapply`. One step, *Apply Lip-sync*.
   `dryRun: true` answers the same `ApplyResult` with `dryRun: true` and stages nothing.
-- `exposures` lists the runs written, `drawing` being the drawing's name (07 §15.4's example).
+- `exposures` lists the runs written, `drawing` being the drawing's name (07 §15.4's example), `null` for empty cells.
+- The precheck runs the handler's plan (`prepare_apply`), so availability refuses exactly `lipsync.noTrack` and
+  `lipsync.conflict` where the call would.
 
 ## 4. Events, derived from each commit's changes
 
-As `fx.changed` (C7.2): for every element entry a commit touched that is a sound element before or after,
+As `fx.changed` (C7.2): for every element entry a commit touched that is a sound element before and after (creation
+and deletion have the element events),
 `sound.element.changed {elementId, placementIds}` (the placements added, removed or changed) when its placements or
 streamed flag differ; per placement whose track differs, `lipsync.track.changed {placementId, elementId, source}`
 (`source` null when cleared); per placement whose track was fresh and is stale after (its timing, or the project frame

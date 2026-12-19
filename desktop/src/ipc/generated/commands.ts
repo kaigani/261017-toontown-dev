@@ -8097,17 +8097,23 @@ export const COMMAND_INDEX = {
   },
   "lipsync.apply": {
     kind: "action",
-    label: "Write the drawing element's exposures from the mouth track",
+    label: "Apply lip-sync",
     summary: "Write the drawing element's exposures from the mouth track (Apply Lip-sync; a dry run changes nothing)",
     params: "lipsync.apply.params",
     result: "lipsync.apply.result",
     examples: [
       {
-        drawingElementId: "scene:#1",
+        soundElementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        drawingElementId: "scene:\"Intro\"/element:\"Bob\"",
         overwrite: "replace",
       },
+      {
+        soundElementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        drawingElementId: "scene:\"Intro\"/element:\"Bob\"",
+        overwrite: "emptyOnly",
+        dryRun: true,
+      },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.detect": {
     kind: "job",
@@ -8136,64 +8142,63 @@ export const COMMAND_INDEX = {
   },
   "lipsync.mapping.get": {
     kind: "query",
-    label: "Read the stored mapping, or resolve the automatic mapping, for a sound/drawing p",
+    label: "Get the lip-sync mapping",
     summary: "Read the stored mapping, or resolve the automatic mapping, for a sound/drawing pair",
     params: "lipsync.mapping.get.params",
     result: "lipsync.mapping.get.result",
     examples: [
       {
-        soundElementId: "scene:#1",
-        drawingElementId: "scene:#1",
+        soundElementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        drawingElementId: "scene:\"Intro\"/element:\"Bob\"",
       },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.mapping.mouth.set": {
     kind: "action",
-    label: "Map one shape to a drawing, or step to the previous/next drawing",
+    label: "Map a mouth",
     summary: "Map one shape to a drawing, or step to the previous/next drawing",
     params: "lipsync.mapping.mouth.set.params",
     result: "lipsync.mapping.mouth.set.result",
     examples: [
       {
-        soundElementId: "scene:#1",
-        drawingElementId: "scene:#1",
-        mouth: "A",
+        soundElementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        drawingElementId: "scene:\"Intro\"/element:\"Bob\"",
+        mouth: "B",
+        step: "next",
       },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.mapping.set": {
     kind: "action",
-    label: "Store a full or partial mapping",
+    label: "Set the lip-sync mapping",
     summary: "Store a full or partial mapping (by drawing id or name; null = empty)",
     params: "lipsync.mapping.set.params",
     result: "lipsync.mapping.set.result",
     examples: [
       {
-        soundElementId: "scene:#1",
-        drawingElementId: "scene:#1",
+        soundElementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        drawingElementId: "scene:\"Intro\"/element:\"Bob\"",
         mapping: {
-          "A..X": "scene:#1",
+          A: "1",
+          B: null,
         },
       },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.mouth.set": {
     kind: "action",
-    label: "Set one mouth on a frame range and mark it manual",
+    label: "Set mouth",
     summary: "Set one mouth on a frame range and mark it manual (Set Mouth)",
     params: "lipsync.mouth.set.params",
     result: "lipsync.mouth.set.result",
     examples: [
       {
-        elementId: "scene:#1",
-        startFrame: 1,
-        mouth: "A",
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        startFrame: 3,
+        endFrame: 4,
+        mouth: "E",
       },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.panel.close": {
     kind: "ui",
@@ -8287,62 +8292,66 @@ export const COMMAND_INDEX = {
   },
   "lipsync.track.changed": {
     kind: "event",
-    label: "A mouth track was detected, set or edited",
+    label: "Lip-sync track changed",
     summary: "A mouth track was detected, set or edited",
     params: "lipsync.track.changed.params",
     result: "lipsync.track.changed.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.2",
     event: true,
   },
   "lipsync.track.clear": {
     kind: "action",
-    label: "Delete the lip-sync track of a placement or element",
+    label: "Clear lip-sync",
     summary: "Delete the lip-sync track of a placement or element",
     params: "lipsync.track.clear.params",
     result: "lipsync.track.clear.result",
     examples: [
-      {},
+      {
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
+      },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.track.get": {
     kind: "query",
-    label: "Read the per-frame mouth track",
+    label: "Get lip-sync tracks",
     summary: "Read the per-frame mouth track",
     params: "lipsync.track.get.params",
     result: "lipsync.track.get.result",
     examples: [
-      {},
+      {
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+      },
+      {
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        format: "string",
+      },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.track.set": {
     kind: "action",
-    label: "Write a mouth track explicitly",
+    label: "Set a lip-sync track",
     summary: "Write a mouth track explicitly (whole or part)",
     params: "lipsync.track.set.params",
     result: "lipsync.track.set.result",
     examples: [
       {
-        placementId: "scene:#1",
-        mouths: "example",
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+        startFrame: 2,
+        mouths: "ABCD",
       },
     ],
-    milestone: "M8 C8.2",
   },
   "lipsync.track.stale": {
     kind: "event",
-    label: "A track no longer matches its placement's timing or the frame rate",
+    label: "Lip-sync track stale",
     summary: "A track no longer matches its placement's timing or the frame rate",
     params: "lipsync.track.stale.params",
     result: "lipsync.track.stale.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.2",
     event: true,
   },
   "media.movie.import": {
@@ -67462,153 +67471,296 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     "x-spec": "`{writable}` or `needs_confirmation`",
     additionalProperties: false,
   },
+  "lipsync.apply.Overwrite": {
+    description: "`overwrite` of `lipsync.apply` (07 §10.9).",
+    oneOf: [
+      {
+        description: "Overwrite the cells in the span.",
+        type: "string",
+        const: "replace",
+      },
+      {
+        description: "Write only empty cells; report the others.",
+        type: "string",
+        const: "emptyOnly",
+      },
+      {
+        description: "Write nothing when a cell it would write is occupied.",
+        type: "string",
+        const: "failIfOccupied",
+      },
+    ],
+  },
+  "lipsync.apply.MappingParam": {
+    description: "A full or partial mapping: per shape a drawing ID, path or name, or `null` for an empty cell.",
+    type: "object",
+    properties: {
+      A: {
+        description: "Shape A.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      B: {
+        description: "Shape B.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      C: {
+        description: "Shape C.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      D: {
+        description: "Shape D.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      E: {
+        description: "Shape E.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      F: {
+        description: "Shape F.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      G: {
+        description: "Shape G.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      X: {
+        description: "Shape X (rest).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+    },
+    additionalProperties: false,
+  },
+  "lipsync.apply.Unmapped": {
+    description: "`unmapped` of `lipsync.apply`.",
+    oneOf: [
+      {
+        description: "An empty cell.",
+        type: "string",
+        const: "empty",
+      },
+      {
+        description: "The X drawing (empty when X is unmapped too).",
+        type: "string",
+        const: "rest",
+      },
+      {
+        description: "Leave the cell.",
+        type: "string",
+        const: "keep",
+      },
+    ],
+  },
   "lipsync.apply.params": {
-    title: "lipsync.apply parameters",
+    title: "ApplyParams",
+    description: "`lipsync.apply` parameters.",
     type: "object",
     properties: {
       soundElementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Every placement of a sound element that has a track.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One placement.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       drawingElementId: {
+        description: "The mouth (drawing) element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       overwrite: {
-        type: "string",
-        enum: [
-          "replace",
-          "emptyOnly",
-          "failIfOccupied",
-        ],
+        description: "What happens to occupied cells.",
+        $ref: "#/$defs/lipsync.apply.Overwrite",
       },
       mapping: {
-        type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-034",
+        description: "Shapes to map differently from the resolved mapping.",
+        anyOf: [
+          {
+            $ref: "#/$defs/lipsync.apply.MappingParam",
+          },
+          {
+            type: "null",
+          },
+        ],
       },
       startFrame: {
-        type: "integer",
+        description: "First scene frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: 1,
+        default: null,
       },
       endFrame: {
-        type: "integer",
+        description: "Last scene frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: 1,
+        default: null,
       },
       unmapped: {
-        type: "string",
-        enum: [
-          "empty",
-          "rest",
-          "keep",
-        ],
-        default: "empty",
+        description: "What an unmapped shape writes.",
+        $ref: "#/$defs/lipsync.apply.Unmapped",
       },
       detectIfMissing: {
+        description: "Detect a missing track first (the detector is M8 C8.2c: until then a missing track is refused).",
         type: "boolean",
         default: true,
       },
       storeMapping: {
+        description: "Store the mapping used.",
         type: "boolean",
         default: true,
       },
       dryRun: {
+        description: "Answer what would be written; change nothing.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "drawingElementId",
       "overwrite",
     ],
-    additionalProperties: false,
-    "x-spec": "`soundElementId?: id; placementId?: id; drawingElementId: id; overwrite: enum \"replace\"|\"emptyOnly\"|\"failIfOccupied\"; mapping?: object; startFrame?: int; endFrame?: int; unmapped?: enum \"empty\"|\"rest\"|\"keep\" = \"empty\"; detectIfMissing?: bool = true; storeMapping?: bool = true; dryRun?: bool = false`",
   },
-  "lipsync.apply.spec.ApplyResult": {
+  "lipsync.apply.SpanResult": {
+    description: "`{startFrame, endFrame}`.",
+    type: "object",
+    properties: {
+      startFrame: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      endFrame: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "startFrame",
+      "endFrame",
+    ],
+  },
+  "lipsync.apply.Exposure": {
+    description: "One run written.",
+    type: "object",
+    properties: {
+      startFrame: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      length: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      drawing: {
+        description: "The drawing's name; `null` for an empty cell.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+    },
+    required: [
+      "startFrame",
+      "length",
+    ],
+  },
+  "lipsync.apply.result": {
+    title: "ApplyResult",
+    description: "07 §15.4's `ApplyResult`.",
     type: "object",
     properties: {
       drawingElementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       span: {
-        type: "object",
-        properties: {
-          startFrame: {
-            type: "integer",
-          },
-          endFrame: {
-            type: "integer",
-          },
-        },
-        additionalProperties: false,
-        required: [
-          "startFrame",
-          "endFrame",
-        ],
+        $ref: "#/$defs/lipsync.apply.SpanResult",
       },
       exposures: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            startFrame: {
-              type: "integer",
-            },
-            length: {
-              type: "integer",
-            },
-            drawing: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "startFrame",
-            "length",
-            "drawing",
-          ],
+          $ref: "#/$defs/lipsync.apply.Exposure",
         },
-        maxItems: 100000,
       },
       framesWritten: {
         type: "integer",
+        format: "uint",
+        minimum: 0,
       },
       framesSkipped: {
+        description: "Occupied frames `emptyOnly` left.",
         type: "array",
         items: {
           type: "integer",
+          maximum: 2147483647,
+          minimum: 0,
         },
-        maxItems: 100000,
       },
       conflicts: {
+        description: "Occupied frames that refuse `failIfOccupied` (listed by a dry run, which is not refused).",
         type: "array",
         items: {
-          type: "boolean",
+          type: "integer",
+          maximum: 2147483647,
+          minimum: 0,
         },
-        maxItems: 100000,
       },
       unmappedMouths: {
+        description: "Shapes of the track without a drawing.",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
       },
       elementExtended: {
         type: "boolean",
@@ -67617,7 +67769,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "boolean",
       },
     },
-    additionalProperties: false,
     required: [
       "drawingElementId",
       "span",
@@ -67629,12 +67780,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "elementExtended",
       "dryRun",
     ],
-    "x-specSection": "07",
-  },
-  "lipsync.apply.result": {
-    $ref: "#/$defs/lipsync.apply.spec.ApplyResult",
-    title: "lipsync.apply result",
-    "x-spec": "`ApplyResult` (§15.4)",
   },
   "lipsync.detect.params": {
     title: "lipsync.detect parameters",
@@ -67941,84 +68086,59 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     "x-spec": "`{enabled, jobId?}`",
     additionalProperties: false,
   },
+  "lipsync.mapping.get.Resolve": {
+    description: "`resolve` of `lipsync.mapping.get`.",
+    oneOf: [
+      {
+        description: "The stored mapping only.",
+        type: "string",
+        const: "stored",
+      },
+      {
+        description: "The stored mapping, else the automatic rules.",
+        type: "string",
+        const: "auto",
+      },
+    ],
+  },
   "lipsync.mapping.get.params": {
-    title: "lipsync.mapping.get parameters",
+    title: "MappingGetParams",
+    description: "`lipsync.mapping.get` parameters.",
     type: "object",
     properties: {
       soundElementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       drawingElementId: {
+        description: "The mouth (drawing) element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       resolve: {
-        type: "string",
-        enum: [
-          "stored",
-          "auto",
-        ],
-        default: "auto",
+        description: "`stored` or `auto`.",
+        $ref: "#/$defs/lipsync.mapping.get.Resolve",
       },
     },
+    additionalProperties: false,
     required: [
       "soundElementId",
       "drawingElementId",
     ],
-    additionalProperties: false,
-    "x-spec": "`soundElementId: id; drawingElementId: id; resolve?: enum \"stored\"|\"auto\" = \"auto\"`",
   },
   "lipsync.mapping.get.result": {
-    title: "lipsync.mapping.get result",
+    title: "MappingGetResult",
+    description: "`{mapping, complete, autoReapply}`.",
     type: "object",
     properties: {
       mapping: {
-        type: "object",
-        properties: {
-          "A..X": {
-            type: "object",
-            properties: {
-              drawingId: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              drawingName: {
-                type: "string",
-                maxLength: 65536,
-              },
-              rule: {
-                type: "string",
-                enum: [
-                  "stored",
-                  "name",
-                  "property",
-                  "order",
-                  "none",
-                ],
-              },
-            },
-            required: [
-              "rule",
-            ],
-            additionalProperties: false,
-          },
-        },
-        required: [
-          "A..X",
-        ],
-        additionalProperties: false,
+        description: "`{A..X: {drawingId?, drawingName?, rule}}`.",
       },
       complete: {
+        description: "Every shape has a drawing.",
         type: "boolean",
       },
       autoReapply: {
+        description: "The pair's auto re-apply setting.",
         type: "boolean",
       },
     },
@@ -68027,187 +68147,250 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "complete",
       "autoReapply",
     ],
-    "x-spec": "`{mapping: {A..X: {drawingId?, drawingName?, rule: \"stored\"|\"name\"|\"property\"|\"order\"|\"none\"}}, complete, autoReapply}`",
-    additionalProperties: false,
+  },
+  "lipsync.mapping.mouth.set.MouthShape": {
+    description: "Mouth shape letters (07 §10; 10 §4.8 `mouthShape`).",
+    oneOf: [
+      {
+        description: "A.",
+        type: "string",
+        const: "A",
+      },
+      {
+        description: "B.",
+        type: "string",
+        const: "B",
+      },
+      {
+        description: "C.",
+        type: "string",
+        const: "C",
+      },
+      {
+        description: "D.",
+        type: "string",
+        const: "D",
+      },
+      {
+        description: "E.",
+        type: "string",
+        const: "E",
+      },
+      {
+        description: "F.",
+        type: "string",
+        const: "F",
+      },
+      {
+        description: "G.",
+        type: "string",
+        const: "G",
+      },
+      {
+        description: "X (rest).",
+        type: "string",
+        const: "X",
+      },
+    ],
+  },
+  "lipsync.mapping.mouth.set.Step": {
+    description: "`step` of `lipsync.mapping.mouth.set`.",
+    oneOf: [
+      {
+        description: "The next drawing in drawing order (wrapping).",
+        type: "string",
+        const: "next",
+      },
+      {
+        description: "The previous drawing (wrapping).",
+        type: "string",
+        const: "previous",
+      },
+    ],
   },
   "lipsync.mapping.mouth.set.params": {
-    title: "lipsync.mapping.mouth.set parameters",
+    title: "MappingMouthParams",
+    description: "`lipsync.mapping.mouth.set` parameters.",
     type: "object",
     properties: {
       soundElementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       drawingElementId: {
+        description: "The mouth (drawing) element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       mouth: {
-        type: "string",
-        enum: [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E",
-          "F",
-          "G",
-          "X",
-        ],
+        description: "The shape.",
+        $ref: "#/$defs/lipsync.mapping.mouth.set.MouthShape",
       },
       drawing: {
+        description: "A drawing ID, path or name; `null` for an empty cell.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      step: {
+        description: "Step through the drawings instead.",
         anyOf: [
           {
-            type: "string",
-            minLength: 1,
-            maxLength: 4096,
-            description: "object ID or path reference (10 §3)",
-          },
-          {
-            type: "string",
-            maxLength: 65536,
+            $ref: "#/$defs/lipsync.mapping.mouth.set.Step",
           },
           {
             type: "null",
           },
         ],
       },
-      step: {
-        type: "string",
-        enum: [
-          "next",
-          "previous",
-        ],
-      },
     },
+    additionalProperties: false,
     required: [
       "soundElementId",
       "drawingElementId",
       "mouth",
     ],
-    additionalProperties: false,
-    "x-spec": "`soundElementId: id; drawingElementId: id; mouth: enum \"A\"|\"B\"|\"C\"|\"D\"|\"E\"|\"F\"|\"G\"|\"X\"; drawing?: id | string | null; step?: enum \"next\"|\"previous\"`",
   },
   "lipsync.mapping.mouth.set.result": {
-    title: "lipsync.mapping.mouth.set result",
+    title: "MappingMouthResult",
+    description: "`{mouth, drawingId, drawingName}`.",
     type: "object",
     properties: {
       mouth: {
-        type: "string",
+        $ref: "#/$defs/lipsync.mapping.mouth.set.MouthShape",
       },
       drawingId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        type: [
+          "string",
+          "null",
+        ],
       },
       drawingName: {
-        type: "string",
-        maxLength: 65536,
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
       "mouth",
-      "drawingId",
-      "drawingName",
     ],
-    "x-spec": "`{mouth, drawingId, drawingName}`",
+  },
+  "lipsync.mapping.set.MappingParam": {
+    description: "A full or partial mapping: per shape a drawing ID, path or name, or `null` for an empty cell.",
+    type: "object",
+    properties: {
+      A: {
+        description: "Shape A.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      B: {
+        description: "Shape B.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      C: {
+        description: "Shape C.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      D: {
+        description: "Shape D.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      E: {
+        description: "Shape E.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      F: {
+        description: "Shape F.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      G: {
+        description: "Shape G.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      X: {
+        description: "Shape X (rest).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+    },
     additionalProperties: false,
   },
   "lipsync.mapping.set.params": {
-    title: "lipsync.mapping.set parameters",
+    title: "MappingSetParams",
+    description: "`lipsync.mapping.set` parameters.",
     type: "object",
     properties: {
       soundElementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       drawingElementId: {
+        description: "The mouth (drawing) element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       mapping: {
-        type: "object",
-        properties: {
-          "A..X": {
-            anyOf: [
-              {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              {
-                type: "string",
-                maxLength: 65536,
-              },
-              {
-                type: "null",
-              },
-            ],
-          },
-        },
-        required: [
-          "A..X",
-        ],
-        additionalProperties: false,
+        description: "The shapes to set; the others keep their resolved drawing.",
+        $ref: "#/$defs/lipsync.mapping.set.MappingParam",
       },
       autoReapply: {
-        type: "boolean",
+        description: "Re-apply the track after each edit (07 §10.9; default kept, else off).",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "soundElementId",
       "drawingElementId",
       "mapping",
     ],
-    additionalProperties: false,
-    "x-spec": "`soundElementId: id; drawingElementId: id; mapping: object {A..X: id | string | null}; autoReapply?: bool`",
   },
   "lipsync.mapping.set.result": {
-    title: "lipsync.mapping.set result",
+    title: "MappingSetResult",
+    description: "`{mapping, complete}`.",
     type: "object",
     properties: {
       mapping: {
-        type: "object",
-        properties: {
-          "A..X": {
-            type: "object",
-            properties: {
-              drawingId: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              drawingName: {
-                type: "string",
-                maxLength: 65536,
-              },
-              rule: {
-                type: "string",
-              },
-            },
-            required: [
-              "rule",
-            ],
-            additionalProperties: false,
-          },
-        },
-        required: [
-          "A..X",
-        ],
-        additionalProperties: false,
+        description: "The stored mapping in `lipsync.mapping.get`'s shape.",
       },
       complete: {
+        description: "Every shape has a drawing.",
         type: "boolean",
       },
     },
@@ -68215,61 +68398,103 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "mapping",
       "complete",
     ],
-    "x-spec": "`{mapping, complete}`",
-    additionalProperties: false,
+  },
+  "lipsync.mouth.set.MouthShape": {
+    description: "Mouth shape letters (07 §10; 10 §4.8 `mouthShape`).",
+    oneOf: [
+      {
+        description: "A.",
+        type: "string",
+        const: "A",
+      },
+      {
+        description: "B.",
+        type: "string",
+        const: "B",
+      },
+      {
+        description: "C.",
+        type: "string",
+        const: "C",
+      },
+      {
+        description: "D.",
+        type: "string",
+        const: "D",
+      },
+      {
+        description: "E.",
+        type: "string",
+        const: "E",
+      },
+      {
+        description: "F.",
+        type: "string",
+        const: "F",
+      },
+      {
+        description: "G.",
+        type: "string",
+        const: "G",
+      },
+      {
+        description: "X (rest).",
+        type: "string",
+        const: "X",
+      },
+    ],
   },
   "lipsync.mouth.set.params": {
-    title: "lipsync.mouth.set parameters",
+    title: "MouthSetParams",
+    description: "`lipsync.mouth.set` parameters.",
     type: "object",
     properties: {
       elementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
+        description: "First scene frame.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: 1,
       },
       endFrame: {
-        type: "integer",
-        description: "Default: startFrame.",
+        description: "Last scene frame (default the start frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: 1,
+        default: null,
       },
       mouth: {
-        type: "string",
-        enum: [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E",
-          "F",
-          "G",
-          "X",
-        ],
+        description: "The shape.",
+        $ref: "#/$defs/lipsync.mouth.set.MouthShape",
       },
     },
+    additionalProperties: false,
     required: [
       "elementId",
       "startFrame",
       "mouth",
     ],
-    additionalProperties: false,
-    "x-spec": "`elementId: id; startFrame: int; endFrame?: int = startFrame; mouth: enum \"A\"|\"B\"|\"C\"|\"D\"|\"E\"|\"F\"|\"G\"|\"X\"`",
   },
   "lipsync.mouth.set.result": {
-    title: "lipsync.mouth.set result",
+    title: "FramesWritten",
+    description: "`{framesWritten}`.",
     type: "object",
     properties: {
       framesWritten: {
-        type: "number",
+        type: "integer",
+        format: "uint",
+        minimum: 0,
       },
     },
     required: [
       "framesWritten",
     ],
-    "x-spec": "`{framesWritten}`",
-    additionalProperties: false,
   },
   "lipsync.panel.close.params": {
     title: "lipsync.panel.close parameters",
@@ -68671,424 +68896,280 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "lipsync.track.changed.params": {
-    title: "lipsync.track.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "`{placementId, elementId, source}`",
   },
   "lipsync.track.changed.result": {
-    title: "lipsync.track.changed result",
+    title: "TrackChanged",
+    description: "`lipsync.track.changed` payload.",
     type: "object",
     properties: {
       placementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       elementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       source: {
-        type: "string",
-        maxLength: 65536,
+        description: "The track's source; `null` when it was removed.",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
       "placementId",
       "elementId",
-      "source",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "—",
-    additionalProperties: false,
   },
   "lipsync.track.clear.params": {
-    title: "lipsync.track.clear parameters",
+    title: "TrackClearParams",
+    description: "`lipsync.track.clear` parameters.",
     type: "object",
     properties: {
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One placement.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Every placement of a sound element.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`placementId?: id; elementId?: id`",
   },
   "lipsync.track.clear.result": {
-    title: "lipsync.track.clear result",
+    title: "Empty",
+    description: "An empty result object.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
+  },
+  "lipsync.track.get.TrackFormat": {
+    description: "`format` of `lipsync.track.get`.",
+    oneOf: [
+      {
+        description: "One record per frame (`frames`).",
+        type: "string",
+        const: "list",
+      },
+      {
+        description: "The letters as one string (`mouths`), from the clipped start frame.",
+        type: "string",
+        const: "string",
+      },
+    ],
   },
   "lipsync.track.get.params": {
-    title: "lipsync.track.get parameters",
+    title: "TrackGetParams",
+    description: "`lipsync.track.get` parameters.",
     type: "object",
     properties: {
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One placement.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Every placement of a sound element that has a track.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       startFrame: {
-        type: "integer",
+        description: "First scene frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: 1,
+        default: null,
       },
       endFrame: {
-        type: "integer",
+        description: "Last scene frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: 1,
+        default: null,
       },
       includeSegments: {
+        description: "Add `segments` (always empty outside a detection's job result: none are stored, SI-292).",
         type: "boolean",
         default: false,
       },
       format: {
-        type: "string",
-        enum: [
-          "list",
-          "string",
-        ],
-        default: "list",
+        description: "`list` or `string`.",
+        $ref: "#/$defs/lipsync.track.get.TrackFormat",
       },
     },
     additionalProperties: false,
-    "x-spec": "`placementId?: id; elementId?: id; startFrame?: int; endFrame?: int; includeSegments?: bool = false; format?: enum \"list\"|\"string\" = \"list\"`",
-  },
-  "lipsync.track.get.spec.LipTrack": {
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      fps: {
-        type: "number",
-      },
-      startFrame: {
-        type: "integer",
-      },
-      source: {
-        type: "string",
-        maxLength: 65536,
-      },
-      stale: {
-        type: "boolean",
-      },
-      frames: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            frame: {
-              type: "integer",
-            },
-            mouth: {
-              type: "string",
-              maxLength: 65536,
-            },
-            manual: {
-              type: "boolean",
-            },
-            label: {
-              anyOf: [
-                {
-                  type: "string",
-                  maxLength: 65536,
-                },
-                {
-                  type: "null",
-                },
-              ],
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "frame",
-            "mouth",
-            "manual",
-            "label",
-          ],
-        },
-        maxItems: 100000,
-      },
-      segments: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            start: {
-              type: "number",
-            },
-            end: {
-              type: "number",
-            },
-            mouth: {
-              type: "string",
-              maxLength: 65536,
-            },
-            phoneme: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "start",
-            "end",
-            "mouth",
-            "phoneme",
-          ],
-        },
-        maxItems: 100000,
-      },
-    },
-    additionalProperties: false,
-    required: [
-      "placementId",
-      "fps",
-      "startFrame",
-      "source",
-      "stale",
-      "frames",
-      "segments",
-    ],
-    "x-specSection": "07",
   },
   "lipsync.track.get.result": {
-    title: "lipsync.track.get result",
+    title: "TracksResult",
+    description: "`{tracks}`.",
     type: "object",
     properties: {
       tracks: {
+        description: "07 §15.4 `LipTrack`s by start frame (`mouths` in place of `frames` for `format: \"string\"`).",
         type: "array",
-        items: {
-          $ref: "#/$defs/lipsync.track.get.spec.LipTrack",
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
       "tracks",
     ],
-    "x-spec": "`{tracks: [LipTrack]}` (§15.4)",
-    additionalProperties: false,
+  },
+  "lipsync.track.set.MouthsParam": {
+    description: "Mouths as a string of letters or a list of shapes.",
+    anyOf: [
+      {
+        description: "`\"AABBX...\"`.",
+        type: "string",
+      },
+      {
+        description: "`[\"A\", \"A\", \"B\", ...]`.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/lipsync.track.set.MouthShape",
+        },
+      },
+    ],
+  },
+  "lipsync.track.set.MouthShape": {
+    description: "Mouth shape letters (07 §10; 10 §4.8 `mouthShape`).",
+    oneOf: [
+      {
+        description: "A.",
+        type: "string",
+        const: "A",
+      },
+      {
+        description: "B.",
+        type: "string",
+        const: "B",
+      },
+      {
+        description: "C.",
+        type: "string",
+        const: "C",
+      },
+      {
+        description: "D.",
+        type: "string",
+        const: "D",
+      },
+      {
+        description: "E.",
+        type: "string",
+        const: "E",
+      },
+      {
+        description: "F.",
+        type: "string",
+        const: "F",
+      },
+      {
+        description: "G.",
+        type: "string",
+        const: "G",
+      },
+      {
+        description: "X (rest).",
+        type: "string",
+        const: "X",
+      },
+    ],
   },
   "lipsync.track.set.params": {
-    title: "lipsync.track.set parameters",
+    title: "TrackSetParams",
+    description: "`lipsync.track.set` parameters.",
     type: "object",
     properties: {
       placementId: {
+        description: "The placement.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "integer",
-        description: "Default: placement start.",
+        description: "The scene frame of the first letter (default the placement's start).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: 1,
+        default: null,
       },
       mouths: {
-        anyOf: [
-          {
-            type: "string",
-            maxLength: 65536,
-          },
-          {
-            type: "array",
-            items: {
-              type: "string",
-              enum: [
-                "A",
-                "B",
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "X",
-              ],
-            },
-            maxItems: 100000,
-          },
-        ],
+        description: "One letter (A-G, X) per frame.",
+        $ref: "#/$defs/lipsync.track.set.MouthsParam",
       },
       markManual: {
+        description: "Mark the written frames manual (re-detection keeps them on request).",
         type: "boolean",
         default: true,
       },
     },
+    additionalProperties: false,
     required: [
       "placementId",
       "mouths",
     ],
-    additionalProperties: false,
-    "x-spec": "`placementId: id; startFrame?: int = placement start; mouths: string (\"AABBX…\") | [enum \"A\"|\"B\"|\"C\"|\"D\"|\"E\"|\"F\"|\"G\"|\"X\"]; markManual?: bool = true`",
-  },
-  "lipsync.track.set.spec.LipTrack": {
-    type: "object",
-    properties: {
-      placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      fps: {
-        type: "number",
-      },
-      startFrame: {
-        type: "integer",
-      },
-      source: {
-        type: "string",
-        maxLength: 65536,
-      },
-      stale: {
-        type: "boolean",
-      },
-      frames: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            frame: {
-              type: "integer",
-            },
-            mouth: {
-              type: "string",
-              maxLength: 65536,
-            },
-            manual: {
-              type: "boolean",
-            },
-            label: {
-              anyOf: [
-                {
-                  type: "string",
-                  maxLength: 65536,
-                },
-                {
-                  type: "null",
-                },
-              ],
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "frame",
-            "mouth",
-            "manual",
-            "label",
-          ],
-        },
-        maxItems: 100000,
-      },
-      segments: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            start: {
-              type: "number",
-            },
-            end: {
-              type: "number",
-            },
-            mouth: {
-              type: "string",
-              maxLength: 65536,
-            },
-            phoneme: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "start",
-            "end",
-            "mouth",
-            "phoneme",
-          ],
-        },
-        maxItems: 100000,
-      },
-    },
-    additionalProperties: false,
-    required: [
-      "placementId",
-      "fps",
-      "startFrame",
-      "source",
-      "stale",
-      "frames",
-      "segments",
-    ],
-    "x-specSection": "07",
   },
   "lipsync.track.set.result": {
-    title: "lipsync.track.set result",
+    title: "TrackSetResult",
+    description: "`{framesWritten, track}`.",
     type: "object",
     properties: {
       framesWritten: {
-        type: "number",
+        type: "integer",
+        format: "uint",
+        minimum: 0,
       },
       track: {
-        $ref: "#/$defs/lipsync.track.set.spec.LipTrack",
+        description: "The placement's whole `LipTrack`.",
       },
     },
     required: [
       "framesWritten",
       "track",
     ],
-    "x-spec": "`{framesWritten, track: LipTrack}`",
-    additionalProperties: false,
   },
   "lipsync.track.stale.params": {
-    title: "lipsync.track.stale parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "`{placementId}`",
   },
   "lipsync.track.stale.result": {
-    title: "lipsync.track.stale result",
+    title: "TrackStale",
+    description: "`lipsync.track.stale` payload.",
     type: "object",
     properties: {
       placementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "placementId",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "—",
-    additionalProperties: false,
   },
   "media.movie.import.params": {
     title: "media.movie.import parameters",
@@ -102934,45 +103015,87 @@ export interface library_writeAccess_set_result {
   writable: boolean;
 }
 
+/** `overwrite` of `lipsync.apply` (07 §10.9). */
+export type lipsync_apply_Overwrite = 'replace' | 'emptyOnly' | 'failIfOccupied';
+
+/** A full or partial mapping: per shape a drawing ID, path or name, or `null` for an empty cell. */
+export interface lipsync_apply_MappingParam {
+  /** Shape A. */
+  A?: string | null;
+  /** Shape B. */
+  B?: string | null;
+  /** Shape C. */
+  C?: string | null;
+  /** Shape D. */
+  D?: string | null;
+  /** Shape E. */
+  E?: string | null;
+  /** Shape F. */
+  F?: string | null;
+  /** Shape G. */
+  G?: string | null;
+  /** Shape X (rest). */
+  X?: string | null;
+}
+
+/** `unmapped` of `lipsync.apply`. */
+export type lipsync_apply_Unmapped = 'empty' | 'rest' | 'keep';
+
+/** `lipsync.apply` parameters. */
 export interface lipsync_apply_params {
-  /** object ID or path reference (10 §3) */
-  soundElementId?: string;
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
-  /** object ID or path reference (10 §3) */
+  /** Every placement of a sound element that has a track. */
+  soundElementId?: string | null;
+  /** One placement. */
+  placementId?: string | null;
+  /** The mouth (drawing) element. */
   drawingElementId: string;
-  overwrite: 'replace' | 'emptyOnly' | 'failIfOccupied';
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  mapping?: Record<string, unknown>;
-  startFrame?: number | bigint;
-  endFrame?: number | bigint;
-  unmapped?: 'empty' | 'rest' | 'keep';
+  /** What happens to occupied cells. */
+  overwrite: lipsync_apply_Overwrite;
+  /** Shapes to map differently from the resolved mapping. */
+  mapping?: lipsync_apply_MappingParam | null;
+  /** First scene frame. */
+  startFrame?: number | bigint | null;
+  /** Last scene frame. */
+  endFrame?: number | bigint | null;
+  /** What an unmapped shape writes. */
+  unmapped?: lipsync_apply_Unmapped;
+  /** Detect a missing track first (the detector is M8 C8.2c: until then a missing track is refused). */
   detectIfMissing?: boolean;
+  /** Store the mapping used. */
   storeMapping?: boolean;
+  /** Answer what would be written; change nothing. */
   dryRun?: boolean;
 }
 
-export interface lipsync_apply_spec_ApplyResult {
-  /** object ID or path reference (10 §3) */
+/** `{startFrame, endFrame}`. */
+export interface lipsync_apply_SpanResult {
+  startFrame: number;
+  endFrame: number;
+}
+
+/** One run written. */
+export interface lipsync_apply_Exposure {
+  startFrame: number;
+  length: number;
+  /** The drawing's name; `null` for an empty cell. */
+  drawing?: string | null;
+}
+
+/** 07 §15.4's `ApplyResult`. */
+export interface lipsync_apply_result {
   drawingElementId: string;
-  span: {
-    startFrame: number | bigint;
-    endFrame: number | bigint;
-  };
-  exposures: ({
-    startFrame: number | bigint;
-    length: number | bigint;
-    drawing: string;
-  })[];
+  span: lipsync_apply_SpanResult;
+  exposures: lipsync_apply_Exposure[];
   framesWritten: number | bigint;
-  framesSkipped: (number | bigint)[];
-  conflicts: boolean[];
+  /** Occupied frames `emptyOnly` left. */
+  framesSkipped: number[];
+  /** Occupied frames that refuse `failIfOccupied` (listed by a dry run, which is not refused). */
+  conflicts: number[];
+  /** Shapes of the track without a drawing. */
   unmappedMouths: string[];
   elementExtended: boolean;
   dryRun: boolean;
 }
-
-export type lipsync_apply_result = lipsync_apply_spec_ApplyResult;
 
 export interface lipsync_detect_params {
   /** object ID or path reference (10 §3) */
@@ -103035,78 +103158,114 @@ export interface lipsync_display_set_result {
   jobId?: string;
 }
 
+/** `resolve` of `lipsync.mapping.get`. */
+export type lipsync_mapping_get_Resolve = 'stored' | 'auto';
+
+/** `lipsync.mapping.get` parameters. */
 export interface lipsync_mapping_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   soundElementId: string;
-  /** object ID or path reference (10 §3) */
+  /** The mouth (drawing) element. */
   drawingElementId: string;
-  resolve?: 'stored' | 'auto';
+  /** `stored` or `auto`. */
+  resolve?: lipsync_mapping_get_Resolve;
 }
 
+/** `{mapping, complete, autoReapply}`. */
 export interface lipsync_mapping_get_result {
-  mapping: {
-    "A..X": {
-      /** object ID or path reference (10 §3) */
-      drawingId?: string;
-      drawingName?: string;
-      rule: 'stored' | 'name' | 'property' | 'order' | 'none';
-    };
-  };
+  /** `{A..X: {drawingId?, drawingName?, rule}}`. */
+  mapping: unknown;
+  /** Every shape has a drawing. */
   complete: boolean;
+  /** The pair's auto re-apply setting. */
   autoReapply: boolean;
 }
 
+/** Mouth shape letters (07 §10; 10 §4.8 `mouthShape`). */
+export type lipsync_mapping_mouth_set_MouthShape = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X';
+
+/** `step` of `lipsync.mapping.mouth.set`. */
+export type lipsync_mapping_mouth_set_Step = 'next' | 'previous';
+
+/** `lipsync.mapping.mouth.set` parameters. */
 export interface lipsync_mapping_mouth_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   soundElementId: string;
-  /** object ID or path reference (10 §3) */
+  /** The mouth (drawing) element. */
   drawingElementId: string;
-  mouth: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X';
+  /** The shape. */
+  mouth: lipsync_mapping_mouth_set_MouthShape;
+  /** A drawing ID, path or name; `null` for an empty cell. */
   drawing?: string | null;
-  step?: 'next' | 'previous';
+  /** Step through the drawings instead. */
+  step?: lipsync_mapping_mouth_set_Step | null;
 }
 
+/** `{mouth, drawingId, drawingName}`. */
 export interface lipsync_mapping_mouth_set_result {
-  mouth: string;
-  /** object ID or path reference (10 §3) */
-  drawingId: string;
-  drawingName: string;
+  mouth: lipsync_mapping_mouth_set_MouthShape;
+  drawingId?: string | null;
+  drawingName?: string | null;
 }
 
+/** A full or partial mapping: per shape a drawing ID, path or name, or `null` for an empty cell. */
+export interface lipsync_mapping_set_MappingParam {
+  /** Shape A. */
+  A?: string | null;
+  /** Shape B. */
+  B?: string | null;
+  /** Shape C. */
+  C?: string | null;
+  /** Shape D. */
+  D?: string | null;
+  /** Shape E. */
+  E?: string | null;
+  /** Shape F. */
+  F?: string | null;
+  /** Shape G. */
+  G?: string | null;
+  /** Shape X (rest). */
+  X?: string | null;
+}
+
+/** `lipsync.mapping.set` parameters. */
 export interface lipsync_mapping_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   soundElementId: string;
-  /** object ID or path reference (10 §3) */
+  /** The mouth (drawing) element. */
   drawingElementId: string;
-  mapping: {
-    "A..X": string | null;
-  };
-  autoReapply?: boolean;
+  /** The shapes to set; the others keep their resolved drawing. */
+  mapping: lipsync_mapping_set_MappingParam;
+  /** Re-apply the track after each edit (07 §10.9; default kept, else off). */
+  autoReapply?: boolean | null;
 }
 
+/** `{mapping, complete}`. */
 export interface lipsync_mapping_set_result {
-  mapping: {
-    "A..X": {
-      /** object ID or path reference (10 §3) */
-      drawingId?: string;
-      drawingName?: string;
-      rule: string;
-    };
-  };
+  /** The stored mapping in `lipsync.mapping.get`'s shape. */
+  mapping: unknown;
+  /** Every shape has a drawing. */
   complete: boolean;
 }
 
+/** Mouth shape letters (07 §10; 10 §4.8 `mouthShape`). */
+export type lipsync_mouth_set_MouthShape = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X';
+
+/** `lipsync.mouth.set` parameters. */
 export interface lipsync_mouth_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   elementId: string;
+  /** First scene frame. */
   startFrame: number | bigint;
-  /** Default: startFrame. */
-  endFrame?: number | bigint;
-  mouth: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X';
+  /** Last scene frame (default the start frame). */
+  endFrame?: number | bigint | null;
+  /** The shape. */
+  mouth: lipsync_mouth_set_MouthShape;
 }
 
+/** `{framesWritten}`. */
 export interface lipsync_mouth_set_result {
-  framesWritten: number;
+  framesWritten: number | bigint;
 }
 
 export type lipsync_panel_close_params = Record<string, unknown>;
@@ -103211,104 +103370,83 @@ export interface lipsync_template_list_result {
   })[];
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type lipsync_track_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `lipsync.track.changed` payload. */
 export interface lipsync_track_changed_result {
-  /** object ID or path reference (10 §3) */
   placementId: string;
-  /** object ID or path reference (10 §3) */
   elementId: string;
-  source: string;
+  /** The track's source; `null` when it was removed. */
+  source?: string | null;
 }
 
+/** `lipsync.track.clear` parameters. */
 export interface lipsync_track_clear_params {
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
+  /** One placement. */
+  placementId?: string | null;
+  /** Every placement of a sound element. */
+  elementId?: string | null;
 }
 
+/** An empty result object. */
 export type lipsync_track_clear_result = Record<string, unknown>;
 
+/** `format` of `lipsync.track.get`. */
+export type lipsync_track_get_TrackFormat = 'list' | 'string';
+
+/** `lipsync.track.get` parameters. */
 export interface lipsync_track_get_params {
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
-  startFrame?: number | bigint;
-  endFrame?: number | bigint;
+  /** One placement. */
+  placementId?: string | null;
+  /** Every placement of a sound element that has a track. */
+  elementId?: string | null;
+  /** First scene frame. */
+  startFrame?: number | bigint | null;
+  /** Last scene frame. */
+  endFrame?: number | bigint | null;
+  /** Add `segments` (always empty outside a detection's job result: none are stored, SI-292). */
   includeSegments?: boolean;
-  format?: 'list' | 'string';
+  /** `list` or `string`. */
+  format?: lipsync_track_get_TrackFormat;
 }
 
-export interface lipsync_track_get_spec_LipTrack {
-  /** object ID or path reference (10 §3) */
-  placementId: string;
-  fps: number;
-  startFrame: number | bigint;
-  source: string;
-  stale: boolean;
-  frames: ({
-    frame: number | bigint;
-    mouth: string;
-    manual: boolean;
-    label: string | null;
-  })[];
-  segments: ({
-    start: number;
-    end: number;
-    mouth: string;
-    phoneme: string;
-  })[];
-}
-
+/** `{tracks}`. */
 export interface lipsync_track_get_result {
-  tracks: lipsync_track_get_spec_LipTrack[];
+  /** 07 §15.4 `LipTrack`s by start frame (`mouths` in place of `frames` for `format: "string"`). */
+  tracks: unknown[];
 }
 
+/** Mouths as a string of letters or a list of shapes. */
+export type lipsync_track_set_MouthsParam = string | lipsync_track_set_MouthShape[];
+
+/** Mouth shape letters (07 §10; 10 §4.8 `mouthShape`). */
+export type lipsync_track_set_MouthShape = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X';
+
+/** `lipsync.track.set` parameters. */
 export interface lipsync_track_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The placement. */
   placementId: string;
-  /** Default: placement start. */
-  startFrame?: number | bigint;
-  mouths: string | ('A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X')[];
+  /** The scene frame of the first letter (default the placement's start). */
+  startFrame?: number | bigint | null;
+  /** One letter (A-G, X) per frame. */
+  mouths: lipsync_track_set_MouthsParam;
+  /** Mark the written frames manual (re-detection keeps them on request). */
   markManual?: boolean;
 }
 
-export interface lipsync_track_set_spec_LipTrack {
-  /** object ID or path reference (10 §3) */
-  placementId: string;
-  fps: number;
-  startFrame: number | bigint;
-  source: string;
-  stale: boolean;
-  frames: ({
-    frame: number | bigint;
-    mouth: string;
-    manual: boolean;
-    label: string | null;
-  })[];
-  segments: ({
-    start: number;
-    end: number;
-    mouth: string;
-    phoneme: string;
-  })[];
-}
-
+/** `{framesWritten, track}`. */
 export interface lipsync_track_set_result {
-  framesWritten: number;
-  track: lipsync_track_set_spec_LipTrack;
+  framesWritten: number | bigint;
+  /** The placement's whole `LipTrack`. */
+  track: unknown;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type lipsync_track_stale_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `lipsync.track.stale` payload. */
 export interface lipsync_track_stale_result {
-  /** object ID or path reference (10 §3) */
   placementId: string;
 }
 

@@ -46,6 +46,36 @@
       "section": "04 §17.4 (Command table)",
       "location": "Library view of the scene: Duplicate Drawing"
     },
+    "lipsync.apply": {
+      "owner": "M8 C8.2",
+      "section": "07 §10.7 (Lip-sync panel), §10.8 (Mapping)",
+      "location": "The lip-sync panel: Apply; the modify lip-sync mapping form's OK"
+    },
+    "lipsync.mapping.get": {
+      "owner": "M8 C8.2",
+      "section": "07 §10.7 (Lip-sync panel), §10.8 (Mapping)",
+      "location": "The lip-sync panel's mapping grid; the modify lip-sync mapping form"
+    },
+    "lipsync.mapping.mouth.set": {
+      "owner": "M8 C8.2",
+      "section": "07 §10.7 (Lip-sync panel)",
+      "location": "The lip-sync panel's mapping grid: a shape's drawing field and its previous/next arrows"
+    },
+    "lipsync.mapping.set": {
+      "owner": "M8 C8.2",
+      "section": "07 §10.8 (Mapping)",
+      "location": "The modify lip-sync mapping form"
+    },
+    "lipsync.mouth.set": {
+      "owner": "M8 C8.2",
+      "section": "07 §10.10 (Manual editing)",
+      "location": "The Exposure Sheet's lip-sync mode: select frames, then a mouth A-X; the sound element editor's mouth buttons"
+    },
+    "lipsync.track.clear": {
+      "owner": "M8 C8.2",
+      "section": "07 §10.7 (Lip-sync panel)",
+      "location": "The lip-sync panel: Clear; the Exposure Sheet's lip-sync column header menu"
+    },
     "render.frame.run": {
       "owner": "M10 C10.1",
       "section": "09 §11.2 (Command table)",

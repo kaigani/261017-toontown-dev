@@ -75,6 +75,7 @@ pub mod fx_view;
 pub(crate) mod inspect;
 pub(crate) mod job;
 pub(crate) mod keymap;
+pub(crate) mod lipsync;
 pub(crate) mod playback;
 pub(crate) mod prefs;
 pub(crate) mod project;
@@ -733,4 +734,14 @@ pub(crate) static ALL: &[&Command] = &[
     &sound::SOUND_EDITOR_STATE_GET,
     &sound::SOUND_EDITOR_STATE_SET,
     &sound::SOUND_ELEMENT_CHANGED,
+    &lipsync::LIPSYNC_TRACK_GET,
+    &lipsync::LIPSYNC_TRACK_SET,
+    &lipsync::LIPSYNC_TRACK_CLEAR,
+    &lipsync::LIPSYNC_MOUTH_SET,
+    &lipsync::LIPSYNC_MAPPING_GET,
+    &lipsync::LIPSYNC_MAPPING_SET,
+    &lipsync::LIPSYNC_MAPPING_MOUTH_SET,
+    &lipsync::LIPSYNC_APPLY,
+    &lipsync::LIPSYNC_TRACK_CHANGED,
+    &lipsync::LIPSYNC_TRACK_STALE,
 ];
