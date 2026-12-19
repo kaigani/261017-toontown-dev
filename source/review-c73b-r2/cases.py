@@ -214,9 +214,13 @@ async def run(t,n):
                     if mode=='far':
                         for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
                         await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'duration':100000,'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}});await t.c('timeline.currentFrame.set',{'frame':90000})
+                        for _ in range(150):
+                            if t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'):break
+                            await asyncio.sleep(.01)
                     elif mode=='range':
                         await t.c('fx.preview.open',{});await asyncio.sleep(.4);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render')
                     prior={'notice':t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'),'panel':t.tree('effectPreview'),'jobs':await t.c('job.list',{'all':True})}
+                    t.check(mode+' restart precondition '+str(switch),bool(prior['notice']) if mode=='far' else bool(prior['jobs'].get('jobs')) if mode=='range' else t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue).particles?.settled') is True,{'notice':prior['notice'],'jobCount':len(prior['jobs'].get('jobs',[]))})
                     if switch:await t.c('project.open',{'path':str(second),'onUnsaved':'discard'})
                     trigger=RUNTIME/'step08/degrade.trigger';trigger.write_text('stop\n',encoding='utf-8');start=time.perf_counter();env=await e.run_cmd(t.t.s,'element.rename',{'elementId':t.ids['Bob'],'name':'Restart trigger'})
                     for _ in range(100):
