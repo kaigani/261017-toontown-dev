@@ -7,7 +7,7 @@ def remove(p):
  p.unlink(missing_ok=True)
 if sys.argv[1]=='supplement':
  n=int(sys.argv[2]);main=n%100;q=OUT/f'step{n}.json';s=json.loads(q.read_text());p=OUT/f'step{main:02}.json';d=json.loads(p.read_text()) if p.exists() else {'step':main}
- replace=n in (104,108,114)
+ replace=n in (104,108,114,210)
  if replace:
   for name in d.get('captures',[]):
    if (OUT/name).exists():remove(OUT/name)
