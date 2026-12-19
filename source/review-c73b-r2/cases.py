@@ -158,7 +158,7 @@ async def run(t,n):
             await asyncio.sleep(.05)
         await asyncio.sleep(.8);captions=t.js('window.__rangeCaptions');t.rec('rangeCaptions',captions);t.check('range advances with Follow off',len({x['caption'] for x in captions})>3 and t.js(t.q('effectPreview.caption')+'.textContent')=='Frame 96')
         t.click('effectPreview.follow');await t.c('timeline.currentFrame.set',{'frame':95});await asyncio.sleep(.5);t.check('Follow on follows again',t.js(t.q('effectPreview.caption')+'.textContent')=='Frame 95');await shot(t,'follow')
-    elif n==4:
+    elif n in (4,104):
         await t.c('element.visibility.set',{'elementIds':[t.ids['Nature'],t.ids['Action']],'scope':'scene','visible':False})
         rows=[];effects=[]
         for i in range(20):
@@ -167,7 +167,8 @@ async def run(t,n):
         for label,visible in [('all',effects),('first half',effects[:10]),('second half',effects[10:]),('all again',effects)]:
             await t.c('element.visibility.set',{'elementIds':effects,'scope':'scene','visible':False});await t.c('element.visibility.set',{'elementIds':visible,'scope':'scene','visible':True});await asyncio.sleep(3);samples=[]
             for _ in range(15):samples.append(t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)'));await asyncio.sleep(.1)
-            row={'case':label,'summary':samples[-1],'memory':memory_read(t),'fallbackChanges':sum(samples[k].get('fallback')!=samples[k-1].get('fallback') for k in range(1,len(samples)))};rows.append(row)
+            modes=[(s.get('effects',{}).get('shows'),s.get('effects',{}).get('label')) for s in samples]
+            row={'case':label,'summary':samples[-1],'memory':memory_read(t),'fallbackChanges':sum(modes[k]!=modes[k-1] for k in range(1,len(modes)))};rows.append(row)
             t.check(label+' no fallback oscillation',row['fallbackChanges']==0,row['fallbackChanges'])
             if row['memory']['available']:
                 total=sum(x['allSheetBytes'] for x in row['memory']['stores'])+sum(row['memory']['scopeBytes']);t.check(label+' shared bound',total<=256*1024*1024,{'bytes':total,'memory':row['memory']})
@@ -229,6 +230,8 @@ async def run(t,n):
                     await asyncio.sleep(.4)
                     session=await sessions.enter_async_context(fresh_session(8));t.t.s=session
                     async def command(name,params=None):
+                        if name=='job.list' and (params or {}).get('all'):
+                            v=t.js('window.__TAURI_INTERNALS__.invoke("run_command",{json:JSON.stringify({command:"job.list",params:{all:true}})}).then(v=>v instanceof ArrayBuffer?JSON.parse(new TextDecoder().decode(v)):typeof v==="string"?JSON.parse(v):v)');r=v.get('result') or [];return {'jobs':r} if isinstance(r,list) else r
                         env=await e.run_cmd(session,name,params or {})
                         if env.get('status')!='ok':raise RuntimeError(name+' '+str(env.get('error')))
                         return env.get('result') or {}

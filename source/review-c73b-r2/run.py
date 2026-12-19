@@ -115,6 +115,7 @@ async def main(n):
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n in (102,) else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
     (work/'discovery.json').unlink(missing_ok=True)
     args=[str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-backend','webgl2']
+    if n==104:args[-1]='webgpu'
     if n==8:
         args[0]=str(ROOT/'target/debug/toontown.exe');os.environ['TT_TEST_DEGRADE_TRIGGER']=str(work/'degrade.trigger')
     proc=subprocess.Popen(args,stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
