@@ -15,7 +15,7 @@ def shrink(v):
     return v
 for p in out.glob('step*.json'):
     data=shrink(json.loads(p.read_text()));p.write_text(json.dumps(data,ensure_ascii=True,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
-for a,b in [(2,102),(2,202),(3,103),(4,104),(6,106),(7,107),(8,108),(9,109),(9,209)]:
+for a,b in [(1,101),(2,102),(2,202),(3,103),(4,104),(6,106),(7,107),(8,108),(9,109),(9,209)]:
     base=out/('step%02d.json'%a);extra=out/('step%02d.json'%b)
     if base.exists() and extra.exists():
         data=json.loads(base.read_text());data.setdefault('supplements',{})[str(b)]=json.loads(extra.read_text());text=json.dumps(data,ensure_ascii=True,separators=(',',':'))+'\n'

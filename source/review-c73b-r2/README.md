@@ -9,7 +9,7 @@ For the restart case, build the separate debug executable with
 `pnpm --dir desktop tauri build --debug --no-bundle --features test-hooks`.
 Build one at a time. Run `python source/review-c73b-r2/run.py CASE`.
 
-Cases: 1, slider Escape; 2 and 102, layout at 100 and 150 percent; 202, all narrow
+Cases: 1, slider Escape; 101, count clamp/end and beyond-end Lifetime; 2 and 102, layout at 100 and 150 percent; 202, all narrow
 field labels and lower-page captures; 3, far frames and cache pressure; 4 and 104,
 shared memory on both backends; 5, legal custom sprite comparisons; 6 and 106,
 the Follow race and range; 7, cold and warm playback; 107, a consecutive loop

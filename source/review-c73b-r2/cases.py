@@ -17,12 +17,14 @@ def memory_read(t):
     result['scopeBytes']=scopes;t.page.call('Runtime.releaseObjectGroup',{'objectGroup':'reviewMemory'});return result
 
 async def run(t,n):
-    if n==1:
+    if n in (1,101):
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];rows=[]
         await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'})
-        for param,value,kind in [('intensity',800,'dynamic'),('intensity',100,'dynamic'),('intensity',300,'dynamic'),('speedMax',180,'dynamic'),('maxParticles',2800,'static')]:
+        fields=[('intensity',800,'dynamic'),('intensity',100,'dynamic'),('intensity',300,'dynamic'),('speedMax',180,'dynamic'),('maxParticles',2800,'static')] if n==1 else [('maxParticles',4000,'static'),('lifetimeFrames',400,'static')]
+        for param,value,kind in fields:
             await t.c('fx.params.set' if kind=='dynamic' else 'fx.block.set',{'effectId':fx,'frame':24,'values':{param:value}} if kind=='dynamic' else {'blockId':bid,'values':{param:value}})
             await asyncio.sleep(.5)
+            before=await t.c('fx.params.get' if kind=='dynamic' else 'fx.block.get',{'effectId':fx,'frame':24} if kind=='dynamic' else {'blockId':bid});committed=before['values'][param] if kind=='dynamic' else before.get(param,before.get('static',{}).get(param))
             ident='properties.effect.'+param+'.slider';reach(t,ident);r=t.rect(ident);bounds=t.js('(()=>{let e='+t.q(ident)+';return {value:+e.value,min:+e.min,max:+e.max}})()')
             p=await position(t);t.page.calls.clear();a=[r['x']+8+(r['width']-16)*(bounds['value']-bounds['min'])/(bounds['max']-bounds['min']),r['y']+r['height']/2];b=[r['x']+r['width']*.26,a[1]]
             t.move(*a);L.button(True,h=t.handle)
@@ -31,11 +33,12 @@ async def run(t,n):
             got=await t.c('fx.params.get' if kind=='dynamic' else 'fx.block.get',{'effectId':fx,'frame':24} if kind=='dynamic' else {'blockId':bid})
             actual=got['values'][param] if kind=='dynamic' else got.get(param,got.get('static',{}).get(param))
             calls=[x for x in t.page.calls if x.get('command') in ('fx.params.set','fx.block.set')]
-            row={'field':param,'start':value,'slider':bounds,'held':held,'after':actual,'commands':len(calls),'undoDelta':await position(t)-p};rows.append(row)
-            t.check(param+' Escape '+str(value),actual==value and not calls and await position(t)==p,row)
+            row={'field':param,'requested':value,'start':committed,'slider':bounds,'held':held,'after':actual,'commands':len(calls),'undoDelta':await position(t)-p};rows.append(row)
+            t.check(param+' Escape '+str(committed),actual==committed and not calls and await position(t)==p,row)
             r=t.rect(ident);v=float(t.js(t.q(ident)+'.value'));a=[r['x']+8+(r['width']-16)*(v-bounds['min'])/(bounds['max']-bounds['min']),r['y']+r['height']/2]
             t.drag(a,[r['x']+r['width']*.6,a[1]]);delta=await position(t)-p;t.check(param+' new drag one undo',delta==1,delta)
         t.rec('escapes',rows);await shot(t,'escape')
+        if n==101:t.rec('countPastEndNotDone','Max objects uses the type cap as its slider end. A request for 4000 is clamped to the Hail cap of 3000, also the slider maximum, so no committed count beyond that end can be created. Lifetime 400 beyond its 240 slider was exercised additionally.')
     elif n in (2,102):
         from PIL import Image,ImageDraw
         types=('rain','snow','hail','fog','cloud','eruption','shatter','magic','explosion','splash','fire','celestial')
@@ -85,7 +88,13 @@ async def run(t,n):
             labels=t.js('[...document.querySelectorAll(".effect-label,.field-label,.block-place,.preset-heading,.particle-types button")].filter(e=>e.getBoundingClientRect().width).map(e=>{let r=document.createRange();r.selectNodeContents(e);let a=e.getBoundingClientRect(),b=r.getBoundingClientRect();return {text:e.textContent,fits:b.left>=a.left-1&&b.right<=a.right+1}})');rows.append({'type':ty,'labels':labels});t.check(ty+' every field label whole',all(x['fits'] for x in labels),[x for x in labels if not x['fits']])
             r=t.rect('properties');t.move(min(r['right']-8,t.js('innerWidth')-8),min(r['bottom']-60,t.js('innerHeight')-60))
             for _ in range(35):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120),0);await asyncio.sleep(.015)
+            scroll=t.js('(()=>{let e='+t.q('properties.effect.seed')+';for(let p=e.parentElement;p;p=p.parentElement){if(p.scrollHeight>p.clientHeight+1&&["auto","scroll"].includes(getComputedStyle(p).overflowY)){let r=p.getBoundingClientRect();return {r:r.toJSON(),height:p.clientHeight,whole:p.scrollHeight,top:p.scrollTop}}}let p=document.scrollingElement;return {r:{x:0,y:0,right:innerWidth,height:innerHeight},height:p.clientHeight,whole:p.scrollHeight,top:p.scrollTop}})()')
+            if t.rect('properties.effect.seed')['bottom']>t.js('innerHeight'):
+                sr=scroll['r'];thumb=scroll['height']**2/scroll['whole'];track=scroll['height']-thumb;at=scroll['top']/max(1,scroll['whole']-scroll['height'])*track;a=[min(sr['right']-7,t.js('innerWidth')-7),sr['y']+at+thumb/2];b=[a[0],sr['y']+scroll['height']-thumb/2-2];t.move(*a);L.button(True,h=t.handle)
+                for k in range(1,13):t.move(a[0],a[1]+(b[1]-a[1])*k/12)
+                L.button(False,h=t.handle);await asyncio.sleep(.2)
             seed=t.rect('properties.effect.seed');t.check(ty+' lower fields physically reached',seed['y']>=0 and seed['bottom']<=t.js('innerHeight'),{'seed':seed})
+            if seed['bottom']>t.js('innerHeight'):raise RuntimeError('physical scroll did not reach lower fields: '+ty+' '+str(scroll))
             raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png'})['result']['data']);im=Image.open(io.BytesIO(raw)).convert('RGB');im.thumbnail((158,870));x=j%6*160;y=j//6*900;sheet.paste(im,(x,y+20));dr.text((x+2,y+3),ty+' lower',fill='black')
         t.rec('allNarrowLabels',rows);sheet.save(OUT/'step202-lower-fields.jpg',quality=75,optimize=True);t.page,t.handle=saved
     elif n==3:

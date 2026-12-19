@@ -9,3 +9,4 @@ for n in (4,6):
         else:print('FOLLOW',x['step'],x['race'])
 for n in (1,2,3,5,7,8,9):
     d=json.loads((out/('step%02d.json'%n)).read_text());print('STEP',n,'root checks',len(d.get('assertions',[])),'supplements',[(k,len(v.get('assertions',[]))) for k,v in d.get('supplements',{}).items()])
+    if n==1:print('ESCAPE VALUES',d['escapes'])
