@@ -1245,7 +1245,7 @@ cancels it the block is `cancelled` until the view needs another simulation or a
 
 A request never steps more than that itself (ruling G-63 item 1): it steps from a state it holds from the moment it counted, whatever the kept
 states lose meanwhile. A job's end holds the state of each frame a view asked for, past the bound of the kept states and counted apart, until no
-view needs it; the requests that follow take it with no step. A frame the job did not reach is a job again, never a request's. A frame whose one
+view needs it; the requests that follow take it with no step. A frame the job did not reach is like any other: the request steps it within its bound and a job beyond it (ruling G-66 item 2). A frame whose one
 state is over that bound by itself is refused (state 1) with its reason, and no job starts for it again until the view needs another.
 
 While a scene plays, an answer for a Camera view has the particles of the next frame stepped beside it, and the first frame of a block that
