@@ -129,6 +129,11 @@ async def main(n):
             s=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await s.initialize();await asyncio.sleep(2)
             t=L.Test(D.Table(s,None,work,work),n);t.page.record()
             async def command(name,params=None):
+                if name=='job.list' and (params or {}).get('all'):
+                    env=t.js('window.__TAURI_INTERNALS__.invoke("run_command",{json:JSON.stringify({command:"job.list",params:{all:true}})}).then(v=>v instanceof ArrayBuffer?JSON.parse(new TextDecoder().decode(v)):typeof v==="string"?JSON.parse(v):v)')
+                    if env.get('status')!='ok':raise RuntimeError('GUI job list refused: '+str(env.get('error')))
+                    result=env.get('result') or []
+                    return {'jobs':result} if isinstance(result,list) else result
                 if name=='fx.preview.status.get':
                     env=await e.run_cmd(s,name,params or {})
                     if env.get('status')!='ok':raise RuntimeError('preview status refused: '+str(env))

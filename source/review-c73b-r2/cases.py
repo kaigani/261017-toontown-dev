@@ -92,6 +92,8 @@ async def run(t,n):
             t.out.setdefault('seeks',[]).append({'frame':frame,'shownMs':round((time.perf_counter()-start)*1000,1)})
         await seek(1800);t.rec('jobsAfterFar',await t.c('job.list',{'all':True}));t.check('far frame ran job',any(x.get('commandId')=='fx.simulation.run' for x in t.out['jobsAfterFar']['jobs']))
         await seek(1799);await seek(1800)
+        await t.c('timeline.view.set',{'zoomLevel':3,'firstFrame':1750});await asyncio.sleep(.3);r=t.rect('timeline.ruler');y=r['y']+r['height']/2
+        t.drag([r['x']+50.5*6,y],[r['x']+49.5*6,y]);away=(await t.c('app.state.get',{}))['frame'];t.drag([r['x']+49.5*6,y],[r['x']+50.5*6,y]);back=(await t.c('app.state.get',{}))['frame'];t.check('physical scrub away and back',away==1799 and back==1800,{'away':away,'back':back})
         # Fill the simulation cache with independent long blocks, then return to the original.
         others=[]
         for i in range(9):
@@ -99,7 +101,11 @@ async def run(t,n):
             await t.c('element.visibility.set',{'elementIds':[t.ids['Nature']]+others[:-1],'scope':'scene','visible':False});await t.c('fx.params.set',{'effectId':fx,'frame':1,'values':{'intensity':999}});await seek(1700+i)
         await t.c('element.visibility.set',{'elementIds':others,'scope':'scene','visible':False});await t.c('element.visibility.set',{'elementIds':[t.ids['Nature']],'scope':'scene','visible':True});await seek(1800)
         # Real Cancel while a fresh seed forces the long walk.
-        await t.c('fx.block.seed.set',{'blockId':bid,'seed':112233});fast_click(t,'status.jobs')
+        await t.c('fx.block.set',{'blockId':bid,'values':{'duration':100000}});await t.c('fx.block.seed.set',{'blockId':bid,'seed':112233});await t.c('timeline.currentFrame.set',{'frame':90000})
+        for _ in range(100):
+            if not t.js(t.q('status.jobs')+'.disabled'):break
+            await asyncio.sleep(.01)
+        fast_click(t,'status.jobs')
         cancel=None
         for _ in range(30):
             rows=[x for x in t.tree('jobsWindow.cancel.') if not x.get('disabled')]
@@ -205,7 +211,7 @@ async def run(t,n):
                     await t.c('project.open',{'path':str(first),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.6)
                     if mode=='far':
                         for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
-                        await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'duration':200000,'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}});await t.c('timeline.currentFrame.set',{'frame':190000})
+                        await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'duration':100000,'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}});await t.c('timeline.currentFrame.set',{'frame':90000})
                     elif mode=='range':
                         await t.c('fx.preview.open',{});await asyncio.sleep(.4);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render')
                     prior={'notice':t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'),'panel':t.tree('effectPreview'),'jobs':await t.c('job.list',{'all':True})}
