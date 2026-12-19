@@ -35,6 +35,13 @@ async def file_path(t,path):
     else:raise RuntimeError('file path readback differs; Enter not sent')
     t.out.setdefault('fileReadbacks',[]).append({'name':path.name,'matches':True});L.key(0x0d,h=h);await asyncio.sleep(.7)
 
+def native_menu(t,path):
+    handle=D.u32.GetMenu(t.handle)
+    for label in path:
+        labels=D.menu_labels(handle);i=labels.index(label);r=D.wintypes.RECT()
+        if not D.u32.GetMenuItemRect(t.handle,handle,i,L.ctypes.byref(r)):raise RuntimeError('native menu rectangle absent: '+label)
+        L.move_screen((r.left+r.right)//2,(r.top+r.bottom)//2,h=t.handle);L.button(True,h=t.handle);L.button(False,h=t.handle);time.sleep(.2);handle=D.u32.GetSubMenu(handle,i)
+
 async def shot(t,label,id=None):
     import base64,io
     from PIL import Image

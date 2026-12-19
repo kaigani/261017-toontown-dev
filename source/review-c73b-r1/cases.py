@@ -1,5 +1,5 @@
 import asyncio,time,json,io
-from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page,file_path
+from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page,file_path,native_menu
 
 async def run(t,n):
     t.rec('controls',t.tree('properties.effect'))
@@ -128,6 +128,13 @@ async def run(t,n):
         L.button(False,h=t.handle);t.click('colourEditor.ok');t.page,t.handle=saved;await asyncio.sleep(.8);released=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));a=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);b=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(a-b).max(axis=2);t.check('held colour equals committed particles',int(off.max())<=1,{'worst':int(off.max()),'over1':int((off>1).sum())});await shot(t,'sprites')
         for el in made:await t.c('element.parent.remove',{'elementIds':[el]})
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);reach(t,'properties.effect.spriteSetId');t.check('set enabled after detach',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
+    elif n==204:
+        fx=t.ids['Nature'];made=[]
+        for i in range(3):
+            el=(await t.c('element.create',{'type':'drawing','name':'Remove sprite '+str(i)}))['elementIds'][0];await t.c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':96});await t.c('draw.rectangle.add',{'elementId':el,'frame':1,'from':{'x':-10,'y':-10},'to':{'x':10,'y':10},'layer':'new'});made.append(el)
+        await t.c('fx.paramElement.add',{'effectId':fx,'slot':'sprites','elementIds':made});await t.c('element.collapsed.set',{'elementIds':[t.ids['Action']],'collapsed':True});await t.c('edit.selection.set',{'context':'timeline','ids':made});await asyncio.sleep(.5);row='timeline.row.'+made[0];reach(t,row);t.click(row,right=True);ident='timeline.rowMenu.timeline.row.detach';reach(t,ident);t.click(ident);await asyncio.sleep(.5)
+        els=(await t.c('element.list',{}))['elements'];t.check('remove all sprite drawings from row',all(next(x for x in els if x['id']==el).get('parentId') is None for el in made))
+        await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.4);t.click('properties.page.element');reach(t,'properties.effect.spriteSetId');t.check('sprite set enabled after removing drawings',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
     elif n==605:
         fx=t.ids['Action'];await t.c('app.context.set',{'elementId':fx,'frame':60});await asyncio.sleep(.5);reach(t,'properties.effect.type.magic');t.click('properties.effect.type.magic');await asyncio.sleep(.5)
         reach(t,'properties.effect.variant');t.select('properties.effect.variant','bubbles');b=await t.c('fx.block.get',{'effectId':fx,'frame':60});t.check('Variant changes block',b['variant']=='bubbles')
@@ -340,12 +347,15 @@ async def run(t,n):
             runs.append({'case':label,'samples':samples,'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
             t.check(label+' Properties stays still',before==during)
         t.rec('playbackRuns',runs);await shot(t,'playback')
-    elif n==112:
+    elif n in (112,212):
         from PIL import Image
         import numpy as np
         fx=t.ids['Nature'];await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'simulationStart':-200}})
         peg=(await t.c('element.create',{'type':'peg','name':'Held Particle Peg'}))['elementIds'][0];await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg});await t.c('app.context.set',{'elementId':peg,'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[peg]});await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7)
+        if n==212:
+            await t.c('element.parent.set',{'elementIds':[t.ids['Bob']],'parentId':peg});await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});mapping=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];await t.c('element.select',{'elementIds':[peg]});await t.c('app.context.set',{'elementId':peg,'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[peg]});await asyncio.sleep(.6)
         raw=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));summary=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)');t.rec('pegCanvas',summary);frame=summary['cameraFrame'];r=t.rect('cameraView.canvas');a=[r['x']+(frame[0][0]+frame[1][0])/2,r['y']+(frame[0][1]+frame[1][1])/2];b=[a[0]+25,a[1]+18]
+        if n==212:pt=D.c42.apply(mapping,-160,-20);a=[r['x']+pt[0],r['y']+pt[1]];b=[a[0]+25,a[1]+18]
         p=await position(t);t.move(*a);L.button(True,h=t.handle)
         for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
         await asyncio.sleep(.5);held=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));L.button(False,h=t.handle);await asyncio.sleep(.6);released=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));aa=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);bb=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(aa-bb).max(axis=2);t.check('peg drag moves particles',raw!=held and await position(t)==p+1);t.check('held peg equals release',int(off.max())<=1,{'worst':int(off.max()),'over1':int((off>1).sum())})
@@ -475,11 +485,11 @@ async def run(t,n):
                 t.rec(panel+str(width)+'overflow',t.js('({innerWidth,body:document.body.scrollWidth,panel:document.querySelector('+json.dumps('[data-tt-id="'+panel+'"]')+').scrollWidth,dpr:devicePixelRatio})'))
                 t.rec(panel+str(width)+'scrollports',t.js('[...document.querySelectorAll("*")].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(e=>({id:e.dataset.ttId,cls:e.className,client:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().toJSON()}))'))
                 t.page,t.handle=saved;await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':False});await asyncio.sleep(.5)
-    elif n==117:
+    elif n in (117,217):
         peg=(await t.c('element.create',{'type':'peg','name':'Function Peg'}))['elementIds'][0]
         for f,rotation in ((1,0),(96,30)):await t.c('anim.transform.set',{'nodeIds':[peg],'frame':f,'target':'key','rotation':rotation})
         await t.c('anim.functionEditor.open',{'nodeId':peg,'channel':'rotation'});await asyncio.sleep(.6);t.rec('functionEditor',t.tree('functionEditor'));t.check('peg function editor opens',bool(t.tree('functionEditor')));await t.c('window.panel.set',{'panelId':'functionEditor','visible':False})
-        fx=(await t.c('fx.create',{'type':'blur','startFrame':1,'duration':96,'childIds':[t.ids['Bob']]}))['effectIds'][0];await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);t.click('properties.page.element')
+        fx=(await t.c('fx.create',{'type':'blur','startFrame':1,'duration':96,'childIds':[t.ids['Bob']],'params':{'radius':11} if n==217 else {}}))['effectIds'][0];await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);t.click('properties.page.element')
         presets=[p for p in (await t.c('fx.preset.list',{}))['presets'] if p.get('effectType')=='blur' and p['source']=='builtin'];preset=presets[0];ident='properties.effect.presets.'+preset['id'];reach(t,ident);p=await position(t);t.click(ident);await asyncio.sleep(.6);t.check('Blur preset one step',await position(t)==p+1);t.rec('Blur preset',{'preset':await t.c('fx.preset.get',{'presetId':preset['id']}),'values':await t.c('fx.params.get',{'effectId':fx,'frame':24})})
         for i in range(20):await t.c('element.rename',{'elementId':t.ids['Bob'],'name':'Last twenty '+str(i)})
         t.click('properties.page.element');p=await position(t);positions=[]
