@@ -46,14 +46,22 @@ async def run(t,n):
             if n==103 and index<7:continue
             preset=presets[label] if n==2 else presets['Snow'];ty=preset.split('.')[1]
             fx=(await t.c('fx.create',{'type':'natureParticles' if ty in ('snow','rain','fog') else 'actionParticles','name':label,'startFrame':1,'duration':96}))['effectIds'][0]
+            await t.c('element.parent.remove',{'elementIds':[fx]});await t.c('element.visibility.set',{'elementIds':[fx],'scope':'scene','visible':True})
             bid=(await t.c('fx.block.get',{'effectId':fx,'frame':1}))['id'];await t.c('fx.preset.apply',{'presetId':preset,'effectId':fx,'blockId':bid})
             await t.c('fx.block.set',{'blockId':bid,'values':{'duration':96}})
             made=[fx]
             if n!=2:
                 for kind,params in scopes[label]:
                     mask=t.ids['Bob'];children=[fx]
-                    if label=='Clip mask':children=[t.ids['Bob']];mask=fx
+                    if kind=='clipping':
+                        shape=(await t.c('element.create',{'type':'drawing','name':'Scope shape'}))['elementIds'][0];await t.c('element.parent.remove',{'elementIds':[shape]})
+                        await t.c('element.drawing.create',{'elementId':shape,'name':'1','exposeFrom':1,'exposeTo':96})
+                        box=(-2400,-1600,2400,1600) if label=='Clip mask' else (-300,-200,340,180)
+                        r=await t.c('draw.rectangle.add',{'elementId':shape,'frame':1,'from':{'x':box[0],'y':box[1]},'to':{'x':box[2],'y':box[3]},'layer':'new','thickness':2});await t.c('colour.paint.apply',{'objectIds':r['zoneIds'],'colourId':t.cols['Bob']})
+                        mask=shape
+                        if label=='Clip mask':children=[shape];mask=fx
                     outer=(await t.c('fx.create',{'type':kind,'childIds':children if len(made)==1 else [made[-1]],'startFrame':1,'duration':96,'params':params}))['effectIds'][0]
+                    await t.c('element.parent.remove',{'elementIds':[outer]});await t.c('element.visibility.set',{'elementIds':[outer],'scope':'scene','visible':True})
                     if kind=='clipping':await t.c('fx.paramElement.add',{'effectId':outer,'slot':'mask','elementIds':[mask]})
                     made.append(outer)
                 if label=='Peg':
@@ -168,6 +176,9 @@ async def run(t,n):
         await shot(t,'fields')
     elif n==6:
         fx=t.ids['Nature'];bid=t.blocks[0]['id']
+        for old in (await t.c('fx.preset.list',{}))['presets']:
+            if old['source']=='user':await t.c('fx.preset.delete',{'presetId':old['id'],'confirm':True})
+        (RUNTIME/'live-preset.json').unlink(missing_ok=True)
         t.rec('facts',await t.c('fx.types.get',{'effectType':'natureParticles'}))
         results=[]
         for ty in ('rain','snow','hail','fog','cloud','eruption'):
@@ -194,7 +205,7 @@ async def run(t,n):
         await menu('rename');t.typefield('fx.renamePreset.value','Live Review Renamed');t.click('fx.renamePreset.submit');await asyncio.sleep(.6)
         t.check('user preset renamed',(await users())[0]['name']=='Live Review Renamed')
         path=RUNTIME/'live-preset.json';await menu('export');await file_path(t,path);t.check('user preset exported',path.exists())
-        await menu('delete');t.click('message.fx.deletePreset.delete');await asyncio.sleep(.5);t.check('user preset deleted',not await users())
+        await menu('delete');t.click('message.delete');await asyncio.sleep(.5);t.check('user preset deleted',not await users())
         reach(t,grid+'.menu');t.click(grid+'.menu');t.click(grid+'.contextMenu.import');await file_path(t,path)
         own=await users();t.check('user preset imported',len(own)==1,own)
         t.rec('userPreset',own)
