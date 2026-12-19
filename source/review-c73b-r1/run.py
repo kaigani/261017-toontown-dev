@@ -49,6 +49,16 @@ def fast_click(t,ident):
     if not t.js('(()=>{let e='+t.q(ident)+';return !!e&&!e.disabled&&e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):raise RuntimeError('fast click control disappeared before press: '+ident)
     L.button(True,h=t.handle);L.button(False,h=t.handle)
 
+@contextlib.asynccontextmanager
+async def fresh_session(n):
+    disc=json.loads((RUNTIME/f'step{n:02}/discovery.json').read_text())
+    async with contextlib.AsyncExitStack() as stack:
+        client=await stack.enter_async_context(e.httpx2.AsyncClient(headers={'Authorization':'Bearer '+disc['token']},timeout=60))
+        streams=await stack.enter_async_context(e.streamable_http_client(disc['endpoint'],http_client=client))
+        from mcp import types
+        async def roots(ctx):return types.ListRootsResult(roots=[types.Root(uri=ROOT.resolve().as_uri(),name='review')])
+        session=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await session.initialize();yield session
+
 async def shot(t,label,id=None):
     import base64,io
     from PIL import Image

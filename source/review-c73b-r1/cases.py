@@ -1,5 +1,5 @@
 import asyncio,time,json,io
-from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page,file_path,native_menu,fast_click
+from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page,file_path,native_menu,fast_click,fresh_session
 
 async def run(t,n):
     t.rec('controls',t.tree('properties.effect'))
@@ -363,7 +363,7 @@ async def run(t,n):
         reach(t,'properties.effect.duration');t.typefield('properties.effect.duration','12');L.key(0x0d,h=t.handle);await asyncio.sleep(.6)
         t.rec('shortenedKeys',await t.c('fx.keyframe.list',{'effectId':t.ids['Nature']}));t.rec('lossWarning',t.js('document.body.innerText.slice(-700)'))
         await shot(t,'keys')
-    elif n in (110,210,310):
+    elif n in (110,210,310,410):
         fx=t.ids['Nature'];bid=t.blocks[0]['id']
         for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
         await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False});await asyncio.sleep(.6)
@@ -390,7 +390,9 @@ async def run(t,n):
             else:raise RuntimeError('simulation finished before Cancel became reachable')
             t.rec('jobsWhileRunning',t.tree('jobsWindow'));t.page.calls.clear();fast_click(t,cancels[0]['id']);t.rec('cancelInputAt',t.js('performance.now()'));await asyncio.sleep(.2);t.rec('cancelCalls',[x for x in t.page.calls if x.get('command')=='job.cancel']);t.rec('cancelledNotice',await notice());await asyncio.sleep(.7);t.rec('cancelledNoticeAfterWait',await notice());t.check('Cancel persists until frame changes','cancelled' in (await notice() or '').lower())
             if n>=210:
-                afterCancel=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.check('last ready picture stays on Cancel',beforeCancel==afterCancel)
+                from PIL import Image,ImageDraw
+                import numpy as np
+                afterCancel=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));aa=Image.open(io.BytesIO(beforeCancel)).convert('RGBA');bb=Image.open(io.BytesIO(afterCancel)).convert('RGBA');off=np.abs(np.asarray(aa,dtype=int)-np.asarray(bb,dtype=int)).max(axis=2);t.check('last ready picture stays on Cancel',int(off.max())==0,{'worst':int(off.max()),'differentPixels':int((off>0).sum())});cancelPair=Image.new('RGB',(aa.width*2,aa.height+22),'white');cancelPair.paste(aa.convert('RGB'),(0,22));cancelPair.paste(bb.convert('RGB'),(aa.width,22));dr=ImageDraw.Draw(cancelPair);dr.text((3,4),'Last ready, before new seed',fill='black');dr.text((aa.width+3,4),'Cancelled: retained picture',fill='black')
         except RuntimeError as ex:t.rec('cancelNotDone',str(ex))
         t.check('simulation job adds no undo',await position(t)==p)
         await t.c('timeline.currentFrame.set',{'frame':95});await asyncio.sleep(1.3);t.check('ready ends notice',await notice() is None)
@@ -398,7 +400,8 @@ async def run(t,n):
         await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':96});before=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));await t.c('fx.block.seed.set',{'blockId':bid,'seed':12346});t.rec('beforeBobEdit',await pending());t.rec('BobEditClock',t.js('({at:performance.now(),drawings:JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue).drawings})'));began=time.perf_counter();await t.c('draw.rectangle.add',{'elementId':t.ids['Bob'],'frame':1,'from':{'x':-180,'y':-80},'to':{'x':-140,'y':-40},'layer':'new'});after=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.rec('BobEdit',{'elapsedMs':(time.perf_counter()-began)*1000,'pictureChanged':before!=after,'noticeAfter':await notice()});await asyncio.sleep(1)
         await t.c('fx.block.seed.set',{'blockId':bid,'seed':12347});t.rec('beforeDelete',await pending());await t.c('element.delete',{'elementIds':[fx]});await asyncio.sleep(.1);t.check('delete ends notice',await notice() is None);await t.c('edit.undo',{});await asyncio.sleep(1)
         await t.c('fx.block.seed.set',{'blockId':bid,'seed':12348});t.rec('beforeLeave',await pending());await t.c('project.save',{});await t.c('project.close',{'onUnsaved':'fail'});await asyncio.sleep(.3);t.rec('rawNoticeAfterLeave',await notice());visible=t.js('(()=>{let e='+noticeSelector+';if(!e)return false;let r=e.getBoundingClientRect();return !!r.width&&!!r.height&&e.contains(document.elementFromPoint(r.x+2,r.y+2))})()');t.rec('noticeVisibleAfterLeave',visible);t.check('project left ends visible notice',not visible);t.js('window.__reviewWaitRun=false;true');t.rec('waitingSamples',t.js('window.__reviewWait'));await shot(t,'waiting')
-        await t.c('window.panel.set',{'panelId':'activity','visible':True,'focus':True});await asyncio.sleep(.5);t.rec('activityAfterViewJobs',t.tree('activity'));t.rec('activityQuery',await t.c('agent.activity.list',{'limit':100}))
+        if 'cancelPair' in locals():cancelPair.save(OUT/f'step{n:02}-waiting.jpg',quality=68,optimize=True)
+        await t.c('window.panel.set',{'panelId':'activity','visible':True,'focus':True});await asyncio.sleep(.5);t.rec('activityAfterViewJobs',t.tree('activity'));t.rec('activityQuery',await t.c('agent.activity.list',{'limit':100}));t.check('view simulation absent from visible activity','fx.simulation.run' not in json.dumps(t.out['activityAfterViewJobs']))
     elif n==10:
         fx=t.ids['Nature'];bid=t.blocks[0]['id']
         await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False})
@@ -515,6 +518,26 @@ async def run(t,n):
             from PIL import Image
             raw=t.js(t.q('effectPreview.picture')+'.toDataURL("image/png")');a=Image.open(io.BytesIO(base64.b64decode(raw.split(',',1)[1]))).convert('RGBA');path=RUNTIME/'preview-edited.png';await t.c('render.frame.run',{'frame':96,'width':1920,'output':'file','path':str(path),'onConflict':'overwrite'});b=Image.open(path).convert('RGBA');delta=np.abs(np.asarray(a,dtype=int)-np.asarray(b,dtype=int)).max(axis=2);t.check('remaining range frames use edited state',int(delta.max())==0,{'worst':int(delta.max()),'differentPixels':int((delta>0).sum())})
         t.rec('reopened',t.tree('effectPreview'));await shot(t,'preview')
+    elif n in (414,514,614):
+        second=RUNTIME/'second-hook.animpkg';presets=(await t.c('fx.preset.list',{}))['presets'];chosen=[]
+        for block,ty in zip(t.blocks,('hail','cloud','eruption')):
+            preset=next(x for x in presets if x.get('particleType')==ty and x['source']=='builtin');await t.c('fx.preset.apply',{'effectId':t.ids['Nature'],'blockId':block['id'],'presetId':preset['id']});chosen.append(preset['id'])
+        await t.c('project.saveAs',{'path':str(second),'onExists':'overwrite'});await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await asyncio.sleep(.7);t.rec('secondPresets',chosen)
+        if n==514:
+            bid=t.blocks[0]['id'];await t.c('fx.block.set',{'blockId':bid,'values':{'simulationStart':-998,'maxParticles':3000}});await t.c('fx.params.set',{'effectId':t.ids['Nature'],'frame':24,'values':{'intensity':999}});await asyncio.sleep(1);await t.c('fx.block.seed.set',{'blockId':bid,'seed':223344});await asyncio.sleep(.02)
+        if n==614:
+            await t.c('fx.preview.open',{});await t.c('fx.preview.options.set',{'size':'full','defaultRange':'playbackRange'});await L.e.run_cmd(t.t.s,'fx.preview.render',{'startFrame':1,'endFrame':96,'size':'full'});t.rec('beforeRestartPreview',await t.c('fx.preview.status.get',{}))
+        t.rec('beforeRestartCanvas',t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)'));t.rec('beforeRestartNotice',t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'));t.rec('restart',t.js('window.__TAURI_INTERNALS__.invoke("restart_engine",{})'));await asyncio.sleep(2)
+        t.rec('afterRestartCanvas',t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)'));t.rec('afterRestartPreview',t.tree('effectPreview'));t.rec('afterRestartPage',t.tree('properties.effect'))
+        async with fresh_session(n) as s:
+            async def read(command,params=None):
+                env=await L.e.run_cmd(s,command,params or {})
+                if env.get('status')!='ok':raise RuntimeError('fresh read refused: '+str(env))
+                return env.get('result')
+            block=await read('fx.block.get',{'effectId':t.ids['Nature'],'frame':24});t.rec('restartedBlock',block);t.check('restart keeps second project type',block['type']=='hail');t.check('restart changes canvas generation',t.out['afterRestartCanvas']['generation']>t.out['beforeRestartCanvas']['generation']);status=await read('fx.preview.status.get');t.check('restart clears preview frames',not status['cachedFrames'])
+            native_menu(t,['File','Close Project']);await asyncio.sleep(.5)
+            if t.js('!!'+t.q('message.discard')):t.click('message.discard');await asyncio.sleep(.5)
+            state=await read('app.state.get');t.check('close project',state['project'] is None);t.rec('closedState',state)
     elif n in (14,114):
         first=RUNTIME/'baseline.animpkg';second=RUNTIME/'second.animpkg'
         for bid,ty in zip([b['id'] for b in t.blocks],('hail','cloud','eruption')):await t.c('fx.block.type.set',{'blockId':bid,'type':ty})
