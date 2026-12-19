@@ -83,8 +83,9 @@ async def run(t,n):
         for j,ty in enumerate(('rain','snow','hail','fog','cloud','eruption','shatter','magic','explosion','splash','fire','celestial')):
             fx=t.ids['Nature' if j<6 else 'Action'];frame=24 if j<6 else 60;await t.c('app.context.set',{'elementId':fx,'frame':frame});bid=(await t.c('fx.block.get',{'effectId':fx,'frame':frame}))['id'];await t.c('fx.block.type.set',{'blockId':bid,'type':ty});await asyncio.sleep(.3)
             labels=t.js('[...document.querySelectorAll(".effect-label,.field-label,.block-place,.preset-heading,.particle-types button")].filter(e=>e.getBoundingClientRect().width).map(e=>{let r=document.createRange();r.selectNodeContents(e);let a=e.getBoundingClientRect(),b=r.getBoundingClientRect();return {text:e.textContent,fits:b.left>=a.left-1&&b.right<=a.right+1}})');rows.append({'type':ty,'labels':labels});t.check(ty+' every field label whole',all(x['fits'] for x in labels),[x for x in labels if not x['fits']])
-            r=t.rect('properties');t.move(r['x']+r['width']/2,r['bottom']-60)
+            r=t.rect('properties');t.move(min(r['right']-8,t.js('innerWidth')-8),min(r['bottom']-60,t.js('innerHeight')-60))
             for _ in range(35):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120),0);await asyncio.sleep(.015)
+            seed=t.rect('properties.effect.seed');t.check(ty+' lower fields physically reached',seed['y']>=0 and seed['bottom']<=t.js('innerHeight'),{'seed':seed})
             raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png'})['result']['data']);im=Image.open(io.BytesIO(raw)).convert('RGB');im.thumbnail((158,870));x=j%6*160;y=j//6*900;sheet.paste(im,(x,y+20));dr.text((x+2,y+3),ty+' lower',fill='black')
         t.rec('allNarrowLabels',rows);sheet.save(OUT/'step202-lower-fields.jpg',quality=75,optimize=True);t.page,t.handle=saved
     elif n==3:
