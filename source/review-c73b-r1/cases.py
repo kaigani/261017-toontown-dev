@@ -288,8 +288,8 @@ async def run(t,n):
         for label,start,end,pre in [('whole',1,96,False),('boundary',28,38,False),('preroll',28,38,True)]:
             if pre:await t.c('fx.block.set',{'blockId':t.blocks[1]['id'],'values':{'simulationStart':-200}})
             await t.c('playback.range.set',{'start':start,'end':end});await t.c('playback.loop.set',{'enabled':label!='whole'});await t.c('timeline.currentFrame.set',{'frame':start});await asyncio.sleep(.6)
-            t.js('window.__reviewFrames=[];true');before=t.js(t.q('properties.effect.block.place')+'.textContent');t.click('mainToolbar.playStop');await asyncio.sleep(4.5 if label=='whole' else 2)
-            during=t.js(t.q('properties.effect.block.place')+'.textContent');state=await t.c('playback.state.get',{})
+            t.js('window.__reviewFrames=[];true');before=t.js(t.q('properties.effect.block.place')+'.textContent');t.click('mainToolbar.playStop');await asyncio.sleep(2.2 if label=='whole' else .7)
+            during=t.js(t.q('properties.effect.block.place')+'.textContent');await asyncio.sleep(2.3 if label=='whole' else 1.3);state=await t.c('playback.state.get',{})
             if state.get('playing'):t.click('mainToolbar.playStop')
             samples=t.js('window.__reviewFrames');times=[samples[i][0]-samples[i-1][0] for i in range(1,len(samples))]
             runs.append({'case':label,'samples':samples,'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
