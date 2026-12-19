@@ -526,6 +526,59 @@ const CASES: readonly Case[] = [
       { x: g.edge(12) - 2, y: g.y('Snowfall', 'middle') },
     ],
   },
+  // ----- M8 C8.1b (design note 5 §3): the sample's Dialogue placement, frames 1-8 -----
+  {
+    name: 'tracks: a click on a sound clip selects the row and the placement’s frames',
+    spec: '07 §6.2, §7.2; design note 5 of M8 §3',
+    surface: 'tracks',
+    command: 'sound.range.select',
+    scrollTo: ['Dialogue'],
+    points: (g) => [
+      { x: g.frame(3), y: g.y('Dialogue', 'middle') },
+      { x: g.frame(3), y: g.y('Dialogue', 'middle') },
+    ],
+  },
+  {
+    name: 'tracks: a sound clip dragged',
+    spec: '07 §6.2; design note 5 of M8 §3',
+    surface: 'tracks',
+    command: 'sound.placement.move',
+    scrollTo: ['Dialogue'],
+    points: (g) => [
+      { x: g.frame(3), y: g.y('Dialogue', 'middle') },
+      { x: g.frame(4), y: g.y('Dialogue', 'middle') },
+      { x: g.frame(7), y: g.y('Dialogue', 'middle') },
+    ],
+  },
+  {
+    name: 'tracks: a sound clip’s end dragged',
+    spec: '07 §6.2; design note 5 of M8 §3',
+    surface: 'tracks',
+    command: 'sound.placement.trim',
+    scrollTo: ['Dialogue'],
+    points: (g) => [
+      { x: g.edge(9) - 2, y: g.y('Dialogue', 'middle') },
+      { x: g.edge(9) - 2 + 2 * CELL.cellWidth, y: g.y('Dialogue', 'middle') },
+      { x: g.edge(9) - 2 + 4 * CELL.cellWidth, y: g.y('Dialogue', 'middle') },
+    ],
+  },
+  {
+    name: 'tracks: a sound clip dragged onto the next is refused',
+    spec: '07 §6.2 (sound.overlap); design note 5 of M8 §3',
+    surface: 'tracks',
+    command: 'sound.placement.move',
+    refused: 'sound.overlap',
+    scrollTo: ['Dialogue'],
+    // Split at 5: frames 1-4 and 5-8; the first dragged three frames later overlaps the second.
+    setup: () => [
+      ['sound.placement.split', { placementId: 'scene:"Intro"/element:"Dialogue"/placement:#1', frame: 5 }],
+    ],
+    points: (g) => [
+      { x: g.frame(2), y: g.y('Dialogue', 'middle') },
+      { x: g.frame(3), y: g.y('Dialogue', 'middle') },
+      { x: g.frame(5), y: g.y('Dialogue', 'middle') },
+    ],
+  },
 ];
 
 interface Recording {
