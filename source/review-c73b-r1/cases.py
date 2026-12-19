@@ -332,19 +332,24 @@ async def run(t,n):
         t.rec('waitingSamples',samples);t.rec('jobs',await t.c('job.list',{'all':True}));t.check('view simulation no undo',await position(t)==p)
         for enabled in (False,True):await t.c('fx.allEffects.set',{'enabled':enabled});await asyncio.sleep(.3)
         await shot(t,'waiting')
-    elif n==11:
+    elif n in (11,211):
         import os,numpy as np
+        from timing import figures
         t.rec('machine',os.environ.get('COMPUTERNAME'))
         t.js('window.__reviewFrames=[];new MutationObserver(()=>{let v=JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue);window.__reviewFrames.push([performance.now(),v.particles,v.frame,v.timing]);}).observe('+t.q('cameraView.canvas')+',{attributes:true,attributeFilter:["data-tt-value"]});true')
+        t.js('(async()=>{window.__reviewTold=[];let id=window.__TAURI_INTERNALS__.transformCallback(e=>{let p=typeof e.payload==="string"?JSON.parse(e.payload):e.payload;for(let x of Array.isArray(p)?p:[p])if(x?.name==="shell.playbackFrame")window.__reviewTold.push([performance.now(),x.payload?.frame,x.payload?.playing]);});await window.__TAURI_INTERNALS__.invoke("plugin:event|listen",{event:"engine-event",target:{kind:"Any"},handler:id});return true;})()')
         runs=[]
         for label,start,end,pre in [('whole',1,96,False),('boundary',28,38,False),('preroll',28,38,True)]:
             if pre:await t.c('fx.block.set',{'blockId':t.blocks[1]['id'],'values':{'simulationStart':-200}})
             await t.c('playback.range.set',{'start':start,'end':end});await t.c('playback.loop.set',{'enabled':label!='whole'});await t.c('timeline.currentFrame.set',{'frame':start});await asyncio.sleep(.6)
-            t.js('window.__reviewFrames=[];true');before=t.js(t.q('properties.effect.block.place')+'.textContent');t.click('mainToolbar.playStop');await asyncio.sleep(2.2 if label=='whole' else .7)
+            t.js('window.__reviewFrames=[[performance.now(),{frame:'+str(start)+',settled:true},null,null]];window.__reviewTold=[];true');before=t.js(t.q('properties.effect.block.place')+'.textContent');t.click('mainToolbar.playStop');await asyncio.sleep(2.2 if label=='whole' else .7)
             during=t.js(t.q('properties.effect.block.place')+'.textContent');await asyncio.sleep(2.3 if label=='whole' else 1.3);state=await t.c('playback.state.get',{})
             if state.get('playing'):t.click('mainToolbar.playStop')
-            samples=t.js('window.__reviewFrames');times=[samples[i][0]-samples[i-1][0] for i in range(1,len(samples))]
-            runs.append({'case':label,'samples':samples,'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
+            samples=t.js('window.__reviewFrames');distinct=[]
+            for row in samples:
+                if row[1] and row[1].get('settled') and (not distinct or row[1]['frame']!=distinct[-1][1]['frame']):distinct.append(row)
+            times=[distinct[i][0]-distinct[i-1][0] for i in range(1,len(distinct))];told=t.js('window.__reviewTold')
+            runs.append({'case':label,'samples':samples,'clock':told,'figures':figures(told,samples,start,end,label=='whole'),'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
             t.check(label+' Properties stays still',before==during)
         t.rec('playbackRuns',runs);await shot(t,'playback')
     elif n in (112,212,312):
