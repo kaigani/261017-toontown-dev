@@ -1,0 +1,7 @@
+import json,sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[2]
+for n in sys.argv[1:]:
+    p=root/('reviews/evidence/M7-C7.3b-r2-live/step%02d.json'%int(n))
+    if not p.exists():continue
+    d=json.loads(p.read_text());print(n,d.get('notDoneCause'),d.get('trace',''));print('FAILS',[(a['check'],a.get('detail')) for a in d.get('assertions',[]) if not a['pass']])

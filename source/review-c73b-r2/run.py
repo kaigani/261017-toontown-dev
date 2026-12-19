@@ -20,7 +20,12 @@ def reach(t,ident):
 
 def float_page(panel):
     import urllib.request,threading
-    at=next(p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9237/json')) if p.get('type')=='page' and 'panel='+panel in p.get('url',''))
+    at=None
+    for _ in range(100):
+        at=next((p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9237/json')) if p.get('type')=='page' and 'panel='+panel in p.get('url','')),None)
+        if at:break
+        time.sleep(.1)
+    if not at:raise RuntimeError('floating panel did not publish a debug surface within 10 s')
     page=D.Cdp.__new__(D.Cdp);page.lock,page.answers,page.waiting,page.n,page.calls,page.bodies=threading.Lock(),{},{},0,[],set();page.ws=D.WebSocket(at['webSocketDebuggerUrl']);page.reader=threading.Thread(target=page._read,daemon=True);page.reader.start();return page
 
 async def file_path(t,path):
@@ -104,7 +109,7 @@ async def fixture(t):
     await asyncio.sleep(.8)
 
 async def main(n):
-    work=RUNTIME/f'step{n:02}';work.mkdir(parents=True,exist_ok=True);user=work/'user';(user/'Settings').mkdir(parents=True,exist_ok=True)
+    work=RUNTIME/f'step{n:02}';work.mkdir(parents=True,exist_ok=True);user=work/('user-'+str(time.time_ns()));(user/'Settings').mkdir(parents=True,exist_ok=True)
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':False}}
     (user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8',newline='\n')
     os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n in (102,) else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
