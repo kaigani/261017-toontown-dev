@@ -76,6 +76,17 @@ async def run(t,n):
             import base64
             raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png'})['result']['data']);im=Image.open(io.BytesIO(raw)).convert('RGB');im.thumbnail((156,305));x=(j%4)*330+165;y=(j//4)*670+335;sheet.paste(im,(x,y+20));dr.text((x,y+3),ty+' 160',fill='black')
         t.rec('narrow',narrow);t.page,t.handle=saved;await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':False});path=OUT/('step%02d-layouts.jpg'%n);sheet.save(path,quality=68,optimize=True);t.rec('contactSheet',path.name)
+    elif n==202:
+        import base64
+        from PIL import Image,ImageDraw
+        saved=t.page,t.handle;await t.c('window.panel.set',{'panelId':'properties','visible':True,'floating':True,'geometry':{'x':120,'y':120,'width':160,'height':900}});await asyncio.sleep(1);t.page=float_page('properties');t.handle=D.u32.GetForegroundWindow();t.click('properties.page.element');sheet=Image.new('RGB',(960,1800),'white');dr=ImageDraw.Draw(sheet);rows=[]
+        for j,ty in enumerate(('rain','snow','hail','fog','cloud','eruption','shatter','magic','explosion','splash','fire','celestial')):
+            fx=t.ids['Nature' if j<6 else 'Action'];frame=24 if j<6 else 60;await t.c('app.context.set',{'elementId':fx,'frame':frame});bid=(await t.c('fx.block.get',{'effectId':fx,'frame':frame}))['id'];await t.c('fx.block.type.set',{'blockId':bid,'type':ty});await asyncio.sleep(.3)
+            labels=t.js('[...document.querySelectorAll(".effect-label,.field-label,.block-place,.preset-heading,.particle-types button")].filter(e=>e.getBoundingClientRect().width).map(e=>{let r=document.createRange();r.selectNodeContents(e);let a=e.getBoundingClientRect(),b=r.getBoundingClientRect();return {text:e.textContent,fits:b.left>=a.left-1&&b.right<=a.right+1}})');rows.append({'type':ty,'labels':labels});t.check(ty+' every field label whole',all(x['fits'] for x in labels),[x for x in labels if not x['fits']])
+            r=t.rect('properties');t.move(r['x']+r['width']/2,r['bottom']-60)
+            for _ in range(35):L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120),0);await asyncio.sleep(.015)
+            raw=base64.b64decode(t.page.call('Page.captureScreenshot',{'format':'png'})['result']['data']);im=Image.open(io.BytesIO(raw)).convert('RGB');im.thumbnail((158,870));x=j%6*160;y=j//6*900;sheet.paste(im,(x,y+20));dr.text((x+2,y+3),ty+' lower',fill='black')
+        t.rec('allNarrowLabels',rows);sheet.save(OUT/'step202-lower-fields.jpg',quality=75,optimize=True);t.page,t.handle=saved
     elif n==3:
         watch=load('cold_watch',ROOT/'scripts/c73b-cold-playback.py');t.js(watch.WATCH)
         for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
@@ -116,6 +127,22 @@ async def run(t,n):
         else:t.rec('cancelNotDone','The simulation completed before an enabled Cancel control was reachable.')
         t.rec('farSamples',t.js('window.__far'));t.rec('requests',t.js('window.__ttCold.asks'));await shot(t,'far')
         t.rec('oversizedNotApplicable','Handoff section 14 gives no reachable document recipe for a single state above 128 MiB; the legal particle cap is 3000.')
+    elif n==103:
+        for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
+        await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False});bid=t.blocks[0]['id'];await t.c('fx.block.set',{'blockId':bid,'values':{'duration':100000,'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}});await t.c('fx.params.set',{'effectId':t.ids['Nature'],'frame':24,'values':{'intensity':999}});await t.c('timeline.currentFrame.set',{'frame':90000})
+        async def cancel():
+            for _ in range(200):
+                if not t.js(t.q('status.jobs')+'.disabled'):break
+                await asyncio.sleep(.01)
+            if not t.js('!!'+t.q('jobsWindow')):fast_click(t,'status.jobs')
+            for _ in range(100):
+                rows=[x for x in t.tree('jobsWindow.cancel.') if not x.get('disabled')]
+                if rows:break
+                await asyncio.sleep(.01)
+            else:raise RuntimeError('no running job Cancel appeared')
+            row=rows[-1];fast_click(t,row['id']);await asyncio.sleep(.3);return row['id']
+        first=await cancel();notice=t.js(t.q('cameraView.particlesNotice')+'?.textContent??null');await asyncio.sleep(.6);t.check('cancelled frame stays stopped','cancelled' in (notice or '').lower() and notice==t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'))
+        await t.c('timeline.currentFrame.set',{'frame':24});await asyncio.sleep(.7);await t.c('timeline.currentFrame.set',{'frame':90000});second=await cancel();t.check('returning to cancelled frame starts a new job',first!=second,{'first':first,'second':second});t.rec('cancelReturn',{'cancelledFrame':90000,'intermediateFrame':24,'first':first,'second':second,'notice':notice});await shot(t,'cancel-return')
     elif n==5:
         from PIL import Image,ImageDraw
         import numpy as np
@@ -188,7 +215,7 @@ async def run(t,n):
             def grab():
                 while not stop.is_set():
                     a=time.perf_counter();im=ImageGrab.grab(bbox=box).convert('RGB');im.thumbnail((430,230));frames.append((a,time.perf_counter(),im));time.sleep(.001)
-            thread=threading.Thread(target=grab);thread.start();zero=time.perf_counter();t.click('mainToolbar.playStop');await asyncio.sleep(8.5 if label=='loop' else 4.8);state=await t.c('playback.state.get',{})
+            L.front(t.handle);await asyncio.sleep(.15);thread=threading.Thread(target=grab);thread.start();zero=time.perf_counter();t.click('mainToolbar.playStop');await asyncio.sleep(8.5 if label=='loop' else 4.8);state=await t.c('playback.state.get',{})
             if state.get('playing'):t.click('mainToolbar.playStop')
             stop.set();thread.join();got=t.js('window.__ttCold');analysis=watch.analyse(got) if label!='loop' else {'sampleCount':len(got['shown'])};intervals=[1000*(frames[k][1]-frames[k-1][1]) for k in range(1,len(frames))];runs.append({'case':label,'analysis':analysis,'samples':got,'physicalCaptures':len(frames),'captureWorstGapMs':max(intervals) if intervals else None})
             # Physical captures nearest 32/33, 48/49, 64/65 and the loop's start.
@@ -207,7 +234,7 @@ async def run(t,n):
                 t.rec('recording',{'file':path.name,'frames':len(frames),'durationSeconds':round(frames[-1][1]-frames[0][0],3),'bytes':path.stat().st_size,'captureTimesMs':[round((x[1]-frames[0][0])*1000,2) for x in frames],'hashes':[hashlib.sha256(x[2].tobytes()).hexdigest() for x in frames]})
         t.rec('playback',runs)
         if n==7:t.rec('notDoneCause','The first physical capture pass had occasional gaps over 41.7 ms. A consecutive capture recording is needed for the visual inspection; the settled timings alone do not establish physical drops.')
-    elif n==8:
+    elif n in (8,108):
         from run import fresh_session
         from contextlib import AsyncExitStack
         first=RUNTIME/'baseline.animpkg';second=RUNTIME/'other.animpkg'
@@ -229,7 +256,7 @@ async def run(t,n):
                     if switch:
                         await t.c('project.saveAs',{'path':str(RUNTIME/('restart-'+mode+'-before-switch.animpkg')),'onExists':'overwrite'})
                         await t.c('project.open',{'path':str(second),'onUnsaved':'discard'})
-                    trigger=RUNTIME/'step08/degrade.trigger';trigger.write_text('stop\n',encoding='utf-8');start=time.perf_counter();env=await e.run_cmd(t.t.s,'element.rename',{'elementId':t.ids['Bob'],'name':'Restart trigger'})
+                    trigger=RUNTIME/f'step{n:02}/degrade.trigger';trigger.write_text('stop\n',encoding='utf-8');start=time.perf_counter();env=await e.run_cmd(t.t.s,'element.rename',{'elementId':t.ids['Bob'],'name':'Restart trigger'})
                     for _ in range(100):
                         if t.js('!!'+t.q('engineNotResponding')):break
                         await asyncio.sleep(.1)
@@ -239,7 +266,7 @@ async def run(t,n):
                         if not t.js('!!'+t.q('engineNotResponding')) and t.js('!!'+t.q('startScreen')):break
                         await asyncio.sleep(.2)
                     await asyncio.sleep(.4)
-                    session=await sessions.enter_async_context(fresh_session(8));t.t.s=session
+                    session=await sessions.enter_async_context(fresh_session(n));t.t.s=session
                     async def command(name,params=None):
                         if name=='job.list' and (params or {}).get('all'):
                             v=t.js('window.__TAURI_INTERNALS__.invoke("run_command",{json:JSON.stringify({command:"job.list",params:{all:true}})}).then(v=>v instanceof ArrayBuffer?JSON.parse(new TextDecoder().decode(v)):typeof v==="string"?JSON.parse(v):v)');r=v.get('result') or [];return {'jobs':r} if isinstance(r,list) else r
@@ -249,6 +276,9 @@ async def run(t,n):
                     t.check(mode+' switch '+str(switch)+' no project after restart',empty.get('project') is None,empty)
                     t.check(mode+' switch '+str(switch)+' no stale jobs',not jobs.get('jobs'),jobs)
                     await t.c('project.open',{'path':str(second if switch else first),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(1);restored=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)');t.check(mode+' switch '+str(switch)+' particles return',bool(restored.get('particles',{}).get('settled')),restored.get('particles'))
+                    await t.c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await asyncio.sleep(.3);t.click('properties.page.element');await asyncio.sleep(.3);expected='rain' if switch else 'snow';t.check(mode+' switch '+str(switch)+' page returns right',t.js(t.q('properties.effect.type.'+expected)+'.getAttribute("aria-pressed")')=='true')
+                    await t.c('fx.preview.open',{});await asyncio.sleep(.5);preview=await t.c('fx.preview.status.get',{});caption=t.js(t.q('effectPreview.caption')+'.textContent');t.check(mode+' switch '+str(switch)+' panel has no old picture or progress',preview.get('cacheUsedMB')==0 and not preview.get('jobId') and caption=='No preview of frame 24 at this size yet.',{'status':preview,'caption':caption})
+                    reset['reopenedPage']=t.tree('properties.effect.block.place');reset['reopenedPanel']={'status':preview,'caption':caption}
                     t.out.setdefault('restarts',[]).append({'mode':mode,'switch':switch,'before':prior,'triggerError':env.get('error'),'restartSeconds':round(time.perf_counter()-start,2),'reset':reset,'restored':restored});await shot(t,mode+('-switch' if switch else ''))
     elif n in (9,109,209):
         prior=load('prior_cases',ROOT/'source/review-c73b-r1/cases.py')
@@ -266,8 +296,21 @@ async def run(t,n):
         await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.4)
         await prior.run(t,8)
         await prior.run(t,312)
+        await t.c('fx.block.type.set',{'blockId':t.blocks[0]['id'],'type':'hail'})
         await prior.run(t,4)
         await prior.run(t,13)
-        await prior.run(t,217)
+        # These are the last twenty actual block, peg, sprite and drawing edits above.
+        await t.c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await asyncio.sleep(.3);t.click('properties.page.element');p=await position(t);positions=[]
+        for redo in (False,True):
+            for i in range(20):
+                want=p-19+i if redo else p-i-1;L.key(0x59 if redo else 0x5a,0x11,h=t.handle,pause=.1)
+                for _ in range(40):
+                    got=await position(t)
+                    if got==want:break
+                    await asyncio.sleep(.05)
+                else:raise RuntimeError('undo/redo did not reach '+str(want)+'; got '+str(got)+'; focus '+str(t.js('document.activeElement.dataset.ttId')))
+                positions.append(got)
+            t.check('twenty '+('redo' if redo else 'undo')+' of mixed edits',await position(t)==(p if redo else p-20))
+        t.rec('mixedHistoryPositions',positions);await asyncio.sleep(1)
         await t.c('project.save',{});before=D.c42.png_of(await e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(1);after=D.c42.png_of(await e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.check('save reopen same picture',before==after);await shot(t,'regression')
     else:raise RuntimeError('step implementation pending')

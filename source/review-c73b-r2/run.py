@@ -7,6 +7,9 @@ D,e=L.D,L.e
 OUT=L.OUT;RUNTIME=L.RUNTIME
 
 def reach(t,ident):
+    if ident.startswith('properties.effect.') and not t.js('!!'+t.q(ident)) and t.js('!!'+t.q('properties.page.element')):
+        if t.js(t.q('properties.page.element')+'.getAttribute("aria-selected")')!='true':
+            t.click('properties.page.element');time.sleep(.25);t.out.setdefault('pageReveals',[]).append(ident)
     for _ in range(65):
         r=t.rect(ident);x,y=t.centre(ident)
         if r['width'] and r['y']>=0 and r['bottom']<=t.js('innerHeight') and t.js('(()=>{let e='+t.q(ident)+';return e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):
@@ -116,7 +119,7 @@ async def main(n):
     (work/'discovery.json').unlink(missing_ok=True)
     args=[str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-backend','webgl2']
     if n==104:args[-1]='webgpu'
-    if n==8:
+    if n in (8,108):
         args[0]=str(ROOT/'target/debug/toontown.exe');os.environ['TT_TEST_DEGRADE_TRIGGER']=str(work/'degrade.trigger')
     proc=subprocess.Popen(args,stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
     e.APP_PID['pid']=proc.pid;t=None
