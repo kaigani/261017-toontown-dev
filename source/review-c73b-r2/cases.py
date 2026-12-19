@@ -4,6 +4,18 @@ from run import L,D,e,ROOT,RUNTIME,OUT,reach,shot,position,fast_click,float_page
 def load(name,path):
     s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 
+def memory_read(t):
+    def val(r):return r.get('result',{}).get('result',{})
+    proto=val(t.page.call('Runtime.evaluate',{'expression':'Object.prototype','objectGroup':'reviewMemory'}))['objectId']
+    objects=val(t.page.call('Runtime.queryObjects',{'prototypeObjectId':proto,'objectGroup':'reviewMemory'}))['objectId']
+    found=val(t.page.call('Runtime.callFunctionOn',{'objectId':objects,'functionDeclaration':'function(){return this.find(x=>Object.prototype.hasOwnProperty.call(x,"shownBytes")&&typeof x.shownBytes==="function"&&typeof x.trim==="function")}','objectGroup':'reviewMemory'}))
+    result={'available':False}
+    if found.get('objectId'):
+        stores=val(t.page.call('Runtime.queryObjects',{'prototypeObjectId':found['objectId'],'objectGroup':'reviewMemory'}))['objectId']
+        result=val(t.page.call('Runtime.callFunctionOn',{'objectId':stores,'functionDeclaration':'function(){return {available:true,stores:this.map(s=>({shownBytes:s.shownBytes(),kept:s.sheets.size,allSheetBytes:[...s.sheets.values()].reduce((n,x)=>n+x.of.bytes+32768*Math.max(1,Math.ceil(x.of.cells.length/8192)),0)}))}}','returnByValue':True})).get('value',result)
+    scopes=val(t.page.call('Runtime.callFunctionOn',{'objectId':objects,'functionDeclaration':'function(){return this.filter(x=>Object.prototype.hasOwnProperty.call(x,"scopeBytes")&&typeof x.scopeBytes==="function").flatMap(x=>{try{return [x.scopeBytes()]}catch{return []}})}','returnByValue':True})).get('value',[])
+    result['scopeBytes']=scopes;t.page.call('Runtime.releaseObjectGroup',{'objectGroup':'reviewMemory'});return result
+
 async def run(t,n):
     if n==1:
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];rows=[]
@@ -36,6 +48,12 @@ async def run(t,n):
                 await asyncio.sleep(.4)
                 # Scroll with real wheel only; the top is the declared layout's initial position.
                 first='properties.effect.presets.type.'+ty;reach(t,first)
+                if n==102:
+                    # At 150 percent the declared layout check positions the preset heading first.
+                    for _ in range(40):
+                        h=t.rect(first);panel=t.rect('properties');target=panel['y']+65
+                        if abs(h['y']-target)<18:break
+                        t.move(panel['x']+panel['width']/2,min(panel['bottom']-30,h['y']+25));L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-24 if h['y']>target else 24),0);await asyncio.sleep(.04)
                 items=t.js('(()=>{let h='+t.q(first)+';return [...h.parentElement.querySelectorAll(".preset-button")].slice(0,10).map(e=>{let r=e.getBoundingClientRect();let p=e.closest(".panel");let b=p?.getBoundingClientRect();return {name:e.textContent,rect:r.toJSON(),visible:r.width>0&&r.y>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+2,r.bottom-2))}})})()')
                 row={'type':ty,'saved':count,'visible':sum(x['visible'] for x in items),'items':items};rows.append(row);t.check(ty+' ten with '+str(count)+' saved',len(items)==10 and all(x['visible'] for x in items),row)
                 if count==3:
@@ -142,8 +160,12 @@ async def run(t,n):
         for label,visible in [('all',effects),('first half',effects[:10]),('second half',effects[10:]),('all again',effects)]:
             await t.c('element.visibility.set',{'elementIds':effects,'scope':'scene','visible':False});await t.c('element.visibility.set',{'elementIds':visible,'scope':'scene','visible':True});await asyncio.sleep(3);samples=[]
             for _ in range(15):samples.append(t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)'));await asyncio.sleep(.1)
-            rows.append({'case':label,'summary':samples[-1],'fallbackChanges':sum(samples[k].get('fallback')!=samples[k-1].get('fallback') for k in range(1,len(samples)))})
-        t.rec('memoryCases',rows);await shot(t,'memory');t.rec('notDoneCause','The handoff names ParticleStore.shownBytes/trim and renderer.scopeBytes in code, but the live canvas summary exposes residentBytes for ordinary drawings only; it exposes no shared particle-plus-scope resident figure. The requested 256 MiB accounting cannot be established from this live interface.')
+            row={'case':label,'summary':samples[-1],'memory':memory_read(t),'fallbackChanges':sum(samples[k].get('fallback')!=samples[k-1].get('fallback') for k in range(1,len(samples)))};rows.append(row)
+            t.check(label+' no fallback oscillation',row['fallbackChanges']==0,row['fallbackChanges'])
+            if row['memory']['available']:
+                total=sum(x['allSheetBytes'] for x in row['memory']['stores'])+sum(row['memory']['scopeBytes']);t.check(label+' shared bound',total<=256*1024*1024,{'bytes':total,'memory':row['memory']})
+        t.rec('memoryCases',rows);await shot(t,'memory')
+        if not all(x['memory']['available'] for x in rows):t.rec('notDoneCause','The live shared particle-plus-scope resident figure was not reachable through the diagnostic interface or a read-only heap query.')
     elif n==7:
         import os,threading
         from PIL import ImageGrab,Image,ImageDraw
