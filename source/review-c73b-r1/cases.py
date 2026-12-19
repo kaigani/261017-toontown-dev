@@ -35,7 +35,7 @@ async def run(t,n):
         def menus(h):
             return [{'label':label,'children':menus(D.u32.GetSubMenu(h,i)) if D.u32.GetSubMenu(h,i) else []} for i,label in enumerate(D.menu_labels(h))]
         t.rec('nativeMenu',menus(D.u32.GetMenu(t.handle)))
-    elif n in (2,3,103):
+    elif n in (2,3,103,203):
         import numpy as np
         from PIL import Image,ImageDraw
         await t.c('element.visibility.set',{'elementIds':[t.ids['Nature'],t.ids['Action']],'scope':'scene','visible':False})
@@ -44,6 +44,7 @@ async def run(t,n):
         cases=list(presets) if n==2 else list(scopes);rows=[];t.rec('pictureComparisons',rows)
         for index,label in enumerate(cases):
             if n==103 and index<7:continue
+            if n==203 and index<2:continue
             preset=presets[label] if n==2 else presets['Snow'];ty=preset.split('.')[1]
             fx=(await t.c('fx.create',{'type':'natureParticles' if ty in ('snow','rain','fog') else 'actionParticles','name':label,'startFrame':1,'duration':96}))['effectIds'][0]
             await t.c('element.parent.remove',{'elementIds':[fx]});await t.c('element.visibility.set',{'elementIds':[fx],'scope':'scene','visible':True})
@@ -54,7 +55,7 @@ async def run(t,n):
                 for kind,params in scopes[label]:
                     mask=t.ids['Bob'];children=[fx]
                     if kind=='clipping':
-                        shape=(await t.c('element.create',{'type':'drawing','name':'Scope shape'}))['elementIds'][0];await t.c('element.parent.remove',{'elementIds':[shape]})
+                        shape=(await t.c('element.create',{'type':'drawing','name':'Scope shape '+label}))['elementIds'][0];await t.c('element.parent.remove',{'elementIds':[shape]})
                         await t.c('element.drawing.create',{'elementId':shape,'name':'1','exposeFrom':1,'exposeTo':96})
                         box=(-2400,-1600,2400,1600) if label=='Clip mask' else (-300,-200,340,180)
                         r=await t.c('draw.rectangle.add',{'elementId':shape,'frame':1,'from':{'x':box[0],'y':box[1]},'to':{'x':box[2],'y':box[3]},'layer':'new','thickness':2});await t.c('colour.paint.apply',{'objectIds':r['zoneIds'],'colourId':t.cols['Bob']})
@@ -87,7 +88,7 @@ async def run(t,n):
                     for j,im in enumerate((a,b)):
                         im.thumbnail((700,132));sheet.paste(im,(j*720,k*157+23))
                     draw.text((2,k*157+2),f'{label}, {width}px, frame {f}: Camera left; final right',fill=(0,0,0));k+=1
-            p=OUT/f'step{3 if n==103 else n:02}-{index+1:02}.jpg';sheet.save(p,quality=64,optimize=True)
+            p=OUT/f'step{2 if n==2 else 3:02}-{index+1:02}.jpg';sheet.save(p,quality=64,optimize=True)
             if p.stat().st_size>=300000:sheet.save(p,quality=40,optimize=True)
             t.out.setdefault('captures',[]).append(p.name)
             await t.c('element.visibility.set',{'elementIds':[made[-1]],'scope':'scene','visible':False})
@@ -312,6 +313,12 @@ async def run(t,n):
             t.check(size+' pixel dimensions',str(w) in text and str(h) in text,text)
             t.select('effectPreview.range','single');t.click('effectPreview.render');await asyncio.sleep(2)
             t.rec(size,{'status':await t.c('fx.preview.status.get',{}),'panel':t.tree('effectPreview')})
+            import base64,numpy as np
+            from PIL import Image
+            encoded=t.js(t.q('effectPreview.picture')+'.toDataURL("image/png")');a=Image.open(io.BytesIO(base64.b64decode(encoded.split(',',1)[1]))).convert('RGBA')
+            path=RUNTIME/f'preview-{size}.png';await t.c('render.frame.run',{'frame':24,'width':w,'output':'file','path':str(path),'onConflict':'overwrite'});b=Image.open(path).convert('RGBA')
+            same=a.size==b.size;delta=np.abs(np.asarray(a,dtype=int)-np.asarray(b,dtype=int)).max(axis=2) if same else None
+            t.check(size+' panel pixels equal final',same and int(delta.max())==0,{'panel':a.size,'final':b.size,'max':int(delta.max()) if same else None,'differentPixels':int((delta>0).sum()) if same else None})
         t.click('effectPreview.follow');await t.c('timeline.currentFrame.set',{'frame':60});await asyncio.sleep(.5)
         t.rec('followOff',t.tree('effectPreview'))
         t.click('effectPreview.follow');await asyncio.sleep(.5)
@@ -326,6 +333,11 @@ async def run(t,n):
         await t.c('fx.preview.options.set',{'size':'quarter','followCurrentFrame':False,'defaultRange':'single'});await asyncio.sleep(.5)
         t.check('agent size reaches page',t.js(t.q('effectPreview.size')+'.value')=='quarter')
         t.check('agent follow reaches page',not t.js(t.q('effectPreview.follow')+'.checked'))
+        t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render');await asyncio.sleep(.2)
+        await t.c('draw.rectangle.add',{'elementId':t.ids['Bob'],'frame':1,'from':{'x':-60,'y':-60},'to':{'x':20,'y':20},'layer':'new'})
+        t.rec('duringEdit',t.tree('effectPreview'));t.click('tab.effectPreview.hide');await asyncio.sleep(.3)
+        t.rec('closedDuringRender',await t.c('fx.preview.status.get',{}));t.rec('jobsAfterClose',await t.c('job.list',{'all':True}))
+        await t.c('fx.preview.open',{});await asyncio.sleep(.5)
         await shot(t,'preview')
     elif n==14:
         first=RUNTIME/'baseline.animpkg';second=RUNTIME/'second.animpkg'

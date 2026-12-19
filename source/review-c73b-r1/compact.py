@@ -16,6 +16,12 @@ if sys.argv[1]=='pictures':
    dest=OUT/f'step{n:02}-pairs-{group+1}.jpg';result.save(dest,quality=67,optimize=True);assert dest.stat().st_size<300000;names.append(dest.name)
   for p in files:remove(p)
   p=OUT/f'step{n:02}.json';d=json.loads(p.read_text());d['captures']=names;p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+elif sys.argv[1]=='scopes':
+ p=OUT/'step03.json';d=json.loads(p.read_text());s=json.loads((OUT/'step203.json').read_text());d['pictureComparisons']+=s['pictureComparisons'];d['captures']=[f'step03-{i:02}.jpg' for i in range(1,10)]
+ for k in ('trace','notDoneCause','diagnostic'):d.pop(k,None)
+ d['harnessCorrection']='Fresh root effects and fresh mask/content drawings replaced empty inherited-parent samples; unique shape names and numeric rotation fixed setup. The retained nine sheets were visually reviewed.'
+ p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+ for name in ('step103.json','step203.json','step03-stopped.jpg','step06-stopped.jpg'):remove(OUT/name)
 elif sys.argv[1]=='page':
  p=OUT/'step05.json';d=json.loads(p.read_text());d.setdefault('supplements',{})
  for n in (205,305,405,505):
