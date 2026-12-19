@@ -6,5 +6,6 @@
   "6": "NOT DONE: creation, six type buttons and preset CRUD pass; immediate old-picture clearing not yet observed",
   "3": "works",
   "9": "works",
-  "15": "NOT DONE: unknown icon and picture assessment pending"
+  "15": "NOT DONE: unknown icon and picture assessment pending",
+  "10": "NOT DONE: RuntimeError: setup job.list {'all': True}: {\"status\": \"error\", \"changes\": [], \"warnings\": [], \"documentRev\": 23, \"error\": {\"code\": \"permission.denied\", \"message\": \"every session's jobs are listed for the GUI only (11 \\u00a715.2)\", \"details\": {\"commandId\": \"job.list\", \"parameter\": \"all\"}}}"
 }
