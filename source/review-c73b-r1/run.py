@@ -97,6 +97,13 @@ async def main(n):
             async def roots(ctx):return types.ListRootsResult(roots=[types.Root(uri=ROOT.resolve().as_uri(),name='review')])
             s=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await s.initialize();await asyncio.sleep(2)
             t=L.Test(D.Table(s,None,work,work),n);t.page.record()
+            async def command(name,params=None):
+                if name=='fx.preview.status.get':
+                    env=await e.run_cmd(s,name,params or {})
+                    if env.get('status')!='ok':raise RuntimeError('preview status refused: '+str(env))
+                    return env.get('result') or {}
+                return await t.t.cmd(name,params)
+            t.c=command
             await fixture(t)
             from cases import run
             await run(t,n)
@@ -108,7 +115,11 @@ async def main(n):
     finally:
         if t:
             data=json.dumps(t.out,ensure_ascii=True,separators=(',',':'))+'\n'
-            if len(data)>200000:raise RuntimeError('evidence over limit')
+            if len(data)>200000:
+                for key in ('controls','tools','timeline','diagnostic'):t.out.pop(key,None)
+                data=json.dumps(t.out,ensure_ascii=True,separators=(',',':'))+'\n'
+            if len(data)>200000:
+                e.stop(proc);raise RuntimeError('evidence over limit')
             (OUT/f'step{n:02}.json').write_text(data,encoding='utf-8',newline='\n')
             print('STEP',n,'NOT DONE',t.out.get('notDoneCause'),'FAILED',[a['check'] for a in t.out['assertions'] if not a['pass']],flush=True)
         e.stop(proc)

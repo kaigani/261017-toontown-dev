@@ -301,7 +301,8 @@ async def run(t,n):
             if blur:await t.c('fx.create',{'type':'blur','childIds':[t.ids['Bob'],peg],'startFrame':1,'duration':96,'params':{'radius':8}})
             await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await t.c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.5)
             r=t.rect('cameraView.canvas');p=await position(t);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.5,r['y']+r['height']*.5]);t.check('Bob stroke '+str(blur),await position(t)==p+1)
-            await t.c('tool.active.set',{'toolId':'transform'});await asyncio.sleep(.4);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.43,r['y']+r['height']*.43]);t.rec('transform'+str(blur),await t.c('edit.history.get',{'limit':3}))
+            await t.c('anim.tool.set',{'tool':'transform'});await t.c('edit.selection.set',{'context':'staging','ids':[t.ids['Bob']]});await asyncio.sleep(.4)
+            m=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];pt=D.c42.apply(m,-160,-20);a=[r['x']+pt[0],r['y']+pt[1]];p=await position(t);t.drag(a,[a[0]+18,a[1]+12]);t.check('Bob transform '+str(blur),await position(t)==p+1);t.rec('transform'+str(blur),await t.c('edit.history.get',{'limit':3}))
         await shot(t,'working')
     elif n==13:
         await t.c('fx.preview.open',{});await asyncio.sleep(.7)
@@ -339,6 +340,12 @@ async def run(t,n):
         t.rec('closedDuringRender',await t.c('fx.preview.status.get',{}));t.rec('jobsAfterClose',await t.c('job.list',{'all':True}))
         await t.c('fx.preview.open',{});await asyncio.sleep(.5)
         await shot(t,'preview')
+    elif n==113:
+        await t.c('fx.preview.open',{});await asyncio.sleep(.5);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render');await asyncio.sleep(.2)
+        await t.c('draw.rectangle.add',{'elementId':t.ids['Bob'],'frame':1,'from':{'x':-60,'y':-60},'to':{'x':20,'y':20},'layer':'new'})
+        t.rec('duringEdit',t.tree('effectPreview'));t.rec('beforeClose',await t.c('fx.preview.status.get',{}));t.click('tab.effectPreview.hide');await asyncio.sleep(.3)
+        t.rec('closedDuringRender',await t.c('fx.preview.status.get',{}));t.rec('jobsAfterClose',await t.c('job.list',{'all':True}));await t.c('fx.preview.open',{});await asyncio.sleep(.6)
+        t.rec('reopened',t.tree('effectPreview'));await shot(t,'preview')
     elif n==14:
         first=RUNTIME/'baseline.animpkg';second=RUNTIME/'second.animpkg'
         for bid,ty in zip([b['id'] for b in t.blocks],('hail','cloud','eruption')):await t.c('fx.block.type.set',{'blockId':bid,'type':ty})
@@ -355,6 +362,11 @@ async def run(t,n):
         t.rec('afterRestart',{'page':t.tree('properties.effect'),'preview':t.tree('effectPreview'),'body':t.js('document.body.innerText.slice(-1500)')});await shot(t,'restart')
     elif n==15:
         import zipfile
+        from PIL import Image
+        import numpy as np
+        before={}
+        for f in (24,48,80):
+            await t.c('timeline.currentFrame.set',{'frame':f});await asyncio.sleep(.7);before[f]=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}))
         src=RUNTIME/'baseline.animpkg';dst=RUNTIME/'unknown.animpkg';changed=[]
         with zipfile.ZipFile(src) as z,zipfile.ZipFile(dst,'w') as out:
             for name in z.namelist():
@@ -373,6 +385,11 @@ async def run(t,n):
         if not changed:raise RuntimeError('file block representation not located')
         await t.c('project.open',{'path':str(dst),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':48});await asyncio.sleep(.7)
         t.rec('unknownPage',t.tree('properties.effect'));t.rec('unknownRows',await t.c('timeline.rows.list',{}));await shot(t,'unknown')
+        comparisons=[]
+        for f in (24,48,80):
+            await t.c('timeline.currentFrame.set',{'frame':f});await asyncio.sleep(.7);after=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));a=np.asarray(Image.open(io.BytesIO(before[f])).convert('RGB'),dtype=int);b=np.asarray(Image.open(io.BytesIO(after)).convert('RGB'),dtype=int);off=np.abs(a-b).max(axis=2);comparisons.append({'frame':f,'differentPixels':int((off>0).sum()),'worst':int(off.max())})
+            t.check('unknown frame '+str(f)+' isolation',bool((off>0).any()) if f==48 else int(off.max())==0,comparisons[-1])
+        t.rec('unknownPictures',comparisons);await t.c('timeline.currentFrame.set',{'frame':48});await asyncio.sleep(.5)
         t.click('properties.effect.type.snow');await asyncio.sleep(.5)
         t.check('type resolves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='snow')
         L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5)
