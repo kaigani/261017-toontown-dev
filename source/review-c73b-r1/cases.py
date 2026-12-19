@@ -320,11 +320,11 @@ async def run(t,n):
         reach(t,'properties.effect.duration');t.typefield('properties.effect.duration','12');L.key(0x0d,h=t.handle);await asyncio.sleep(.6)
         t.rec('shortenedKeys',await t.c('fx.keyframe.list',{'effectId':t.ids['Nature']}));t.rec('lossWarning',t.js('document.body.innerText.slice(-700)'))
         await shot(t,'keys')
-    elif n in (110,210):
+    elif n in (110,210,310):
         fx=t.ids['Nature'];bid=t.blocks[0]['id']
         for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
         await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False});await asyncio.sleep(.6)
-        if n==210:await t.c('timeline.currentFrame.set',{'frame':96});await asyncio.sleep(.5)
+        if n>=210:await t.c('timeline.currentFrame.set',{'frame':96});await asyncio.sleep(.5)
         noticeSelector=t.q('cameraView.particlesNotice')
         t.js('window.__reviewWait=[];window.__reviewWaitRun=true;let look=()=>{let c='+t.q('cameraView.canvas')+';let b='+t.q('status.jobs')+';let s=c?JSON.parse(c.dataset.ttValue):{};window.__reviewWait.push({t:performance.now(),notice:'+noticeSelector+'?.textContent??null,jobs:b?.textContent,disabled:b?.disabled,particles:s.particles,drawings:s.drawings});if(window.__reviewWaitRun)requestAnimationFrame(look)};look();true')
         async def notice():return t.js(noticeSelector+'?.textContent??null')
@@ -334,9 +334,9 @@ async def run(t,n):
                 if text:return text
                 await asyncio.sleep(.01)
             return None
-        await t.c('fx.block.set',{'blockId':bid,'values':{'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}});await t.c('fx.params.set',{'effectId':fx,'frame':96 if n==210 else 24,'values':{'intensity':999}});await t.c('timeline.currentFrame.set',{'frame':96})
-        if n==210:
-            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':96});await asyncio.sleep(1.5);t.rec('readyBeforeNewSeed',await notice());await t.c('fx.block.seed.set',{'blockId':bid,'seed':12456789})
+        await t.c('fx.block.set',{'blockId':bid,'values':{'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}});await t.c('fx.params.set',{'effectId':fx,'frame':96 if n>=210 else 24,'values':{'intensity':999}});await t.c('timeline.currentFrame.set',{'frame':96})
+        if n>=210:
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':96});await asyncio.sleep(1.5);t.rec('readyBeforeNewSeed',await notice());beforeCancel=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));await t.c('fx.block.seed.set',{'blockId':bid,'seed':12456789})
         p=await position(t);t.rec('pendingBeforeCancel',await pending())
         try:
             fast_click(t,'status.jobs')
@@ -345,7 +345,9 @@ async def run(t,n):
                 if cancels:break
                 await asyncio.sleep(.005)
             else:raise RuntimeError('simulation finished before Cancel became reachable')
-            t.rec('jobsWhileRunning',t.tree('jobsWindow'));fast_click(t,cancels[0]['id']);await asyncio.sleep(.2);t.rec('cancelledNotice',await notice());await asyncio.sleep(.7);t.rec('cancelledNoticeAfterWait',await notice());t.check('Cancel persists until frame changes','cancelled' in (await notice() or '').lower())
+            t.rec('jobsWhileRunning',t.tree('jobsWindow'));t.page.calls.clear();fast_click(t,cancels[0]['id']);t.rec('cancelInputAt',t.js('performance.now()'));await asyncio.sleep(.2);t.rec('cancelCalls',[x for x in t.page.calls if x.get('command')=='job.cancel']);t.rec('cancelledNotice',await notice());await asyncio.sleep(.7);t.rec('cancelledNoticeAfterWait',await notice());t.check('Cancel persists until frame changes','cancelled' in (await notice() or '').lower())
+            if n>=210:
+                afterCancel=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.check('last ready picture stays on Cancel',beforeCancel==afterCancel)
         except RuntimeError as ex:t.rec('cancelNotDone',str(ex))
         t.check('simulation job adds no undo',await position(t)==p)
         await t.c('timeline.currentFrame.set',{'frame':95});await asyncio.sleep(1.3);t.check('ready ends notice',await notice() is None)

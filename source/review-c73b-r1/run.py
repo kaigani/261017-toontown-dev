@@ -45,7 +45,9 @@ def native_menu(t,path):
 def fast_click(t,ident):
     r=t.rect(ident);x,y=t.centre(ident)
     if not r['width'] or not t.js('(()=>{let e='+t.q(ident)+';return !e.disabled&&e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):raise RuntimeError('fast click target unavailable: '+ident)
-    t.move(x,y);L.button(True,h=t.handle);L.button(False,h=t.handle)
+    L.front(t.handle);origin=D.wintypes.POINT();D.u32.ClientToScreen(t.handle,L.ctypes.byref(origin));ratio=t.js('devicePixelRatio');L.front(t.handle);D.u32.SetCursorPos(round(origin.x+x*ratio),round(origin.y+y*ratio))
+    if not t.js('(()=>{let e='+t.q(ident)+';return !!e&&!e.disabled&&e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):raise RuntimeError('fast click control disappeared before press: '+ident)
+    L.button(True,h=t.handle);L.button(False,h=t.handle)
 
 async def shot(t,label,id=None):
     import base64,io

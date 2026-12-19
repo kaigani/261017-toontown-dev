@@ -7,7 +7,7 @@ def remove(p):
  p.unlink(missing_ok=True)
 if sys.argv[1]=='supplement':
  n=int(sys.argv[2]);main=n%100;q=OUT/f'step{n}.json';s=json.loads(q.read_text());p=OUT/f'step{main:02}.json';d=json.loads(p.read_text()) if p.exists() else {'step':main}
- replace=n in (104,108,114,210)
+ replace=n in (104,108,114,210,310)
  if replace:
   for name in d.get('captures',[]):
    if (OUT/name).exists():remove(OUT/name)
@@ -40,6 +40,13 @@ elif sys.argv[1]=='pictures':
    dest=OUT/f'step{n:02}-pairs-{group+1}.jpg';result.save(dest,quality=67,optimize=True);assert dest.stat().st_size<300000;names.append(dest.name)
   for p in files:remove(p)
   p=OUT/f'step{n:02}.json';d=json.loads(p.read_text());d['captures']=names;p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+elif sys.argv[1]=='projects':
+ p=OUT/'step14.json';d=json.loads(p.read_text());files=[OUT/'step14-second.jpg',OUT/'step14-restart.jpg'];sheet=Image.new('RGB',(1280,1640),'white');draw=ImageDraw.Draw(sheet)
+ for i,f in enumerate(files):
+  im=Image.open(f);im.thumbnail((1280,800));sheet.paste(im,(0,i*820+20));draw.text((4,i*820+3),'Second project' if i==0 else 'After engine restart',fill='black')
+ dest=OUT/'step14-projects.jpg';sheet.save(dest,quality=68,optimize=True);assert dest.stat().st_size<300000
+ for f in files:remove(f)
+ d['captures']=[dest.name];p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
 elif sys.argv[1]=='layouts':
  p=OUT/'step16.json';d=json.loads(p.read_text());d['scales']={}
  for n,label in ((16,'100 percent'),(116,'150 percent')):
