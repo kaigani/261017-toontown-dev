@@ -1,0 +1,30 @@
+import json,sys
+from pathlib import Path
+from PIL import Image
+ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'reviews/evidence/M7-C7.3b-r1-live'
+def remove(p):
+ assert p.resolve().parent==OUT.resolve()
+ p.unlink(missing_ok=True)
+if sys.argv[1]=='pictures':
+ n=int(sys.argv[2]);files=sorted(OUT.glob(f'step{n:02}-[0-9][0-9].jpg'))
+ if len(files)==9:
+  names=[]
+  for group in range(3):
+   result=Image.new('RGB',(1920,1413),(235,235,235))
+   for j,p in enumerate(files[group*3:group*3+3]):
+    im=Image.open(p);result.paste(im.crop((0,0,320,1413)),(j*640,0));result.paste(im.crop((720,0,1040,1413)),(j*640+320,0))
+   dest=OUT/f'step{n:02}-pairs-{group+1}.jpg';result.save(dest,quality=67,optimize=True);assert dest.stat().st_size<300000;names.append(dest.name)
+  for p in files:remove(p)
+  p=OUT/f'step{n:02}.json';d=json.loads(p.read_text());d['captures']=names;p.write_text(json.dumps(d,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+elif sys.argv[1]=='page':
+ p=OUT/'step05.json';d=json.loads(p.read_text());d.setdefault('supplements',{})
+ for n in (205,305,405,505):
+  q=OUT/f'step{n:02}.json'
+  if q.exists():
+   a=json.loads(q.read_text());d['supplements'][str(n)]={k:v for k,v in a.items() if k not in ('controls','tools','timeline','fixture','diagnostic','captures')};remove(q)
+ for q in (OUT/'step105.json',OUT/'step105-stopped.jpg',OUT/'step01-stopped.jpg'):remove(q)
+ for n in (205,305,405):
+  for q in OUT.glob(f'step{n}-*.jpg'):remove(q)
+ d['harnessCorrection']='Early input during smooth scrolling was invalid. Repeated with stable geometry and focus readback; step05 is the corrected numeric run.'
+ encoded=json.dumps(d,separators=(',',':'))+'\n';assert len(encoded.encode())<200000;p.write_text(encoded,encoding='utf-8',newline='\n')
+print('evidence files',len(list(OUT.iterdir())))

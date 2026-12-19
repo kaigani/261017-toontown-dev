@@ -1,5 +1,5 @@
 import asyncio,time,json,io
-from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page
+from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page,file_path
 
 async def run(t,n):
     t.rec('controls',t.tree('properties.effect'))
@@ -35,20 +35,21 @@ async def run(t,n):
         def menus(h):
             return [{'label':label,'children':menus(D.u32.GetSubMenu(h,i)) if D.u32.GetSubMenu(h,i) else []} for i,label in enumerate(D.menu_labels(h))]
         t.rec('nativeMenu',menus(D.u32.GetMenu(t.handle)))
-    elif n in (2,3):
+    elif n in (2,3,103):
         import numpy as np
         from PIL import Image,ImageDraw
         await t.c('element.visibility.set',{'elementIds':[t.ids['Nature'],t.ids['Action']],'scope':'scene','visible':False})
         presets={'Snow':'builtin.snow.light','Rain':'builtin.rain.normal','Fog':'builtin.fog.normal','Autumn Leaves':'builtin.snow.leaves','Blast':'builtin.explosion.blast.normal','Flame':'builtin.fire.flame.normal','Fireworks':'builtin.explosion.fireworks.normal','Bubbles':'builtin.magic.bubbles.normal','Glass small':'builtin.shatter.glass.small'}
         scopes={'Blur':[('blur',{'radius':8})],'Clip content':[('clipping',{})],'Clip mask':[('clipping',{})],'Shadow':[('dropShadow',{'colour':'#203050FF','opacity':60})],'Colour':[('colourTransform',{'multAlpha':.5,'flatten':False})],'Flatten':[('colourTransform',{'multAlpha':.5,'flatten':True})],'Shake':[('shake',{'axis':'xy','amplitude':.6,'waveTime':8})],'Peg':[],'Nest':[('clipping',{}),('blur',{'radius':4}),('dropShadow',{'colour':'#203050FF','opacity':60})]}
-        cases=list(presets) if n==2 else list(scopes);rows=[]
+        cases=list(presets) if n==2 else list(scopes);rows=[];t.rec('pictureComparisons',rows)
         for index,label in enumerate(cases):
+            if n==103 and index<7:continue
             preset=presets[label] if n==2 else presets['Snow'];ty=preset.split('.')[1]
             fx=(await t.c('fx.create',{'type':'natureParticles' if ty in ('snow','rain','fog') else 'actionParticles','name':label,'startFrame':1,'duration':96}))['effectIds'][0]
             bid=(await t.c('fx.block.get',{'effectId':fx,'frame':1}))['id'];await t.c('fx.preset.apply',{'presetId':preset,'effectId':fx,'blockId':bid})
             await t.c('fx.block.set',{'blockId':bid,'values':{'duration':96}})
             made=[fx]
-            if n==3:
+            if n!=2:
                 for kind,params in scopes[label]:
                     mask=t.ids['Bob'];children=[fx]
                     if label=='Clip mask':children=[t.ids['Bob']];mask=fx
@@ -57,7 +58,7 @@ async def run(t,n):
                     made.append(outer)
                 if label=='Peg':
                     peg=(await t.c('element.create',{'type':'peg','name':'Turned mirrored'}))['elementIds'][0]
-                    await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg});await t.c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':{'z':25},'scale':{'x':-1.2,'y':.8}});made.append(peg)
+                    await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg});await t.c('anim.transform.set',{'nodeIds':[peg],'target':'static','rotation':25,'scale':{'x':-1.2,'y':.8}});made.append(peg)
             sheet=Image.new('RGB',(1440,9*157),(235,235,235));draw=ImageDraw.Draw(sheet)
             k=0
             for width in (640,960,2560):
@@ -78,7 +79,7 @@ async def run(t,n):
                     for j,im in enumerate((a,b)):
                         im.thumbnail((700,132));sheet.paste(im,(j*720,k*157+23))
                     draw.text((2,k*157+2),f'{label}, {width}px, frame {f}: Camera left; final right',fill=(0,0,0));k+=1
-            p=OUT/f'step{n:02}-{index+1:02}.jpg';sheet.save(p,quality=64,optimize=True)
+            p=OUT/f'step{3 if n==103 else n:02}-{index+1:02}.jpg';sheet.save(p,quality=64,optimize=True)
             if p.stat().st_size>=300000:sheet.save(p,quality=40,optimize=True)
             t.out.setdefault('captures',[]).append(p.name)
             await t.c('element.visibility.set',{'elementIds':[made[-1]],'scope':'scene','visible':False})
@@ -104,8 +105,8 @@ async def run(t,n):
         r=t.rect('cameraView.canvas');p=await position(t);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.6,r['y']+r['height']*.55]);t.check('sprite drawing stroke committed',await position(t)==p+1)
         for el in made:await t.c('element.parent.remove',{'elementIds':[el]})
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);reach(t,'properties.effect.spriteSetId');t.check('set enabled after detach',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
-    elif n in (305,405):
-        fx=t.ids['Nature'];await t.c('fx.params.set',{'effectId':fx,'frame':24,'values':{'intensity':800 if n==305 else 100}});await asyncio.sleep(.8)
+    elif n in (305,405,505):
+        fx=t.ids['Nature'];await t.c('fx.params.set',{'effectId':fx,'frame':24,'values':{'intensity':100 if n==405 else 800}});await asyncio.sleep(.8)
         t.js('window.__reviewKeys=[];for(let k of ["keydown","keyup"])document.addEventListener(k,e=>window.__reviewKeys.push({type:e.type,key:e.key,code:e.code,target:e.target.dataset.ttId}),true);true')
         ident='properties.effect.intensity.slider';reach(t,ident);r=t.rect(ident);p=await position(t);t.page.calls.clear()
         a=[r['right']-8,r['y']+r['height']/2];b=[r['x']+r['width']*.3,a[1]];t.move(*a);L.button(True,h=t.handle)
@@ -184,6 +185,19 @@ async def run(t,n):
         reach(t,'properties.effect.presets.type.snow');t.click('properties.effect.presets.type.snow');await asyncio.sleep(.3)
         ident='properties.effect.presets.builtin.snow.leaves';reach(t,ident);t.click(ident);await asyncio.sleep(.6)
         t.check('preset under other heading changes type',(await t.c('fx.block.get',{'effectId':fx,'frame':24}))['type']=='snow')
+        grid='properties.effect.presets';reach(t,grid+'.save');t.click(grid+'.save');await asyncio.sleep(.5)
+        t.typefield('fx.savePreset.value','Live Review Preset');t.click('fx.savePreset.submit');await asyncio.sleep(.6)
+        async def users():return [x for x in (await t.c('fx.preset.list',{}))['presets'] if x['source']=='user']
+        own=await users();t.check('user preset saved',len(own)==1,own);pid=own[0]['id']
+        async def menu(item):
+            reach(t,grid+'.'+pid);t.click(grid+'.'+pid,right=True);await asyncio.sleep(.3);t.click(grid+'.contextMenu.'+item);await asyncio.sleep(.4)
+        await menu('rename');t.typefield('fx.renamePreset.value','Live Review Renamed');t.click('fx.renamePreset.submit');await asyncio.sleep(.6)
+        t.check('user preset renamed',(await users())[0]['name']=='Live Review Renamed')
+        path=RUNTIME/'live-preset.json';await menu('export');await file_path(t,path);t.check('user preset exported',path.exists())
+        await menu('delete');t.click('message.fx.deletePreset.delete');await asyncio.sleep(.5);t.check('user preset deleted',not await users())
+        reach(t,grid+'.menu');t.click(grid+'.menu');t.click(grid+'.contextMenu.import');await file_path(t,path)
+        own=await users();t.check('user preset imported',len(own)==1,own)
+        t.rec('userPreset',own)
         await shot(t,'types')
     elif n==7:
         for f,index,start,end in [(1,1,1,32),(24,1,1,32),(33,2,33,64),(60,2,33,64),(65,3,65,96),(96,3,65,96),(110,3,65,84)]:
@@ -236,6 +250,11 @@ async def run(t,n):
         t.rec('nextFrame',await t.c('app.state.get',{}))
         t.click('properties.effect.key');await asyncio.sleep(.4)
         t.rec('removed',await t.c('fx.keyframe.list',{'effectId':t.ids['Nature']}))
+        await t.c('timeline.currentFrame.set',{'frame':24});await asyncio.sleep(.4);reach(t,'properties.effect.intensity');t.typefield('properties.effect.intensity','42');L.key(0x0d,h=t.handle);await asyncio.sleep(.6)
+        t.check('edit existing key',(await t.c('fx.params.get',{'effectId':t.ids['Nature'],'frame':24}))['values']['intensity']==42)
+        t.rec('barKeys',await t.c('timeline.rows.list',{}))
+        reach(t,'properties.effect.duration');t.typefield('properties.effect.duration','12');L.key(0x0d,h=t.handle);await asyncio.sleep(.6)
+        t.rec('shortenedKeys',await t.c('fx.keyframe.list',{'effectId':t.ids['Nature']}));t.rec('lossWarning',t.js('document.body.innerText.slice(-700)'))
         await shot(t,'keys')
     elif n==10:
         fx=t.ids['Nature'];bid=t.blocks[0]['id']

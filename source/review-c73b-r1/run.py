@@ -22,6 +22,18 @@ def float_page(panel):
     at=next(p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9237/json')) if p.get('type')=='page' and 'panel='+panel in p.get('url',''))
     page=D.Cdp.__new__(D.Cdp);page.lock,page.answers,page.waiting,page.n,page.calls,page.bodies=threading.Lock(),{},{},0,[],set();page.ws=D.WebSocket(at['webSocketDebuggerUrl']);page.reader=threading.Thread(target=page._read,daemon=True);page.reader.start();return page
 
+async def file_path(t,path):
+    await asyncio.sleep(.7);h=D.u32.GetForegroundWindow();pid=D.wintypes.DWORD();D.u32.GetWindowThreadProcessId(h,L.ctypes.byref(pid))
+    if h==t.mainhandle or pid.value!=e.APP_PID['pid']:raise RuntimeError('file dialog not foreground or not owned by review application')
+    L.key(0x4e,0x12,h=h)
+    for _ in range(4):
+        L.key(0x41,0x11,h=h);L.text(str(path),h=h);time.sleep(.3);field=D.file_name_field()
+        if field is None:raise RuntimeError('no file name field; Enter not sent')
+        buf=L.ctypes.create_unicode_buffer(2048);D.u32.SendMessageW(D.wintypes.HWND(field),0x000D,D.wintypes.WPARAM(2048),buf)
+        if buf.value==str(path):break
+    else:raise RuntimeError('file path readback differs; Enter not sent')
+    t.out.setdefault('fileReadbacks',[]).append({'name':path.name,'matches':True});L.key(0x0d,h=h);await asyncio.sleep(.7)
+
 async def shot(t,label,id=None):
     import base64,io
     from PIL import Image
