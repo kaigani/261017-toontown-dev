@@ -498,6 +498,9 @@ async def run(t,n):
             await asyncio.sleep(.1)
         t.rec('completedRange',status);await asyncio.sleep(.5)
         if not t.js(t.q('effectPreview.follow')+'.checked'):t.click('effectPreview.follow')
+        await t.c('timeline.view.set',{'zoomLevel':3,'firstFrame':1});await asyncio.sleep(.3);rr=t.rect('timeline.ruler');y=rr['y']+rr['height']/2
+        t.drag([rr['x']+23.5*6,y],[rr['x']+59.5*6,y]);await asyncio.sleep(.4);caption=t.js(t.q('effectPreview.caption')+'.textContent');t.check('follow on real scrub',caption=='Frame 60',caption)
+        t.click('effectPreview.follow');t.drag([rr['x']+59.5*6,y],[rr['x']+23.5*6,y]);await asyncio.sleep(.4);held=t.js(t.q('effectPreview.caption')+'.textContent');t.check('follow off real scrub',held==caption,held);t.click('effectPreview.follow')
         await t.c('timeline.currentFrame.set',{'frame':1});await asyncio.sleep(.3);t.click('mainToolbar.playStop');await asyncio.sleep(.55)
         on=t.js(t.q('effectPreview.caption')+'.textContent');t.rec('playingFollowOn',{'caption':on,'state':await t.c('app.state.get',{})});t.click('mainToolbar.playStop')
         t.click('effectPreview.follow');before=t.js(t.q('effectPreview.caption')+'.textContent');await t.c('timeline.currentFrame.set',{'frame':1});t.click('mainToolbar.playStop');await asyncio.sleep(.55);after=t.js(t.q('effectPreview.caption')+'.textContent');t.click('mainToolbar.playStop');t.check('follow off holds during playback',before==after,{'before':before,'after':after});t.check('follow on shows played frame',on.startswith('Frame ') and on!='Frame 1',on)
