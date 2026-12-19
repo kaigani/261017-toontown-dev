@@ -1656,6 +1656,60 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:properties:sound', document.body));
   cleanup();
 
+  // The sound element editor, open on Dialogue with its placement selected (07 §9; M8 C8.1b, design note 6).
+  const soundEd = host(true);
+  soundEd.handlers['cell.selection.get'] = () =>
+    ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_snd', currentFrame: 1 });
+  soundEd.handlers['sound.editor.state.get'] = () =>
+    ok({
+      open: true,
+      elementId: 'el_snd',
+      selectedPlacementId: 'pl_1',
+      currentFrame: 3,
+      zoom: 50,
+      scrubbing: false,
+      loop: false,
+      dirty: false,
+    });
+  soundEd.handlers['sound.placement.list'] = () =>
+    ok({
+      placements: [
+        {
+          placementId: 'pl_1',
+          elementId: 'el_snd',
+          assetName: 'line1.wav',
+          startFrame: 1,
+          stopFrame: 8,
+          naturalEndFrame: 60,
+          inPoint: 0,
+          outPoint: 2.5,
+          loops: 1,
+          volume: 0,
+          envelope: [],
+          hasLipSync: false,
+          missing: false,
+        },
+      ],
+      streamed: false,
+    });
+  soundEd.handlers['element.get'] = () => ok({ id: 'el_snd', name: 'Dialogue', elementType: 'sound' });
+  mark(soundEd);
+  mount(soundEd, 'soundEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="soundEditor.ok"]')) throw new Error('no sound editor yet');
+  });
+  out.push(await settled('float:soundEditor:open', document.body));
+  // Its current-sound panel's context menu (07 §9.5): the fade presets and Remove Envelope.
+  const sourcePanel = document.querySelector('[data-tt-id="soundEditor.sourcePanel"]');
+  if (!sourcePanel) throw new Error('no current-sound panel rendered');
+  fireEvent.contextMenu(sourcePanel, { clientX: 40, clientY: 20 });
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="soundEditor.contextMenu.soundEditor.fadeIn"]'))
+      throw new Error('no sound menu yet');
+  });
+  out.push(await settled('float:soundEditor:menu', document.body));
+  cleanup();
+
   // The bone and skeleton pages (05 §13.5, §13.6; M6 C6.3b, design note 13 §5).
   const BONE_ELEMENT = { start: 1, duration: 24, loops: 1, role: 'normal' };
   const RIG = {

@@ -84,6 +84,34 @@
       "gesture": "drag a swatch to another place in the palette (03 §5.5): a window-only drag, one command at the drop; a drop on its own place is a click",
       "commands": ["colour.swatch.move"],
       "files": ["desktop/src/colour/ColourPanel.tsx"]
+    },
+    {
+      "id": "soundEditor:elementRuler",
+      "surface": "soundEditor",
+      "gesture": "a press or drag on the sound element editor's frame ruler moves its current frame (07 §9.2; design note 6)",
+      "commands": ["sound.editor.state.set"],
+      "files": ["desktop/src/soundEditor/gesture.ts"]
+    },
+    {
+      "id": "soundEditor:placementDrag",
+      "surface": "soundEditor",
+      "gesture": "a click on a placement in the element panel selects it; a drag of its body or start handle moves it, clamped at its neighbours; a drag of its stop handle trims it (07 §9.2; design note 6)",
+      "commands": ["sound.editor.state.set", "sound.placement.move", "sound.placement.trim"],
+      "files": ["desktop/src/soundEditor/gesture.ts"]
+    },
+    {
+      "id": "soundEditor:sourceRange",
+      "surface": "soundEditor",
+      "gesture": "drag the in or out handle, or the used band, on the current-sound panel: one command at release (07 §9.3; design note 6)",
+      "commands": ["sound.placement.set"],
+      "files": ["desktop/src/soundEditor/gesture.ts"]
+    },
+    {
+      "id": "soundEditor:envelope",
+      "surface": "soundEditor",
+      "gesture": "a click on the envelope line adds a point; a drag of a point moves it (its level only with Shift); a point dragged out of the panel is removed (07 §9.5; design note 6)",
+      "commands": ["sound.envelope.point.add", "sound.envelope.point.move", "sound.envelope.point.remove"],
+      "files": ["desktop/src/soundEditor/gesture.ts"]
     }
   ]
 }

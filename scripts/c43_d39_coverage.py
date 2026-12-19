@@ -486,6 +486,14 @@ COVERAGE: dict[str, dict] = {
     "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
     "properties.element.velocity": {"rows": ["Properties › Element page Velocity…"]},
     "properties.peg.velocity": {"rows": ["Properties › Peg page Velocity…"]},
+    # M8 C8.1b (design note 6): the sound element editor's controls; what needs decoded audio is refused by the kernel.
+    **{f"soundEditor.{i}": {"reason": f"{c} {LATER}"}
+       for i, c in (("play", "sound.play"), ("playSound", "sound.play"), ("import", "sound.import"))},
+    **{f"soundEditor.{i}": {"reason": C81B}
+       for i in ("first", "previous", "next", "last", "loop", "startFrame", "stopFrame", "streamed",
+                 "inPoint", "outPoint", "loops", "volume", "zoom", "scrubbing", "delete", "ok", "cancel")},
+    **{f"soundEditor.contextMenu.soundEditor.{i}": {"reason": C81B}
+       for i in ("fadeIn", "fadeOut", "fadeInOut", "removeEnvelope")},
     # M8 C8.1b (design note 5 section 7): 07 §5's sound panel.
     "properties.sound.edit": {"reason": C81B},
     **{f"properties.sound.{i}": {"reason": f"{c} {LATER}"}

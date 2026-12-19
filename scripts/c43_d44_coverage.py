@@ -176,6 +176,10 @@ COVERAGE: dict[str, dict] = {
     "inline:keymap.conflict": {"rows": ["shortcut editor › conflict › Override", "shortcut editor › conflict › Cancel"],
                                "default": "Cancel"},
     "popover:Jobs": {"rows": ["progress window › Cancel"]},
+    "popover:Discard changes": {"reason": "M8 C8.1b (design note 6): the sound element editor's Cancel with edits asks; "
+                                          "Keep Editing closes the question (GUI-only) and Discard sends sound.editor.close "
+                                          "{commit: false}; its D-44 rows come with the editor's window rows before the C8.1b "
+                                          "handoff (SoundEditorPanel.test.tsx covers both answers meanwhile)"},
     "popover:Load report": {"reason": "no question: non-modal and informational (10 §7.3); Copy details writes the clipboard "
                                       "and Close dismisses, neither a command (GUI-only `clipboard`, `dismiss`; loadReport.test.tsx)"},
     "popover:Agent sessions": {"reason": "no question: Pause, Resume and Stop are single actions, each a D-39 row"},

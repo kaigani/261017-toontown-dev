@@ -1687,6 +1687,9 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.envelope.point.remove` | `sound.outOfRange` | parameter | the point index the caller gives is out of range |  |
 | `sound.fade.apply` | `sound.outOfRange` | parameter | a fade length the caller gives is not more than 0 |  |
 | `sound.fade.apply` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.placement.list` | `command.disabled` | execution | no `elementId` or `sceneId` and no current scene (the sound element editor's read, M8 C8.1b) | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `sound.placement.list` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `sound.placement.list` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
 | `sound.placement.move` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound · pass: element |
 | `sound.placement.move` | `sound.outOfRange` | parameter | the caller's start frame, with the placement's length, passes the frame bound |  |
 | `sound.placement.move` | `sound.overlap` | parameter | with `onOverlap: "reject"` the caller's start frame lands on another placement |  |

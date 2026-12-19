@@ -337,7 +337,7 @@ pub fn panel_owner(id: &str) -> Option<&'static str> {
         "colour" => "M7 C7.1",
         "library" | "storyline" | "sceneManager" => "M9",
         "effectPreview" => "M7 C7.3",
-        "lipSync" | "soundEditor" => "M8",
+        "lipSync" => "M8",
         "capture" => "M10 C10.3",
         "drawingTools" => "M4 C4.2",
         "animationTools" => "M6 C6.1",

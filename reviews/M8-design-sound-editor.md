@@ -14,15 +14,17 @@ kernel's reason until then.
   is: the copy lives in the kernel, so the window holds no pending value and needs no commit hand-off.
 - The kernel tells the window: `sound.editor.open`, `close` and a switch emit **`shell.soundEditor`**
   `{open, elementId, editorId}` (a new notice, as `shell.colourEditor`); `sound.element.changed` follows the copy's
-  edits as now. On `open: true` the window shows and focuses the panel (`window.panel.set`); on `open: false` it shows
-  the empty state and leaves the panel where it is.
+  edits as now. `sound.editor.open` itself shows and focuses the panel (as the Effect preview's commands show
+  theirs), so an agent's open shows it too and the panel need not be mounted to hear the notice; on `open: false` the
+  panel shows its empty state and stays where it is.
 - With no editor open the panel shows "No sound element is being edited." and an **Edit Current Sound** button
   (`sound.editor.open {}` on the current element; disabled with the kernel's reason when it is not a sound element:
   07 line 370).
-- Closing the panel (its tab's close, or Window › Sound element editor off) while the copy is dirty asks
-  **Discard changes to <name>? / Keep Editing** (default Keep Editing, D-49); Discard sends
-  `sound.editor.close {commit: false}`. A clean copy closes without asking. 07 says nothing about closing the
-  window: **SI-293** (interim as stated).
+- Cancel while the copy is dirty asks **Discard changes to <name>? / Keep Editing** (default Keep Editing, D-49);
+  Discard sends `sound.editor.close {commit: false}`; a clean copy closes without asking. Closing the panel (its tab,
+  or the Window menu) only hides it: the editor stays open in the kernel with its copy, shown again as it was when the
+  panel is shown. 07 says nothing about closing the window: **SI-293** (interim as stated; this replaces the first
+  draft, which asked at the panel's close: the dock has no veto on a tab's close, and the kernel keeps the copy anyway).
 
 ## 2. Layout (07 line 375: "its layout is design work")
 

@@ -254,11 +254,14 @@ pub(crate) struct ListParams {
     scene_id: Option<String>,
 }
 
-/// `{placements}`.
+/// `{placements, streamed?}`.
 #[derive(Debug, Serialize, JsonSchema)]
 pub(crate) struct ListResult {
     /// 07 §15.4 `Placement`s, by element in column order, then by start frame.
     placements: Vec<Value>,
+    /// With `elementId`: the element's streamed flag (07 §9.2's Streamed field; the editor's copy while it is open).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    streamed: Option<bool>,
 }
 
 #[command(
@@ -269,7 +272,7 @@ pub(crate) struct ListResult {
     needs_project,
     example(title = "Every placement of the current scene", params = "{}"),
     example(title = "The placements of Dialogue", params = r#"{"elementId": "scene:\"Intro\"/element:\"Dialogue\""}"#),
-    agent_only = "07 §15.3: an agent's read of the timing the Timeline and the sound element editor draw",
+    gui = "The sound element editor reads its element's placements and streamed flag (M8 C8.1b, design note 6)",
 )]
 pub(crate) fn sound_placement_list(cx: &mut Cx, p: ListParams) -> Result<ListResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -287,13 +290,17 @@ pub(crate) fn sound_placement_list(cx: &mut Cx, p: ListParams) -> Result<ListRes
         }
     };
     let mut placements = Vec::new();
+    let mut streamed = None;
     for e in &elements {
         let ps = Placements::read(cx, e)?;
         for pl in &ps.list {
             placements.push(placement_json(cx, e, pl, rate));
         }
+        if p.element_id.is_some() {
+            streamed = Some(ps.streamed);
+        }
     }
-    Ok(ListResult { placements })
+    Ok(ListResult { placements, streamed })
 }
 
 #[command(
@@ -1500,6 +1507,9 @@ pub(crate) fn sound_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Edit
                     ed.selected = Some(id);
                 }
             }
+            if !cx.dry_run() {
+                editor_notice(cx, Some((element.as_str(), serial)))?;
+            }
             return Ok(EditorOpenResult { editor_id: format!("sound-editor-{serial}") });
         }
         if ed.dirty {
@@ -1542,6 +1552,7 @@ pub(crate) fn sound_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Edit
         scrubbing: false,
         looping: false,
     });
+    editor_notice(cx, Some((element.as_str(), serial)))?;
     Ok(EditorOpenResult { editor_id: format!("sound-editor-{serial}") })
 }
 
@@ -1557,6 +1568,23 @@ pub(crate) struct EditorCloseParams {
 #[derive(Debug, Serialize, JsonSchema)]
 pub(crate) struct EditorCloseResult {
     committed: bool,
+}
+
+/// `shell.soundEditor` (design note 6 section 1): the editor opened (or switched, or asked for again) on an element, or
+/// closed. An open shows and focuses the `soundEditor` panel (01 section 5.2), as the Effect preview's commands show
+/// theirs; a close leaves the panel where it is, showing its empty state.
+fn editor_notice(cx: &mut Cx, open: Option<(&str, u64)>) -> Result<(), CommandError> {
+    if open.is_some() {
+        cx.ui_mut().set_panel("soundEditor", Some(true), None, true, None)?;
+    }
+    let notice = match open {
+        Some((element, serial)) => {
+            json!({ "open": true, "elementId": element, "editorId": format!("sound-editor-{serial}") })
+        }
+        None => json!({ "open": false }),
+    };
+    cx.emit("shell.soundEditor", notice);
+    Ok(())
 }
 
 fn editor_not_open() -> CommandError {
@@ -1599,6 +1627,7 @@ pub(crate) fn sound_editor_close(cx: &mut Cx, p: EditorCloseParams) -> Result<Ed
     }
     if !cx.dry_run() {
         cx.session_mut().audio.editor = None;
+        editor_notice(cx, None)?;
     }
     Ok(EditorCloseResult { committed })
 }
@@ -1609,7 +1638,7 @@ pub(crate) fn sound_editor_close(cx: &mut Cx, p: EditorCloseParams) -> Result<Ed
     label = "Sound editor state",
     scopes = [read],
     example(title = "The editor's state", params = "{}"),
-    agent_only = "07 §15.1: an agent's read of the editor a person sees",
+    gui = "The sound element editor panel reads its state (M8 C8.1b, design note 6)",
 )]
 pub(crate) fn sound_editor_state_get(cx: &mut Cx, _p: NoParams) -> Result<Value, CommandError> {
     Ok(cx.session().audio.editor.as_ref().map_or_else(

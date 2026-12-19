@@ -1088,6 +1088,82 @@
         ]
       }
     },
+    "float:soundEditor:open": {
+      "description": "the sound element editor panel open on an element (07 §9; M8 C8.1b, design note 6): the editor's state, the element's placements and name, the current element, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/soundEditor/SoundEditorPanel.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/soundEditor/SoundEditorPanel.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "sound.editor.state.get": ["desktop/src/soundEditor/SoundEditorPanel.tsx"],
+        "sound.placement.list": ["desktop/src/soundEditor/SoundEditorPanel.tsx"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:soundEditor:menu": {
+      "description": "the sound element editor's current-sound panel context menu open (07 §9.5; M8 C8.1b, design note 6): the same reads as the open editor",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/soundEditor/SoundEditorPanel.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/soundEditor/SoundEditorPanel.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "sound.editor.state.get": ["desktop/src/soundEditor/SoundEditorPanel.tsx"],
+        "sound.placement.list": ["desktop/src/soundEditor/SoundEditorPanel.tsx"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
     "float:motionRecording": {
       "description": "the Motion recording panel (05 §14.2; M6 C6.2b, design note 10 §6): the Record tool's options, and the store's slices",
       "reads": {

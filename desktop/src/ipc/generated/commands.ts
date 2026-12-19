@@ -75674,13 +75674,20 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   },
   "sound.placement.list.result": {
     title: "ListResult",
-    description: "`{placements}`.",
+    description: "`{placements, streamed?}`.",
     type: "object",
     properties: {
       placements: {
         description: "07 §15.4 `Placement`s, by element in column order, then by start frame.",
         type: "array",
         items: true,
+      },
+      streamed: {
+        description: "With `elementId`: the element's streamed flag (07 §9.2's Streamed field; the editor's copy while it is open).",
+        type: [
+          "boolean",
+          "null",
+        ],
       },
     },
     required: [
@@ -105383,10 +105390,12 @@ export interface sound_placement_list_params {
   sceneId?: string | null;
 }
 
-/** `{placements}`. */
+/** `{placements, streamed?}`. */
 export interface sound_placement_list_result {
   /** 07 §15.4 `Placement`s, by element in column order, then by start frame. */
   placements: unknown[];
+  /** With `elementId`: the element's streamed flag (07 §9.2's Streamed field; the editor's copy while it is open). */
+  streamed?: boolean | null;
 }
 
 /** `onOverlap` of `sound.placement.move`. */

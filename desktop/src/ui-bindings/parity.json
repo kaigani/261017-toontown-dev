@@ -110,6 +110,8 @@
     "float:functionEditor:pivot",
     "float:properties:camera",
     "float:properties:sound",
+    "float:soundEditor:open",
+    "float:soundEditor:menu",
     "float:properties:bone",
     "float:properties:skeleton",
     "float:properties:motionPoint",
@@ -7663,6 +7665,465 @@
       ],
       "params": {
         "soundElementId": "el_snd"
+      }
+    },
+    {
+      "id": "soundEditor.cancel",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.close"
+      ],
+      "params": {
+        "commit": false
+      }
+    },
+    {
+      "id": "soundEditor.contextMenu.soundEditor.fadeIn",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.fade.apply"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "type": "in"
+      }
+    },
+    {
+      "id": "soundEditor.contextMenu.soundEditor.fadeInOut",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.fade.apply"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "type": "inOut"
+      }
+    },
+    {
+      "id": "soundEditor.contextMenu.soundEditor.fadeOut",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.fade.apply"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "type": "out"
+      }
+    },
+    {
+      "id": "soundEditor.contextMenu.soundEditor.removeEnvelope",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.envelope.clear"
+      ],
+      "params": {
+        "placementId": "pl_1"
+      }
+    },
+    {
+      "id": "soundEditor.delete",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.remove"
+      ],
+      "params": {
+        "placementId": "pl_1"
+      }
+    },
+    {
+      "id": "soundEditor.first",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 1
+      }
+    },
+    {
+      "id": "soundEditor.import",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "soundEditor.inPoint",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "inPoint": 0
+      }
+    },
+    {
+      "id": "soundEditor.last",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 8
+      }
+    },
+    {
+      "id": "soundEditor.loop",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "loop": true
+      }
+    },
+    {
+      "id": "soundEditor.loops",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "loops": 1
+      }
+    },
+    {
+      "id": "soundEditor.next",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 4
+      }
+    },
+    {
+      "id": "soundEditor.ok",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.close"
+      ],
+      "params": {
+        "commit": true
+      }
+    },
+    {
+      "id": "soundEditor.outPoint",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "outPoint": 2.5
+      }
+    },
+    {
+      "id": "soundEditor.play",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.play"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "soundEditor.playSound",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.play"
+      ],
+      "params": {
+        "placementId": "pl_1"
+      }
+    },
+    {
+      "id": "soundEditor.previous",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 2
+      }
+    },
+    {
+      "id": "soundEditor.scrubbing",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "scrubbing": true
+      }
+    },
+    {
+      "id": "soundEditor.startFrame",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.move"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "startFrame": 1,
+        "onOverlap": "clamp"
+      }
+    },
+    {
+      "id": "soundEditor.stopFrame",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.trim"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "stopFrame": 8
+      }
+    },
+    {
+      "id": "soundEditor.streamed",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.element.streamed.set"
+      ],
+      "params": {
+        "elementId": "el_snd",
+        "enabled": true
+      }
+    },
+    {
+      "id": "soundEditor.volume",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "volume": 0
+      }
+    },
+    {
+      "id": "soundEditor.zoom",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "zoom": 50
+      }
+    },
+    {
+      "id": "soundEditor.cancel",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.close"
+      ],
+      "params": {
+        "commit": false
+      }
+    },
+    {
+      "id": "soundEditor.delete",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.remove"
+      ],
+      "params": {
+        "placementId": "pl_1"
+      }
+    },
+    {
+      "id": "soundEditor.first",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 1
+      }
+    },
+    {
+      "id": "soundEditor.import",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "soundEditor.inPoint",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "inPoint": 0
+      }
+    },
+    {
+      "id": "soundEditor.last",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 8
+      }
+    },
+    {
+      "id": "soundEditor.loop",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "loop": true
+      }
+    },
+    {
+      "id": "soundEditor.loops",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "loops": 1
+      }
+    },
+    {
+      "id": "soundEditor.next",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 4
+      }
+    },
+    {
+      "id": "soundEditor.ok",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.close"
+      ],
+      "params": {
+        "commit": true
+      }
+    },
+    {
+      "id": "soundEditor.outPoint",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "outPoint": 2.5
+      }
+    },
+    {
+      "id": "soundEditor.play",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.play"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "soundEditor.playSound",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.play"
+      ],
+      "params": {
+        "placementId": "pl_1"
+      }
+    },
+    {
+      "id": "soundEditor.previous",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "currentFrame": 2
+      }
+    },
+    {
+      "id": "soundEditor.scrubbing",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "scrubbing": true
+      }
+    },
+    {
+      "id": "soundEditor.startFrame",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.move"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "startFrame": 1,
+        "onOverlap": "clamp"
+      }
+    },
+    {
+      "id": "soundEditor.stopFrame",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.trim"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "stopFrame": 8
+      }
+    },
+    {
+      "id": "soundEditor.streamed",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.element.streamed.set"
+      ],
+      "params": {
+        "elementId": "el_snd",
+        "enabled": true
+      }
+    },
+    {
+      "id": "soundEditor.volume",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.placement.set"
+      ],
+      "params": {
+        "placementId": "pl_1",
+        "volume": 0
+      }
+    },
+    {
+      "id": "soundEditor.zoom",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "zoom": 50
       }
     },
     {
@@ -36379,6 +36840,38 @@
       "commands": [
         "colour.swatch.move"
       ]
+    },
+    {
+      "id": "soundEditor:elementRuler",
+      "surface": "soundEditor",
+      "commands": [
+        "sound.editor.state.set"
+      ]
+    },
+    {
+      "id": "soundEditor:placementDrag",
+      "surface": "soundEditor",
+      "commands": [
+        "sound.editor.state.set",
+        "sound.placement.move",
+        "sound.placement.trim"
+      ]
+    },
+    {
+      "id": "soundEditor:sourceRange",
+      "surface": "soundEditor",
+      "commands": [
+        "sound.placement.set"
+      ]
+    },
+    {
+      "id": "soundEditor:envelope",
+      "surface": "soundEditor",
+      "commands": [
+        "sound.envelope.point.add",
+        "sound.envelope.point.move",
+        "sound.envelope.point.remove"
+      ]
     }
   ],
   "callSites": [
@@ -36652,6 +37145,10 @@
     },
     {
       "command": "cell.selection.get",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "cell.selection.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
@@ -36913,6 +37410,10 @@
     {
       "command": "element.get",
       "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "element.get",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
     },
     {
       "command": "element.get",
@@ -37221,6 +37722,70 @@
     {
       "command": "project.saveAs",
       "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "sound.editor.close",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.editor.open",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.editor.state.get",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.editor.state.set",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.editor.state.set",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.element.streamed.set",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.envelope.point.add",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.envelope.point.move",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.envelope.point.remove",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.placement.list",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.placement.move",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.placement.move",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.placement.set",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.placement.set",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.placement.trim",
+      "file": "desktop/src/soundEditor/gesture.ts"
+    },
+    {
+      "command": "sound.placement.trim",
+      "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
     },
     {
       "command": "timeline.currentFrame.set",
@@ -39589,6 +40154,158 @@
       "query": "element.get"
     },
     {
+      "surface": "float:soundEditor:menu",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "sound.editor.state.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "sound.placement.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "sound.editor.state.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "sound.placement.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "workspace.list"
+    },
+    {
       "surface": "float:text",
       "query": "agent.server.status"
     },
@@ -41371,6 +42088,7 @@
       "files": [
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -41380,6 +42098,7 @@
       "files": [
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -42260,6 +42979,7 @@
         "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx",
@@ -42279,6 +42999,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -42296,6 +43017,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -42912,6 +43634,7 @@
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/makeActions.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -44398,6 +45121,7 @@
         "desktop/src/shell/LoadReportWindow.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx",
@@ -44488,6 +45212,7 @@
         "desktop/src/shell/LoadReportWindow.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/state/usePlaying.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -44823,6 +45548,12 @@
       ]
     },
     {
+      "command": "shell.soundEditor",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "shell.textEdit",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
@@ -44871,25 +45602,109 @@
       ]
     },
     {
+      "command": "sound.editor.close",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "sound.editor.open",
       "files": [
         "desktop/src/panels/elementModel.ts",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.editor.state.get",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "sound.editor.state.set",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
+      "command": "sound.element.changed",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "sound.element.streamed.set",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "sound.envelope.clear",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "sound.envelope.point.add",
+      "files": [
+        "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
+      "command": "sound.envelope.point.move",
+      "files": [
+        "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
+      "command": "sound.envelope.point.remove",
+      "files": [
+        "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
+      "command": "sound.fade.apply",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
       ]
     },
     {
       "command": "sound.import",
       "files": [
         "desktop/src/panels/elementModel.ts",
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]
     },
     {
+      "command": "sound.placement.list",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "sound.placement.move",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
       "command": "sound.placement.remove",
       "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.placement.set",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/gesture.ts"
       ]
     },
     {
@@ -44899,8 +45714,16 @@
       ]
     },
     {
+      "command": "sound.placement.trim",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
       "command": "sound.play",
       "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/xsheet/menus.ts"
       ]
     },
@@ -44926,6 +45749,180 @@
       "command": "sound.stop",
       "files": [
         "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "soundEditor.cancel",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.contextMenu",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.currentFrame",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.currentSound",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.delete",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.discard",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.discard.discard",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.discard.keep",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.editCurrent",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.element",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.elementPanel",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.empty",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.fadeIn",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.fadeInOut",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.fadeOut",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.inPoint",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.lipSyncOwner",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.loop",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.loops",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.ok",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.outPoint",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.removeEnvelope",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.scrubbing",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.sourcePanel",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.startFrame",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.stopFrame",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.streamed",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.volume",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.zoom",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
       ]
     },
     {

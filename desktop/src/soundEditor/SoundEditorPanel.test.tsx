@@ -1,0 +1,160 @@
+// The sound element editor panel (07 §9; M8 design note 6): the empty state's Edit Current Sound, the fields and
+// their commands, Streamed, OK, and Cancel's discard prompt on a dirty copy.
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { App } from '../App';
+import { createHostApi, HostProvider } from '../ipc';
+import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
+
+afterEach(cleanup);
+
+const STATE = {
+  ...NO_PROJECT_STATE,
+  project: {
+    id: 'pr_1',
+    name: 'Walk',
+    path: '/p/Walk.animpkg',
+    dirty: false,
+    globalLibraryDirty: false,
+    readOnly: false,
+  },
+  scene: { id: 'sc_1', name: 'Scene 1', frameCount: 24 },
+  frame: 1,
+  mode: 'staging',
+  startScreenVisible: false,
+};
+
+const PLACEMENT = {
+  placementId: 'pl_1',
+  elementId: 'el_s',
+  assetName: 'line1.wav',
+  startFrame: 1,
+  stopFrame: 8,
+  naturalEndFrame: 60,
+  inPoint: 0,
+  outPoint: 2.5,
+  loops: 1,
+  volume: -3,
+  envelope: [],
+  hasLipSync: false,
+  missing: true,
+};
+
+function panel(open: boolean, dirty = false): ScriptedHost {
+  const h = createScriptedHost({
+    'app.state.get': () => ok(STATE),
+    'cell.selection.get': () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_s', currentFrame: 1 }),
+    'sound.editor.state.get': () =>
+      ok(
+        open
+          ? {
+              open: true,
+              elementId: 'el_s',
+              selectedPlacementId: 'pl_1',
+              currentFrame: 3,
+              zoom: 50,
+              scrubbing: false,
+              loop: false,
+              dirty,
+            }
+          : {
+              open: false,
+              elementId: null,
+              selectedPlacementId: null,
+              currentFrame: null,
+              zoom: null,
+              scrubbing: null,
+              loop: null,
+              dirty: false,
+            },
+      ),
+    'sound.placement.list': () => ok({ placements: [PLACEMENT], streamed: false }),
+    'element.get': () => ok({ id: 'el_s', name: 'Dialogue', elementType: 'sound' }),
+  });
+  // What arrives later is refused by the kernel (registered, not implemented).
+  h.available = (ref) =>
+    ref.commandId === 'sound.play' || ref.commandId === 'sound.import'
+      ? { enabled: false, reason: `${ref.commandId} arrives with a later checkpoint` }
+      : { enabled: true };
+  render(
+    <HostProvider api={createHostApi(h)}>
+      <App floatPanel="soundEditor" />
+    </HostProvider>,
+  );
+  return h;
+}
+
+const el = <T extends Element>(id: string, kind: new () => T): T => {
+  const e = document.querySelector(`[data-tt-id="${id}"]`);
+  if (!(e instanceof kind)) throw new Error(`no ${id}`);
+  return e;
+};
+const sent = (h: ScriptedHost, command: string) =>
+  h.sent.filter((s) => s.command === command && !s.dryRun).map((s) => s.params);
+
+describe('the sound element editor panel', () => {
+  it('with no editor open, says so and Edit Current Sound opens it on the current element', async () => {
+    const h = panel(false);
+    const edit = await waitFor(() => {
+      const b = el('soundEditor.editCurrent', HTMLButtonElement);
+      expect(b.disabled).toBe(false);
+      return b;
+    });
+    expect(el('soundEditor.empty', HTMLElement).textContent).toContain('No sound element is being edited');
+    fireEvent.click(edit);
+    await waitFor(() => {
+      expect(sent(h, 'sound.editor.open')).toEqual([{ elementId: 'el_s' }]);
+    });
+  });
+
+  it('shows the element and the selected placement; its fields, Streamed and OK send their commands', async () => {
+    const h = panel(true);
+    await waitFor(() => {
+      expect(el('soundEditor.element', HTMLElement).textContent).toBe('Dialogue');
+      expect(el('soundEditor.startFrame', HTMLInputElement).value).toBe('1');
+    });
+    expect(el('soundEditor.stopFrame', HTMLInputElement).value).toBe('8');
+    expect(el('soundEditor.volume', HTMLInputElement).value).toBe('-3');
+    expect(el('soundEditor.currentFrame', HTMLElement).dataset['ttValue']).toBe('3');
+    // Playback waits for the audio engine: the kernel's reason.
+    await waitFor(() => {
+      const play = el('soundEditor.playSound', HTMLButtonElement);
+      expect(play.disabled).toBe(true);
+      expect(play.title).toBe('sound.play arrives with a later checkpoint');
+    });
+    const start = el('soundEditor.startFrame', HTMLInputElement);
+    fireEvent.focus(start);
+    fireEvent.change(start, { target: { value: '3' } });
+    fireEvent.keyDown(start, { key: 'Enter' });
+    fireEvent.click(el('soundEditor.streamed', HTMLInputElement));
+    fireEvent.click(el('soundEditor.next', HTMLButtonElement));
+    fireEvent.click(el('soundEditor.ok', HTMLButtonElement));
+    await waitFor(() => {
+      expect(sent(h, 'sound.placement.move')).toEqual([
+        { placementId: 'pl_1', startFrame: 3, onOverlap: 'clamp' },
+      ]);
+      expect(sent(h, 'sound.element.streamed.set')).toEqual([{ elementId: 'el_s', enabled: true }]);
+      expect(sent(h, 'sound.editor.state.set')).toEqual([{ currentFrame: 4 }]);
+      expect(sent(h, 'sound.editor.close')).toEqual([{ commit: true }]);
+    });
+  });
+
+  it('Cancel on a dirty copy asks first; Keep Editing keeps it, Discard drops it', async () => {
+    const h = panel(true, true);
+    const cancel = await waitFor(() => el('soundEditor.cancel', HTMLButtonElement));
+    await waitFor(() => {
+      expect(el('soundEditor.element', HTMLElement).textContent).toBe('Dialogue (edited)');
+    });
+    fireEvent.click(cancel);
+    fireEvent.click(el('soundEditor.discard.keep', HTMLButtonElement));
+    expect(document.querySelector('[data-tt-id="soundEditor.discard"]')).toBeNull();
+    expect(sent(h, 'sound.editor.close')).toEqual([]);
+    fireEvent.click(cancel);
+    fireEvent.click(el('soundEditor.discard.discard', HTMLButtonElement));
+    await waitFor(() => {
+      expect(sent(h, 'sound.editor.close')).toEqual([{ commit: false }]);
+    });
+  });
+});

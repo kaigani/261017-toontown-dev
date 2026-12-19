@@ -21,6 +21,7 @@ import { EffectPreviewPanel } from './EffectPreviewPanel';
 import { MotionRecordingPanel } from './MotionRecordingPanel';
 import { ColourPanel } from '../colour/ColourPanel';
 import { useRenderProbe } from '../state/renderProbe';
+import { SoundEditorPanel } from '../soundEditor/SoundEditorPanel';
 
 export function PanelBody({ panelId }: { panelId: string }) {
   useRenderProbe('PanelBody');
@@ -37,6 +38,7 @@ export function PanelBody({ panelId }: { panelId: string }) {
   if (panelId === 'motionRecording') return <MotionRecordingPanel />;
   if (panelId === 'effectPreview') return <EffectPreviewPanel />;
   if (panelId === 'colour') return <ColourPanel />;
+  if (panelId === 'soundEditor') return <SoundEditorPanel />;
   if (info?.view) return <ViewPanel panelId={panelId} />;
   return (
     <div

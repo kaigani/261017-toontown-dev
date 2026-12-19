@@ -147,3 +147,27 @@ fn a_locked_sound_element_refuses_the_drags() {
     assert_eq!(env[0]["error"]["code"], "element.locked", "{env:?}");
     assert_eq!(spans(&h), vec![(1, 8)]);
 }
+
+/// Design note 6 section 1: opening the editor shows and focuses its panel and announces `shell.soundEditor`; a close
+/// announces `{open: false}`; `sound.placement.list {elementId}` carries the streamed flag the editor's field shows.
+#[test]
+fn the_editor_announces_itself_and_shows_its_panel() {
+    let h = fixture();
+    let events = h.subscribe();
+    let opened = ok(&h, "sound.editor.open", json!({ "elementId": SOUND, "placementId": P1 }));
+    let notices: Vec<Value> =
+        events.try_iter().filter(|e| e.name == "shell.soundEditor").map(|e| e.payload.clone()).collect();
+    let el = id_of(&h, SOUND);
+    assert_eq!(notices, vec![json!({ "open": true, "elementId": el, "editorId": opened["editorId"] })]);
+    let panels = ok(&h, "window.panel.list", json!({}));
+    let shown = panels.as_array().unwrap().iter().find(|p| p["panelId"] == "soundEditor").unwrap().clone();
+    assert_eq!(shown["visible"], true, "{shown}");
+    assert_eq!(ok(&h, "sound.placement.list", json!({ "elementId": SOUND }))["streamed"], false);
+    ok(&h, "sound.element.streamed.set", json!({ "elementId": SOUND, "enabled": true }));
+    assert_eq!(ok(&h, "sound.placement.list", json!({ "elementId": SOUND }))["streamed"], true);
+    assert!(ok(&h, "sound.placement.list", json!({})).get("streamed").is_none());
+    ok(&h, "sound.editor.close", json!({ "commit": false }));
+    let notices: Vec<Value> =
+        events.try_iter().filter(|e| e.name == "shell.soundEditor").map(|e| e.payload.clone()).collect();
+    assert_eq!(notices, vec![json!({ "open": false })]);
+}

@@ -3595,6 +3595,18 @@ them; 10 §4.14 stores a track as letters per frame, manual ranges and labels on
 **Interim:** `lipsync.track.get` adds `segments: []` when asked; the detector's job result carries the segments of the
 detection it made (design note 3). **Alternative:** store the segments with the track (they go stale with it).
 
+## SI-293 — Closing the sound element editor's window (M8 C8.1b; interim)
+
+07 §9.1 commits the editor's edits at OK and discards them at Cancel; it does not say what closing its window (the
+panel's tab, or the Window menu) does while the editor is open, with or without edits.
+
+**Interim:** closing the panel only hides it: the editor stays open in the kernel with its working copy, and showing the
+panel again (Window menu, Edit Sound, or `sound.editor.open` on the same element) shows the copy as it was. The edits
+are committed or dropped only by OK, Cancel (which asks Discard / Keep Editing when the copy holds edits, default Keep
+Editing) or the SI-288 question when another element is opened. An agent sees the open editor in
+`sound.editor.state.get` whether the panel shows or not.
+**Alternative:** closing the panel is Cancel, asking first when the copy holds edits.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
