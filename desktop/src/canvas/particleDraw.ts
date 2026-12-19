@@ -4,15 +4,14 @@
 
 import { carriedCopy, heldWay, inCamera, type HeldPreview } from './carried';
 import { compose, invert, type Affine } from './geometry';
-import type { SheetSize } from './particles';
+import { CELLS_WIDTH, cellRows, type SheetSize } from './particles';
 import type { Region } from './scopes';
 import { copyMap, type ParticlesDraw, type ParticlesShown } from './sceneDraws';
 import { unitColour } from './webgl2Scopes';
 
 /** Floats of `packParticles` and `packSky`. */
 export const PARTICLE_FLOATS = 36;
-/** The width of the texture that holds the sprites' cells, two texels a sprite. */
-export const CELLS_WIDTH = 2048;
+export { CELLS_WIDTH };
 /** Clear texels around a sprite in its cell, at the sheet's own size (§25.6). */
 export const MARGIN = 16;
 /** How far outside its sprite a quad ends: in device pixels, what the four reads and half a pixel's diagonal reach; and
@@ -112,8 +111,7 @@ export function packSky(out: Float32Array, d: ParticlesDraw, of: ParticleFrame):
 
 /** The cells of a sheet as texels: left, top, width, height; then the origin. */
 export function packCells(cells: Float32Array): { data: Float32Array; height: number } {
-  const texels = Math.max(1, cells.length / 8) * 2;
-  const height = Math.ceil(texels / CELLS_WIDTH);
+  const height = cellRows(cells);
   const data = new Float32Array(CELLS_WIDTH * height * 4);
   data.set(cells);
   return { data, height };

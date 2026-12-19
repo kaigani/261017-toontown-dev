@@ -437,6 +437,15 @@ impl ExecutorHandle {
         self.pictures.gate.panic_next();
     }
 
+    /// The bytes of the particle states that the views' needs hold past the bound of the states kept (ruling G-63 item
+    /// 1): none once no view needs them.
+    #[must_use]
+    pub fn particle_states_held(&self) -> usize {
+        let held = Poster(self.tx.clone())
+            .run(self.config.budget, |core| core.session_mut().map_or(0, |s| s.swarm_jobs.held_bytes()));
+        held.unwrap_or(0)
+    }
+
     /// The palette files prepared and kept now (ruling G-13 item 4): none once every import has returned.
     #[must_use]
     pub fn prepared_imports_held(&self) -> usize {

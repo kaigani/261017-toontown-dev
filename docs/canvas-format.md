@@ -1243,6 +1243,11 @@ for all views that need the same. **The job is the view's**: no action, no undo 
 passes or goes on to, and its requests name it, so a request names every block that is missing. It ends with another need, with the effect, the effects' switch, the view's window and the project. After a person
 cancels it the block is `cancelled` until the view needs another simulation or another frame of it.
 
+A request never steps more than that itself (ruling G-63 item 1): it steps from a state it holds from the moment it counted, whatever the kept
+states lose meanwhile. A job's end holds the state of each frame a view asked for, past the bound of the kept states and counted apart, until no
+view needs it; the requests that follow take it with no step. A frame the job did not reach is a job again, never a request's. A frame whose one
+state is over that bound by itself is refused (state 1) with its reason, and no job starts for it again until the view needs another.
+
 While a scene plays, an answer for a Camera view has the particles of the next frame stepped beside it, and the first frame of a block that
 begins within 24 frames, the range's first one included when it plays again.
 
@@ -1329,10 +1334,11 @@ each drawn anew and not averaged. Binary, little-endian:
 | 48 | u32 | levels, 4 |
 | 52 | u32 | sprites, *s* |
 | 56 | u64 | bytes in all |
-| 64 | *s* x 16 bytes | the cells: left, top, width, height (u16 each, multiples of 8, the margin of 16 texels included; all 0 for a sprite that draws nothing), then the sprite's origin in texels (2 x f32) |
+| 64 | *s* x 16 bytes | the cells: left, top, width, height (u16 each, multiples of 8, the margin of 16 texels included, so a side is at least 40; all 0, the origin too, for a sprite that draws nothing), then the sprite's origin in texels (2 x f32) |
 | then | bytes | the levels, each half the size of the one before, RGBA8 premultiplied, the first row on top |
 
-`decodeSheet` refuses a payload whose magic, version, bounds, cells or length are not these.
+`decodeSheet` refuses a payload whose magic, version, bounds, cells or length are not these: a cell off the grid of 8, outside the sheet, with
+one side 0 and the other not, a drawing's under 40 texels a side, or one that draws nothing with anything but 0 in it (ruling G-63 item 3).
 
 ### 25.7 How a canvas draws a block
 

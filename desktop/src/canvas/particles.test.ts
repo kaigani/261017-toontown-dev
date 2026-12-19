@@ -267,9 +267,64 @@ describe("the sprites' pictures", () => {
           v.setFloat32(72, NaN, true);
         },
       ],
+      // The cells §25.6 does not allow (ruling G-63 item 3): off the grid of 8, one side 0 and the other not, a
+      // drawing's smaller than its two margins and one grid, and one that draws nothing with anything but 0 in it.
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          v.setUint16(68, 1, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          v.setUint16(64, v.getUint16(64, true) + 4, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          v.setUint16(68, 0, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          v.setUint16(68, 32, true);
+          v.setUint16(70, 32, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          [8, 0, 0, 0].forEach((n, i) => {
+            v.setUint16(64 + i * 2, n, true);
+          });
+          v.setFloat32(72, 0, true);
+          v.setFloat32(76, 0, true);
+        },
+      ],
+      [
+        'TTSP: sprite 0',
+        (v) => {
+          [0, 0, 0, 0].forEach((n, i) => {
+            v.setUint16(64 + i * 2, n, true);
+          });
+        },
+      ],
     ];
     for (const [why, change] of cases) expect(damaged(change), why).toThrow(why);
     expect(() => decodeSheet(kept.slice(0, 60).buffer)).toThrow('TTSP: magic');
     expect(() => decodeSheet(kept.slice(0, -4).buffer)).toThrow('TTSP: size');
+  });
+
+  it("an empty sprite that is not first: the kernel's cell of zeros is read as it is (ruling G-63 item 3, O-1)", () => {
+    const s = decodeSheet(new Uint8Array(readFileSync(`${here}sheet-empty.ttsp`)).slice().buffer);
+    expect(s.cells.length).toBe(24);
+    expect([...s.cells.slice(8, 16)]).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+    for (const i of [0, 16]) {
+      const [x, y, w, h] = s.cells.slice(i, i + 4) as unknown as [number, number, number, number];
+      expect([x, y, w, h].every((n) => n % 8 === 0) && w >= 40 && h >= 40).toBe(true);
+    }
   });
 });

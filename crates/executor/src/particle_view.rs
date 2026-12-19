@@ -441,7 +441,12 @@ fn made(viewer: &Viewer, asked: Vec<(u64, Arc<Shown>, Swarm)>, with: &With) -> R
                 blocks.push((stamp, Made::Cancelled));
                 continue;
             }
-            Some(Stand::Here) | None => of.run(cache)?,
+            Some(Stand::Refused(why)) => {
+                blocks.push((stamp, Made::Refused(why)));
+                continue;
+            }
+            Some(Stand::Here(from)) => of.run(cache, from)?,
+            None => of.run(cache, None)?,
         };
         let world = s.to_scene();
         let depth = |at: [f64; 3]| shown.view.project(at).depth;

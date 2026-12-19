@@ -5,7 +5,16 @@ import { describe, expect, it } from 'vitest';
 
 import type { PreviewValue } from './colourPreview';
 import { CanvasModel, PLACES_WAIT_MS, type CanvasHost, type ResidentSink } from './model';
-import { MAX_SHEET_BYTES, MAX_STAMPS, PLACE_BYTES, type BlockPlaces, type SpriteSheet } from './particles';
+import { CELLS_WIDTH } from './particleDraw';
+import {
+  decodeSheet,
+  MAX_SHEET_BYTES,
+  MAX_STAMPS,
+  PLACE_BYTES,
+  sheetBytes,
+  type BlockPlaces,
+  type SpriteSheet,
+} from './particles';
 import {
   FIRST_BYTES,
   KEEP_MS,
@@ -466,6 +475,29 @@ describe("the particles' store", () => {
     // What was asked for before is dropped when it comes.
     await whole(start);
     expect(figure()).toEqual(before);
+  });
+
+  it("counts a sheet's cells as the device holds them, in what is shown and in what is let go of (ruling G-63 item 2)", async () => {
+    const { device, store, whole } = rig();
+    const artworks = Array.from({ length: 20 }, (_, i) => ({
+      stamp: 1 + i,
+      sprites: 500 + i,
+      block: `blk_${String(i)}`,
+    }));
+    await whole(sceneOf(artworks));
+    expect(device.sheets.size).toBe(20);
+    // The figure a back end keeps for each sheet: its levels and its cells' texture of four 32-bit channels a texel.
+    const one = decodeSheet(sheetOf(hex(500), 0));
+    const figure = one.bytes + CELLS_WIDTH * 16;
+    expect(figure - one.bytes).toBeGreaterThanOrEqual(32_768);
+    expect(store.shownBytes()).toBe(20 * figure);
+    expect(sheetBytes(one), "the back ends' figure").toBe(figure);
+    // What fits the levels alone does not fit the sheets: the oldest idle ones go.
+    await whole(sceneOf([{ stamp: 99, sprites: 600 }]));
+    store.trim(21 * one.bytes);
+    expect(device.sheets.size).toBeLessThan(21);
+    expect(device.sheets.size * figure).toBeLessThanOrEqual(21 * one.bytes);
+    expect(device.sheets.has(hex(600))).toBe(true);
   });
 
   it('lets go of the pictures shown longest ago first', async () => {

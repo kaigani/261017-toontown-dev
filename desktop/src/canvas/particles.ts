@@ -119,6 +119,18 @@ export interface SpriteSheet {
   bytes: number;
 }
 
+/** The width of the texture that holds the sprites' cells, two texels a sprite. */
+export const CELLS_WIDTH = 2048;
+
+/** The rows of that texture a sheet's cells take. */
+export const cellRows = (cells: Float32Array): number =>
+  Math.ceil((Math.max(1, cells.length / 8) * 2) / CELLS_WIDTH);
+
+/** What a sheet takes on a device: its levels and its cells' texture of four 32-bit channels a texel. The one figure of
+ *  both back ends and of the bound the scopes share with the particles (design note 7 §4.2; ruling G-63 item 2). */
+export const sheetBytes = (s: Pick<SpriteSheet, 'bytes' | 'cells'>): number =>
+  s.bytes + CELLS_WIDTH * cellRows(s.cells) * 16;
+
 /** What a back end keeps of a sheet once its pixels are on the device. */
 export interface SheetSize {
   scale: number;
@@ -136,6 +148,28 @@ export const sheetSize = (s: SpriteSheet): SheetSize => ({
 
 /** The texels a unit at a step. */
 export const stepScale = (step: number): number => 2 ** (step / 2);
+
+/** The clear texels around a sprite in its cell: two of the last halving's grid. */
+const MARGIN = 2 * 2 ** (LEVELS - 1);
+
+/** Whether a cell is one §25.6 allows (ruling G-63 item 3): on the grid of the last halving, inside the sheet, a
+ *  drawing's at least its two margins and one grid wide and high, and one that draws nothing all 0, its origin too. */
+function isCell(
+  [x, y, w, h]: [number, number, number, number],
+  [ox, oy]: [number, number],
+  [width, height]: [number, number],
+): boolean {
+  const grid = 2 ** (LEVELS - 1);
+  if (w === 0 || h === 0) return x === 0 && y === 0 && w === 0 && h === 0 && ox === 0 && oy === 0;
+  return (
+    [x, y, w, h].every((n) => n % grid === 0) &&
+    Math.min(w, h) >= 2 * MARGIN + grid &&
+    x + w <= width &&
+    y + h <= height &&
+    Number.isFinite(ox) &&
+    Number.isFinite(oy)
+  );
+}
 
 /** Decodes a `canvas_sprites` answer. Throws `TypeError` naming what it refuses. */
 export function decodeSheet(payload: ArrayBuffer): SpriteSheet {
@@ -171,8 +205,7 @@ export function decodeSheet(payload: ArrayBuffer): SpriteSheet {
       number,
     ];
     const [ox, oy] = [v.getFloat32(at + 8, true), v.getFloat32(at + 12, true)];
-    if (x + w > width || y + h > height || !Number.isFinite(ox) || !Number.isFinite(oy))
-      throw new TypeError(`TTSP: sprite ${String(i)}`);
+    if (!isCell([x, y, w, h], [ox, oy], [width, height])) throw new TypeError(`TTSP: sprite ${String(i)}`);
     cells.set([x, y, w, h, ox, oy], i * 8);
   }
   const levels = sizes.map((n) => {

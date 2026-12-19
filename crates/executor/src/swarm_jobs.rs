@@ -6,13 +6,17 @@
 //! The job is the view's, not the person's: it is no action, has no undo step, and ends when no view needs it any more:
 //! another frame or block, the effect deleted, the effects off, the view closed, the project left. One job serves every
 //! view that needs what it simulates. A frame the person cancelled is not simulated again before the view needs another.
+//!
+//! A request never steps more than [`INLINE_STEPS`] itself (ruling G-63 item 1). A job's end holds the state of each frame
+//! a view asked for, past the bound of the states kept, until no view needs it; the requests that follow take it as it
+//! is. A frame whose one state is over that bound by itself is refused with its reason.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::json;
-use tt_fx::engine::Block;
+use tt_fx::engine::{Block, Simulation};
 use tt_model::Id;
 use tt_registry::CommandError;
 
@@ -51,21 +55,39 @@ impl Need {
 }
 
 /// What a request does about a block.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub(crate) enum Stand {
-    /// Steps it, if it has to be.
-    Here,
+    /// Steps it from this state, or from its first step, if it has to be: at most what was counted.
+    Here(Option<Arc<Simulation>>),
     /// Waits for this job.
     Pending(String),
     /// Nothing: the person cancelled it.
     Cancelled,
+    /// Nothing: its state cannot be kept; why.
+    Refused(String),
 }
 
 /// How a job ended for a frame that is asked for again.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 enum Ended {
-    Done,
+    /// With the frame's state, where the job reached it.
+    Done(Option<Arc<Simulation>>),
     Cancelled,
+    /// The frame's one state is over the bound of what is kept.
+    Unkept,
+}
+
+/// Whether a state's block is this input.
+fn is_input(block: &Arc<Block>, input: &Arc<Block>) -> bool {
+    Arc::ptr_eq(block, input) || **block == **input
+}
+
+/// Why a frame whose state cannot be kept is not drawn.
+fn unkept() -> String {
+    format!(
+        "the particles of this block at this frame need more than {} MiB to keep; lower its Max objects or its frames",
+        runs::MAX_BYTES >> 20
+    )
 }
 
 /// A simulation of a job, and the frame it goes to.
@@ -81,6 +103,8 @@ struct Running {
     job: String,
     parts: Vec<Part>,
     viewers: BTreeMap<Viewer, Vec<Need>>,
+    /// The states the job reached at a frame a view asked for.
+    reached: Vec<Arc<Simulation>>,
 }
 
 impl Running {
@@ -99,6 +123,22 @@ struct Inner {
 }
 
 impl Inner {
+    /// The bytes of the states that the views' needs hold, each once.
+    #[cfg(any(test, feature = "test-hooks"))]
+    fn held(&self) -> usize {
+        let mut seen: Vec<*const Simulation> = Vec::new();
+        let mut bytes = 0usize;
+        for (_, how) in self.ended.values().flatten() {
+            if let Ended::Done(Some(state)) = how
+                && !seen.contains(&Arc::as_ptr(state))
+            {
+                seen.push(Arc::as_ptr(state));
+                bytes = bytes.saturating_add(state.bytes());
+            }
+        }
+        bytes
+    }
+
     /// The view needs none of what the jobs do but that for which `keep` says so; jobs that no view needs are cancelled.
     fn leave(&mut self, jobs: &JobTable, viewer: &Viewer, keep: impl Fn(&Running, &[Need]) -> bool) {
         self.running.retain_mut(|r| {
@@ -134,6 +174,12 @@ pub struct SwarmJobs {
 impl SwarmJobs {
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The bytes of the states held for the views past the bound of the states kept, freed when no view needs them.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub(crate) fn held_bytes(&self) -> usize {
+        self.lock().held()
     }
 
     /// The blocks a view's new answer shows: what the jobs do for others is no longer needed, nor for one that a request
@@ -184,9 +230,10 @@ impl SwarmJobs {
         let mut stands = Vec::with_capacity(needs.len());
         let mut far: Vec<(usize, &Need)> = Vec::new();
         for (i, n) in needs.iter().enumerate() {
-            let frames = runs::lock(runs).frames_to(&n.input, n.frame);
+            // The state it starts from is held from here on: what is dropped meanwhile adds no step.
+            let (from, frames) = runs::lock(runs).start(&n.input, n.frame);
             let steps = frames.saturating_mul(n.weight());
-            let how = ended.iter().find(|(of, _)| of.is(n)).map(|(_, how)| *how);
+            let how = ended.iter().find(|(of, _)| of.is(n)).map(|(_, how)| how.clone());
             // A job on its way to this very frame ends with it; one that goes further has passed it once the frame is a
             // few steps from a kept state.
             let to = inner.running.iter().find_map(|r| Some(r.part(&n.input)?.to));
@@ -194,13 +241,15 @@ impl SwarmJobs {
                 to == i64::from(n.frame) || (to > i64::from(n.frame) && frames >= runs::EVERY.unsigned_abs())
             });
             stands.push(match how {
-                // Also when its states were not worth keeping.
-                Some(Ended::Done) => Stand::Here,
-                _ if frames == 0 => Stand::Here,
+                // The job's own state of the frame, whatever the states kept are now.
+                Some(Ended::Done(Some(state))) if state.frame() == i64::from(n.frame) => Stand::Here(Some(state)),
+                Some(Ended::Unkept) => Stand::Refused(unkept()),
+                _ if frames == 0 => Stand::Here(from),
                 Some(Ended::Cancelled) if steps > INLINE_STEPS => Stand::Cancelled,
+                // A job's end without the state (it went another way) counts as none: a further one is a job again.
                 _ if steps <= left && !coming => {
                     left -= steps;
-                    Stand::Here
+                    Stand::Here(from)
                 }
                 _ => {
                     far.push((i, n));
@@ -257,30 +306,48 @@ impl SwarmJobs {
             Ok(json!({ "framesSimulated": u32::try_from(steps).unwrap_or(u32::MAX), "peakCount": peak }))
         })?;
         let viewers = [(viewer.clone(), needs)].into();
-        inner.running.push(Running { number, job: job.clone(), parts, viewers });
+        inner.running.push(Running { number, job: job.clone(), parts, viewers, reached: Vec::new() });
         Ok(job)
     }
 
-    /// A job's next simulation, the `at`-th or the first that has further to go than `reached`; `None` ends the job, whose
-    /// views are told so in the same breath.
-    fn next(&self, number: u64, reached: &mut Vec<Option<i64>>) -> Option<(usize, Arc<Block>, i64)> {
+    /// A job's next simulation, the `at`-th or the first that has further to go than `reached`, with the frames of it
+    /// that views ask for; `None` ends the job, whose views are told so in the same breath.
+    fn next(&self, number: u64, reached: &mut Vec<Option<i64>>) -> Option<(usize, Arc<Block>, i64, BTreeSet<i64>)> {
         let mut inner = self.lock();
         let i = inner.running.iter().position(|r| r.number == number)?;
         let r = inner.running.get(i)?;
         reached.resize(r.parts.len(), None);
         let next = r.parts.iter().zip(reached.iter()).position(|(p, at)| at.is_none_or(|at| at < p.to));
         if let Some((n, p)) = next.and_then(|n| Some((n, r.parts.get(n)?))) {
-            return Some((n, Arc::clone(&p.input), p.to));
+            let asked = r.viewers.values().flatten().filter(|need| need.input == p.input);
+            return Some((n, Arc::clone(&p.input), p.to, asked.map(|need| i64::from(need.frame)).collect()));
         }
-        self.ended(&mut inner, number, Ended::Done);
+        self.ended(&mut inner, number, true);
         None
     }
 
-    fn ended(&self, inner: &mut Inner, number: u64, how: Ended) {
+    /// Keeps a state a job reached at a frame a view asked for.
+    fn reached(&self, number: u64, state: Arc<Simulation>) {
+        let mut inner = self.lock();
+        if let Some(r) = inner.running.iter_mut().find(|r| r.number == number) {
+            r.reached.push(state);
+        }
+    }
+
+    fn ended(&self, inner: &mut Inner, number: u64, done: bool) {
         let Some(i) = inner.running.iter().position(|r| r.number == number) else { return };
-        for (viewer, needs) in inner.running.remove(i).viewers {
+        let r = inner.running.remove(i);
+        for (viewer, needs) in r.viewers {
             let ended = inner.ended.entry(viewer).or_default();
-            ended.extend(needs.into_iter().map(|n| (n, how)));
+            ended.extend(needs.into_iter().map(|n| {
+                let state = r.reached.iter().find(|s| s.frame() == i64::from(n.frame) && is_input(s.block(), &n.input));
+                let how = match state {
+                    _ if !done => Ended::Cancelled,
+                    Some(state) if !runs::fits(&n.input, state) => Ended::Unkept,
+                    state => Ended::Done(state.cloned()),
+                };
+                (n, how)
+            }));
         }
     }
 
@@ -295,9 +362,10 @@ impl SwarmJobs {
     fn simulate(&self, runs: &SharedRuns, number: u64, progress: &JobProgress) -> (u64, usize) {
         let (mut steps, mut peak) = (0u64, 0usize);
         let mut reached = Vec::new();
-        while let Some((i, input, to)) = self.next(number, &mut reached) {
+        while let Some((i, input, to, asked)) = self.next(number, &mut reached) {
             let first = runs::lock(runs).frames_to(&input, i32::try_from(to).unwrap_or(i32::MAX));
             let mut made = 0u64;
+            let mut on_the_way: Vec<Arc<Simulation>> = Vec::new();
             let done = runs::walk(
                 runs,
                 &input,
@@ -310,6 +378,9 @@ impl SwarmJobs {
                 &mut |state| {
                     made += 1;
                     peak = peak.max(state.count());
+                    if state.frame() < to && asked.contains(&state.frame()) {
+                        on_the_way.push(Arc::new(state.clone()));
+                    }
                     if made.is_multiple_of(24) {
                         let share = made as f64 / first.max(1) as f64;
                         let of = (i as f64 + share) / reached.len().max(1) as f64;
@@ -318,8 +389,10 @@ impl SwarmJobs {
                 },
             );
             steps = steps.saturating_add(made);
-            if done.is_err() {
-                break;
+            let Ok(last) = done else { break };
+            // The asked frames on the way, and the last, which a kept state may have given at once.
+            for state in on_the_way.drain(..).chain(asked.contains(&to).then_some(last)) {
+                self.reached(number, state);
             }
             if let Some(at) = reached.get_mut(i) {
                 *at = Some(to);
@@ -338,7 +411,7 @@ struct End<'a> {
 impl Drop for End<'_> {
     fn drop(&mut self) {
         let mut inner = self.own.lock();
-        self.own.ended(&mut inner, self.number, Ended::Cancelled);
+        self.own.ended(&mut inner, self.number, false);
     }
 }
 
@@ -374,20 +447,115 @@ mod tests {
         Need { block, input: Arc::new(input), frame }
     }
 
-    /// A simulation whose states are over the bound of what is kept ends with its job all the same: the request that
-    /// comes back steps it itself instead of starting another.
+    /// What a view's request does, as `particle_view::made` does it, and the steps it makes itself.
+    fn request(
+        swarms: &Arc<SwarmJobs>,
+        jobs: &Arc<JobTable>,
+        runs: &SharedRuns,
+        viewer: &Viewer,
+        needs: &[Need],
+    ) -> (Vec<Stand>, u64) {
+        let stands = swarms.ask(jobs, runs, viewer, needs).unwrap();
+        let before = runs::lock(runs).steps;
+        for (stand, n) in stands.iter().zip(needs) {
+            if let Stand::Here(from) = stand {
+                let to = i64::from(n.frame);
+                runs::walk_from(runs, &n.input, from.clone(), to, &mut || false, &mut |_| ()).unwrap();
+            }
+        }
+        let steps = runs::lock(runs).steps - before;
+        (stands, steps)
+    }
+
+    /// A simulation whose one state is over the bound of what is kept ends with its job all the same; the requests that
+    /// come back step nothing and start nothing: the block is refused with its reason (ruling G-63 item 1).
     #[test]
     fn a_simulation_that_cannot_be_kept_is_not_started_again() {
         let (jobs, swarms, runs) = (Arc::<JobTable>::default(), Arc::<SwarmJobs>::default(), SharedRuns::default());
         let viewer = Viewer { opening: 1, view: "cameraView".to_owned() };
         let large = [need(runs::MAX_BYTES / size_of::<Values>() + 1, 300)];
         swarms.shown(&jobs, &runs, &viewer, &large);
-        let ask = || swarms.ask(&jobs, &runs, &viewer, &large).unwrap();
-        let [Stand::Pending(job)] = &*ask() else { panic!() };
+        let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &large);
+        let [Stand::Pending(job)] = &*stands else { panic!("{stands:?}") };
+        assert_eq!(steps, 0, "the first request");
         assert_eq!(jobs.wait(job, Duration::from_secs(60)).unwrap().0.state, crate::jobs::JobState::Succeeded);
         assert_eq!(runs::lock(&runs).frames_to(&large[0].input, 300), 300, "nothing was kept");
-        assert_eq!((ask(), ask()), (vec![Stand::Here], vec![Stand::Here]));
+        for later in 0..3 {
+            if later == 2 {
+                runs::lock(&runs).clear();
+            }
+            let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &large);
+            assert!(matches!(&*stands, [Stand::Refused(why)] if why.contains("128 MiB")), "{stands:?}");
+            assert_eq!(steps, 0, "request {later}");
+        }
         assert_eq!(jobs.list(None, None).len(), 1);
+        assert_eq!(swarms.held_bytes(), 0);
+    }
+
+    /// A job's end holds the frame it was asked for: the requests that follow step nothing, also when the states kept
+    /// were dropped meanwhile, and the state is freed when no view needs it (ruling G-63 item 1).
+    #[test]
+    fn a_frame_a_job_reached_is_held_for_the_view() {
+        let (jobs, swarms, runs) = (Arc::<JobTable>::default(), Arc::<SwarmJobs>::default(), SharedRuns::default());
+        let viewer = Viewer { opening: 1, view: "cameraView".to_owned() };
+        let far = [need(1, 300)];
+        swarms.shown(&jobs, &runs, &viewer, &far);
+        let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &far);
+        let [Stand::Pending(job)] = &*stands else { panic!("{stands:?}") };
+        assert_eq!(steps, 0);
+        assert_eq!(jobs.wait(job, Duration::from_secs(60)).unwrap().0.state, crate::jobs::JobState::Succeeded);
+        assert!(swarms.held_bytes() > 0, "counted");
+        for later in 0..3 {
+            if later > 0 {
+                runs::lock(&runs).clear();
+            }
+            let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &far);
+            assert!(matches!(&*stands, [Stand::Here(Some(state))] if state.frame() == 300), "{stands:?}");
+            assert_eq!(steps, 0, "request {later}");
+        }
+        assert_eq!(jobs.list(None, None).len(), 1, "no job again");
+        // Another frame: the held state goes.
+        let near = [need(1, 1)];
+        swarms.shown(&jobs, &runs, &viewer, &near);
+        let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &near);
+        assert!(matches!(&*stands, [Stand::Here(_)]), "{stands:?}");
+        assert!(steps <= INLINE_STEPS / near[0].weight());
+        assert_eq!(swarms.held_bytes(), 0, "freed");
+    }
+
+    /// A job's end without the frame's state makes it no request's own: a far frame goes to a job again, and no request
+    /// steps more than its bound (ruling G-63 item 1).
+    #[test]
+    fn a_job_ended_without_its_state_is_a_job_again() {
+        let (jobs, swarms, runs) = (Arc::<JobTable>::default(), Arc::<SwarmJobs>::default(), SharedRuns::default());
+        let viewer = Viewer { opening: 1, view: "cameraView".to_owned() };
+        let far = [need(1, 300)];
+        swarms.shown(&jobs, &runs, &viewer, &far);
+        swarms.lock().ended.insert(viewer.clone(), vec![(far[0].clone(), Ended::Done(None))]);
+        let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &far);
+        let [Stand::Pending(job)] = &*stands else { panic!("{stands:?}") };
+        assert_eq!(steps, 0);
+        assert_eq!(jobs.wait(job, Duration::from_secs(60)).unwrap().0.state, crate::jobs::JobState::Succeeded);
+        let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &far);
+        assert!(matches!(&*stands, [Stand::Here(Some(_))]), "{stands:?}");
+        assert_eq!(steps, 0);
+    }
+
+    /// Many far blocks: what one request steps itself stays within the bound in all, whatever was kept before.
+    #[test]
+    fn a_request_steps_no_more_than_its_bound() {
+        let (jobs, swarms, runs) = (Arc::<JobTable>::default(), Arc::<SwarmJobs>::default(), SharedRuns::default());
+        let viewer = Viewer { opening: 1, view: "cameraView".to_owned() };
+        let needs: Vec<Need> = (0..20).map(|i| need(1 + i, 120)).collect();
+        swarms.shown(&jobs, &runs, &viewer, &needs);
+        let (stands, steps) = request(&swarms, &jobs, &runs, &viewer, &needs);
+        assert!(steps.saturating_mul(needs[0].weight()) <= INLINE_STEPS, "{steps} steps");
+        let job = stands.iter().find_map(|s| if let Stand::Pending(j) = s { Some(j.clone()) } else { None });
+        let job = job.expect("the rest in a job");
+        assert_eq!(jobs.wait(&job, Duration::from_secs(120)).unwrap().0.state, crate::jobs::JobState::Succeeded);
+        runs::lock(&runs).clear();
+        let (_, steps) = request(&swarms, &jobs, &runs, &viewer, &needs);
+        assert!(steps.saturating_mul(needs[0].weight()) <= INLINE_STEPS, "{steps} steps after the job");
     }
 
     /// An answer's request that comes after a newer answer starts nothing.
@@ -396,7 +564,8 @@ mod tests {
         let (jobs, swarms, runs) = (Arc::<JobTable>::default(), Arc::<SwarmJobs>::default(), SharedRuns::default());
         let viewer = Viewer { opening: 1, view: "cameraView".to_owned() };
         swarms.shown(&jobs, &runs, &viewer, &[need(1, 900)]);
-        assert_eq!(swarms.ask(&jobs, &runs, &viewer, &[need(1, 901)]).unwrap(), [Stand::Pending(String::new())]);
+        let stands = swarms.ask(&jobs, &runs, &viewer, &[need(1, 901)]).unwrap();
+        assert!(matches!(&*stands, [Stand::Pending(job)] if job.is_empty()), "{stands:?}");
         assert!(jobs.list(None, None).is_empty());
     }
 }

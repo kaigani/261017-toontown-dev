@@ -304,14 +304,20 @@ function PreviewArea({ size, follow }: { size: PreviewSize; follow: boolean }) {
   useRenderProbe('PreviewArea');
   const { engine } = useShell();
   const now = useStoreValue(currentFrame);
-  /** The frame that stays while the current one is not followed: the one shown when the box was cleared, then each one as
-   *  it is rendered. */
-  const [stays, setStays] = useState<number | null>(null);
-  if (follow ? stays !== null : stays === null && now !== null) setStays(follow ? null : now);
-  const frame = follow ? now : (stays ?? now);
   const [shown, setShown] = useState<Shown | null>(null);
+  /** The frame that stays while the current one is not followed: the one of the picture shown when the box was cleared
+   *  (not the playhead's, which may be on its way), then each one as it is rendered (design note 7 §8; ruling G-63
+   *  item 4). */
+  const [stays, setStays] = useState<number | null>(null);
+  if (follow ? stays !== null : stays === null && now !== null)
+    setStays(follow ? null : (shown?.frame ?? now));
+  const frame = follow ? now : (stays ?? now);
   const gate = useReadGate();
   const queue = useReadQueue();
+  // The box cleared: an answer on its way for another frame does not take the place of the one shown.
+  useEffect(() => {
+    if (!follow) gate();
+  }, [follow, gate]);
 
   // One request at a time and the newest frame next: a played frame that comes late is not waited for, and what comes is
   // shown under its own number.

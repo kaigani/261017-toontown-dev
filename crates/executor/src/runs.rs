@@ -88,21 +88,28 @@ impl Runs {
 
     /// The steps from the nearest state kept of `block` to a frame.
     pub(crate) fn frames_to(&mut self, block: &Arc<Block>, frame: i32) -> u64 {
+        self.start(block, frame).1
+    }
+
+    /// The nearest state kept of `block` at `frame` or before it, and the steps from it to `frame`. Whoever holds the
+    /// state makes those steps and no more, whatever is dropped meanwhile (ruling G-63 item 1).
+    pub(crate) fn start(&mut self, block: &Arc<Block>, frame: i32) -> (Option<Arc<Simulation>>, u64) {
         let to = i64::from(frame);
-        let from = self.before(block, to).map_or_else(|| i64::from(block.start) - 1, |s| s.frame());
-        u64::try_from(to - from).unwrap_or(0)
+        let found = self.before(block, to);
+        let from = found.as_ref().map_or_else(|| i64::from(block.start) - 1, |s| s.frame());
+        (found, u64::try_from(to - from).unwrap_or(0))
     }
 
     /// Keeps a state of `block`, unless it and the block's inputs alone are over the bound.
     fn keep(&mut self, block: &Arc<Block>, state: Simulation) {
+        if !fits(block, &state) {
+            return;
+        }
         self.tick += 1;
         let at = self.runs.iter().position(|r| Arc::ptr_eq(&r.block, block) || r.block == *block);
         let block = at.and_then(|i| self.runs.get(i)).map_or_else(|| Arc::clone(block), |r| Arc::clone(&r.block));
         let kept = Kept { used: self.tick, state: Arc::new(state.sharing(&block)) };
         let (own, bytes, frame) = (own_bytes(&block), kept.bytes(), kept.state.frame());
-        if own.saturating_add(bytes) > MAX_BYTES {
-            return;
-        }
         let at = at.unwrap_or_else(|| {
             self.runs.push(Run { block, states: BTreeMap::new() });
             self.bytes += own;
@@ -114,6 +121,13 @@ impl Runs {
             self.bytes = self.bytes.saturating_sub(old.bytes());
         }
         while self.bytes > MAX_BYTES && self.drop_oldest() {}
+    }
+
+    /// Drops every state kept.
+    #[cfg(test)]
+    pub(crate) fn clear(&mut self) {
+        self.runs.clear();
+        self.bytes = 0;
     }
 
     /// Drops the state used least recently; whether there was one.
@@ -137,11 +151,17 @@ impl Runs {
     }
 }
 
+/// Whether a state of `block` can be kept at all: it and the block's inputs alone within the bound.
+pub(crate) fn fits(block: &Block, state: &Simulation) -> bool {
+    own_bytes(block).saturating_add(state.bytes()).saturating_add(STATE_BYTES) <= MAX_BYTES
+}
+
 /// The state of `block` at `frame`, stepped from the nearest one kept. The steps run on the caller's thread, with
 /// nothing locked; `stop` is asked before each of them.
 ///
 /// # Errors
 /// [`Stopped`] when `stop` says so.
+#[cfg(test)]
 pub(crate) fn at(
     runs: &SharedRuns,
     block: &Arc<Block>,
@@ -160,6 +180,22 @@ pub(crate) fn walk(
     seen: &mut dyn FnMut(&Simulation),
 ) -> Result<Arc<Simulation>, Stopped> {
     let found = lock(runs).before(block, to);
+    walk_from(runs, block, found, to, stop, seen)
+}
+
+/// As [`walk`], from `found` (a state of `block` at `to` or before it) or else from the first step.
+///
+/// # Errors
+/// [`Stopped`] when `stop` says so.
+pub(crate) fn walk_from(
+    runs: &SharedRuns,
+    block: &Arc<Block>,
+    found: Option<Arc<Simulation>>,
+    to: i64,
+    stop: &mut dyn FnMut() -> bool,
+    seen: &mut dyn FnMut(&Simulation),
+) -> Result<Arc<Simulation>, Stopped> {
+    let found = found.filter(|s| s.frame() <= to);
     if let Some(state) = found.as_ref().filter(|s| s.frame() == to) {
         return Ok(Arc::clone(state));
     }

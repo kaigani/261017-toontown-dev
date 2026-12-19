@@ -11,6 +11,7 @@ import {
   MAX_STAMPS,
   MAX_STEP,
   PLACE_BYTES,
+  sheetBytes,
   type BlockPlaces,
   type SpriteSheet,
 } from './particles';
@@ -354,11 +355,14 @@ export class ParticleStore {
     return this.sheets.size > 0;
   }
 
-  /** The bytes of the pictures that are shown now. */
+  /** The bytes of the pictures that are shown now, as the device holds them: their cells too (ruling G-63 item 2). */
   shownBytes(): number {
     const keys = new Set((this.shown?.draws ?? []).map((d) => d.sprites));
     let n = 0;
-    for (const key of keys) n += this.sheets.get(key)?.of.bytes ?? 0;
+    for (const key of keys) {
+      const s = this.sheets.get(key);
+      if (s) n += sheetBytes(s.of);
+    }
     return n;
   }
 
@@ -366,11 +370,11 @@ export class ParticleStore {
   trim(most: number): void {
     const keys = new Set((this.shown?.draws ?? []).map((d) => d.sprites));
     let sum = 0;
-    for (const s of this.sheets.values()) sum += s.of.bytes;
+    for (const s of this.sheets.values()) sum += sheetBytes(s.of);
     const idle = [...this.sheets].filter(([k]) => !keys.has(k)).sort((a, b) => a[1].shownAt - b[1].shownAt);
     for (const [key, s] of idle) {
       if (sum <= most) return;
-      sum -= s.of.bytes;
+      sum -= sheetBytes(s.of);
       this.dropSheet(key);
     }
   }

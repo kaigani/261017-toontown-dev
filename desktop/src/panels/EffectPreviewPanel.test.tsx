@@ -315,6 +315,42 @@ describe('the Effect preview panel (06 §5.2)', () => {
     });
   });
 
+  it('cleared while the next frame is on its way, it keeps the picture shown, not the playhead (ruling G-63 item 4)', async () => {
+    const h = await mount();
+    await tick();
+    expect(shows()).toBe(12);
+    // The playhead moves on and its picture is held on the way.
+    k.hold = true;
+    k.kept.add('quarter/13');
+    const before = k.asked.length;
+    goTo(h, 13);
+    await waitFor(() => {
+      expect(k.asked.length).toBe(before + 1);
+    });
+    const late = k.release;
+    k.release = [];
+    k.hold = false;
+    fireEvent.click(el('follow'));
+    await waitFor(() => {
+      expect((el('follow') as HTMLInputElement).checked).toBe(false);
+    });
+    late.forEach((r) => {
+      r();
+    });
+    await tick();
+    await tick();
+    expect(shows(), 'the answer for 13 came after the box was cleared').toBe(12);
+    expect(caption()).toBe('Frame 12');
+    // The playhead goes on; the panel stays until a render finishes a frame.
+    goTo(h, 14);
+    await tick();
+    expect(shows()).toBe(12);
+    rendered(h, 5);
+    await waitFor(() => {
+      expect(shows()).toBe(5);
+    });
+  });
+
   it('an invalidated frame goes at once, also one that was on its way', async () => {
     const h = await mount();
     k.kept.clear();

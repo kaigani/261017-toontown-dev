@@ -1,7 +1,14 @@
 // Particle blocks on WebGPU (M7 C7.3b, design note M7-design-particles-window.md §4): as `webgl2Particles.ts`.
 
 import { CELLS_WIDTH, MARGIN, packCells, PARTICLE_FLOATS, REACH_PX, REACH_TEXELS } from './particleDraw';
-import { PLACE_BYTES, sheetSize, type BlockPlaces, type SheetSize, type SpriteSheet } from './particles';
+import {
+  PLACE_BYTES,
+  sheetBytes,
+  sheetSize,
+  type BlockPlaces,
+  type SheetSize,
+  type SpriteSheet,
+} from './particles';
 import { FX_WGSL } from './webgpuScopes';
 
 const WGSL = /* wgsl */ `
@@ -202,7 +209,7 @@ export function createGpuParticles(
           { binding: 2, resource: cells.createView() },
         ],
       });
-      sheets.set(key, { of: sheetSize(s), tex, cells, group, bytes: s.bytes + data.byteLength });
+      sheets.set(key, { of: sheetSize(s), tex, cells, group, bytes: sheetBytes(s) });
     },
     sheet: (key) => sheets.get(key)?.of,
     has: (stamp, key) => places.has(stamp) && sheets.has(key),

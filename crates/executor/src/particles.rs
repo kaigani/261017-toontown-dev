@@ -332,7 +332,20 @@ fn run_to(
     frame: i32,
 ) -> Result<Stepped, CommandError> {
     let runs = Arc::clone(&crate::planar::lock(cache).runs);
-    let places = match crate::runs::at(&runs, input, frame, &mut tt_vector::work::cancel_requested) {
+    let (found, _) = crate::runs::lock(&runs).start(input, frame);
+    run_from(&runs, input, broken, frame, found)
+}
+
+/// As [`run_to`], from `found`, a state of `input` at `frame` or before it, or else from the first step.
+fn run_from(
+    runs: &crate::runs::SharedRuns,
+    input: &Arc<engine::Block>,
+    broken: Option<Broken>,
+    frame: i32,
+    found: Option<Arc<engine::Simulation>>,
+) -> Result<Stepped, CommandError> {
+    let stop = &mut tt_vector::work::cancel_requested;
+    let places = match crate::runs::walk_from(runs, input, found, i64::from(frame), stop, &mut |_| ()) {
         Ok(state) => state.places(),
         Err(Stopped) => {
             crate::commands::render::observe_cancel()?;
@@ -375,9 +388,9 @@ pub(crate) fn step_ahead(
     charge(id, input, frame)?;
     let (input, broken) = whole(doc, cache, sprites, input)?;
     let runs = Arc::clone(&crate::planar::lock(cache).runs);
-    let frames = crate::runs::lock(&runs).frames_to(&input, frame);
+    let (found, frames) = crate::runs::lock(&runs).start(&input, frame);
     if frames > 0 && frames.saturating_mul(u64::from(input.max_particles)) <= most {
-        run_to(cache, &input, broken, frame)?;
+        run_from(&runs, &input, broken, frame, found)?;
     }
     Ok(())
 }
@@ -394,12 +407,17 @@ impl Prepared {
         &self.input
     }
 
-    /// Steps it to its frame.
+    /// Steps it to its frame from `found`, a state at that frame or before it, or else from its first step.
     ///
     /// # Errors
     /// `command.timeout` when the caller no longer waits.
-    pub(crate) fn run(self, cache: &SharedCache) -> Result<Stepped, CommandError> {
-        run_to(cache, &self.input, self.broken, self.frame)
+    pub(crate) fn run(
+        self,
+        cache: &SharedCache,
+        found: Option<Arc<engine::Simulation>>,
+    ) -> Result<Stepped, CommandError> {
+        let runs = Arc::clone(&crate::planar::lock(cache).runs);
+        run_from(&runs, &self.input, self.broken, self.frame, found)
     }
 }
 

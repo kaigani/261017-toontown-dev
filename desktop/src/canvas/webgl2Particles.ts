@@ -1,7 +1,14 @@
 // Particle blocks on WebGL2 (M7 C7.3b, design note M7-design-particles-window.md §4): the sheets, the places, and one
 // instanced call a block. `webgpuParticles.ts` is the same in the other language.
 
-import { PLACE_BYTES, sheetSize, type BlockPlaces, type SheetSize, type SpriteSheet } from './particles';
+import {
+  PLACE_BYTES,
+  sheetBytes,
+  sheetSize,
+  type BlockPlaces,
+  type SheetSize,
+  type SpriteSheet,
+} from './particles';
 import { CELLS_WIDTH, MARGIN, PARTICLE_FLOATS, packCells, REACH_PX, REACH_TEXELS } from './particleDraw';
 import { FX_GLSL } from './webgl2Scopes';
 
@@ -205,7 +212,7 @@ export function createGlParticles(
       still(cells, gl.NEAREST, gl.NEAREST);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, CELLS_WIDTH, height, 0, gl.RGBA, gl.FLOAT, data);
       gl.bindTexture(gl.TEXTURE_2D, null);
-      sheets.set(key, { of: sheetSize(s), tex, cells, bytes: s.bytes + data.byteLength });
+      sheets.set(key, { of: sheetSize(s), tex, cells, bytes: sheetBytes(s) });
     },
     sheet: (key) => sheets.get(key)?.of,
     has: (stamp, key) => places.has(stamp) && sheets.has(key),

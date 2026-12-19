@@ -107,6 +107,26 @@ fn a_frame_of_750_000_steps_is_stepped_at_once_and_a_further_one_by_a_job() {
     assert_eq!(jobs(&h).len(), 1);
 }
 
+/// The frame a job reached is held for the view past the bound of the states kept, counted, and let go of with the
+/// view's need; the requests in between step nothing (ruling G-63 item 1).
+#[test]
+fn a_frame_a_job_reached_is_held_until_no_view_needs_it() {
+    let h = viewed();
+    long(&h, "Far", 3);
+    frame(&h, 400);
+    assert_eq!(h.particle_states_held(), 0);
+    let job = job_of(now(&h));
+    assert_eq!(ended(&h, &job)["state"], "succeeded");
+    for _ in 0..3 {
+        assert!(matches!(now(&h), State::Places(n) if n > 1000));
+    }
+    assert!(h.particle_states_held() > 0, "held and counted");
+    frame(&h, 3);
+    assert!(matches!(now(&h), State::Places(_)));
+    assert_eq!(h.particle_states_held(), 0, "let go of");
+    assert_eq!(jobs(&h).len(), 1, "no job again");
+}
+
 /// The job is the view's: no step to undo, no action of anybody's, and the places it leads to are the final renderer's.
 #[test]
 fn a_views_job_is_no_action_of_the_persons() {

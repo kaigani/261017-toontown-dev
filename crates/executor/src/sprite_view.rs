@@ -252,6 +252,10 @@ fn packed(boxes: &[Option<[f64; 4]>], scale: f64) -> Option<([u32; 2], Vec<Cell>
         for i in &order {
             let Some(c) = cells.get_mut(*i) else { continue };
             let [.., w, h] = c.rect;
+            // A sprite that draws nothing has no place: its cell stays all 0, its origin too (ruling G-63 item 3).
+            if w == 0 {
+                continue;
+            }
             if x + w > width {
                 (x, y, row) = (0, y + row, 0);
             }
@@ -262,7 +266,7 @@ fn packed(boxes: &[Option<[f64; 4]>], scale: f64) -> Option<([u32; 2], Vec<Cell>
         }
         let height = (y + row).max(GRID);
         if height <= MAX_SIDE {
-            for c in &mut cells {
+            for c in cells.iter_mut().filter(|c| c.rect[2] > 0) {
                 c.origin = [c.origin[0] + f64::from(c.rect[0]), c.origin[1] + f64::from(c.rect[1])];
             }
             return Some(([used, height], cells));
@@ -341,4 +345,37 @@ fn outline(path: &[El]) -> Vec<P> {
         at = to;
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A sprite that draws nothing, between two that do, keeps a cell of zeros, its origin too, wherever the others lie
+    /// (ruling G-63 item 3, the orchestrator's O-1). An attached drawing without strokes is no sprite at all, so the
+    /// sheet is made here from the cells as `fitted` lays them; the window's decoder reads the same bytes
+    /// (`desktop/src/canvas/particles.test.ts`, "an empty sprite"). `TT_UPDATE_GOLDEN=1` writes them.
+    #[test]
+    fn an_empty_sprite_that_is_not_first_has_a_cell_of_zeros() {
+        let boxes = [Some([-30.0, -20.0, 30.0, 20.0]), None, Some([-5.0, -5.0, 5.0, 5.0])];
+        let (size, cells) = packed(&boxes, 1.0).unwrap();
+        assert_eq!(cells[1], Cell::default(), "the empty sprite's cell");
+        for c in [cells[0], cells[2]] {
+            let [x, y, w, h] = c.rect;
+            assert!(c.rect.iter().all(|n| n % GRID == 0) && w.min(h) >= 2 * MARGIN + GRID, "{c:?}");
+            assert!(c.origin[0] > f64::from(x) && c.origin[1] > f64::from(y), "{c:?}");
+            assert!(x + w <= size[0] && y + h <= size[1], "{c:?}");
+        }
+        let level = |k: u32| vec![0u8; usize::try_from((size[0] >> k) * (size[1] >> k) * 4).unwrap()];
+        let pixels = (0..LEVELS).map(level).collect();
+        let sheet = SpriteSheet { opening: 3, stamp: 0x5eed, step: 0, soft: false, own: true, size, cells, pixels };
+        let bytes = sheet.to_bytes(1);
+        let file =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../desktop/src/canvas/testdata/sheet-empty.ttsp");
+        if std::env::var("TT_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
+            std::fs::write(&file, &bytes).unwrap();
+            return;
+        }
+        assert_eq!(bytes, std::fs::read(&file).unwrap(), "the window's file is the kernel's");
+    }
 }
