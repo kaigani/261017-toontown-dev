@@ -2453,9 +2453,10 @@ def effects_flows(t: Flows) -> list:
     async def block_base(ctx):
         """M7 C7.3b: a particle effect's page, whose grid saves its block (06 §3.8.5)."""
         await base(ctx)
-        made = await cmd("fx.create", {"type": "natureParticles", "name": "D44 Snow", "startFrame": 1, "duration": 24})
+        made = await cmd("fx.create", {"type": "natureParticles", "name": "D44 Particles", "startFrame": 1, "duration": 24})
         ctx["fx"] = (made.get("effectIds") or [None])[0]
-        ctx["blk"] = (await cmd("fx.block.get", {"effectId": ctx["fx"], "frame": 1}))["id"]
+        block = await cmd("fx.block.get", {"effectId": ctx["fx"], "frame": 1})
+        ctx["blk"], ctx["type"] = block["id"], block["type"]
         await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 1})
         if not await t.wait_for("properties.effect.block.place"):
             raise RuntimeError("the particle effect's page is not shown")
@@ -2563,7 +2564,7 @@ def effects_flows(t: Flows) -> list:
     # M7 C7.3b: a particle block's.
     of_block = lambda ctx: {"effectId": ctx["fx"], "blockId": ctx["blk"], "name": "D44 New"}  # noqa: E731
     saved_block = lambda b, a, ctx: one_more(b, a, ctx) and any(  # noqa: E731
-        v[0] == "D44 New" and '"snow"' in v[1] for v in a.values())
+        v[0] == "D44 New" and json.loads(v[1]).get("particleType") == ctx["type"] for v in a.values())
     prompt_row(*save, from_button, "D44 New", of_block, saved_block, "submit", "OK", suffix="from a particle block", start=block_base)
     long_name = "D44 " + "x" * 60
     refused_row(*save, from_button, long_name, lambda ctx: {"effectId": ctx["fx"], "name": long_name})

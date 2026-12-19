@@ -11,7 +11,7 @@ shows the right picture whatever it kept):
   way: the revisions are below the ones the view has shown.
 - `same steps`: changed, saved as B, A opened again, changed in the same steps with other values: the same drawing id, at the
   same revision of it and of the project.
-- `particles, same steps` (Camera and Drawing view; M7 C7.3b): the same with a particle effect that A has: another seed and more
+- `particles, same steps` (the Camera view, the one that draws particles: the Drawing view shows one drawing; M7 C7.3b): the same with a particle effect that A has: another seed and more
   particles, B saved, A opened again, a third seed in the same steps: the same block, at the same revision of it.
 - `new project`: a new project in place of A, with shapes of its own.
 - `checkpoint`: changed, a checkpoint made before the change restored.
@@ -63,7 +63,7 @@ from mcp.types import ListRootsResult, Root  # noqa: E402
 CAMERA = "cameraView"
 VIEWS = (CAMERA, "drawingView", "topView", "sideView")
 CASES = ("reopened", "reopened with effects", "same steps", "particles, same steps", "new project", "checkpoint", "held stroke", "held stroke, saved")
-#: The views a drawing tool draws in, which show particles too.
+#: The views a drawing tool draws in.
 STROKES = (CAMERA, "drawingView")
 #: Inside a sprite, against the final renderer (scripts/c73b-particle-views.py `INSIDE` and one).
 PARTICLES = 4
@@ -374,10 +374,14 @@ async def session_run(endpoint: str, token: str, run, out: Path, work: Path, bac
         await save("A")
         # A with a particle effect, for its own case.
         made["snow"] = (await res("fx.create", {"type": "natureParticles", "name": "Snow", "startFrame": 1, "duration": 24}))["effectIds"][0]
+        # Snow that has fallen for 60 frames: a new block's rain from frame 1 has not reached the frame at FRAME.
+        first = (await res("fx.block.get", {"effectId": made["snow"], "frame": 1}))["id"]
+        await res("fx.block.type.set", {"blockId": first, "type": "snow"})
+        await res("fx.block.set", {"blockId": first, "values": {"simulationStart": -60}})
         await save("Snow")
         for view in view_ids:
             for label in cases:
-                if label.startswith(("held stroke", "particles")) and view not in STROKES:
+                if (label.startswith("held stroke") and view not in STROKES) or (label.startswith("particles") and view != CAMERA):
                     continue
                 try:
                     await case(view, label)
@@ -437,7 +441,7 @@ def main() -> int:
             while isinstance(ex, BaseExceptionGroup):
                 ex = ex.exceptions[0]
             run.check(False, f"the {backend} session ran", repr(ex))
-    want = len(picked["--backend"]) * sum(1 for v in picked["--view"] for c in picked["--case"] if not c.startswith("held stroke") or v in STROKES)
+    want = len(picked["--backend"]) * sum(1 for v in picked["--view"] for c in picked["--case"] if (not c.startswith("held stroke") or v in STROKES) and (not c.startswith("particles") or v == CAMERA))
     run.check(len(rows) == want, f"{want} rows ran", len(rows))
     manifest = {"kind": "toontown.c72b.reopen-views", "platform": sys.platform, "backends": picked["--backend"],
                 "seconds": round(time.monotonic() - started, 1), "rows": len(rows), "failures": run.failures}

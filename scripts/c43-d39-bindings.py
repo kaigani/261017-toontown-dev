@@ -10096,7 +10096,7 @@ PARTICLE_FIELDS = (
     ("lifetimeFrames", "48", 48, "513", 100, (-1, 240, 0.7)), ("areaWidth", "500", 500, "2000", 1600, (0, 1999, 0.4)),
     ("areaHeight", "500", 500, "2000", 1200, (0, 1999, 0.3)), ("areaDepth", "900", 900, "2000", 600, (0, 1999, 0.6)),
     ("floorLevel", "300", 300, "2000", 170, (0, 1999, 0.4)), ("firstFrame", "3", 3, "30", 1, None),
-    ("duration", "12", 12, "0", 24, None), ("simulationStart", "-40", -40, "5", -19, (-998, 1, 0.5)),
+    ("duration", "12", 12, "0", 24, None), ("simulationStart", "-40", -40, "5", 1, (-998, 1, 0.5)),
 )
 
 
@@ -10385,7 +10385,10 @@ def particle_rows(h) -> list:
 
     rows.append({**base, "name": "Timeline › the line between two blocks (drag)", "spec": f"{spec_line('fx.block.set')}; 06 §3.8.2",
                  "action": ("none",), "custom": line_dragged, "setup": on_timeline(splits=(9,)), "osOnly": True,
-                 "expect": ("fx.block.set", {}), "undoOf": "fx.block.set", "sentMatch": lambda sent, b: bool(sent),
+                 "expect": ("fx.block.set", {}), "undoOf": "fx.block.set",
+                 # The release commits through the Timeline's gesture channel (`timing_gesture`), as every drag on the bar: no
+                 # command goes by the page's IPC. Its undo step names it; the three-way row compares its plan with fx.block.set.
+                 "sentMatch": lambda sent, b: sent == [],
                  "mcpReason": "a drag on the Timeline is the person's; an agent sets the block's first frame with fx.block.set",
                  "effect": lambda b, a, k: spans(b) == [(1, 8), (9, 24)] and spans(a) == [(1, 12), (13, 24)]})
 
@@ -10395,17 +10398,25 @@ def particle_rows(h) -> list:
         await cmd("window.panel.set", {"panelId": "cameraView", "visible": True, "floating": False, "focus": True})
         await cmd("view.active.set", {"viewId": "cameraView"})
         await cmd("view.transform.reset", {"viewId": "cameraView"})
-        await cmd("tool.active.set", {"toolId": "select"})
+        await cmd("anim.tool.set", {"tool": "transform"})
         await cmd("app.context.set", {"elementId": h.bob, "frame": 24})
         await cmd("edit.selection.set", {"context": "staging", "ids": []})
         await asyncio.sleep(2.0)
 
     async def staged():
         return {"ids": (await cmd("edit.selection.get", {"context": "staging"})).get("ids") or []}
-    rows.append({**base, "name": "Camera view › a click on a particle selects its effect", "spec": "06 line 594; design note 7 §4.4",
-                 "action": ("none",), "custom": h.clicked("cameraView.canvas"), "setup": fog_seen, "state": staged, "osOnly": True,
-                 "expect": ("element.select", {}), "sentMatch": lambda sent, b: bool(sent), "label": None, "strict": False,
-                 "mcpReason": "a click on the canvas is the person's; an agent asks fx.hitTest.run and selects the element",
+    async def in_the_fog():
+        # View pixels well inside the frame, which fog fills at frame 24.
+        return [(240, 160), (240, 160)]
+    # The element tool's click picks (05 §3.5); the Select tool's click selects drawing objects and nothing else.
+    rows.append({**base, "name": "Camera view › a click on a particle selects its effect", "spec": "06 line 594; 05 §3.5; design note 7 §4.4",
+                 "action": ("gesture", "cameraView", "transform", in_the_fog, []), "setup": fog_seen, "state": staged,
+                 "expect": ("element.select", {}), "label": None,
+                 # A pick sends three commands (as a bone tool's click, F-138 item 2).
+                 "sentMatch": lambda sent, b: [(c.get("command"), c.get("params")) for c in sent] == [
+                     ("element.select", {"elementIds": [ctx["fx"]], "mode": "replace"}),
+                     ("element.current.set", {"elementId": ctx["fx"]}),
+                     ("edit.selection.set", {"context": "staging", "ids": [ctx["fx"]], "mode": "replace"})],
                  "effect": lambda b, a, k: b["ids"] == [] and a["ids"] == [ctx["fx"]]})
 
     # ----- the Effect preview panel (06 §5.2; design note 7 §8), in both forms -----------------------------------------
