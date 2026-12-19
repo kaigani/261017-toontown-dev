@@ -439,9 +439,9 @@ COVERAGE: dict[str, dict] = {
     **{f"timeline.rowMenu.timeline.row.{i}": {"reason": f"{c} arrives with a later checkpoint (registered, not "
                                                          "implemented): the item is disabled with that reason"}
        for i, c in (("importImage", "import.file.run"), ("importArtwork", "import.file.run"),
-                    ("importSound", "sound.import"), ("importMovie", "import.movie.run"),
-                    ("editSound", "sound.editor.open"))},
+                    ("importSound", "sound.import"), ("importMovie", "import.movie.run"))},
     # M8 C8.1b (C81B): the sound items whose command C8.1a implemented.
+    "timeline.rowMenu.timeline.row.editSound": {"reason": C81B},
     **{f"timeline.cellMenu.timeline.cell.{i}": {"reason": C81B} for i in ("editSound", "splitSound")},
     **{f"timeline.rulerMenu.timeline.ruler.{i}": {"reason": C81B} for i in ("soundPlayback", "soundScrubbing")},
     **{c: {"d44": names} for c, names in TL_DIALOG_ITEMS.items()},
