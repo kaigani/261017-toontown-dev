@@ -2,12 +2,11 @@
 
 Branch `m7-colour-effects` off `main` at `53a37b3a` (the M6 merge, tag `m6`). Builder: Claude Opus 5.5. One plan for the
 whole milestone, with its ruling ledger: `reviews/M7-C7.1-plan.md` (C7.1 in detail, C7.2 and C7.3 in outline; rulings
-G-1 to G-62). Design notes: `reviews/M7-design-*.md` (seven).
+G-1 to G-68). Design notes: `reviews/M7-design-*.md` (seven).
 
-**Draft (ruling G-62).** Written during C7.3b's first round of review. What waits on a review's result or on CI is
-marked **waits**: C7.3b's closure, the first full green CI run after the sign-in (which closes C7.1b, C7.2a, C7.2b and
-C7.3a), the long jobs' durations of §7 and the merge itself. Every other section is complete as of C7.3b's handoff
-(`420e37d6`). The tables of §6 and §8 have been kept since the first C7.1a run.
+**Complete but for CI (ruling G-68).** Drafted during C7.3b's first round (G-62) and finished at its closure. What waits on
+CI is marked **waits**: the first full green CI run after the sign-in (which closes C7.1b to C7.3b), the long jobs'
+durations of §7, and the merge to `main` with its tag. The tables of §6 and §8 have been kept since the first C7.1a run.
 
 ## 1. Checkpoints and closures
 
@@ -18,9 +17,9 @@ C7.3a), the long jobs' durations of §7 and the merge itself. Every other sectio
 | C7.2a | kernel: the render pipeline (effect scopes, Colour Transform, Flatten, Clipping and masks, Drop Shadow, Blur, the line blur, Shake), the 38 commands and events of C7.2 | **passes on the same condition (G-42, G-44):** round 1 static nine findings and one (G-35), headless (G-36); round 2 (G-40). `draw.feather.apply` stays `NotImplemented` with its owner (G-3). **Waits** |
 | C7.2b | window: the Effect tools, an effect's page with its keyframes and presets, the parameter rows in the Timeline, the shadow's handles, the renderer options, Effects in Views and the fallback picture | **closed on the same condition (G-54):** round 1 static five P2 (G-46), live P1 1, P2 9, P3 1 (G-47); round 2 static three P2 (G-51), live (G-52); the closure fixes read without finding (G-53). **Waits** |
 | C7.3a | kernel: the twelve particle types and their presets and sprite sets, blocks, the preview jobs, the 23 commands and events of C7.3 | **closed on the same condition (G-60):** the contact sheets looked at (G-55); round 1 static P1 1, P2 5 (G-56), headless six findings (G-57); round 2 P2 2 (G-59); the closure read without finding (G-60). If the Windows `check` job passes its limit, `c73a_r2_fixes` and `c73a_r2_rest` move to `check properties` without asking (G-60) |
-| C7.3b | window: the particles in the views on both back ends, a block's page, the blocks on the Timeline's bar, the Effect preview panel | **in review (G-62):** handoff `420e37d6`, not pushed, no CI run (the sign-in is lost); round 1 live and static run from it. **Waits** |
+| C7.3b | window: the particles in the views on both back ends, a block's page, the blocks on the Timeline's bar, the Effect preview panel | **passes on two conditions (G-68):** handoff `420e37d6` (G-62); round 1 static four P2 and one observation (G-63), live two P2 (G-64); round 2 static P2 1, P3 1 (G-66), live two P2 (G-67); the closure read G-67's diff whole and found one P3, fixed without a new round (G-68 item 1). The condition: the first full green CI run after the sign-in. Commits stay local until then (the sign-in is lost). **Waits** |
 
-The first full green CI run after the sign-in judges C7.1b, C7.2a, C7.2b and C7.3a together (G-44, G-54, G-60). CI grew
+The first full green CI run after the sign-in judges C7.1b, C7.2a, C7.2b, C7.3a and C7.3b together (G-44, G-54, G-60, G-68). CI grew
 from 42 jobs (M6) to 44: `colour gui` on both systems (G-4), from the push that added it.
 
 ## 2. What M7 delivered
@@ -161,7 +160,7 @@ file was changed for it.
 | A link retargeted between an agent's roots check and the read (by a program that can write in the root) reads outside the roots. | G-16 | none |
 | Open for the user, with the interim built: SI-251 to SI-254, SI-256, SI-262 to SI-264. | G-26 | none |
 | A drawing's thumbnail in the Exposure Sheet shows each palette's first style, and a style change or a swatch edit does not renew it until the drawing changes. | G-27 item 2 | design note 1 §8.1 |
-| The GPU timer of `scripts/c72b-window-measure.py` spans the wait for the display's next frame on this workstation as it is now (a 60 Hz display, most of the GPU's memory held by another program): every scope reads 15 to 18.6 ms at p95, the C7.2b head as much as C7.3b's. The redraws still come every 16.9 ms. | none (found at C7.3b's handoff) | Blur 18.6 / 18.0 ms (C7.3b), 17.9 / 18.4 ms (C7.2b's head), against 16.7; C7.2b measured 5.9 |
+| The GPU timer of `scripts/c72b-window-measure.py` (WebGL2, a scene without particles) spans the wait for the display's next frame on this workstation: a 60 Hz display (16.7 ms), and another program holding 22.3 of the GPU's 24.5 GB (left alone; the GPU otherwise idle, 0 % in use). Every scope's p50 is that wait (14.4 to 16.7 ms) where C7.2b measured 0.8 to 5.9, and the C7.2b head reads the same as C7.3b's: the change is the machine, not the code. Blur's p95 is over 16.7 on both heads; the other scopes are under it. Redraws still come every 16.9 ms at p95. Measured again at C7.3b's closure (G-68 item 2), both heads the same hour, pinned both ways | G-68 item 2; an M11 item (§8a) | p95 ms, performance / efficiency cores. C7.3b's head (`6e318228`, with G-68's store fix): Blur 18.0 / 17.4, nested 17.2 / 17.7, Flatten 16.4 / 14.9, clip 16.5 / 14.8, shadow 16.4 / 14.9, line blur 16.5 / 14.8, colour 0.54 / 0.54. C7.2b's head (`f07712a8`): Blur 19.1 / 19.0, nested 18.6 / 18.5, Flatten 16.4 / 14.9, clip 16.5 / 15.1, shadow 16.4 / 14.9, line blur 16.4 / 15.1, colour 0.54 / 0.54. Bounds 16.7 a scope, 33 nested. `reviews/evidence/M7-C7.3b/g68/plain-*.json`; C7.3b's handoff measured Blur 18.6 / 18.0 and the C7.2b head 17.9 / 18.4 |
 
 ## 8a. Items for M11
 
@@ -180,6 +179,7 @@ file was changed for it.
 | The kernel's scene answers past M6's 20 ms bound on the efficiency cores (after a commit 21.0 / 29.3 ms, a displayed peg's key 23.4 / 26.3 ms, a new frame 22.5 / 27.4 ms, Top / Camera view, p95) | G-45 item 2 | `c61_budgets`, the plan's largest scene |
 | A large answer to the page (a 54 MB sprite sheet) holds back the host's other messages while it is carried: the playback's frame notices stopped 334 to 392 ms on a cold first run. The host's transfer of large answers, and the next block's artwork fetched ahead in playback (deferred by G-64 item 3) | G-64 item 3 | `scripts/c73b-cold-playback.py`, case `fog` |
 | A soft sprite sheet asked finer than its sprites' own pixels (step 1, 1.41 texels a pixel, 2,904 x 3,496) for a fog particle near the camera: a soft sheet capped at its sprites' size would be about half | G-64 item 3 (observation, for a ruling) | the same, its `sheet` headers |
+| The GPU timer of a redraw: a timer that waits for nothing (the query now spans the display's wait), then Blur's GPU time against its 16.7 ms on a quiet machine. Both heads read over on this workstation as it is (§8). | G-68 item 2 | `scripts/c72b-window-measure.py`, the C7.2b scene; `reviews/evidence/M7-C7.3b/g68/` |
 
 ## 8b. Items for M9
 
@@ -202,8 +202,11 @@ checks and leaves to a person what only a person can judge.
 
 **The macOS checks owed.** CI plays the D-39 rows in their MCP form only; the OS form (real input) ran on the Windows
 workstation. A person's run of the first four scripts on macOS is M7's only real-input check there. About an hour and
-three quarters in all, with the colour scripts on both systems. **Waits:** C7.3b's round may add lines.
+three quarters in all, with the colour scripts on both systems. C7.3b's rounds added no lines: their checks are D-39 rows
+and the layout check's rows, which run here and on CI.
 
 ## 10. Merged
 
-**Waits** for C7.3b's closure and the first full green CI run after the sign-in.
+C7.3b closed (G-68). `m7-c73b` is merged into `m7-colour-effects` locally by fast-forward (G-68 item 3): its head is the
+commit that records G-68. **Waits:** the push after the sign-in, the first full green CI run, then the merge to `main` and
+the tag `m7`; neither is made before CI is green.

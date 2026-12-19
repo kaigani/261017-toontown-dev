@@ -194,6 +194,9 @@ export class ParticleStore {
   private readonly notNow = new Set<string>();
   /** Pictures the device or the kernel could not give: from which step on, or null when no smaller ones are tried. */
   private readonly noSheet = new Map<string, number | null>();
+  /** Of those, the ones not taken because they did not fit the room: the part each artwork had then. When its part grows
+   *  past that, the entry goes and its pictures are asked again (ruling G-68 item 1). */
+  private readonly roomless = new Map<string, number>();
   /** The last places of a block that were there, by `standsFor`. */
   private readonly last = new Map<string, ParticlesShown>();
   private asked: Of | null = null;
@@ -462,6 +465,7 @@ export class ParticleStore {
     this.far.clear();
     this.notNow.clear();
     this.noSheet.clear();
+    this.roomless.clear();
     this.last.clear();
     this.askedSheets.clear();
     this.asked = null;
@@ -550,6 +554,15 @@ export class ParticleStore {
   private pump(): void {
     const { host, wanted: of } = this;
     if (!of || !host.canvasParticles || !host.canvasSprites) return;
+    // A picture not taken for the room is asked again once its part has grown past the part it had then.
+    if (this.roomless.size > 0) {
+      const share = this.share();
+      for (const [sprites, part] of this.roomless)
+        if (share > part) {
+          this.roomless.delete(sprites);
+          this.noSheet.delete(sprites);
+        }
+    }
     const { generation } = of;
     const opening = of.scene.opening ?? 0n;
     const turn = this.turn;
@@ -621,6 +634,7 @@ export class ParticleStore {
           this.pictured(item);
         } catch (e) {
           this.noSheet.set(item.sprites, null);
+          this.roomless.delete(item.sprites);
           this.fail('sprites', e);
         }
         return true;
@@ -629,6 +643,7 @@ export class ParticleStore {
         if (step === undefined) return false;
         this.dropSheet(item.sprites);
         this.noSheet.set(item.sprites, step);
+        this.roomless.delete(item.sprites);
         return true;
       }
       case 'refused':
@@ -657,6 +672,7 @@ export class ParticleStore {
       if (draws.some((d) => d.sprites === sprites)) this.stale();
     } else {
       this.noSheet.set(sprites, large ? (ask?.step ?? 0) : null);
+      this.roomless.delete(sprites);
       if (!large) this.fail('sprites', error);
     }
   }
@@ -692,6 +708,7 @@ export class ParticleStore {
     if (!this.makeRoom(sheetBytes(s), item.sprites)) {
       this.dropSheet(item.sprites);
       this.noSheet.set(item.sprites, step);
+      this.roomless.set(item.sprites, this.share());
       return;
     }
     this.sheets.set(item.sprites, {
@@ -702,6 +719,7 @@ export class ParticleStore {
       shownAt: this.now(),
     });
     this.noSheet.delete(item.sprites);
+    this.roomless.delete(item.sprites);
     const turn = this.turn;
     const room = (fits: boolean) => {
       if (!fits) this.take(turn, { kind: 'noRoom', sprites: item.sprites });

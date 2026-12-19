@@ -590,6 +590,53 @@ describe('the bound the pictures share with the scopes (design note 7 §4.2; rul
     expect((await play(r, all)).asked).toBe(0);
   });
 
+  it('a sheet not taken for the room is asked again once its part grows, and the artwork leaves the fallback (ruling G-68 item 1)', async () => {
+    const r = rig();
+    const small = 40 * 1024 * 1024;
+    const all = sceneOf(artworks(0, 20));
+    r.store.want(all, 5n);
+    r.store.show(all, 5n);
+    r.store.trim(small);
+    r.kernel
+      .take('places')
+      .resolve(
+        placesOf(Object.fromEntries(artworks(0, 20).map((a) => [hex(a.stamp), [[4, 160, 90]] as At[]]))),
+      );
+    await r.settle();
+    // Twenty parts of 2 MB: the first artwork's answer comes larger than the room (44 MB), the others within their part.
+    for (let n = 0; n < 200 && r.kernel.asked.length > 0; n++) {
+      const a = r.kernel.take('sheet');
+      const sprites = a.stamps[0] ?? '';
+      let step = a.step;
+      while (sprites !== hex(500) && levels(sideAt(step)) > a.mostBytes && step > -20) step--;
+      a.resolve(
+        sheetOf(
+          sprites,
+          sprites === hex(500) ? WANTED : step,
+          false,
+          sideAt(sprites === hex(500) ? WANTED : step),
+        ),
+      );
+      r.store.trim(small);
+      await r.settle();
+    }
+    expect([r.device.sheets.has(hex(500)), r.store.over(all)]).toEqual([false, 'sprites']);
+    // Nineteen go: the one left has the whole room, and its pictures are asked again within it.
+    const one = sceneOf(artworks(0, 1));
+    r.store.want(one, 5n);
+    r.store.show(one, 5n);
+    r.store.trim(small);
+    await r.settle();
+    const again = r.kernel.take('sheet');
+    expect(again.stamps).toEqual([hex(500)]);
+    let step = again.step;
+    while (levels(sideAt(step)) > again.mostBytes) step--;
+    again.resolve(sheetOf(hex(500), step, false, sideAt(step)));
+    r.store.trim(small);
+    await r.settle();
+    expect([r.device.sheets.has(hex(500)), r.store.over(one)]).toEqual([true, null]);
+  });
+
   it('where their parts are too coarse to draw, the view falls back for memory and keeps within the bound, steadily', async () => {
     const r = rig();
     const all = sceneOf(artworks(0, 20));
