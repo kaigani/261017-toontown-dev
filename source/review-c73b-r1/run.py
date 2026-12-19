@@ -17,6 +17,11 @@ def reach(t,ident):
         L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120 if r['y']>100 else 120),0);time.sleep(.08)
     raise RuntimeError('physical wheel could not reveal '+ident)
 
+def float_page(panel):
+    import urllib.request,threading
+    at=next(p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9237/json')) if p.get('type')=='page' and 'panel='+panel in p.get('url',''))
+    page=D.Cdp.__new__(D.Cdp);page.lock,page.answers,page.waiting,page.n,page.calls,page.bodies=threading.Lock(),{},{},0,[],set();page.ws=D.WebSocket(at['webSocketDebuggerUrl']);page.reader=threading.Thread(target=page._read,daemon=True);page.reader.start();return page
+
 async def shot(t,label,id=None):
     import base64,io
     from PIL import Image
@@ -52,7 +57,7 @@ async def fixture(t):
     for b,ty in zip(blocks,('snow','rain','fog')):await c('fx.block.type.set',{'blockId':b['id'],'type':ty})
     action=(await c('fx.block.get',{'effectId':ids['Action'],'frame':49}))['id']
     await c('fx.preset.apply',{'presetId':'builtin.explosion.fireworks.normal','effectId':ids['Action'],'blockId':action})
-    layout={'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['properties'],'current':'properties','size':330}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'effectTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
+    layout={'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['properties'],'current':'properties','size':330}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'effectTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':['playStop']},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
     await c('workspace.layout.set',{'layout':layout});await c('view.active.set',{'viewId':'cameraView'})
     await c('app.context.set',{'elementId':ids['Nature'],'frame':24});await asyncio.sleep(1)
     t.click('properties.page.element')
@@ -65,9 +70,11 @@ async def main(n):
     work=RUNTIME/f'step{n:02}';work.mkdir(parents=True,exist_ok=True);user=work/'user';(user/'Settings').mkdir(parents=True,exist_ok=True)
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':False}}
     (user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8',newline='\n')
-    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237';os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
+    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n==116 else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
     (work/'discovery.json').unlink(missing_ok=True)
-    proc=subprocess.Popen([str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-backend','webgl2'],stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
+    args=[str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-backend','webgl2']
+    if n==11:args.append('--canvas-metrics')
+    proc=subprocess.Popen(args,stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
     e.APP_PID['pid']=proc.pid;t=None
     try:
         disc=e.wait_discovery(work/'discovery.json',proc)

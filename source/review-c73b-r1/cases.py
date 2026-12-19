@@ -1,5 +1,5 @@
 import asyncio,time,json,io
-from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position
+from run import L,D,ROOT,RUNTIME,OUT,reach,shot,position,float_page
 
 async def run(t,n):
     t.rec('controls',t.tree('properties.effect'))
@@ -104,6 +104,15 @@ async def run(t,n):
         r=t.rect('cameraView.canvas');p=await position(t);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.6,r['y']+r['height']*.55]);t.check('sprite drawing stroke committed',await position(t)==p+1)
         for el in made:await t.c('element.parent.remove',{'elementIds':[el]})
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);reach(t,'properties.effect.spriteSetId');t.check('set enabled after detach',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
+    elif n in (305,405):
+        fx=t.ids['Nature'];await t.c('fx.params.set',{'effectId':fx,'frame':24,'values':{'intensity':800 if n==305 else 100}});await asyncio.sleep(.8)
+        t.js('window.__reviewKeys=[];for(let k of ["keydown","keyup"])document.addEventListener(k,e=>window.__reviewKeys.push({type:e.type,key:e.key,code:e.code,target:e.target.dataset.ttId}),true);true')
+        ident='properties.effect.intensity.slider';reach(t,ident);r=t.rect(ident);p=await position(t);t.page.calls.clear()
+        a=[r['right']-8,r['y']+r['height']/2];b=[r['x']+r['width']*.3,a[1]];t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1])
+        t.rec('heldFocus',t.js('({id:document.activeElement.dataset.ttId,tag:document.activeElement.tagName})'));t.rec('heldValue',t.js(t.q(ident)+'.value'));t.rec('historyBefore',p)
+        L.key(0x1b,h=t.handle);await asyncio.sleep(.2);t.rec('escapedValue',t.js(t.q(ident)+'.value'));L.button(False,h=t.handle);await asyncio.sleep(.6)
+        t.rec('after',await t.c('fx.params.get',{'effectId':fx,'frame':24}));t.rec('historyAfter',await position(t));t.rec('keys',t.js('window.__reviewKeys'));t.rec('calls',[x for x in t.page.calls if x.get('command') in ('fx.params.set','fx.block.set')]);await shot(t,'escape')
     elif n in (5,105,205):
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];prefix='properties.effect.'
         await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'});await asyncio.sleep(.5)
@@ -228,6 +237,41 @@ async def run(t,n):
         t.click('properties.effect.key');await asyncio.sleep(.4)
         t.rec('removed',await t.c('fx.keyframe.list',{'effectId':t.ids['Nature']}))
         await shot(t,'keys')
+    elif n==10:
+        fx=t.ids['Nature'];bid=t.blocks[0]['id']
+        await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False})
+        await t.c('fx.block.set',{'blockId':bid,'values':{'duration':96,'simulationStart':-998,'maxParticles':3000,'lifetimeFrames':-1}})
+        await t.c('fx.params.set',{'effectId':fx,'frame':24,'values':{'intensity':999}})
+        p=await position(t);await t.c('timeline.currentFrame.set',{'frame':96})
+        samples=[]
+        for _ in range(15):
+            samples.append(t.js('({time:performance.now(),notice:document.querySelector(".particle-notice")?.textContent,canvas:JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)})'));await asyncio.sleep(.02)
+        t.rec('waitingSamples',samples);t.rec('jobs',await t.c('job.list',{'all':True}));t.check('view simulation no undo',await position(t)==p)
+        for enabled in (False,True):await t.c('fx.allEffects.set',{'enabled':enabled});await asyncio.sleep(.3)
+        await shot(t,'waiting')
+    elif n==11:
+        import os,numpy as np
+        t.rec('machine',os.environ.get('COMPUTERNAME'))
+        t.js('window.__reviewFrames=[];new MutationObserver(()=>{let v=JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue);window.__reviewFrames.push([performance.now(),v.particles,v.frame,v.timing]);}).observe('+t.q('cameraView.canvas')+',{attributes:true,attributeFilter:["data-tt-value"]});true')
+        runs=[]
+        for label,start,end,pre in [('whole',1,96,False),('boundary',28,38,False),('preroll',28,38,True)]:
+            if pre:await t.c('fx.block.set',{'blockId':t.blocks[1]['id'],'values':{'simulationStart':-200}})
+            await t.c('playback.range.set',{'start':start,'end':end});await t.c('playback.loop.set',{'enabled':label!='whole'});await t.c('timeline.currentFrame.set',{'frame':start});await asyncio.sleep(.6)
+            t.js('window.__reviewFrames=[];true');before=t.js(t.q('properties.effect.block.place')+'.textContent');t.click('mainToolbar.playStop');await asyncio.sleep(4.5 if label=='whole' else 2)
+            during=t.js(t.q('properties.effect.block.place')+'.textContent');state=await t.c('playback.state.get',{})
+            if state.get('playing'):t.click('mainToolbar.playStop')
+            samples=t.js('window.__reviewFrames');times=[samples[i][0]-samples[i-1][0] for i in range(1,len(samples))]
+            runs.append({'case':label,'samples':samples,'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
+            t.check(label+' Properties stays still',before==during)
+        t.rec('playbackRuns',runs);await shot(t,'playback')
+    elif n==12:
+        fx=t.ids['Nature'];peg=(await t.c('element.create',{'type':'peg','name':'Particle Peg'}))['elementIds'][0];await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg})
+        for blur in (False,True):
+            if blur:await t.c('fx.create',{'type':'blur','childIds':[t.ids['Bob'],peg],'startFrame':1,'duration':96,'params':{'radius':8}})
+            await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await t.c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.5)
+            r=t.rect('cameraView.canvas');p=await position(t);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.5,r['y']+r['height']*.5]);t.check('Bob stroke '+str(blur),await position(t)==p+1)
+            await t.c('tool.active.set',{'toolId':'transform'});await asyncio.sleep(.4);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.43,r['y']+r['height']*.43]);t.rec('transform'+str(blur),await t.c('edit.history.get',{'limit':3}))
+        await shot(t,'working')
     elif n==13:
         await t.c('fx.preview.open',{});await asyncio.sleep(.7)
         t.rec('empty',t.tree('effectPreview'))
@@ -253,6 +297,20 @@ async def run(t,n):
         t.check('agent size reaches page',t.js(t.q('effectPreview.size')+'.value')=='quarter')
         t.check('agent follow reaches page',not t.js(t.q('effectPreview.follow')+'.checked'))
         await shot(t,'preview')
+    elif n==14:
+        first=RUNTIME/'baseline.animpkg';second=RUNTIME/'second.animpkg'
+        for bid,ty in zip([b['id'] for b in t.blocks],('hail','cloud','eruption')):await t.c('fx.block.type.set',{'blockId':bid,'type':ty})
+        await t.c('project.saveAs',{'path':str(second),'onExists':'overwrite'})
+        for situation in ('visible','waiting','rendering'):
+            await t.c('project.open',{'path':str(first),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24})
+            if situation=='waiting':await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'simulationStart':-998,'maxParticles':3000}})
+            if situation=='rendering':
+                await t.c('fx.preview.open',{});await t.c('fx.preview.options.set',{'defaultRange':'playbackRange','size':'full'})
+                await L.e.run_cmd(t.t.s,'fx.preview.render',{'startFrame':1,'endFrame':96,'size':'full'})
+            await t.c('project.open',{'path':str(second),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.8)
+            block=await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':24});t.check(situation+' shows second type',block['type']=='hail');t.rec(situation,{'page':t.tree('properties.effect.block'),'types':t.tree('properties.effect.type.'),'preview':t.tree('effectPreview'),'canvas':t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)')})
+        await shot(t,'second');t.rec('restartAnswer',t.js('window.__TAURI_INTERNALS__.invoke("restart_engine",{})'));await asyncio.sleep(2)
+        t.rec('afterRestart',{'page':t.tree('properties.effect'),'preview':t.tree('effectPreview'),'body':t.js('document.body.innerText.slice(-1500)')});await shot(t,'restart')
     elif n==15:
         import zipfile
         src=RUNTIME/'baseline.animpkg';dst=RUNTIME/'unknown.animpkg';changed=[]
@@ -283,10 +341,34 @@ async def run(t,n):
         L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
         await t.c('project.save',{});await t.c('project.open',{'path':str(dst),'onUnsaved':'discard'})
         t.check('save reopen preserves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='aurora')
-    elif n==16:
+    elif n in (16,116):
         await t.c('fx.preview.open',{});await asyncio.sleep(.5)
         for width in (330,160):
             for panel in ('properties','effectPreview'):
-                await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':True,'width':width,'height':900});await asyncio.sleep(.7)
+                ratio=t.js('devicePixelRatio');saved=t.page,t.handle
+                await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':True,'geometry':{'x':120,'y':120,'width':round(width*ratio),'height':round(900*ratio)}});await asyncio.sleep(.8)
+                t.page=float_page(panel);t.handle=D.u32.GetForegroundWindow()
+                if t.handle==t.mainhandle:raise RuntimeError('floating panel did not become foreground')
+                if panel=='properties':t.click('properties.page.element')
                 t.rec(panel+str(width),t.tree(panel))
                 await shot(t,panel+str(width))
+                t.rec(panel+str(width)+'overflow',t.js('({innerWidth,body:document.body.scrollWidth,panel:document.querySelector('+json.dumps('[data-tt-id="'+panel+'"]')+').scrollWidth,dpr:devicePixelRatio})'))
+                t.page,t.handle=saved;await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':False});await asyncio.sleep(.5)
+    elif n==17:
+        for kind in ('colourTransform','dropShadow','blur','shake'):
+            fx=(await t.c('fx.create',{'type':kind,'startFrame':1,'duration':96,'childIds':[t.ids['Bob']]}))['effectIds'][0]
+            await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.6)
+            sliders=[r for r in t.tree('properties.effect') if r['id'].endswith('.slider') and not r.get('disabled')]
+            if not sliders:raise RuntimeError('no enabled slider on '+kind)
+            ident=sliders[0]['id'];reach(t,ident);r=t.rect(ident);p=await position(t);t.drag([r['x']+r['width']*.3,r['y']+r['height']/2],[r['x']+r['width']*.6,r['y']+r['height']/2]);t.check(kind+' slider one step',await position(t)==p+1)
+            t.rec(kind,t.tree('properties.effect'))
+        for i in range(20):await t.c('element.rename',{'elementId':t.ids['Bob'],'name':'Bob '+str(i)})
+        p=await position(t)
+        for _ in range(20):L.key(0x5a,0x11,h=t.handle,pause=.05)
+        t.check('twenty undo',await position(t)==p-20)
+        for _ in range(20):L.key(0x59,0x11,h=t.handle,pause=.05)
+        t.check('twenty redo',await position(t)==p)
+        await t.c('project.save',{});before=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}))
+        await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(.8)
+        after=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.check('reopen same picture',before==after)
+        t.click('effectTools.allEffects');await asyncio.sleep(.5);t.rec('effectsOff',await t.c('fx.allEffects.get',{}));t.click('effectTools.allEffects');await asyncio.sleep(.5);t.rec('effectsOn',await t.c('fx.allEffects.get',{}));await shot(t,'neighbours')
