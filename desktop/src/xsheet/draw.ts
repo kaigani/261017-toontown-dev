@@ -33,6 +33,8 @@ export interface GridModel {
   readonly locked?: ReadonlySet<string>;
   /** A gesture in progress (until its release is drawn, D-53). */
   readonly preview?: SheetPreview | null;
+  /** The elements' marker colours (the headers' facts), by element id: a sound clip's band is drawn in its element's. */
+  readonly markers?: ReadonlyMap<string, string>;
 }
 
 /** A context that can draw images (a canvas's; the recording context of the tests may leave it out). */
@@ -59,7 +61,38 @@ const GREY = {
   note: 'rgba(255, 200, 60, 0.95)',
   lock: 'rgba(230, 120, 120, 0.95)',
   preview: 'rgba(255, 255, 255, 0.9)',
+  sound: 'rgba(120, 190, 150, 1)',
 };
+
+/** A sound clip's band opacity over its element's marker colour. */
+const BAND_ALPHA = 0.45;
+
+/**
+ * A sound column's cell on a clip (07 §7.1; M8 design note 5 section 4): a band in the element's colour, the file name
+ * in the clip's first cell and a stop mark under its last. The rotated waveform comes with the audio engine (note 1).
+ */
+function drawClipCell(
+  ctx: Ctx2D,
+  col: SheetColumn,
+  f: number,
+  at: { readonly left: number; readonly y: number; readonly width: number; readonly rh: number },
+  colour: string,
+): void {
+  const c = col.clips.find((x) => f >= x.from && f <= x.to);
+  if (!c) return;
+  ctx.globalAlpha = BAND_ALPHA;
+  ctx.fillStyle = colour;
+  ctx.fillRect(at.left + 2, at.y, at.width - 5, at.rh);
+  ctx.globalAlpha = 1;
+  if (f === c.from && c.continues !== 'before' && c.continues !== 'both') {
+    ctx.fillStyle = GREY.text;
+    ctx.fillText(c.file, at.left + 4, at.y + at.rh / 2);
+  }
+  if (f === c.to && c.continues !== 'after' && c.continues !== 'both') {
+    ctx.fillStyle = GREY.text;
+    ctx.fillRect(at.left + 2, at.y + at.rh - 3, at.width - 5, 2);
+  }
+}
 
 /** The left edge (scrolled) of the column before which a header drop lands. */
 function dropX(boxes: readonly ColumnBox[], index: number, scrollLeft: number): number {
@@ -125,7 +158,7 @@ export function gridWindow(m: GridModel, g: GridGeometry): SheetWindow {
 
 /**
  * Draws the grid: background, the cells in view (label at a run's first frame, a hold line or the repeated name below
- * it, blank cells empty), note markers, the current frame's row, the cell selection and the current cell's focus
+ * it, a sound clip's band, file name and stop mark, blank cells empty), note markers, the current frame's row, the cell selection and the current cell's focus
  * rectangle. Nothing outside the window is drawn.
  */
 export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow {
@@ -152,8 +185,10 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
     ctx.fillStyle = GREY.grid;
     ctx.fillRect(left + box.width - 1, 0, 1, g.height);
     const sel = m.cells?.elementIds.includes(col.elementId) ? m.cells : null;
+    const band = col.clips.length > 0 ? (m.markers?.get(col.elementId) ?? GREY.sound) : null;
     for (let f = win.from; f <= win.to; f++) {
       const y = top(f);
+      if (band) drawClipCell(ctx, col, f, { left, y, width: box.width, rh }, band);
       if (sel && f >= sel.from && f <= sel.to) {
         ctx.fillStyle = GREY.selection;
         ctx.fillRect(left, y, box.width - 1, rh);

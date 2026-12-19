@@ -107,6 +107,37 @@ describe('the Exposure Sheet drawing', () => {
     expect(marked.calls - plain.calls).toBe(12);
   });
 
+  it('draws a sound clip as a band in its element’s colour, its file name first and a stop mark last (07 §7.1)', () => {
+    const sound: SheetColumn = {
+      ...column(9, 0),
+      elementId: 'el_s',
+      elementType: 'sound',
+      runs: [],
+      notes: new Map(),
+      clips: [
+        { clipId: 'pl_1', file: 'line1.wav', from: 2, to: 5, continues: null },
+        { clipId: 'pl_2', file: 'line2.wav', from: 9, to: 12, continues: 'after' },
+      ],
+    };
+    const base: GridModel = { ...model(0, 0), columns: [sound], widths: [80], cells: null };
+    const bands: string[] = [];
+    const ctx = recorder();
+    const fill = ctx.fillRect.bind(ctx);
+    ctx.fillRect = (...a: Parameters<typeof fill>) => {
+      if (ctx.globalAlpha < 1 && typeof ctx.fillStyle === 'string') bands.push(ctx.fillStyle);
+      fill(...a);
+    };
+    drawGrid(ctx, { ...base, markers: new Map([['el_s', '#ff8800']]) }, view);
+    // Eight cells on a clip, each a band in the marker colour; one name per clip; the open clip has no stop mark.
+    expect(bands).toEqual(Array.from({ length: 8 }, () => '#ff8800'));
+    expect(ctx.texts.filter((t) => t.endsWith('.wav'))).toEqual(['line1.wav', 'line2.wav']);
+    const plain = recorder();
+    drawGrid(plain, { ...base, columns: [{ ...sound, clips: [] }] }, view);
+    // Eight bands, one stop mark (rectangles) and two names (texts) more than the empty column.
+    expect(ctx.rects - plain.rects).toBe(9);
+    expect(ctx.calls - plain.calls).toBe(11);
+  });
+
   it('draws what the window shows, not the scene: 1,000 columns of 9,999 frames cost what 40 columns cost', () => {
     const small = recorder();
     drawGrid(small, model(40, 9_999), view);

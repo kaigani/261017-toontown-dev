@@ -989,6 +989,8 @@ export function ExposureSheetPanel() {
   const drawn = committed !== null && sheet !== null && sheet.rev >= committed;
   const sheetPreview = preview && !drawn ? previewOf(preview, { thumbnails, widths }) : null;
 
+  // A sound clip's band takes its element's marker colour (M8 design note 5 section 4), from the headers' facts.
+  const markers = useMemo(() => new Map([...facts].map(([id, f]) => [id, f.marker] as const)), [facts]);
   const model: GridModel = useMemo(
     () => ({
       columns: shown,
@@ -1006,8 +1008,9 @@ export function ExposureSheetPanel() {
       preview: sheetPreview,
       thumbs,
       locked,
+      markers,
     }),
-    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs, locked],
+    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs, locked, markers],
   );
 
   useEffect(() => {
