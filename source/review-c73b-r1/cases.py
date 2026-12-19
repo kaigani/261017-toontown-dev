@@ -135,6 +135,49 @@ async def run(t,n):
         await t.c('fx.paramElement.add',{'effectId':fx,'slot':'sprites','elementIds':made});await t.c('element.collapsed.set',{'elementIds':[t.ids['Action']],'collapsed':True});await t.c('edit.selection.set',{'context':'timeline','ids':made});await asyncio.sleep(.5);row='timeline.row.'+made[0];reach(t,row);t.click(row,right=True);ident='timeline.rowMenu.timeline.row.detach';reach(t,ident);t.click(ident);await asyncio.sleep(.5)
         els=(await t.c('element.list',{}))['elements'];slot=next(x['id'] for x in els if x.get('parentId')==fx and x['type']=='effectParameter');parents=[{'id':el,'parent':next(x for x in els if x['id']==el).get('parentId')} for el in made];t.rec('parentsAfterDetach',parents);t.check('remove all sprite drawings from row',all(x['parent']!=slot for x in parents),parents)
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.4);t.click('properties.page.element');reach(t,'properties.effect.spriteSetId');t.check('sprite set enabled after removing drawings',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
+    elif n==705:
+        from PIL import Image
+        import numpy as np,hashlib
+        fx=t.ids['Nature'];bid=t.blocks[0]['id'];await t.c('fx.block.type.set',{'blockId':bid,'type':'hail'});await t.c('fx.block.set',{'blockId':bid,'values':{'simulationStart':-200,'maxParticles':500}});await asyncio.sleep(.8)
+        async def stable():
+            last=None
+            for _ in range(40):
+                p=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue).particles');raw=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}))
+                if p and p.get('settled') and raw==last:return raw
+                last=raw;await asyncio.sleep(.1)
+            raise RuntimeError('held picture did not settle')
+        rows=[]
+        for param in ('intensity','scale','bounciness','speedMin','speedMax','directionEW','directionNS','directionFB','maxParticles','lifetimeFrames','areaWidth','areaHeight','areaDepth','floorLevel','simulationStart'):
+            ident='properties.effect.'+param+'.slider';reach(t,ident);r=t.rect(ident);v=t.js('(()=>{let e='+t.q(ident)+';return {v:+e.value,min:+e.min,max:+e.max}})()');before=await stable();p=await position(t);a=[r['x']+8+(r['width']-16)*(v['v']-v['min'])/(v['max']-v['min']),r['y']+r['height']/2];fraction=.1 if param=='lifetimeFrames' else .7;b=[r['x']+8+(r['width']-16)*fraction,a[1]]
+            t.move(*a);L.button(True,h=t.handle)
+            for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1])
+            held=await stable();t.check(param+' preview adds no undo',await position(t)==p);L.button(False,h=t.handle);released=await stable();aa=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);bb=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(aa-bb).max(axis=2);row={'param':param,'beforeHash':hashlib.sha256(before).hexdigest(),'heldHash':hashlib.sha256(held).hexdigest(),'releasedHash':hashlib.sha256(released).hexdigest(),'visibleChange':before!=released,'heldReleaseWorst':int(off.max()),'pixelsOver1':int((off>1).sum())};rows.append(row);t.check(param+' held equals release',int(off.max())<=1,row);await t.c('edit.undo',{});await asyncio.sleep(.4)
+        t.rec('heldFieldPictures',rows)
+    elif n==706:
+        from PIL import Image
+        import numpy as np
+        fx=t.ids['Nature'];bid=t.blocks[0]['id'];await t.c('fx.preset.apply',{'presetId':'builtin.snow.leaves','effectId':fx,'blockId':bid});await asyncio.sleep(.8);before=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));reach(t,'properties.effect.type.fog');fast_click(t,'properties.effect.type.fog')
+        for _ in range(50):
+            if t.js(t.q('properties.effect.type.fog')+'.getAttribute("aria-pressed")')=='true':break
+            await asyncio.sleep(.005)
+        changed=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.rec('typeChange',{'oldPictureRetained':before==changed,'canvas':t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)')});t.check('old type picture clears',before!=changed)
+        capacity=[]
+        for ty in ('cloud','eruption'):
+            reach(t,'properties.effect.type.'+ty);t.click('properties.effect.type.'+ty);await asyncio.sleep(.5);await t.c('fx.preset.create',{'effectId':fx,'blockId':bid,'name':'Tenth '+ty});await asyncio.sleep(.4)
+            ids={x['id'] for x in (await t.c('fx.preset.list',{}))['presets'] if x.get('particleType')==ty};buttons=[]
+            for pid in ids:
+                ident='properties.effect.presets.'+pid
+                if t.js('!!'+t.q(ident)):
+                    visible=t.js('(()=>{let e='+t.q(ident)+';let r=e.getBoundingClientRect();return r.width>0&&r.y>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+2,r.bottom-2))})()');buttons.append({'id':pid,'visible':visible,'rect':t.rect(ident)})
+            count=sum(x['visible'] for x in buttons);capacity.append({'type':ty,'count':count,'buttons':buttons});t.check(ty+' ten presets fit',count>=10,{'visible':count,'total':len(buttons)})
+            if count<10:await shot(t,'types')
+        t.rec('tenPresetCapacity',capacity)
+        fx=t.ids['Action'];await t.c('app.context.set',{'elementId':fx,'frame':60});await asyncio.sleep(.5);facts=(await t.c('fx.types.get',{'effectType':'actionParticles'}))['particleTypes'];rows=[]
+        for ty in ('shatter','magic','explosion','splash','fire','celestial'):
+            ident='properties.effect.type.'+ty;reach(t,ident)
+            if not t.js(t.q(ident)+'.disabled'):t.click(ident)
+            await asyncio.sleep(.4);got=await t.c('fx.params.get',{'effectId':fx,'frame':60});expected={k:v['default'] for k,v in next(x for x in facts if x['type']==ty)['paramsSchema']['properties'].items() if 'default' in v};diff={k:[v,got['values'].get(k)] for k,v in expected.items() if got['values'].get(k)!=v};t.check(ty+' action type defaults',not diff,diff);rows.append({'type':ty,'expected':expected,'actual':got['values']})
+        t.rec('actionTypeDefaults',rows)
     elif n==605:
         fx=t.ids['Action'];await t.c('app.context.set',{'elementId':fx,'frame':60});await asyncio.sleep(.5);reach(t,'properties.effect.type.magic');t.click('properties.effect.type.magic');await asyncio.sleep(.5)
         reach(t,'properties.effect.variant');t.select('properties.effect.variant','bubbles');b=await t.c('fx.block.get',{'effectId':fx,'frame':60});t.check('Variant changes block',b['variant']=='bubbles')
