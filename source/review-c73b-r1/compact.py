@@ -20,12 +20,31 @@ if sys.argv[1]=='supplement':
    for key in ('notDoneCause','trace','diagnostic'):d.pop(key,None)
    d['harnessCorrection']='The sprite stroke was repeated in Drawing view. After colour editing, the Element page was explicitly selected before the final list check; removal was also exercised through the Timeline menu.'
   d.setdefault('assertions',[]).extend(s.get('assertions',[]))
- for name in s.get('captures',[]):
-  if n==616:remove(OUT/name);continue
-  src=OUT/name;dest=OUT/name.replace(f'step{n}',f'step{main:02}');assert src.resolve().parent==dest.resolve().parent==OUT.resolve();src.replace(dest)
+ for name in dict.fromkeys(s.get('captures',[])):
+  if n in (616,716):remove(OUT/name);continue
+  src=OUT/name;dest=OUT/name.replace(f'step{n}',f'step{main:02}');assert src.resolve().parent==dest.resolve().parent==OUT.resolve()
+  if src.exists():src.replace(dest)
+  elif not dest.exists():raise RuntimeError('capture absent: '+name)
   d.setdefault('captures',[])
   d['captures']=[x for x in d['captures'] if x!=name]
   if dest.name not in d['captures']:d['captures'].append(dest.name)
+ def sparse(v):
+  if not isinstance(v,dict):return
+  rows=v.get('waitingSamples')
+  if isinstance(rows,list) and rows:
+   result=[];last=None;last_key=None
+   for row in rows:
+    key=json.dumps({k:x for k,x in row.items() if k!='t'},sort_keys=True)
+    if key!=last_key:
+     if last is not None and (not result or result[-1] is not last):result.append(last)
+     result.append(row);last_key=key
+    last=row
+   if last is not None and result[-1] is not last:result.append(last)
+   v['waitingSamples']=result
+  for item in v.get('supplements',{}).values():sparse(item)
+ sparse(d)
+ for key in ('controls','tools','timeline','diagnostic'):
+  if len(json.dumps(d).encode())>195000:d.pop(key,None)
  encoded=json.dumps(d,separators=(',',':'))+'\n';assert len(encoded.encode())<200000;p.write_text(encoded,encoding='utf-8',newline='\n');remove(q)
  for name in ('step11-playback.jpg','step17-neighbours.jpg','step08-stopped.jpg','step14-stopped.jpg','step04-stopped.jpg','step08-short-blocks.jpg','step10-stopped.jpg'):
   if (OUT/name).exists():remove(OUT/name)

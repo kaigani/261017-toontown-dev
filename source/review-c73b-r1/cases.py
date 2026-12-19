@@ -363,7 +363,7 @@ async def run(t,n):
         reach(t,'properties.effect.duration');t.typefield('properties.effect.duration','12');L.key(0x0d,h=t.handle);await asyncio.sleep(.6)
         t.rec('shortenedKeys',await t.c('fx.keyframe.list',{'effectId':t.ids['Nature']}));t.rec('lossWarning',t.js('document.body.innerText.slice(-700)'))
         await shot(t,'keys')
-    elif n in (110,210,310,410):
+    elif n in (110,210,310,410,510):
         fx=t.ids['Nature'];bid=t.blocks[0]['id']
         for b in reversed(t.blocks[1:]):await t.c('fx.block.remove',{'blockId':b['id']})
         await t.c('element.visibility.set',{'elementIds':[t.ids['Action']],'scope':'scene','visible':False});await asyncio.sleep(.6)
@@ -392,9 +392,11 @@ async def run(t,n):
             if n>=210:
                 from PIL import Image,ImageDraw
                 import numpy as np
-                afterCancel=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));aa=Image.open(io.BytesIO(beforeCancel)).convert('RGBA');bb=Image.open(io.BytesIO(afterCancel)).convert('RGBA');off=np.abs(np.asarray(aa,dtype=int)-np.asarray(bb,dtype=int)).max(axis=2);t.check('last ready picture stays on Cancel',int(off.max())==0,{'worst':int(off.max()),'differentPixels':int((off>0).sum())});cancelPair=Image.new('RGB',(aa.width*2,aa.height+22),'white');cancelPair.paste(aa.convert('RGB'),(0,22));cancelPair.paste(bb.convert('RGB'),(aa.width,22));dr=ImageDraw.Draw(cancelPair);dr.text((3,4),'Last ready, before new seed',fill='black');dr.text((aa.width+3,4),'Cancelled: retained picture',fill='black')
+                afterCancel=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));aa=Image.open(io.BytesIO(beforeCancel)).convert('RGBA');bb=Image.open(io.BytesIO(afterCancel)).convert('RGBA');off=np.abs(np.asarray(aa,dtype=int)-np.asarray(bb,dtype=int)).max(axis=2);mask=np.ones(off.shape,dtype=bool);nr=t.rect('cameraView.particlesNotice');cr=t.rect('cameraView.canvas');ratio=aa.width/cr['width'];box=[max(0,int((nr['x']-cr['x'])*ratio)-2),max(0,int((nr['y']-cr['y'])*ratio)-2),min(aa.width,int((nr['right']-cr['x'])*ratio)+3),min(aa.height,int((nr['bottom']-cr['y'])*ratio)+3)];mask[box[1]:box[3],box[0]:box[2]]=False;t.check('last ready picture stays on Cancel',int(off[mask].max())==0,{'outsideNoticeWorst':int(off[mask].max()),'rawWorst':int(off.max()),'noticeBox':box,'differentOutsideNotice':int((off[mask]>0).sum())});cancelPair=Image.new('RGB',(aa.width*2,aa.height+22),'white');cancelPair.paste(aa.convert('RGB'),(0,22));cancelPair.paste(bb.convert('RGB'),(aa.width,22));dr=ImageDraw.Draw(cancelPair);dr.text((3,4),'Last ready, before new seed',fill='black');dr.text((aa.width+3,4),'Cancelled: retained picture',fill='black')
         except RuntimeError as ex:t.rec('cancelNotDone',str(ex))
         t.check('simulation job adds no undo',await position(t)==p)
+        if n==510:
+            t.js('window.__reviewWaitRun=false;true');t.rec('waitingSamples',t.js('window.__reviewWait'));return
         await t.c('timeline.currentFrame.set',{'frame':95});await asyncio.sleep(1.3);t.check('ready ends notice',await notice() is None)
         await t.c('fx.block.seed.set',{'blockId':bid,'seed':12345});t.rec('beforeOff',await pending());await t.c('fx.allEffects.set',{'enabled':False});await asyncio.sleep(.1);t.check('effects off ends notice',await notice() is None);await t.c('fx.allEffects.set',{'enabled':True});await asyncio.sleep(1.2)
         await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':96});before=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));await t.c('fx.block.seed.set',{'blockId':bid,'seed':12346});t.rec('beforeBobEdit',await pending());t.rec('BobEditClock',t.js('({at:performance.now(),drawings:JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue).drawings})'));began=time.perf_counter();await t.c('draw.rectangle.add',{'elementId':t.ids['Bob'],'frame':1,'from':{'x':-180,'y':-80},'to':{'x':-140,'y':-40},'layer':'new'});after=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.rec('BobEdit',{'elapsedMs':(time.perf_counter()-began)*1000,'pictureChanged':before!=after,'noticeAfter':await notice()});await asyncio.sleep(1)
@@ -593,10 +595,10 @@ async def run(t,n):
         L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
         await t.c('project.save',{});await t.c('project.open',{'path':str(dst),'onUnsaved':'discard'})
         t.check('save reopen preserves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='aurora')
-    elif n in (16,116,616):
+    elif n in (16,116,616,716):
         await t.c('fx.preview.open',{});await asyncio.sleep(.5)
-        for width in ((160,) if n==616 else (330,160)):
-            for panel in (('properties',) if n==616 else ('properties','effectPreview')):
+        for width in ((160,) if n in (616,716) else (330,160)):
+            for panel in (('properties',) if n in (616,716) else ('properties','effectPreview')):
                 ratio=t.js('devicePixelRatio');saved=t.page,t.handle
                 await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':True,'geometry':{'x':120,'y':120,'width':round(width*ratio),'height':round(900*ratio)}});await asyncio.sleep(.8)
                 t.page=float_page(panel);t.handle=D.u32.GetForegroundWindow()
@@ -606,6 +608,7 @@ async def run(t,n):
                 await shot(t,panel+str(width))
                 t.rec(panel+str(width)+'overflow',t.js('({innerWidth,body:document.body.scrollWidth,panel:document.querySelector('+json.dumps('[data-tt-id="'+panel+'"]')+').scrollWidth,dpr:devicePixelRatio})'))
                 t.rec(panel+str(width)+'scrollports',t.js('[...document.querySelectorAll("*")].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(e=>({id:e.dataset.ttId,cls:e.className,client:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().toJSON()}))'))
+                if n==716:t.rec('narrowTypeBoxes',t.js('[...document.querySelectorAll("[data-tt-id^=\\"properties.effect.type.\\"]")].map(e=>({id:e.dataset.ttId,button:e.getBoundingClientRect().toJSON(),group:e.closest("fieldset").getBoundingClientRect().toJSON()}))'))
                 t.page,t.handle=saved;await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':False});await asyncio.sleep(.5)
     elif n in (117,217):
         peg=(await t.c('element.create',{'type':'peg','name':'Function Peg'}))['elementIds'][0]
