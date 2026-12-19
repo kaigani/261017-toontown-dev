@@ -42,6 +42,11 @@ def native_menu(t,path):
         if not D.u32.GetMenuItemRect(t.handle,handle,i,L.ctypes.byref(r)):raise RuntimeError('native menu rectangle absent: '+label)
         L.move_screen((r.left+r.right)//2,(r.top+r.bottom)//2,h=t.handle);L.button(True,h=t.handle);L.button(False,h=t.handle);time.sleep(.2);handle=D.u32.GetSubMenu(handle,i)
 
+def fast_click(t,ident):
+    r=t.rect(ident);x,y=t.centre(ident)
+    if not r['width'] or not t.js('(()=>{let e='+t.q(ident)+';return !e.disabled&&e.contains(document.elementFromPoint('+str(x)+','+str(y)+'))})()'):raise RuntimeError('fast click target unavailable: '+ident)
+    t.move(x,y);L.button(True,h=t.handle);L.button(False,h=t.handle)
+
 async def shot(t,label,id=None):
     import base64,io
     from PIL import Image
