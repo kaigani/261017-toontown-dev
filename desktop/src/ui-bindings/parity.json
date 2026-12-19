@@ -109,6 +109,7 @@
     "float:functionEditor:path",
     "float:functionEditor:pivot",
     "float:properties:camera",
+    "float:properties:sound",
     "float:properties:bone",
     "float:properties:skeleton",
     "float:properties:motionPoint",
@@ -7632,6 +7633,36 @@
       "params": {
         "nodeId": "el_rig",
         "channel": "velocity"
+      }
+    },
+    {
+      "id": "properties.sound.edit",
+      "surface": "float:properties:sound",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "properties.sound.import",
+      "surface": "float:properties:sound",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "properties.sound.lipSync",
+      "surface": "float:properties:sound",
+      "commands": [
+        "lipsync.panel.open"
+      ],
+      "params": {
+        "soundElementId": "el_snd"
       }
     },
     {
@@ -20724,6 +20755,36 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:sound",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:sound",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:sound",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:sound",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:sound",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:sound",
       "reason": "navigate"
     },
     {
@@ -39520,6 +39581,14 @@
       "query": "prefs.get"
     },
     {
+      "surface": "float:properties:sound",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:sound",
+      "query": "element.get"
+    },
+    {
       "surface": "float:text",
       "query": "agent.server.status"
     },
@@ -43916,6 +43985,7 @@
     {
       "command": "lipsync.panel.open",
       "files": [
+        "desktop/src/panels/elementModel.ts",
         "desktop/src/xsheet/menus.ts"
       ]
     },
@@ -44613,12 +44683,6 @@
       ]
     },
     {
-      "command": "properties.sound.owner",
-      "files": [
-        "desktop/src/panels/ElementPage.tsx"
-      ]
-    },
-    {
       "command": "ref.notFound",
       "files": [
         "desktop/src-tauri/src/attached.rs"
@@ -44809,6 +44873,7 @@
     {
       "command": "sound.editor.open",
       "files": [
+        "desktop/src/panels/elementModel.ts",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]
@@ -44816,6 +44881,7 @@
     {
       "command": "sound.import",
       "files": [
+        "desktop/src/panels/elementModel.ts",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]

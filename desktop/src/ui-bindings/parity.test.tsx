@@ -1630,6 +1630,32 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:properties:camera', document.body));
   cleanup();
 
+  // The sound panel (07 §5; M8 C8.1b, design note 5 section 7).
+  const sound = host(true);
+  sound.handlers['cell.selection.get'] = () =>
+    ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_snd', currentFrame: 5 });
+  sound.handlers['element.get'] = () =>
+    ok({
+      id: 'el_snd',
+      name: 'Dialogue',
+      elementType: 'sound',
+      start: 1,
+      duration: 8,
+      loops: 1,
+      role: 'normal',
+    });
+  mount(sound, 'properties');
+  await screen.findByText('Draw on Top Layer');
+  mark(sound);
+  act(() => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+  });
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="properties.sound.edit"]')) throw new Error('no sound page yet');
+  });
+  out.push(await settled('float:properties:sound', document.body));
+  cleanup();
+
   // The bone and skeleton pages (05 §13.5, §13.6; M6 C6.3b, design note 13 §5).
   const BONE_ELEMENT = { start: 1, duration: 24, loops: 1, role: 'normal' };
   const RIG = {

@@ -69,3 +69,21 @@ disabled off a clip. *Fit Sound* stays disabled: no command declares it (SI-283)
 - Vitest: the rows' parse, the clip drawing, the two menus' items and parameters, the ghost's validity.
 - D-39 rows for the clip drag, the end drag, the click and the three select items; OS-form rows: the same with real
   input (`reviews/manual/M8/`).
+
+## 7. Addendum: the Properties sound panel (07 §5)
+
+Added after the note was committed; not gated. The Element page's sound branch (`ElementPage.tsx`, which showed
+"arrives with M8") becomes 07 §5's panel for the current sound element:
+
+- **Name**: read-only (`properties.element.name`, as every page); renaming stays the generic element rename.
+- **Import…**: `sound.import {elementId}`; registered, not implemented until design note 1, so the button is disabled
+  with the kernel's "arrives with" reason. The file dialog comes with the command.
+- **Edit Sound**: `sound.editor.open {elementId}` (C8.1a); the editor's window is part 3.
+- **Lip-sync**: `lipsync.panel.open {soundElementId}`; registered, not implemented (C8.2b), so it is disabled with
+  that reason.
+- With no current element the page shows "No current element", as now; 07's "no sound selected" placeholder applies
+  only while the panel is shown, which it is only for a sound element.
+
+Each button's enabled state is the kernel's availability (O-10). Vitest: the three buttons, their commands and
+parameters, disabled while their command refuses. D-39: Edit Sound joins the C81B reason; Import and Lip-sync take the
+"later checkpoint" reason.

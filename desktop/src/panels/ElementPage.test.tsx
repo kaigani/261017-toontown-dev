@@ -148,4 +148,35 @@ describe('the Element page', () => {
     });
     expect(sent(h, 'anim.path.lockDepth.set')).toEqual([{ nodeId: 'el_peg', frame: 1, enabled: true }]);
   });
+
+  it("a sound element shows 07 §5's panel: Import, Edit Sound and Lip-sync, each as the kernel allows", async () => {
+    const SOUND = { ...BOB, id: 'el_s', name: 'Dialogue', elementType: 'sound' };
+    const h = await page('el_s', { el_s: SOUND });
+    // Import and the Lip-sync panel arrive with later parts: the kernel refuses them.
+    h.available = (ref) =>
+      ref.commandId === 'sound.editor.open'
+        ? { enabled: true }
+        : { enabled: false, reason: `${ref.commandId} arrives with a later checkpoint` };
+    const edit = await waitFor(() => {
+      expect(el('properties.element.name', HTMLElement).textContent).toBe('Dialogue');
+      const b = el('properties.sound.edit', HTMLButtonElement);
+      expect(b.disabled).toBe(false);
+      return b;
+    });
+    for (const [id, command, params] of [
+      ['import', 'sound.import', { elementId: 'el_s' }],
+      ['lipSync', 'lipsync.panel.open', { soundElementId: 'el_s' }],
+    ] as const) {
+      const b = el(`properties.sound.${id}`, HTMLButtonElement);
+      expect(b.disabled).toBe(true);
+      expect(b.title).toBe(`${command} arrives with a later checkpoint`);
+      expect(b.dataset['ttCommand']).toBe(command);
+      expect(JSON.parse(b.dataset['ttParams'] ?? '{}')).toEqual(params);
+    }
+    expect(document.querySelector('[data-tt-id="properties.sound.owner"]')).toBeNull();
+    fireEvent.click(edit);
+    await waitFor(() => {
+      expect(sent(h, 'sound.editor.open')).toEqual([{ elementId: 'el_s' }]);
+    });
+  });
 });

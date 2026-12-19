@@ -8,8 +8,22 @@ const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.
 export const TRANSFORM_OWNER = 'M6';
 /** The velocity function editor's owner. */
 export const VELOCITY_OWNER = 'M6 C6.2';
-/** The sound panel's owner (07). */
-export const SOUND_OWNER = 'M8';
+/** The sound panel's buttons (07 §5; M8 design note 5 section 7): each a command on the current sound element. */
+export const SOUND_BUTTONS: readonly {
+  readonly id: string;
+  readonly label: string;
+  readonly command: string;
+  readonly params: (elementId: string) => Record<string, unknown>;
+}[] = [
+  { id: 'import', label: 'Import…', command: 'sound.import', params: (elementId) => ({ elementId }) },
+  { id: 'edit', label: 'Edit Sound', command: 'sound.editor.open', params: (elementId) => ({ elementId }) },
+  {
+    id: 'lipSync',
+    label: 'Lip-sync',
+    command: 'lipsync.panel.open',
+    params: (soundElementId) => ({ soundElementId }),
+  },
+];
 
 export interface ElementFacts {
   readonly id: string;

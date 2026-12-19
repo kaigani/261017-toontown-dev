@@ -486,6 +486,10 @@ COVERAGE: dict[str, dict] = {
     "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
     "properties.element.velocity": {"rows": ["Properties › Element page Velocity…"]},
     "properties.peg.velocity": {"rows": ["Properties › Peg page Velocity…"]},
+    # M8 C8.1b (design note 5 section 7): 07 §5's sound panel.
+    "properties.sound.edit": {"reason": C81B},
+    **{f"properties.sound.{i}": {"reason": f"{c} {LATER}"}
+       for i, c in (("import", "sound.import"), ("lipSync", "lipsync.panel.open"))},
     # M6 C6.2b (design note 10 §3-§5): the function editor panel, the camera page and the motion point page.
     "functionEditor.channel*": {"rows": ["Function editor › Channel"]},
     "functionEditor.curveType*": {"rows": ["Function editor › Curve type"]},

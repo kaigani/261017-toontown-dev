@@ -1071,6 +1071,23 @@
         "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"]
       }
     },
+    "float:properties:sound": {
+      "description": "the Properties panel's sound page (07 §5; M8 C8.1b, design note 5 section 7): the current element",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
+      }
+    },
     "float:motionRecording": {
       "description": "the Motion recording panel (05 §14.2; M6 C6.2b, design note 10 §6): the Record tool's options, and the store's slices",
       "reads": {

@@ -4,8 +4,8 @@
 // the Timeline's `element.timing.set {loops}`, E-3) and Constant Z (the segment at the current frame, as the Timeline's
 // toggle). The transform fields and options are 05's (M6 C6.1b: `TransformFields.tsx`, static values per SI-225's
 // interim and ruling F-5). Velocity… opens the function editor on the node's `velocity` channel (M6 C6.2b, design note
-// 10 §5), and the camera page shows the camera's fields (`CameraFields.tsx`, 05 §12.3). The sound panel is M8's
-// (E-59). Read with the C5.1b discipline: a read gate per read,
+// 10 §5), and the camera page shows the camera's fields (`CameraFields.tsx`, 05 §12.3). The sound panel is 07 §5's
+// (M8 C8.1b, design note 5 section 7). Read with the C5.1b discipline: a read gate per read,
 // the subscription made once per engine, a read again only after a notice that can change what is shown.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -25,7 +25,7 @@ import { OpenPreview } from '../effects/OpenPreview';
 import { ParticleFields } from '../effects/ParticleFields';
 import { BoneFields, SkeletonFields } from './SkeletonFields';
 import { TransformFields } from './TransformFields';
-import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
+import { parseElement, SOUND_BUTTONS, type ElementFacts } from './elementModel';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -197,6 +197,8 @@ export function ElementPage() {
       ];
     }
     if (el.type === 'camera' || el.type === 'bone') return [velocityRef];
+    if (el.type === 'sound')
+      return SOUND_BUTTONS.map((b) => ({ commandId: b.command, params: b.params(el.id) }));
     return [];
   }, [el, segmentStart, frame]);
   const availability = useAvailability(refs);
@@ -416,13 +418,34 @@ export function ElementPage() {
     );
   }
 
+  // 07 §5: the sound panel. Each button's state is the kernel's (Import and Lip-sync arrive with later parts).
   if (el.type === 'sound') {
     return (
       <div className="element-page" data-tt-role="group" data-tt-id="properties.sound" data-tt-label="Sound">
         <ReadOnly id="properties.element.name" label="Name" value={el.name} />
-        <p data-tt-role="text" data-tt-id="properties.sound.owner">
-          {`The sound panel arrives with ${SOUND_OWNER}.`}
-        </p>
+        <div className="field">
+          {SOUND_BUTTONS.map((b) => {
+            const params = b.params(el.id);
+            const facts = availability({ commandId: b.command, params });
+            return (
+              <button
+                key={b.id}
+                type="button"
+                disabled={!enabledIn(facts)}
+                {...(facts?.reason ? { title: facts.reason } : {})}
+                data-tt-role="button"
+                data-tt-id={`properties.sound.${b.id}`}
+                data-tt-command={b.command}
+                data-tt-params={JSON.stringify(params)}
+                onClick={() => {
+                  void actions.perform(b.command, params);
+                }}
+              >
+                {b.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
