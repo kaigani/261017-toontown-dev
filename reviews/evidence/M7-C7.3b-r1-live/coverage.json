@@ -1,0 +1,19 @@
+{
+  "1": "works: all creation routes, default types, current page, row icons and single undo checked",
+  "2": "works: nine requested looks at three zooms and sampled frames; pairs visually reviewed",
+  "3": "works: all requested single and nested scopes; pairs visually reviewed",
+  "4": "works: three sprite drops, disabled reason/count, drawing and held colour edits, removal",
+  "5": "finding C73B-R1L-01: Escape commits a held slider when starting beyond its end; remaining controls checked",
+  "6": "finding C73B-R1L-02: only nine complete presets fit without scrolling; other type and preset paths work",
+  "7": "works: real ruler scrubs, block headers, navigation and outside-block reason",
+  "8": "works: page, row and cell menus; disabled reasons; boundaries, Escape, concurrent change, bar ends/body and forty short blocks",
+  "9": "works: key creation/removal/navigation, edits at/between keys, bar symbols and lost-key warning",
+  "10": "works: late-frame job, progress/Cancel, retained picture, notice exits, no undo/action entry, Bob update during simulation",
+  "11": "NOT DONE: settled-frame samples cannot establish physical dropped frames or every-frame scene/particle synchronization; three playbacks, still Properties page and qualified timing figures collected",
+  "12": "works: Bob stroke/transform with and without Blur, peg held/released within 1, particle click selects effect",
+  "13": "works: all ranges/sizes, exact pixels, Stop/Stopping, cache, Follow while scrubbing/playing/rendering, edit invalidation, agent options, close during render, dock/float/narrow and no-project state",
+  "14": "NOT DONE: the handoff names no engine-restart hook; normal switches from visible/waiting/rendering to a second project with other presets and project close work",
+  "15": "works: edited unknown type, icon/text and disabled page, empty drawing, known-type/preset recovery, undo, save/reopen",
+  "16": "finding C73B-R1L-02: Properties scrolls sideways at 160 px; all eight width/scale captures visually reviewed; preview wraps",
+  "17": "works: other four effects, peg function editor, Blur preset, twenty undo/redo operations, save/reopen picture and Effects in Views"
+}
