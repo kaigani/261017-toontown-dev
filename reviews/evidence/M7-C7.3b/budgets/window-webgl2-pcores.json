@@ -1,0 +1,133 @@
+{
+ "kind": "toontown.c73b.window-measure",
+ "cores": "pcores",
+ "bounds": {
+  "placesMs": 8.0,
+  "inTime": 0.99,
+  "framesLate": 2,
+  "workMs": 1.0,
+  "seekMs": 100.0,
+  "gpuMs": 2.0,
+  "nestedMs": 33.0
+ },
+ "view": [
+  1920,
+  1080
+ ],
+ "displayMs": 16.7,
+ "backend": "webgl2",
+ "places": {
+  "n": 120,
+  "p50Ms": 2.7,
+  "p95Ms": 3.4,
+  "maxMs": 5.1,
+  "bytes": 96064
+ },
+ "played": {
+  "frames": 240,
+  "inTime": 0.9958,
+  "latestFrames": 1,
+  "withoutOne": 0,
+  "notCompleteAlone": 1,
+  "which": [
+   24
+  ],
+  "afterDue": {
+   "n": 239,
+   "p50Ms": 25.967,
+   "p95Ms": 34.667,
+   "maxMs": 35.0
+  }
+ },
+ "playedPlaces": {
+  "n": 239,
+  "p50Ms": 2.5,
+  "p95Ms": 3.4,
+  "maxMs": 4.1
+ },
+ "seek": {
+  "n": 30,
+  "p50Ms": 46.2,
+  "p95Ms": 55.1,
+  "maxMs": 56.3
+ },
+ "gpu": {
+  "with": {
+   "redraws": {
+    "n": 359,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 33.4
+   },
+   "drawCalls": {
+    "n": 360,
+    "p50Ms": 4,
+    "p95Ms": 4,
+    "maxMs": 4
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 0.469,
+    "p95Ms": 0.481,
+    "maxMs": 14.178
+   }
+  },
+  "without": {
+   "redraws": {
+    "n": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "maxMs": null
+   },
+   "drawCalls": {
+    "n": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "maxMs": null
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 0.194,
+    "p95Ms": 0.224,
+    "maxMs": 2.034
+   }
+  },
+  "more": 0.287
+ },
+ "nested": {
+  "redraws": {
+   "n": 360,
+   "p50Ms": 16.7,
+   "p95Ms": 16.9,
+   "maxMs": 17
+  },
+  "drawCalls": {
+   "n": 361,
+   "p50Ms": 23,
+   "p95Ms": 23,
+   "maxMs": 23
+  },
+  "gpu": {
+   "n": 450,
+   "p50Ms": 16.267,
+   "p95Ms": 18.756,
+   "maxMs": 21.364
+  }
+ },
+ "work": {
+  "with": {
+   "n": 300,
+   "p50Ms": 0.6,
+   "p95Ms": 1,
+   "maxMs": 1.4
+  },
+  "without": {
+   "n": 300,
+   "p50Ms": 0.5,
+   "p95Ms": 1.1,
+   "maxMs": 1.6
+  },
+  "more": -0.1
+ },
+ "over": []
+}

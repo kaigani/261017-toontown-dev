@@ -6,7 +6,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 17
+   "drawn": 20
   },
   "steps": 1,
   "backend": "webgl2",
@@ -27,7 +27,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 34
+   "drawn": 36
   },
   "steps": 1,
   "backend": "webgl2",
@@ -48,7 +48,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 59
+   "drawn": 61
   },
   "steps": 1,
   "backend": "webgl2",
@@ -69,7 +69,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 86
+   "drawn": 87
   },
   "steps": 1,
   "backend": "webgl2",
@@ -117,7 +117,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 18
+   "drawn": 17
   },
   "steps": 1,
   "backend": "webgpu",
@@ -138,7 +138,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 39
+   "drawn": 34
   },
   "steps": 1,
   "backend": "webgpu",
@@ -159,7 +159,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 69
+   "drawn": 62
   },
   "steps": 1,
   "backend": "webgpu",
@@ -180,7 +180,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 95
+   "drawn": 89
   },
   "steps": 1,
   "backend": "webgpu",
@@ -201,7 +201,7 @@
   "effects": {
    "shows": "tree",
    "label": null,
-   "drawn": 114
+   "drawn": 108
   },
   "steps": 1,
   "backend": "webgpu",

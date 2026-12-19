@@ -1,0 +1,46 @@
+ok   ruler: a click sets the current frame
+ok   ruler: a drag scrubs
+ok   ruler: a free range�s start marker dragged
+ok   layer list: a click on a row name selects it
+ok   layer list: extend + click
+ok   layer list: toggle + click
+ok   tracks: a click on a cell selects it
+ok   tracks: a drag across cells selects them
+ok   layer list: a row dropped between rows of its level reorders
+ok   layer list: a row dropped onto a peg row is attached
+ok   layer list: a row dropped between rows of another level
+ok   tracks: a bar body dragged
+ok   tracks: a bar�s end dragged
+ok   tracks: a bar�s start dragged
+ok   tracks: the loop handle dragged
+ok   tracks: a keyframe symbol dragged
+ok   tracks: selected cells dragged (move)
+ok   tracks: selected cells dragged (copy)
+ok   tracks: selected cells dragged (link)
+ok   tracks: a locked peg�s bar body dragged
+ok   tracks: a locked drawing element�s selected cells dragged
+ok   tracks: cells dragged over a locked drawing are refused
+ok   tracks: Escape during a drag sends and changes nothing
+ok   sheet: a click on a cell selects it and makes it current
+ok   sheet: a drag from a cell selects the rectangle
+ok   sheet: the selected cells dragged move
+ok   sheet: an exposure�s bottom edge dragged lengthens it
+ok   sheet: the selected cells dropped on the static light table
+ok   sheet: Escape during a drag sends nothing
+ok   sheet headers: a click selects the column
+ok   sheet headers: a header dragged reorders the columns
+ok   layer list: a bone row dropped onto another bone row chains it
+ok   layer list: an element row dropped onto the skin group joins the skin
+ok   layer list: a skin element dropped between rows of the top level leaves the skin
+ok   tracks: the line between two particle blocks dragged
+{
+ "kind": "toontown.c51b.timing-three-way",
+ "external": false,
+ "exitCode": 0,
+ "seconds": 142.9,
+ "rows": 35,
+ "failed": [],
+ "error": null,
+ "platform": "windows",
+ "ok": true
+}

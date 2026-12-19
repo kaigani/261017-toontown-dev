@@ -36,6 +36,7 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | `c41::transport::refusals_create_no_worker_and_lingering_is_capped` (`tt-mcp`, builder's, M4) | none (local, `5b8d1dd8`, beside other work) | A race of the test: its helper sends a second request as soon as the first is answered, and with room for one connection the first one's worker may not have ended yet, so the server answers 503 as it should. | The helper waits for the worker to end. 60 of 60 runs. |
 | `c73_particles::every_type_has_nine_presets_and_its_look_in_three_strengths` (builder's) and clippy, both forms | none (local, `2f3e1c64`) | The test asked one sprite set of a type's three strengths; G-55 item 2 gives Light Fog its own. Clippy: a tuple type too complex in `fx_blocks.rs`, and the reviewer's `c73a_r1_preview` compiled without the test hooks it uses. | The test excepts Light Fog, and `c73a_looks::light_fog_lets_more_of_the_scene_through` judges it by the picture; the tuple is a struct; the suite has `required-features` and runs in the test-hooks step. |
 | `c43 parity::d35_declared_reads_and_call_sites_agree_both_ways`, `c12_registry::ui_binding_manifest_parity` and clippy on `c73b_window` | none (local, before `e0d47c5e`) | The Effect preview panel's two reads were declared for its own surface and not for the three that the parity host renders it in; `fx.spriteSet.list` had left the deferred list without its place in the window; a tuple type too complex and a clone for a slice in two new tests. | Declared, named and written otherwise; each ran again green. |
+| `shell/actedSurface.test.tsx`, the three View rows (builder's, M6; Vitest, the whole suite) | none (local, `e0d47c5e`) | The test's fake engine answered envelopes without `warnings`, which every kernel envelope has; C7.3b's status line for particle blocks reads it after each command. | The fake has `warnings: []`. The whole suite: 1,852 tests, all pass. |
 
 Run 49786323658 (`e4219674`, the product files of both handoffs): 44 of 44 jobs green at the first attempt. No product
 file was changed for it.
@@ -58,6 +59,7 @@ file was changed for it.
 | A link retargeted between an agent's roots check and the read (by a program that can write in the root) reads outside the roots. | G-16 | none |
 | Open for the user, with the interim built: SI-251 to SI-254, SI-256, SI-262 to SI-264. | G-26 | none |
 | A drawing's thumbnail in the Exposure Sheet shows each palette's first style, and a style change or a swatch edit does not renew it until the drawing changes. | G-27 item 2 | design note 1 §8.1 |
+| The GPU timer of `scripts/c72b-window-measure.py` spans the wait for the display's next frame on this workstation as it is now (a 60 Hz display, most of the GPU's memory held by another program): every scope reads 15 to 18.6 ms at p95, the C7.2b head as much as C7.3b's. The redraws still come every 16.9 ms. | none (found at C7.3b's handoff) | Blur 18.6 / 18.0 ms (C7.3b), 17.9 / 18.4 ms (C7.2b's head), against 16.7; C7.2b measured 5.9 |
 
 ## Items for M11
 

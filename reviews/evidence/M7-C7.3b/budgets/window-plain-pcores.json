@@ -1,0 +1,335 @@
+{
+ "kind": "toontown.c72b.window-measure",
+ "cores": "pcores",
+ "bounds": {
+  "redrawMs": 16.7,
+  "redrawNestedMs": 33.0,
+  "moveMs": 33.0
+ },
+ "view": [
+  1920,
+  1080
+ ],
+ "displayMs": 16.7,
+ "backend": "webgl2",
+ "cases": {
+  "none": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "maxMs": 17.4
+   },
+   "redraws": {
+    "n": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "maxMs": null
+   },
+   "drawCalls": {
+    "n": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "maxMs": null
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 0.506,
+    "p95Ms": 0.511,
+    "maxMs": 14.601
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": true
+  },
+  "colour": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "maxMs": 17
+   },
+   "redraws": {
+    "n": 359,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "maxMs": 17
+   },
+   "drawCalls": {
+    "n": 360,
+    "p50Ms": 6,
+    "p95Ms": 6,
+    "maxMs": 6
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 0.538,
+    "p95Ms": 0.542,
+    "maxMs": 16.23
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 15.9,
+    "p95Ms": 16.5,
+    "maxMs": 16.9
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.2,
+    "p95Ms": 2.7,
+    "maxMs": 4.1
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": true,
+   "moveOk": true
+  },
+  "flatten": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "redraws": {
+    "n": 358,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 33.5
+   },
+   "drawCalls": {
+    "n": 359,
+    "p50Ms": 8,
+    "p95Ms": 8,
+    "maxMs": 8
+   },
+   "gpu": {
+    "n": 450,
+    "p50Ms": 14.439,
+    "p95Ms": 16.275,
+    "maxMs": 17.183
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 15.9,
+    "p95Ms": 16.4,
+    "maxMs": 16.7
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.2,
+    "p95Ms": 2.9,
+    "maxMs": 3.3
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": true,
+   "moveOk": true
+  },
+  "clip under a colour": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17.3
+   },
+   "redraws": {
+    "n": 360,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "drawCalls": {
+    "n": 361,
+    "p50Ms": 10,
+    "p95Ms": 10,
+    "maxMs": 10
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 14.609,
+    "p95Ms": 16.47,
+    "maxMs": 18.628
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 16,
+    "p95Ms": 16.4,
+    "maxMs": 17.2
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.3,
+    "p95Ms": 3,
+    "maxMs": 3.7
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": true,
+   "moveOk": true
+  },
+  "shadow": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17.3
+   },
+   "redraws": {
+    "n": 360,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "drawCalls": {
+    "n": 361,
+    "p50Ms": 11,
+    "p95Ms": 11,
+    "maxMs": 11
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 14.496,
+    "p95Ms": 16.423,
+    "maxMs": 19.08
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 15.9,
+    "p95Ms": 16.5,
+    "maxMs": 17
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.3,
+    "p95Ms": 2.9,
+    "maxMs": 3.4
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": true,
+   "moveOk": true
+  },
+  "blur": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17.1
+   },
+   "redraws": {
+    "n": 359,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "drawCalls": {
+    "n": 360,
+    "p50Ms": 14,
+    "p95Ms": 14,
+    "maxMs": 14
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 16.548,
+    "p95Ms": 18.565,
+    "maxMs": 21.777
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 16,
+    "p95Ms": 16.5,
+    "maxMs": 16.6
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.2,
+    "p95Ms": 2.9,
+    "maxMs": 5.3
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": false,
+   "moveOk": true
+  },
+  "line blur": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "redraws": {
+    "n": 360,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "drawCalls": {
+    "n": 361,
+    "p50Ms": 9,
+    "p95Ms": 10,
+    "maxMs": 10
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 14.684,
+    "p95Ms": 16.486,
+    "maxMs": 19.702
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 15.9,
+    "p95Ms": 16.4,
+    "maxMs": 16.8
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.3,
+    "p95Ms": 2.9,
+    "maxMs": 6.4
+   },
+   "redrawBoundMs": 16.7,
+   "redrawOk": true,
+   "moveOk": true
+  },
+  "nested": {
+   "displayFrames": {
+    "n": 450,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "redraws": {
+    "n": 360,
+    "p50Ms": 16.7,
+    "p95Ms": 16.9,
+    "maxMs": 17
+   },
+   "drawCalls": {
+    "n": 361,
+    "p50Ms": 33,
+    "p95Ms": 33,
+    "maxMs": 33
+   },
+   "gpu": {
+    "n": 449,
+    "p50Ms": 16.273,
+    "p95Ms": 18.74,
+    "maxMs": 23.064
+   },
+   "move": {
+    "n": 100,
+    "p50Ms": 15.9,
+    "p95Ms": 16.5,
+    "maxMs": 17
+   },
+   "moveAnswer": {
+    "n": 100,
+    "p50Ms": 2.3,
+    "p95Ms": 3,
+    "maxMs": 4.8
+   },
+   "redrawBoundMs": 33.0,
+   "redrawOk": true,
+   "moveOk": true
+  }
+ },
+ "late": [
+  "blur: redraw 16.9, GPU 18.565"
+ ]
+}

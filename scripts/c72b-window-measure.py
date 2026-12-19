@@ -150,7 +150,8 @@ REDRAW = r"""(async (view, effectId, param, values, ms) => {
   }
   on = false;
   await closed;
-  return { frames, calls, gpu, timed: n.timed, redraws: redraws.slice(1).map((t, j) => t - redraws[j]) };
+  return { frames, calls, gpu, timed: n.timed, redraws: redraws.slice(1).map((t, j) => t - redraws[j]),
+           held: i > 0 ? values[(i - 1) % values.length] : null };
 })"""
 
 DISPLAY = r"""new Promise((resolve) => {
@@ -272,9 +273,14 @@ async def session(endpoint: str, token: str, moves: int) -> dict:
             row: dict = {"displayFrames": stats(r["frames"]), "redraws": stats(r["redraws"]), "drawCalls": stats(r["calls"]),
                          "gpu": stats(r["gpu"]) if r["timed"] and r["gpu"] else None}
             if moved:
-                got = []
+                got, held, k = [], r.get("held"), 0
                 for i in range(moves):
-                    value = {"effectId": last, "frame": 4, "values": {param: values[i % 30]}}
+                    # A value the kernel holds already moves nothing (how far the redraws went decides which that is).
+                    if values[k % 30] == held:
+                        k += 1
+                    held = values[k % 30]
+                    k += 1
+                    value = {"effectId": last, "frame": 4, "values": {param: held}}
                     r = page.js("%s(%s, %s)" % (MOVE, json.dumps(VIEW), json.dumps(value)))
                     if "error" in r:
                         raise RuntimeError(f"{name}: {r['error'][:300]}")
