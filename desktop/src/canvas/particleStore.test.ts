@@ -26,6 +26,7 @@ import {
   stepFor,
 } from './particleStore';
 import { parseSceneAnswer, type Scene } from './scene';
+import { MAX_SCOPE_BYTES } from './scopes';
 
 const hex = (n: number) => n.toString(16).padStart(16, '0');
 
@@ -460,6 +461,8 @@ describe("the particles' store", () => {
       store.trim(store.shownBytes());
       expect(figure()).toEqual(before);
     }
+    // The room is the whole bound again (ruling G-67 item 2: what `trim` is given stays the room).
+    store.trim(MAX_SCOPE_BYTES);
     // Without a need for their room, pictures that are not shown go by themselves.
     await whole(sceneOf([{ stamp: 9, sprites: 9 }]));
     await whole(start);
@@ -509,8 +512,94 @@ describe("the particles' store", () => {
     const one = store.shownBytes();
     store.trim(2 * one);
     expect([...device.sheets.keys()]).toEqual([hex(2), hex(3)]);
+    // No room at all: the shown one goes too, and none is asked for (ruling G-67 item 2).
     store.trim(0);
-    expect([...device.sheets.keys()]).toEqual([hex(3)]);
+    expect([...device.sheets.keys()]).toEqual([]);
+  });
+});
+
+describe('the bound the pictures share with the scopes (design note 7 §4.2; ruling G-67 item 2)', () => {
+  /** The reviewer's case: twenty artworks, each a filled drawing of about 2000 units, whose sheet at the step asked
+   *  for takes 44.1 MB with its halvings and its cells (882,677,580 bytes for twenty), beside 12,967,920 bytes of
+   *  scope targets. */
+  const SCOPES = 12_967_920;
+  const room = MAX_SCOPE_BYTES - SCOPES;
+  /** The step the places ask for at one device pixel a unit of 4 output pixels, and the side there. */
+  const [WANTED, SIDE] = [6, 2880];
+  const sideAt = (step: number) => 8 * Math.round((SIDE * 2 ** ((step - WANTED) / 2)) / 8);
+  const levels = (side: number) => [0, 1, 2, 3].reduce((n, k) => n + (side >> k) ** 2 * 4, 0);
+  const artworks = (from: number, to: number) =>
+    Array.from({ length: to - from }, (_, i) => ({
+      stamp: 1 + from + i,
+      sprites: 500 + from + i,
+      block: `blk_${String(from + i)}`,
+    }));
+
+  /** Shows `s` as a Camera view does, a frame at a time: `trim` with the room the scopes leave, then the answers; the
+   *  kernel lowers a sheet a step at a time to the bytes it is asked with, as `sprite_view` does. The figure kept after
+   *  every frame. */
+  const play = async (r: ReturnType<typeof rig>, s: Scene, device = 1) => {
+    r.store.want(s, 5n);
+    r.store.show(s, 5n);
+    const totals: number[] = [];
+    let asked = 0;
+    for (let n = 0; n < 200; n++) {
+      r.store.trim(room);
+      const a = r.kernel.asked.shift();
+      if (a?.of === 'places')
+        a.resolve(placesOf(Object.fromEntries(a.stamps.map((x) => [x, [[4, 160, 90]] as At[]]))));
+      else if (a) {
+        asked++;
+        let step = a.step;
+        while (levels(sideAt(step)) > a.mostBytes && step > -20) step--;
+        a.resolve(sheetOf(a.stamps[0] ?? '', step, false, sideAt(step)));
+      }
+      await r.settle(device);
+      let kept = SCOPES;
+      for (const sheet of r.device.sheets.values()) kept += sheetBytes(sheet);
+      totals.push(kept);
+      if (!a && r.kernel.asked.length === 0) break;
+    }
+    return { most: Math.max(...totals), asked, settled: r.kernel.asked.length === 0 };
+  };
+
+  it("keeps twenty artworks' sheets and the scopes within 256 MiB at every frame, and asks no more once settled", async () => {
+    expect(levels(SIDE) + CELLS_WIDTH * 16, 'the per-sheet figure of the reviewer').toBeGreaterThan(
+      44_000_000,
+    );
+    const r = rig();
+    const all = sceneOf(artworks(0, 20));
+    const first = await play(r, all);
+    expect(first.settled).toBe(true);
+    expect(first.most, 'sheets and scopes at the worst frame').toBeLessThanOrEqual(MAX_SCOPE_BYTES);
+    // Each has its part: two steps below the one asked for, one texel a device pixel or more, so the view draws them.
+    expect(r.device.sheets.size).toBe(20);
+    for (const sheet of r.device.sheets.values()) expect(sheet.step).toBe(WANTED - 2);
+    expect(r.store.over(all)).toBeNull();
+    // Nothing goes back and forth: more frames ask for nothing and keep the same.
+    const again = await play(r, all);
+    expect([again.asked, again.most]).toEqual([0, first.most]);
+    // Half of them hidden, then all again: their parts change once, and the bound holds throughout.
+    const half = await play(r, sceneOf(artworks(0, 10)));
+    expect(half.most).toBeLessThanOrEqual(MAX_SCOPE_BYTES);
+    for (const k of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+      expect(r.device.sheets.get(hex(500 + k))?.step).toBe(WANTED - 1);
+    const back = await play(r, all);
+    expect([back.settled, back.most <= MAX_SCOPE_BYTES]).toEqual([true, true]);
+    expect([...r.device.sheets.values()].map((x) => x.step)).toEqual(Array(20).fill(WANTED - 2));
+    expect((await play(r, all)).asked).toBe(0);
+  });
+
+  it('where their parts are too coarse to draw, the view falls back for memory and keeps within the bound, steadily', async () => {
+    const r = rig();
+    const all = sceneOf(artworks(0, 20));
+    await play(r, all);
+    // At four device pixels an output pixel, a part holds a quarter texel a pixel: below the least of a sharp artwork.
+    const zoomed = await play(r, all, 4);
+    expect(zoomed.most).toBeLessThanOrEqual(MAX_SCOPE_BYTES);
+    expect(r.store.over(all)).toBe('sprites');
+    const still = await play(r, all, 4);
+    expect([still.asked, still.most, r.store.over(all)]).toEqual([0, zoomed.most, 'sprites']);
   });
 });
 

@@ -64,12 +64,22 @@ export function EffectPreviewPanel() {
   const statusGate = useReadGate();
   const optionsQueue = useReadQueue();
   const statusQueue = useReadQueue();
+  /** Follow as the person just set it, until a read of the settings begun after the command's answer says what the
+   *  kernel holds: the picture keeps to the click, not to the round trip after it (ruling G-67 item 1). */
+  const [asked, setAsked] = useState<boolean | null>(null);
+  const reads = useRef(0);
+  const afterReads = useRef<{ after: number; then: () => void }[]>([]);
 
   const readOptions = useCallback(() => {
     optionsQueue(() => {
       const live = optionsGate();
+      const no = (reads.current += 1);
       return engine.run('fx.preview.options.get', {}).done.then((env) => {
-        if (live()) setKnown(env.status === 'ok' ? parsePreviewOptions(env.result) : null);
+        if (!live()) return;
+        setKnown(env.status === 'ok' ? parsePreviewOptions(env.result) : null);
+        const due = afterReads.current.filter((w) => no > w.after);
+        afterReads.current = afterReads.current.filter((w) => no <= w.after);
+        for (const w of due) w.then();
       });
     });
   }, [engine, optionsGate, optionsQueue]);
@@ -126,6 +136,7 @@ export function EffectPreviewPanel() {
   }, [engine, readOptions, readStatus]);
 
   const options = known ?? DEFAULTS;
+  const follow = asked ?? options.followCurrentFrame;
   const refs = useMemo(
     () => [
       { commandId: RENDER, params: {} },
@@ -232,14 +243,22 @@ export function EffectPreviewPanel() {
         <label className="check-field">
           <input
             type="checkbox"
-            checked={options.followCurrentFrame}
+            checked={follow}
             {...setting}
             data-tt-role="checkbox"
             data-tt-id="effectPreview.follow"
             data-tt-command={SET}
-            data-tt-params={JSON.stringify({ followCurrentFrame: !options.followCurrentFrame })}
+            data-tt-params={JSON.stringify({ followCurrentFrame: !follow })}
             onChange={() => {
-              void actions.run(SET, { followCurrentFrame: !options.followCurrentFrame });
+              const to = !follow;
+              setAsked(to);
+              const settled = () => {
+                setAsked((a) => (a === to ? null : a));
+              };
+              void actions.run(SET, { followCurrentFrame: to }).then(() => {
+                afterReads.current.push({ after: reads.current, then: settled });
+                readOptions();
+              }, settled);
             }}
           />{' '}
           Follow current frame
@@ -282,11 +301,7 @@ export function EffectPreviewPanel() {
           </p>
         )}
       </div>
-      <PreviewArea
-        key={`${String(opening)}/${String(scene)}`}
-        size={options.size}
-        follow={options.followCurrentFrame}
-      />
+      <PreviewArea key={`${String(opening)}/${String(scene)}`} size={options.size} follow={follow} />
     </div>
   );
 }

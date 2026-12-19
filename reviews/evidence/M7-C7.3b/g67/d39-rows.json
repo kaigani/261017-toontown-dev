@@ -1,0 +1,466 @@
+{
+ "follow": [
+  {
+   "check": "D-39 Effect preview \u203a Follow cleared during a large picture's read: the read of 13 was in flight at the real click, and frame 12 stays at the click, after the read and at frame 20 (ruling G-67 item 1)",
+   "ok": true,
+   "detail": {
+    "attempts": 1,
+    "before": "Frame 12",
+    "after": "Frame 12",
+    "later": "Frame 12",
+    "reads": [
+     {
+      "start": 10250.7,
+      "end": 10310.4,
+      "bytes": 8294440
+     },
+     {
+      "start": 10310.6,
+      "end": 10364.6,
+      "bytes": 8294440
+     }
+    ],
+    "clicks": [
+     {
+      "at": 10294.899999976158,
+      "checked": false
+     }
+    ],
+    "readInFlightAtClick": true
+   }
+  },
+  {
+   "check": "D-39 Effect preview \u203a Follow current frame cleared while a large picture is read: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/06_effects.md:1050; 06 \u00a75.2; design note 7 \u00a78; ruling G-67 item 1)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": {
+      "command": "fx.preview.options.set",
+      "params": {
+       "followCurrentFrame": false
+      }
+     },
+     "sent": [
+      {
+       "command": "fx.preview.options.set",
+       "params": {
+        "followCurrentFrame": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  }
+ ],
+ "memory-webgl2": [
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, all: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "all",
+    "backend": "webgl2",
+    "shows": [
+     "picture",
+     "Effects shown from the final render: the particles' pictures are larger than this view can hold."
+    ],
+    "changes": 0,
+    "worst": 241917460,
+    "last": {
+     "stores": [
+      {
+       "shown": 20,
+       "kept": 20,
+       "bytes": 226767940,
+       "steps": [
+        -1
+       ]
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      13236840,
+      1912680
+     ],
+     "total": 241917460
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: all: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, first half: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "first half",
+    "backend": "webgl2",
+    "shows": [
+     "picture",
+     "Effects shown from the final render: the particles' pictures are larger than this view can hold."
+    ],
+    "changes": 0,
+    "worst": 259673276,
+    "last": {
+     "stores": [
+      {
+       "shown": 10,
+       "kept": 10,
+       "bytes": 221933900,
+       "steps": [
+        0
+       ]
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      1912680,
+      13236840
+     ],
+     "total": 237083420
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: first half: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, second half: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "second half",
+    "backend": "webgl2",
+    "shows": [
+     "tree",
+     null
+    ],
+    "changes": 0,
+    "worst": 237083420,
+    "last": {
+     "stores": [
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      13236840,
+      1912680
+     ],
+     "total": 15149520
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: second half: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, all again: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "all again",
+    "backend": "webgl2",
+    "shows": [
+     "picture",
+     "Effects shown from the final render: the particles' pictures are larger than this view can hold."
+    ],
+    "changes": 0,
+    "worst": 241917460,
+    "last": {
+     "stores": [
+      {
+       "shown": 20,
+       "kept": 20,
+       "bytes": 226767940,
+       "steps": [
+        -1
+       ]
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      13236840,
+      1912680
+     ],
+     "total": 241917460
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: all again: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  }
+ ],
+ "memory-webgpu": [
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, all: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "all",
+    "backend": "webgpu",
+    "shows": [
+     "picture",
+     "Effects shown from the final render: the particles' pictures are larger than this view can hold."
+    ],
+    "changes": 0,
+    "worst": 236867620,
+    "last": {
+     "stores": [
+      {
+       "shown": 20,
+       "kept": 20,
+       "bytes": 226767940,
+       "steps": [
+        -1
+       ]
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      1275120,
+      8824560
+     ],
+     "total": 236867620
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: all: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, first half: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "first half",
+    "backend": "webgpu",
+    "shows": [
+     "picture",
+     "Effects shown from the final render: the particles' pictures are larger than this view can hold."
+    ],
+    "changes": 0,
+    "worst": 266042464,
+    "last": {
+     "stores": [
+      {
+       "shown": 10,
+       "kept": 10,
+       "bytes": 221933900,
+       "steps": [
+        0
+       ]
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      8824560,
+      1275120
+     ],
+     "total": 232033580
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: first half: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, second half: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "second half",
+    "backend": "webgpu",
+    "shows": [
+     "tree",
+     null
+    ],
+    "changes": 0,
+    "worst": 232033580,
+    "last": {
+     "stores": [
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      },
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      }
+     ],
+     "scopes": [
+      8824560,
+      1275120
+     ],
+     "total": 10099680
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: second half: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks, all again: sheets and scope targets within 256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)",
+   "ok": true,
+   "detail": {
+    "case": "all again",
+    "backend": "webgpu",
+    "shows": [
+     "picture",
+     "Effects shown from the final render: the particles' pictures are larger than this view can hold."
+    ],
+    "changes": 0,
+    "worst": 236867620,
+    "last": {
+     "stores": [
+      {
+       "shown": 0,
+       "kept": 0,
+       "bytes": 0,
+       "steps": []
+      },
+      {
+       "shown": 20,
+       "kept": 20,
+       "bytes": 226767940,
+       "steps": [
+        -1
+       ]
+      }
+     ],
+     "scopes": [
+      8824560,
+      1275120
+     ],
+     "total": 236867620
+    },
+    "ok": true
+   }
+  },
+  {
+   "check": "D-39 Camera view \u203a twenty artworks' pictures within the shared bound: all again: the window sends exactly the command, changes the state and makes the spec's undo steps (06 \u00a73.8.7; design note 7 \u00a74.2; ruling G-63 item 2; ruling G-67 item 2)",
+   "ok": true,
+   "detail": [
+    {
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "expectedSteps": []
+    }
+   ]
+  }
+ ]
+}

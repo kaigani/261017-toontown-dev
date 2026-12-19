@@ -1298,7 +1298,9 @@ export function CanvasView({
           Math.max(0, most - pictures),
         );
         if (scoped === 'pending') return;
-        if (store?.keeps) store.trim(most - renderer.scopeBytes());
+        // The room the scopes leave, as soon as the view shows particles: what is asked for is within it (ruling G-67
+        // item 2).
+        if (store && (store.keeps || store.shows)) store.trim(most - renderer.scopeBytes());
         const verdict = over ? 'refused' : scoped === 'none' && store?.shows ? 'fits' : scoped;
         const px = `${String(canvas.width)}x${String(canvas.height)}`;
         const toDevice = toDevicePixels(toView, canvas.width / size.width, canvas.height / size.height);

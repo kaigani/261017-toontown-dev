@@ -4,6 +4,8 @@
 // what is no longer shown. Answers are applied in a frame (`frame`), as the model's other answers are.
 
 import {
+  cellRows,
+  CELLS_WIDTH,
   decodePlaces,
   decodeSheet,
   MAX_HELD,
@@ -16,6 +18,7 @@ import {
   type SpriteSheet,
 } from './particles';
 import type { PreviewValue } from './colourPreview';
+import { MAX_SCOPE_BYTES } from './scopes';
 import type { Scene } from './scene';
 import type { ParticlesDraw, ParticlesShown, SceneDraw } from './sceneDraws';
 
@@ -79,8 +82,10 @@ type SpriteSize = Pick<SpriteSheet, 'step' | 'scale' | 'soft' | 'own' | 'bytes' 
 
 interface Sheet {
   of: SpriteSize;
-  /** The kernel lowered it to its own bound: no larger one can be had. */
-  full: boolean;
+  /** The kernel lowered it below the step asked for, to fit `most` bytes. */
+  lowered: boolean;
+  /** The bytes it was asked with. */
+  most: number;
   /** The colours being chosen that it was drawn in (`hold`). */
   held: string;
   shownAt: number;
@@ -202,6 +207,8 @@ export class ParticleStore {
   private turn = 0;
   /** Device pixels a camera output pixel. */
   private device = 1;
+  /** The bytes the pictures may take: what the scopes' targets leave of the view's bound (`trim`). */
+  private room = MAX_SCOPE_BYTES;
   /** The colours being chosen, and as text; since when. */
   private held: { colours: readonly HeldColour[]; as: string; since: number } = {
     colours: [],
@@ -316,9 +323,14 @@ export class ParticleStore {
     if (this.tooMany) return 'places';
     for (const d of this.drawsOf(scene)) {
       if (this.barred(d.sprites) && this.noSheet.get(d.sprites) !== null) return 'sprites';
-      const s = this.sheets.get(d.sprites);
       const long = this.longest(d.sprites) * this.device;
-      if (!s?.full || long === 0) continue;
+      if (long === 0) continue;
+      const s = this.sheets.get(d.sprites);
+      if (!s) {
+        if (this.capOf(d.sprites) < 1) return 'sprites';
+        continue;
+      }
+      if (!this.full(s, this.capOf(d.sprites))) continue;
       if (s.of.scale / long < DENSITY[s.of.soft ? 'soft' : 'sharp'].least) return 'sprites';
     }
     return null;
@@ -366,17 +378,77 @@ export class ParticleStore {
     return n;
   }
 
-  /** Lets go of pictures that are not shown, the least recently shown first, until all take at most `most` bytes. */
+  /** The pictures may take `most` bytes from now on, what the scopes' targets leave of the view's one bound (design
+   *  note 7 §4.2; ruling G-67 item 2). It lets go of those that are not shown, the least recently shown first, then of
+   *  shown ones larger than their part, the largest first, until all take at most that; then of any, the largest first:
+   *  the bound holds at all times, and what was let go of is asked for again at its part. */
   trim(most: number): void {
-    const keys = new Set((this.shown?.draws ?? []).map((d) => d.sprites));
-    let sum = 0;
-    for (const s of this.sheets.values()) sum += sheetBytes(s.of);
-    const idle = [...this.sheets].filter(([k]) => !keys.has(k)).sort((a, b) => a[1].shownAt - b[1].shownAt);
-    for (const [key, s] of idle) {
-      if (sum <= most) return;
-      sum -= sheetBytes(s.of);
-      this.dropSheet(key);
+    this.room = Math.max(0, Math.floor(most));
+    if (!this.makeRoom(0, null)) {
+      const all = [...this.sheets].sort((a, b) => sheetBytes(b[1].of) - sheetBytes(a[1].of));
+      let sum = this.keptBytes(null);
+      for (const [key, s] of all) {
+        if (sum <= this.room) break;
+        sum -= sheetBytes(s.of);
+        this.dropSheet(key);
+      }
     }
+  }
+
+  /** The artworks the shown and the wanted scene have something to show of. */
+  private showing(): Set<string> {
+    const keys = new Set<string>();
+    for (const of of [this.shown, this.wanted])
+      for (const d of of?.draws ?? [])
+        if (this.noSheet.get(d.sprites) !== null && this.measured(d, of?.scene ?? null) > 0)
+          keys.add(d.sprites);
+    return keys;
+  }
+
+  /** The part of the room each artwork shown has: the same for all, so that what is kept does not depend on the order
+   *  in which the pictures arrive (ruling G-67 item 2). */
+  private share(): number {
+    return Math.floor(this.room / Math.max(1, this.showing().size));
+  }
+
+  /** The most bytes of pixels an artwork's pictures are asked with: its part less its cells' texture, and at most the
+   *  kernel's bound. */
+  private capOf(sprites: string): number {
+    const s = this.sheets.get(sprites);
+    const cells = s ? CELLS_WIDTH * 16 * cellRows(s.of.cells) : CELLS_WIDTH * 16;
+    return Math.min(MAX_SHEET_BYTES, this.share() - cells);
+  }
+
+  /** No finer pictures of it can be had within `cap`: the kernel lowered them at that many bytes or more, or the next
+   *  step, which takes about twice as much, does not fit it. */
+  private full(s: Sheet, cap: number): boolean {
+    return s.lowered && (s.most >= cap || cap < 2 * s.of.bytes);
+  }
+
+  private keptBytes(except: string | null): number {
+    let sum = 0;
+    for (const [key, s] of this.sheets) if (key !== except) sum += sheetBytes(s.of);
+    return sum;
+  }
+
+  /** Lets go of pictures until `need` more bytes than the others of `key` fit the room: those not shown, the least
+   *  recently shown first, then shown ones larger than their part, the largest first. Whether they fit. */
+  private makeRoom(need: number, key: string | null): boolean {
+    let sum = need + this.keptBytes(key);
+    if (sum <= this.room) return true;
+    const shown = this.showing();
+    const share = this.share();
+    const others = [...this.sheets].filter(([k]) => k !== key);
+    const idle = others.filter(([k]) => !shown.has(k)).sort((a, b) => a[1].shownAt - b[1].shownAt);
+    const large = others
+      .filter(([k, s]) => shown.has(k) && sheetBytes(s.of) > share)
+      .sort((a, b) => sheetBytes(b[1].of) - sheetBytes(a[1].of));
+    for (const [k, s] of [...idle, ...large]) {
+      if (sum <= this.room) break;
+      sum -= sheetBytes(s.of);
+      this.dropSheet(k);
+    }
+    return sum <= this.room;
   }
 
   /** Another project or engine: nothing held is of it. */
@@ -461,14 +533,18 @@ export class ParticleStore {
   private askOf(sprites: string): Ask | null {
     const long = this.longest(sprites) * this.device;
     if (long === 0 || this.barred(sprites)) return null;
+    // Asked within its part of the room only, so that what comes can be kept (ruling G-67 item 2).
+    const cap = this.capOf(sprites);
+    if (cap < 1) return null;
     const s = this.sheets.get(sprites);
     const held = this.held.as;
-    if (!s) return { step: stepFor(long, DENSITY.sharp.wanted), mostBytes: FIRST_BYTES, held };
+    if (!s) return { step: stepFor(long, DENSITY.sharp.wanted), mostBytes: Math.min(FIRST_BYTES, cap), held };
     const step = stepFor(long, DENSITY[s.of.soft ? 'soft' : 'sharp'].wanted);
-    const finer = step > s.of.step && !s.full;
+    const finer = step > s.of.step && !this.full(s, cap);
     const coarser = step <= s.of.step - 2 && s.of.bytes > FIRST_BYTES;
     const other = this.recoloured(sprites) && (held !== '' || this.now() - this.held.since >= LET_GO_MS);
-    return finer || coarser || other ? { step, mostBytes: MAX_SHEET_BYTES, held } : null;
+    const large = sheetBytes(s.of) > this.share();
+    return finer || coarser || other || large ? { step, mostBytes: cap, held } : null;
   }
 
   private pump(): void {
@@ -611,10 +687,18 @@ export class ParticleStore {
     const s = decodeSheet(item.bytes);
     if (s.stamp !== item.sprites) throw new TypeError('TTSP: another artwork');
     const { step, scale, soft, own, bytes, cells } = s;
+    // Taken only when it fits beside what is kept: what is not shown goes first, then what is larger than its part
+    // (ruling G-67 item 2).
+    if (!this.makeRoom(sheetBytes(s), item.sprites)) {
+      this.dropSheet(item.sprites);
+      this.noSheet.set(item.sprites, step);
+      return;
+    }
     this.sheets.set(item.sprites, {
       of: { step, scale, soft, own, bytes, cells },
       held: item.ask.held,
-      full: item.ask.mostBytes === MAX_SHEET_BYTES && step < item.ask.step,
+      lowered: step < item.ask.step,
+      most: item.ask.mostBytes,
       shownAt: this.now(),
     });
     this.noSheet.delete(item.sprites);

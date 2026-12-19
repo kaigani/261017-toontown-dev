@@ -351,6 +351,59 @@ describe('the Effect preview panel (06 §5.2)', () => {
     });
   });
 
+  it('cleared by a click while the settings command is still on its way, an answer landing meanwhile is not shown', async () => {
+    // Ruling G-67 item 1: the box is the person's at the click; the command's answer, its event and the read of the
+    // settings after it come later, and a large picture that lands between the click and them is for the frame left.
+    let answer: (() => void) | null = null;
+    const h = await mount({
+      'fx.preview.options.set': async (p) => {
+        await new Promise<void>((r) => {
+          answer = r;
+        });
+        k.options = { ...k.options, ...p };
+        h.event('shell.effectPreview', k.options);
+        return ok(k.options);
+      },
+    });
+    await tick();
+    expect(shows()).toBe(12);
+    k.hold = true;
+    k.kept.add('quarter/13');
+    k.kept.add('quarter/20');
+    const before = k.asked.length;
+    goTo(h, 13);
+    await waitFor(() => {
+      expect(k.asked.length).toBe(before + 1);
+    });
+    const late = k.release;
+    k.release = [];
+    k.hold = false;
+    fireEvent.click(el('follow'));
+    const atClick = (el('follow') as HTMLInputElement).checked;
+    expect(answer, 'the command is on its way').not.toBeNull();
+    late.forEach((r) => {
+      r();
+    });
+    await tick();
+    await tick();
+    expect(shows(), 'the answer for 13 landed before the command answered').toBe(12);
+    expect(atClick, 'the box shows the click at once').toBe(false);
+    act(() => {
+      answer?.();
+    });
+    await waitFor(() => {
+      expect(k.options.followCurrentFrame).toBe(false);
+    });
+    await tick();
+    await tick();
+    expect((el('follow') as HTMLInputElement).checked).toBe(false);
+    expect(shows()).toBe(12);
+    goTo(h, 20);
+    await tick();
+    expect(shows(), 'the playhead moves on and the frame shown stays').toBe(12);
+    expect(caption()).toBe('Frame 12');
+  });
+
   it('an invalidated frame goes at once, also one that was on its way', async () => {
     const h = await mount();
     k.kept.clear();

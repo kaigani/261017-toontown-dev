@@ -173,7 +173,13 @@ request for an artwork asks for at most 4 MiB, and the full one follows, so some
 The transfer is what a person could wait for: 64 MiB take 0.4 to 0.5 s once for each artwork, and 4 MiB 25 to 33 ms. That is why the small one goes first.
 
 **Bounds.** 64 MiB for a block's image. All images of a canvas count with the targets of note 5 §7.4 against its one bound of 256 MiB (`scopesFit`), the least
-recently shown go first, and a need that does not fit, or that the device refuses, is the memory cause of the fallback. Places: 96 KB for each block shown and as much for the frame before it. The kernel
+recently shown go first, and a need that does not fit, or that the device refuses, is the memory cause of the fallback. **Each artwork's part** (ruling G-67 item 2): the artworks the view shows
+have equal parts of what the scope targets leave of the bound, and an artwork's pictures are asked within its part (less its cells' texture), lowered by the
+kernel a step at a time as for 64 MiB; equal parts make what is kept independent of the order in which answers arrive. A picture that comes is taken only
+when it fits beside what is kept (those not shown go first, then shown ones larger than their part, the largest first), else it is not taken and the artwork
+is the memory cause; when the room shrinks the view lets go of what no longer fits at once. An artwork that its part holds below the least density of the
+paragraph below goes to the final renderer's picture for memory, and nothing is asked again while the parts stay: the sheets and the targets stay within
+256 MiB at all times, with no going back and forth. Places: 96 KB for each block shown and as much for the frame before it. The kernel
 keeps no image. A canvas in a floating window has its own store. `c72_texture_account`'s counterpart in the window counts every byte made and freed (a test opens and closes a view 50 times).
 
 **Sharp artwork shown below half a texel a pixel**, and soft below an eighth, goes to the final renderer's picture (§4.6): a forest at a zoom of 200 % in a view of 1920 pixels, for example. Until then it is drawn softer, and the bounds of §5
@@ -343,7 +349,9 @@ The panel `effectPreview` gets its content, at the default size that the catalog
 | Follow current frame | a checkbox, on by default | remembered | `fx.preview.options.set {followCurrentFrame}` |
 | Image area | The picture fitted to the area, never enlarged past its own pixels, over the scene's background | "No preview of frame 12 at this size yet." in its place; "Frame 12" under it | reads |
 
-- **Which frame.** Following: the current frame, also while it plays and scrubs. Not following: the frame it showed when the box was cleared, until a render finishes one; then each frame as it is finished, so a person who watches a range sees it come.
+- **Which frame.** Following: the current frame, also while it plays and scrubs. Not following: the frame it showed when the box was cleared, until a render finishes one; then each frame as it is finished, so a person who watches a range sees it come. The box is the person's at the click (ruling G-67 item 1): the panel follows the value clicked
+until a read of the options begun after the command's answer says what the kernel holds, so a picture read in flight at the click, which lands before that
+answer, does not take the place of the frame shown.
 - **The picture's way.** `fx.preview.frame.get` answers a PNG inline and serves an agent. A PNG of a full frame takes 27 ms and more to write, so the panel reads the cached pixels raw by a host command, `preview_picture {frame, size, opening, generation}`, in note 5's picture form (TTPX). Raw at 128 to 172 MB/s: a quarter 4 ms, a half 12 to 16 ms, a full frame 48 to 65 ms. So a quarter and a half keep up with 24 frames
   a second; at full size playback shows the newest it can and skips the others, never a late one. `fx.preview.frame.get` stays the panel's picture where no host command is there (the browser test document), and an agent's.
 - **Reads.** `fx.preview.status.get` and `.options.get` when it mounts and again once subscribed, then at `fx.preview.frameRendered`, `fx.preview.invalidated`, the job's progress, `project.opened` and `project.closed`, through gates. A change that another caller makes (an agent's `options.set`) reaches it by the event that C7.3a sends with the panel's state; if a test finds one that does not, the kernel sends it.

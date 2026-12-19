@@ -10437,6 +10437,127 @@ def particle_rows(h) -> list:
                      ("edit.selection.set", {"context": "staging", "ids": [ctx["fx"]], "mode": "replace"})],
                  "effect": lambda b, a, k: b["ids"] == [] and a["ids"] == [ctx["fx"]]})
 
+    # Ruling G-67 item 2: twenty root effects of hail, four particles each, each with a filled drawing of 2000 units of
+    # its own as its sprite (the live review's case). Sheets kept and scope targets stay within the view's one bound of
+    # 256 MiB in every case, read from the view's stores; what the view shows does not change while it rests.
+    BOUND = 256 * 1024 * 1024
+    store_read = (
+        "function () { return this.map((s) => ({shown: new Set((s.shown?.draws ?? []).map((d) => d.sprites)).size,"
+        " kept: s.sheets.size, bytes: [...s.sheets.values()].reduce((n, x) => n + x.of.bytes"
+        " + 2048 * 16 * Math.ceil(Math.max(1, x.of.cells.length / 8) * 2 / 2048), 0),"
+        " steps: [...new Set([...s.sheets.values()].map((x) => x.of.step))]})); }")
+
+    def counters():
+        """The view's particle stores and the renderers' scope targets, read from the page's heap (no command)."""
+        def value(r):
+            return (r.get("result") or {}).get("result") or {}
+        group = "d39Memory"
+        try:
+            proto = value(t.cdp.call("Runtime.evaluate", {"expression": "Object.prototype", "objectGroup": group}))["objectId"]
+            plain = t.cdp.call("Runtime.queryObjects", {"prototypeObjectId": proto, "objectGroup": group})
+            plain = ((plain.get("result") or {}).get("objects") or {}).get("objectId")
+            klass = value(t.cdp.call("Runtime.callFunctionOn", {
+                "objectId": plain, "objectGroup": group,
+                "functionDeclaration": "function () { return this.find((x) => Object.prototype.hasOwnProperty.call(x,"
+                                       " 'shownBytes') && typeof x.trim === 'function'); }"}))
+            stores = []
+            if klass.get("objectId"):
+                found = t.cdp.call("Runtime.queryObjects", {"prototypeObjectId": klass["objectId"], "objectGroup": group})
+                found = ((found.get("result") or {}).get("objects") or {}).get("objectId")
+                stores = value(t.cdp.call("Runtime.callFunctionOn", {
+                    "objectId": found, "returnByValue": True, "functionDeclaration": store_read})).get("value") or []
+            scopes = value(t.cdp.call("Runtime.callFunctionOn", {
+                "objectId": plain, "returnByValue": True,
+                "functionDeclaration": "function () { return this.filter((x) => Object.prototype.hasOwnProperty.call(x,"
+                                       " 'scopeBytes') && typeof x.scopeBytes === 'function').flatMap((x) => {"
+                                       " try { return [x.scopeBytes()]; } catch { return []; } }); }"})).get("value") or []
+        finally:
+            t.cdp.call("Runtime.releaseObjectGroup", {"objectGroup": group})
+        return {"stores": stores, "scopes": scopes,
+                "total": sum(x["bytes"] for x in stores) + sum(scopes)}
+
+    def canvas_value():
+        return t.cdp.js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]')?.dataset.ttValue"
+                        " ?? '{}')") or {}
+
+    async def twenty_artworks():
+        listed = {e["id"] for e in await h.listed()}
+        if ctx.get("artworks") and all(a in listed for a in ctx["artworks"]):
+            return
+        await h.cleared()
+        await cmd("element.visibility.set", {"elementIds": [h.bob], "scope": "scene", "visible": False})
+        palettes = (await cmd("colour.palette.list", {"includeHidden": False})).get("palettes") or []
+        swatches = (await cmd("colour.swatch.list", {"paletteId": palettes[0]["id"]})).get("swatches") or []
+        colour = swatches[-1]["colourId"]
+        ctx["artworks"], ctx["drawings"] = [], []
+        for i in range(20):
+            fx = (await cmd("fx.create", {"type": "natureParticles", "name": f"D39 Artwork {i}", "startFrame": 1,
+                                          "duration": 24}))["effectIds"][0]
+            ctx["artworks"].append(fx)
+            await cmd("element.parent.remove", {"elementIds": [fx]})
+            blk = (await cmd("fx.block.get", {"effectId": fx, "frame": 5}))["id"]
+            await cmd("fx.block.type.set", {"blockId": blk, "type": "hail"})
+            await cmd("fx.block.set", {"blockId": blk, "values": {"maxParticles": 4, "simulationStart": -100,
+                                                                  "lifetimeFrames": -1, "fade": False}})
+            el = (await cmd("element.create", {"type": "drawing", "name": f"D39 Artwork drawing {i}"}))["elementIds"][0]
+            ctx["drawings"].append(el)
+            await cmd("element.drawing.create", {"elementId": el, "name": "1", "exposeFrom": 1, "exposeTo": 24})
+            r = await cmd("draw.rectangle.add", {"elementId": el, "frame": 1, "from": {"x": -1000 - i, "y": -1000},
+                                                 "to": {"x": 1000, "y": 1000 + i}, "layer": "new", "thickness": 2})
+            await cmd("colour.paint.apply", {"objectIds": r.get("zoneIds") or [], "colourId": colour})
+            await cmd("fx.paramElement.add", {"effectId": fx, "slot": "sprites", "elementIds": [el]})
+        await cmd("app.context.set", {"elementId": ctx["artworks"][0], "frame": 5})
+        await cmd("view.active.set", {"viewId": "cameraView"})
+        await asyncio.sleep(1.0)
+
+    async def artworks_gone():
+        await h.cleared()
+        for el in ctx.get("drawings") or []:
+            await e2e.run_cmd(t.s, "element.delete", {"elementIds": [el]})
+        ctx["artworks"], ctx["drawings"] = [], []
+        await cmd("element.visibility.set", {"elementIds": [h.bob], "scope": "scene", "visible": True})
+
+    def showing(which):
+        async def go():
+            await twenty_artworks()
+            everything = ctx["artworks"]
+            visible = {"all": everything, "first half": everything[:10], "second half": everything[10:],
+                       "all again": everything}[which]
+            await cmd("element.visibility.set", {"elementIds": everything, "scope": "scene", "visible": False})
+            await cmd("element.visibility.set", {"elementIds": visible, "scope": "scene", "visible": True})
+            await asyncio.sleep(3.0)
+        return go
+
+    def within_bound(which):
+        async def flow():
+            shows, worst = [], 0
+            for _ in range(15):
+                fx = canvas_value().get("effects") or {}
+                shows.append([fx.get("shows"), fx.get("label")])
+                worst = max(worst, counters()["total"])
+                await asyncio.sleep(0.1)
+            last = counters()
+            changes = sum(shows[k] != shows[k - 1] for k in range(1, len(shows)))
+            case = {"case": which, "backend": canvas_value().get("backend"), "shows": shows[-1], "changes": changes,
+                    "worst": worst, "last": last, "ok": bool(last["stores"]) and worst <= BOUND and changes == 0}
+            ctx["memory"] = case
+            t.run.check(case["ok"], f"D-39 Camera view › twenty artworks, {which}: sheets and scope targets within "
+                                    "256 MiB at every sample, and what the view shows stays (ruling G-67 item 2)", case)
+            return f"the view read fifteen times over 1.5 s ({which} shown by the agent's visibility)"
+        return flow
+
+    async def memory_state():
+        return {"effects": len(await h.listed())}
+    for which in ("all", "first half", "second half", "all again"):
+        rows.append({**base, "name": f"Camera view › twenty artworks' pictures within the shared bound: {which}",
+                     "spec": "06 §3.8.7; design note 7 §4.2; ruling G-63 item 2; ruling G-67 item 2", "action": ("none",),
+                     "custom": within_bound(which), "setup": showing(which), "state": memory_state,
+                     "expect": None, "label": None, "osOnly": True, "wait": 0.3,
+                     **({"after": artworks_gone} if which == "all again" else {}),
+                     "mcpReason": "the counters are the page's own (its heap), which only the debugging port reaches",
+                     "sentMatch": lambda sent, b: True,
+                     "effect": lambda b, a, k: bool((ctx.get("memory") or {}).get("ok"))})
+
     # ----- the Effect preview panel (06 §5.2; design note 7 §8), in both forms -----------------------------------------
     PV = "effectPreview"
     START = {"size": "quarter", "followCurrentFrame": True, "defaultRange": "single"}
@@ -10534,6 +10655,103 @@ def particle_rows(h) -> list:
     rows.append({**options, "name": "Effect preview › Follow current frame", "action": control("follow"), "toggle": True,
                  "expect": lambda b: ("fx.preview.options.set", {"followCurrentFrame": not b["options"]["followCurrentFrame"]}),
                  "effect": lambda b, a, k: a["options"]["followCurrentFrame"] is (not b["options"]["followCurrentFrame"])})
+    # Ruling G-67 item 1: Follow cleared by a real click while the next frame's large picture is read. The picture shown
+    # stays, also when that read lands after the click and before the command's answer; the playhead moving on keeps it.
+    read_hook = (
+        "(() => { if (!window.__d39reads) { window.__d39reads = []; window.__d39open = 0; window.__d39clicks = [];"
+        " const real = window.fetch; window.fetch = function (url, ...rest) { const p = real.call(this, url, ...rest);"
+        " if (!String(url).includes('preview_picture')) return p;"
+        " const read = {start: performance.now(), end: null, bytes: 0}; window.__d39reads.push(read); window.__d39open++;"
+        " let done = false; const end = () => { if (!done) { done = true; read.end = performance.now(); window.__d39open--; } };"
+        " return p.then((r) => { const old = r.arrayBuffer.bind(r); r.arrayBuffer = async () => {"
+        " try { const b = await old(); read.bytes = b.byteLength; return b; } finally { end(); } }; return r; },"
+        " (e) => { end(); throw e; }); };"
+        " document.addEventListener('click', (e) => { if (e.target?.dataset?.ttId === 'effectPreview.follow')"
+        " window.__d39clicks.push({at: performance.now(), checked: e.target.checked}); }, true); }"
+        " window.__d39reads.length = 0; window.__d39clicks.length = 0; return true; })()")
+
+    async def caption_is(text, timeout=15.0):
+        start = time.monotonic()
+        while time.monotonic() - start < timeout:
+            if caption() == text:
+                return True
+            await asyncio.sleep(0.1)
+        raise RuntimeError(f"the preview's caption is {caption()!r}, not {text!r}")
+
+    async def at_twelve():
+        await asked("fx.preview.render", {"startFrame": 12, "endFrame": 13, "size": "full"})
+        await settled()
+        if not mcp:
+            # The agent's job opened the Jobs window over the panel: a person closes it first.
+            for _ in range(20):
+                if present("jobsWindow.close"):
+                    t.cdp.js("document.querySelector('[data-tt-id=\"jobsWindow.close\"]').click()")
+                    break
+                await asyncio.sleep(0.1)
+            await cmd("timeline.currentFrame.set", {"frame": 12})
+            await caption_is("Frame 12")
+
+    async def follow_during_read():
+        t.cdp.js(read_hook)
+        r_ = t.rect(f"{PV}.follow")
+        if not r_ or r_.get("hidden") or not r_.get("reachable"):
+            raise RuntimeError(f"Follow is not the top element at its centre: {r_}")
+        h_ = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h_, ctypes.byref(origin))
+        u32.SetCursorPos(int(origin.x + r_["x"] * r_["dpr"]), int(origin.y + r_["y"] * r_["dpr"]))
+        await asyncio.sleep(0.2)
+        before = caption()
+        attempts = 0
+        clicked = False
+        while not clicked and attempts < 8:
+            attempts += 1
+            t.cdp.js("window.__d39reads.length = 0; true")
+            go = asyncio.create_task(cmd("timeline.currentFrame.set", {"frame": 13}))
+            start = time.monotonic()
+            while time.monotonic() - start < 5.0:
+                if t.cdp.js("window.__d39open > 0"):
+                    # The read of 13 is on its way: the real button, where the pointer already is.
+                    e6._send_button(True)
+                    time.sleep(0.01)
+                    e6._send_button(False)
+                    clicked = True
+                    break
+                if t.cdp.js("window.__d39reads.some((r) => r.end !== null)"):
+                    break
+                await asyncio.sleep(0)
+            await go
+            if not clicked:
+                # The read came and went between two looks: back to 12, and once more.
+                await cmd("timeline.currentFrame.set", {"frame": 12})
+                await caption_is("Frame 12")
+        await asyncio.sleep(0.7)
+        after = caption()
+        await cmd("timeline.currentFrame.set", {"frame": 20})
+        await asyncio.sleep(0.7)
+        later = caption()
+        reads = t.cdp.js("window.__d39reads") or []
+        clicks = t.cdp.js("window.__d39clicks") or []
+        during = bool(clicks) and any(r.get("end") is not None and r["start"] < clicks[0]["at"] < r["end"]
+                                      and r.get("bytes", 0) > 4 * 1024 * 1024 for r in reads)
+        race = {"attempts": attempts, "before": before, "after": after, "later": later,
+                "reads": [{k: (round(v, 1) if isinstance(v, float) else v) for k, v in r.items()} for r in reads],
+                "clicks": clicks, "readInFlightAtClick": during}
+        ctx["race"] = race
+        ok = during and before == after == later == "Frame 12"
+        t.run.check(ok, "D-39 Effect preview › Follow cleared during a large picture's read: the read of 13 was in flight "
+                        "at the real click, and frame 12 stays at the click, after the read and at frame 20 (ruling G-67 "
+                        "item 1)", race)
+        return f"real OS click on Follow while the picture of frame 13 was read (attempt {attempts})"
+    rows.append({**options, "name": "Effect preview › Follow current frame cleared while a large picture is read",
+                 "spec": f"{spec_line('fx.preview.options.set')}; 06 §5.2; design note 7 §8; ruling G-67 item 1",
+                 "action": ("none",), "custom": follow_during_read, "wait": 0.3,
+                 "setup": panel(options={"size": "full"}, then=at_twelve), "osOnly": True,
+                 "mcpReason": "a click while a picture is read is real input in the window; the MCP form reads no pictures",
+                 "expect": ("fx.preview.options.set", {"followCurrentFrame": False}),
+                 "effect": lambda b, a, k: b["options"]["followCurrentFrame"] is True
+                 and a["options"]["followCurrentFrame"] is False and bool(ctx.get("race", {}).get("readInFlightAtClick"))
+                 and ctx["race"]["after"] == ctx["race"]["later"] == "Frame 12"})
     for what, ident, member, names in (("frames", "range", "defaultRange", cov.PREVIEW_RANGES),
                                        ("size", "size", "size", cov.PREVIEW_SIZES)):
         for value, label in names.items():
@@ -11291,6 +11509,10 @@ async def share_check(t: Table, rows: list, share: str, only: set) -> None:
                 {"missing": missing, "inBoth": both, "outsideShare": strays, "problems": cov39.problems()})
 
 
+#: The canvas back end the application is started with (`--canvas-backend`); None: its own choice.
+CANVAS_BACKEND: str | None = None
+
+
 async def session_all(app: str, run, out: Path, work: Path, only: set, mode: str = "os", share: str = "all") -> list:
     user = work / "user"
     (user / "Settings").mkdir(parents=True)
@@ -11304,7 +11526,7 @@ async def session_all(app: str, run, out: Path, work: Path, only: set, mode: str
     # same CI job) would take this window and ignore the argument: this run gets a data folder of its own (WebView2's
     # environment variables override the application's values).
         os.environ["WEBVIEW2_USER_DATA_FOLDER"] = str(work / "webview2")
-    proc = e2e.launch(app, user, discovery)
+    proc = e2e.launch(app, user, discovery, ["--canvas-backend", CANVAS_BACKEND] if CANVAS_BACKEND else None)
     try:
         d = e2e.wait_discovery(discovery, proc)
         async with contextlib.AsyncExitStack() as stack:
@@ -11337,7 +11559,12 @@ def main() -> int:
                          "effects' (effects, G-30), or every other row (rest); all (default) runs the whole table")
     ap.add_argument("--mode", choices=["os", "mcp"], default="os",
                     help="os: real Windows input, the page's IPC observed (workstation); mcp: the attached MCP interface (CI)")
+    ap.add_argument("--canvas-backend", choices=["webgl2", "webgpu"], default=None,
+                    help="the canvas's back end (the application's own flag); without it the application chooses. Ruling "
+                         "G-67 item 2: the rows of the pictures' bound run on both")
     a = ap.parse_args()
+    global CANVAS_BACKEND
+    CANVAS_BACKEND = a.canvas_backend
     if a.mode == "os" and sys.platform != "win32":
         print("D-39's OS form drives the real window through Windows input; on this platform run --mode mcp.")
         return 0
