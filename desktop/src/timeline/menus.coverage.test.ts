@@ -325,3 +325,17 @@ describe('the Timeline contexts hold 04 §11.9 (ruling E-47)', () => {
     expect(params(3, 'timeline.cell.addKey')).toEqual({ nodeIds: ['el_peg'], frame: 3 });
   });
 });
+
+// M8 C8.1b (design note 6 section 6): the cell menu's sound items name the placement under the cell.
+describe('the cell menu on a sound clip', () => {
+  const snd = row('sound', { clips: [{ clipId: 'pl_1', file: 'line1.wav', from: 3, to: 8 }] });
+  const params = (frame: number, id: string) =>
+    cellMenu(snd, frame)
+      .groups.flatMap((g) => g.items)
+      .find((i) => i.id === id)?.params;
+  it('opens the editor on the clip, and on the element alone off it', () => {
+    expect(params(5, 'timeline.cell.editSound')).toEqual({ elementId: snd.elementId, placementId: 'pl_1' });
+    expect(params(10, 'timeline.cell.editSound')).toEqual({ elementId: snd.elementId });
+    expect(params(5, 'timeline.cell.splitSound')).toEqual({ placementId: 'pl_1', frame: 5 });
+  });
+});

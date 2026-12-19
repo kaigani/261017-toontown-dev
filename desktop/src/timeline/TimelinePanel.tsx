@@ -1280,6 +1280,18 @@ export function TimelinePanel() {
                 touchAction: 'none',
               }}
               onContextMenu={openTracksMenu}
+              // 04 line 730, 07 line 243: a double click on a sound clip opens the sound element editor on that
+              // placement (design note 5 §3, note 6 §6). Its two presses were clicks, which selected the clip.
+              onDoubleClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                const row = rowAtY(e.clientY - r.top);
+                const clip = row && clipAt(row, frameAtX(e.clientX - r.left));
+                if (row && clip)
+                  void actions.perform('sound.editor.open', {
+                    elementId: row.elementId,
+                    placementId: clip.clipId,
+                  });
+              }}
               {...pointerHandlers('tracks')}
             />
           </div>

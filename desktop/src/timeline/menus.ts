@@ -747,7 +747,8 @@ export function cellMenu(
           id: 'timeline.cell.editSound',
           label: 'Edit Sound',
           command: 'sound.editor.open',
-          params: { elementId: id },
+          // The placement under the cell is the one the editor selects (design note 6 §6).
+          params: soundClip ? { elementId: id, placementId: soundClip.clipId } : { elementId: id },
         },
         {
           id: 'timeline.cell.splitSound',

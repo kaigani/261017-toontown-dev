@@ -42,8 +42,9 @@ Two zones on a sound row, classified by the kernel as every other zone is (`timi
 - **Drag a clip's end**: the release sends `sound.placement.trim {placementId, stopFrame}` with the travelled stop
   frame, at least `start`; the preview stops at `maxStop` (the frame before the next placement). Past the natural end
   the kernel clamps (its `clamped`); the window cannot know the natural end before the sound is read (note 1).
-- **Double-click**: opens the sound element editor (`sound.editor.open`) once its window exists (part 3); until then
-  it is a click.
+- **Double-click**: opens the sound element editor on that placement (`sound.editor.open {elementId, placementId}`,
+  built with the editor's window in part 3; its two presses are clicks, which select the clip). The cell menu's Edit
+  Sound names the placement under the cell too.
 - A locked sound element's clips: the drag is planned as for any clip and the kernel refuses it with `element.locked`
   (`sound.placement.move` and `.trim` check the lock, design note 2), reported as every refused Timeline gesture.
   (Corrected after the build: this bullet first said the press classifies as the row.)

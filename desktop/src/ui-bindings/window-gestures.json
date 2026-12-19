@@ -112,6 +112,13 @@
       "gesture": "a click on the envelope line adds a point; a drag of a point moves it (its level only with Shift); a point dragged out of the panel is removed (07 §9.5; design note 6)",
       "commands": ["sound.envelope.point.add", "sound.envelope.point.move", "sound.envelope.point.remove"],
       "files": ["desktop/src/soundEditor/gesture.ts"]
+    },
+    {
+      "id": "timeline:soundClipOpen",
+      "surface": "timeline",
+      "gesture": "a double click on a sound clip opens the sound element editor on that placement (04 line 730, 07 line 243; M8 design note 5 §3)",
+      "commands": ["sound.editor.open"],
+      "files": ["desktop/src/timeline/TimelinePanel.tsx"]
     }
   ]
 }

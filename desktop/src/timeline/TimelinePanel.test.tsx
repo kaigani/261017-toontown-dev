@@ -1084,3 +1084,31 @@ describe('the toolbar adds elements (04 line 226; ruling G-47 item 5)', () => {
     }
   });
 });
+
+// 04 line 730, 07 line 243 (M8 C8.1b, design note 5 section 3): a double click on a sound clip opens the sound element
+// editor on that placement; elsewhere on the tracks it opens nothing.
+describe('a double click on a sound clip', () => {
+  const DIALOGUE = {
+    ...BOB,
+    elementId: 'el_snd',
+    name: 'Dialogue',
+    type: 'sound',
+    clips: [{ clipId: 'pl_1', file: 'line1.wav', from: 1, to: 400 }],
+  };
+  it('opens the sound element editor on the clip', async () => {
+    const h = await timeline({}, () => [DIALOGUE, { ...BOB, elementId: 'el_bob' }]);
+    act(() => {
+      fireEvent.doubleClick(el('timeline.tracks'), { clientX: 30, clientY: 5 });
+    });
+    await waitFor(() => {
+      expect(h.sent.filter((x) => x.command === 'sound.editor.open').map((x) => x.params)).toEqual([
+        { elementId: 'el_snd', placementId: 'pl_1' },
+      ]);
+    });
+    act(() => {
+      fireEvent.doubleClick(el('timeline.tracks'), { clientX: 30, clientY: 5 + LAYOUT.rowHeight });
+    });
+    await quiet(h);
+    expect(h.sent.filter((x) => x.command === 'sound.editor.open')).toHaveLength(1);
+  });
+});

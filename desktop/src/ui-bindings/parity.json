@@ -36872,6 +36872,13 @@
         "sound.envelope.point.move",
         "sound.envelope.point.remove"
       ]
+    },
+    {
+      "id": "timeline:soundClipOpen",
+      "surface": "timeline",
+      "commands": [
+        "sound.editor.open"
+      ]
     }
   ],
   "callSites": [
@@ -37730,6 +37737,10 @@
     {
       "command": "sound.editor.open",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.editor.open",
+      "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
       "command": "sound.editor.state.get",
@@ -45612,6 +45623,7 @@
       "files": [
         "desktop/src/panels/elementModel.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]
