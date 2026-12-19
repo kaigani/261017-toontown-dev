@@ -445,10 +445,10 @@ async def run(t,n):
         L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
         await t.c('project.save',{});await t.c('project.open',{'path':str(dst),'onUnsaved':'discard'})
         t.check('save reopen preserves unknown',(await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':48}))['type']=='aurora')
-    elif n in (16,116):
+    elif n in (16,116,616):
         await t.c('fx.preview.open',{});await asyncio.sleep(.5)
-        for width in (330,160):
-            for panel in ('properties','effectPreview'):
+        for width in ((160,) if n==616 else (330,160)):
+            for panel in (('properties',) if n==616 else ('properties','effectPreview')):
                 ratio=t.js('devicePixelRatio');saved=t.page,t.handle
                 await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':True,'geometry':{'x':120,'y':120,'width':round(width*ratio),'height':round(900*ratio)}});await asyncio.sleep(.8)
                 t.page=float_page(panel);t.handle=D.u32.GetForegroundWindow()
@@ -457,6 +457,7 @@ async def run(t,n):
                 t.rec(panel+str(width),t.tree(panel))
                 await shot(t,panel+str(width))
                 t.rec(panel+str(width)+'overflow',t.js('({innerWidth,body:document.body.scrollWidth,panel:document.querySelector('+json.dumps('[data-tt-id="'+panel+'"]')+').scrollWidth,dpr:devicePixelRatio})'))
+                t.rec(panel+str(width)+'scrollports',t.js('[...document.querySelectorAll("*")].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(e=>({id:e.dataset.ttId,cls:e.className,client:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().toJSON()}))'))
                 t.page,t.handle=saved;await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':False});await asyncio.sleep(.5)
     elif n==117:
         peg=(await t.c('element.create',{'type':'peg','name':'Function Peg'}))['elementIds'][0]

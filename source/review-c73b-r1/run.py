@@ -83,7 +83,7 @@ async def main(n):
     work=RUNTIME/f'step{n:02}';work.mkdir(parents=True,exist_ok=True);user=work/'user';(user/'Settings').mkdir(parents=True,exist_ok=True)
     seed={'agent.policy.defaults':{'policy':'autonomous','maxJobs':2,'maxBatchSteps':1000,'maxInlineImagePx':2048,'maxInlineBytes':52428800,'askInApp':True,'letAgentMoveView':True,'highlightAgentChanges':False}}
     (user/'Settings/preferences.json').write_text(json.dumps({'format':'toontown-settings','kind':'preferences','formatVersion':'1.0','data':seed}),encoding='utf-8',newline='\n')
-    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n==116 else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
+    os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']='--remote-debugging-port=9237'+(' --force-device-scale-factor=1.5' if n in (116,616) else '');os.environ['WEBVIEW2_USER_DATA_FOLDER']=str(work/'webview')
     (work/'discovery.json').unlink(missing_ok=True)
     args=[str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-backend','webgl2']
     if n==11:args.append('--canvas-metrics')
