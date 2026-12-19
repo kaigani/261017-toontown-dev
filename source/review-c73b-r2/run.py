@@ -141,7 +141,7 @@ async def main(n):
                     return env.get('result') or {}
                 return await t.t.cmd(name,params)
             t.c=command
-            if n==7:
+            if n in (7,107):
                 await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(1)
             else:await fixture(t)
             from cases import run

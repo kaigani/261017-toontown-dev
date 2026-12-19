@@ -1,0 +1,33 @@
+import json
+from pathlib import Path
+from PIL import Image,ImageDraw
+root=Path(__file__).resolve().parents[2]
+out=root/'reviews/evidence/M7-C7.3b-r2-live'
+for p in list(out.glob('*-stopped.jpg'))+[out/'step106-follow.jpg']:
+    if p.exists():p.unlink()
+def shrink(v):
+    if isinstance(v,float):return round(v,3)
+    if isinstance(v,list):return [shrink(x) for x in v]
+    if isinstance(v,dict):
+        result={k:shrink(x) for k,x in v.items() if k not in ('controls','tools','timeline','diagnostic','trace')}
+        if result.get('pass') is True:result.pop('detail',None)
+        return result
+    return v
+for p in out.glob('step*.json'):
+    data=shrink(json.loads(p.read_text()));p.write_text(json.dumps(data,ensure_ascii=True,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+for a,b in [(2,102),(4,104),(6,106),(7,107),(9,109),(9,209)]:
+    base=out/('step%02d.json'%a);extra=out/('step%02d.json'%b)
+    if base.exists() and extra.exists():
+        data=json.loads(base.read_text());data.setdefault('supplements',{})[str(b)]=json.loads(extra.read_text());text=json.dumps(data,ensure_ascii=True,separators=(',',':'))+'\n'
+        if len(text)>200000:raise RuntimeError('merged receipt too large: '+str(a))
+        base.write_text(text,encoding='utf-8',newline='\n');extra.unlink()
+images=sorted(out.glob('step08-*.jpg'))
+if len(images)>1:
+    sheet=Image.new('RGB',(1200,3*420),'white');draw=ImageDraw.Draw(sheet)
+    for i,p in enumerate(images):
+        im=Image.open(p).convert('RGB');im.thumbnail((590,390));x=i%2*600;y=i//2*420;sheet.paste(im,(x,y+22));draw.text((x+3,y+3),p.stem,fill='black')
+    target=out/'step08-restarts.jpg';sheet.save(target,quality=64,optimize=True)
+    if target.stat().st_size>=300000:raise RuntimeError('restart sheet too large')
+    for p in images:
+        if p!=target:p.unlink()
+files=list(out.iterdir());print('EVIDENCE',len(files),'files; max bytes',max(p.stat().st_size for p in files))

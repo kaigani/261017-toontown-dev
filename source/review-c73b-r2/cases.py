@@ -174,13 +174,13 @@ async def run(t,n):
                 total=sum(x['allSheetBytes'] for x in row['memory']['stores'])+sum(row['memory']['scopeBytes']);t.check(label+' shared bound',total<=256*1024*1024,{'bytes':total,'memory':row['memory']})
         t.rec('memoryCases',rows);await shot(t,'memory')
         if not all(x['memory']['available'] for x in rows):t.rec('notDoneCause','The live shared particle-plus-scope resident figure was not reachable through the diagnostic interface or a read-only heap query.')
-    elif n==7:
-        import os,threading
+    elif n in (7,107):
+        import os,threading,subprocess,hashlib
         from PIL import ImageGrab,Image,ImageDraw
         watch=load('cold_play',ROOT/'scripts/c73b-cold-playback.py');t.js(watch.WATCH);t.js(watch.TOLD);runs=[]
         t.rec('machine',os.environ.get('COMPUTERNAME'))
         await t.c('playback.range.set',{'start':1,'end':96});await t.c('playback.loop.set',{'enabled':False})
-        for label in ('cold','warm','loop'):
+        for label in (('cold','warm','loop') if n==7 else ('loop',)):
             await t.c('timeline.currentFrame.set',{'frame':1});await asyncio.sleep(.5)
             if label=='loop':await t.c('playback.loop.set',{'enabled':True})
             t.js('Object.assign(window.__ttCold,{asks:[],shown:[],told:[],long:[]});true')
@@ -200,8 +200,13 @@ async def run(t,n):
             sheet=Image.new('RGB',(6*300,3*190),'white');dr=ImageDraw.Draw(sheet)
             for j,(f,p) in enumerate(picks):im=p[2].copy();im.thumbnail((295,165));x=j%6*300;y=j//6*190;sheet.paste(im,(x,y+20));dr.text((x+3,y+3),label+' near '+str(f),fill='black')
             sheet.save(OUT/('step07-'+label+'.jpg'),quality=73,optimize=True)
+            if n==107:
+                path=OUT/'step07-loop-recording.webm';rate=len(frames)/(frames[-1][1]-frames[0][0]);movie=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-f','rawvideo','-pixel_format','rgb24','-video_size','320x180','-framerate',str(rate),'-i','-','-an','-c:v','libvpx-vp9','-crf','44','-b:v','0','-y',str(path)],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE);_,err=movie.communicate(b''.join(x[2].resize((320,180)).tobytes() for x in frames),timeout=60)
+                if movie.returncode:raise RuntimeError('recording encode failed: '+err.decode(errors='replace'))
+                if path.stat().st_size>=300000:raise RuntimeError('recording over capture limit')
+                t.rec('recording',{'file':path.name,'frames':len(frames),'durationSeconds':round(frames[-1][1]-frames[0][0],3),'bytes':path.stat().st_size,'captureTimesMs':[round((x[1]-frames[0][0])*1000,2) for x in frames],'hashes':[hashlib.sha256(x[2].tobytes()).hexdigest() for x in frames]})
         t.rec('playback',runs)
-        t.rec('notDoneCause','Physical screen captures and settled-frame timings were recorded, but the screen capture interval must be checked against 41.7 ms before claiming every-frame flash coverage; missing physical samples cannot prove absence of a one-frame flash.')
+        if n==7:t.rec('notDoneCause','The first physical capture pass had occasional gaps over 41.7 ms. A consecutive capture recording is needed for the visual inspection; the settled timings alone do not establish physical drops.')
     elif n==8:
         from run import fresh_session
         from contextlib import AsyncExitStack
@@ -221,7 +226,9 @@ async def run(t,n):
                         await t.c('fx.preview.open',{});await asyncio.sleep(.4);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render')
                     prior={'notice':t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'),'panel':t.tree('effectPreview'),'jobs':await t.c('job.list',{'all':True})}
                     t.check(mode+' restart precondition '+str(switch),bool(prior['notice']) if mode=='far' else bool(prior['jobs'].get('jobs')) if mode=='range' else t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue).particles?.settled') is True,{'notice':prior['notice'],'jobCount':len(prior['jobs'].get('jobs',[]))})
-                    if switch:await t.c('project.open',{'path':str(second),'onUnsaved':'discard'})
+                    if switch:
+                        await t.c('project.saveAs',{'path':str(RUNTIME/('restart-'+mode+'-before-switch.animpkg')),'onExists':'overwrite'})
+                        await t.c('project.open',{'path':str(second),'onUnsaved':'discard'})
                     trigger=RUNTIME/'step08/degrade.trigger';trigger.write_text('stop\n',encoding='utf-8');start=time.perf_counter();env=await e.run_cmd(t.t.s,'element.rename',{'elementId':t.ids['Bob'],'name':'Restart trigger'})
                     for _ in range(100):
                         if t.js('!!'+t.q('engineNotResponding')):break
@@ -236,9 +243,7 @@ async def run(t,n):
                     async def command(name,params=None):
                         if name=='job.list' and (params or {}).get('all'):
                             v=t.js('window.__TAURI_INTERNALS__.invoke("run_command",{json:JSON.stringify({command:"job.list",params:{all:true}})}).then(v=>v instanceof ArrayBuffer?JSON.parse(new TextDecoder().decode(v)):typeof v==="string"?JSON.parse(v):v)');r=v.get('result') or [];return {'jobs':r} if isinstance(r,list) else r
-                        env=await e.run_cmd(session,name,params or {})
-                        if env.get('status')!='ok':raise RuntimeError(name+' '+str(env.get('error')))
-                        return env.get('result') or {}
+                        return await t.t.cmd(name,params or {})
                     t.c=command
                     empty=await t.c('app.state.get',{});jobs=await t.c('job.list',{'all':True});reset={'state':empty,'jobs':jobs,'notice':t.js(t.q('cameraView.particlesNotice')+'?.textContent??null'),'panel':t.tree('effectPreview'),'page':t.tree('properties.effect')}
                     t.check(mode+' switch '+str(switch)+' no project after restart',empty.get('project') is None,empty)
@@ -254,7 +259,9 @@ async def run(t,n):
                 await t.c('fx.block.type.set',{'blockId':bid,'type':ty});await asyncio.sleep(.4)
                 sliders=[r['id'] for r in t.tree('properties.effect') if r['id'].endswith('.slider') and not r.get('disabled')]
                 for ident in sliders:
-                    reach(t,ident);r=t.rect(ident);v=t.js('(()=>{let e='+t.q(ident)+';return {v:+e.value,min:+e.min,max:+e.max}})()');a=[r['x']+8+(r['width']-16)*(v['v']-v['min'])/(v['max']-v['min']),r['y']+r['height']/2];fraction=.2 if abs((v['v']-v['min'])/(v['max']-v['min'])-.65)<.1 else .65;p=await position(t);t.drag(a,[r['x']+8+(r['width']-16)*fraction,a[1]]);t.check(ty+' '+ident+' one step',await position(t)==p+1);await t.c('edit.undo',{})
+                    reach(t,ident);r=t.rect(ident);v=t.js('(()=>{let e='+t.q(ident)+';return {v:+e.value,min:+e.min,max:+e.max}})()');a=[r['x']+8+(r['width']-16)*(v['v']-v['min'])/(v['max']-v['min']),r['y']+r['height']/2];fraction=.2 if abs((v['v']-v['min'])/(v['max']-v['min'])-.65)<.1 else .65;p=await position(t);t.drag(a,[r['x']+8+(r['width']-16)*fraction,a[1]]);delta=await position(t)-p;t.check(ty+' '+ident+' one step',delta==1)
+                    if delta!=1:raise RuntimeError('slider input did not make one step: '+ty+' '+ident+' before '+str(v)+' after '+str(t.tree(ident))+' foreground '+str(D.u32.GetForegroundWindow())+' expected '+str(t.handle))
+                    await t.c('edit.undo',{})
         if n!=209:return
         await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.4)
         await prior.run(t,8)
