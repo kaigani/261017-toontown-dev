@@ -1,12 +1,12 @@
 //! # tt-audio — audio
 //!
-//! **Status: M0 skeleton.** This crate has no functionality yet; it fixes the crate's place in the dependency
-//! graph so later milestones add code without restructuring the workspace.
+//! Sound for the engine, with no device and no UI (M8; plan §3, `reviews/M8-design-audio-engine.md`): placement
+//! timing ([`timing`]); decode, the waveform cache, the mixer with its limiter and scrubbing follow in M8 C8.1a. The
+//! output device lives in the desktop host only, so the headless program never links an audio library.
 //!
-//! Sound import and decode (`symphonia`), waveform peaks cache, mixer with limiter, audio output (`cpal`) and
-//! scrubbing, synchronised with playback.
-//!
-//! Spec sections it will implement: 07 §1–§4; 07 §8–§9; 07 §13. Milestone: M8 (C8.1).
+//! Spec sections it implements: 07 §1–§4; 07 §8–§9; 07 §13.
+
+pub mod timing;
 
 /// Crate name as linked into the engine (the headless self-test lists it to prove the crate is present).
 pub const NAME: &str = env!("CARGO_PKG_NAME");
