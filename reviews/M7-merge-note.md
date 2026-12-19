@@ -1,8 +1,106 @@
-# M7 merge note (in progress)
+# M7 merge note: Colour and effects complete
 
-Kept from the first C7.1a run on. The final merge note completes it at the milestone's end.
+Branch `m7-colour-effects` off `main` at `53a37b3a` (the M6 merge, tag `m6`). Builder: Claude Opus 5.5. One plan for the
+whole milestone, with its ruling ledger: `reviews/M7-C7.1-plan.md` (C7.1 in detail, C7.2 and C7.3 in outline; rulings
+G-1 to G-62). Design notes: `reviews/M7-design-*.md` (seven).
 
-## Tests that failed on a run and what was done
+**Draft (ruling G-62).** Written during C7.3b's first round of review. What waits on a review's result or on CI is
+marked **waits**: C7.3b's closure, the first full green CI run after the sign-in (which closes C7.1b, C7.2a, C7.2b and
+C7.3a), the long jobs' durations of §7 and the merge itself. Every other section is complete as of C7.3b's handoff
+(`420e37d6`). The tables of §6 and §8 have been kept since the first C7.1a run.
+
+## 1. Checkpoints and closures
+
+| Checkpoint | Scope | Closure |
+|---|---|---|
+| C7.1a | kernel: the colour model (palettes, styles, tints, swatches, textures), the palette file, the Edit Texture tool's kernel, the 35 commands and events of C7.1 | **passed (ruling G-26;** product head `18f05442`, run 49537384131 44 of 44): round 1 as three sessions (static A, static B, headless), 2 P1, 15 P2, 10 P3; round 2 (headless) none. The round 2 branch merged unchanged, its three binaries in `check` |
+| C7.1b | window: the Colour panel, the colour editor, the palette dialogs, the Edit Texture tool in the views | **passes on one condition (G-42, G-44):** three handoffs; round 1 static ten P2 (G-25), live A and B (one raised to P1, G-27); round 2 static (G-34) and live (G-37); round 3, the closure (G-41), its diff read without finding (G-42). The condition: the first full green CI run after the sign-in (G-54, G-60). **Waits** |
+| C7.2a | kernel: the render pipeline (effect scopes, Colour Transform, Flatten, Clipping and masks, Drop Shadow, Blur, the line blur, Shake), the 38 commands and events of C7.2 | **passes on the same condition (G-42, G-44):** round 1 static nine findings and one (G-35), headless (G-36); round 2 (G-40). `draw.feather.apply` stays `NotImplemented` with its owner (G-3). **Waits** |
+| C7.2b | window: the Effect tools, an effect's page with its keyframes and presets, the parameter rows in the Timeline, the shadow's handles, the renderer options, Effects in Views and the fallback picture | **closed on the same condition (G-54):** round 1 static five P2 (G-46), live P1 1, P2 9, P3 1 (G-47); round 2 static three P2 (G-51), live (G-52); the closure fixes read without finding (G-53). **Waits** |
+| C7.3a | kernel: the twelve particle types and their presets and sprite sets, blocks, the preview jobs, the 23 commands and events of C7.3 | **closed on the same condition (G-60):** the contact sheets looked at (G-55); round 1 static P1 1, P2 5 (G-56), headless six findings (G-57); round 2 P2 2 (G-59); the closure read without finding (G-60). If the Windows `check` job passes its limit, `c73a_r2_fixes` and `c73a_r2_rest` move to `check properties` without asking (G-60) |
+| C7.3b | window: the particles in the views on both back ends, a block's page, the blocks on the Timeline's bar, the Effect preview panel | **in review (G-62):** handoff `420e37d6`, not pushed, no CI run (the sign-in is lost); round 1 live and static run from it. **Waits** |
+
+The first full green CI run after the sign-in judges C7.1b, C7.2a, C7.2b and C7.3a together (G-44, G-54, G-60). CI grew
+from 42 jobs (M6) to 44: `colour gui` on both systems (G-4), from the push that added it.
+
+## 2. What M7 delivered
+
+- **Colour's kernel (C7.1a).** Palettes, styles with their tints, swatches of solid, gradient and texture colour, the
+  current colour (one, G-2), the scene's styles; the palette file with its import and export, read as an attack
+  surface (G-9, G-16); a swatch's recovery copies (03 §5.4); colour events from undo and redo, derived from what
+  changed (G-17); the Edit Texture tool's mapping. The import's file work runs without holding the document (G-11).
+- **Colour's window (C7.1b).** The Colour panel (virtualised list, G-6), the colour editor with its pending edit and
+  the five conditions of G-5, the palette and tint dialogs, the Edit Texture tool's handles in the views, textures in
+  both back ends within their bounds (G-7, G-37).
+- **The render pipeline and effects' kernel (C7.2a).** Effect scopes in the one renderer that decides the picture,
+  each of 06's effects, keyframes of every animatable parameter (G-35, G-36), presets, the renderer options, the
+  parameter rows; the nine conditions of G-10.
+- **Effects' window (C7.2b).** The Effect tools, an effect's Properties page with its keyframe and preset buttons, the
+  parameter rows' edits in the Timeline, the Drop Shadow's handles, the renderer options in Preferences, Effects in
+  Views, the held picture equal to the released one, and the fallback picture.
+- **Particles' kernel (C7.3a).** The twelve types of 06 §4 with nine presets each and their looks in three strengths
+  (G-55), sprite sets and custom sprites, the shatter of a drawing, particle blocks with seeds, the effect preview's
+  jobs; randomness only from seeds, maths deterministic across systems.
+- **Particles' window (C7.3b).** The kernel's places drawn by instancing on both back ends, in every effect scope;
+  a held slider, peg, colour or shadow moves them as the release does; a block's page; the blocks on the Timeline's
+  bar with their edges, split and remove; the Effect preview panel; the view keeps the last ready frame while a far
+  frame steps.
+- **Counts.** Of the 97 commands and events M7 owned at the start (plan §1.1), 96 are built; `draw.feather.apply`
+  stays `NotImplemented` (G-3, SI-077). The window's deferred list holds no entry of M7: 12 are left, of M8 (6),
+  M9 (2) and M10 (4).
+
+## 3. The deferred list by owner (D-31)
+
+| What | Owner | Where named |
+|---|---|---|
+| `draw.feather.apply` | the first checkpoint after the SI-077 decision | G-3; C7.2a handoff |
+| Template paste with the auto colour update (03 §11.3) | M9 C9.1 | C7.1a handoff §9 |
+| The live check of two scenes with different palette styles | M9 (needs `storyline.scene.create`, C9.2) | G-37; §8b |
+| Vector export of effects (06 §6.11) | M10 | C7.2b handoff §11 |
+| Particles in a movie and in a vector file (06 lines 584, 705-706, 915-931) | M10 | C7.3a §11; C7.3b §12 |
+| The running sum for a blur along a line; final frames of 3840 x 2160 over 100 ms | M11 C11.1 | G-31; C7.2b §11 |
+| The kernel's answers past M6's 20 ms bound on the efficiency cores | M11 C11.1 | G-45 item 2; C7.2b handoff §5 |
+| The M11 items of §8a | M11 | each with its ruling |
+| A Timeline row for each effect parameter's value | the user (SI-266) | C7.2b handoff §11 |
+| A block's values in the function-curve editor (06 lines 234-235) | the user (SI-275) | C7.3b handoff §12 |
+| The palette file commands as jobs in spec A | the user (SI-256, §4) | G-11 |
+
+## 4. The open spec issues for the user (SI-250 onward)
+
+Each has an interim built and tested; none stopped the work. SI-250 and SI-255 are withdrawn (numbers kept). The texts
+are in `plan/spec-issues.md`, M7 section; the rows proposed for spec A are its "Spec A additions proposed by M7" (none
+built but those it marks, D-57).
+
+| Issue | Subject | Interim |
+|---|---|---|
+| SI-251 | Sizes 03 leaves unbounded | bounds of plan §7; textures past a back end's side drawn downscaled in the view (G-7) |
+| SI-252 | The colour editor's pending edit and `colour.editor.close {commit}` | G-5's five conditions |
+| SI-253 | Undo labels 03 does not name | "Edit Palette", "Auto Colour Update" |
+| SI-254 | No query reads the swatch-names state | kept in the window state; a query proposed for spec A |
+| SI-256 | The palette file commands are actions and pass 100 ms | atomic actions, file work off the document (G-11, G-13); `job` proposed for spec A |
+| SI-257 | Depth sorting against compositing effect scopes | members sorted among themselves; the scope placed as one |
+| SI-258 | The Drop Shadow's parent colour transform mode under a flattening parent | the mode applies under non-flattening parents only |
+| SI-259 | The blur kernel | three box passes per axis fitted to a Gaussian |
+| SI-260 | The per-drawable colour transform on gradients and textures, zero alpha | stops transformed, stops inserted at crossings |
+| SI-261 | Additions to spec A's shapes for effects | `role: "mask"`; the parent-mode warning |
+| SI-262 | `colour.usage.list`'s first call passes 100 ms | a query, as declared (G-12); M11 |
+| SI-263 | Two codes for one bad colour value; the empty export path | both stand (G-18) |
+| SI-264 | Codes the kernel answers that 03 §15.1 does not list | they stand as built |
+| SI-265 | Effect parameters, presets, renderer options and the render list where 06 and A leave a choice | each choice in the issue |
+| SI-266 | A Timeline row for each effect parameter's value | not built (Q13) |
+| SI-267 | Which handle of the shadow manipulator scales and which skews | as the issue says |
+| SI-268 to SI-270, SI-272 | A block's seed; the particles' place in depth; the types' constants; intensity where a type fills or breaks | as design note 6 says |
+| SI-271 | A gradient between stops of different alpha | as the issue says |
+| SI-273 | An effect's keyframes in the Timeline's rows | as the issue says |
+| SI-274 | A keyframe of all parameters on another parameter's eased segment | G-38 |
+| SI-275 | A block's keyframed values and the function editor | not in the function editor |
+| SI-276 to SI-280 | A region's place; a shatter outside the second drawing; a type of another version (G-56 item 1); a drifting sprite leaving its region (G-57 item 2); sprites that fly as what they are (G-55) | as each issue says |
+
+## 5. Other questions for the user (not spec issues)
+
+None open. The questions of M7 (Q1 to Q20) are ruled in the ledger (plan §13).
+
+## 6. Tests that failed on a run and what was done (the M11 list)
 
 Each row names the test, the run and commit, the cause, and the fix. No failure was rerun in the hope that it would pass.
 
@@ -41,13 +139,17 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 Run 49786323658 (`e4219674`, the product files of both handoffs): 44 of 44 jobs green at the first attempt. No product
 file was changed for it.
 
-## Jobs run again for want of a runner
+## 6a. Jobs run again for want of a runner
 
 | Run (commit) | Job | What happened |
 |---|---|---|
 | 49702273413 (`f267204f`) | `check (macos-latest)` | Cancelled with no step run: no runner was assigned. Run again alone (`--failed`), green. The other 43 jobs were green at the first attempt. |
 
-## Known limits
+## 7. CI: the long jobs' durations (ruling F-63)
+
+**Waits** for the first full green run after the sign-in.
+
+## 8. Known limits
 
 | Limit | Ruling | Figures |
 |---|---|---|
@@ -61,7 +163,7 @@ file was changed for it.
 | A drawing's thumbnail in the Exposure Sheet shows each palette's first style, and a style change or a swatch edit does not renew it until the drawing changes. | G-27 item 2 | design note 1 §8.1 |
 | The GPU timer of `scripts/c72b-window-measure.py` spans the wait for the display's next frame on this workstation as it is now (a 60 Hz display, most of the GPU's memory held by another program): every scope reads 15 to 18.6 ms at p95, the C7.2b head as much as C7.3b's. The redraws still come every 16.9 ms. | none (found at C7.3b's handoff) | Blur 18.6 / 18.0 ms (C7.3b), 17.9 / 18.4 ms (C7.2b's head), against 16.7; C7.2b measured 5.9 |
 
-## Items for M11
+## 8a. Items for M11
 
 | Item | Ruling | Fixture or measure |
 |---|---|---|
@@ -74,9 +176,32 @@ file was changed for it.
 | A one-swatch patch path in the model under the commit oracle's rules, with the bulk palette-add path above. | G-21 item 3 | `examples/c71_budgets.rs replay` |
 | Drawing thumbnails of the Exposure Sheet in the scene's style, renewed by a palette change (the cache key would take the palette stamp; the cost of rendering the visible thumbnails again after each swatch commit is to be measured first). | G-27 item 2 (proposal) | `crates/executor/src/thumbnails.rs` |
 | 16 bits per channel for the offscreen image of a flattened Colour Transform that adds alpha (the 8-bit image loses the colour at the clear end of a soft edge: up to 255 levels at alpha + 255, 21 of 256 pixels; within 4 levels without an added alpha). | G-24 (Q11) | `crates/render/tests/c72_render.rs`, the 8-bit worst case |
+| The running sum for a blur along a line, and final frames of 3840 x 2160 over 100 ms | G-31 (Q15) | C7.2b step 2's list of rasterising commands with their worst times |
+| The kernel's scene answers past M6's 20 ms bound on the efficiency cores (after a commit 21.0 / 29.3 ms, a displayed peg's key 23.4 / 26.3 ms, a new frame 22.5 / 27.4 ms, Top / Camera view, p95) | G-45 item 2 | `c61_budgets`, the plan's largest scene |
 
-## Items for M9
+## 8b. Items for M9
 
 | Item | Ruling | Fixture or measure |
 |---|---|---|
 | The live check of two scenes with different palette styles: the views, the thumbnails and the editor after a scene switch and an undo across it. It needs `storyline.scene.create` (C9.2). | G-37 (step 3 of C7.1b's second live session) | `crates/executor/tests/c71/scene_styles.rs` covers the kernel until then |
+
+## 9. Checks only a person can make
+
+Five scripts in `reviews/manual/M7/`, each written with its part and carrying that round's lines. Each names what CI
+checks and leaves to a person what only a person can judge.
+
+| Script | Part | Steps | About | What a person checks |
+|---|---|---|---|---|
+| `C7.1-colour-panel.md` | C7.1b | 8 | 25 min | the Colour panel and the colour editor by eye, on Windows and macOS |
+| `C7.1-edit-texture.md` | C7.1b | 9 | 20 min | the Edit Texture tool with a mouse and a tablet |
+| `C7.1-palette-file.md` | C7.1a, C7.1b | 5 | 10 min | a palette file across the two systems |
+| `C7.2-effects.md` | C7.2b | 10 | 25 min | the sliders and the shadow's handles by feel, a line under a blur with a pen, no flash at a release, the fallback on a 4K screen |
+| `C7.3-particles.md` | C7.3a, C7.3b | 8 | 20 min | the look of each type (its contact sheets) and the particles in motion in the window |
+
+**The macOS checks owed.** CI plays the D-39 rows in their MCP form only; the OS form (real input) ran on the Windows
+workstation. A person's run of the first four scripts on macOS is M7's only real-input check there. About an hour and
+three quarters in all, with the colour scripts on both systems. **Waits:** C7.3b's round may add lines.
+
+## 10. Merged
+
+**Waits** for C7.3b's closure and the first full green CI run after the sign-in.
