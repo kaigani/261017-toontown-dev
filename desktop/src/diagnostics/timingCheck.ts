@@ -79,6 +79,9 @@ interface Geometry {
   yId(id: string, at: 'top' | 'upper' | 'middle' | 'lower'): number;
   /** An element's id by name (the case's ids). */
   id(name: string): string;
+  /** An x on a row's name in the layer list, just past its switches (their number and the row's indent vary: since
+   *  M7 a row at depth 2 holds a switch at `NAME_X`, which keeps a real press to itself). */
+  nameX(name: string): number;
   /** The Exposure Sheet (M5 C5.2b; its cases only): a shown column's centre x by element name, its index, a frame's
    *  row centre y and the y just above its row's bottom edge (the exposure edge's grab zone), the last frame of the
    *  run that holds a frame, and the x right of the grid (the static light-table panel). */
@@ -507,9 +510,9 @@ const CASES: readonly Case[] = [
     scrollTo: ['Body skin', 'Bob'],
     setup: (ids) => [['element.select', { elementIds: [ids['Bob']] }]],
     points: (g) => [
-      { x: NAME_X, y: g.y('Bob', 'middle') },
-      { x: NAME_X, y: g.y('Bob', 'middle') + 12 },
-      { x: NAME_X, y: g.y('Camera', 'top') },
+      { x: g.nameX('Bob'), y: g.y('Bob', 'middle') },
+      { x: g.nameX('Bob'), y: g.y('Bob', 'middle') + 12 },
+      { x: g.nameX('Bob'), y: g.y('Camera', 'top') },
     ],
   },
   // M7 C7.3b (design note reviews/M7-design-particles-window.md §7): the line between two blocks. The press is just left
@@ -865,6 +868,13 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
           return top + (at === 'top' ? 2 : at === 'upper' ? 5 : at === 'middle' ? h / 2 : h - 6);
         },
         id: (name) => ids[name] ?? '',
+        nameX: (name) => {
+          const row = el(`timeline.row.${ids[name] ?? ''}`);
+          const listBox = list?.getBoundingClientRect();
+          if (!row || !listBox) throw new Error(`the layer list shows no row ${name}`);
+          const controls = [...row.querySelectorAll('button')].map((x) => x.getBoundingClientRect().right);
+          return Math.max(NAME_X, ...controls.map((r) => r - listBox.left + 8));
+        },
         sheet: {
           x: (name) => {
             const h = el(`xsheet.header.${ids[name] ?? ''}`)?.getBoundingClientRect();
