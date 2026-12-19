@@ -37,7 +37,9 @@ export function EffectSlider(props: {
 }) {
   const { id, label, value, frame, range, step, disabled } = props;
   const [slid, setSlid] = useState<Slid | null>(null);
-  // Escape ends the drag although the button is still down: the moves that follow are not a new one.
+  // Escape ends the drag although the button is still down: the moves that follow, and what the browser sends at the
+  // release, are not a new one, until the next press or key (ruling G-64 item 1: the value past the slider's end came
+  // back as a new move once Escape was let go, and the release committed it).
   const ended = useRef(false);
   // A press was told for this drag: the pointer's, or the first key that moves it.
   const pressed = useRef(false);
@@ -51,7 +53,6 @@ export function EffectSlider(props: {
     props.onDrop();
   };
   const release = () => {
-    ended.current = false;
     // The focus loss after a release sends nothing again.
     if (slid === null || slid.sent) {
       pressed.current = false;
@@ -102,6 +103,7 @@ export function EffectSlider(props: {
         props.onMove(v);
       }}
       onKeyDown={(e) => {
+        if (e.key !== 'Escape') ended.current = false;
         if (e.key !== 'Escape' || slid === null || slid.sent) return;
         e.preventDefault();
         e.stopPropagation();
@@ -114,9 +116,8 @@ export function EffectSlider(props: {
         drop();
       }}
       onKeyUp={(e) => {
-        if (e.key === 'Escape') ended.current = false;
         // A key let go while the pointer holds the thumb still ends nothing that has not begun.
-        else if (slid !== null) release();
+        if (e.key !== 'Escape' && slid !== null) release();
       }}
       onBlur={release}
     />

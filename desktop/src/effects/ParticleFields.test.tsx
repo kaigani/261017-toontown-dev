@@ -323,6 +323,31 @@ describe("a particle effect's page (06 §2.11, §3.8)", () => {
     await only(h, 'fx.params.set', { effectId: 'el_fx', frame: 30, values: { intensity: 250 } });
   });
 
+  it('Escape during a hold gives back a value past the slider’s end and sends nothing (ruling G-64 item 1)', async () => {
+    const { h } = await page({ values: { ...VALUES, intensity: 800 } });
+    const s = input('intensity.slider');
+    fireEvent.focus(s);
+    fireEvent.pointerDown(s);
+    for (const v of ['250', '160', '78.7']) fireEvent.change(s, { target: { value: v } });
+    await settle(20);
+    // Escape pressed and let go with the button still down; the browser then hands the thumb's value again, at the
+    // release as well.
+    fireEvent.keyDown(s, { key: 'Escape' });
+    fireEvent.keyUp(s, { key: 'Escape' });
+    fireEvent.change(s, { target: { value: '78.7' } });
+    fireEvent.pointerUp(s);
+    fireEvent.change(s, { target: { value: '78.7' } });
+    fireEvent.blur(s);
+    await settle(50);
+    expect(sent(h, 'fx.params.set')).toEqual([]);
+    expect([s.value, input('intensity').value]).toEqual(['300', '800']);
+    // The next drag is a drag again.
+    fireEvent.pointerDown(s);
+    fireEvent.change(s, { target: { value: '120' } });
+    fireEvent.pointerUp(s);
+    await only(h, 'fx.params.set', { effectId: 'el_fx', frame: 30, values: { intensity: 120 } });
+  });
+
   it('outside every block it shows the nearest, disabled until the frame is in one; the blocks’ buttons work', async () => {
     const { h } = await page({ inside: false, frame: 72, nextBlock: null, liveCount: 0 });
     const why = 'Move the current frame into the effect to change it.';
@@ -408,6 +433,19 @@ describe("a particle effect's page (06 §2.11, §3.8)", () => {
     expect(button('presets.type.snow').getAttribute('aria-expanded')).toBe('true');
     await settle();
     expect(h.sent.filter((s) => /^fx\.(params\.set|block|preset\.apply)/.test(s.command))).toEqual([]);
+  });
+
+  it('the block’s own type heads the presets, the others follow in their order (ruling G-64 item 2)', async () => {
+    await page();
+    const order = () =>
+      [...document.querySelectorAll('[data-tt-id^="properties.effect.presets.type."]')].map((e) =>
+        (e.getAttribute('data-tt-id') ?? '').replace('properties.effect.presets.type.', ''),
+      );
+    const buttons = [...document.querySelectorAll('.particle-types > button')].map((e) =>
+      (e.getAttribute('data-tt-id') ?? '').replace('properties.effect.type.', ''),
+    );
+    expect(order()[0]).toBe('snow');
+    expect(order().slice(1)).toEqual(buttons.filter((t) => t !== 'snow'));
   });
 
   it('a type with variants offers them; another type’s page has none', async () => {

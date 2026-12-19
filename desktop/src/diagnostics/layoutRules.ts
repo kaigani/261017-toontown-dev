@@ -4,7 +4,7 @@
 
 export interface LayoutProblem {
   readonly id: string;
-  readonly rule: 'size' | 'label' | 'outside' | 'covered' | 'sideways' | 'cut';
+  readonly rule: 'size' | 'label' | 'outside' | 'covered' | 'sideways' | 'cut' | 'overrun' | 'ten';
   readonly detail: string;
 }
 
@@ -184,6 +184,70 @@ export function cutWords(root: Element): LayoutProblem[] {
     }
   }
   return problems;
+}
+
+/** The controls whose own words run past them (ruling G-64 item 2: a particle type's name past its button). Words a box
+ *  inside the control cuts off on purpose, with an ellipsis and the whole name in its title, are not counted. */
+export function overruns(root: Element): LayoutProblem[] {
+  const problems: LayoutProblem[] = [];
+  for (const el of Array.from(root.querySelectorAll('button'))) {
+    if (hidden(el)) continue;
+    const b = el.getBoundingClientRect();
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let past = 0;
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if ((n.nodeValue ?? '').trim() === '') continue;
+      let clipped = false;
+      for (let a = n.parentElement; a && a !== el && !clipped; a = a.parentElement)
+        clipped = /(hidden|clip)/.test(getComputedStyle(a).overflowX);
+      if (clipped) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const w of Array.from(range.getClientRects()))
+        past = Math.max(past, w.right - b.right, b.left - w.left, w.bottom - b.bottom, b.top - w.top);
+    }
+    if (past > 1)
+      problems.push({
+        id: nameOf(el),
+        rule: 'overrun',
+        detail: `its words run ${String(Math.round(past))} px past it`,
+      });
+  }
+  return problems;
+}
+
+/** Whether the first ten of `buttons` (all, if fewer) lie wholly inside what a person sees of them (06 §3.7: at least
+ *  ten preset buttons of a particle type without scrolling; ruling G-64 item 2). `at: 'top'` judges the page as it opens,
+ *  scrolled to its top; `at: 'heading'` with `heading` at the top of the view, where the group is scrolled to. The page
+ *  is put back where it was. */
+export function tenInView(
+  name: string,
+  heading: Element,
+  buttons: readonly Element[],
+  at: 'top' | 'heading',
+): LayoutProblem[] {
+  const ten = buttons.slice(0, 10);
+  let view: Element | null = heading.parentElement;
+  while (view && !/(auto|scroll)/.test(getComputedStyle(view).overflowY)) view = view.parentElement;
+  if (!view) return [{ id: name, rule: 'ten', detail: 'no view scrolls the page' }];
+  const was = view.scrollTop;
+  if (at === 'top') view.scrollTop = 0;
+  else view.scrollTop += heading.getBoundingClientRect().top - view.getBoundingClientRect().top;
+  const c = clip(ten[0] ?? heading);
+  const inside = ten.filter((el) => {
+    const b = el.getBoundingClientRect();
+    return b.left >= c.left - 1 && b.top >= c.top - 1 && b.right <= c.right + 1 && b.bottom <= c.bottom + 1;
+  }).length;
+  view.scrollTop = was;
+  if (ten.length >= Math.min(10, buttons.length) && inside === ten.length && ten.length > 0) return [];
+  const where = at === 'top' ? 'with the page at its top' : 'with its heading at the top';
+  return [
+    {
+      id: name,
+      rule: 'ten',
+      detail: `${String(inside)} of the first ${String(ten.length)} presets show ${where}, in a view ${String(Math.round(c.bottom - c.top))} high, the window ${String(window.innerWidth)} x ${String(window.innerHeight)}`,
+    },
+  ];
 }
 
 /** The boxes to tick whose own words do not start beside them (ruling G-47 item 11). */

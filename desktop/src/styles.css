@@ -808,27 +808,24 @@ select:focus-visible {
   margin: 8px 0 4px;
 }
 
-/* A particle block's types (06 §3.8.5): an icon beside a name, two in a narrow panel, three at its default width, six in
-   a wide one. */
+/* A particle block's types (06 §3.8.5): an icon beside a name, three a line at the panel's default width and six in a
+   wide one. A button is never narrower than its whole name: where two names do not fit a line, the line wraps (ruling
+   G-64 item 2), so a narrow panel never scrolls sideways and no name runs past its button. */
 .particle-types {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 4px 0;
 }
-@container (max-width: 240px) {
-  .particle-types {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (min-width: 480px) {
-  .particle-types {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
 .particle-types > button {
+  flex: 1 0 calc((100% - 8px) / 3);
   white-space: nowrap;
   padding-inline: 4px;
+}
+@container (min-width: 480px) {
+  .particle-types > button {
+    flex-basis: calc((100% - 20px) / 6);
+  }
 }
 .block-place {
   display: flex;
@@ -846,30 +843,39 @@ select:focus-visible {
   text-align: start;
   padding: 3px 0;
 }
-/* The presets as buttons, a picture over a name (06 §3.7). */
+/* The presets as buttons, a picture over a name (06 §3.7). Five a line at the panel's default width and two at 160 px,
+   so that ten of a particle type stand in two rows without scrolling, also at 150 percent; a name takes two lines at
+   most, the whole of it in the button's title (06 §3.7, ruling G-64 item 2). */
 .preset-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
   gap: 4px;
 }
 .preset-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  gap: 1px;
+  padding: 2px;
   min-width: 0;
 }
+.preset-button > img,
 .preset-blank {
-  width: 64px;
-  height: 48px;
+  width: 100%;
+  max-width: 64px;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
 .preset-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   max-width: 100%;
+  min-height: 26px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: center;
   font-size: 11px;
+  line-height: 13px;
 }
 .effect-keys {
   display: flex;

@@ -195,7 +195,12 @@ export const PresetGrid = memo(function PresetGrid({
     <fieldset className="field-group" data-tt-role="group" data-tt-id={PREFIX}>
       <legend>Presets</legend>
       {block ? (
-        block.types.map((t) => (
+        // The block's own type first, the others in their order: its ten stand under the type buttons, where the page
+        // opens, whichever type it is (06 §3.7, ruling G-64 item 2).
+        [
+          ...block.types.filter((t) => t === block.particleType),
+          ...block.types.filter((t) => t !== block.particleType),
+        ].map((t) => (
           <div key={t} className="preset-type">
             <button
               type="button"

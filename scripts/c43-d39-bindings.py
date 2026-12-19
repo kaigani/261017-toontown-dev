@@ -10221,6 +10221,24 @@ def particle_rows(h) -> list:
                  "custom": h.slid("maxParticles", 0.8, escape_held), "setup": page(), "expect": None, "label": None,
                  "effect": lambda b, a, k: a == b})
 
+    # Ruling G-64 item 1 (C73B-R1L-01): a value past the slider's end (G-58 condition 5), the thumb pressed at the end and
+    # dragged down, Escape pressed and let go with the button still down, then the release: the value stays and nothing
+    # is sent.
+    async def past_end():
+        await cmd("fx.params.set", {"effectId": ctx["fx"], "frame": 5, "values": {"intensity": 800}})
+        for _ in range(30):
+            if t.cdp.js("document.querySelector('[data-tt-id=\"properties.effect.intensity\"]')?.value") == "800":
+                break
+            await asyncio.sleep(0.1)
+
+    def kept_800(b, a, k):
+        shown = t.cdp.js("document.querySelector('[data-tt-id=\"properties.effect.intensity\"]')?.value")
+        return a == b and b["values"].get("intensity") == 800 and shown == "800"
+    rows.append({**on_page, "name": "Particle page › Intensity past the slider's end (slider, Escape)",
+                 "spec": f"{spec_line('fx.params.set')}; G-58 condition 5; ruling G-64 item 1",
+                 "custom": h.slid("intensity", 0.26, escape_held), "setup": page(then=past_end), "expect": None,
+                 "label": None, "effect": kept_800})
+
     async def nothing():
         return "no input"
 

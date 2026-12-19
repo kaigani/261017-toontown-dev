@@ -13,8 +13,8 @@ import { useDialogs, type DialogsApi } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
 import { judgeForm, shownForm } from './editorForm';
 import { effectLayoutRows, layoutEffects, TYPES } from './effectLayout';
-import { cutWords, layoutProblems, type LayoutProblem, sideways } from './layoutRules';
-import { layoutParticles, particleLayoutRows } from './particleLayout';
+import { cutWords, layoutProblems, type LayoutProblem, overruns, sideways } from './layoutRules';
+import { layoutParticles, particleLayoutRows, tenPresets } from './particleLayout';
 import { layoutElements, propertiesLayoutRows } from './propertiesLayout';
 import { el, pause, until } from './waiting';
 
@@ -321,7 +321,7 @@ async function runChecks(
     await chooser(`Properties, a skeleton's bone colour${at}`, BONE_COLOUR);
     await effectLayoutRows(effectTools, effects, at);
     await propertiesLayoutRows(effectTools, elements, at);
-    await particleLayoutRows(effectTools, host.engine, particles, at);
+    await particleLayoutRows(effectTools, host.engine, particles, at, percent);
     // The skeleton again: the floating panel below shows its page.
     await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });
@@ -384,6 +384,37 @@ async function runChecks(
   );
   await control('.tt-dockview { isolation: auto !important }', ['covered'], () =>
     row("Control: the layout's dividers above a menu", () => Promise.resolve(dividersUnder())),
+  );
+  // C7.3b's two (ruling G-64 item 2): the type buttons as the first build had them, a name past its button at 160 px,
+  // and a preset grid of two a line at the default width, ten not in its view in the Default workspace.
+  const [nature] = particles.effects;
+  const eruption = nature ? nature.types.indexOf('eruption') : -1;
+  await control(
+    '.properties-panel { width: 160px; box-sizing: border-box } .particle-types > button { flex: 1 1 0 !important; min-width: 0 !important }',
+    ['overrun'],
+    () =>
+      row("Control: a particle type's name past its button at 160 px", async () => {
+        await run('window.panel.set', { panelId: 'properties', visible: true, floating: false, focus: true });
+        await run('app.context.set', { elementId: nature?.id ?? '', frame: 4 * eruption + 2 });
+        await click('properties.page.element');
+        await until('the eruption button to be pressed', () =>
+          document.querySelector('[data-tt-id="properties.effect.type.eruption"][aria-pressed="true"]'),
+        );
+        return { controls: 0, problems: overruns(await settled('properties.effect.type')) };
+      }),
+  );
+  await control(
+    '.preset-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important }',
+    ['ten'],
+    () =>
+      row('Control: two presets a line at the default width', async () => {
+        await run('workspace.reset', { name: 'Default', select: true });
+        await run('window.panel.set', { panelId: 'properties', visible: true, floating: false, focus: true });
+        await click('properties.page.element');
+        await run('app.context.set', { elementId: nature?.id ?? '', frame: 4 * eruption + 2 });
+        await settled('properties.effect');
+        return { controls: 0, problems: await tenPresets('eruption', 'heading') };
+      }),
   );
   return rows;
 }

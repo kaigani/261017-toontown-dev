@@ -1,0 +1,16 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Effect page › Radius (slider, Escape): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/06_effects.md:1010; 06 §2.11; D-53)
+ok   D-39 Particle page › Max objects (slider, Escape): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/06_effects.md:1029; D-53)
+ok   D-39 Particle page › Intensity past the slider's end (slider, Escape): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/06_effects.md:1010; G-58 condition 5; ruling G-64 item 1)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "all",
+ "seconds": 53.1,
+ "rows": 6,
+ "failed": [],
+ "failures": []
+}

@@ -4,7 +4,15 @@
 // has. Not product code.
 import type { EngineApi } from '../ipc';
 import type { EffectLayoutTools } from './effectLayout';
-import { cutWords, layoutProblems, type LayoutProblem, partedTicks, sideways } from './layoutRules';
+import {
+  cutWords,
+  layoutProblems,
+  type LayoutProblem,
+  overruns,
+  partedTicks,
+  sideways,
+  tenInView,
+} from './layoutRules';
 import { el, until } from './waiting';
 
 const PAGES = [
@@ -21,6 +29,25 @@ interface Made {
 }
 
 const first = (v: unknown) => (Array.isArray(v) ? String(v[0]) : '');
+
+/** The heading of a particle type's presets and its buttons, once they are read. */
+export async function presetsOf(type: string): Promise<{ heading: Element; buttons: Element[] }> {
+  return until(`the presets of ${type}`, () => {
+    const heading = el(`properties.effect.presets.type.${type}`);
+    const grid = heading?.nextElementSibling;
+    const buttons = grid?.classList.contains('preset-grid')
+      ? Array.from(grid.querySelectorAll('.preset-button'))
+      : [];
+    return heading && buttons.length > 0 ? { heading, buttons } : null;
+  });
+}
+
+/** Ten presets of the block's type without scrolling (06 §3.7, ruling G-64 item 2). `top`: with the page as it opens;
+ *  `heading`: once the page is scrolled to the type's heading, the group needs no more. */
+export async function tenPresets(type: string, at: 'top' | 'heading'): Promise<LayoutProblem[]> {
+  const { heading, buttons } = await presetsOf(type);
+  return tenInView(`properties.effect.presets.type.${type}`, heading, buttons, at);
+}
 
 /** An effect of each kind with a block of every type it has; drawings stand for the sprites of the second's last. */
 export async function layoutParticles(t: EffectLayoutTools): Promise<Made> {
@@ -54,11 +81,15 @@ export async function particleLayoutRows(
   engine: EngineApi,
   made: Made,
   at: string,
+  percent: number,
 ): Promise<void> {
   const judged = async (id: string): Promise<{ controls: number; problems: LayoutProblem[] }> => {
     const root = await t.settled(id);
     const { controls, problems } = layoutProblems(root, false);
-    return { controls, problems: [...problems, ...sideways(root), ...cutWords(root), ...partedTicks(root)] };
+    return {
+      controls,
+      problems: [...problems, ...sideways(root), ...cutWords(root), ...partedTicks(root), ...overruns(root)],
+    };
   };
   const narrow = document.createElement('style');
   const placed = (text: string) =>
@@ -143,6 +174,30 @@ export async function particleLayoutRows(
     }
   }
   await t.run('window.panel.set', { panelId: 'effectPreview', visible: false });
+  // Ten presets of each type, in two layouts. The Default workspace, where Properties shares its column with the Pen,
+  // Text and Cells panels: the group fits its view once the page is scrolled to it, at 100 and at 150 percent. And
+  // Properties alone in its column, as the live review had it (C73B-R1L-02): ten with the page at its top, at 100
+  // percent (at 150 the window has two thirds of the height it has on a display at 150 percent).
+  await t.run('workspace.reset', { name: 'Default', select: true });
+  const layouts = [['the Default workspace', 'heading', []]] as [string, 'top' | 'heading', string[]][];
+  if (percent === 100) layouts.push(['Properties alone in its column', 'top', ['pen', 'text', 'cells']]);
+  for (const [layout, mode, hide] of layouts) {
+    for (const panelId of hide) await t.run('window.panel.set', { panelId, visible: false });
+    await t.run('window.panel.set', { panelId: 'properties', visible: true, floating: false, focus: true });
+    await t.click('properties.page.element');
+    for (const e of made.effects)
+      for (const [i, type] of e.types.entries())
+        await t.row(`Particle page, ten presets of ${type}, ${layout}${at}`, async () => {
+          await t.run('app.context.set', { elementId: e.id, frame: 4 * i + 2 });
+          await until(`the ${type} button to be pressed`, () =>
+            document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`),
+          );
+          await t.settled('properties.effect');
+          const problems = await tenPresets(type, mode);
+          return { controls: Math.min(10, (await presetsOf(type)).buttons.length), problems };
+        });
+  }
+  await t.run('workspace.reset', { name: 'Default', select: true });
   await t.run('window.panel.set', { panelId: 'properties', visible: true, floating: false, focus: true });
 }
 

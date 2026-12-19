@@ -273,6 +273,7 @@ drawings' number; and the count if it is ready, else `null`. A test compares it 
 - **Six type buttons for six types**: the effect decides which (459-462). A change of type loads the new type's defaults; keyframes that go are named by the command's warning on the status line.
 - **Ten presets without scrolling** (448-449). The Properties panel is 330 px wide by default: four columns of 72 px, three rows for a type's nine or ten, about 220 px high, four for
   the fifteen that seven of the types have. The presets stand above the values so that block, type and ten presets fit the panel's default height. At 160 px two columns hold ten in five rows, 350 px. The layout check measures both.
+  *Ruling G-64 item 2:* the block's own type's heading comes first, the others after it in their order, so its group starts under the type buttons whichever type it is; the columns are at least 52 px (five at 330 px, two at 160), the picture as wide as its column up to 64 px and a name on two lines at most, so that ten stand in two rows, 142 px with the heading, which also fits the Default workspace's Properties at 150 percent (190 px of view).
 - Opening another type's heading changes nothing; a preset from it sets the type too (441-443), and its title says so.
 
 ### 6.3 Each control's rules
@@ -301,7 +302,7 @@ field disabled with that reason. The Timeline shows the same icon. `fx.block.typ
 ### 6.6 At 160 px and at the default width (ruling G-47 item 11)
 
 Every label whole, above its field when it does not fit beside it; a checkbox beside its label at every width; no text cut or over another. The rows are `EffectFields`' own, which meet this. New to check are the type
-buttons (two columns at 160 px, three from 240, six from 480), the block's head (its buttons wrap under the line), and the preset headings. Every state joins `--layout-check` at 100 and 150 %, at 160 px and at 330 px: a block with each type, an unknown
+buttons (three a line, six from 480 px; *ruling G-64 item 2:* a button is never narrower than its whole name, and a line that cannot hold them wraps), the block's head (its buttons wrap under the line), and the preset headings. Every state joins `--layout-check` at 100 and 150 %, at 160 px and at 330 px: a block with each type, an unknown
 type, outside its blocks, attached drawings, a refusal under a field.
 
 ### 6.7 The two buttons that make them

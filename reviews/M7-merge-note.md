@@ -178,6 +178,8 @@ file was changed for it.
 | 16 bits per channel for the offscreen image of a flattened Colour Transform that adds alpha (the 8-bit image loses the colour at the clear end of a soft edge: up to 255 levels at alpha + 255, 21 of 256 pixels; within 4 levels without an added alpha). | G-24 (Q11) | `crates/render/tests/c72_render.rs`, the 8-bit worst case |
 | The running sum for a blur along a line, and final frames of 3840 x 2160 over 100 ms | G-31 (Q15) | C7.2b step 2's list of rasterising commands with their worst times |
 | The kernel's scene answers past M6's 20 ms bound on the efficiency cores (after a commit 21.0 / 29.3 ms, a displayed peg's key 23.4 / 26.3 ms, a new frame 22.5 / 27.4 ms, Top / Camera view, p95) | G-45 item 2 | `c61_budgets`, the plan's largest scene |
+| A large answer to the page (a 54 MB sprite sheet) holds back the host's other messages while it is carried: the playback's frame notices stopped 334 to 392 ms on a cold first run. The host's transfer of large answers, and the next block's artwork fetched ahead in playback (deferred by G-64 item 3) | G-64 item 3 | `scripts/c73b-cold-playback.py`, case `fog` |
+| A soft sprite sheet asked finer than its sprites' own pixels (step 1, 1.41 texels a pixel, 2,904 x 3,496) for a fog particle near the camera: a soft sheet capped at its sprites' size would be about half | G-64 item 3 (observation, for a ruling) | the same, its `sheet` headers |
 
 ## 8b. Items for M9
 
