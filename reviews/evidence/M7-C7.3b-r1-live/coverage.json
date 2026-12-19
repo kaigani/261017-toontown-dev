@@ -11,5 +11,6 @@
   "11": "NOT DONE: frame timing packet awaits visual and dropped-frame assessment",
   "12": "NOT DONE: held peg pixel comparison and particle hit selection not yet established",
   "14": "NOT DONE: RuntimeError: setup project.open {'path': 'C:\\\\Users\\\\kaiga\\\\work\\\\review\\\\m7-c71b-r1\\\\source\\\\review-c73b-r1\\\\runtime\\\\second.animpkg', 'onUnsaved': 'discard'}: {\"status\": \"error\", \"changes\": [], \"warnings\": [], \"documentRev\": 21, \"error\": {\"code\": \"permission.denied\", \"message\": \"discarding unsaved changes needs the scope app\", \"details\": {\"commandId\": \"project.open\", \"missingScopes\": [\"app\"]}}}",
-  "16": "NOT DONE: captures await visual inspection at both scales"
+  "16": "NOT DONE: captures await visual inspection at both scales",
+  "17": "NOT DONE: function editor and Blur preset paths not yet exercised"
 }
