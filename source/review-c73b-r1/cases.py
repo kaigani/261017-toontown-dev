@@ -128,12 +128,12 @@ async def run(t,n):
         L.button(False,h=t.handle);t.click('colourEditor.ok');t.page,t.handle=saved;await asyncio.sleep(.8);released=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));a=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);b=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(a-b).max(axis=2);t.check('held colour equals committed particles',int(off.max())<=1,{'worst':int(off.max()),'over1':int((off>1).sum())});await shot(t,'sprites')
         for el in made:await t.c('element.parent.remove',{'elementIds':[el]})
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);reach(t,'properties.effect.spriteSetId');t.check('set enabled after detach',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
-    elif n==204:
+    elif n in (204,304):
         fx=t.ids['Nature'];made=[]
         for i in range(3):
             el=(await t.c('element.create',{'type':'drawing','name':'Remove sprite '+str(i)}))['elementIds'][0];await t.c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':96});await t.c('draw.rectangle.add',{'elementId':el,'frame':1,'from':{'x':-10,'y':-10},'to':{'x':10,'y':10},'layer':'new'});made.append(el)
         await t.c('fx.paramElement.add',{'effectId':fx,'slot':'sprites','elementIds':made});await t.c('element.collapsed.set',{'elementIds':[t.ids['Action']],'collapsed':True});await t.c('edit.selection.set',{'context':'timeline','ids':made});await asyncio.sleep(.5);row='timeline.row.'+made[0];reach(t,row);t.click(row,right=True);ident='timeline.rowMenu.timeline.row.detach';reach(t,ident);t.click(ident);await asyncio.sleep(.5)
-        els=(await t.c('element.list',{}))['elements'];t.check('remove all sprite drawings from row',all(next(x for x in els if x['id']==el).get('parentId') is None for el in made))
+        els=(await t.c('element.list',{}))['elements'];slot=next(x['id'] for x in els if x.get('parentId')==fx and x['type']=='effectParameter');parents=[{'id':el,'parent':next(x for x in els if x['id']==el).get('parentId')} for el in made];t.rec('parentsAfterDetach',parents);t.check('remove all sprite drawings from row',all(x['parent']!=slot for x in parents),parents)
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.4);t.click('properties.page.element');reach(t,'properties.effect.spriteSetId');t.check('sprite set enabled after removing drawings',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
     elif n==605:
         fx=t.ids['Action'];await t.c('app.context.set',{'elementId':fx,'frame':60});await asyncio.sleep(.5);reach(t,'properties.effect.type.magic');t.click('properties.effect.type.magic');await asyncio.sleep(.5)
@@ -283,7 +283,7 @@ async def run(t,n):
         await t.c('fx.block.set',{'blockId':bid,'values':{'duration':31}});p=await position(t);L.button(False,h=t.handle);await asyncio.sleep(.5)
         t.check('concurrent change refuses release',await position(t)==p);t.rec('concurrentRefusal',t.js('document.body.innerText.slice(-900)'));L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
         await shot(t,'blocks')
-    elif n==208:
+    elif n in (208,308):
         fx=t.ids['Nature'];pfx='properties.effect.'
         await t.c('fx.block.set',{'blockId':t.blocks[2]['id'],'values':{'duration':20}});await t.c('timeline.currentFrame.set',{'frame':96});await asyncio.sleep(.5);reach(t,pfx+'block.add');t.check('outside Add Block name',t.js(t.q(pfx+'block.add')+'.textContent')=='Add Block');p=await position(t);t.click(pfx+'block.add');await asyncio.sleep(.5);blocks=(await t.c('fx.block.list',{'effectId':fx}))['blocks'];t.check('append starts just after last',blocks[-1]['firstFrame']==85 and await position(t)==p+1,blocks);L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
         many=(await t.c('fx.create',{'type':'natureParticles','name':'Forty short blocks','startFrame':21,'duration':40}))['effectIds'][0]
@@ -347,19 +347,22 @@ async def run(t,n):
             runs.append({'case':label,'samples':samples,'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
             t.check(label+' Properties stays still',before==during)
         t.rec('playbackRuns',runs);await shot(t,'playback')
-    elif n in (112,212):
+    elif n in (112,212,312):
         from PIL import Image
         import numpy as np
         fx=t.ids['Nature'];await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'simulationStart':-200}})
         peg=(await t.c('element.create',{'type':'peg','name':'Held Particle Peg'}))['elementIds'][0];await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg});await t.c('app.context.set',{'elementId':peg,'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[peg]});await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7)
-        if n==212:
+        if n in (212,312):
             await t.c('element.parent.set',{'elementIds':[t.ids['Bob']],'parentId':peg});await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});mapping=(await t.c('draw.viewMapping.get',{'view':'cameraView'}))['drawingToView'];await t.c('element.select',{'elementIds':[peg]});await t.c('app.context.set',{'elementId':peg,'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[peg]});await asyncio.sleep(.6)
+        if n==312:await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await t.c('anim.tool.set',{'tool':'select'});await asyncio.sleep(.5)
         raw=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));summary=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)');t.rec('pegCanvas',summary);frame=summary['cameraFrame'];r=t.rect('cameraView.canvas');a=[r['x']+(frame[0][0]+frame[1][0])/2,r['y']+(frame[0][1]+frame[1][1])/2];b=[a[0]+25,a[1]+18]
-        if n==212:pt=D.c42.apply(mapping,-160,-20);a=[r['x']+pt[0],r['y']+pt[1]];b=[a[0]+25,a[1]+18]
+        if n in (212,312):pt=D.c42.apply(mapping,-160,-20);a=[r['x']+pt[0],r['y']+pt[1]];b=[a[0]+25,a[1]+18]
         p=await position(t);t.move(*a);L.button(True,h=t.handle)
         for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
         await asyncio.sleep(.5);held=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));L.button(False,h=t.handle);await asyncio.sleep(.6);released=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));aa=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);bb=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(aa-bb).max(axis=2);t.check('peg drag moves particles',raw!=held and await position(t)==p+1);t.check('held peg equals release',int(off.max())<=1,{'worst':int(off.max()),'over1':int((off>1).sum())})
-        await t.c('fx.block.type.set',{'blockId':t.blocks[0]['id'],'type':'fog'});await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.7);r=t.rect('cameraView.canvas');t.drag([r['x']+240,r['y']+160],[r['x']+240,r['y']+160]);sel=await t.c('edit.selection.get',{'context':'staging'});t.check('particle pick selects effect',sel.get('ids')==[fx],sel)
+        if n==312:
+            im1=Image.open(io.BytesIO(held)).convert('RGB');im2=Image.open(io.BytesIO(released)).convert('RGB');sheet=Image.new('RGB',(im1.width*2,im1.height));sheet.paste(im1,(0,0));sheet.paste(im2,(im1.width,0));sheet.save(OUT/'step12-working.jpg',quality=74,optimize=True)
+        await t.c('fx.block.type.set',{'blockId':t.blocks[0]['id'],'type':'fog'});await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[]});await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7);r=t.rect('cameraView.canvas');t.drag([r['x']+240,r['y']+160],[r['x']+240,r['y']+160]);sel=await t.c('edit.selection.get',{'context':'staging'});t.check('particle pick selects effect',sel.get('ids')==[fx],sel)
     elif n==12:
         fx=t.ids['Nature'];peg=(await t.c('element.create',{'type':'peg','name':'Particle Peg'}))['elementIds'][0];await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg})
         for blur in (False,True):
