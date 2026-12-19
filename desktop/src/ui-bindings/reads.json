@@ -1686,8 +1686,8 @@
       "reason": "the Colour panel reads the one swatch a colour.swatch.changed event names, in place of the whole palette (ruling G-21 item 4); sent after such a change, not when the panel opens"
     },
     "element.get": {
-      "files": ["desktop/src/shell/makeActions.tsx"],
-      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"
+      "files": ["desktop/src/shell/makeActions.tsx", "desktop/src/soundEditor/soundFlows.ts"],
+      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces; Edit Sound refused with sound.editorDirty reads the name of the element whose edits the editor holds, for the question's text (SI-288; M8 C8.1b)"
     },
     "job.wait": {
       "files": ["desktop/src/shell/projectForms.tsx"],

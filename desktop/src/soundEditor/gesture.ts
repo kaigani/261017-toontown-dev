@@ -43,6 +43,8 @@ export function sendPlanned<T>(
 export const ELEMENT = { ruler: 18, barTop: 22, barHeight: 28, strip: 14, handle: 6 } as const;
 /** The current-sound panel's rows (pixels): the seconds ruler, then the band and the envelope's area. */
 export const SOURCE = { ruler: 18, handle: 5, pointRadius: 5, lineSlop: 4 } as const;
+/** The current-sound panel's height (pixels), its ruler included. */
+export const SOURCE_HEIGHT = 120;
 /** A press that moves less than this is a click. */
 export const DRAG_THRESHOLD = 4;
 

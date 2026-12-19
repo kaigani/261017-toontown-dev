@@ -118,3 +118,22 @@ export function stopRange(list: readonly EditorPlacement[], i: number): { min: n
   const max = Math.min(p.naturalEndFrame, next ? next.startFrame - 1 : Number.MAX_SAFE_INTEGER);
   return { min: p.startFrame, max: Math.max(p.startFrame, max) };
 }
+
+/** What the panel shows of the editor, as one text: its canvases carry it as their value, so a client (an agent, the
+ *  diagnostics check) can wait for the panel to show the state it reads from the kernel (a wait for a state, D-45). */
+export function shownKey(state: EditorState | null, placements: readonly EditorPlacement[]): string {
+  if (!state?.open) return 'closed';
+  return JSON.stringify({
+    zoom: state.zoom,
+    currentFrame: state.currentFrame,
+    selected: state.selectedPlacementId,
+    placements: placements.map((p) => [
+      p.id,
+      p.startFrame,
+      p.stopFrame,
+      p.inPoint,
+      p.outPoint,
+      p.envelope.map((e) => [e.time, e.left, e.right]),
+    ]),
+  });
+}

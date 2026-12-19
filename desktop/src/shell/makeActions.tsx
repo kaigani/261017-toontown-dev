@@ -6,6 +6,7 @@
 // which never cancels a job.
 import { colourFlow } from '../colour/colourFlows';
 import { effectFlow, effectMade, particlesTold } from '../effects/effectFlows';
+import { soundFlow } from '../soundEditor/soundFlows';
 import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
 import type { Beside } from '../ipc/engine';
@@ -344,6 +345,9 @@ export function makeActions(
     // A new effect's page, and the presets that collect a value first (M7 design note 5 §3, §5.3).
     const effect = effectFlow(command, p, { services, dialogs, messages, run, sendTyped });
     if (effect) return effect;
+    // Edit Sound while the editor holds another element's edits (SI-288; M8 design note 6 §1).
+    const sound = soundFlow(command, p, { services, dialogs, messages, run, sendTyped });
+    if (sound) return sound;
     if (generic && actedSurface() === 'functionEditor') return plotView(command, p);
     if (
       generic &&

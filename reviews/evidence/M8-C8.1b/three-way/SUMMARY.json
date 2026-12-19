@@ -1,0 +1,30 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b/three-way",
+ "verdict": "see checks",
+ "regenerate": "python scripts/c51b-timing-three-way.py <diagnostics toontown.exe> <out>",
+ "manifest": {
+  "kind": "toontown.c51b.timing-three-way",
+  "external": false,
+  "exitCode": 0,
+  "seconds": 172.3,
+  "rows": 52,
+  "failed": [],
+  "error": null,
+  "platform": "windows",
+  "input": [],
+  "ok": true
+ },
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 206,
+   "sha256": "5bd036372d2d0c50f0217b048bc726fd9db8426ead16c39a7b439baa7324efa9"
+  },
+  {
+   "file": "report.json",
+   "bytes": 92296,
+   "sha256": "6d8ec0fbd0129b655500b799d876ca0ff300f04307e518c0af876803fd394e39"
+  }
+ ]
+}

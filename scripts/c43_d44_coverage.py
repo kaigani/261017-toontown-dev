@@ -176,6 +176,11 @@ COVERAGE: dict[str, dict] = {
     "inline:keymap.conflict": {"rows": ["shortcut editor › conflict › Override", "shortcut editor › conflict › Cancel"],
                                "default": "Cancel"},
     "popover:Jobs": {"rows": ["progress window › Cancel"]},
+    "message:sound.editorDirty": {"reason": "M8 C8.1b (SI-288; open question Q6): asked only where Edit Sound is reached "
+                                            "without a control, a double-click on another sound element's clip, and no "
+                                            "second element holds a clip until sound.placement.add returns with design "
+                                            "note 1; its rows (Commit, Discard, Cancel the default) come then, with the "
+                                            "editor's window rows; soundFlows.test.ts covers the three answers meanwhile"},
     "popover:Discard changes": {"reason": "M8 C8.1b (design note 6): the sound element editor's Cancel with edits asks; "
                                           "Keep Editing closes the question (GUI-only) and Discard sends sound.editor.close "
                                           "{commit: false}; its D-44 rows come with the editor's window rows before the C8.1b "

@@ -37464,6 +37464,10 @@
     },
     {
       "command": "element.get",
+      "file": "desktop/src/soundEditor/soundFlows.ts"
+    },
+    {
+      "command": "element.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
@@ -37777,6 +37781,10 @@
     {
       "command": "sound.editor.close",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
+    },
+    {
+      "command": "sound.editor.close",
+      "file": "desktop/src/soundEditor/soundFlows.ts"
     },
     {
       "command": "sound.editor.open",
@@ -43706,6 +43714,7 @@
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/soundFlows.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -45676,7 +45685,8 @@
     {
       "command": "sound.editor.close",
       "files": [
-        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/soundFlows.ts"
       ]
     },
     {
@@ -45685,6 +45695,7 @@
         "desktop/src/panels/elementModel.ts",
         "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/soundFlows.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
@@ -45701,6 +45712,12 @@
       "files": [
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/soundEditor/gesture.ts"
+      ]
+    },
+    {
+      "command": "sound.editorDirty",
+      "files": [
+        "desktop/src/soundEditor/soundFlows.ts"
       ]
     },
     {

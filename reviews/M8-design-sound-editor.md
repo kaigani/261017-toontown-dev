@@ -13,8 +13,10 @@ kernel's reason until then.
   hidden by Window › Sound element editor (already in the menu). It is not a separate OS window as the Colour Editor
   is: the copy lives in the kernel, so the window holds no pending value and needs no commit hand-off.
 - The kernel tells the window: `sound.editor.open`, `close` and a switch emit **`shell.soundEditor`**
-  `{open, elementId, editorId}` (a new notice, as `shell.colourEditor`); `sound.element.changed` follows the copy's
-  edits as now. `sound.editor.open` itself shows and focuses the panel (as the Effect preview's commands show
+  `{open, elementId, editorId}` (a new notice, as `shell.colourEditor`). Corrected after the build: the copy's edits
+  are not document changes and announced nothing, so the panel showed its own drags late; every change of the open
+  editor's copy or of its state (`sound.editor.state.set`) now announces `shell.soundEditor` too (not on a dry run or a
+  refusal), and the panel reads the editor afresh at each. `sound.editor.open` itself shows and focuses the panel (as the Effect preview's commands show
   theirs), so an agent's open shows it too and the panel need not be mounted to hear the notice; on `open: false` the
   panel shows its empty state and stays where it is.
 - With no editor open the panel shows "No sound element is being edited." and an **Edit Current Sound** button
@@ -112,5 +114,14 @@ panel's minimum (520 × 420) both canvases keep 96 px of height and the field ro
   - the parse of `sound.editor.state.get` and `sound.placement.list`.
 - D-39 rows for every control and gesture in the `sound gui` share, with D-44 flows for the close prompt.
 - OS-form rows in `reviews/manual/M8/C8.1-sound-editor.md`.
-- Three-way rows for the editor's drags (plan §9) come with a kernel replay of the planner. Until then, the
-  planner's Vitest cases are the gesture's evidence, and the D-39 rows check the command the window sent.
+- Three-way rows for the editor's gestures (plan §9), built instead of waiting for a kernel replay: the editor's
+  gestures are the window's own, so the three ways are the gesture through the window (dispatched pointer events, or
+  real OS input with `--external`), the planner replayed on the samples the canvas received (its commands must equal
+  what the window sent), and those commands run directly from the same start (the editor's state and copy must equal
+  the window's; the document untouched). Thirteen cases (`desktop/src/diagnostics/soundEditorCheck.ts`), run by
+  `scripts/c51b-timing-three-way.py` after the Timeline's. The canvases carry what the panel shows as their value
+  (`shownKey`), so a client waits for the panel to show the kernel's state (D-45).
+- A dispatched pointer has no capture to take: the panel's `setPointerCapture` is guarded, as the Timeline's.
+- SI-288's question (`soundFlows.ts`): Edit Sound refused with `sound.editorDirty` asks Commit / Discard / Cancel
+  (Cancel the default), then closes the editor that way and opens it on the element asked for. Reached only without a
+  control while the precheck disables the controls (open question Q6).

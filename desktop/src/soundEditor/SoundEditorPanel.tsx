@@ -29,6 +29,7 @@ import {
   elementDrag,
   elementTarget,
   sendPlanned,
+  SOURCE_HEIGHT,
   sourceDrag,
   sourceTarget,
   type Command,
@@ -41,6 +42,7 @@ import {
   parseEditorState,
   parsePlacements,
   parseStreamed,
+  shownKey,
   startRange,
   stopRange,
   type EditorPlacement,
@@ -58,7 +60,6 @@ const REREAD = new Set([
   'project.closed',
 ]);
 const ELEMENT_HEIGHT = ELEMENT.barTop + ELEMENT.barHeight + ELEMENT.strip + 8;
-const SOURCE_HEIGHT = 120;
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -175,6 +176,7 @@ export function SoundEditorPanel() {
   const index = placements.findIndex((p) => p.id === state?.selectedPlacementId);
   const selected = index >= 0 ? (placements[index] ?? null) : null;
   const zoom = state?.zoom ?? 50;
+  const shown = shownKey(state, placements);
 
   const send = useCallback(
     async (commands: readonly Command[]) => {
@@ -235,6 +237,15 @@ export function SoundEditorPanel() {
     SOURCE_HEIGHT,
   );
 
+  // The drag keeps the pointer (a point dragged out of the panel removes it, 07 §9.5). A pointer the browser does not
+  // know (a dispatched event) has no capture to take; the drag goes on without it, as the Timeline's do.
+  const capture = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // No capturable pointer.
+    }
+  };
   const local = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const b = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - b.left, y: e.clientY - b.top };
@@ -259,7 +270,7 @@ export function SoundEditorPanel() {
     onPointerDown: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       if (e.button !== 0 || !open) return;
       const at = local(e);
-      e.currentTarget.setPointerCapture(e.pointerId);
+      capture(e);
       elementDragRef.current = {
         target: elementTarget(frameAxis, placements, at.x, at.y),
         from: at,
@@ -288,7 +299,7 @@ export function SoundEditorPanel() {
     onPointerDown: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       if (e.button !== 0 || !selected) return;
       const at = local(e);
-      e.currentTarget.setPointerCapture(e.pointerId);
+      capture(e);
       sourceDragRef.current = {
         target: sourceTarget(sourceAxis, selected, at.x, at.y),
         from: at,
@@ -442,6 +453,7 @@ export function SoundEditorPanel() {
         data-tt-role="canvas"
         data-tt-id="soundEditor.elementPanel"
         data-tt-label="Element panel"
+        data-tt-value={shown}
         {...elementHandlers}
       />
       <div className="field sound-editor-transport">
@@ -530,6 +542,7 @@ export function SoundEditorPanel() {
         data-tt-role="canvas"
         data-tt-id="soundEditor.sourcePanel"
         data-tt-label="Current-sound panel"
+        data-tt-value={shown}
         {...sourceHandlers}
         onContextMenu={(e) => {
           e.preventDefault();

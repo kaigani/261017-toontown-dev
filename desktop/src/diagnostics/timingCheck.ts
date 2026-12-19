@@ -19,6 +19,7 @@ import { LAYOUT, platformOf, type Platform } from '../timeline/geometry';
 import { LAYOUT as XS } from '../xsheet/geometry';
 import { EDGE_BAND } from '../xsheet/gesture';
 import { runSheetBudgets } from './sheetBudgets';
+import { runSoundEditorCases } from './soundEditorCheck';
 import { runTimelineBudgets } from './timelineBudgets';
 
 type Json = Record<string, unknown>;
@@ -1064,6 +1065,8 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
     if (external) shared.__ttTimingCheck = { ...(shared.__ttTimingCheck ?? {}), done: index };
     rec = null;
   }
+  // M8 C8.1b: the sound element editor's window-only gestures, after the Timeline's (`soundEditorCheck.ts`).
+  rows.push(...(await runSoundEditorCases(host, { external, only, firstIndex: CASES.length })));
   const failed = rows.filter((r) => r['ok'] !== true).map((r) => r['name']);
   await host.timingCheckReport({ ok: failed.length === 0, platform, external, rows, failed });
   return true;

@@ -157,6 +157,7 @@ impl Placements {
                 if ed.selected.as_ref().is_some_and(|s| !ed.placements.iter().any(|p| id_of(p) == *s)) {
                     ed.selected = None;
                 }
+                super::sound::editor_changed(cx);
             }
             return Ok(());
         }

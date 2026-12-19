@@ -1587,6 +1587,18 @@ fn editor_notice(cx: &mut Cx, open: Option<(&str, u64)>) -> Result<(), CommandEr
     Ok(())
 }
 
+/// `shell.soundEditor` again when the open editor's working copy or its own state changed (design note 6 section 1):
+/// the window reads the editor afresh, whoever changed it (its own gesture or an agent). The panel is not shown again.
+pub(crate) fn editor_changed(cx: &mut Cx) {
+    let Some((element, serial)) = cx.session().audio.editor.as_ref().map(|e| (e.element.clone(), e.serial)) else {
+        return;
+    };
+    cx.emit(
+        "shell.soundEditor",
+        json!({ "open": true, "elementId": element, "editorId": format!("sound-editor-{serial}") }),
+    );
+}
+
 fn editor_not_open() -> CommandError {
     err("sound.editorNotOpen", "the sound element editor is not open", json!({}))
 }
@@ -1718,7 +1730,9 @@ pub(crate) fn sound_editor_state_set(cx: &mut Cx, p: EditorStateParams) -> Resul
     if let Some(l) = p.looping {
         e.looping = l;
     }
-    Ok(e.state())
+    let state = e.state();
+    editor_changed(cx);
+    Ok(state)
 }
 
 // ----- events --------------------------------------------------------------------------------------------------------------

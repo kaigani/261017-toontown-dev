@@ -166,8 +166,43 @@ fn the_editor_announces_itself_and_shows_its_panel() {
     ok(&h, "sound.element.streamed.set", json!({ "elementId": SOUND, "enabled": true }));
     assert_eq!(ok(&h, "sound.placement.list", json!({ "elementId": SOUND }))["streamed"], true);
     assert!(ok(&h, "sound.placement.list", json!({})).get("streamed").is_none());
+    let _ = events.try_iter().count();
     ok(&h, "sound.editor.close", json!({ "commit": false }));
     let notices: Vec<Value> =
         events.try_iter().filter(|e| e.name == "shell.soundEditor").map(|e| e.payload.clone()).collect();
     assert_eq!(notices, vec![json!({ "open": false })]);
+}
+
+/// Design note 6 section 1: a change of the open editor's working copy or of its own state announces
+/// `shell.soundEditor` again (the window reads the editor afresh, whoever changed it), without moving the panel; a dry
+/// run and a refused change announce nothing.
+#[test]
+fn the_editor_announces_each_change() {
+    let h = fixture();
+    let opened = ok(&h, "sound.editor.open", json!({ "elementId": SOUND, "placementId": P1 }));
+    let open = json!({ "open": true, "elementId": id_of(&h, SOUND), "editorId": opened["editorId"] });
+    ok(&h, "window.panel.set", json!({ "panelId": "soundEditor", "visible": false }));
+    let events = h.subscribe();
+    let notices = |events: &std::sync::mpsc::Receiver<tt_executor::Event>| -> Vec<Value> {
+        events.try_iter().filter(|e| e.name == "shell.soundEditor").map(|e| e.payload.clone()).collect()
+    };
+    ok(&h, "sound.editor.state.set", json!({ "currentFrame": 5 }));
+    assert_eq!(notices(&events), vec![open.clone()], "state.set");
+    ok(&h, "sound.placement.move", json!({ "placementId": P1, "startFrame": 3 }));
+    assert_eq!(notices(&events), vec![open.clone()], "a working-copy edit");
+    ok(&h, "sound.envelope.point.add", json!({ "placementId": P1, "time": 0.5, "left": 0.5, "right": 0.5 }));
+    assert_eq!(notices(&events), vec![open.clone()], "an envelope edit");
+    let env = with(
+        &h,
+        "sound.editor.state.set",
+        json!({ "currentFrame": 7 }),
+        tt_executor::InvokeOptions { dry_run: true, ..Default::default() },
+    );
+    assert_eq!(env.status, tt_executor::Status::Ok, "{env:?}");
+    assert_eq!(notices(&events), Vec::<Value>::new(), "a dry run");
+    err(&h, "sound.editor.state.set", json!({ "zoom": 101 }));
+    assert_eq!(notices(&events), Vec::<Value>::new(), "a refusal");
+    let panels = ok(&h, "window.panel.list", json!({}));
+    let panel = panels.as_array().unwrap().iter().find(|p| p["panelId"] == "soundEditor").unwrap().clone();
+    assert_eq!(panel["visible"], false, "{panel}");
 }
