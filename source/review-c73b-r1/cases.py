@@ -279,6 +279,13 @@ async def run(t,n):
         own=await users();t.check('user preset imported',len(own)==1,own)
         t.rec('userPreset',own)
         await shot(t,'types')
+    elif n==707:
+        await t.c('timeline.view.set',{'zoomLevel':3,'firstFrame':1});await asyncio.sleep(.5)
+        r=t.rect('timeline.ruler');y=r['y']+r['height']/2
+        for a,b,index,start,end in [(24,33,2,33,64),(33,65,3,65,96),(65,24,1,1,32)]:
+            t.drag([r['x']+(a-.5)*6,y],[r['x']+(b-.5)*6,y]);await asyncio.sleep(.5)
+            state=await t.c('app.state.get',{});head=t.js(t.q('properties.effect.block.place')+'.textContent')
+            t.check('real scrub to '+str(b),state['frame']==b and head==f'Block {index} of 3, frames {start} to {end}',{'frame':state['frame'],'header':head})
     elif n==7:
         for f,index,start,end in [(1,1,1,32),(24,1,1,32),(33,2,33,64),(60,2,33,64),(65,3,65,96),(96,3,65,96),(110,3,65,84)]:
             if f==110:await t.c('fx.block.set',{'blockId':t.blocks[2]['id'],'values':{'duration':20}})
@@ -540,9 +547,12 @@ async def run(t,n):
             native_menu(t,['File','Close Project']);await asyncio.sleep(.5)
             if t.js('!!'+t.q('message.discard')):t.click('message.discard');await asyncio.sleep(.5)
             state=await read('app.state.get');t.check('close project',state['project'] is None);t.rec('closedState',state)
-    elif n in (14,114):
+    elif n in (14,114,714):
         first=RUNTIME/'baseline.animpkg';second=RUNTIME/'second.animpkg'
-        for bid,ty in zip([b['id'] for b in t.blocks],('hail','cloud','eruption')):await t.c('fx.block.type.set',{'blockId':bid,'type':ty})
+        for bid,ty in zip([b['id'] for b in t.blocks],('hail','cloud','eruption')):
+            if n==714:
+                presets=(await t.c('fx.preset.list',{}))['presets'];preset=next(x for x in presets if x.get('particleType')==ty and x['source']=='builtin');await t.c('fx.preset.apply',{'effectId':t.ids['Nature'],'blockId':bid,'presetId':preset['id']})
+            else:await t.c('fx.block.type.set',{'blockId':bid,'type':ty})
         await t.c('project.saveAs',{'path':str(second),'onExists':'overwrite'})
         for situation in ('visible','waiting','rendering'):
             await t.c('project.open',{'path':str(first),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24})
@@ -553,6 +563,10 @@ async def run(t,n):
             if n==114:await t.c('project.save',{})
             await t.c('project.open',{'path':str(second),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.8)
             block=await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':24});t.check(situation+' shows second type',block['type']=='hail');t.rec(situation,{'page':t.tree('properties.effect.block'),'types':t.tree('properties.effect.type.'),'preview':t.tree('effectPreview'),'canvas':t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)')})
+        if n==714:
+            native_menu(t,['File','Close Project']);await asyncio.sleep(.5)
+            if t.js('!!'+t.q('message.discard')):t.click('message.discard');await asyncio.sleep(.5)
+            state=await t.c('app.state.get',{});t.check('close second project',state['project'] is None,state);t.rec('closedPreview',t.tree('effectPreview'));return
         await shot(t,'second');t.rec('restartAnswer',t.js('window.__TAURI_INTERNALS__.invoke("restart_engine",{})'));await asyncio.sleep(2)
         t.rec('afterRestart',{'page':t.tree('properties.effect'),'preview':t.tree('effectPreview'),'body':t.js('document.body.innerText.slice(-1500)')});await shot(t,'restart')
     elif n==15:
