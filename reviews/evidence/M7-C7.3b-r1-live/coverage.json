@@ -14,5 +14,5 @@
   "16": "NOT DONE: captures await visual inspection at both scales",
   "17": "NOT DONE: function editor and Blur preset paths not yet exercised",
   "4": "NOT DONE: held colour and live artwork comparison not yet established",
-  "8": "NOT DONE: RuntimeError: control centre not reachable: timeline.rowMenu.timeline.row.removeBlock"
+  "8": "NOT DONE: bar end/body, Escape and concurrent-agent drag cases not yet established"
 }

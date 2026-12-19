@@ -5,7 +5,26 @@ ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'reviews/evidence/M7-C7.3b-r1-
 def remove(p):
  assert p.resolve().parent==OUT.resolve()
  p.unlink(missing_ok=True)
-if sys.argv[1]=='pictures':
+if sys.argv[1]=='supplement':
+ n=int(sys.argv[2]);main=n%100;q=OUT/f'step{n}.json';s=json.loads(q.read_text());p=OUT/f'step{main:02}.json';d=json.loads(p.read_text()) if p.exists() else {'step':main}
+ replace=n in (104,108,114)
+ if replace:
+  for name in d.get('captures',[]):
+   if (OUT/name).exists():remove(OUT/name)
+  d=s;d['step']=main
+ else:
+  d.setdefault('supplements',{})[str(n)]={k:v for k,v in s.items() if k not in ('controls','tools','timeline','fixture','diagnostic','captures')}
+  if n==117:d['assertions']=[a for a in d.get('assertions',[]) if not a['check'].startswith('twenty ')]
+  d.setdefault('assertions',[]).extend(s.get('assertions',[]))
+ for name in s.get('captures',[]):
+  src=OUT/name;dest=OUT/name.replace(f'step{n}',f'step{main:02}');assert src.resolve().parent==dest.resolve().parent==OUT.resolve();src.replace(dest)
+  d.setdefault('captures',[])
+  d['captures']=[x for x in d['captures'] if x!=name]
+  if dest.name not in d['captures']:d['captures'].append(dest.name)
+ encoded=json.dumps(d,separators=(',',':'))+'\n';assert len(encoded.encode())<200000;p.write_text(encoded,encoding='utf-8',newline='\n');remove(q)
+ for name in ('step11-playback.jpg','step17-neighbours.jpg','step08-stopped.jpg','step14-stopped.jpg'):
+  if (OUT/name).exists():remove(OUT/name)
+elif sys.argv[1]=='pictures':
  n=int(sys.argv[2]);files=sorted(OUT.glob(f'step{n:02}-[0-9][0-9].jpg'))
  if len(files)==9:
   names=[]

@@ -12,6 +12,7 @@ for n in map(int,sys.argv[1:]):
   lines=[s.strip(' |') for s in d.get('trace','').splitlines() if 'RuntimeError:' in s or 'Error:' in s]
   leaf=lines[-1][:600] if lines else cause
  state='NOT DONE: '+(leaf if cause else limits.get(n if n<100 else n%100,'remaining sentences require assessment'))
+ if n>=100 and n!=116:subprocess.run([sys.executable,str(HERE/'compact.py'),'supplement',str(n)],cwd=ROOT,check=True)
  subprocess.run([sys.executable,str(HERE/'checkpoint.py'),str(n if n<100 else n%100),state],cwd=ROOT,check=True)
  subprocess.run(['git','add','source/review-c73b-r1','reviews/M7-C7.3b-review-r1-live.md','reviews/evidence/M7-C7.3b-r1-live'],cwd=ROOT,check=True)
  subprocess.run(['git','commit','--quiet','-m',f'Review C7.3b live step {n}'],cwd=ROOT,check=True)

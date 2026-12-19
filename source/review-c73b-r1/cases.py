@@ -93,14 +93,17 @@ async def run(t,n):
             t.out.setdefault('captures',[]).append(p.name)
             await t.c('element.visibility.set',{'elementIds':[made[-1]],'scope':'scene','visible':False})
         t.rec('pictureComparisons',rows)
-    elif n==4:
+    elif n in (4,104):
+        from PIL import Image
+        import numpy as np
         fx=t.ids['Nature'];made=[]
+        spriteColour=(await t.c('colour.swatch.create',{'paletteId':(await t.c('colour.palette.list',{}))['palettes'][0]['id'],'name':'Sprite Colour','kind':'solid','value':{'rgba':'#DC283CFF'}}))['colourId'];spriteCols=[spriteColour,t.cols['Bob'],t.cols['Ink']]
         await t.c('element.collapsed.set',{'elementIds':[t.ids['Action']],'collapsed':True})
         for i in range(3):
             el=(await t.c('element.create',{'type':'drawing','name':'Sprite '+str(i+1)}))['elementIds'][0]
             await t.c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':96})
             r=await t.c('draw.rectangle.add',{'elementId':el,'frame':1,'from':{'x':-12-i*2,'y':-12},'to':{'x':12,'y':12+i*2},'layer':'new','thickness':2})
-            await t.c('colour.paint.apply',{'objectIds':r['zoneIds'],'colourId':list(t.cols.values())[i]});made.append(el)
+            await t.c('colour.paint.apply',{'objectIds':r['zoneIds'],'colourId':spriteCols[i]});made.append(el)
         els=(await t.c('element.list',{}))['elements'];slot=next(x['id'] for x in els if x.get('parentId')==fx and x['type']=='effectParameter')
         for el in made:
             a='timeline.row.'+el;b='timeline.row.'+slot;reach(t,a);reach(t,b)
@@ -109,11 +112,26 @@ async def run(t,n):
             if parent!=slot:raise RuntimeError('real row drop did not attach to Sprites')
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5)
         reach(t,'properties.effect.spriteSetId');t.rec('customSet',t.tree('properties.effect.spriteSetId'));t.check('set disabled with three',t.js(t.q('properties.effect.spriteSetId')+'.disabled') and '3' in t.js(t.q('properties.effect.spriteSetId')+'.title'))
-        await shot(t,'sprites')
-        await t.c('app.context.set',{'elementId':made[0],'frame':1});await t.c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.5)
-        r=t.rect('cameraView.canvas');p=await position(t);t.drag([r['x']+r['width']*.4,r['y']+r['height']*.4],[r['x']+r['width']*.6,r['y']+r['height']*.55]);t.check('sprite drawing stroke committed',await position(t)==p+1)
+        await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'simulationStart':-200}});await asyncio.sleep(.7)
+        before=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}))
+        await t.c('app.context.set',{'elementId':made[0],'frame':1});await t.c('window.panel.set',{'panelId':'drawingView','visible':True,'focus':True});await t.c('view.active.set',{'viewId':'drawingView'});await t.c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.5)
+        r=t.rect('drawingView.canvas');p=await position(t);t.drag([r['x']+r['width']*.48,r['y']+r['height']*.48],[r['x']+r['width']*.55,r['y']+r['height']*.55]);t.check('sprite drawing stroke committed',await position(t)==p+1)
+        await t.c('window.panel.set',{'panelId':'cameraView','visible':True,'focus':True});await t.c('view.active.set',{'viewId':'cameraView'});await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.8)
+        after=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.check('sprite drawing edit reaches particles',before!=after)
+        await t.c('colour.editor.open',{'colourId':spriteColour});await asyncio.sleep(.7);saved=t.page,t.handle;t.page=D.Cdp(D.CDP_PORT,surface='colourEditor');t.handle=D.u32.FindWindowW(None,'Colour Editor');L.front(t.handle)
+        t.click('colourEditor.axis.b');r=t.rect('colourEditor.slider');v=t.js('({v:document.querySelector("[data-tt-id=colourEditor\\.slider]")?.value})') if False else t.js(t.q('colourEditor.slider')+'.value');fraction=float(v)/255
+        if r['height']>r['width']:a=[r['x']+r['width']/2,r['y']+8+(r['height']-16)*(1-fraction)];b=[a[0],r['y']+r['height']*.2]
+        else:a=[r['x']+8+(r['width']-16)*fraction,r['y']+r['height']/2];b=[r['x']+r['width']*.8,a[1]]
+        t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
+        await asyncio.sleep(.8);held=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));t.check('held colour reaches particles',held!=after)
+        L.button(False,h=t.handle);t.click('colourEditor.ok');t.page,t.handle=saved;await asyncio.sleep(.8);released=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));a=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);b=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(a-b).max(axis=2);t.check('held colour equals committed particles',int(off.max())<=1,{'worst':int(off.max()),'over1':int((off>1).sum())});await shot(t,'sprites')
         for el in made:await t.c('element.parent.remove',{'elementIds':[el]})
         await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);reach(t,'properties.effect.spriteSetId');t.check('set enabled after detach',not t.js(t.q('properties.effect.spriteSetId')+'.disabled'))
+    elif n==605:
+        fx=t.ids['Action'];await t.c('app.context.set',{'elementId':fx,'frame':60});await asyncio.sleep(.5);reach(t,'properties.effect.type.magic');t.click('properties.effect.type.magic');await asyncio.sleep(.5)
+        reach(t,'properties.effect.variant');t.select('properties.effect.variant','bubbles');b=await t.c('fx.block.get',{'effectId':fx,'frame':60});t.check('Variant changes block',b['variant']=='bubbles')
+        ident='properties.effect.spriteSetId';reach(t,ident);values=t.js('[...'+t.q(ident)+'.options].map(o=>o.value)');was=t.js(t.q(ident)+'.value');chosen=next(x for x in values if x!=was);p=await position(t);t.select(ident,chosen);b=await t.c('fx.block.get',{'effectId':fx,'frame':60});t.check('sprite set changes block',b['spriteSetId']==chosen and await position(t)==p+1);t.rec('variantAndSet',b)
     elif n in (305,405,505):
         fx=t.ids['Nature'];await t.c('fx.params.set',{'effectId':fx,'frame':24,'values':{'intensity':100 if n==405 else 800}});await asyncio.sleep(.8)
         t.js('window.__reviewKeys=[];for(let k of ["keydown","keyup"])document.addEventListener(k,e=>window.__reviewKeys.push({type:e.type,key:e.key,code:e.code,target:e.target.dataset.ttId}),true);true')
@@ -226,7 +244,7 @@ async def run(t,n):
         t.click('properties.effect.block.next');await asyncio.sleep(.5)
         t.check('next moves to third',(await t.c('app.state.get',{}))['frame']==65)
         await shot(t,'outside')
-    elif n==8:
+    elif n in (8,108):
         fx=t.ids['Nature'];bid=t.blocks[0]['id'];pfx='properties.effect.'
         for frame,action in [(24,'block.add'),(24,'block.remove'),(110,'block.add')]:
             await t.c('timeline.currentFrame.set',{'frame':frame});await asyncio.sleep(.4)
@@ -237,15 +255,26 @@ async def run(t,n):
             L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.3)
         await t.c('timeline.currentFrame.set',{'frame':24});await t.c('timeline.view.set',{'zoomLevel':3,'firstFrame':1});await asyncio.sleep(.5)
         row='timeline.row.'+fx;reach(t,row);t.click(row,right=True);t.rec('rowMenu',t.tree('timeline.rowMenu'))
-        ident='timeline.rowMenu.timeline.row.removeBlock';t.click(ident);await asyncio.sleep(.4)
+        ident='timeline.rowMenu.timeline.row.removeBlock';reach(t,ident);t.click(ident);await asyncio.sleep(.4)
         t.check('menu remove one step',len((await t.c('fx.block.list',{'effectId':fx}))['blocks'])==2)
         L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.3)
         tracks=t.rect('timeline.tracks');rr=t.rect(row);y=rr['y']+rr['height']/2;cw=6
         for a,b,expected in [(33,37,37),(37,2,2),(2,33,33)]:
+            if a==2:
+                await t.c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await asyncio.sleep(.5);cw=16;tracks=t.rect('timeline.tracks')
             p=await position(t);t.drag([tracks['x']+(a-1)*cw-2,y],[tracks['x']+(b-1)*cw-2,y])
             blocks=(await t.c('fx.block.list',{'effectId':fx}))['blocks'];t.rec('edge'+str(a),blocks)
             t.check('edge to '+str(b),blocks[1]['firstFrame']==expected,blocks)
             t.check('edge one undo step',await position(t)==p+1)
+        a=[tracks['x']+32*cw-2,y];b=[a[0]+32,y];p=await position(t)
+        t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,y)
+        L.key(0x1b,h=t.handle);L.button(False,h=t.handle);await asyncio.sleep(.5)
+        t.check('edge Escape no step',await position(t)==p)
+        t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,y)
+        await t.c('fx.block.set',{'blockId':bid,'values':{'duration':31}});p=await position(t);L.button(False,h=t.handle);await asyncio.sleep(.5)
+        t.check('concurrent change refuses release',await position(t)==p);t.rec('concurrentRefusal',t.js('document.body.innerText.slice(-900)'));L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.4)
         await shot(t,'blocks')
     elif n==9:
         for f in (8,24):
@@ -295,6 +324,16 @@ async def run(t,n):
             runs.append({'case':label,'samples':samples,'frameIntervalsMs':{'n':len(times),'p50':float(np.median(times)) if times else None,'p95':float(np.quantile(times,.95)) if times else None,'worst':max(times) if times else None},'pageBefore':before,'pageDuring':during,'playback':state})
             t.check(label+' Properties stays still',before==during)
         t.rec('playbackRuns',runs);await shot(t,'playback')
+    elif n==112:
+        from PIL import Image
+        import numpy as np
+        fx=t.ids['Nature'];await t.c('fx.block.set',{'blockId':t.blocks[0]['id'],'values':{'simulationStart':-200}})
+        peg=(await t.c('element.create',{'type':'peg','name':'Held Particle Peg'}))['elementIds'][0];await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg});await t.c('app.context.set',{'elementId':peg,'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[peg]});await t.c('anim.tool.set',{'tool':'transform'});await asyncio.sleep(.7)
+        raw=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));summary=t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)');t.rec('pegCanvas',summary);frame=summary['cameraFrame'];r=t.rect('cameraView.canvas');a=[r['x']+(frame[0][0]+frame[1][0])/2,r['y']+(frame[0][1]+frame[1][1])/2];b=[a[0]+25,a[1]+18]
+        p=await position(t);t.move(*a);L.button(True,h=t.handle)
+        for k in range(1,13):t.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
+        await asyncio.sleep(.5);held=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));L.button(False,h=t.handle);await asyncio.sleep(.6);released=D.c42.png_of(await L.e.run_cmd(t.t.s,'inspect.screenshot',{'target':'cameraView'}));aa=np.asarray(Image.open(io.BytesIO(held)).convert('RGB'),dtype=int);bb=np.asarray(Image.open(io.BytesIO(released)).convert('RGB'),dtype=int);off=np.abs(aa-bb).max(axis=2);t.check('peg drag moves particles',raw!=held and await position(t)==p+1);t.check('held peg equals release',int(off.max())<=1,{'worst':int(off.max()),'over1':int((off>1).sum())})
+        await t.c('fx.block.type.set',{'blockId':t.blocks[0]['id'],'type':'fog'});await t.c('app.context.set',{'elementId':t.ids['Bob'],'frame':24});await t.c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.7);r=t.rect('cameraView.canvas');t.drag([r['x']+240,r['y']+160],[r['x']+240,r['y']+160]);sel=await t.c('edit.selection.get',{'context':'staging'});t.check('particle pick selects effect',sel.get('ids')==[fx],sel)
     elif n==12:
         fx=t.ids['Nature'];peg=(await t.c('element.create',{'type':'peg','name':'Particle Peg'}))['elementIds'][0];await t.c('element.parent.set',{'elementIds':[fx],'parentId':peg})
         for blur in (False,True):
@@ -340,13 +379,18 @@ async def run(t,n):
         t.rec('closedDuringRender',await t.c('fx.preview.status.get',{}));t.rec('jobsAfterClose',await t.c('job.list',{'all':True}))
         await t.c('fx.preview.open',{});await asyncio.sleep(.5)
         await shot(t,'preview')
-    elif n==113:
+    elif n in (113,213):
         await t.c('fx.preview.open',{});await asyncio.sleep(.5);t.select('effectPreview.size','full');t.select('effectPreview.range','playbackRange');t.click('effectPreview.render');await asyncio.sleep(.2)
         await t.c('draw.rectangle.add',{'elementId':t.ids['Bob'],'frame':1,'from':{'x':-60,'y':-60},'to':{'x':20,'y':20},'layer':'new'})
         t.rec('duringEdit',t.tree('effectPreview'));t.rec('beforeClose',await t.c('fx.preview.status.get',{}));t.click('tab.effectPreview.hide');await asyncio.sleep(.3)
-        t.rec('closedDuringRender',await t.c('fx.preview.status.get',{}));t.rec('jobsAfterClose',await t.c('job.list',{'all':True}));await t.c('fx.preview.open',{});await asyncio.sleep(.6)
+        t.rec('closedDuringRender',await t.c('fx.preview.status.get',{}));await t.c('fx.preview.open',{});await asyncio.sleep(.6)
+        await t.c('timeline.currentFrame.set',{'frame':96});await asyncio.sleep(.7)
+        if t.js('!!'+t.q('effectPreview.picture')):
+            import base64,numpy as np
+            from PIL import Image
+            raw=t.js(t.q('effectPreview.picture')+'.toDataURL("image/png")');a=Image.open(io.BytesIO(base64.b64decode(raw.split(',',1)[1]))).convert('RGBA');path=RUNTIME/'preview-edited.png';await t.c('render.frame.run',{'frame':96,'width':1920,'output':'file','path':str(path),'onConflict':'overwrite'});b=Image.open(path).convert('RGBA');delta=np.abs(np.asarray(a,dtype=int)-np.asarray(b,dtype=int)).max(axis=2);t.check('remaining range frames use edited state',int(delta.max())==0,{'worst':int(delta.max()),'differentPixels':int((delta>0).sum())})
         t.rec('reopened',t.tree('effectPreview'));await shot(t,'preview')
-    elif n==14:
+    elif n in (14,114):
         first=RUNTIME/'baseline.animpkg';second=RUNTIME/'second.animpkg'
         for bid,ty in zip([b['id'] for b in t.blocks],('hail','cloud','eruption')):await t.c('fx.block.type.set',{'blockId':bid,'type':ty})
         await t.c('project.saveAs',{'path':str(second),'onExists':'overwrite'})
@@ -356,6 +400,7 @@ async def run(t,n):
             if situation=='rendering':
                 await t.c('fx.preview.open',{});await t.c('fx.preview.options.set',{'defaultRange':'playbackRange','size':'full'})
                 await L.e.run_cmd(t.t.s,'fx.preview.render',{'startFrame':1,'endFrame':96,'size':'full'})
+            if n==114:await t.c('project.save',{})
             await t.c('project.open',{'path':str(second),'onUnsaved':'discard'});await t.c('app.context.set',{'elementId':t.ids['Nature'],'frame':24});await asyncio.sleep(.8)
             block=await t.c('fx.block.get',{'effectId':t.ids['Nature'],'frame':24});t.check(situation+' shows second type',block['type']=='hail');t.rec(situation,{'page':t.tree('properties.effect.block'),'types':t.tree('properties.effect.type.'),'preview':t.tree('effectPreview'),'canvas':t.js('JSON.parse('+t.q('cameraView.canvas')+'.dataset.ttValue)')})
         await shot(t,'second');t.rec('restartAnswer',t.js('window.__TAURI_INTERNALS__.invoke("restart_engine",{})'));await asyncio.sleep(2)
@@ -413,6 +458,25 @@ async def run(t,n):
                 await shot(t,panel+str(width))
                 t.rec(panel+str(width)+'overflow',t.js('({innerWidth,body:document.body.scrollWidth,panel:document.querySelector('+json.dumps('[data-tt-id="'+panel+'"]')+').scrollWidth,dpr:devicePixelRatio})'))
                 t.page,t.handle=saved;await t.c('window.panel.set',{'panelId':panel,'visible':True,'floating':False});await asyncio.sleep(.5)
+    elif n==117:
+        peg=(await t.c('element.create',{'type':'peg','name':'Function Peg'}))['elementIds'][0]
+        for f,rotation in ((1,0),(96,30)):await t.c('anim.transform.set',{'nodeIds':[peg],'frame':f,'target':'key','rotation':rotation})
+        await t.c('anim.functionEditor.open',{'nodeId':peg,'channel':'rotation'});await asyncio.sleep(.6);t.rec('functionEditor',t.tree('functionEditor'));t.check('peg function editor opens',bool(t.tree('functionEditor')));await t.c('window.panel.set',{'panelId':'functionEditor','visible':False})
+        fx=(await t.c('fx.create',{'type':'blur','startFrame':1,'duration':96,'childIds':[t.ids['Bob']]}))['effectIds'][0];await t.c('app.context.set',{'elementId':fx,'frame':24});await asyncio.sleep(.5);t.click('properties.page.element')
+        presets=[p for p in (await t.c('fx.preset.list',{}))['presets'] if p.get('effectType')=='blur' and p['source']=='builtin'];preset=presets[0];ident='properties.effect.presets.'+preset['id'];reach(t,ident);p=await position(t);t.click(ident);await asyncio.sleep(.6);t.check('Blur preset one step',await position(t)==p+1);t.rec('Blur preset',{'preset':await t.c('fx.preset.get',{'presetId':preset['id']}),'values':await t.c('fx.params.get',{'effectId':fx,'frame':24})})
+        for i in range(20):await t.c('element.rename',{'elementId':t.ids['Bob'],'name':'Last twenty '+str(i)})
+        t.click('properties.page.element');p=await position(t);positions=[]
+        for redo in (False,True):
+            for i in range(20):
+                want=p-19+i if redo else p-i-1;L.key(0x59 if redo else 0x5a,0x11,h=t.handle,pause=.1)
+                for _ in range(20):
+                    got=await position(t)
+                    if got==want:break
+                    await asyncio.sleep(.05)
+                else:raise RuntimeError('undo/redo key had no effect; wanted '+str(want)+' got '+str(got)+' focus '+str(t.js('document.activeElement.dataset.ttId')))
+                positions.append(got)
+            t.check('twenty '+('redo' if redo else 'undo'),await position(t)==(p if redo else p-20))
+        t.rec('twenty positions',positions)
     elif n==17:
         for kind in ('colourTransform','dropShadow','blur','shake'):
             fx=(await t.c('fx.create',{'type':kind,'startFrame':1,'duration':96,'childIds':[t.ids['Bob']]}))['effectIds'][0]
