@@ -58,6 +58,9 @@ trybuild = "1.0"
 # `doc.object.find` regex predicates (10 §10.3); linear-time engine.
 regex = "1"
 sha2 = "0.11"
+# Sound decoding (M8 C8.1a, design note 1 §3; plan §3.1 approved by H-1; MPL-2.0): pure Rust, offline, on both systems.
+# No default features: no SIMD in the decoders (opt-simd), so decoded samples are the same on every system (H-2).
+symphonia = { version = "0.5.5", default-features = false, features = ["wav", "aiff", "pcm", "adpcm", "mp3", "aac", "isomp4", "flac", "vorbis", "ogg"] }
 # Exact rational areas of zone intersections for carry-over (C22-R2-04; already resolved through jsonschema's
 # `fraction`, MIT OR Apache-2.0).
 num-bigint = "0.4"
