@@ -26,8 +26,12 @@ pub(crate) fn unavailable(ty: ObjectType) -> &'static [(&'static str, &'static s
         ],
         ObjectType::Scene => &[("paddedLength", "M9 (storyline timing)")],
         ObjectType::Element => &[("effectiveMarkerColour", "M4 C4.1 (preferences)")],
-        ObjectType::Asset => &[("info", "M8"), ("refs", "M1 C1.3"), ("status", "M1 C1.3")],
-        ObjectType::SoundPlacement => &[("naturalEndFrame", "M8")],
+        ObjectType::Asset => &[
+            ("info", "M8 C8.3 (image and movie media; a sound's info comes once its file has been read)"),
+            ("refs", "M1 C1.3"),
+            ("status", "M1 C1.3"),
+        ],
+        ObjectType::SoundPlacement => &[("naturalEndFrame", "M8 (a placement whose span has no natural end)")],
         ObjectType::MediaSequence => &[("sourceLength", "M10"), ("missing", "M10")],
         ObjectType::LibraryItem => &[("broken", "M9")],
         _ => &[],
@@ -102,14 +106,33 @@ fn ranges(doc: &Document, element: &Id, drawing: &Id) -> Vec<Value> {
 }
 
 /// Adds the computable derived properties of an object to its JSON; returns the names left out with their owners.
+/// `sounds` is the session's format of each sound asset read so far (10 §4.16 `info`, never stored).
 pub(crate) fn add(
     doc: &Document,
     ty: ObjectType,
     key: &str,
     obj: &mut Map<String, Value>,
     cache: &crate::planar::SharedCache,
+    sounds: &std::collections::BTreeMap<String, crate::audio::AssetInfo>,
 ) -> Vec<(&'static str, &'static str)> {
     match ty {
+        ObjectType::Asset => {
+            if let Some(i) = sounds.get(key) {
+                obj.insert(
+                    "info".into(),
+                    json!({
+                        "durationSeconds": i.duration, "sampleRate": i.sample_rate, "channels": i.channels,
+                        "bitDepth": i.bit_depth, "width": null, "height": null, "frameCount": null, "fps": null,
+                    }),
+                );
+            }
+        }
+        ObjectType::SoundPlacement => {
+            let span = crate::commands::sound_model::span_of(&Value::Object(obj.clone()));
+            if let Some(end) = span.natural_end(*doc.project().frame_rate()) {
+                obj.insert("naturalEndFrame".into(), json!(end));
+            }
+        }
         ObjectType::Scene => {
             if let Some(s) = Id::parse(key).ok().and_then(|id| doc.scene(&id)) {
                 obj.insert("length".into(), json!(doc.scene_length(s).max(1)));
@@ -202,7 +225,7 @@ pub(crate) fn add(
         }
         _ => {}
     }
-    unavailable(ty).to_vec()
+    unavailable(ty).iter().filter(|(name, _)| !obj.contains_key(*name)).copied().collect()
 }
 
 /// Why a drawing's derived `thumbnail` is left out of an answer (named in `doc.derivedUnavailable`).

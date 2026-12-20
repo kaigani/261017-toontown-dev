@@ -283,6 +283,12 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ("sound.overlap", "Placements of one sound element cannot overlap; details name the placements in the way."),
     ("sound.assetMissing", "The sound file is missing or unreadable; relink it. Its placements keep their timing."),
     ("sound.editorNotOpen", "The sound element editor is not open."),
+    ("sound.fileNotFound", "The sound file does not exist or cannot be opened; check the path."),
+    ("sound.formatUnsupported", "The file is not a sound format Toontown reads (WAV, AIFF, MP3, M4A, AU, FLAC, Ogg)."),
+    ("sound.importFailed", "The sound file is damaged or cannot be decoded; details give the reason."),
+    ("sound.tooLarge", "The sound is longer than an hour or very large; pass allowLarge to import it anyway."),
+    ("sound.sampleRepaired", "Some samples of the file were not numbers and play as silence."),
+    ("sound.deviceUnavailable", "No audio output device: playback is silent. Import and editing work as usual."),
     (
         "sound.editorDirty",
         "The sound element editor holds edits of another element: commit them (one Edit Sound step) or discard them \

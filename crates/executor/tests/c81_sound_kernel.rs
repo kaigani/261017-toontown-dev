@@ -228,13 +228,13 @@ fn locked_sound_elements_play_but_cannot_be_edited() {
 }
 
 #[test]
-fn adding_waits_for_a_read_duration() {
+fn adding_needs_a_read_duration() {
     // A placement's natural end needs the sound's duration, read from its file by the audio engine (design note 1):
-    // `sound.placement.add` is implemented with `sound.asset.import`.
+    // the sample's file is missing, so the sound cannot be placed again until it is relinked.
     let h = fixture();
     let e =
         err(&h, "sound.placement.add", json!({ "elementId": SOUND, "assetId": "asset:\"line1.wav\"", "frame": 20 }));
-    assert_eq!(e.code, "command.notImplemented");
+    assert_eq!(e.code, "sound.assetMissing");
 }
 
 #[test]

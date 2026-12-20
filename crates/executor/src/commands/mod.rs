@@ -87,6 +87,7 @@ pub(crate) mod sound;
 pub(crate) mod sound_asset;
 pub(crate) mod sound_listen;
 pub(crate) mod sound_model;
+pub(crate) mod sound_play;
 pub(crate) mod timeline;
 pub(crate) mod timing;
 pub(crate) mod tool;
@@ -748,6 +749,8 @@ pub(crate) static ALL: &[&Command] = &[
     &sound_asset::SOUND_WAVEFORM_READY,
     &sound_listen::SOUND_WAVEFORM_GET,
     &sound_listen::SOUND_SILENCE_LIST,
+    &sound_play::SOUND_PLAY,
+    &sound_play::SOUND_STOP,
     &lipsync::LIPSYNC_TRACK_GET,
     &lipsync::LIPSYNC_TRACK_SET,
     &lipsync::LIPSYNC_TRACK_CLEAR,

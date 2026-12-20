@@ -13744,7 +13744,7 @@
         },
         "loop": false,
         "forceRate": false,
-        "sound": false,
+        "sound": true,
         "scrubbing": false,
         "measuredFps": 0.0,
         "droppedFrames": 0
@@ -14310,6 +14310,94 @@
       "varies": []
     }
   ],
+  "sound.asset.get": [
+    {
+      "title": "The line's format and users",
+      "result": {
+        "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+        "name": "line1.wav",
+        "channels": 1,
+        "bitDepth": 16,
+        "sampleRate": 44100,
+        "durationSec": 4.0,
+        "missing": false,
+        "fileSize": 352844,
+        "usedBy": [
+          {
+            "placementId": "pl_01K742SG26M7NBT20KCAM2NWXK",
+            "elementId": "el_01K742SG18FWWKH14N0RFB0V71"
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "sound.asset.import": [
+    {
+      "title": "Add a sound to the project without placing it",
+      "result": {
+        "assetId": "as_01K7JJN800RXHD55052GG3NDRM",
+        "reusedAsset": false,
+        "durationSec": 4.0,
+        "warnings": []
+      },
+      "varies": []
+    }
+  ],
+  "sound.asset.list": [
+    {
+      "title": "Every sound asset",
+      "result": {
+        "assets": [
+          {
+            "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+            "name": "line1.wav",
+            "channels": 1,
+            "bitDepth": 16,
+            "sampleRate": 44100,
+            "durationSec": 4.0,
+            "missing": false,
+            "placementCount": 1
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Sounds no placement uses",
+      "result": {
+        "assets": []
+      },
+      "varies": []
+    }
+  ],
+  "sound.asset.probe": [
+    {
+      "title": "A file's format",
+      "result": {
+        "decodable": true,
+        "format": "wav",
+        "channels": 1,
+        "bitDepth": 16,
+        "sampleRate": 44100,
+        "durationSec": 4.0,
+        "fileSize": 352844,
+        "exceedsLimit": false
+      },
+      "varies": []
+    }
+  ],
+  "sound.asset.relink": [
+    {
+      "title": "Point the line at a new file",
+      "result": {
+        "assetId": "as_01K742SG0G5HPQ0RBF5X4DSR0W",
+        "durationSec": 4.0,
+        "durationChanged": false
+      },
+      "varies": []
+    }
+  ],
   "sound.editor.close": [
     {
       "title": "Discard the editor's edits",
@@ -14527,6 +14615,33 @@
       ]
     }
   ],
+  "sound.import": [
+    {
+      "title": "Import a line at frame 25 into a new sound element",
+      "result": {
+        "elementId": "el_01K7JJN801N0AE1Z0RRCTVH07Z",
+        "placementId": "pl_01K7JJN8023FJ8358KMGS10XYV",
+        "assetId": "as_01K7JJN800RXHD55052GG3NDRM",
+        "startFrame": 25,
+        "stopFrame": 120,
+        "durationSec": 4.0,
+        "reusedAsset": false,
+        "warnings": []
+      },
+      "varies": []
+    }
+  ],
+  "sound.placement.add": [
+    {
+      "title": "Place the line's sound again at frame 40",
+      "result": {
+        "placementId": "pl_01K7JJN800RXHD55052GG3NDRM",
+        "startFrame": 40,
+        "stopFrame": 135
+      },
+      "varies": []
+    }
+  ],
   "sound.placement.get": [
     {
       "title": "The first placement of Dialogue",
@@ -14739,6 +14854,15 @@
       "varies": []
     }
   ],
+  "sound.play": [
+    {
+      "title": "Hear the current scene's sound without the picture",
+      "result": {
+        "playbackId": "sound-playback-1"
+      },
+      "varies": []
+    }
+  ],
   "sound.playback.set": [
     {
       "title": "Play silently",
@@ -14799,6 +14923,1103 @@
         "waveforms": true,
         "deviceAvailable": false,
         "outputDevice": null
+      },
+      "varies": []
+    }
+  ],
+  "sound.silence.list": [
+    {
+      "title": "Pauses in the line",
+      "result": {
+        "silences": [
+          {
+            "startFrame": 3,
+            "endFrame": 6,
+            "startTime": 0.1,
+            "endTime": 0.25
+          }
+        ],
+        "speech": [
+          {
+            "startFrame": 1,
+            "endFrame": 3,
+            "startTime": 0.0,
+            "endTime": 0.1
+          },
+          {
+            "startFrame": 6,
+            "endFrame": 8,
+            "startTime": 0.25,
+            "endTime": 0.33366700033366703
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "sound.stop": [
+    {
+      "title": "Stop every one-shot sound",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "sound.waveform.get": [
+    {
+      "title": "Per-frame peak and RMS of the line",
+      "result": {
+        "fps": 23.976,
+        "startFrame": 1,
+        "endFrame": 8,
+        "bucketsPerFrame": 1,
+        "channels": "mix",
+        "frames": [
+          {
+            "frame": 1,
+            "min": -0.019282396882772446,
+            "max": 0.018732739612460136,
+            "rms": 0.0065331017034369245,
+            "peakDb": -34.296779649056134,
+            "rmsDb": -43.69761161839372,
+            "silent": true
+          },
+          {
+            "frame": 2,
+            "min": -0.03840363398194313,
+            "max": 0.03908839821815491,
+            "rms": 0.01741914890257322,
+            "peakDb": -28.159042518328484,
+            "rmsDb": -35.179461367675984,
+            "silent": false
+          },
+          {
+            "frame": 3,
+            "min": -0.04727816581726074,
+            "max": 0.04648985713720322,
+            "rms": 0.015988674677466497,
+            "peakDb": -26.506787609919293,
+            "rmsDb": -35.92375068019437,
+            "silent": false
+          },
+          {
+            "frame": 4,
+            "min": 0.0,
+            "max": 0.0,
+            "rms": 0.0,
+            "peakDb": -120.0,
+            "rmsDb": -120.0,
+            "silent": true
+          },
+          {
+            "frame": 5,
+            "min": 0.0,
+            "max": 0.0,
+            "rms": 0.0,
+            "peakDb": -120.0,
+            "rmsDb": -120.0,
+            "silent": true
+          },
+          {
+            "frame": 6,
+            "min": -0.0001322483440162614,
+            "max": 0.04791558161377907,
+            "rms": 0.0021892567565474147,
+            "peakDb": -26.390464717727053,
+            "rmsDb": -53.19406602572095,
+            "silent": true
+          },
+          {
+            "frame": 7,
+            "min": -0.1373261958360672,
+            "max": 0.13697455823421478,
+            "rms": 0.07438358719924822,
+            "peakDb": -17.244932209103997,
+            "rmsDb": -22.570457626485542,
+            "silent": false
+          },
+          {
+            "frame": 8,
+            "min": -0.1577126383781433,
+            "max": 0.15603232383728027,
+            "rms": 0.08586238633571451,
+            "peakDb": -16.042670057586935,
+            "rmsDb": -21.32394091064874,
+            "silent": false
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "The scene's mix, to check for clipping",
+      "result": {
+        "fps": 23.976,
+        "startFrame": 1,
+        "endFrame": 48,
+        "bucketsPerFrame": 1,
+        "channels": "separate",
+        "frames": [
+          {
+            "frame": 1,
+            "left": {
+              "min": -0.019282396882772446,
+              "max": 0.018732739612460136,
+              "rms": 0.0065331017034369245,
+              "peakDb": -34.296779649056134,
+              "rmsDb": -43.69761161839372,
+              "silent": true
+            },
+            "right": {
+              "min": -0.019282396882772446,
+              "max": 0.018732739612460136,
+              "rms": 0.0065331017034369245,
+              "peakDb": -34.296779649056134,
+              "rmsDb": -43.69761161839372,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 2,
+            "left": {
+              "min": -0.03840363398194313,
+              "max": 0.03908839821815491,
+              "rms": 0.01741914890257322,
+              "peakDb": -28.159042518328484,
+              "rmsDb": -35.179461367675984,
+              "silent": false
+            },
+            "right": {
+              "min": -0.03840363398194313,
+              "max": 0.03908839821815491,
+              "rms": 0.01741914890257322,
+              "peakDb": -28.159042518328484,
+              "rmsDb": -35.179461367675984,
+              "silent": false
+            },
+            "silent": false
+          },
+          {
+            "frame": 3,
+            "left": {
+              "min": -0.04727816581726074,
+              "max": 0.04648985713720322,
+              "rms": 0.015988674677466497,
+              "peakDb": -26.506787609919293,
+              "rmsDb": -35.92375068019437,
+              "silent": false
+            },
+            "right": {
+              "min": -0.04727816581726074,
+              "max": 0.04648985713720322,
+              "rms": 0.015988674677466497,
+              "peakDb": -26.506787609919293,
+              "rmsDb": -35.92375068019437,
+              "silent": false
+            },
+            "silent": false
+          },
+          {
+            "frame": 4,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 5,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 6,
+            "left": {
+              "min": -0.0001322483440162614,
+              "max": 0.04791558161377907,
+              "rms": 0.0021892567565474147,
+              "peakDb": -26.390464717727053,
+              "rmsDb": -53.19406602572095,
+              "silent": true
+            },
+            "right": {
+              "min": -0.0001322483440162614,
+              "max": 0.04791558161377907,
+              "rms": 0.0021892567565474147,
+              "peakDb": -26.390464717727053,
+              "rmsDb": -53.19406602572095,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 7,
+            "left": {
+              "min": -0.1373261958360672,
+              "max": 0.13697455823421478,
+              "rms": 0.07438358719924822,
+              "peakDb": -17.244932209103997,
+              "rmsDb": -22.570457626485542,
+              "silent": false
+            },
+            "right": {
+              "min": -0.1373261958360672,
+              "max": 0.13697455823421478,
+              "rms": 0.07438358719924822,
+              "peakDb": -17.244932209103997,
+              "rmsDb": -22.570457626485542,
+              "silent": false
+            },
+            "silent": false
+          },
+          {
+            "frame": 8,
+            "left": {
+              "min": -0.1577126383781433,
+              "max": 0.15603232383728027,
+              "rms": 0.08586238633571451,
+              "peakDb": -16.042670057586935,
+              "rmsDb": -21.32394091064874,
+              "silent": false
+            },
+            "right": {
+              "min": -0.1577126383781433,
+              "max": 0.15603232383728027,
+              "rms": 0.08586238633571451,
+              "peakDb": -16.042670057586935,
+              "rmsDb": -21.32394091064874,
+              "silent": false
+            },
+            "silent": false
+          },
+          {
+            "frame": 9,
+            "left": {
+              "min": -0.0651080459356308,
+              "max": 0.0,
+              "rms": 0.0014551327813525261,
+              "peakDb": -23.727306775632382,
+              "rmsDb": -56.741947507065376,
+              "silent": true
+            },
+            "right": {
+              "min": -0.0651080459356308,
+              "max": 0.0,
+              "rms": 0.0014551327813525261,
+              "peakDb": -23.727306775632382,
+              "rmsDb": -56.741947507065376,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 10,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 11,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 12,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 13,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 14,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 15,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 16,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 17,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 18,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 19,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 20,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 21,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 22,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 23,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 24,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 25,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 26,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 27,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 28,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 29,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 30,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 31,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 32,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 33,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 34,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 35,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 36,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 37,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 38,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 39,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 40,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 41,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 42,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 43,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 44,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 45,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 46,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 47,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          },
+          {
+            "frame": 48,
+            "left": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "right": {
+              "min": 0.0,
+              "max": 0.0,
+              "rms": 0.0,
+              "peakDb": -120.0,
+              "rmsDb": -120.0,
+              "silent": true
+            },
+            "silent": true
+          }
+        ]
       },
       "varies": []
     }

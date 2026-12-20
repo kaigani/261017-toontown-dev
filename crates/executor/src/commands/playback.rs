@@ -277,14 +277,15 @@ pub(crate) fn on_tick(s: &mut crate::session::Session, ms: f64) {
 /// The Timeline's part of `Core::settle` (M5 C5.1a): playback stops on a scene change or a frame navigation (09 lines
 /// 138, 210); `timeline.currentFrame.changed` follows every change of the current frame with its source, throttled to
 /// ten per second during playback (04 line 1466); the playback-range events follow every change of the current scene's
-/// effective range (SI-202); the host-only `shell.timelineView` follows the Timeline's view state (SI-210).
+/// effective range (SI-202); the host-only `shell.timelineView` follows the Timeline's view state (SI-210). Answers the
+/// frame to scrub, when the current frame changed other than by playback.
 pub(crate) fn settle_timeline(
     s: &mut crate::session::Session,
     scene_before: Option<&Id>,
     frame_before: u32,
     range_before: Option<(RangeMode, u32, u32)>,
     view_before: &Value,
-) {
+) -> Option<u32> {
     let source = s.timeline.frame_source.take().unwrap_or("command");
     let navigated = std::mem::take(&mut s.timeline.navigated);
     let scene = s.app.scene.clone();
@@ -346,6 +347,9 @@ pub(crate) fn settle_timeline(
     if &view != view_before {
         s.emit("shell.timelineView", view);
     }
+    // Frame scrubbing (07 lines 338-341): a change of the current frame in the same scene not made by playback.
+    (frame_changed && !scene_changed && source != "playback" && !s.timeline.playback.playing && s.project.is_some())
+        .then_some(frame)
 }
 
 // ----- commands -------------------------------------------------------------------------------------------------------
@@ -405,7 +409,17 @@ pub(crate) fn playback_start(cx: &mut Cx, p: StartParams) -> Result<StartResult,
         pb.playing = true;
         pb.scene = Some(scene.clone());
     }
+    // D12: a new playback stops the one-shot sounds; the run plays with sound when it can (design note 1 §6).
+    cx.session_mut().audio.oneshot = None;
     start_run(cx, frame);
+    // Told only when there is sound to hear (a decoded sound placed in the scene).
+    if crate::sound_engine::run_has_sound(cx.session())
+        && !crate::sound_engine::mix_of(cx.session(), &crate::sound_engine::Subject::Scene(scene.clone()))
+            .voices
+            .is_empty()
+    {
+        super::sound_play::check_device(cx);
+    }
     cx.emit("playback.started", json!({ "sceneId": scene.as_str(), "frame": frame, "mode": "scene" }));
     Ok(StartResult { playing: true, scene_id: scene.as_str().to_owned(), frame })
 }
@@ -461,9 +475,9 @@ pub(crate) struct PlaybackState {
     #[serde(rename = "loop")]
     loop_on: bool,
     force_rate: bool,
-    /// Sound during playback (M8): off until then.
+    /// Sound during playback (07 §8.1).
     sound: bool,
-    /// Sound scrubbing (M8): off until then.
+    /// Sound scrubbing (07 §8.1).
     scrubbing: bool,
     measured_fps: f64,
     dropped_frames: u64,
@@ -503,8 +517,8 @@ pub(crate) fn playback_state_get(cx: &mut Cx, _p: NoParams) -> Result<PlaybackSt
         rate: json!({ "setting": setting, "fps": fps }),
         loop_on: pb.loop_on,
         force_rate: pb.force_rate,
-        sound: false,
-        scrubbing: false,
+        sound: cx.session().audio.playback,
+        scrubbing: cx.session().audio.scrubbing,
         measured_fps: (measured * 10.0).round() / 10.0,
         dropped_frames: pb.run.dropped,
     })

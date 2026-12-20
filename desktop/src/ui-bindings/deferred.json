@@ -86,6 +86,11 @@
       "section": "09 §11.2 (Command table)",
       "location": "File > Export > Image Sequence"
     },
+    "sound.asset.relink": {
+      "owner": "M8 C8.3",
+      "section": "10 §10.2 (Command table), 07 §2 (Audio import, validation and storage)",
+      "location": "Project › Media › Relink; the missing-sound notice: Relink"
+    },
     "sound.range.delete": {
       "owner": "M8 C8.1",
       "section": "07 §7.2 (Sound column cell commands)",

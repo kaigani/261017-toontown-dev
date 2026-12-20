@@ -1566,13 +1566,15 @@ impl Core {
             let payload = crate::commands::timing::cell_selection_state(&s.app);
             s.emit("cell.selection.changed", payload);
         }
-        crate::commands::playback::settle_timeline(
+        let scrub = crate::commands::playback::settle_timeline(
             s,
             before.scene.as_ref(),
             before.cells.3,
             before.range,
             &before.view,
         );
+        // The audio output follows what the session wants heard (design note 1 §6-§8).
+        crate::sound_engine::settle(s, scrub);
         // The function editor follows the selection and the document (05 §11.1): the window reads it again on a change.
         let editor = crate::commands::function_editor::notice(s);
         if editor != before.editor {
@@ -2545,6 +2547,8 @@ impl Core {
             return;
         }
         let before = observe(s);
+        // The audio master clock (07 line 326): the device's position when the run plays with sound.
+        let ms = crate::sound_engine::clock_ms(s, generation).unwrap_or(ms);
         crate::commands::playback::on_tick(s, ms);
         if !s.timeline.playback.playing
             && let Some(clock) = &s.timeline.playback.clock

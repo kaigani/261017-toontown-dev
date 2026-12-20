@@ -593,8 +593,11 @@ pub(crate) fn sound_import(cx: &mut Cx, p: ImportParams) -> Result<ImportResult,
             .app()
             .element
             .clone()
+            // The current sound element receives the sound unless it is locked (then a new element does, 07 line 252).
             .filter(|e| {
-                cx.document().is_ok_and(|d| d.element(e).is_some_and(|x| *x.element_type() == ElementType::Sound))
+                cx.document().is_ok_and(|d| {
+                    d.element(e).is_some_and(|x| *x.element_type() == ElementType::Sound) && sm::editable(d, e).is_ok()
+                })
             })
             .filter(|_| p.scene_id.is_none()),
     };

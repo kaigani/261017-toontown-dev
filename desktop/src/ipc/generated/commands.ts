@@ -9156,79 +9156,76 @@ export const COMMAND_INDEX = {
   },
   "sound.asset.get": {
     kind: "query",
-    label: "Get one asset's format, status and users",
+    label: "Get a sound asset",
     summary: "Get one asset's format, status and users",
     params: "sound.asset.get.params",
     result: "sound.asset.get.result",
     examples: [
       {
-        assetId: "scene:#1",
+        assetId: "asset:\"line1.wav\"",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.asset.import": {
     kind: "action",
-    label: "Add an audio file to the project's sound assets without placing it",
+    label: "Import a sound asset",
     summary: "Add an audio file to the project's sound assets without placing it",
     params: "sound.asset.import.params",
     result: "sound.asset.import.result",
     examples: [
       {
-        path: "review/example.out",
+        path: "/tmp/line.wav",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.asset.list": {
     kind: "query",
-    label: "List sound assets of the project",
+    label: "List sound assets",
     summary: "List sound assets of the project",
     params: "sound.asset.list.params",
     result: "sound.asset.list.result",
     examples: [
       {},
+      {
+        unusedOnly: true,
+      },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.asset.missing": {
     kind: "event",
-    label: "A referenced asset could not be found on open",
+    label: "Sound asset missing",
     summary: "A referenced asset could not be found on open",
     params: "sound.asset.missing.params",
     result: "sound.asset.missing.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
     event: true,
   },
   "sound.asset.probe": {
     kind: "query",
-    label: "Inspect an audio",
+    label: "Probe a sound file",
     summary: "Inspect an audio (or movie) file without importing it",
     params: "sound.asset.probe.params",
     result: "sound.asset.probe.result",
     examples: [
       {
-        path: "review/example.out",
+        path: "/tmp/line.wav",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.asset.relink": {
     kind: "action",
-    label: "Point a",
+    label: "Relink Sound",
     summary: "Point a (missing) asset at a new file; placements keep their timing",
     params: "sound.asset.relink.params",
     result: "sound.asset.relink.result",
     examples: [
       {
-        assetId: "scene:#1",
-        path: "review/example.out",
+        assetId: "asset:\"line1.wav\"",
+        path: "/tmp/line-take2.wav",
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.editor.close": {
     kind: "action",
@@ -9402,30 +9399,30 @@ export const COMMAND_INDEX = {
   },
   "sound.import": {
     kind: "action",
-    label: "Import an audio file and place it in a sound element",
+    label: "Import Sound",
     summary: "Import an audio file and place it in a sound element (Import Sound)",
     params: "sound.import.params",
     result: "sound.import.result",
     examples: [
       {
-        path: "review/example.out",
+        path: "/tmp/line.wav",
+        frame: 25,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.add": {
     kind: "action",
-    label: "Place an existing asset or Library sound item in a sound element",
+    label: "Add Sound",
     summary: "Place an existing asset or Library sound item in a sound element",
     params: "sound.placement.add.params",
     result: "sound.placement.add.result",
     examples: [
       {
-        elementId: "scene:#1",
-        frame: 1,
+        elementId: "scene:\"Intro\"/element:\"Dialogue\"",
+        assetId: "asset:\"line1.wav\"",
+        frame: 40,
       },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.placement.get": {
     kind: "query",
@@ -9523,14 +9520,13 @@ export const COMMAND_INDEX = {
   },
   "sound.play": {
     kind: "ui",
-    label: "Play audio without picture: one placement, one element's mix, an asset, or the s",
+    label: "Play Sound",
     summary: "Play audio without picture: one placement, one element's mix, an asset, or the scene mix",
     params: "sound.play.params",
     result: "sound.play.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
   },
   "sound.playback.set": {
     kind: "toggle",
@@ -9604,47 +9600,51 @@ export const COMMAND_INDEX = {
   },
   "sound.silence.list": {
     kind: "query",
-    label: "Silence and speech ranges",
+    label: "Silence and speech",
     summary: "Silence and speech ranges",
     params: "sound.silence.list.params",
     result: "sound.silence.list.result",
     examples: [
-      {},
+      {
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+      },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.stop": {
     kind: "ui",
-    label: "Stop one-shot sound playback",
+    label: "Stop Sound",
     summary: "Stop one-shot sound playback (one or all)",
     params: "sound.stop.params",
     result: "sound.stop.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
   },
   "sound.waveform.get": {
     kind: "query",
-    label: "Numeric waveform summary per frame",
+    label: "Sound waveform numbers",
     summary: "Numeric waveform summary per frame (or per time bucket for an asset)",
     params: "sound.waveform.get.params",
     result: "sound.waveform.get.result",
     examples: [
-      {},
+      {
+        placementId: "scene:\"Intro\"/element:\"Dialogue\"/placement:#1",
+      },
+      {
+        sceneId: "scene:\"Intro\"",
+        channels: "separate",
+      },
     ],
-    milestone: "M8 C8.1",
   },
   "sound.waveform.ready": {
     kind: "event",
-    label: "Waveform cache computed for an asset",
+    label: "Sound waveform ready",
     summary: "Waveform cache computed for an asset",
     params: "sound.waveform.ready.params",
     result: "sound.waveform.ready.result",
     examples: [
       {},
     ],
-    milestone: "M8 C8.1",
     event: true,
   },
   "sound.waveforms.set": {
@@ -70987,11 +70987,11 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "boolean",
       },
       sound: {
-        description: "Sound during playback (M8): off until then.",
+        description: "Sound during playback (07 §8.1).",
         type: "boolean",
       },
       scrubbing: {
-        description: "Sound scrubbing (M8): off until then.",
+        description: "Sound scrubbing (07 §8.1).",
         type: "boolean",
       },
       measuredFps: {
@@ -74371,130 +74371,50 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     },
   },
   "sound.asset.get.params": {
-    title: "sound.asset.get parameters",
+    title: "AssetParams",
+    description: "`{assetId}`.",
     type: "object",
     properties: {
       assetId: {
+        description: "The sound asset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "assetId",
     ],
-    additionalProperties: false,
-    "x-spec": "`assetId: id`",
   },
   "sound.asset.get.result": {
-    title: "sound.asset.get result",
-    type: "object",
-    properties: {
-      assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      name: {
-        type: "string",
-        maxLength: 65536,
-      },
-      channels: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
-      },
-      bitDepth: {
-        type: "number",
-      },
-      sampleRate: {
-        type: "number",
-      },
-      durationSec: {
-        type: "number",
-      },
-      fileSize: {
-        type: "number",
-      },
-      missing: {
-        type: "boolean",
-      },
-      usedBy: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            placementId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            elementId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-          },
-          required: [
-            "placementId",
-            "elementId",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
-      },
-    },
-    required: [
-      "assetId",
-      "name",
-      "channels",
-      "bitDepth",
-      "sampleRate",
-      "durationSec",
-      "fileSize",
-      "missing",
-      "usedBy",
-    ],
-    "x-spec": "`{assetId, name, channels, bitDepth, sampleRate, durationSec, fileSize, missing, usedBy: [{placementId, elementId}]}`",
-    additionalProperties: false,
+    title: "AnyValue",
   },
   "sound.asset.import.params": {
-    title: "sound.asset.import parameters",
+    title: "AssetImportParams",
+    description: "`{path, allowLarge?}`.",
     type: "object",
     properties: {
       path: {
+        description: "An absolute path.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
       allowLarge: {
+        description: "Import a sound past D1's warning (over an hour or 2 GB decoded).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`path: path; allowLarge?: bool = false`",
   },
   "sound.asset.import.result": {
-    title: "sound.asset.import result",
+    title: "AssetImportResult",
+    description: "`{assetId, reusedAsset, durationSec}`.",
     type: "object",
     properties: {
       assetId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       reusedAsset: {
         type: "boolean",
@@ -74502,226 +74422,183 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       durationSec: {
         type: "number",
       },
+      warnings: {
+        type: "array",
+        items: true,
+      },
     },
     required: [
       "assetId",
       "reusedAsset",
       "durationSec",
+      "warnings",
     ],
-    "x-spec": "`{assetId, reusedAsset, durationSec}`",
-    additionalProperties: false,
   },
   "sound.asset.list.params": {
-    title: "sound.asset.list parameters",
+    title: "ListParams",
+    description: "`sound.asset.list` parameters.",
     type: "object",
     properties: {
       missingOnly: {
+        description: "Only assets whose file is missing.",
         type: "boolean",
         default: false,
       },
       unusedOnly: {
+        description: "Only assets no placement uses.",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`missingOnly?: bool = false; unusedOnly?: bool = false`",
   },
   "sound.asset.list.result": {
-    title: "sound.asset.list result",
+    title: "ListResult",
+    description: "`{assets}`.",
     type: "object",
     properties: {
       assets: {
         type: "array",
-        items: {
-          type: "object",
-          properties: {
-            assetId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            channels: {
-              type: "array",
-              items: {
-                type: "string",
-                maxLength: 65536,
-              },
-              maxItems: 100000,
-            },
-            bitDepth: {
-              type: "number",
-            },
-            sampleRate: {
-              type: "number",
-            },
-            durationSec: {
-              type: "number",
-            },
-            missing: {
-              type: "boolean",
-            },
-            placementCount: {
-              type: "number",
-            },
-          },
-          required: [
-            "assetId",
-            "name",
-            "channels",
-            "bitDepth",
-            "sampleRate",
-            "durationSec",
-            "missing",
-            "placementCount",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
       "assets",
     ],
-    "x-spec": "`{assets: [{assetId, name, channels, bitDepth, sampleRate, durationSec, missing, placementCount}]}`",
-    additionalProperties: false,
   },
   "sound.asset.missing.params": {
-    title: "sound.asset.missing parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "`{assetId, path}`",
   },
   "sound.asset.missing.result": {
-    title: "sound.asset.missing result",
+    title: "AssetMissing",
+    description: "`sound.asset.missing` payload.",
     type: "object",
     properties: {
       assetId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       path: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
       "assetId",
-      "path",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "—",
-    additionalProperties: false,
   },
   "sound.asset.probe.params": {
-    title: "sound.asset.probe parameters",
+    title: "PathParams",
+    description: "`{path}`.",
     type: "object",
     properties: {
       path: {
+        description: "An absolute path.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
     },
+    additionalProperties: false,
     required: [
       "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`path: path`",
   },
   "sound.asset.probe.result": {
-    title: "sound.asset.probe result",
+    title: "ProbeResult",
+    description: "`sound.asset.probe`'s answer.",
     type: "object",
     properties: {
       decodable: {
         type: "boolean",
       },
       format: {
-        type: "string",
-        maxLength: 65536,
+        type: [
+          "string",
+          "null",
+        ],
       },
       channels: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
       },
       bitDepth: {
-        type: "number",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
       },
       sampleRate: {
-        type: "number",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
       },
       durationSec: {
-        type: "number",
+        type: [
+          "number",
+          "null",
+        ],
       },
       fileSize: {
-        type: "number",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
       },
       exceedsLimit: {
         type: "boolean",
       },
+      reason: {
+        description: "Why the file cannot be read (`sound.formatUnsupported`, `sound.importFailed`, `sound.tooLarge`); absent when\nit can.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
     },
     required: [
       "decodable",
-      "format",
-      "channels",
-      "bitDepth",
-      "sampleRate",
-      "durationSec",
       "fileSize",
       "exceedsLimit",
     ],
-    "x-spec": "`{decodable, format, channels, bitDepth, sampleRate, durationSec, fileSize, exceedsLimit}`",
-    additionalProperties: false,
   },
   "sound.asset.relink.params": {
-    title: "sound.asset.relink parameters",
+    title: "RelinkParams",
+    description: "`{assetId, path}`.",
     type: "object",
     properties: {
       assetId: {
+        description: "The sound asset.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       path: {
+        description: "The new file (absolute).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
     },
+    additionalProperties: false,
     required: [
       "assetId",
       "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`assetId: id; path: path`",
   },
   "sound.asset.relink.result": {
-    title: "sound.asset.relink result",
+    title: "RelinkResult",
+    description: "`{assetId, durationSec, durationChanged}`.",
     type: "object",
     properties: {
       assetId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       durationSec: {
         type: "number",
@@ -74735,8 +74612,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "durationSec",
       "durationChanged",
     ],
-    "x-spec": "`{assetId, durationSec, durationChanged}`",
-    additionalProperties: false,
   },
   "sound.editor.close.params": {
     title: "EditorCloseParams",
@@ -75431,84 +75306,107 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "points",
     ],
   },
+  "sound.import.AddOverlap": {
+    description: "`onOverlap` of `sound.import` and `sound.placement.add`.",
+    oneOf: [
+      {
+        description: "Split a placement the frame falls in and move the later ones.",
+        type: "string",
+        const: "insertShift",
+      },
+      {
+        description: "Refuse.",
+        type: "string",
+        const: "reject",
+      },
+      {
+        description: "The first frame at or after `frame` where the whole sound fits.",
+        type: "string",
+        const: "nextFree",
+      },
+    ],
+  },
   "sound.import.params": {
-    title: "sound.import parameters",
+    title: "ImportParams",
+    description: "`sound.import` parameters.",
     type: "object",
     properties: {
       path: {
+        description: "An absolute path.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The sound element to place it in (default: the selected sound element, else a new one).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       newElementName: {
-        type: "string",
-        maxLength: 65536,
+        description: "The new element's name (default: the file's name).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene of a new element (default: the current scene).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       frame: {
-        type: "integer",
+        description: "The start frame (default: the current frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
         minimum: 1,
-        description: "Default: current frame.",
+        default: null,
       },
       onOverlap: {
-        type: "string",
-        enum: [
-          "insertShift",
-          "reject",
-          "nextFree",
-        ],
-        default: "insertShift",
+        description: "What placing onto another placement does.",
+        $ref: "#/$defs/sound.import.AddOverlap",
       },
       allowLarge: {
+        description: "Import a sound past D1's warning.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`path: path; elementId?: id; newElementName?: string; sceneId?: id; frame?: int = current frame (≥1); onOverlap?: enum \"insertShift\"|\"reject\"|\"nextFree\" = \"insertShift\"; allowLarge?: bool = false`",
   },
   "sound.import.result": {
-    title: "sound.import result",
+    title: "ImportResult",
+    description: "`sound.import`'s answer.",
     type: "object",
     properties: {
       elementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       placementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       assetId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "number",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       stopFrame: {
-        type: "number",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       durationSec: {
         type: "number",
@@ -75518,35 +75416,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       },
       warnings: {
         type: "array",
-        items: {
-          type: "object",
-          additionalProperties: false,
-          required: [
-            "code",
-            "message",
-          ],
-          properties: {
-            code: {
-              type: "string",
-              maxLength: 256,
-            },
-            message: {
-              type: "string",
-              maxLength: 65536,
-            },
-            objectIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-          },
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
@@ -75559,67 +75429,86 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "reusedAsset",
       "warnings",
     ],
-    "x-spec": "`{elementId, placementId, assetId, startFrame, stopFrame, durationSec, reusedAsset, warnings[]}`",
-    additionalProperties: false,
+  },
+  "sound.placement.add.AddOverlap": {
+    description: "`onOverlap` of `sound.import` and `sound.placement.add`.",
+    oneOf: [
+      {
+        description: "Split a placement the frame falls in and move the later ones.",
+        type: "string",
+        const: "insertShift",
+      },
+      {
+        description: "Refuse.",
+        type: "string",
+        const: "reject",
+      },
+      {
+        description: "The first frame at or after `frame` where the whole sound fits.",
+        type: "string",
+        const: "nextFree",
+      },
+    ],
   },
   "sound.placement.add.params": {
-    title: "sound.placement.add parameters",
+    title: "AddParams",
+    description: "`sound.placement.add` parameters.",
     type: "object",
     properties: {
       elementId: {
+        description: "The sound element.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A sound asset of the project.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       libraryItemId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A Library sound item (M9).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       frame: {
+        description: "The start frame.",
         type: "integer",
+        maximum: 9223372036854775807n,
         minimum: 1,
       },
       onOverlap: {
-        type: "string",
-        enum: [
-          "insertShift",
-          "reject",
-          "nextFree",
-        ],
-        default: "reject",
+        description: "What placing onto another placement does.",
+        $ref: "#/$defs/sound.placement.add.AddOverlap",
       },
     },
+    additionalProperties: false,
     required: [
       "elementId",
       "frame",
     ],
-    additionalProperties: false,
-    "x-spec": "`elementId: id; assetId?: id; libraryItemId?: id; frame: int (≥1); onOverlap?: enum \"insertShift\"|\"reject\"|\"nextFree\" = \"reject\"`",
   },
   "sound.placement.add.result": {
-    title: "sound.placement.add result",
+    title: "AddResult",
+    description: "`{placementId, startFrame, stopFrame}`.",
     type: "object",
     properties: {
       placementId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       startFrame: {
-        type: "number",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       stopFrame: {
-        type: "number",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
@@ -75627,8 +75516,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "startFrame",
       "stopFrame",
     ],
-    "x-spec": "`{placementId, startFrame, stopFrame}`",
-    additionalProperties: false,
   },
   "sound.placement.get.params": {
     title: "PlacementParams",
@@ -76038,63 +75925,76 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "sound.play.params": {
-    title: "sound.play parameters",
+    title: "PlayParams",
+    description: "`sound.play` parameters.",
     type: "object",
     properties: {
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One placement.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One element's placements.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "An asset on its own, from its start.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A scene's audible sound elements (the current scene when nothing is given).",
+        type: [
+          "string",
+          "null",
+        ],
       },
       fromFrame: {
-        type: "integer",
+        description: "First frame (default: the first the target sounds in).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       toFrame: {
-        type: "integer",
+        description: "Last frame, inclusive (default: the last the target sounds in).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       loop: {
+        description: "Loop between the two frames until stopped.",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`placementId?: id; elementId?: id; assetId?: id; sceneId?: id; fromFrame?: int; toFrame?: int; loop?: bool = false`",
   },
   "sound.play.result": {
-    title: "sound.play result",
+    title: "PlayResult",
+    description: "`{playbackId}`.",
     type: "object",
     properties: {
       playbackId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "playbackId",
     ],
-    "x-spec": "`{playbackId}`",
-    additionalProperties: false,
   },
   "sound.playback.set.params": {
     title: "EnabledParams",
@@ -76356,294 +76256,210 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "sound.silence.list.params": {
-    title: "sound.silence.list parameters",
+    title: "SilenceParams",
+    description: "`sound.silence.list` parameters.",
     type: "object",
     properties: {
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One placement.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One sound element's placements.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "An asset (source time).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       thresholdDb: {
+        description: "Silence below this RMS level (dBFS).",
         type: "number",
         default: -40,
       },
       minSilenceMs: {
+        description: "The shortest silence (milliseconds, 0-60,000).",
         type: "integer",
         default: 100,
+        minimum: 0,
+        maximum: 60000,
       },
     },
     additionalProperties: false,
-    "x-spec": "`placementId?: id; elementId?: id; assetId?: id; thresholdDb?: number = -40; minSilenceMs?: int = 100`",
   },
   "sound.silence.list.result": {
-    title: "sound.silence.list result",
+    title: "SilenceResult",
+    description: "`{silences, speech}`.",
     type: "object",
     properties: {
       silences: {
         type: "array",
-        items: {
-          type: "object",
-          properties: {
-            startFrame: {
-              type: "number",
-            },
-            endFrame: {
-              type: "number",
-            },
-            startTime: {
-              type: "number",
-            },
-            endTime: {
-              type: "number",
-            },
-          },
-          required: [
-            "startFrame",
-            "endFrame",
-            "startTime",
-            "endTime",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
+        items: true,
       },
       speech: {
         type: "array",
-        items: {
-          type: "object",
-          properties: {
-            startFrame: {
-              type: "number",
-            },
-            endFrame: {
-              type: "number",
-            },
-            startTime: {
-              type: "number",
-            },
-            endTime: {
-              type: "number",
-            },
-          },
-          required: [
-            "startFrame",
-            "endFrame",
-            "startTime",
-            "endTime",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
       "silences",
       "speech",
     ],
-    description: "with",
-    "x-spec": "`{silences: [Range], speech: [Range]}` with `Range = {startFrame, endFrame, startTime, endTime}`",
-    additionalProperties: false,
   },
   "sound.stop.params": {
-    title: "sound.stop parameters",
+    title: "StopParams",
+    description: "`sound.stop` parameters.",
     type: "object",
     properties: {
       playbackId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One playback (`sound.play`'s `playbackId`); an ended or unknown one is already stopped.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       all: {
+        description: "Every one-shot playback (the default when no `playbackId` is given).",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`playbackId?: id; all?: bool = true`",
   },
   "sound.stop.result": {
-    title: "sound.stop result",
+    title: "StopResult",
+    description: "`{}`.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
+  },
+  "sound.waveform.get.Channels": {
+    description: "`channels` of `sound.waveform.get`.",
+    oneOf: [
+      {
+        description: "One record of both channels together.",
+        type: "string",
+        const: "mix",
+      },
+      {
+        description: "`left` and `right` records.",
+        type: "string",
+        const: "separate",
+      },
+    ],
   },
   "sound.waveform.get.params": {
-    title: "sound.waveform.get parameters",
+    title: "WaveformParams",
+    description: "`sound.waveform.get` parameters.",
     type: "object",
     properties: {
       placementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One placement.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       elementId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "One sound element's placements.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A scene's mix (before the limiter; default when no target is given: the current scene).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       assetId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "An asset, by time bucket.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       startFrame: {
-        type: "integer",
+        description: "First frame (default: the target's first).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       endFrame: {
-        type: "integer",
+        description: "Last frame (default: the target's last).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       bucketsPerFrame: {
+        description: "Records per frame (1-32).",
         type: "integer",
+        default: 1,
         minimum: 1,
         maximum: 32,
-        default: 1,
       },
       bucketSeconds: {
+        description: "Seconds per record of an asset.",
         type: "number",
         default: 0.04,
       },
       channels: {
-        type: "string",
-        enum: [
-          "mix",
-          "separate",
-        ],
-        default: "mix",
+        description: "Both channels together or each.",
+        $ref: "#/$defs/sound.waveform.get.Channels",
       },
       wait: {
+        description: "Wait for a sound being decoded (`false`: `{status: \"pending\"}`).",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`placementId?: id; elementId?: id; sceneId?: id; assetId?: id; startFrame?: int; endFrame?: int; bucketsPerFrame?: int = 1 (1–32); bucketSeconds?: number = 0.04 (assets only); channels?: enum \"mix\"|\"separate\" = \"mix\"; wait?: bool = true`",
-  },
-  "sound.waveform.get.spec.WaveformSummary": {
-    type: "object",
-    properties: {
-      fps: {
-        type: "number",
-      },
-      startFrame: {
-        type: "integer",
-      },
-      endFrame: {
-        type: "integer",
-      },
-      bucketsPerFrame: {
-        type: "integer",
-      },
-      channels: {
-        type: "string",
-        maxLength: 65536,
-      },
-      frames: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            frame: {
-              type: "integer",
-            },
-            min: {
-              type: "number",
-            },
-            max: {
-              type: "number",
-            },
-            rms: {
-              type: "number",
-            },
-            peakDb: {
-              type: "number",
-            },
-            rmsDb: {
-              type: "number",
-            },
-            silent: {
-              type: "boolean",
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "frame",
-            "min",
-            "max",
-            "rms",
-            "peakDb",
-            "rmsDb",
-            "silent",
-          ],
-        },
-        maxItems: 100000,
-      },
-    },
-    additionalProperties: false,
-    required: [
-      "fps",
-      "startFrame",
-      "endFrame",
-      "bucketsPerFrame",
-      "channels",
-      "frames",
-    ],
-    "x-specSection": "07",
   },
   "sound.waveform.get.result": {
-    $ref: "#/$defs/sound.waveform.get.spec.WaveformSummary",
-    title: "sound.waveform.get result",
-    "x-spec": "`WaveformSummary` (§15.4)",
+    title: "AnyValue",
   },
   "sound.waveform.ready.params": {
-    title: "sound.waveform.ready parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "`{assetId}`",
   },
   "sound.waveform.ready.result": {
-    title: "sound.waveform.ready result",
+    title: "WaveformReady",
+    description: "`sound.waveform.ready` payload.",
     type: "object",
     properties: {
       assetId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "assetId",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "—",
-    additionalProperties: false,
   },
   "sound.waveforms.set.params": {
     title: "EnabledParams",
@@ -103982,9 +103798,9 @@ export interface playback_state_get_result {
   rate: unknown;
   loop: boolean;
   forceRate: boolean;
-  /** Sound during playback (M8): off until then. */
+  /** Sound during playback (07 §8.1). */
   sound: boolean;
-  /** Sound scrubbing (M8): off until then. */
+  /** Sound scrubbing (07 §8.1). */
   scrubbing: boolean;
   measuredFps: number;
   droppedFrames: number | bigint;
@@ -104982,97 +104798,82 @@ export interface render_range_run_result {
   jobId: string;
 }
 
+/** `{assetId}`. */
 export interface sound_asset_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound asset. */
   assetId: string;
 }
 
-export interface sound_asset_get_result {
-  /** object ID or path reference (10 §3) */
-  assetId: string;
-  name: string;
-  channels: string[];
-  bitDepth: number;
-  sampleRate: number;
-  durationSec: number;
-  fileSize: number;
-  missing: boolean;
-  usedBy: ({
-    /** object ID or path reference (10 §3) */
-    placementId: string;
-    /** object ID or path reference (10 §3) */
-    elementId: string;
-  })[];
-}
+export type sound_asset_get_result = unknown;
 
+/** `{path, allowLarge?}`. */
 export interface sound_asset_import_params {
-  /** file-system path (11 §6.2) */
+  /** An absolute path. */
   path: string;
+  /** Import a sound past D1's warning (over an hour or 2 GB decoded). */
   allowLarge?: boolean;
 }
 
+/** `{assetId, reusedAsset, durationSec}`. */
 export interface sound_asset_import_result {
-  /** object ID or path reference (10 §3) */
   assetId: string;
   reusedAsset: boolean;
   durationSec: number;
+  warnings: unknown[];
 }
 
+/** `sound.asset.list` parameters. */
 export interface sound_asset_list_params {
+  /** Only assets whose file is missing. */
   missingOnly?: boolean;
+  /** Only assets no placement uses. */
   unusedOnly?: boolean;
 }
 
+/** `{assets}`. */
 export interface sound_asset_list_result {
-  assets: ({
-    /** object ID or path reference (10 §3) */
-    assetId: string;
-    name: string;
-    channels: string[];
-    bitDepth: number;
-    sampleRate: number;
-    durationSec: number;
-    missing: boolean;
-    placementCount: number;
-  })[];
+  assets: unknown[];
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type sound_asset_missing_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `sound.asset.missing` payload. */
 export interface sound_asset_missing_result {
-  /** object ID or path reference (10 §3) */
   assetId: string;
-  /** file-system path (11 §6.2) */
-  path: string;
+  path?: string | null;
 }
 
+/** `{path}`. */
 export interface sound_asset_probe_params {
-  /** file-system path (11 §6.2) */
+  /** An absolute path. */
   path: string;
 }
 
+/** `sound.asset.probe`'s answer. */
 export interface sound_asset_probe_result {
   decodable: boolean;
-  format: string;
-  channels: string[];
-  bitDepth: number;
-  sampleRate: number;
-  durationSec: number;
-  fileSize: number;
+  format?: string | null;
+  channels?: number | null;
+  bitDepth?: number | null;
+  sampleRate?: number | null;
+  durationSec?: number | null;
+  fileSize: number | bigint;
   exceedsLimit: boolean;
+  /** Why the file cannot be read (`sound.formatUnsupported`, `sound.importFailed`, `sound.tooLarge`); absent when it can. */
+  reason?: string | null;
 }
 
+/** `{assetId, path}`. */
 export interface sound_asset_relink_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound asset. */
   assetId: string;
-  /** file-system path (11 §6.2) */
+  /** The new file (absolute). */
   path: string;
 }
 
+/** `{assetId, durationSec, durationChanged}`. */
 export interface sound_asset_relink_result {
-  /** object ID or path reference (10 §3) */
   assetId: string;
   durationSec: number;
   durationChanged: boolean;
@@ -105324,51 +105125,58 @@ export interface sound_fade_apply_result {
   points: sound_fade_apply_Point[];
 }
 
+/** `onOverlap` of `sound.import` and `sound.placement.add`. */
+export type sound_import_AddOverlap = 'insertShift' | 'reject' | 'nextFree';
+
+/** `sound.import` parameters. */
 export interface sound_import_params {
-  /** file-system path (11 §6.2) */
+  /** An absolute path. */
   path: string;
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
-  newElementName?: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  /** Default: current frame. */
-  frame?: number | bigint;
-  onOverlap?: 'insertShift' | 'reject' | 'nextFree';
+  /** The sound element to place it in (default: the selected sound element, else a new one). */
+  elementId?: string | null;
+  /** The new element's name (default: the file's name). */
+  newElementName?: string | null;
+  /** The scene of a new element (default: the current scene). */
+  sceneId?: string | null;
+  /** The start frame (default: the current frame). */
+  frame?: number | bigint | null;
+  /** What placing onto another placement does. */
+  onOverlap?: sound_import_AddOverlap;
+  /** Import a sound past D1's warning. */
   allowLarge?: boolean;
 }
 
+/** `sound.import`'s answer. */
 export interface sound_import_result {
-  /** object ID or path reference (10 §3) */
   elementId: string;
-  /** object ID or path reference (10 §3) */
   placementId: string;
-  /** object ID or path reference (10 §3) */
   assetId: string;
   startFrame: number;
   stopFrame: number;
   durationSec: number;
   reusedAsset: boolean;
-  warnings: ({
-    code: string;
-    message: string;
-    objectIds?: string[];
-  })[];
+  warnings: unknown[];
 }
 
+/** `onOverlap` of `sound.import` and `sound.placement.add`. */
+export type sound_placement_add_AddOverlap = 'insertShift' | 'reject' | 'nextFree';
+
+/** `sound.placement.add` parameters. */
 export interface sound_placement_add_params {
-  /** object ID or path reference (10 §3) */
+  /** The sound element. */
   elementId: string;
-  /** object ID or path reference (10 §3) */
-  assetId?: string;
-  /** object ID or path reference (10 §3) */
-  libraryItemId?: string;
+  /** A sound asset of the project. */
+  assetId?: string | null;
+  /** A Library sound item (M9). */
+  libraryItemId?: string | null;
+  /** The start frame. */
   frame: number | bigint;
-  onOverlap?: 'insertShift' | 'reject' | 'nextFree';
+  /** What placing onto another placement does. */
+  onOverlap?: sound_placement_add_AddOverlap;
 }
 
+/** `{placementId, startFrame, stopFrame}`. */
 export interface sound_placement_add_result {
-  /** object ID or path reference (10 §3) */
   placementId: string;
   startFrame: number;
   stopFrame: number;
@@ -105497,22 +105305,26 @@ export interface sound_placement_trim_result {
   clamped: boolean;
 }
 
+/** `sound.play` parameters. */
 export interface sound_play_params {
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
-  /** object ID or path reference (10 §3) */
-  assetId?: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  fromFrame?: number | bigint;
-  toFrame?: number | bigint;
+  /** One placement. */
+  placementId?: string | null;
+  /** One element's placements. */
+  elementId?: string | null;
+  /** An asset on its own, from its start. */
+  assetId?: string | null;
+  /** A scene's audible sound elements (the current scene when nothing is given). */
+  sceneId?: string | null;
+  /** First frame (default: the first the target sounds in). */
+  fromFrame?: number | bigint | null;
+  /** Last frame, inclusive (default: the last the target sounds in). */
+  toFrame?: number | bigint | null;
+  /** Loop between the two frames until stopped. */
   loop?: boolean;
 }
 
+/** `{playbackId}`. */
 export interface sound_play_result {
-  /** object ID or path reference (10 §3) */
   playbackId: string;
 }
 
@@ -105602,83 +105414,71 @@ export interface sound_settings_get_result {
   outputDevice?: string | null;
 }
 
+/** `sound.silence.list` parameters. */
 export interface sound_silence_list_params {
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
-  /** object ID or path reference (10 §3) */
-  assetId?: string;
+  /** One placement. */
+  placementId?: string | null;
+  /** One sound element's placements. */
+  elementId?: string | null;
+  /** An asset (source time). */
+  assetId?: string | null;
+  /** Silence below this RMS level (dBFS). */
   thresholdDb?: number;
-  minSilenceMs?: number | bigint;
+  /** The shortest silence (milliseconds, 0-60,000). */
+  minSilenceMs?: number;
 }
 
-/** with */
+/** `{silences, speech}`. */
 export interface sound_silence_list_result {
-  silences: ({
-    startFrame: number;
-    endFrame: number;
-    startTime: number;
-    endTime: number;
-  })[];
-  speech: ({
-    startFrame: number;
-    endFrame: number;
-    startTime: number;
-    endTime: number;
-  })[];
+  silences: unknown[];
+  speech: unknown[];
 }
 
+/** `sound.stop` parameters. */
 export interface sound_stop_params {
-  /** object ID or path reference (10 §3) */
-  playbackId?: string;
+  /** One playback (`sound.play`'s `playbackId`); an ended or unknown one is already stopped. */
+  playbackId?: string | null;
+  /** Every one-shot playback (the default when no `playbackId` is given). */
   all?: boolean;
 }
 
+/** `{}`. */
 export type sound_stop_result = Record<string, unknown>;
 
+/** `channels` of `sound.waveform.get`. */
+export type sound_waveform_get_Channels = 'mix' | 'separate';
+
+/** `sound.waveform.get` parameters. */
 export interface sound_waveform_get_params {
-  /** object ID or path reference (10 §3) */
-  placementId?: string;
-  /** object ID or path reference (10 §3) */
-  elementId?: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  /** object ID or path reference (10 §3) */
-  assetId?: string;
-  startFrame?: number | bigint;
-  endFrame?: number | bigint;
+  /** One placement. */
+  placementId?: string | null;
+  /** One sound element's placements. */
+  elementId?: string | null;
+  /** A scene's mix (before the limiter; default when no target is given: the current scene). */
+  sceneId?: string | null;
+  /** An asset, by time bucket. */
+  assetId?: string | null;
+  /** First frame (default: the target's first). */
+  startFrame?: number | bigint | null;
+  /** Last frame (default: the target's last). */
+  endFrame?: number | bigint | null;
+  /** Records per frame (1-32). */
   bucketsPerFrame?: number;
+  /** Seconds per record of an asset. */
   bucketSeconds?: number;
-  channels?: 'mix' | 'separate';
+  /** Both channels together or each. */
+  channels?: sound_waveform_get_Channels;
+  /** Wait for a sound being decoded (`false`: `{status: "pending"}`). */
   wait?: boolean;
 }
 
-export interface sound_waveform_get_spec_WaveformSummary {
-  fps: number;
-  startFrame: number | bigint;
-  endFrame: number | bigint;
-  bucketsPerFrame: number | bigint;
-  channels: string;
-  frames: ({
-    frame: number | bigint;
-    min: number;
-    max: number;
-    rms: number;
-    peakDb: number;
-    rmsDb: number;
-    silent: boolean;
-  })[];
-}
+export type sound_waveform_get_result = unknown;
 
-export type sound_waveform_get_result = sound_waveform_get_spec_WaveformSummary;
-
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type sound_waveform_ready_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `sound.waveform.ready` payload. */
 export interface sound_waveform_ready_result {
-  /** object ID or path reference (10 §3) */
   assetId: string;
 }
 

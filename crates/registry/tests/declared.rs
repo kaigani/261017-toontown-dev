@@ -84,8 +84,9 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
     assert!(DECLARED.iter().all(|c| c.decl.id != "prefs.set"), "implemented in M4 C4.1");
     // `timeline.rows.list` was the sample until M5 C5.1a implemented it, `xsheet.display.set` until M5 C5.2a,
     // `anim.flip.apply` until M6 C6.1a, `anim.channel.paste` until M6 C6.2a, `anim.bone.delete` until M6 C6.3a,
-    // `colour.palette.create` until M7 C7.1a.
-    assert!(get("sound.waveform.get").needs_project);
+    // `colour.palette.create` until M7 C7.1a, `sound.waveform.get` until M8 C8.1a.
+    assert!(get("export.drawingPdf.run").needs_project);
+    assert!(DECLARED.iter().all(|c| c.decl.id != "sound.waveform.get"), "implemented in M8 C8.1a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "colour.palette.create"), "implemented in M7 C7.1a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.bone.delete"), "implemented in M6 C6.3a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.channel.paste"), "implemented in M6 C6.2a");
@@ -101,11 +102,11 @@ fn parameter_constraints_come_from_the_spec() {
     let at = |id: &str| declared_schema(DECLARED.iter().position(|c| c.decl.id == id).unwrap(), false);
     // `cell.select` was the example until M3 C3.1 implemented it, `timeline.currentFrame.move` until M5 C5.1a,
     // `xsheet.lightTable.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a, `anim.bone.delete` until M6 C6.3a,
-    // `colour.palette.set` until M7 C7.1a.
-    let p = at("sound.waveform.get");
-    assert_eq!(p["properties"]["channels"]["enum"], json!(["mix", "separate"]));
-    assert_eq!(p["properties"]["channels"]["default"], "mix");
-    let e = validate_params("sound.waveform.get", &p, &json!({ "channels": "x" })).unwrap_err();
+    // `colour.palette.set` until M7 C7.1a, `sound.waveform.get` until M8 C8.1a.
+    let p = at("export.drawingPdf.run");
+    assert_eq!(p["properties"]["page"]["enum"], json!(["bounds", "camera"]));
+    assert_eq!(p["properties"]["page"]["default"], "bounds");
+    let e = validate_params("export.drawingPdf.run", &p, &json!({ "page": "x" })).unwrap_err();
     assert_eq!(e.code, "arg.invalid");
     let p = at("lipsync.settings.set");
     assert_eq!(p["properties"]["minHoldFrames"]["minimum"], 0);

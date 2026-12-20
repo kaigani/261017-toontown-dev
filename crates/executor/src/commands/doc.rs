@@ -200,7 +200,7 @@ fn objects(cx: &mut Cx, p: &GetParams) -> Result<GetResult, CommandError> {
         }
         let Value::Object(mut m) = v else { return Err(CommandError::internal("object JSON is not an object")) };
         if p.include.contains(&Include::Derived) && depth != Some(0) {
-            for (name, owner) in derived::add(&doc, *ty, key, &mut m, &cx.planar_cache()) {
+            for (name, owner) in derived::add(&doc, *ty, key, &mut m, &cx.planar_cache(), &cx.session().audio.assets) {
                 missing.insert(format!("{}.{name} ({owner})", ty.as_str()));
             }
             let wanted = p.fields.as_ref().is_none_or(|f| f.iter().any(|x| x == "thumbnail"));

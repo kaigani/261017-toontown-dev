@@ -265,6 +265,13 @@ fn with_files(id: &str) -> bool {
         // M7 C7.2: the preset file examples write and read `/tmp/shakes.json`.
         "fx.preset.export",
         "fx.preset.import",
+        // M8 C8.1a: the sound examples read `/tmp/line.wav`, `/tmp/line-take2.wav` and the embedded `line1.wav`.
+        "sound.asset.",
+        "sound.import",
+        "sound.placement.add",
+        "sound.waveform.get",
+        "sound.silence.list",
+        "sound.play",
     ]
     .iter()
     .any(|p| id.starts_with(p))
@@ -282,7 +289,8 @@ fn prepared_with_files(id: &str, dir: &std::path::Path) -> ExecutorHandle {
     let mut blobs = Blobs::default();
     blobs.insert(
         "media/as_01K742SG0G5HPQ0RBF5X4DSR0W.wav".into(),
-        BlobData::Bytes(std::sync::Arc::new(vec![0; 352_844])),
+        // M8 C8.1a: a sound the sound examples decode; zero bytes for the others, as before.
+        BlobData::Bytes(std::sync::Arc::new(if id.starts_with("sound.") { line_wav(2) } else { vec![0; 352_844] })),
     );
     let preserved = tt_persist::load::Preserved::default();
     let input = tt_persist::save::SaveInput {
@@ -298,6 +306,10 @@ fn prepared_with_files(id: &str, dir: &std::path::Path) -> ExecutorHandle {
     std::fs::create_dir_all(dir.join("media")).unwrap();
     let user = tt_persist::settings::UserDirs::under(&dir.join("user"));
     let project_id = doc.project().id().to_string();
+    if id.starts_with("sound.") {
+        std::fs::write(dir.join("line.wav"), line_wav(2)).unwrap();
+        std::fs::write(dir.join("line-take2.wav"), line_wav(1)).unwrap();
+    }
     // Only the files an example uses are made (file creation is slow on CI runners).
     if id.starts_with("draw.vectorize.") {
         // The E2 line art (M2 C2.4) as the examples' `/tmp/lineart.png`.

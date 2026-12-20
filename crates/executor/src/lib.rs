@@ -76,6 +76,7 @@ mod session;
 mod shadow_gesture;
 pub mod shell;
 mod skin_jobs;
+mod sound_engine;
 mod sprite_view;
 mod sprites;
 mod store;
@@ -463,6 +464,15 @@ impl ExecutorHandle {
         self.sounds.held()
     }
 
+    /// Renders what the audio output is due now, without waiting for the feeder (its blocks are the same either way).
+    pub fn sound_feed_now(&self) {
+        let _ = Poster(self.tx.clone()).run(self.config.budget, |core| {
+            if let Some(e) = core.session_mut().and_then(|s| s.audio.engine.clone()) {
+                e.feed_now();
+            }
+        });
+    }
+
     /// The names of the open project's binary entries, sorted (ruling G-16 items 2 and 8: a refusal's snapshot sees
     /// the store); empty without a project.
     ///
@@ -560,6 +570,8 @@ impl ExecutorHandle {
         // The per-user cache of decoded sound (design note 1 §3 item 4): beside the settings folder, or in this
         // executor's own temporary folder (removed when it stops).
         session.audio.cache = Some(tt_audio::pcm_store::PcmCache::new(audio::pcm_dir(&session.env)));
+        // The audio output (design note 1 §6): none until the host gives its device (`set_audio_out`).
+        session.audio.engine = Some(sound_engine::Engine::start(Box::new(tt_audio::output::NullOut)));
         // Swatch names shown or chips only, as at the last run (03 §5.6).
         session.colour_ui.names_visible =
             commands::colour_ui::names_of(session.env.settings.last_used.get(commands::colour_ui::NAMES_SETTING));
@@ -1189,6 +1201,23 @@ impl ExecutorHandle {
         took: Duration,
     ) {
         self.audit_logical_call(origin, &AuditCall { tool, command, params, env, took, cached: false });
+    }
+
+    /// The host gives its audio output (design note 1 §6: the device in the window, a capture in tests); without one
+    /// playback is silent and `sound.deviceUnavailable` is told once. What played on the previous output stops.
+    ///
+    /// # Errors
+    /// `internal` (`engineStopped`) once the document thread has ended; `command.timeout`.
+    pub fn set_audio_out(&self, out: Box<dyn tt_audio::output::AudioOut>) -> Result<(), CommandError> {
+        Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut()
+                && let Some(e) = s.audio.engine.clone()
+            {
+                s.audio.device = out.name();
+                e.set_out(out);
+                s.audio.device_told = false;
+            }
+        })
     }
 
     /// The host tells the kernel where its attached-mode HTTP server serves (`Some(url)`, the discovery file's

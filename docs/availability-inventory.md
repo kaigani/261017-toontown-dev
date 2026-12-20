@@ -1665,6 +1665,10 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `fx.spriteSet.list` | `fx.particleTypeInvalid` | parameter | no particle type has the name the caller gives |  |
 | `keymap.remove` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
 | `keymap.set` | `arg.invalid` | parameter | the fixed parameters the caller gives do not fit the command |  |
+| `sound.asset.relink` | `sound.fileNotFound` | parameter | the file the caller names does not exist |  |
+| `sound.asset.relink` | `sound.importFailed` | parameter | the file the caller names cannot be decoded |  |
+| `sound.asset.relink` | `sound.outOfRange` | unreachable | a relink only shortens placements (out point and stop frame clamped to the new length), so the placement count bound of `Placements::settle` is never passed |  |
+| `sound.asset.relink` | `sound.overlap` | unreachable | a relink only shortens placements (`relink` clamps the stop frame), so no placement meets another |  |
 | `sound.editor.close` | `element.locked` | precheck | a commit of the editor's edits to a sound element locked while it was open | refuse: sound-editor-dirty-locked {"commit": true} · pass: sound-editor-dirty {"commit": true} |
 | `sound.editor.close` | `sound.editorNotOpen` | precheck | the sound element editor is not open | refuse: element {"commit": false} · pass: sound-editor-open {"commit": false} |
 | `sound.editor.close` | `sound.notSoundElement` | precheck | a commit of the editor's edits to a sound element deleted while it was open | refuse: sound-editor-dirty-deleted {"commit": true} · pass: sound-editor-dirty {"commit": true} |
@@ -1687,6 +1691,21 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.envelope.point.remove` | `sound.outOfRange` | parameter | the point index the caller gives is out of range |  |
 | `sound.fade.apply` | `sound.outOfRange` | parameter | a fade length the caller gives is not more than 0 |  |
 | `sound.fade.apply` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.import` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `sound.import` | `command.disabled` | unreachable | a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |  |
+| `sound.import` | `element.countOutOfRange` | unreachable | `sound.import` creates exactly one element (`element_create` with the default count) |  |
+| `sound.import` | `element.locked` | parameter | the element the caller names is locked (a locked current element is passed over: a new element receives the sound) |  |
+| `sound.import` | `element.nameDuplicate` | parameter | the new element name the caller gives is taken (the default name is made unique) |  |
+| `sound.import` | `element.nameTooLong` | parameter | the new element name the caller gives, or the file name it defaults to, is too long |  |
+| `sound.import` | `element.notCellBased` | unreachable | `sound.import` creates its element without cell parameters |  |
+| `sound.import` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `sound.import` | `element.notParentable` | unreachable | `sound.import` creates its element without a parent |  |
+| `sound.import` | `sound.fileNotFound` | parameter | the file the caller names does not exist |  |
+| `sound.import` | `sound.importFailed` | parameter | the file the caller names cannot be decoded |  |
+| `sound.import` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `sound.import` | `sound.outOfRange` | parameter | the frame the caller gives, with the sound's length, passes the frame bound |  |
+| `sound.import` | `sound.overlap` | parameter | with `onOverlap: "reject"` the sound lands on another placement at the caller's frame |  |
+| `sound.import` | `sound.tooLarge` | parameter | the file the caller names passes the length bound and `allowLarge` is not given |  |
 | `sound.placement.list` | `command.disabled` | execution | no `elementId` or `sceneId` and no current scene (the sound element editor's read, M8 C8.1b) | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `sound.placement.list` | `element.notFound` | parameter | the element the caller names does not exist |  |
 | `sound.placement.list` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
@@ -1710,6 +1729,13 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.placement.trim` | `sound.outOfRange` | parameter | a point or stop frame the caller gives is outside what the placement allows (07 §1.2) |  |
 | `sound.placement.trim` | `sound.overlap` | unreachable | `retime` clamps the stop frame to the frame before the next placement and keeps the start, so a trim cannot reach another placement |  |
 | `sound.placement.trim` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
+| `sound.play` | `arg.invalid` | parameter | more than one target given |  |
+| `sound.play` | `command.disabled` | unreachable | a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |  |
+| `sound.play` | `element.notFound` | parameter | the element the caller names does not exist |  |
+| `sound.play` | `sound.assetMissing` | unreachable | `sound.play` turns a missing sound into silence with the warning (`sound_play::ready`); the refusal of `loaded_now` is never answered |  |
+| `sound.play` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `sound.play` | `sound.outOfRange` | parameter | the frames the caller gives are outside 1..the frame bound or out of order |  |
+| `sound.play` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
 | `sound.range.delete` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4} |
 | `sound.range.delete` | `element.notFound` | parameter | the element the caller names does not exist |  |
 | `sound.range.delete` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |

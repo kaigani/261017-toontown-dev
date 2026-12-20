@@ -129,6 +129,14 @@ pub(crate) struct AudioSession {
     pub building: BTreeSet<String>,
     /// Sound assets of the open project whose bytes cannot be found (MED-03), by asset id.
     pub missing: BTreeSet<String>,
+    /// The output and its feeder (`None` in a session made without an executor: silent).
+    pub engine: Option<Arc<crate::sound_engine::Engine>>,
+    /// The one-shot playback wanted (`sound.play`), until `sound.stop`, another `sound.play` or `playback.start`.
+    pub oneshot: Option<crate::sound_engine::OneShot>,
+    /// The last one-shot number given.
+    pub oneshot_serial: u64,
+    /// `sound.deviceUnavailable` was told in this session (07 line 126: once per session).
+    pub device_told: bool,
 }
 
 impl Default for AudioSession {
@@ -146,6 +154,10 @@ impl Default for AudioSession {
             loaded: BTreeMap::new(),
             building: BTreeSet::new(),
             missing: BTreeSet::new(),
+            engine: None,
+            oneshot: None,
+            oneshot_serial: 0,
+            device_told: false,
         }
     }
 }

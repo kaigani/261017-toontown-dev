@@ -29,7 +29,8 @@ const LIKELY: &str = "scene:\"Intro\"/element:\"Dialogue\"";
 const PLACEMENT: &str = "scene:\"Intro\"/element:\"Dialogue\"/placement:#1";
 const MISSING: &str = "scene:#99";
 
-/// Every implemented sound command (M8 C8.1a; the decode, playback and asset commands wait for design note 1).
+/// Every implemented sound command (M8 C8.1a: the placement kernel, then design note 1's decode, assets, reads and
+/// one-shot playback).
 fn commands() -> Vec<&'static str> {
     let registry = tt_executor::registry().unwrap();
     let ids: Vec<&str> = registry
@@ -38,7 +39,7 @@ fn commands() -> Vec<&'static str> {
         .filter(|e| !matches!(e.status(), tt_registry::Status::NotImplemented { .. }))
         .map(|e| e.spec.id)
         .collect();
-    assert_eq!(ids.len(), 27, "{ids:?}");
+    assert_eq!(ids.len(), 40, "{ids:?}");
     ids
 }
 

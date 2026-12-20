@@ -40,6 +40,8 @@ regex.workspace = true
 tt-persist = { workspace = true, features = ["test-hooks"] }
 tt-vector = { workspace = true, features = ["test-hooks"] }
 tt-anim = { workspace = true, features = ["test-hooks"] }
+# The capture output of the audio engine's tests (M8 C8.1a).
+tt-audio = { workspace = true, features = ["test-hooks"] }
 trybuild.workspace = true
 jsonschema.workspace = true
 proptest.workspace = true

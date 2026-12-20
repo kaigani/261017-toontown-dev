@@ -110,3 +110,31 @@ pub fn first(h: &ExecutorHandle, ty: &str) -> String {
 /// The parity gate's checks (rulings D-25, D-31, D-35, D-36), shared with the reviewers' test files.
 pub mod parity_gate;
 pub mod timing;
+
+/// The sample's `line1.wav` as a sound file the examples can decode (M8 C8.1a): 352,844 bytes like the zero bytes the
+/// other fixtures embed, 44.1 kHz mono 16-bit, 4 s: a triangle tone with a pause from 0.1 s to 0.25 s. `scale` makes
+/// a second take of other bytes.
+pub fn line_wav(scale: i32) -> Vec<u8> {
+    let frames: u32 = 176_400;
+    let mut out = Vec::with_capacity(352_844);
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&(36 + 2 * frames).to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&44_100u32.to_le_bytes());
+    out.extend_from_slice(&88_200u32.to_le_bytes());
+    out.extend_from_slice(&2u16.to_le_bytes());
+    out.extend_from_slice(&16u16.to_le_bytes());
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&(2 * frames).to_le_bytes());
+    for i in 0..frames {
+        let quiet = (4_410..11_025).contains(&i);
+        let t = (i % 100) as i32;
+        let tri = if t < 50 { t * 320 - 8_000 } else { (100 - t) * 320 - 8_000 };
+        let v = if quiet { 0 } else { tri * scale / 2 };
+        out.extend_from_slice(&(v as i16).to_le_bytes());
+    }
+    out
+}
