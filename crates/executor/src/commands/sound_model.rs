@@ -321,8 +321,7 @@ pub(crate) fn slice_track(track: &mut Value, from: usize, len: usize) {
     }
 }
 
-/// How a new or moved placement meets the others (07 §4.2 rule 3, D3; `onOverlap`). `nextFree`, which only adding a
-/// placement takes, comes with `sound.placement.add` when a sound's duration can be read (design note 1).
+/// How a new or moved placement meets the others (07 §4.2 rule 3, D3; `onOverlap`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum OnOverlap {
     /// Split a placement the target falls in, then move every later placement by the new one's length.
@@ -331,6 +330,9 @@ pub(crate) enum OnOverlap {
     Reject,
     /// As near the target as fits (moves only).
     Clamp,
+    /// The first frame at or after the target where the whole placement fits (adding only; the editor's Import, 07
+    /// line 484).
+    NextFree,
 }
 
 /// Places `new` (its span already at the target) among `others` by the overlap rule; answers the placements to store
@@ -386,6 +388,23 @@ pub(crate) fn place(
             }
             let s = found.ok_or_else(frames_exhausted)?;
             span = Span { start: s, stop: s + len - 1, ..span };
+        }
+        OnOverlap::NextFree => {
+            let mut s = span.start;
+            loop {
+                let t = Span { start: s, stop: s.saturating_add(len - 1), ..span };
+                if t.stop > tt_audio::timing::MAX_FRAMES {
+                    return Err(frames_exhausted());
+                }
+                let c = clash(&list, &t);
+                if c.is_empty() {
+                    span = t;
+                    break;
+                }
+                // Past the last placement it clashes with.
+                let past = list.iter().filter(|p| c.contains(&id_of(p))).map(|p| span_of(p).stop).max().unwrap_or(s);
+                s = past.saturating_add(1);
+            }
         }
         OnOverlap::InsertShift => {
             let at = span.start;
@@ -479,8 +498,7 @@ pub(crate) fn split_value(
     Ok((head, tails))
 }
 
-/// A new placement's JSON (rev 0: the commit stamps it). Tests only until `sound.placement.add` (design note 1).
-#[cfg(test)]
+/// A new placement's JSON (rev 0: the commit stamps it).
 pub(crate) fn new_placement(id: &str, asset: &str, span: &Span) -> Value {
     json!({
         "id": id, "type": "soundPlacement", "rev": 0, "assetId": asset,

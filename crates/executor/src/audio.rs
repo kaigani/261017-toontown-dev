@@ -1,8 +1,12 @@
 //! The session's sound state (M8 C8.1a; `reviews/M8-design-audio-engine.md` §9, `reviews/M8-design-sound-kernel.md`
 //! §3-§4): the per-user switches of 07 §8.1, the recent sounds, the assets' format as read from their files (10 §4.16's
-//! derived `info`, never stored in the document) and the sound element editor's working copy (07 §9.1, §15.1).
+//! derived `info`, never stored in the document), the decoded sounds in the per-user cache and their peaks (design note
+//! 1 §3-§4), the missing assets (MED-03) and the sound element editor's working copy (07 §9.1, §15.1).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use tt_audio::pcm_store::{CachedPcm, PcmCache};
 
 use serde_json::{Value, json};
 
@@ -84,8 +88,22 @@ impl Editor {
     }
 }
 
+/// A decoded sound, ready for the mixer (its peaks are kept beside it in the per-user cache, for the window's pictures).
+#[derive(Clone)]
+pub(crate) struct Loaded {
+    /// The decoded frames in the per-user cache.
+    pub source: Arc<CachedPcm>,
+}
+
+impl std::fmt::Debug for Loaded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use tt_audio::source::Source as _;
+        f.debug_struct("Loaded").field("frames", &self.source.frames()).field("rate", &self.source.rate()).finish()
+    }
+}
+
 /// The session's sound state.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub(crate) struct AudioSession {
     /// Sound during interactive playback (07 §8.1, default on).
     pub playback: bool,
@@ -103,6 +121,14 @@ pub(crate) struct AudioSession {
     pub editor_serial: u64,
     /// The output device's name; `None` until the audio engine opens one (design note 1).
     pub device: Option<String>,
+    /// The per-user cache of decoded sound (`None` in a session made without an executor: a temporary one is used).
+    pub cache: Option<PcmCache>,
+    /// Decoded sounds by the SHA-256 of their bytes.
+    pub loaded: BTreeMap<String, Loaded>,
+    /// Sounds being decoded in the background, by SHA-256.
+    pub building: BTreeSet<String>,
+    /// Sound assets of the open project whose bytes cannot be found (MED-03), by asset id.
+    pub missing: BTreeSet<String>,
 }
 
 impl Default for AudioSession {
@@ -116,6 +142,10 @@ impl Default for AudioSession {
             editor: None,
             editor_serial: 0,
             device: None,
+            cache: None,
+            loaded: BTreeMap::new(),
+            building: BTreeSet::new(),
+            missing: BTreeSet::new(),
         }
     }
 }
@@ -151,6 +181,16 @@ impl AudioSession {
     /// Scrubbing is effective only while sound playback is on (07 line 314).
     pub(crate) fn scrubbing_effective(&self) -> bool {
         self.scrubbing && self.playback
+    }
+}
+
+/// The per-user cache folder of decoded sound: `<per-user root>/Cache/pcm` beside the settings folder, or under this
+/// executor's own temporary root.
+pub(crate) fn pcm_dir(env: &crate::store::Env) -> std::path::PathBuf {
+    match (&env.owned_root, env.dirs.settings.parent()) {
+        (Some(root), _) => root.join("Cache").join("pcm"),
+        (None, Some(parent)) => parent.join("Cache").join("pcm"),
+        (None, None) => env.cache.join("pcm"),
     }
 }
 

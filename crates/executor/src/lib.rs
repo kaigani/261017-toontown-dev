@@ -187,6 +187,8 @@ pub fn registry() -> Result<&'static Registry, AssemblyError> {
 struct Prepared {
     /// The number of the palette file it read (rulings G-11, G-13 item 4).
     import: Option<u64>,
+    /// The number of the sound file it read and decoded (M8 C8.1a, as palette files).
+    sound: Option<u64>,
     /// The picture it made (ruling G-31, Q15).
     picture: Option<offload::Finished>,
 }
@@ -327,6 +329,8 @@ pub struct ExecutorHandle {
     skin_jobs: Arc<skin_jobs::SkinJobs>,
     /// Palette files prepared on the caller's thread (ruling G-11), shared with the import's handler.
     imports: Arc<commands::colour_file::PreparedImports>,
+    /// Sound files prepared on the caller's thread (M8 C8.1a), shared with the imports' handlers.
+    sounds: Arc<commands::sound_asset::PreparedSounds>,
     /// Pictures being made off the document thread (ruling G-31, Q15).
     pictures: Arc<offload::Slots>,
     _guard: Arc<ShutdownGuard>,
@@ -453,6 +457,12 @@ impl ExecutorHandle {
         self.imports.held()
     }
 
+    /// The sound files prepared and kept now: none once every sound import has returned.
+    #[must_use]
+    pub fn prepared_sounds_held(&self) -> usize {
+        self.sounds.held()
+    }
+
     /// The names of the open project's binary entries, sorted (ruling G-16 items 2 and 8: a refusal's snapshot sees
     /// the store); empty without a project.
     ///
@@ -538,6 +548,7 @@ impl ExecutorHandle {
         let mut session = session::Session { jobs: jobs.clone(), env, ..session::Session::default() };
         let skin_jobs = session.skin_jobs.clone();
         let imports = session.imports.clone();
+        let sounds = session.sounds.clone();
         // The playback clock (09 §2.3; M5 C5.1a): its control channel lives in the session, its thread starts below.
         let (clock_tx, clock_rx) = mpsc::channel::<commands::playback::ClockControl>();
         session.timeline.playback.clock = Some(clock_tx);
@@ -546,6 +557,9 @@ impl ExecutorHandle {
             commands::playback::rate_of(session.env.settings.last_used.get(commands::playback::RATE_SETTING));
         // The sound switches and the recent sounds as at the last run (07 §8.1; M8 C8.1a).
         session.audio = audio::AudioSession::from_settings(&session.env.settings.last_used);
+        // The per-user cache of decoded sound (design note 1 §3 item 4): beside the settings folder, or in this
+        // executor's own temporary folder (removed when it stops).
+        session.audio.cache = Some(tt_audio::pcm_store::PcmCache::new(audio::pcm_dir(&session.env)));
         // Swatch names shown or chips only, as at the last run (03 §5.6).
         session.colour_ui.names_visible =
             commands::colour_ui::names_of(session.env.settings.last_used.get(commands::colour_ui::NAMES_SETTING));
@@ -625,6 +639,7 @@ impl ExecutorHandle {
             thumbs,
             skin_jobs,
             imports,
+            sounds,
             pictures: Arc::default(),
             _guard: guard,
         })
@@ -898,6 +913,7 @@ impl ExecutorHandle {
         // Ruling G-11: a palette import's file is read, parsed, checked and its textures decoded here, on the caller's
         // thread, so the document thread answers other calls meanwhile; its handler takes the result.
         let import = self.prepare_import(&inv);
+        let sound = self.prepare_sound(&inv);
         let from = std::time::Instant::now();
         // Ruling G-31 (Q15): the pixels of a picture are made on this caller's side, the document thread serving others.
         // Made again when another project was opened meanwhile (ruling G-46 item 4), until the call's budget is over.
@@ -908,7 +924,7 @@ impl ExecutorHandle {
                 Err(env) => return (*env, false),
             };
             let again = picture.is_some().then(|| inv.clone());
-            let prepared = Prepared { import, picture };
+            let prepared = Prepared { import, sound, picture };
             let called = match probe {
                 None => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), &not_cancelled, Link::None, from),
                 Some(_) if query => {
@@ -927,6 +943,9 @@ impl ExecutorHandle {
         };
         if let Some(id) = import {
             self.imports.discard(id);
+        }
+        if let Some(id) = sound {
+            self.sounds.discard(id);
         }
         let (env, cached) = called.unwrap_or_else(|e| (Envelope::error(e, None), false));
         (self.waited(&params, env, cancelled, what == "inspect.screenshot"), cached)
@@ -950,6 +969,26 @@ impl ExecutorHandle {
             .ok()??;
         let prepared = commands::colour_file::prepare(&path, Some(commands::colour_file::PREPARED_BYTES));
         Some(self.imports.put(path, prepared))
+    }
+
+    /// Reads and decodes the file of a sound import on this thread (as [`Self::prepare_import`] does for palettes), when
+    /// its path is one the caller may read. Answers the prepared file's number, or `None` when the handler is to read it.
+    fn prepare_sound(&self, inv: &Invocation) -> Option<u64> {
+        if !commands::sound_asset::PREPARED_COMMANDS.contains(&inv.command.as_str()) || inv.options.dry_run {
+            return None;
+        }
+        let given = inv.params.get("path")?.as_str()?.to_owned();
+        let origin = inv.origin.clone();
+        let (path, cache) = Poster(self.tx.clone())
+            .run(self.config.budget, move |core| {
+                let s = core.session()?;
+                let p = tt_persist::fsx::absolute(&given, "/path").ok()?;
+                persistence::check_roots(s, &origin, &p, "/path").ok()?;
+                Some((p, commands::sound_asset::cache_of(s)))
+            })
+            .ok()??;
+        let prepared = commands::sound_asset::prepare(&path, &cache);
+        Some(self.sounds.put(path, prepared))
     }
 
     /// The picture of a command that makes one ([`offload`]): planned on the document thread, made while this caller
@@ -1567,11 +1606,13 @@ fn document_thread(
                 // Ruling G-13 item 4: the handler takes the file this call prepared, never another call's.
                 if let Some(s) = core.session() {
                     s.imports.select(prepared.import);
+                    s.sounds.select(prepared.sound);
                     s.offload.finish(prepared.picture);
                 }
                 let env = core.invoke(&inv);
                 if let Some(s) = core.session() {
                     s.imports.select(None);
+                    s.sounds.select(None);
                     s.offload.finish(None);
                 }
                 let cached = core.take_served_from_cache();
@@ -1615,7 +1656,11 @@ fn document_thread(
                 flush(&mut core);
                 let _ = reply.send(listed);
             }
-            Request::Run(f) => f(&mut core),
+            Request::Run(f) => {
+                f(&mut core);
+                // Events of posted work (a sound decoded in the background: `sound.waveform.ready`) go out at once.
+                flush(&mut core);
+            }
             Request::Tick => {
                 let _ = maintenance::tick(&mut core, false);
             }

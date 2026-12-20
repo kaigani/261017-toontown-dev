@@ -333,6 +333,9 @@ pub(crate) struct Session {
     pub swarm_jobs: Arc<crate::swarm_jobs::SwarmJobs>,
     /// Palette files the handle prepared off the document thread (ruling G-11), taken by the import's handler.
     pub imports: Arc<crate::commands::colour_file::PreparedImports>,
+    /// Sound files the handle prepared off the document thread (as palette files, ruling G-11), taken by the import's
+    /// handler (M8 C8.1a).
+    pub sounds: Arc<crate::commands::sound_asset::PreparedSounds>,
     /// What the running call does at its picture (ruling G-31, Q15): the document thread's, set around a call.
     pub offload: Arc<crate::offload::Offload>,
     pub events: Vec<Event>,

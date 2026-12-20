@@ -84,6 +84,8 @@ pub(crate) mod render_list;
 pub(crate) mod render_skin;
 pub(crate) mod render_tree;
 pub(crate) mod sound;
+pub(crate) mod sound_asset;
+pub(crate) mod sound_listen;
 pub(crate) mod sound_model;
 pub(crate) mod timeline;
 pub(crate) mod timing;
@@ -734,6 +736,18 @@ pub(crate) static ALL: &[&Command] = &[
     &sound::SOUND_EDITOR_STATE_GET,
     &sound::SOUND_EDITOR_STATE_SET,
     &sound::SOUND_ELEMENT_CHANGED,
+    // sound files and assets, the waveform and silence reads, one-shot playback (M8 C8.1a, design note 1)
+    &sound_asset::SOUND_ASSET_PROBE,
+    &sound_asset::SOUND_ASSET_IMPORT,
+    &sound_asset::SOUND_IMPORT,
+    &sound_asset::SOUND_PLACEMENT_ADD,
+    &sound_asset::SOUND_ASSET_LIST,
+    &sound_asset::SOUND_ASSET_GET,
+    &sound_asset::SOUND_ASSET_RELINK,
+    &sound_asset::SOUND_ASSET_MISSING,
+    &sound_asset::SOUND_WAVEFORM_READY,
+    &sound_listen::SOUND_WAVEFORM_GET,
+    &sound_listen::SOUND_SILENCE_LIST,
     &lipsync::LIPSYNC_TRACK_GET,
     &lipsync::LIPSYNC_TRACK_SET,
     &lipsync::LIPSYNC_TRACK_CLEAR,

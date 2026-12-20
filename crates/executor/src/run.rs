@@ -1123,6 +1123,8 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
     let base = project.history.steps().first().map(|st| st.id.clone());
     s.project = Some(project);
     s.emit("project.opened", json!({ "projectId": id, "path": path, "readOnly": read_only, "origin": origin.label() }));
+    // Each sound asset's format, the missing ones announced, the decodes not yet cached started (M8 C8.1a).
+    crate::commands::sound_asset::project_opened(s);
     if let Some(changes) = repairs {
         s.emit(
             "doc.changed",

@@ -224,6 +224,9 @@ fn every_session_field_is_classified_against_the_rollback() {
         // only takes the entry of its own file, and a failed call's taken entry is not put back, so the next import of
         // the file prepares it again (the file as it is then).
         imports: _,
+        // As the palettes': sound files the handle prepared before the call (`sound.import`, `sound.asset.import`,
+        // `sound.asset.relink`); a failed call's taken file is not put back, so the next call prepares it again.
+        sounds: _,
         // Set by the document thread before a call and cleared after it, whatever the call answered.
         offload: _,
         // Settings and the persistence environment: a call changes them only through deferred effects, which a failed

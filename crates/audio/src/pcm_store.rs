@@ -1,5 +1,7 @@
 //! The per-user cache of decoded sound (design note 1 §3 item 4; H-2): `<cache>/pcm/<sha256>.ttpcm`, a 64-byte header
-//! (magic, version, channels, rate, frames, the source bytes' SHA-256) and f32 little-endian frames. Read with plain
+//! (magic, version, channels, rate, frames, flags, the source bytes' SHA-256) and f32 little-endian frames; the
+//! sound's peaks beside it as `<sha256>.ttpk` (design note 1 §4: the per-user cache keeps them, so a project whose
+//! package has no peak entry still draws at once). Read with plain
 //! seek-and-read calls (no memory map, so no `unsafe`) through one block cache of 64 KiB blocks bounded at 64 MiB
 //! (least recently used out first; the bound is never passed). The folder is bounded at 4 GiB (H-2), oldest first,
 //! never a sound of the open project. A missing or damaged file is rebuilt from the package's bytes.
@@ -139,6 +141,7 @@ impl PcmCache {
         let channels = u16::try_from(word(8)?).ok().filter(|c| (1..=2).contains(c))?;
         let rate = word(12)?;
         let frames = u64::from_le_bytes(head.get(16..24)?.try_into().ok()?);
+        let repaired = head.get(24).is_some_and(|f| f & 1 != 0);
         let len = file.metadata().ok()?.len();
         if frames == 0 || len != HEADER + frames.checked_mul(u64::from(channels) * 4)? {
             return None;
@@ -151,6 +154,7 @@ impl PcmCache {
             channels,
             rate,
             frames,
+            repaired,
             blocks: self.blocks.clone(),
         }))
     }
@@ -172,7 +176,30 @@ impl PcmCache {
             channels: 0,
             rate: 0,
             frames: 0,
+            repaired: false,
         })
+    }
+
+    fn peaks_path(&self, sha256: &str) -> PathBuf {
+        self.dir.join(format!("{sha256}.ttpk"))
+    }
+
+    /// The peaks kept beside the decode; `None` when there are none or they are of another source.
+    #[must_use]
+    pub fn peaks(&self, sha256: &str) -> Option<crate::peaks::Peaks> {
+        let bytes = std::fs::read(self.peaks_path(sha256)).ok()?;
+        crate::peaks::Peaks::from_bytes(&bytes, sha256)
+    }
+
+    /// Keeps the peaks beside the decode (written whole, then moved into place).
+    ///
+    /// # Errors
+    /// The file cannot be written.
+    pub fn put_peaks(&self, sha256: &str, peaks: &crate::peaks::Peaks) -> std::io::Result<()> {
+        std::fs::create_dir_all(&self.dir)?;
+        let tmp = self.dir.join(format!("{sha256}.{}.pk.tmp", NEXT_FILE.fetch_add(1, Ordering::Relaxed)));
+        std::fs::write(&tmp, peaks.to_bytes(sha256))?;
+        std::fs::rename(&tmp, self.peaks_path(sha256))
     }
 
     /// Removes the oldest files until the folder holds at most `bound` bytes, never one whose SHA-256 is in `keep`.
@@ -184,7 +211,7 @@ impl PcmCache {
             .filter_map(|e| {
                 let path = e.path();
                 let name = path.file_name()?.to_str()?.to_owned();
-                let sha = name.strip_suffix(".ttpcm")?.to_owned();
+                let sha = name.strip_suffix(".ttpcm").or_else(|| name.strip_suffix(".ttpk"))?.to_owned();
                 let meta = e.metadata().ok()?;
                 Some((meta.modified().ok()?, meta.len(), path, sha))
             })
@@ -226,9 +253,16 @@ pub struct PcmWriter {
     channels: u16,
     rate: u32,
     frames: u64,
+    repaired: bool,
 }
 
 impl PcmWriter {
+    /// Records that non-finite samples were replaced (kept in the header's flags, so a later import of the same bytes
+    /// warns alike).
+    pub fn set_repaired(&mut self, repaired: bool) {
+        self.repaired = repaired;
+    }
+
     fn io(e: &std::io::Error) -> DecodeError {
         DecodeError::Failed(format!("the decoded sound could not be cached: {e}"))
     }
@@ -239,6 +273,7 @@ impl PcmWriter {
         h[8..12].copy_from_slice(&u32::from(self.channels).to_le_bytes());
         h[12..16].copy_from_slice(&self.rate.to_le_bytes());
         h[16..24].copy_from_slice(&self.frames.to_le_bytes());
+        h[24] = u8::from(self.repaired);
         for (d, s) in h[32..64].iter_mut().zip(&self.sha) {
             *d = *s;
         }
@@ -298,10 +333,17 @@ pub struct CachedPcm {
     channels: u16,
     rate: u32,
     frames: u64,
+    repaired: bool,
     blocks: Arc<BlockCache>,
 }
 
 impl CachedPcm {
+    /// Whether the decode replaced non-finite samples (`sound.sampleRepaired`).
+    #[must_use]
+    pub fn repaired(&self) -> bool {
+        self.repaired
+    }
+
     fn block(&self, index: u64) -> Option<Arc<Vec<u8>>> {
         if let Some(b) = self.blocks.get((self.key, index)) {
             return Some(b);
