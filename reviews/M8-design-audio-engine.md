@@ -53,7 +53,7 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
 4. **Decoded PCM** lives in a per-user cache folder (`<per-user data>/cache/pcm/<sha256>.ttpcm`): a 64-byte header
    (magic, version, channels, rate, frames, SHA-256 of the source bytes) and f32 little-endian frames. It is read with
    ordinary seek-and-read calls (no memory map, so no `unsafe`) through a block cache of 64 KiB blocks held in memory up
-   to 64 MiB (least recently used; admission refused past the bound, never exceeded). The folder is bounded (10 GiB,
+   to 64 MiB (least recently used; admission refused past the bound, never exceeded). The folder is bounded (4 GiB, H-2;
    oldest first, never an asset of the open project). A missing or corrupt cache file is rebuilt from the blob.
    Headless uses the same folder (the persist crate's per-user data directory), or a temporary one under `test-hooks`.
 5. **Bounds** (F-127; SI-282 records them):
