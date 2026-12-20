@@ -1,6 +1,6 @@
 # M8 design note 1: the audio engine and sync (C8.1)
 
-Status: **sent for approval before code** (brief, "design note first"). Part: C8.1a (kernel) and C8.1b (the host's
+Status: **approved (H-2)**; C8.1a built on it, with the readings of §11. Part: C8.1a (kernel) and C8.1b (the host's
 device and clock). Companion: design note 2, `M8-design-sound-kernel.md` (the commands and the document rules).
 Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
 
@@ -192,3 +192,43 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
 - **Determinism:** the same document mixes to the same SHA-256 in a second run, after save and reopen in a new process,
   and against the committed goldens on both systems (CI).
 - **Headless graph:** no output library in `toontown-headless`'s dependency tree.
+
+## 11. As built in C8.1a (readings and deviations, for review)
+
+- **Who decides what sounds.** The handlers only record in the session what should sound (the run with sound, a
+  one-shot, nothing); `sound_engine::settle` (`crates/executor/src/sound_engine.rs`) brings the output to it after every
+  call, clock tick and window report. A refused or failed call (its session rolled back) therefore never starts or
+  stops a sound, and a stop by any path (Stop, the range end, a navigation, a scene change) reaches the output the same
+  way. A commit during playback is noticed there too (the open project, its revision, the editor's working copy and
+  the decoded sounds), and the mix is replaced from `position + 40 ms`.
+- **The master clock.** While a run plays with sound, the clock thread's ticks keep their times as before but the run's
+  time is the device position since the run began (`sound_engine::clock_ms`, read in `Core::playback_tick`); `advance`
+  is unchanged. Frame-based playback (Force Frame Rate off) keeps one frame per tick; the audio is put back to the shown
+  frame's time when it has drifted by more than a frame (from `position + 40 ms`, 5 ms fade out then in), at a presented
+  frame, or at the frame shown when the window reports none (headless).
+- **The device is opened lazily**: by the first `playback.start` with sound to hear or `sound.play` (each retries a
+  device that refused before); a refusal is remembered so a missing device costs nothing per tick. The executor starts
+  with `NullOut`; the host gives its device by `ExecutorHandle::set_audio_out` (C8.1b). `sound.deviceUnavailable` is
+  told once per session, and only when there is sound to hear (a decoded sound placed in the scene, or any
+  `sound.play`): a scene whose only sound is missing (the sample's `line1.wav`) plays silently without the notice.
+  The message line is the window's (C8.1b); the kernel gives the warning.
+- **Mute cases** as §6, with D4 read as: the effective rate equals the scene rate (a fixed rate equal to the scene's
+  plays with sound).
+- **One-shots** (SI-290): one sound at a time; `sound.play` stops the picture's playback; a missing sound is silent with
+  `sound.assetMissing`; loops wrap at sample level inside `[fromFrame, toFrame]`.
+- **Scrubbing** sends a slice for a current-frame change in the same scene not made by playback, while nothing plays;
+  a slice not yet started is replaced, one sounding plays out first and the new one follows it.
+- **Peaks** live in the per-user cache beside the PCM (`<sha256>.ttpk`), not in the package's `cache/peaks/`: the persist
+  crate has no writer for derived package entries, and 10 MED-06 readers work without them. Writing them into the
+  package waits for that writer (named in the handoff).
+- **Reads** (SI-286) of placements and elements use the 48 kHz renderer (not the source rate as design note 2 §5 first
+  said), so a read and playback measure the same samples.
+- **AU** µ-law and A-law are decoded by our own G.711 tables (`decode/au.rs`), not the decoder library's PCM codecs.
+- **D1** (`sound.tooLarge`): past an hour or 2 GB decoded the import is refused unless `allowLarge` (07 line 859: the
+  confirmation becomes the parameter), not imported with a warning as §3 item 5's table first said.
+- **Disabled** elements (D11) are those switched off in the Exposure Sheet (`visibleInXsheet: false`); hidden ones are
+  those not shown in the scene. Locked ones are heard; `sound.import` passes over a locked current sound element and
+  places the sound on a new element.
+- **Not built in C8.1a:** MP3, M4A and Ogg decode tests (they wait for clips with a clear licence, §10); the device and
+  its receipt (C8.1b); continuous scrubbing (the editor's, C8.1b); §3 item 6's timing of a 60-minute WAV and a 10-minute
+  MP3 import and the job with progress it may call for: not measured in C8.1a (open in the handoff).

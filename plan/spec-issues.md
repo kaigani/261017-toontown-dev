@@ -3530,6 +3530,18 @@ snow and eruptions too (sparks, driven snow). *Tumbling*: a turn and a spin by c
 has it. Nothing of it is a parameter or in a command's answer.
 **Alternative:** a block parameter for it, which spec A would have to declare; a person could then choose it for drawings of their own.
 
+## SI-281 — How close is "in sync" (M8 C8.1a and C8.1b; interim, ruling H-2)
+
+07 line 320 and 09 line 169 ask for sound in sync with the picture during playback and give no figure; 07 line 326
+makes the audio device's clock the master when sound plays.
+
+**Interim:** at every presented frame, the distance between the device's position and that frame's scene time is at
+most half a frame at the scene rate and at most 22 ms, p95 over 60 s of playback; p99 at most one frame. In CI (no
+device, D-45) the capture output stands for the device and the test sets its position: each displayed frame is the one
+the position gives, and the blocks queued carry that frame's samples (`crates/executor/tests/c81a_sound_engine.rs`).
+The figure on a real device is C8.1b's receipt.
+**Alternative:** a figure the user names in 07 §8.
+
 ## SI-282 — Bounds and setting names 07 leaves open (M8 C8.1a; interim)
 
 07 §2.2 bounds a sound by a size warning (D1) and names no hard limits; 07 §8.1 makes three switches per-user and 01
@@ -3537,7 +3549,11 @@ has it. Nothing of it is a parameter or in a command's answer.
 
 **Interim:** at most 10,000 placements in one sound element, 10,000 loops of one placement and 1,000 envelope points
 of one placement (refused with `sound.outOfRange` and the allowed range); frames 1 to 1,000,000 as the scene's other
-frame parameters. The decode bounds are design note 1's (`reviews/M8-design-audio-engine.md` §5). The switches are
+frame parameters. The decode bounds are design note 1's (`reviews/M8-design-audio-engine.md` §5): rates 8 to 192 kHz
+and 1 to 32 channels (`sound.formatUnsupported` past them), a file of at most 8 GiB and 4 GiB decoded (`sound.tooLarge`
+even with `allowLarge`), and past D1's hour or 2 GB the import refuses `sound.tooLarge` unless `allowLarge` (07 line
+859: the confirmation becomes the parameter). Non-finite float samples play as silence and the import warns
+`sound.sampleRepaired`; a file that is not there answers `sound.fileNotFound`. The switches are
 saved under `sound.playback`, `sound.scrubbing` and `sound.waveforms` with the other last-used values; `timeline.soundWaveforms.set`
 and `sound.waveforms.set` are one state (E-4).
 **Alternative:** limits and keys the user names in 07 and 01.
@@ -3552,6 +3568,21 @@ time stretch) is not stated.
 **Interim:** the item is shown and disabled, its owner "the user (SI-283)"; no command is declared.
 **Alternative:** a `sound.placement.fit {placementId}` that sets the stop frame to the last frame the source covers at
 its loop count (07 §1.2), undoable as one step.
+
+## SI-286 — What `sound.waveform.get` and `sound.silence.list` count (M8 C8.1a; interim)
+
+07 §15.3 gives an agent `sound.waveform.get` and `sound.silence.list` instead of listening and names their members
+(`peakDb`, `rmsDb`, `silent`, ranges) without saying what signal they measure, at what rate, or how an asset's time
+maps to frames.
+
+**Interim:** placements and elements are measured as they play (trim, loops, envelope, volume) through the one 48 kHz
+renderer that playback uses; a scene is its audible sound elements' mix **before the limiter**, so a clip shows as
+`peakDb > 0`; an asset is measured from its decoded samples per `bucketSeconds` from time 0, each record carrying
+`time` and a 1-based bucket number as `frame`. Levels are floored at −120 dB (JSON has no −∞); `silent` is
+`rmsDb < −40` (the default threshold of `sound.silence.list`). Silences are 10 ms windows below the threshold for at
+least `minSilenceMs`; speech is the rest of the target's extent; ranges carry frames and seconds (scene time, or source
+time for an asset). At most 100,000 records a call (`sound.outOfRange` with the largest range that fits).
+**Alternative:** measurement at the source rate, or after the limiter.
 
 ## SI-287 — A split inside one of several loops (M8 C8.1a; interim)
 
@@ -3576,6 +3607,19 @@ dirty one with `sound.editorDirty` carrying `needs_confirmation {reason: "sound.
 whether to commit or discard first (`sound.editor.close {commit}`). While open, the sound commands on that element
 read and edit the working copy, and `sound.editor.close {commit: true}` stages it as one Edit Sound step.
 **Alternative:** a second editor per element.
+
+## SI-290 — One-shot playback and the picture's playback (M8 C8.1a; interim)
+
+07 §15.1 gives `sound.play` (a placement, an element, an asset or a scene's mix, without the picture) and `sound.stop`;
+D12 says any new playback stops one-shot sounds. It does not say what `sound.play` does while the picture plays, what a
+missing sound does, or what `playbackId` looks like.
+
+**Interim:** one sound plays at a time: `sound.play` stops the picture's playback (`playback.stopped`, reason `user`)
+and any one-shot; `playback.start` stops a one-shot. A missing sound is silent and the call warns
+`sound.assetMissing` rather than refusing (as 07 line 126 treats a missing device). `playbackId` is
+`sound-playback-<n>`; `sound.stop` of an ended or unknown id does nothing. A one-shot plays from the device's position
+when the call is accepted (a refused or failed call starts nothing).
+**Alternative:** one-shots mixed over the picture's sound.
 
 ## SI-291 — A mapping name that matches no drawing (M8 C8.2a; interim)
 
