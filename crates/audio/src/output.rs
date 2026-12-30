@@ -24,6 +24,16 @@ pub trait AudioOut: Send {
     fn flush_after(&mut self, at: u64);
     /// Closes the stream.
     fn stop(&mut self);
+    /// Stream frames past [`AudioOut::position`] already handed to the device: what is pushed before
+    /// `position() + lead()` is not heard (M8 C8.1b). A program therefore starts there, and a commit or a jump is cut
+    /// no earlier.
+    fn lead(&self) -> u64 {
+        0
+    }
+    /// The open stream was lost (the device was unplugged or its stream failed): nothing pushed is heard any more.
+    fn lost(&self) -> bool {
+        false
+    }
 }
 
 /// No device: every start is refused, so playback runs on the clock thread and nothing is rendered.
@@ -72,6 +82,10 @@ mod capture {
         pub blocks: Vec<(u64, Vec<f32>)>,
         /// Every flush, by frame.
         pub flushes: Vec<u64>,
+        /// Frames past the position already handed to the simulated device ([`AudioOut::lead`]).
+        pub lead: u64,
+        /// The simulated device was lost ([`AudioOut::lost`]); a start clears it.
+        pub lost: bool,
     }
 
     impl Capture {
@@ -130,6 +144,16 @@ mod capture {
         pub fn set_position(&self, frames: u64) {
             self.lock().position = frames;
         }
+
+        /// Sets the frames already handed to the simulated device past its position.
+        pub fn set_lead(&self, frames: u64) {
+            self.lock().lead = frames;
+        }
+
+        /// Loses the simulated device (unplugged).
+        pub fn lose(&self) {
+            self.lock().lost = true;
+        }
     }
 
     impl AudioOut for CaptureOut {
@@ -146,6 +170,7 @@ mod capture {
             s.starts += 1;
             s.position = 0;
             s.blocks.clear();
+            s.lost = false;
             Ok(())
         }
 
@@ -173,6 +198,15 @@ mod capture {
 
         fn stop(&mut self) {
             self.lock().started = false;
+        }
+
+        fn lead(&self) -> u64 {
+            self.lock().lead
+        }
+
+        fn lost(&self) -> bool {
+            let s = self.lock();
+            s.started && s.lost
         }
     }
 }

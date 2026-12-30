@@ -380,9 +380,9 @@ jobs:
       # M5 C5.2a, ruling E-51: the undo history's memory bound through the commands, with the dev-only hook that sets a
       # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document
       # thread, with the hooks that delay the renderer and bound the cache. M7 C7.2b: `c72b_window`, whole, with the
-      # hook that holds a picture at a gate. M8 C8.1a: `c81a_sound_engine`, with the capture output for the device; `c81a_r1_fixes` (round 1 fixes); the reviewer's `c81a_r1_clock` (its feed hook).
+      # hook that holds a picture at a gate. M8 C8.1a: `c81a_sound_engine`, with the capture output for the device; `c81a_r1_fixes` (round 1 fixes); the reviewer's `c81a_r1_clock` (its feed hook). M8 C8.1b: `c81b_output`, the device's lead and its loss on the capture output.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window --test c73_preview --test c73a_r1_preview --test c73b_window --test c81a_sound_engine --test c81a_r1_fixes --test c81a_r1_clock
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window --test c73_preview --test c73a_r1_preview --test c73b_window --test c81a_sound_engine --test c81a_r1_fixes --test c81a_r1_clock --test c81b_output
 
       - uses: actions/upload-artifact@v7
         if: always()

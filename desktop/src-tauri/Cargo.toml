@@ -46,6 +46,8 @@ tt-persist = { workspace = true, optional = true }
 # Only with `m0-diagnostics`: the Timeline's three-way check opens the kernel's sample document (src/timing_check.rs).
 tt-model = { workspace = true, optional = true }
 tt-mcp.workspace = true
+# M8 C8.1b: the output device implements the engine's output trait and converts the mix to the device's rate.
+tt-audio.workspace = true
 # M4 C4.2b: attached screenshots are cropped and re-encoded with the renderer's PNG codec.
 tt-render.workspace = true
 # Native Open / Save As / folder pickers (01 §3.2, §3.6; driven from Rust only, no front-end package).
@@ -75,6 +77,13 @@ windows = { version = "0.62", features = [
 ] }
 # M4 C4.2b, attached screenshots (ruling D-6): the window's own snapshot through WebView2's CapturePreview.
 webview2-com = "0.39"
+
+# M8 C8.1b (design note 1 §6): the output device, the only place that links an audio output library, and the lock-free
+# ring its callback copies from. Windows and macOS only: no Linux desktop build exists, and the headless program never
+# links them (scripts/check-headless-deps.py).
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+cpal = { version = "0.18.2", default-features = false }
+rtrb = "0.4.1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"

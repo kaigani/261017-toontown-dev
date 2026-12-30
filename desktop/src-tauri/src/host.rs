@@ -269,6 +269,11 @@ impl Host {
             config: tt_executor::ExecutorConfig::default(),
             persist: tt_executor::PersistOptions { user_dirs: Some(dirs), ..Default::default() },
         })?;
+        // M8 C8.1b: the output device, opened only by the first playback with sound to hear. Without it playback is
+        // silent and `sound.deviceUnavailable` is told then.
+        if let Some(out) = crate::audio::output() {
+            let _ = exec.set_audio_out(out);
+        }
         Ok((exec, settings_dir))
     }
 

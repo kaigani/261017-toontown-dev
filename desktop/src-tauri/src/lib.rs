@@ -12,6 +12,7 @@
 //! `m0-diagnostics` (C0.4). The default build registers the product commands alone; [`COMMANDS`] lists them.
 
 pub mod attached;
+pub mod audio;
 pub mod bindings;
 pub mod capture;
 pub mod colour_editor;

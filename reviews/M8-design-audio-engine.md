@@ -258,3 +258,27 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
   tested on CC0 clips since H-11, `c81a_licensed_clips`); the device and
   its receipt (C8.1b); continuous scrubbing (the editor's, C8.1b); §3 item 6's timing of a 60-minute WAV and a 10-minute
   MP3 import and the job with progress it may call for: not measured in C8.1a (open in the handoff).
+
+## 12. As built in C8.1b (readings and deviations, for review)
+
+- **The device** (`desktop/src-tauri/src/audio/device.rs`; `cpal` 0.18.2 and `rtrb` 0.4.1, Windows and macOS targets
+  only; `cargo deny` passes, and the headless program's tree has neither): the default output device, shared mode,
+  32-bit float (the default configuration, or a float one at the default rate), the device's rate and channel count
+  (mono gets `(L + R) / 2`; channels past two are silent). Three threads: the executor's feeder queues 48 kHz blocks
+  into `tt_audio::staging::Staging` (pure, unit-tested: replacement from a frame, the one resampler to the device's
+  rate, silence after an underrun keeps the frames aligned); a pump thread every 2 ms keeps the lock-free ring one and a
+  half device requests ahead (at least 10 ms), with silence for what is not queued in time; the callback only copies
+  from the ring and counts. An empty ring plays silence and is counted (`DeviceOut::underruns`).
+- **The position** is the callback's frame count, interpolated by the monotonic clock from the instant its first frame
+  is heard (callback time plus the latency the library reports, `tt_audio::staging::heard_frame`), held at the end of
+  what the callback took, never moving back (a sequence lock: the callback never waits).
+- **Deviation, the lead** (`AudioOut::lead`, new, default 0): what the ring and the device's buffer hold is past
+  `position()` but can no longer change. A program therefore begins at `position + lead` and the run's clock reads zero
+  until that frame is heard (the picture waits for the sound, about 50 ms on the workstation, rather than the sound's
+  first 50 ms being lost); a commit and a re-position are cut at `position + max(40 ms, lead)`, a scrub slice no
+  earlier than the lead. Measured on the workstation's USB output at 48 kHz: lead median 50 ms, p95 56 ms (a 15 ms ring
+  and the 32 ms the library reports); the position against the wall clock: -3.5 ms over 2 s.
+- **Device lost** (`AudioOut::lost`, new): the library's "device not available", "host unavailable" and "stream
+  invalidated" errors. At the next call, tick or window report the stream is closed, the program forgotten (the run goes
+  on on its thread's clock) and `sound.deviceUnavailable` is shown once per session on the message line
+  (`ui.message.shown`, outside a command). A later `playback.start` or `sound.play` tries the device again.

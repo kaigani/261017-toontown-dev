@@ -178,13 +178,30 @@ impl Engine {
         self.lock().program.as_ref().map(|p| (p.key, p.ended, p.built))
     }
 
-    /// Starts a program at the device's position (what was queued is dropped).
+    /// The stream was lost (the device unplugged, or its stream failed): it is closed and what played is forgotten, so
+    /// the run goes on on its thread's clock and nothing more is rendered; the output is not tried again until a command
+    /// asks. Whether that happened now.
+    pub(crate) fn take_lost(&self) -> bool {
+        let mut st = self.lock();
+        if !st.open || !st.out.lost() {
+            return false;
+        }
+        st.out.stop();
+        st.open = false;
+        st.refused = true;
+        st.program = None;
+        st.slice = None;
+        true
+    }
+
+    /// Starts a program where the device can still be changed (its position plus its lead; what was queued after that
+    /// is dropped). The run's clock reads zero until the program is heard, so the picture waits for the sound.
     fn begin(&self, w: &Wanted, built: u64) {
         let mut st = self.lock();
         if !st.open {
             return;
         }
-        let pos = st.out.position();
+        let pos = st.out.position() + st.out.lead();
         st.out.flush_after(pos);
         st.queued = pos;
         st.slice = None;
@@ -221,7 +238,7 @@ impl Engine {
     fn replace_mix(&self, mix: Arc<Mix>, built: u64) {
         let mut st = self.lock();
         let pos = st.out.position();
-        let cut = pos + COMMIT_LEAD;
+        let cut = pos + COMMIT_LEAD.max(st.out.lead());
         let Some(p) = st.program.as_mut() else { return };
         p.mix = mix;
         p.built = built;
@@ -239,7 +256,7 @@ impl Engine {
     fn reposition(&self, at: u64) {
         let mut st = self.lock();
         let pos = st.out.position();
-        let cut = pos + COMMIT_LEAD;
+        let cut = pos + COMMIT_LEAD.max(st.out.lead());
         let Some(p) = st.program.clone() else { return };
         if st.queued > cut {
             st.out.flush_after(cut);
@@ -291,7 +308,7 @@ impl Engine {
         let at = match st.slice {
             Some((a, _)) if pos < a => a,
             Some((a, b)) if pos >= a && pos < b => b,
-            _ => pos,
+            _ => pos + st.out.lead(),
         };
         st.out.flush_after(at);
         let block = from_slice.1;
@@ -613,6 +630,11 @@ fn wanted_key(s: &Session) -> Option<Key> {
 /// change not made by playback).
 pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
     let Some(engine) = s.audio.engine.clone() else { return };
+    // A device lost while it played (design note 1 §6): the run goes on on its thread's clock, told once per session.
+    if engine.take_lost() {
+        s.audio.device = None;
+        tell_unavailable(s);
+    }
     let mut want = wanted_key(s);
     // A one-shot is over once it has sounded to its end, or at once when there is no device to sound it on: the
     // session forgets it, so scrubbing and later calls see nothing playing (C81A-R1S-05). A looping one never ends.
@@ -673,6 +695,24 @@ pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
         let mix = mix_of(s, &Subject::Scene(scene));
         engine.slice(frame_slice(&mix, frame));
     }
+}
+
+/// `sound.deviceUnavailable` on the message line, once per session (07 line 126), outside a command.
+fn tell_unavailable(s: &mut Session) {
+    if s.audio.device_told {
+        return;
+    }
+    s.audio.device_told = true;
+    s.emit(
+        "ui.message.shown",
+        serde_json::json!({
+            "messageId": crate::commands::sound_play::DEVICE_UNAVAILABLE,
+            "severity": "warning",
+            "text": "The audio output device was lost: playback is silent. Import and editing work as usual.",
+            "source": "user",
+            "suppressed": false,
+        }),
+    );
 }
 
 /// The run's time from the device, when the run plays with sound (the audio master clock, design note 1 §6).
