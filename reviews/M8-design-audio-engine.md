@@ -233,6 +233,27 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
   the decode and in the probe's packet count, so a sound's length is the one its file declares (an Ogg stream's last
   granule position, an MP3's LAME header, an MP4 edit list), not whole packets. The CC0 Ogg clip showed the difference:
   165,120 frames decoded against the 165,000 its last page declares. WAV, AIFF, AU and FLAC are unchanged.
+- **Round 1 fixes** (`reviews/M8-C8.1a-review-r1-static.md`, `-headless.md`; H-14, H-15):
+  - *Preparations* (C81A-R1S-01, the choice the ruling left to me): a preparation is **kept whole until its own call
+    takes it or returns**, never dropped for its size or for later callers, so a call made through the handle never
+    reads, hashes or decodes its file on the document thread. No streaming: the caller has already read the file whole
+    to hash and decode it, so keeping the entry adds nothing, and the entries are as many as the callers waiting (each
+    discards its own). Dry runs are prepared too. Only a call with no preparation (a step of a batch, a call without a
+    handle) prepares its file in the handler.
+  - *Cache files of two processes* (C81A-R1S-02): temporary names carry the process id and are created exclusively;
+    a move into place that fails while the installed file verifies (another process installed the same sound first)
+    counts as success.
+  - *The folder's bound* (C81A-R1S-03) applies after each cache write (never to the sound just written) and when a
+    project opens (on a thread of its own), keeping the open project's sounds.
+  - *The limiter's ceiling* (C81A-R1S-04) is the largest `f32` below 1: in `f32` the curve rounds to 1 from about
+    `|x| = 2^24`, and an infinite or overflowing input has `u` infinite.
+  - *One-shots* (C81A-R1S-05) are forgotten once they have sounded to their end (rendered to their last sample and
+    heard up to it), or at once when no device can sound them.
+  - *Reads* (C81A-R1S-07): `sound.waveform.get` and `sound.silence.list` run off the document thread on a copy of the
+    session (G-31's offload list), look at the call's budget every 64 blocks, and read a long bucket 65,536 frames at
+    a time instead of whole.
+  - *AU probe* (C81A-R1H-01): the duration comes from the header's data offset and declared size against the whole
+    file's size (the unknown marker or a size past the end: the file ends the data).
 - **Not built in C8.1a:** the M4A decode test (no clip with a clear licence under 50 KB: Q7; MP3 and Ogg Vorbis are
   tested on CC0 clips since H-11, `c81a_licensed_clips`); the device and
   its receipt (C8.1b); continuous scrubbing (the editor's, C8.1b); §3 item 6's timing of a 60-minute WAV and a 10-minute

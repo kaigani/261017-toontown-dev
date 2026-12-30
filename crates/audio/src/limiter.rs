@@ -6,6 +6,11 @@
 /// `10^(−1/20)`, −1 dBFS (the decimal is the correctly rounded value, a constant so no logarithm runs).
 pub const KNEE: f32 = 0.891_250_9;
 
+/// The largest `f32` below 1 (`1 - 2^-24`): the limiter's ceiling. In `f32` the curve rounds to 1 once `1 + u` rounds to
+/// `u` (from about `|x| = 2^24`), and an infinite input or an overflowing sum of finite ones has `u` infinite; both stop
+/// here instead (C81A-R1S-04).
+pub const CEILING: f32 = 1.0 - f32::EPSILON / 2.0;
+
 /// One sample through the limiter.
 #[must_use]
 pub fn limit(x: f32) -> f32 {
@@ -14,9 +19,8 @@ pub fn limit(x: f32) -> f32 {
         return if x.is_nan() { 0.0 } else { x };
     }
     let u = (a - KNEE) / (1.0 - KNEE);
-    // u is infinite for an infinite input: the limit of u/(1+u) is 1.
-    let shaped = if u.is_finite() { KNEE + (1.0 - KNEE) * (u / (1.0 + u)) } else { 1.0 };
-    let shaped = shaped.min(1.0);
+    let shaped = if u.is_finite() { KNEE + (1.0 - KNEE) * (u / (1.0 + u)) } else { CEILING };
+    let shaped = shaped.min(CEILING);
     if x < 0.0 { -shaped } else { shaped }
 }
 

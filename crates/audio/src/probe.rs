@@ -57,13 +57,8 @@ pub fn probe(head: Arc<[u8]>, file_size: u64) -> Result<Probe, DecodeError> {
     let format = Format::sniff(&head)
         .ok_or_else(|| DecodeError::Unsupported("the file is not a sound in a format Toontown reads".to_owned()))?;
     if format == Format::Au {
-        let (stream, frames) = au::probe(&head)?;
-        let frame_bytes = u64::from(stream.bit_depth.unwrap_or(8) / 8) * u64::from(stream.file_channels);
-        let frames = if (head.len() as u64) < file_size {
-            frames.max(file_size.saturating_sub(24) / frame_bytes.max(1))
-        } else {
-            frames
-        };
+        // The header's data offset and declared size against the whole file's size (C81A-R1H-01).
+        let (stream, frames) = au::probe(&head, file_size)?;
         return Ok(Probe { stream, duration: frames as f64 / f64::from(stream.rate), file_size });
     }
     let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| probe_symphonia(format, head, file_size)));

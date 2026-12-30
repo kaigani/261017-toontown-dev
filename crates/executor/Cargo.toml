@@ -8,7 +8,7 @@ publish.workspace = true
 
 [features]
 # Dev-only measurement hooks (never in a product build; the product feature proofs check headless and desktop).
-test-hooks = []
+test-hooks = ["tt-audio/test-hooks"]
 # M6 C6.1p (ruling F-21): the commit oracle in a release build (debug builds always run it).
 commit-oracle = ["tt-model/commit-oracle"]
 
@@ -71,6 +71,11 @@ required-features = ["test-hooks"]
 # The reviewer's, for the same reason (M7 C7.3a round 1).
 [[test]]
 name = "c73a_r1_preview"
+required-features = ["test-hooks"]
+
+# The reviewer's audio clock test feeds the output through a test hook (M8 C8.1a round 1), merged as written.
+[[test]]
+name = "c81a_r1_clock"
 required-features = ["test-hooks"]
 
 [lints]

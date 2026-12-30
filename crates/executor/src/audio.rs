@@ -200,7 +200,9 @@ impl AudioSession {
 /// executor's own temporary root.
 pub(crate) fn pcm_dir(env: &crate::store::Env) -> std::path::PathBuf {
     match (&env.owned_root, env.dirs.settings.parent()) {
-        (Some(root), _) => root.join("Cache").join("pcm"),
+        // Beside the session cache (`<root>/Cache`), never in it: a project's close empties that folder, and the PCM
+        // cache serves every project (round 1: the folder-bound test found it emptied).
+        (Some(root), _) => root.join("pcm"),
         (None, Some(parent)) => parent.join("Cache").join("pcm"),
         (None, None) => env.cache.join("pcm"),
     }

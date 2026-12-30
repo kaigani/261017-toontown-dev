@@ -105,7 +105,11 @@ struct Header {
     channels: u32,
 }
 
-fn header(bytes: &[u8]) -> Result<Header, DecodeError> {
+/// The header of a file of `total` bytes whose first bytes are `bytes` (the whole file when decoding; the head when
+/// probing, C81A-R1H-01): the data runs from the header's offset for its declared size, unless that size is the
+/// unknown marker or passes the file's end, where the file ends it.
+fn header(bytes: &[u8], total: u64) -> Result<Header, DecodeError> {
+    let total = usize::try_from(total).unwrap_or(usize::MAX);
     let short = || DecodeError::Failed("the AU header is incomplete".to_owned());
     let offset = be32(bytes, 4).ok_or_else(short)?;
     let size = be32(bytes, 8).ok_or_else(short)?;
@@ -113,25 +117,25 @@ fn header(bytes: &[u8]) -> Result<Header, DecodeError> {
     let rate = be32(bytes, 16).ok_or_else(short)?;
     let channels = be32(bytes, 20).ok_or_else(short)?;
     let offset = usize::try_from(offset).unwrap_or(usize::MAX);
-    if offset < 24 || offset > bytes.len() {
+    if offset < 24 || offset > total {
         return Err(DecodeError::Failed("the AU data offset is outside the file".to_owned()));
     }
     let encoding = Encoding::of(code)
         .ok_or_else(|| DecodeError::Unsupported(format!("AU encoding {code} is not one Toontown reads")))?;
     // A declared size past the file is not believed (the file ends the data); 0xFFFFFFFF means "unknown".
     let end = match usize::try_from(size) {
-        Ok(n) if size != u32::MAX => offset.saturating_add(n).min(bytes.len()),
-        _ => bytes.len(),
+        Ok(n) if size != u32::MAX => offset.saturating_add(n).min(total),
+        _ => total,
     };
     Ok(Header { offset, end, encoding, rate, channels })
 }
 
-/// The header alone (the probe).
+/// The header alone (the probe): `head` holds at least the header of a file of `file_size` bytes.
 ///
 /// # Errors
 /// As [`decode`].
-pub fn probe(bytes: &[u8]) -> Result<(super::Stream, u64), DecodeError> {
-    let h = header(bytes)?;
+pub fn probe(head: &[u8], file_size: u64) -> Result<(super::Stream, u64), DecodeError> {
+    let h = header(head, file_size)?;
     let stream = checked(Format::Au, h.channels, h.rate, Some(h.encoding.bit_depth()))?;
     let frame = h.encoding.bytes() * h.channels as usize;
     Ok((stream, ((h.end - h.offset) / frame) as u64))
@@ -142,7 +146,7 @@ pub fn probe(bytes: &[u8]) -> Result<(super::Stream, u64), DecodeError> {
 /// # Errors
 /// `sound.importFailed` for a damaged header, `sound.formatUnsupported` for an encoding or bound outside the engine's.
 pub fn decode(bytes: &[u8], sink: &mut dyn Sink) -> Result<Summary, DecodeError> {
-    let h = header(bytes)?;
+    let h = header(bytes, bytes.len() as u64)?;
     let stream = checked(Format::Au, h.channels, h.rate, Some(h.encoding.bit_depth()))?;
     let width = h.encoding.bytes();
     let frame = width * h.channels as usize;

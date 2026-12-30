@@ -502,6 +502,8 @@ pub(crate) fn sound_placement_set(cx: &mut Cx, p: SetParams) -> Result<Value, Co
     let (mut ps, i) = open_placement(cx, &p.placement_id, "/placementId")?;
     let rate = fps(cx.document()?);
     let old = span_of(&ps.list[i]);
+    // The placement is found again by its id after a move re-sorts the list (C81A-R1S-06).
+    let moving_id = id_of(&ps.list[i]);
     let loops = match p.loops {
         Some(v) => u32::try_from(v).ok().filter(|l| (1..=MAX_LOOPS).contains(l)).ok_or_else(|| {
             out_of_range("/loops", format!("loops lie in 1-{MAX_LOOPS}"), json!({ "minimum": 1, "maximum": MAX_LOOPS }))
@@ -534,10 +536,7 @@ pub(crate) fn sound_placement_set(cx: &mut Cx, p: SetParams) -> Result<Value, Co
         let (list, _) = sm::place(others, moving, OnOverlap::Reject, rate, &mut supplier(Vec::new()))?;
         ps.list = list;
     }
-    let i = ps
-        .index_of(&id_of(&ps.list.get(i).cloned().unwrap_or_default()))
-        .or_else(|| ps.list.iter().position(|v| span_of(v).start == base.start))
-        .ok_or_else(|| sm::no_placement(&p.placement_id, "/placementId"))?;
+    let i = ps.index_of(&moving_id).ok_or_else(|| sm::no_placement(&p.placement_id, "/placementId"))?;
     let limit = before_next(&ps.list, i);
     let (span, _) = retime(&base, Span { in_point, out_point, loops, ..base }, p.stop_frame, limit, rate)?;
     set_span(&mut ps.list[i], &span);

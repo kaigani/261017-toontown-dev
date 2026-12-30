@@ -168,16 +168,27 @@ fn frame_samples(f: u32, fps: f64) -> (u64, u64) {
     ((f64::from(f - 1) / fps * r).floor() as u64, (f64::from(f) / fps * r).floor() as u64)
 }
 
+/// Blocks rendered or read between two looks at the call's budget and its caller's cancellation (G-31).
+const CHECK_EVERY: u64 = 64;
+
 /// Statistics of consecutive sample ranges of a mix, rendered in blocks: `(mix, left, right)` per range.
-fn mix_stats(mix: &Mix, ranges: &[(u64, u64)]) -> Vec<(Stats, Stats, Stats)> {
+///
+/// # Errors
+/// `command.timeout` when the call's budget passes or its caller cancels it (it runs off the document thread).
+fn mix_stats(mix: &Mix, ranges: &[(u64, u64)]) -> Result<Vec<(Stats, Stats, Stats)>, CommandError> {
     let mut out = Vec::with_capacity(ranges.len());
-    let (Some(first), Some(last)) = (ranges.first(), ranges.last()) else { return out };
+    let (Some(first), Some(last)) = (ranges.first(), ranges.last()) else { return Ok(out) };
     let (from, to) = (first.0, last.1);
     let mut buf = vec![0.0_f32; 2 * BLOCK];
     let mut at = from;
     let mut current = (Stats::default(), Stats::default(), Stats::default());
     let mut r = 0;
+    let mut blocks = 0_u64;
     while at < to && r < ranges.len() {
+        blocks += 1;
+        if blocks.is_multiple_of(CHECK_EVERY) {
+            super::render::observe_cancel()?;
+        }
         let n = usize::try_from((to - at).min(BLOCK as u64)).unwrap_or(BLOCK);
         let block = &mut buf[..2 * n];
         render_raw(mix, at, block);
@@ -201,29 +212,43 @@ fn mix_stats(mix: &Mix, ranges: &[(u64, u64)]) -> Vec<(Stats, Stats, Stats)> {
     while out.len() < ranges.len() {
         out.push(std::mem::take(&mut current));
     }
-    out
+    Ok(out)
 }
 
+/// Source frames read at once (a bucket of an hour is read in pieces, never whole).
+const READ_FRAMES: u64 = 65_536;
+
 /// Statistics of source frame ranges of a decoded sound.
-fn source_stats(src: &dyn Source, ranges: &[(u64, u64)]) -> Vec<(Stats, Stats, Stats)> {
+///
+/// # Errors
+/// As [`mix_stats`].
+fn source_stats(src: &dyn Source, ranges: &[(u64, u64)]) -> Result<Vec<(Stats, Stats, Stats)>, CommandError> {
     let c = usize::from(src.channels().max(1));
     let mut buf = Vec::new();
-    ranges
-        .iter()
-        .map(|&(a, b)| {
-            let n = usize::try_from(b.saturating_sub(a)).unwrap_or(0);
+    let mut reads = 0_u64;
+    let mut out = Vec::with_capacity(ranges.len());
+    for &(a, b) in ranges {
+        let mut st = (Stats::default(), Stats::default(), Stats::default());
+        let mut at = a;
+        while at < b {
+            reads += 1;
+            if reads.is_multiple_of(CHECK_EVERY) {
+                super::render::observe_cancel()?;
+            }
+            let n = usize::try_from((b - at).min(READ_FRAMES)).unwrap_or(0);
             buf.resize(n * c, 0.0);
-            src.read(i64::try_from(a).unwrap_or(i64::MAX), &mut buf);
-            let mut st = (Stats::default(), Stats::default(), Stats::default());
+            src.read(i64::try_from(at).unwrap_or(i64::MAX), &mut buf);
             for frame in buf.chunks_exact(c) {
                 let (l, r) = (frame[0], *frame.get(1).unwrap_or(&frame[0]));
                 st.0.add(if c == 2 { (l + r) * 0.5 } else { l });
                 st.1.add(l);
                 st.2.add(r);
             }
-            st
-        })
-        .collect()
+            at += n as u64;
+        }
+        out.push(st);
+    }
+    Ok(out)
 }
 
 /// One record's level members.
@@ -329,6 +354,12 @@ fn too_many(records: usize, per: usize, first: u32) -> CommandError {
     agent_only = "07 §15.3: the agent's substitute for listening; a person sees the waveforms in the Timeline and the sound element editor",
 )]
 pub(crate) fn sound_waveform_get(cx: &mut Cx, p: WaveformParams) -> Result<Value, CommandError> {
+    // Design note 2 §5, G-31: the numbers are computed off the document thread, on a copy of the session, within the
+    // call's budget (C81A-R1S-07).
+    cx.read_off(move |cx| waveform(cx, &p))
+}
+
+fn waveform(cx: &mut Cx, p: &WaveformParams) -> Result<Value, CommandError> {
     let per = usize::try_from(p.buckets_per_frame).ok().filter(|n| (1..=32).contains(n)).ok_or_else(|| {
         sm::out_of_range("/bucketsPerFrame", "bucketsPerFrame lies in 1-32", json!({ "minimum": 1, "maximum": 32 }))
     })?;
@@ -376,7 +407,7 @@ pub(crate) fn sound_waveform_get(cx: &mut Cx, p: WaveformParams) -> Result<Value
                     (a.min(total), z.min(total))
                 })
                 .collect();
-            let stats = source_stats(src.as_ref(), &ranges);
+            let stats = source_stats(src.as_ref(), &ranges)?;
             let frames: Vec<Value> = (u64::from(first)..=last)
                 .zip(&stats)
                 .map(|(b, st)| {
@@ -413,7 +444,7 @@ pub(crate) fn sound_waveform_get(cx: &mut Cx, p: WaveformParams) -> Result<Value
                     keys.push((f, k));
                 }
             }
-            let stats = mix_stats(&mix, &ranges);
+            let stats = mix_stats(&mix, &ranges)?;
             let frames: Vec<Value> = keys
                 .iter()
                 .zip(&stats)
@@ -488,6 +519,11 @@ pub(crate) struct SilenceResult {
     agent_only = "07 §15.3: an agent finds pauses and speech by number; a person sees them in the waveforms",
 )]
 pub(crate) fn sound_silence_list(cx: &mut Cx, p: SilenceParams) -> Result<SilenceResult, CommandError> {
+    // As `sound.waveform.get`: off the document thread (C81A-R1S-07).
+    cx.read_off(move |cx| silences(cx, &p))
+}
+
+fn silences(cx: &mut Cx, p: &SilenceParams) -> Result<SilenceResult, CommandError> {
     if !(p.threshold_db.is_finite() && (-120.0..=0.0).contains(&p.threshold_db)) {
         return Err(sm::out_of_range(
             "/thresholdDb",
@@ -522,7 +558,7 @@ pub(crate) fn sound_silence_list(cx: &mut Cx, p: SilenceParams) -> Result<Silenc
             let n = (total as f64 / w).ceil() as u64;
             let ranges: Vec<(u64, u64)> =
                 (0..n).map(|i| (((i as f64) * w) as u64, ((((i + 1) as f64) * w) as u64).min(total))).collect();
-            let st = source_stats(src.as_ref(), &ranges);
+            let st = source_stats(src.as_ref(), &ranges)?;
             (st.iter().map(|s| s.0.rms_db()).collect(), 0.0, total as f64 / sr)
         }
         Target::Mix(mix, a, b) => {
@@ -543,7 +579,7 @@ pub(crate) fn sound_silence_list(cx: &mut Cx, p: SilenceParams) -> Result<Silenc
             let w = (r * WINDOW_SECONDS) as u64;
             let ranges: Vec<(u64, u64)> =
                 (s0..s1).step_by(usize::try_from(w).unwrap_or(480)).map(|a| (a, (a + w).min(s1))).collect();
-            let st = mix_stats(mix, &ranges);
+            let st = mix_stats(mix, &ranges)?;
             (st.iter().map(|s| s.0.rms_db()).collect(), start, end)
         }
     };

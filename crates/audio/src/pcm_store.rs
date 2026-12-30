@@ -7,7 +7,7 @@
 //! never a sound of the open project. A missing or damaged file is rebuilt from the package's bytes.
 
 use std::collections::{BTreeSet, HashMap};
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -100,6 +100,10 @@ impl BlockCache {
 pub struct PcmCache {
     dir: PathBuf,
     blocks: Arc<BlockCache>,
+    /// The sounds the folder's bound never removes (the open project's, and each one just written), shared by clones.
+    kept: Arc<Mutex<BTreeSet<String>>>,
+    /// The folder's bound in bytes, shared by clones: [`FOLDER_BYTES`] unless a test sets a smaller one.
+    bound: Arc<AtomicU64>,
 }
 
 static NEXT_FILE: AtomicU64 = AtomicU64::new(1);
@@ -108,7 +112,35 @@ impl PcmCache {
     /// The cache in `dir` (created when the first file is written).
     #[must_use]
     pub fn new(dir: PathBuf) -> Self {
-        Self { dir, blocks: Arc::new(BlockCache::new(BLOCK_CACHE_BYTES)) }
+        Self {
+            dir,
+            blocks: Arc::new(BlockCache::new(BLOCK_CACHE_BYTES)),
+            kept: Arc::new(Mutex::new(BTreeSet::new())),
+            bound: Arc::new(AtomicU64::new(FOLDER_BYTES)),
+        }
+    }
+
+    /// From now on the folder's bound keeps exactly these sounds (a project was opened: its sounds).
+    pub fn keep_only(&self, sha256s: BTreeSet<String>) {
+        *lock(&self.kept) = sha256s;
+    }
+
+    /// The folder's bound also keeps this sound (one just written, or imported into the open project).
+    pub fn keep(&self, sha256: &str) {
+        lock(&self.kept).insert(sha256.to_owned());
+    }
+
+    /// Applies the folder's bound (H-2: 4 GiB): the least recently used files go first, never a kept sound. Called after
+    /// each cache write and when a project opens (C81A-R1S-03). Answers the bytes removed.
+    pub fn bound_folder(&self) -> u64 {
+        let kept = lock(&self.kept).clone();
+        self.prune(&kept, self.bound.load(Ordering::Relaxed))
+    }
+
+    /// Sets the folder's bound of this cache and its clones (a test of the bound with small files).
+    #[cfg(feature = "test-hooks")]
+    pub fn set_bound(&self, bytes: u64) {
+        self.bound.store(bytes, Ordering::Relaxed);
     }
 
     /// The folder.
@@ -130,22 +162,7 @@ impl PcmCache {
     /// The cached decode of the source with this SHA-256; `None` when there is none or it is damaged.
     #[must_use]
     pub fn open(&self, sha256: &str) -> Option<Arc<CachedPcm>> {
-        let path = self.path(sha256);
-        let mut file = File::open(&path).ok()?;
-        let mut head = [0_u8; HEADER as usize];
-        file.read_exact(&mut head).ok()?;
-        if head.get(..8)? != MAGIC || head.get(32..64)? != hex(sha256)?.as_slice() {
-            return None;
-        }
-        let word = |a: usize| head.get(a..a + 4).and_then(|b| b.try_into().ok()).map(u32::from_le_bytes);
-        let channels = u16::try_from(word(8)?).ok().filter(|c| (1..=2).contains(c))?;
-        let rate = word(12)?;
-        let frames = u64::from_le_bytes(head.get(16..24)?.try_into().ok()?);
-        let repaired = head.get(24).is_some_and(|f| f & 1 != 0);
-        let len = file.metadata().ok()?.len();
-        if frames == 0 || len != HEADER + frames.checked_mul(u64::from(channels) * 4)? {
-            return None;
-        }
+        let (file, Header { channels, rate, frames, repaired }) = checked_file(&self.path(sha256), &hex(sha256)?)?;
         // Touch the file so the folder's bound removes the least recently used first.
         let _ = file.set_modified(std::time::SystemTime::now());
         Some(Arc::new(CachedPcm {
@@ -166,8 +183,8 @@ impl PcmCache {
     /// The folder or the file cannot be created.
     pub fn writer(&self, sha256: &str) -> std::io::Result<PcmWriter> {
         std::fs::create_dir_all(&self.dir)?;
-        let tmp = self.dir.join(format!("{sha256}.{}.tmp", NEXT_FILE.fetch_add(1, Ordering::Relaxed)));
-        let file = BufWriter::with_capacity(1 << 20, File::create(&tmp)?);
+        let (tmp, file) = create_temp(&self.dir, sha256)?;
+        let file = BufWriter::with_capacity(1 << 20, file);
         Ok(PcmWriter {
             file: Some(file),
             tmp,
@@ -197,9 +214,17 @@ impl PcmCache {
     /// The file cannot be written.
     pub fn put_peaks(&self, sha256: &str, peaks: &crate::peaks::Peaks) -> std::io::Result<()> {
         std::fs::create_dir_all(&self.dir)?;
-        let tmp = self.dir.join(format!("{sha256}.{}.pk.tmp", NEXT_FILE.fetch_add(1, Ordering::Relaxed)));
-        std::fs::write(&tmp, peaks.to_bytes(sha256))?;
-        std::fs::rename(&tmp, self.peaks_path(sha256))
+        let (tmp, mut file) = create_temp(&self.dir, &format!("{sha256}.pk"))?;
+        let written = file.write_all(&peaks.to_bytes(sha256)).and_then(|()| file.sync_all());
+        drop(file);
+        if let Err(e) = written {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
+        }
+        let path = self.peaks_path(sha256);
+        install(&tmp, &path, || {
+            std::fs::read(&path).ok().and_then(|b| crate::peaks::Peaks::from_bytes(&b, sha256)).is_some()
+        })
     }
 
     /// Removes the oldest files until the folder holds at most `bound` bytes, never one whose SHA-256 is in `keep`.
@@ -232,6 +257,64 @@ impl PcmCache {
             }
         }
         removed
+    }
+}
+
+/// What a cache file's header says.
+struct Header {
+    channels: u16,
+    rate: u32,
+    frames: u64,
+    repaired: bool,
+}
+
+/// The cache file at `path` opened and checked: the magic, the source's SHA-256 (`sha`, 32 bytes), a channel count of
+/// 1 or 2, a frame count above 0 and a length that holds exactly those frames.
+fn checked_file(path: &Path, sha: &[u8]) -> Option<(File, Header)> {
+    let mut file = File::open(path).ok()?;
+    let mut head = [0_u8; HEADER as usize];
+    file.read_exact(&mut head).ok()?;
+    if head.get(..8)? != MAGIC || head.get(32..64)? != sha {
+        return None;
+    }
+    let word = |a: usize| head.get(a..a + 4).and_then(|b| b.try_into().ok()).map(u32::from_le_bytes);
+    let channels = u16::try_from(word(8)?).ok().filter(|c| (1..=2).contains(c))?;
+    let rate = word(12)?;
+    let frames = u64::from_le_bytes(head.get(16..24)?.try_into().ok()?);
+    let repaired = head.get(24).is_some_and(|f| f & 1 != 0);
+    let len = file.metadata().ok()?.len();
+    if frames == 0 || len != HEADER + frames.checked_mul(u64::from(channels) * 4)? {
+        return None;
+    }
+    Some((file, Header { channels, rate, frames, repaired }))
+}
+
+/// A new temporary file of this process in `dir`, named `<stem>.<process id>.<counter>.tmp` and created exclusively, so
+/// two processes or two writers never share one (C81A-R1S-02).
+fn create_temp(dir: &Path, stem: &str) -> std::io::Result<(PathBuf, File)> {
+    let pid = std::process::id();
+    let mut tries = 0;
+    loop {
+        let tmp = dir.join(format!("{stem}.{pid}.{}.tmp", NEXT_FILE.fetch_add(1, Ordering::Relaxed)));
+        match OpenOptions::new().read(true).write(true).create_new(true).open(&tmp) {
+            Ok(file) => return Ok((tmp, file)),
+            // A file of an earlier process that had this id: take the next name.
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && tries < 64 => tries += 1,
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// Moves a finished temporary file into place. When the move fails but the file in place verifies (another process
+/// installed the same sound first, and it is open or being replaced), the work is done: the temporary file goes and the
+/// install succeeds.
+fn install(tmp: &Path, path: &Path, verifies: impl Fn() -> bool) -> std::io::Result<()> {
+    match std::fs::rename(tmp, path) {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            let _ = std::fs::remove_file(tmp);
+            if verifies() { Ok(()) } else { Err(e) }
+        }
     }
 }
 
@@ -291,7 +374,7 @@ impl PcmWriter {
         file.write_all(&self.header())?;
         file.sync_all()?;
         drop(file);
-        std::fs::rename(&self.tmp, &self.path)
+        install(&self.tmp, &self.path, || checked_file(&self.path, &self.sha).is_some())
     }
 }
 

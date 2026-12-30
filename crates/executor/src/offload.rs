@@ -32,7 +32,7 @@ use tt_vector::work::CancelState;
 type Asks = fn(&Value) -> bool;
 
 /// The commands whose pictures are made off the document thread.
-const COMMANDS: [(&str, Asks); 18] = [
+const COMMANDS: [(&str, Asks); 20] = [
     ("render.frame.run", |_| true),
     ("inspect.contactSheet.render", |_| true),
     ("draw.drawing.render", |_| true),
@@ -56,6 +56,9 @@ const COMMANDS: [(&str, Asks); 18] = [
     ("fx.preset.get", |p| p.get("includeThumbnail") == Some(&Value::Bool(true))),
     // The kept picture's PNG.
     ("fx.preview.frame.get", |_| true),
+    // A sound's numbers: every sample of the range is read or mixed (M8 design note 2 §5; C81A-R1S-07).
+    ("sound.waveform.get", |_| true),
+    ("sound.silence.list", |_| true),
 ];
 
 fn includes(params: &Value, what: &str) -> bool {

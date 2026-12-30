@@ -166,6 +166,13 @@ impl Engine {
         st.open
     }
 
+    /// Whether the program of `key` has sounded to its end: rendered to its last sample, and the device has played
+    /// everything queued (so ending it now cuts nothing).
+    fn done(&self, key: Key) -> bool {
+        let st = self.lock();
+        st.program.as_ref().is_some_and(|p| p.key == key && p.ended && st.out.position() >= st.queued)
+    }
+
     /// What plays now: its key, whether it ended, and what it was built from.
     fn playing(&self) -> Option<(Key, bool, u64)> {
         self.lock().program.as_ref().map(|p| (p.key, p.ended, p.built))
@@ -606,7 +613,15 @@ fn wanted_key(s: &Session) -> Option<Key> {
 /// change not made by playback).
 pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
     let Some(engine) = s.audio.engine.clone() else { return };
-    let want = wanted_key(s);
+    let mut want = wanted_key(s);
+    // A one-shot is over once it has sounded to its end, or at once when there is no device to sound it on: the
+    // session forgets it, so scrubbing and later calls see nothing playing (C81A-R1S-05). A looping one never ends.
+    if let Some(k @ Key::OneShot(_)) = want
+        && (engine.done(k) || (engine.playing().is_none_or(|(key, _, _)| key != k) && !engine.ensure_open(false)))
+    {
+        s.audio.oneshot = None;
+        want = None;
+    }
     let now = engine.playing();
     match (want, now) {
         (None, None) => {}

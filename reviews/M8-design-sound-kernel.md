@@ -135,3 +135,15 @@ Every gesture of 07 §6.2, §7.2-§7.4 and §9 sends one of the commands above; 
   `.set` on the same change give the same document; `sound.range.delete` / `cell.range.remove` style edits where they meet.
 - SI-219's reviewer and builder tests that pin the refusal are found by the search rule and named in the handoff
   before the refusal changes.
+
+## 11. As built (readings, for review; numbered as note 1's)
+
+- **A commit after the element was deleted** (§4): `sound.editor.close {commit: true}` answers `sound.notSoundElement`
+  and the editor **stays open**, not closed as §4 first said: a refused call changes nothing (E-29 rolls the session
+  back with the document), so the refusal cannot also close it. `sound.editor.close {commit: false}` closes it; the
+  window's editor offers Cancel for it (C8.1b). Round 1's static review observed the difference (case 9); this is
+  the reading kept.
+- **What an agent reads** (§5) runs off the document thread on a copy of the session, within the call's budget
+  (`sound.waveform.get`, `sound.silence.list`; C81A-R1S-07).
+- **`sound.placement.set` with `startFrame`** finds the placement by its id after the move re-sorts the element's
+  list (C81A-R1S-06), so a move past another placement is accepted as `sound.placement.move` accepts it.

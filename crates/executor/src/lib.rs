@@ -473,6 +473,33 @@ impl ExecutorHandle {
         });
     }
 
+    /// Sets the per-user sound cache's folder bound (H-2's 4 GiB in the product) and answers the cache's folder: the
+    /// bound's test with small files (C81A-R1S-03).
+    pub fn set_pcm_folder_bound(&self, bytes: u64) -> Option<std::path::PathBuf> {
+        Poster(self.tx.clone())
+            .run(self.config.budget, move |core| {
+                let cache = core.session()?.audio.cache.clone()?;
+                cache.set_bound(bytes);
+                Some(cache.dir().to_path_buf())
+            })
+            .ok()
+            .flatten()
+    }
+
+    /// How many sound files were prepared by their handler on the document thread since the process started.
+    #[must_use]
+    pub fn sounds_prepared_on_document_thread(&self) -> u64 {
+        commands::sound_asset::PREPARED_HERE.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Holds the document thread until `release` receives or is dropped (at most a minute): a test lines calls up
+    /// behind it.
+    pub fn hold_document(&self, release: std::sync::mpsc::Receiver<()>) {
+        let _ = self.tx.send(Request::Run(Box::new(move |_core| {
+            let _ = release.recv_timeout(Duration::from_secs(60));
+        })));
+    }
+
     /// The names of the open project's binary entries, sorted (ruling G-16 items 2 and 8: a refusal's snapshot sees
     /// the store); empty without a project.
     ///
@@ -986,7 +1013,8 @@ impl ExecutorHandle {
     /// Reads and decodes the file of a sound import on this thread (as [`Self::prepare_import`] does for palettes), when
     /// its path is one the caller may read. Answers the prepared file's number, or `None` when the handler is to read it.
     fn prepare_sound(&self, inv: &Invocation) -> Option<u64> {
-        if !commands::sound_asset::PREPARED_COMMANDS.contains(&inv.command.as_str()) || inv.options.dry_run {
+        // A dry run reports the file's numbers too, so it is prepared here alike (C81A-R1S-01).
+        if !commands::sound_asset::PREPARED_COMMANDS.contains(&inv.command.as_str()) {
             return None;
         }
         let given = inv.params.get("path")?.as_str()?.to_owned();

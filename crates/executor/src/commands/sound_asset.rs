@@ -81,6 +81,9 @@ pub(crate) fn decode_bytes(bytes: Arc<[u8]>, sha256: &str, cache: &PcmCache) -> 
     let peaks = peaks.finish();
     cache.put_peaks(sha256, &peaks).map_err(io)?;
     let source = cache.open(sha256).ok_or_else(|| DecodeError::Failed("the cached sound could not be read".into()))?;
+    // The folder's bound after each write, never removing what was just written (C81A-R1S-03).
+    cache.keep(sha256);
+    cache.bound_folder();
     Ok(Loaded { source })
 }
 
@@ -166,8 +169,11 @@ pub(crate) fn prepare(path: &Path, cache: &PcmCache) -> Result<SoundFile, Comman
 type PreparedEntry = (u64, PathBuf, Result<SoundFile, CommandError>);
 
 /// Sound files prepared on the caller's thread before the import reaches the document thread, each belonging to the call
-/// that prepared it, by number (ruling G-13 item 4). A handler that finds none prepares the file itself, with the same
-/// result. Nothing in an entry depends on the document.
+/// that prepared it, by number (ruling G-13 item 4). An entry stays until its own call takes it or returns (then it is
+/// discarded): none is dropped for its size or for later callers, so a call made through the handle never reads or
+/// decodes its file on the document thread (C81A-R1S-01). The entries are as many as the callers waiting, and each
+/// holds what its caller had already read. Only a call made without a preparation (a step of a batch, a call without
+/// a handle) prepares the file in its handler. Nothing in an entry depends on the document.
 #[derive(Debug, Default)]
 pub struct PreparedSounds {
     entries: std::sync::Mutex<Vec<PreparedEntry>>,
@@ -175,29 +181,11 @@ pub struct PreparedSounds {
     running: std::sync::Mutex<Option<u64>>,
 }
 
-/// Most prepared files kept at once.
-const PREPARED_KEPT: usize = 8;
-/// Most file bytes kept at once (the bytes are staged as the package entry); a larger file is prepared by its handler.
-const PREPARED_BYTES: u64 = 512 << 20;
-
-fn held_bytes(p: &Result<SoundFile, CommandError>) -> u64 {
-    p.as_ref().map_or(0, |f| f.bytes.len() as u64)
-}
-
 impl PreparedSounds {
     /// Keeps a prepared file; answers its number.
     pub(crate) fn put(&self, path: PathBuf, prepared: Result<SoundFile, CommandError>) -> u64 {
         let id = self.next.fetch_add(1, Ordering::Relaxed);
-        let size = held_bytes(&prepared);
-        if size > PREPARED_BYTES {
-            return id;
-        }
-        let mut all = self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let held = |all: &Vec<PreparedEntry>| all.iter().map(|(_, _, p)| held_bytes(p)).sum::<u64>();
-        while !all.is_empty() && (all.len() >= PREPARED_KEPT || held(&all).saturating_add(size) > PREPARED_BYTES) {
-            drop(all.remove(0));
-        }
-        all.push((id, path, prepared));
+        self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push((id, path, prepared));
         id
     }
 
@@ -234,9 +222,18 @@ pub(crate) const PREPARED_COMMANDS: &[&str] = &["sound.import", "sound.asset.imp
 fn take_or_prepare(cx: &Cx, path: &Path) -> Result<SoundFile, CommandError> {
     match cx.session().sounds.take(path) {
         Some(done) => done,
-        None => prepare(path, &cache_of(cx.session())),
+        None => {
+            #[cfg(feature = "test-hooks")]
+            PREPARED_HERE.fetch_add(1, Ordering::Relaxed);
+            prepare(path, &cache_of(cx.session()))
+        }
     }
 }
+
+/// How many sound files were prepared by their handler (on the document thread), for the test that a call made through
+/// the handle never does (C81A-R1S-01).
+#[cfg(feature = "test-hooks")]
+pub static PREPARED_HERE: AtomicU64 = AtomicU64::new(0);
 
 // ----- assets in the document ----------------------------------------------------------------------------------------------
 
@@ -963,6 +960,10 @@ pub(crate) fn project_opened(s: &mut Session) {
     let sounds: Vec<tt_model::entities::asset::Asset> =
         p.doc.project().assets().iter().filter(|x| *x.kind() == AssetKind::Sound).cloned().collect();
     let cache = cache_of(s);
+    // The folder's bound keeps the open project's sounds and applies at once, off the document thread (C81A-R1S-03).
+    cache.keep_only(sounds.iter().map(|x| x.sha256().clone()).collect());
+    let pruning = cache.clone();
+    let _ = std::thread::Builder::new().name("tt-pcm-bound".into()).spawn(move || pruning.bound_folder());
     let mut events = Vec::new();
     let mut to_build = Vec::new();
     for asset in sounds {
@@ -1132,4 +1133,29 @@ pub(crate) struct WaveformReady {
 )]
 pub(crate) fn sound_waveform_ready(_cx: &mut Cx, _p: NoParams) -> Result<WaveformReady, CommandError> {
     Err(event_not_invocable("sound.waveform.ready"))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, reason = "test")]
+
+    use super::*;
+
+    /// C81A-R1S-01: a call's preparation is kept however many other callers prepared files since; it goes only when its
+    /// own call takes or discards it.
+    #[test]
+    fn a_preparation_stays_until_its_own_call_takes_it() {
+        let prepared = PreparedSounds::default();
+        let refusal = || Err(CommandError::new("sound.importFailed", "a stand-in preparation"));
+        let first = prepared.put(PathBuf::from("first.wav"), refusal());
+        let others: Vec<u64> = (0..20).map(|i| prepared.put(PathBuf::from(format!("{i}.wav")), refusal())).collect();
+        prepared.select(Some(first));
+        assert!(prepared.take(Path::new("first.wav")).is_some(), "the first call's preparation was kept");
+        assert!(prepared.take(Path::new("first.wav")).is_none(), "taken once");
+        prepared.select(None);
+        for id in others {
+            prepared.discard(id);
+        }
+        assert!(prepared.entries.lock().unwrap().is_empty());
+    }
 }
