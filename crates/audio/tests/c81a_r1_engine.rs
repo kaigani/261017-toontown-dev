@@ -135,7 +135,7 @@ fn peaks_every_bucket_and_short_tail() {
     let peaks = builder.finish();
     for (i, bucket) in peaks.buckets.iter().enumerate() {
         let values: Vec<f32> =
-            samples.chunks_exact(2).skip(i / 2 * 256).take(256).map(|s| s[i % 2] as f32 / 32768.0).collect();
+            samples.as_chunks::<2>().0.iter().skip(i / 2 * 256).take(256).map(|s| s[i % 2] as f32 / 32768.0).collect();
         assert_eq!(bucket.frames as usize, values.len());
         assert_eq!(bucket.min, values.iter().copied().fold(f32::INFINITY, f32::min));
         assert_eq!(bucket.max, values.iter().copied().fold(f32::NEG_INFINITY, f32::max));
