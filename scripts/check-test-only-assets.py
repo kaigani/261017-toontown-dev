@@ -6,7 +6,7 @@ Usage:
   python scripts/check-test-only-assets.py --bundle PATH   also scan a built product (file or directory) for them
 
 The manifest `tests/fixtures/test-only-assets.json` lists every test-only asset with its licence file and SHA-256.
-Repository check: every font file tracked by git is listed; every listed asset exists with its hash, lies under
+Repository check: every font file tracked by git, and every sound file under `tests/fixtures/`, is listed; every listed asset exists with its hash, lies under
 `tests/fixtures/` and has its licence file beside it; no product source (crates/*/src, bins, desktop/src,
 desktop/src-tauri) names an asset's file name. Bundle check: no file of the product contains a 64-byte sample of any
 listed asset. Exit status 0 when every check passes, 1 otherwise. Standard library only.
@@ -20,6 +20,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "tests" / "fixtures" / "test-only-assets.json"
 FONT_SUFFIXES = (".ttf", ".otf", ".ttc", ".woff", ".woff2")
+# Sound files from elsewhere (M8 H-11); the evidence folders hold sounds the tests wrote, so only fixtures are checked.
+AUDIO_SUFFIXES = (".mp3", ".m4a", ".ogg", ".oga", ".opus", ".wav", ".aif", ".aiff", ".aifc", ".flac", ".au", ".snd")
 SOURCE_SUFFIXES = (".rs", ".ts", ".tsx", ".js", ".mjs", ".json", ".toml", ".html", ".css")
 
 
@@ -43,6 +45,8 @@ def main(argv: list[str]) -> int:
     for f in files:
         if f.lower().endswith(FONT_SUFFIXES) and f not in listed:
             failures.append(f"font file not in the test-only manifest: {f}")
+        if f.startswith("tests/fixtures/") and f.lower().endswith(AUDIO_SUFFIXES) and f not in listed:
+            failures.append(f"sound file not in the test-only manifest: {f}")
     for a in assets:
         path = ROOT / a["path"]
         if not a["path"].startswith("tests/fixtures/"):

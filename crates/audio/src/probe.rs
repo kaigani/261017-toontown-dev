@@ -7,7 +7,6 @@ use std::sync::Arc;
 
 use symphonia::core::codecs::CODEC_TYPE_NULL;
 use symphonia::core::errors::Error as SymError;
-use symphonia::core::formats::FormatOptions;
 use symphonia::core::io::{MediaSourceStream, MediaSourceStreamOptions};
 use symphonia::core::meta::MetadataOptions;
 use symphonia::core::probe::Hint;
@@ -101,7 +100,7 @@ fn probe_symphonia(format: Format, head: Arc<[u8]>, file_size: u64) -> Result<Pr
     let mut hint = Hint::new();
     hint.with_extension(format.hint());
     let probed = symphonia::default::get_probe()
-        .format(&hint, mss, &FormatOptions::default(), &MetadataOptions::default())
+        .format(&hint, mss, &decode::format_options(), &MetadataOptions::default())
         .map_err(|e| match e {
             SymError::Unsupported(w) => DecodeError::Unsupported(format!("unsupported {} sound: {w}", format.name())),
             other => DecodeError::Failed(format!("the {} file could not be read: {other}", format.name())),
@@ -136,7 +135,8 @@ fn probe_symphonia(format: Format, head: Arc<[u8]>, file_size: u64) -> Result<Pr
             while bytes < SCAN_BYTES {
                 match reader.next_packet() {
                     Ok(p) if p.track_id() == track_id => {
-                        frames += p.dur;
+                        // What the decoder keeps of the packet (delay and padding trimmed).
+                        frames += p.dur.saturating_sub(u64::from(p.trim_start()) + u64::from(p.trim_end()));
                         bytes += p.data.len() as u64;
                     }
                     Ok(_) | Err(SymError::DecodeError(_)) => {}

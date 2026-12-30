@@ -369,6 +369,12 @@ fn extended_rate(b: &[u8]) -> Option<u32> {
     })
 }
 
+/// The demuxer's options: encoder delay and end padding trimmed (an MP3's LAME header, an Ogg stream's last granule
+/// position, an MP4 edit list), so the length is the one the file declares, not whole packets.
+pub(crate) fn format_options() -> FormatOptions {
+    FormatOptions { enable_gapless: true, ..FormatOptions::default() }
+}
+
 /// The decoder's part.
 fn decode_symphonia(format: Format, bytes: Arc<[u8]>, sink: &mut dyn Sink) -> Result<Summary, DecodeError> {
     header_bounds(&bytes, format)?;
@@ -381,7 +387,7 @@ fn decode_symphonia(format: Format, bytes: Arc<[u8]>, sink: &mut dyn Sink) -> Re
     let mut hint = Hint::new();
     hint.with_extension(format.hint());
     let probed = symphonia::default::get_probe()
-        .format(&hint, mss, &FormatOptions::default(), &MetadataOptions::default())
+        .format(&hint, mss, &format_options(), &MetadataOptions::default())
         .map_err(|e| match e {
             SymError::Unsupported(w) => DecodeError::Unsupported(format!("unsupported {} sound: {w}", format.name())),
             other => DecodeError::Failed(format!("the {} file could not be read: {other}", format.name())),

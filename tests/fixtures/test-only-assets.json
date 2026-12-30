@@ -8,6 +8,24 @@
       "source": "https://github.com/google/fonts/raw/main/ofl/b612/B612-Regular.ttf (unmodified)",
       "sha256": "139dce659100a83bf95b48474696e448bee95631ef84fd3d0437ced2bf33cf73",
       "use": "same-font text-layout and Break Apart controls (C21-R1-11): crates/executor/tests/c24_text_layout.rs, crates/executor/tests/c24_symmetry.rs"
+    },
+    {
+      "path": "tests/fixtures/audio/cc0-hesternal.mp3",
+      "licence": "CC0-1.0",
+      "licenceFile": "CC0-1.0.txt",
+      "source": "https://commons.wikimedia.org/wiki/File:En-us-hesternal.mp3 (file https://upload.wikimedia.org/wikipedia/commons/3/35/En-us-hesternal.mp3, unmodified; Commons SHA-1 269b5437570217829a0b29f26481190373435415)",
+      "author": "Koavf (Wikimedia Commons user), own work, 2020-07-05",
+      "sha256": "89229e9b3e21d2a7fad407b10988ad8aa6c701a99c6a1c5802cd0b1b1fbd8976",
+      "use": "MP3 and Ogg Vorbis decode tests (M8 C8.1a, H-11): crates/audio/tests/c81a_licensed_clips.rs"
+    },
+    {
+      "path": "tests/fixtures/audio/cc0-karlstad.ogg",
+      "licence": "CC0-1.0",
+      "licenceFile": "CC0-1.0.txt",
+      "source": "https://commons.wikimedia.org/wiki/File:Sv-Karlstad.ogg (file https://upload.wikimedia.org/wikipedia/commons/b/b0/Sv-Karlstad.ogg, unmodified; Commons SHA-1 d661a2fe2aa8411d17f627dd9d895b0c12cc7224)",
+      "author": "LA2 (Wikimedia Commons user), own work, 2013-03-15",
+      "sha256": "2caba23657940bc72e12432df1806d1453f48164e0bb2fed2940a56f0e9e8d3a",
+      "use": "MP3 and Ogg Vorbis decode tests (M8 C8.1a, H-11): crates/audio/tests/c81a_licensed_clips.rs"
     }
   ]
 }

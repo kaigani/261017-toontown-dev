@@ -229,6 +229,11 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
 - **Disabled** elements (D11) are those switched off in the Exposure Sheet (`visibleInXsheet: false`); hidden ones are
   those not shown in the scene. Locked ones are heard; `sound.import` passes over a locked current sound element and
   places the sound on a new element.
-- **Not built in C8.1a:** MP3, M4A and Ogg decode tests (they wait for clips with a clear licence, §10); the device and
+- **Gapless lengths** (after the handoff, H-11): the demuxer trims encoder delay and end padding (`enable_gapless`), in
+  the decode and in the probe's packet count, so a sound's length is the one its file declares (an Ogg stream's last
+  granule position, an MP3's LAME header, an MP4 edit list), not whole packets. The CC0 Ogg clip showed the difference:
+  165,120 frames decoded against the 165,000 its last page declares. WAV, AIFF, AU and FLAC are unchanged.
+- **Not built in C8.1a:** the M4A decode test (no clip with a clear licence under 50 KB: Q7; MP3 and Ogg Vorbis are
+  tested on CC0 clips since H-11, `c81a_licensed_clips`); the device and
   its receipt (C8.1b); continuous scrubbing (the editor's, C8.1b); §3 item 6's timing of a 60-minute WAV and a 10-minute
   MP3 import and the job with progress it may call for: not measured in C8.1a (open in the handoff).
