@@ -122,9 +122,11 @@ describe('M0 diagnostics gating (C0.4)', () => {
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');
     // 12 until M5 C5.1b, which added the Timeline three-way check's four (timing_check.rs);
-    // 16 until M7 C7.1b, which added the layout check's four (layout_check.rs, ruling G-28 item 4).
+    // 16 until M7 C7.1b, which added the layout check's four (layout_check.rs, ruling G-28 item 4);
+    // 20 until M8 C8.1b, which added the sync receipt's click track and heard position (timing_sync, SI-281).
     expect(DIAGNOSTIC.filter((name) => name.startsWith('layout_check'))).toHaveLength(4);
-    expect(DIAGNOSTIC.length).toBe(20);
+    expect(DIAGNOSTIC).toContain('timing_sync');
+    expect(DIAGNOSTIC.length).toBe(21);
   });
 
   it(

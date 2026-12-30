@@ -22,8 +22,8 @@ mechanical:
    - `precheck`: the declared precheck returns it (checked: the code is reachable from the precheck); the row names a
      state in which it occurs and one in which it does not, which the sweep in
      crates/executor/tests/c41/availability.rs builds, or says why the state cannot be built;
-   - `asks-user`: one of the two refusals that keep the reference enabled (`project.pathRequired`,
-     `project.unsavedChanges`, 01 §3.5);
+   - `asks-user`: one of the three refusals that keep the reference enabled (`project.pathRequired`,
+     `project.unsavedChanges`, 01 §3.5; `sound.editorDirty`, ruling H-9);
    - `execution`: an outcome of doing the work that no state check can predict (a file system failure, an internal
      invariant, a cancelled job, a work budget reached during the work);
    - `deferred <checkpoint>`: a state refusal whose state needs a view or facility that does not exist yet; the owner
@@ -66,7 +66,7 @@ SRC = ROOT / "crates" / "executor" / "src"
 TABLE = ROOT / "docs" / "availability-inventory.md"
 REGISTRY = ROOT / "crates" / "registry" / "src" / "lib.rs"
 CLASSES = {"parameter", "precheck", "asks-user", "execution", "deferred", "unreachable"}
-ASKS_USER = {"project.pathRequired", "project.unsavedChanges"}
+ASKS_USER = {"project.pathRequired", "project.unsavedChanges", "sound.editorDirty"}
 KEYWORDS = {
     "if", "while", "for", "match", "return", "loop", "fn", "let", "in", "as", "move", "ref", "mut", "else", "where",
     "Some", "Ok", "Err", "None", "Box", "Vec", "String", "Arc", "Rc", "matches", "assert", "debug_assert", "format",

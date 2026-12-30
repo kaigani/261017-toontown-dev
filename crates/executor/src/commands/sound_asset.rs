@@ -511,6 +511,23 @@ pub(crate) struct ImportParams {
     allow_large: bool,
 }
 
+/// The name of the element an import makes, from the file's name (07 line 156): the file's stem with the characters an
+/// element name may not hold made `_`, at most 64 characters, and unique in the scene (`voice`, `voice-2`, ...). `None`
+/// when nothing usable is left: the element then gets the default sound name (`Sound-01`, ...).
+fn name_from_file(cx: &Cx, file_name: &str, scene: Option<&str>) -> Option<String> {
+    let stem =
+        Path::new(file_name).file_stem().map_or_else(|| file_name.to_owned(), |s| s.to_string_lossy().into_owned());
+    let cleaned: String =
+        stem.chars().map(|c| if c.is_control() || "\\/:*?<>\"|.".contains(c) { '_' } else { c }).collect();
+    let base: String = tt_model::name::normalize(&cleaned).chars().take(tt_anim::exposure::MAX_NAME_CHARS).collect();
+    let base = tt_model::name::normalize(&base);
+    tt_model::name::check(&tt_model::name::NameRule::for_type(ObjectType::Element), &base).ok()?;
+    let doc = cx.document().ok()?;
+    let scene = super::timing::scene_id(cx, scene).ok()?;
+    let taken = doc.scene(&scene).map(|sc| super::timing::scene_names(doc, sc)).unwrap_or_default();
+    tt_anim::exposure::plan_names(&base, "", "-", 2, &|n| taken.contains(n), 1, false).into_iter().next()
+}
+
 /// `sound.import`'s answer.
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -604,14 +621,18 @@ pub(crate) fn sound_import(cx: &mut Cx, p: ImportParams) -> Result<ImportResult,
     let element = match given {
         Some(e) => e,
         None => {
-            let name = p.new_element_name.clone().unwrap_or_else(|| {
-                Path::new(&file.name)
-                    .file_stem()
-                    .map_or_else(|| file.name.clone(), |s| s.to_string_lossy().into_owned())
-            });
-            let mut params = json!({ "type": "sound", "name": name });
-            if let (Some(s), Some(m)) = (&p.scene_id, params.as_object_mut()) {
-                m.insert("sceneId".into(), json!(s));
+            let name = match &p.new_element_name {
+                Some(n) => Some(n.clone()),
+                None => name_from_file(cx, &file.name, p.scene_id.as_deref()),
+            };
+            let mut params = json!({ "type": "sound" });
+            if let Some(m) = params.as_object_mut() {
+                if let Some(n) = name {
+                    m.insert("name".into(), json!(n));
+                }
+                if let Some(s) = &p.scene_id {
+                    m.insert("sceneId".into(), json!(s));
+                }
             }
             let create = serde_json::from_value(params).map_err(|e| internal(e.to_string()))?;
             let made = super::element::element_create(cx, create)?;

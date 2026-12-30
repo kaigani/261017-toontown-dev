@@ -3540,6 +3540,11 @@ most half a frame at the scene rate and at most 22 ms, p95 over 60 s of playback
 device, D-45) the capture output stands for the device and the test sets its position: each displayed frame is the one
 the position gives, and the blocks queued carry that frame's samples (`crates/executor/tests/c81a_sound_engine.rs`).
 The figure on a real device is C8.1b's receipt.
+**Reading (C8.1b), Force Frame Rate off with sound:** 09 line 170's frame-based playback shows the next frame once the
+sound has reached it (one frame a tick, never ahead of the sound; the range end once the sound has passed it), and the
+clock ticks every 5 ms while a run plays with sound; the sound is put back to the shown frame only when it is more than
+a frame outside that frame's span (a picture held up by a slow window). Without the sound (another rate, Sound
+Playback off, no device) frame-based playback steps once a frame period, as before.
 **Alternative:** a figure the user names in 07 §8.
 
 ## SI-282 — Bounds and setting names 07 leaves open (M8 C8.1a; interim)
@@ -3606,6 +3611,8 @@ not say what opening it on another element does while it holds edits.
 dirty one with `sound.editorDirty` carrying `needs_confirmation {reason: "sound.editorDirty"}`, so the window asks
 whether to commit or discard first (`sound.editor.close {commit}`). While open, the sound commands on that element
 read and edit the working copy, and `sound.editor.close {commit: true}` stages it as one Edit Sound step.
+`sound.editorDirty` is an asks-user refusal (ruling H-9, C8.1b): availability keeps every Edit Sound reference enabled
+and the handler refuses, so each one asks.
 **Alternative:** a second editor per element.
 
 ## SI-290 — One-shot playback and the picture's playback (M8 C8.1a; interim)

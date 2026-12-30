@@ -177,3 +177,34 @@ fn a_device_lost_while_playing_leaves_the_run_on_its_clock_told_once() {
     assert!(shown.is_empty(), "once per session: {shown:?}");
     ok(&h, "playback.stop", json!({}));
 }
+
+/// The first stream frame of scene frame `f` (23.976 fps) of a program begun at stream frame `LEAD`.
+fn heard_at(f: u32) -> u64 {
+    LEAD + (f64::from(f - 1) / 23.976 * 48_000.0).floor() as u64
+}
+
+#[test]
+fn frame_based_playback_with_sound_follows_the_heard_frame() {
+    // SI-281: Force Frame Rate off with sound shows a frame once it is heard, not on the clock thread's own time
+    // (whose phase against the device is arbitrary), so the picture is never ahead of the sound.
+    let (h, _f, _r, c) = with_sound();
+    ok(&h, "playback.forceRate.set", json!({ "enabled": false }));
+    ok(&h, "playback.start", json!({ "fromFrame": 1 }));
+    h.sound_feed_now();
+    std::thread::sleep(Duration::from_millis(250));
+    assert_eq!(frame_now(&h), 1, "the device stands still within its lead: so does the picture");
+    for f in 2..=6 {
+        c.set_position(heard_at(f) + 100);
+        h.sound_feed_now();
+        // No call while the clock moves the picture (a call between the device and the tick is a frame of drift).
+        std::thread::sleep(Duration::from_millis(80));
+        assert_eq!(frame_now(&h), u64::from(f), "frame {f} is heard");
+    }
+    std::thread::sleep(Duration::from_millis(250));
+    assert_eq!(frame_now(&h), 6, "the picture waits for the sound");
+    // The sound was never put back: the only cut is the start's, and it plays on from where it began.
+    assert_eq!(c.seen().flushes, vec![LEAD]);
+    assert_samples(&c, LEAD, 2_000, value, "frame 1 as begun");
+    assert_samples(&c, heard_at(6), 2_000, |k| value(heard_at(6) - LEAD + k), "frame 6 as begun");
+    ok(&h, "playback.stop", json!({}));
+}

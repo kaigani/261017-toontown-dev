@@ -23,8 +23,8 @@ with that refusal while the addressed element's plane is at or behind the camera
 - **precheck**: the declared precheck returns it. The states column names the state in which the refusal occurs and one
   in which it does not; `crates/executor/tests/c41/availability.rs` (`every_precheck_pair_refuses_and_passes_as_the_table_says`)
   builds both and checks availability against a dry run in each, or the column says why the state cannot be built.
-- **asks-user**: one of the two refusals that keep the reference enabled because the user is asked (`project.pathRequired`,
-  `project.unsavedChanges`; 01 §3.5).
+- **asks-user**: one of the three refusals that keep the reference enabled because the user is asked (`project.pathRequired`,
+  `project.unsavedChanges`; 01 §3.5; `sound.editorDirty`, ruling H-9: Commit, Discard or Cancel the editor's edits).
 - **execution**: an outcome of doing the work that no state check can predict (a file system failure, an internal
   invariant, a cancelled job, a work budget reached during the work, a refusal of a job after the call returned).
 - **deferred &lt;checkpoint&gt;**: a refusal whose state needs a view or a facility that does not exist yet; the owner is the
@@ -1675,7 +1675,7 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.editor.close` | `sound.outOfRange` | unreachable | the working copy is settled at every write (`Placements::write`), so the commit's settle finds it within the bounds |  |
 | `sound.editor.close` | `sound.overlap` | unreachable | the working copy is settled at every write (`Placements::write`), so the commit's settle finds no overlap |  |
 | `sound.editor.open` | `element.notFound` | parameter | the element the caller names does not exist |  |
-| `sound.editor.open` | `sound.editorDirty` | precheck | the editor holds edits of another sound element (SI-288) | refuse: sound-editor-dirty+second-sound {"elementId": "$sound2"} · pass: sound-editor-open+second-sound {"elementId": "$sound2"} |
+| `sound.editor.open` | `sound.editorDirty` | asks-user | the editor holds edits of another sound element: the window asks Commit, Discard or Cancel (SI-288; ruling H-9) |
 | `sound.editor.open` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
 | `sound.editor.open` | `sound.placementNotFound` | parameter | the placement the caller names is not one of the element's |  |
 | `sound.editor.state.set` | `sound.editorNotOpen` | precheck | the sound element editor is not open | refuse: element {"currentFrame": 12} · pass: sound-editor-open {"currentFrame": 12} |

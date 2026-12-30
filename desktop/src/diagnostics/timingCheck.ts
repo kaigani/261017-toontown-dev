@@ -20,6 +20,7 @@ import { LAYOUT as XS } from '../xsheet/geometry';
 import { EDGE_BAND } from '../xsheet/gesture';
 import { runSheetBudgets } from './sheetBudgets';
 import { runSoundEditorCases } from './soundEditorCheck';
+import { runSyncCheck } from './syncCheck';
 import { runTimelineBudgets } from './timelineBudgets';
 
 type Json = Record<string, unknown>;
@@ -650,7 +651,9 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
   if (plan.budgets) {
     // Plan §6.2's window budgets instead of the three-way rows.
     // `--only xsheet` with the budgets: the Exposure Sheet's (plan §11 of the C5.2 plan) instead of the Timeline's.
-    const measure = plan.only === 'xsheet' ? runSheetBudgets : runTimelineBudgets;
+    // `--only sync`: M8 C8.1b's sync receipt (SI-281, `syncCheck.ts`) on a workstation with an output device.
+    const measure =
+      plan.only === 'xsheet' ? runSheetBudgets : plan.only === 'sync' ? runSyncCheck : runTimelineBudgets;
     const budgets = await measure(host, plan.workDir).catch((e: unknown) => ({
       ok: false,
       error: e instanceof Error ? e.message : String(e),

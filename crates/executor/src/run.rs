@@ -2549,7 +2549,8 @@ impl Core {
         let before = observe(s);
         // The audio master clock (07 line 326): the device's position when the run plays with sound.
         let ms = crate::sound_engine::clock_ms(s, generation).unwrap_or(ms);
-        crate::commands::playback::on_tick(s, ms);
+        let heard = crate::sound_engine::run_heard(s, generation);
+        crate::commands::playback::on_tick(s, ms, heard);
         if !s.timeline.playback.playing
             && let Some(clock) = &s.timeline.playback.clock
         {

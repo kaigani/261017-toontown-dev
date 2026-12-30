@@ -86,6 +86,9 @@ FLOW_COMMANDS = {
     "colour.tintBlend.apply",
     # M7 C7.2b: the preset dialogs and questions (`effects_flows`).
     "fx.preset.create", "fx.preset.rename", "fx.preset.delete",
+    # M8 C8.1b: Edit Sound's question while the editor holds another element's edits (ruling H-9), and the editor's
+    # Discard changes (`sound_rows`).
+    "sound.editor.open", "sound.editor.close",
 }
 
 
@@ -1407,6 +1410,138 @@ def jobs_row(t: Flows) -> dict:
 
 # ----- sessions --------------------------------------------------------------------------------------------------------
 
+def sound_rows(t: Flows) -> list:
+    """M8 C8.1b: the sound element editor's two questions, each choice of each, through the real window.
+
+    - Edit Sound on another sound element while the editor holds edits (ruling H-9: `sound.editorDirty` asks): a real
+      secondary click on the other element's Timeline row, a real click on Edit Sound, then a real click on Commit,
+      Discard or Cancel, or a real Enter on the focused default (Cancel, D-49). Commit and Discard close the editor that
+      way and open it on the element asked for; Cancel sends nothing more and leaves the editor and its edits.
+    - The editor's Cancel with edits (design note 6): a real click on Cancel, then Keep Editing (nothing sent) or Discard
+      (`sound.editor.close {commit: false}`).
+    Two sounds imported from WAVs the script writes (silence; nothing is heard), the first placement moved in the
+    editor's copy."""
+    rows = []
+    cmd = t.cmd
+    # Two files, each import given the scene so it makes an element of its own (without one an import places into the
+    # current sound element). The fixture is saved between rows, so later rows' elements are "flow-voice-2" and so on.
+    voice_wav, music_wav = t.work / "flow-voice.wav", t.work / "flow-music.wav"
+
+    def write_wav(path, frames):
+        import struct
+        data = b"\x00\x00" * frames
+        head = b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 48_000, 96_000, 2, 16)
+        path.write_bytes(head + b"data" + struct.pack("<I", len(data)) + data)
+
+    async def setup(ctx):
+        await t.prepare_clean()
+        write_wav(voice_wav, 48_000)
+        write_wav(music_wav, 36_000)
+        scene = (await cmd("app.state.get", {}))["scene"]["id"]
+        a = await cmd("sound.import", {"path": str(voice_wav), "frame": 1, "sceneId": scene})
+        b = await cmd("sound.import", {"path": str(music_wav), "frame": 1, "sceneId": scene})
+        if a["elementId"] == b["elementId"]:
+            raise RuntimeError("the two imports made one element")
+        ctx["voice"], ctx["music"], ctx["p1"] = a["elementId"], b["elementId"], a["placementId"]
+        await cmd("window.panel.set", {"panelId": "timeline", "visible": True, "focus": True})
+        await cmd("sound.editor.open", {"elementId": ctx["voice"]})
+        await cmd("window.panel.set", {"panelId": "soundEditor", "visible": True})
+        await cmd("sound.placement.move", {"placementId": ctx["p1"], "startFrame": 5})
+        if not await t.wait_for(f"timeline.row.{ctx['music']}"):
+            raise RuntimeError("the Timeline does not show the second sound's row")
+        await asyncio.sleep(0.6)
+
+    async def state(ctx):
+        ed = await cmd("sound.editor.state.get", {})
+        p = await cmd("sound.placement.get", {"placementId": ctx["p1"]})
+        return {"open": ed.get("open"), "element": ed.get("elementId"), "dirty": ed.get("dirty"), "start": p.get("startFrame")}
+
+    async def cleanup():
+        with contextlib.suppress(Exception):
+            await cmd("sound.editor.close", {"commit": False})
+        with contextlib.suppress(Exception):
+            await cmd("project.close", {"onUnsaved": "discard"})
+
+    def right_click_at(x, y):
+        h = d39.front()
+        origin = d39.wintypes.POINT(0, 0)
+        d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+        dpr = t.cdp.js("window.devicePixelRatio || 1")
+        d39.right_click_screen(origin.x + x * dpr, origin.y + y * dpr)
+
+    async def edit_sound_on_music(ctx):
+        ident = f"timeline.row.{ctx['music']}"
+        r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                     " if (!e) return null; e.scrollIntoView({block: 'center'}); const b = e.getBoundingClientRect();"
+                     " return [b.x + Math.min(60, b.width / 2), b.y + b.height / 2]; })()" % json.dumps(ident))
+        if not r:
+            raise RuntimeError(f"absent: {ident}")
+        right_click_at(*r)
+        item = "timeline.rowMenu.timeline.row.editSound"
+        if not await t.wait_for(item, 5):
+            raise RuntimeError("the row menu has no Edit Sound")
+        await asyncio.sleep(0.3)
+        t.click(item)
+        if not await t.wait_for("message.sound.editorDirty", 8):
+            raise RuntimeError("the Commit / Discard / Cancel question did not appear")
+        ctx["default"] = t.cdp.js("document.activeElement && document.activeElement.dataset.ttId")
+
+    for choice, button in (("commit", "Commit"), ("discard", "Discard"), ("cancel", "Cancel"), ("enter", "Enter")):
+        async def flow(ctx, choice=choice, button=button):
+            await edit_sound_on_music(ctx)
+            if choice == "enter":
+                key(VK_RETURN)
+            else:
+                t.click(f"message.{choice}")
+            await asyncio.sleep(1.2)
+            how = "a real Enter on the focused default" if choice == "enter" else f"a real click on {button}"
+            return f"a real secondary click on the second sound's Timeline row, a real click on Edit Sound, then {how}"
+
+        def expect(ctx, choice=choice):
+            open_music = ("sound.editor.open", {"elementId": ctx["music"]}, [])
+            if choice in ("cancel", "enter"):
+                return [open_music]
+            return [open_music, ("sound.editor.close", {"commit": choice == "commit"}, []), open_music]
+
+        def effect(b, a, ctx, choice=choice):
+            if b != {"open": True, "element": ctx["voice"], "dirty": True, "start": 5}:
+                return False
+            if choice in ("cancel", "enter"):
+                return a == b and (choice != "enter" or ctx.get("default") == "message.cancel")
+            committed = choice == "commit"
+            return a["open"] and a["element"] == ctx["music"] and not a["dirty"] and a["start"] == (5 if committed else 1)
+
+        name = "Edit Sound (another element's edits) › " + ("Enter (default Cancel)" if choice == "enter" else button)
+        rows.append({"name": name, "spec": "07 §9.1; SI-288; ruling H-9; D-49 item 2",
+                     "path": ["Timeline row menu", "Edit Sound"], "choice": button, "setup": setup, "state": state,
+                     "flow": flow, "expect": expect, "effect": effect, "cleanup": cleanup})
+
+    for choice, button in (("keep", "Keep Editing"), ("discard", "Discard")):
+        async def flow(ctx, choice=choice, button=button):
+            if not await t.wait_for("soundEditor.cancel", 8):
+                raise RuntimeError("the sound element editor is not shown")
+            t.click("soundEditor.cancel")
+            if not await t.wait_for("soundEditor.discard", 5):
+                raise RuntimeError("the Discard changes question did not appear")
+            ctx["default"] = t.cdp.js("document.activeElement && document.activeElement.dataset.ttId")
+            t.click(f"soundEditor.discard.{choice}")
+            await asyncio.sleep(1.0)
+            return f"a real click on the editor's Cancel, then a real click on {button}"
+
+        def expect(ctx, choice=choice):
+            return [] if choice == "keep" else [("sound.editor.close", {"commit": False}, [])]
+
+        def effect(b, a, ctx, choice=choice):
+            if not (b["open"] and b["dirty"] and ctx.get("default") == "soundEditor.discard.keep"):
+                return False
+            return a == b if choice == "keep" else (not a["open"] and a["start"] == 1)
+
+        rows.append({"name": f"sound editor › Discard changes › {button}", "spec": "07 §9.1; design note 6 §1",
+                     "path": ["Sound element editor", "Cancel"], "choice": button, "setup": setup, "state": state,
+                     "flow": flow, "expect": expect, "effect": effect, "cleanup": cleanup})
+    return rows
+
+
 def timeline_rows(t: Flows) -> list:
     """The Timeline's dialogs (M5 C5.1b; reviews/M5-design-timeline-view.md section 7), each choice of each: opened from
     the Element and Play menus (real native menu clicks), from the Timeline's row, cell and ruler context menus (a real
@@ -2710,7 +2845,7 @@ async def session(app: str, run, out: Path, work: Path, group: str, only: set, s
             if group == "main":
                 rows = [*unsaved_rows(t, None), *save_as_rows(t), *keymap_rows(t), *workspace_rows(t), *toolbar_rows(t), *undo_back_rows(t), *preferences_rows(t),
                         *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), *xsheet_rows(t), *colour_rows(t),
-                        *effects_flows(t), jobs_row(t)]
+                        *effects_flows(t), *sound_rows(t), jobs_row(t)]
             elif group == "token":
                 rows = token_rows(t)
             elif group == "confirm":

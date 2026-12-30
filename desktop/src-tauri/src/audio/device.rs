@@ -174,12 +174,6 @@ impl DeviceOut {
         self.live.as_ref().map(|l| l.pump.lock().unwrap_or_else(PoisonError::into_inner))
     }
 
-    /// Callbacks that found the ring short since the stream opened (the receipt reports them).
-    #[must_use]
-    pub fn underruns(&self) -> u64 {
-        self.live.as_ref().map_or(0, |l| l.shared.underruns.load(Ordering::Acquire))
-    }
-
     /// The frames the last callback asked for, and the latency the library last reported (diagnostics for the receipt).
     #[must_use]
     pub fn callback_figures(&self) -> (u64, u64) {
@@ -382,6 +376,11 @@ impl AudioOut for DeviceOut {
 
     fn lost(&self) -> bool {
         self.live.as_ref().is_some_and(|l| l.shared.lost.load(Ordering::Acquire))
+    }
+
+    /// Callbacks that found the ring short since the stream opened, and underruns the library reported.
+    fn underruns(&self) -> u64 {
+        self.live.as_ref().map_or(0, |l| l.shared.underruns.load(Ordering::Acquire))
     }
 
     fn stop(&mut self) {

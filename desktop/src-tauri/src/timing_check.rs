@@ -86,7 +86,10 @@ pub fn timing_check_report(
     let Some(settings) = diagnostics.timing_check.as_ref() else {
         return Err(info("diagnostics.notRequested", "the app was not started with --timing-check".into()));
     };
-    match write_json(&settings.out, &json!({ "host": engine.info(), "frontend": report })) {
+    // The core type the run was pinned to (ruling F-39: scripts/pinned-receipt.ps1 and scripts/sync-receipt.ps1 set
+    // TT_CORES), else unpinned.
+    let cores = std::env::var("TT_CORES").unwrap_or_else(|_| "unpinned".to_owned());
+    match write_json(&settings.out, &json!({ "host": engine.info(), "cores": cores, "frontend": report })) {
         Ok(()) => {
             app.exit(0);
             Ok(())
@@ -96,6 +99,60 @@ pub fn timing_check_report(
             Err(info("fs.unwritable", format!("cannot write {}: {e}", settings.out.display())))
         }
     }
+}
+
+/// M8 C8.1b, the sync receipt (SI-281; `--timing-check-budgets --timing-check-only sync`,
+/// `desktop/src/diagnostics/syncCheck.ts`): `{"op": "prepare", "dir": ...}` writes the receipt's click track into the
+/// folder and answers its path; `{"op": "heard"}` answers what the audio output reports now, with the host's clock in
+/// nanoseconds since the first read (the window reads it at each presented frame).
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for an unknown operation, of `fs.unwritable` when the track cannot be written.
+#[tauri::command]
+pub fn timing_sync(app: AppHandle, op: String, dir: Option<String>) -> Result<Value, String> {
+    static EPOCH: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    match op.as_str() {
+        "prepare" => {
+            let dir = std::path::PathBuf::from(dir.unwrap_or_default());
+            let path = dir.join("sync-clicks.wav");
+            std::fs::write(&path, click_track()).map_err(|e| refusal("fs.unwritable", &e.to_string()))?;
+            Ok(json!({ "path": path.to_string_lossy() }))
+        }
+        "heard" => {
+            let at = EPOCH.get_or_init(std::time::Instant::now).elapsed();
+            let heard = app.state::<Host>().exec().sound_heard();
+            Ok(json!({ "atNs": u64::try_from(at.as_nanos()).unwrap_or(u64::MAX), "heard": heard }))
+        }
+        other => Err(refusal("arg.invalid", &format!("unknown operation `{other}`"))),
+    }
+}
+
+/// The receipt's sound: 65 s of 48 kHz mono 16-bit silence with a 2 ms click at every second, 60 dB below full scale
+/// (the measurement reads the device's position, not the sound; the clicks are there for a person's ear, faintly).
+fn click_track() -> Vec<u8> {
+    const RATE: u32 = 48_000;
+    const SECONDS: u32 = 65;
+    let frames = RATE * SECONDS;
+    let mut data = Vec::with_capacity(2 * frames as usize);
+    for i in 0..frames {
+        let v: i16 = if i % RATE < 96 { 33 } else { 0 };
+        data.extend_from_slice(&v.to_le_bytes());
+    }
+    let mut out = Vec::with_capacity(44 + data.len());
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&(36 + 2 * frames).to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&RATE.to_le_bytes());
+    out.extend_from_slice(&(2 * RATE).to_le_bytes());
+    out.extend_from_slice(&2u16.to_le_bytes());
+    out.extend_from_slice(&16u16.to_le_bytes());
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&(2 * frames).to_le_bytes());
+    out.extend_from_slice(&data);
+    out
 }
 
 /// Opens the sample document again, its changes discarded: each gesture starts from the same document.

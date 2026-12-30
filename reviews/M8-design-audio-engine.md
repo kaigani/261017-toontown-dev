@@ -282,3 +282,17 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
   invalidated" errors. At the next call, tick or window report the stream is closed, the program forgotten (the run goes
   on on its thread's clock) and `sound.deviceUnavailable` is shown once per session on the message line
   (`ui.message.shown`, outside a command). A later `playback.start` or `sound.play` tries the device again.
+- **The clock with sound (SI-281's receipt).** The first receipt failed Force Frame Rate off (p95 31 ms against
+  20.85 ms) and dropped about 30 % of the frames with it on: the clock thread ticked at the frame period through a timed
+  channel wait, which wakes up to about 16 ms late on Windows and has no fixed phase against the device. Changed:
+  - a run started to play with sound ticks every 5 ms (`playback::FAST_PERIOD_MS`), and the clock thread waits on the
+    channel only until 16 ms before a tick is due, then sleeps the rest precisely;
+  - frame-based playback (Force Frame Rate off) with the audio clock shows the next frame once the sound has reached it
+    (`playback::Heard`, from `sound_engine::run_heard`), one frame a tick, and ends at the range end once the sound has
+    passed it; without the audio clock a fast clock steps once a frame period, as the frame-period clock did;
+  - the sound is put back to the shown frame only when it is more than a frame outside that frame's span: inside the
+    next frame is the 5 ms before the picture follows, not drift (`sound_engine::drifted`).
+  Tests: `commands::playback::tests` (the rule, simulated times), `sound_engine::tests` (drift, the frame of a sample),
+  `c81b_output::frame_based_playback_with_sound_follows_the_heard_frame` (the capture output); each fails with its part
+  reverted. Receipt (`reviews/evidence/M8-C8.1b/sync/`): every presented frame heard inside its span on both core types.
+

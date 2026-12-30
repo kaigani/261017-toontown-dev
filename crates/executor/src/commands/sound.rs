@@ -196,25 +196,15 @@ pub(crate) fn precheck_editable(cx: &Cx, v: &Value) -> Result<(), CommandError> 
     }
 }
 
-/// `sound.editorDirty` (SI-288).
+/// `sound.editorDirty` (SI-288): an asks-user refusal (ruling H-9). Edit Sound stays enabled while the editor holds
+/// edits of another element (availability reads no precheck for it); the handler refuses, and the window asks Commit,
+/// Discard or Cancel before it opens the editor again (`desktop/src/soundEditor/soundFlows.ts`).
 fn editor_dirty(element: &str) -> CommandError {
     err(
         "sound.editorDirty",
         "the sound element editor holds edits of another element: close it first (commit or discard)",
         json!({ "elementId": element, "needs_confirmation": { "reason": "sound.editorDirty" } }),
     )
-}
-
-/// `sound.editor.open`'s precheck: the editor holds edits of another element (SI-288).
-///
-/// # Errors
-/// `sound.editorDirty`.
-pub(crate) fn precheck_editor_open(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    let Some(ed) = cx.session().audio.editor.as_ref().filter(|e| e.dirty) else { return Ok(()) };
-    match named_element(cx, v) {
-        Some(e) if e.as_str() != ed.element => Err(editor_dirty(&ed.element)),
-        _ => Ok(()),
-    }
 }
 
 /// The editor commands' precheck: the editor is open.
@@ -1487,7 +1477,6 @@ pub(crate) struct EditorOpenResult {
 
 #[command(
     id = "sound.editor.open",
-    precheck = precheck_editor_open,
     kind = ui,
     label = "Edit sound",
     scopes = [ui],

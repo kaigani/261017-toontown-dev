@@ -15,8 +15,9 @@ const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
 const DIALOGUE: &str = "scene:\"Intro\"/element:\"Dialogue\"";
 
 /// Refusals that judge parameters a dialog supplies even when none is missing (a save without a path asks for one;
-/// discarding unsaved changes asks first): the GUI's dialog flow, not a state rule.
-const FORM_REFUSALS: &[&str] = &["project.pathRequired", "project.unsavedChanges"];
+/// discarding unsaved changes asks first; ruling H-9: another element's edits in the sound editor are committed or
+/// discarded first): the GUI's dialog flow, not a state rule.
+const FORM_REFUSALS: &[&str] = &["project.pathRequired", "project.unsavedChanges", "sound.editorDirty"];
 
 fn gui_refs() -> Vec<(String, Map<String, Value>)> {
     let mut refs: BTreeSet<(String, String)> = BTreeSet::new();

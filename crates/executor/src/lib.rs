@@ -334,7 +334,27 @@ pub struct ExecutorHandle {
     sounds: Arc<commands::sound_asset::PreparedSounds>,
     /// Pictures being made off the document thread (ruling G-31, Q15).
     pictures: Arc<offload::Slots>,
+    /// The audio output and its feeder, read without the document thread (`sound_heard`).
+    sound: Option<Arc<sound_engine::Engine>>,
     _guard: Arc<ShutdownGuard>,
+}
+
+/// What the audio output reports at one instant (M8 C8.1b; the sync receipt of SI-281 reads it at each presented frame).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SoundHeard {
+    /// A stream is open.
+    pub open: bool,
+    /// The output's position: stream frames at 48 kHz heard so far, after the latency the device reports.
+    pub position: u64,
+    /// Stream frames past the position already handed to the device.
+    pub lead: u64,
+    /// The mix sample heard now (scene time at 48 kHz from frame 1's start), while a program plays.
+    pub mix_sample: Option<u64>,
+    /// The program is a playback run's (not a one-shot).
+    pub run: bool,
+    /// Times the device found nothing to play since the stream opened.
+    pub underruns: u64,
 }
 
 impl std::fmt::Debug for ExecutorHandle {
@@ -599,6 +619,7 @@ impl ExecutorHandle {
         session.audio.cache = Some(tt_audio::pcm_store::PcmCache::new(audio::pcm_dir(&session.env)));
         // The audio output (design note 1 §6): none until the host gives its device (`set_audio_out`).
         session.audio.engine = Some(sound_engine::Engine::start(Box::new(tt_audio::output::NullOut)));
+        let sound = session.audio.engine.clone();
         // Swatch names shown or chips only, as at the last run (03 §5.6).
         session.colour_ui.names_visible =
             commands::colour_ui::names_of(session.env.settings.last_used.get(commands::colour_ui::NAMES_SETTING));
@@ -680,6 +701,7 @@ impl ExecutorHandle {
             imports,
             sounds,
             pictures: Arc::default(),
+            sound,
             _guard: guard,
         })
     }
@@ -1229,6 +1251,12 @@ impl ExecutorHandle {
         took: Duration,
     ) {
         self.audit_logical_call(origin, &AuditCall { tool, command, params, env, took, cached: false });
+    }
+
+    /// What the audio output reports now, read without the document thread (`None` in an executor without one).
+    #[must_use]
+    pub fn sound_heard(&self) -> Option<SoundHeard> {
+        self.sound.as_ref().map(|e| e.heard_now())
     }
 
     /// The host gives its audio output (design note 1 §6: the device in the window, a capture in tests); without one

@@ -9,7 +9,7 @@
 //! are tested deterministically with simulated times (no CI assertion reads a wall clock, D-45). A tick of an earlier
 //! generation stops its clock and changes nothing.
 
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError};
 use std::time::{Duration, Instant};
 
 use schemars::JsonSchema;
@@ -49,6 +49,26 @@ pub(crate) struct Run {
     pub last_event_ms: Option<f64>,
     /// A played frame has not been announced yet (the next announcement or the stop carries it).
     pub event_pending: bool,
+    /// The clock ticks faster than the rate ([`FAST_PERIOD_MS`]: the run was started to play with sound), so
+    /// frame-based playback without the audio clock steps only when a frame period has passed.
+    pub fast: bool,
+    /// The run's time of the last frame-based step's due time, in milliseconds (with `fast`).
+    pub step_ms: f64,
+}
+
+/// The clock's period while a run plays with sound (SI-281): the picture is moved within 5 ms of the audio reaching
+/// a frame, instead of at a tick of the frame period whose phase against the device is arbitrary.
+pub(crate) const FAST_PERIOD_MS: f64 = 5.0;
+
+/// Where the run's sound is, as a scene frame, when the audio clock drives the run (SI-281).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Heard {
+    /// The sound has not begun (the device's lead).
+    Before,
+    /// The frame sounding now.
+    At(u32),
+    /// The sound has passed the range's end (Loop off).
+    After,
 }
 
 /// Playback state of the session.
@@ -99,6 +119,8 @@ pub(crate) struct Tick {
     pub elapsed_ms: f64,
     /// The window has not presented the frame shown yet.
     pub waiting: bool,
+    /// Where the sound is, when the audio clock drives the run.
+    pub heard: Option<Heard>,
 }
 
 /// What one tick does.
@@ -117,11 +139,14 @@ pub(crate) struct Step {
 /// - Force Frame Rate on (time-based): the frame is the run's start frame advanced by the frames the elapsed time covers
 ///   at `fps`; frames passed over are counted as dropped.
 /// - Off (frame-based): one frame per tick; while `waiting` (the window has not presented the shown frame) the frame is
-///   held, so playback runs slower than the rate (09 line 170).
+///   held, so playback runs slower than the rate (09 line 170). With the audio clock (`heard`) the next frame is shown
+///   once the sound has reached it, so the picture never runs ahead of the sound and follows it within a tick; the
+///   range end ends playback once the sound has passed it. A fast clock without the audio clock steps once a frame
+///   period has passed since the last step was due.
 /// - At the range end: Loop on wraps to the start; off, playback stops on the last frame. Frames outside the range are
 ///   brought to its start.
 pub(crate) fn advance(now: u32, range: (u32, u32), run: &Run, tick: Tick) -> Step {
-    let Tick { loop_on, force_rate, fps, elapsed_ms, waiting } = tick;
+    let Tick { loop_on, force_rate, fps, elapsed_ms, waiting, heard } = tick;
     let (lo, hi) = (range.0.min(range.1), range.1.max(range.0));
     let n = u64::from(hi - lo) + 1;
     if !(lo..=hi).contains(&now) {
@@ -152,6 +177,22 @@ pub(crate) fn advance(now: u32, range: (u32, u32), run: &Run, tick: Tick) -> Ste
     if waiting {
         return Step { frame: None, dropped: 0, ends: false };
     }
+    let reached = match heard {
+        Some(Heard::Before) => false,
+        Some(Heard::After) => true,
+        // The next frame, or at the range end the sound's wrap to the start (Loop on) or its end (Loop off).
+        Some(Heard::At(a)) => {
+            if now < hi {
+                a > now
+            } else {
+                loop_on && a < now
+            }
+        }
+        None => !run.fast || elapsed_ms >= run.step_ms + 1000.0 / fps,
+    };
+    if !reached {
+        return Step { frame: None, dropped: 0, ends: false };
+    }
     if now >= hi {
         return if loop_on {
             Step { frame: Some(lo), dropped: 0, ends: false }
@@ -178,8 +219,9 @@ pub(crate) fn clock_thread(control: &Receiver<ClockControl>, tick: &dyn Fn(u64, 
         };
         let msg = match wait {
             None => control.recv().ok(),
-            Some(w) => match control.recv_timeout(w) {
+            Some(w) => match wait_for(control, w) {
                 Ok(m) => Some(m),
+                Err(RecvTimeoutError::Timeout) if w > COARSE_WAIT => continue,
                 Err(RecvTimeoutError::Timeout) => {
                     if let Some((generation, period, began, n)) = active.as_mut() {
                         *n = n.saturating_add(1);
@@ -208,6 +250,26 @@ pub(crate) fn clock_thread(control: &Receiver<ClockControl>, tick: &dyn Fn(u64, 
     }
 }
 
+/// The longest a timed channel wait may overshoot (the system timer's granularity, about 15.6 ms on Windows).
+const COARSE_WAIT: Duration = Duration::from_millis(16);
+
+/// Waits up to `w` for a control message. A timed channel wait wakes up to [`COARSE_WAIT`] late, so it is used only
+/// until `COARSE_WAIT` before the due time; the rest is a precise sleep after a look at the channel (a control message
+/// then waits at most that long). A timeout answer longer than `COARSE_WAIT` means the due time is not reached yet.
+fn wait_for(control: &Receiver<ClockControl>, w: Duration) -> Result<ClockControl, RecvTimeoutError> {
+    if w > COARSE_WAIT {
+        return control.recv_timeout(w - COARSE_WAIT);
+    }
+    match control.try_recv() {
+        Ok(m) => Ok(m),
+        Err(TryRecvError::Disconnected) => Err(RecvTimeoutError::Disconnected),
+        Err(TryRecvError::Empty) => {
+            std::thread::sleep(w);
+            Err(RecvTimeoutError::Timeout)
+        }
+    }
+}
+
 /// The project frame rate.
 fn project_fps(cx: &Cx) -> f64 {
     cx.document().map_or(24.0, |d| *d.project().frame_rate())
@@ -216,12 +278,15 @@ fn project_fps(cx: &Cx) -> f64 {
 /// Starts a run of the clock at the session's present rate (a new generation).
 fn start_run(cx: &mut Cx, frame: u32) {
     let fps = effective_fps(cx.session().timeline.playback.rate, project_fps(cx));
+    // A run to play with sound ticks fast, so the picture follows the device's clock closely (SI-281).
+    let fast = crate::sound_engine::run_has_sound(cx.session());
     let pb = &mut cx.session_mut().timeline.playback;
     pb.generation = pb.generation.wrapping_add(1);
-    pb.run = Run { start_frame: frame, ..Run::default() };
+    pb.run = Run { start_frame: frame, fast, ..Run::default() };
     pb.presented = None;
     let generation = pb.generation;
-    cx.defer(Effect::Playback(ClockControl::Start { generation, period_ms: 1000.0 / fps }));
+    let period_ms = if fast { FAST_PERIOD_MS.min(1000.0 / fps) } else { 1000.0 / fps };
+    cx.defer(Effect::Playback(ClockControl::Start { generation, period_ms }));
 }
 
 /// The playback rate saved at the last run (SI-209): `"project"` or a number of frames per second.
@@ -232,8 +297,9 @@ pub(crate) fn rate_of(v: Option<&Value>) -> Rate {
     }
 }
 
-/// One tick of the clock on the document thread (the run's generation already checked by the caller).
-pub(crate) fn on_tick(s: &mut crate::session::Session, ms: f64) {
+/// One tick of the clock on the document thread (the run's generation already checked by the caller); `heard` is
+/// where the run's sound is when the audio clock drives the run.
+pub(crate) fn on_tick(s: &mut crate::session::Session, ms: f64, heard: Option<Heard>) {
     let Some(project) = &s.project else { return };
     let Some(scene) = s.app.scene.clone() else { return };
     let len = super::timeline::length_of(&project.doc, &scene);
@@ -247,9 +313,16 @@ pub(crate) fn on_tick(s: &mut crate::session::Session, ms: f64) {
         s.app.frame,
         (lo, hi),
         &pb.run,
-        Tick { loop_on: pb.loop_on, force_rate: pb.force_rate, fps, elapsed_ms: ms, waiting },
+        Tick { loop_on: pb.loop_on, force_rate: pb.force_rate, fps, elapsed_ms: ms, waiting, heard },
     );
-    s.timeline.playback.run.elapsed_ms = ms;
+    let run = &mut s.timeline.playback.run;
+    run.elapsed_ms = ms;
+    if step.frame.is_some() && run.fast && !s.timeline.playback.force_rate {
+        // The next step is due a period after this one was; a step held up (by the window) starts the count again.
+        let period = 1000.0 / fps;
+        let due = run.step_ms + period;
+        run.step_ms = if ms - due < period { due } else { ms };
+    }
     if let Some(f) = step.frame {
         if s.app.frame != f {
             s.app.frame = f;
@@ -863,7 +936,7 @@ mod tests {
     use super::*;
 
     fn t(loop_on: bool, force_rate: bool, fps: f64, elapsed_ms: f64, waiting: bool) -> Tick {
-        Tick { loop_on, force_rate, fps, elapsed_ms, waiting }
+        Tick { loop_on, force_rate, fps, elapsed_ms, waiting, heard: None }
     }
 
     fn run(start: u32, elapsed: f64) -> Run {
@@ -911,6 +984,45 @@ mod tests {
         // With Loop: wraps by the elapsed frames (24 fps, 5 s = 120 frames into a 100-frame range: index 20, frame 21).
         let wrap = advance(98, (1, 100), &run(1, 4000.0), t(true, true, 24.0, 5000.0, false));
         assert_eq!(wrap.frame, Some(21));
+    }
+
+    fn heard(tick: Tick, h: Heard) -> Tick {
+        Tick { heard: Some(h), ..tick }
+    }
+
+    #[test]
+    fn frame_based_with_sound_shows_a_frame_once_it_is_heard() {
+        let r = run(1, 0.0);
+        let off = t(false, false, 24.0, 0.0, false);
+        let step = |now: u32, tick: Tick| advance(now, (1, 10), &r, tick);
+        // Before the sound begins (the device's lead) the start frame stays, whatever the clock thread's time.
+        assert_eq!(step(1, Tick { elapsed_ms: 500.0, ..heard(off, Heard::Before) }).frame, None);
+        // The frame shown is still sounding: hold; the next is sounding: show it, one frame a tick.
+        assert_eq!(step(3, heard(off, Heard::At(3))).frame, None);
+        assert_eq!(step(3, heard(off, Heard::At(4))).frame, Some(4));
+        assert_eq!(step(3, heard(off, Heard::At(9))).frame, Some(4));
+        // The window has not presented the frame shown: held, whatever the sound.
+        assert_eq!(step(3, heard(t(false, false, 24.0, 0.0, true), Heard::At(4))).frame, None);
+        // The range end without Loop: ends once the sound has passed it, not while the last frame sounds.
+        let last = step(10, heard(off, Heard::At(10)));
+        assert_eq!((last.frame, last.ends), (None, false));
+        assert!(step(10, heard(off, Heard::After)).ends);
+        // With Loop: the start once the sound has wrapped to it.
+        let looped = t(true, false, 24.0, 0.0, false);
+        assert_eq!(step(10, heard(looped, Heard::At(10))).frame, None);
+        assert_eq!(step(10, heard(looped, Heard::At(1))).frame, Some(1));
+    }
+
+    #[test]
+    fn a_fast_clock_without_the_sound_steps_once_a_frame_period() {
+        // A run started to play with sound ticks every 5 ms; without the audio clock (the device lost) frame-based
+        // playback keeps its rate: a step once a period has passed since the last one was due.
+        let r = Run { start_frame: 1, fast: true, step_ms: 41.7, ..Run::default() };
+        assert_eq!(advance(2, (1, 10), &r, t(false, false, 24.0, 50.0, false)).frame, None);
+        assert_eq!(advance(2, (1, 10), &r, t(false, false, 24.0, 84.0, false)).frame, Some(3));
+        // A clock at the frame period steps every tick, as before.
+        let slow = Run { fast: false, ..r };
+        assert_eq!(advance(2, (1, 10), &slow, t(false, false, 24.0, 50.0, false)).frame, Some(3));
     }
 
     #[test]

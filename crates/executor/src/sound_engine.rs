@@ -19,7 +19,7 @@ use tt_model::document::EntryKey;
 use tt_model::entities::element::ElementType;
 use tt_model::id::Id;
 
-use crate::commands::playback::{Rate, effective_fps};
+use crate::commands::playback::{Heard, Rate, effective_fps};
 use crate::commands::sound_model::{asset_of, span_of};
 use crate::session::Session;
 
@@ -283,11 +283,39 @@ impl Engine {
         feed(&mut st);
     }
 
+    /// What the output reports now, read without the document thread (the sync receipt, SI-281).
+    pub(crate) fn heard_now(&self) -> crate::SoundHeard {
+        let st = self.lock();
+        let position = st.out.position();
+        let program = st.program.as_ref();
+        crate::SoundHeard {
+            open: st.open,
+            position,
+            lead: st.out.lead(),
+            mix_sample: program.and_then(|p| p.mix_at(position)),
+            run: program.is_some_and(|p| matches!(p.key, Key::Run(_))),
+            underruns: st.out.underruns(),
+        }
+    }
+
     /// The mix sample heard now, when a program plays.
     fn heard(&self) -> Option<u64> {
         let st = self.lock();
         let pos = st.out.position();
         st.program.as_ref().and_then(|p| p.mix_at(pos))
+    }
+
+    /// Where the program `key` is, as a frame at `fps` (SI-281): before its start, the frame sounding, or past its end.
+    /// Between a re-position's cut and its new sound the frame is the new mapping's, counted back (where the picture is).
+    fn heard_frame(&self, key: Key, fps: f64) -> Option<Heard> {
+        let st = self.lock();
+        let p = st.program.as_ref().filter(|p| p.key == key)?;
+        let pos = st.out.position();
+        if pos < p.zero {
+            return Some(Heard::Before);
+        }
+        let mix = if pos < p.origin { Some(p.base.saturating_sub(p.origin - pos)) } else { p.mix_at(pos) };
+        Some(mix.map_or(Heard::After, |m| Heard::At(frame_of(m, fps))))
     }
 
     /// The run's time in milliseconds from the device's position, while `key` plays (the audio master clock).
@@ -670,9 +698,10 @@ pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
             }
         }
     }
-    // Frame-based playback (Force Frame Rate off): the picture may lag; at a presented frame (the frame shown, when
-    // the window reports none) the audio is put back to that frame's time when it drifted by more than a frame
-    // (line 327).
+    // Frame-based playback (Force Frame Rate off): the picture follows the sound (`playback::advance`) but may lag
+    // behind a slow window; at a presented frame (the frame shown, when the window reports none) the audio is put back
+    // to that frame's time when it is more than a frame outside the frame's span (line 327). Inside the next frame is
+    // not drift: the picture moves there at the next tick, up to 5 ms later.
     let pb = &s.timeline.playback;
     if let (Some(Key::Run(g)), false) = (want, pb.force_rate)
         && g == pb.generation
@@ -681,7 +710,7 @@ pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
     {
         let fps = scene_fps(s);
         let (at, n) = frame_span(s.app.frame, fps);
-        if heard.abs_diff(at) > n as u64 {
+        if drifted(heard, at, n as u64) {
             engine.reposition(at);
         }
     }
@@ -695,6 +724,12 @@ pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
         let mix = mix_of(s, &Subject::Scene(scene));
         engine.slice(frame_slice(&mix, frame));
     }
+}
+
+/// Whether mix sample `heard` is more than a frame (`n` samples) outside the span of the frame shown, from `at`.
+fn drifted(heard: u64, at: u64, n: u64) -> bool {
+    let outside = if heard < at { at - heard } else { heard.saturating_sub(at + n) };
+    outside > n
 }
 
 /// `sound.deviceUnavailable` on the message line, once per session (07 line 126), outside a command.
@@ -720,10 +755,58 @@ pub(crate) fn clock_ms(s: &Session, generation: u64) -> Option<f64> {
     s.audio.engine.as_ref()?.clock_ms(Key::Run(generation))
 }
 
+/// Where the run's sound is, as a scene frame, when the run plays with sound (frame-based playback follows it, SI-281).
+pub(crate) fn run_heard(s: &Session, generation: u64) -> Option<Heard> {
+    s.audio.engine.as_ref()?.heard_frame(Key::Run(generation), scene_fps(s))
+}
+
+/// The scene frame whose span (`frame_span`) holds mix sample `m`.
+fn frame_of(m: u64, fps: f64) -> u32 {
+    let guess = (m as f64 * fps / f64::from(MIX_RATE)).floor();
+    let mut f = if guess.is_finite() && guess >= 0.0 { u32::try_from(guess as u64).unwrap_or(u32::MAX - 1) } else { 0 };
+    f = f.saturating_add(1);
+    if frame_span(f.saturating_add(1), fps).0 <= m {
+        f = f.saturating_add(1);
+    } else if f > 1 && frame_span(f, fps).0 > m {
+        f -= 1;
+    }
+    f
+}
+
 /// Whether the output can play now (opens the stream when it can).
 pub(crate) fn device_ready(s: &mut Session) -> bool {
     let Some(engine) = s.audio.engine.clone() else { return false };
     let ok = engine.ensure_open(true);
     s.audio.device = if ok { engine.name() } else { None };
     ok
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drift_is_more_than_a_frame_outside_the_frame_shown() {
+        // Frame shown: samples 4000 to 5999.
+        let (at, n) = (4_000, 2_000);
+        // In the frame, or in the next one (the picture moves there at the next tick): not drift.
+        assert!(!drifted(4_500, at, n));
+        assert!(!drifted(6_100, at, n));
+        assert!(!drifted(7_999, at, n));
+        // Two frames on, or more than a frame before the frame: drift.
+        assert!(drifted(8_001, at, n));
+        assert!(drifted(at - n - 1, at, n));
+        assert!(!drifted(at - n, at, n));
+    }
+
+    #[test]
+    fn a_mix_sample_is_in_the_frame_whose_span_holds_it() {
+        for fps in [23.976, 24.0, 25.0, 29.97, 30.0, 60.0] {
+            for f in 1..500u32 {
+                let (a, len) = frame_span(f, fps);
+                assert_eq!(frame_of(a, fps), f, "{fps} fps frame {f} first sample");
+                assert_eq!(frame_of(a + len as u64 - 1, fps), f, "{fps} fps frame {f} last sample");
+            }
+        }
+    }
 }

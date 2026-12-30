@@ -81,6 +81,8 @@ const NO_BENCH: BenchApi = {
   timingReplay: notBuilt,
   timingCheckReset: notBuilt,
   timingCheckReport: notBuilt,
+  timingSyncPrepare: notBuilt,
+  timingSyncHeard: notBuilt,
   layoutCheckPlan: () => Promise.resolve(null),
   layoutCheckPut: notBuilt,
   layoutCheckGet: notBuilt,

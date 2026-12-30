@@ -173,6 +173,7 @@ command_registry![
     timing_check::timing_replay,
     timing_check::timing_check_reset,
     timing_check::timing_check_report,
+    timing_check::timing_sync,
     layout_check::layout_check_plan,
     layout_check::layout_check_put,
     layout_check::layout_check_get,

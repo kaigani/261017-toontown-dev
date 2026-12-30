@@ -43,6 +43,10 @@ export interface BenchApi {
   timingCheckReset(): Promise<void>;
   /** Hands the check's report to the host, which writes it and exits. */
   timingCheckReport(report: unknown): Promise<void>;
+  /** M8 C8.1b, the sync receipt: writes its click track into `dir` and answers the file's path. */
+  timingSyncPrepare(dir: string): Promise<string>;
+  /** What the audio output reports now, with the host's clock (nanoseconds since the first read). */
+  timingSyncHeard(): Promise<SyncHeard>;
   /** M7 C7.1b: the colour surfaces' layout check requested on the command line (`--layout-check`), or null. */
   layoutCheckPlan(): Promise<{ image: string | null } | null>;
   /** The colour editor window's answer, left for the main window (`put`) and read by it (`get`). */
@@ -50,6 +54,19 @@ export interface BenchApi {
   layoutCheckGet(): Promise<unknown>;
   /** The main window's zoom; the editor's window at its least size. */
   layoutCheckView(view: { zoom?: number; editor?: 'least' }): Promise<void>;
+}
+
+/** What the audio output reports at one instant (`ExecutorHandle::sound_heard`), with the host's clock. */
+export interface SyncHeard {
+  atNs: number;
+  heard: {
+    open: boolean;
+    position: number;
+    lead: number;
+    mixSample: number | null;
+    run: boolean;
+    underruns: number;
+  } | null;
 }
 
 /** The three-way check's plan: the gestures are made by real input from outside (`external`), or by the window. */
@@ -141,6 +158,22 @@ export function createBenchApi(transport: HostTransport): BenchApi {
     timingCheckReport: async (report) => {
       await checked(transport.invoke('timing_check_report', { report }), 'timing_check_report', isNull);
     },
+    timingSyncPrepare: async (dir) => {
+      const v = await checked(
+        transport.invoke('timing_sync', { op: 'prepare', dir }),
+        'timing_sync',
+        (x: unknown): x is { path: string } =>
+          typeof x === 'object' && x !== null && typeof (x as { path?: unknown }).path === 'string',
+      );
+      return v.path;
+    },
+    timingSyncHeard: () =>
+      checked(
+        transport.invoke('timing_sync', { op: 'heard' }),
+        'timing_sync',
+        (x: unknown): x is SyncHeard =>
+          typeof x === 'object' && x !== null && typeof (x as { atNs?: unknown }).atNs === 'number',
+      ),
     layoutCheckPlan: () =>
       checked(
         transport.invoke('layout_check_plan'),

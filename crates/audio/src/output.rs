@@ -34,6 +34,10 @@ pub trait AudioOut: Send {
     fn lost(&self) -> bool {
         false
     }
+    /// Times the device found nothing to play since the stream opened (the sync receipt reports them).
+    fn underruns(&self) -> u64 {
+        0
+    }
 }
 
 /// No device: every start is refused, so playback runs on the clock thread and nothing is rendered.
