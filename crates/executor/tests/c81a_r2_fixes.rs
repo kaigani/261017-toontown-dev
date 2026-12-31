@@ -187,7 +187,7 @@ fn combined_set_crosses_three_neighbors_both_directions() {
     ids.sort_by_key(Value::to_string);
     for id in ids {
         let original = ok(&h, "sound.placement.get", json!({"placementId":id}));
-        for destination in [80, 30, 70, 10, 90] {
+        for destination in [80, 50, 30, 70, 10, 90] {
             let before = ok(&h, "sound.placement.list", json!({"elementId":r["elementId"]}));
             let moved = ok(
                 &h,

@@ -10,6 +10,28 @@ use tt_audio::{
 };
 
 #[test]
+fn own_short_ima_block() {
+    // Predictor 1000, index 0. Codes 4,12 increase the index by two.
+    // Steps 7,9,11,13,16,19,23,28; delta=step+(step>>3).
+    let mut fmt = Vec::new();
+    fmt.extend_from_slice(&17_u16.to_le_bytes());
+    fmt.extend_from_slice(&1_u16.to_le_bytes());
+    fmt.extend_from_slice(&8000_u32.to_le_bytes());
+    fmt.extend_from_slice(&7111_u32.to_le_bytes());
+    fmt.extend_from_slice(&8_u16.to_le_bytes());
+    fmt.extend_from_slice(&4_u16.to_le_bytes());
+    fmt.extend_from_slice(&2_u16.to_le_bytes());
+    fmt.extend_from_slice(&9_u16.to_le_bytes());
+    let mut block = 1000_i16.to_le_bytes().to_vec();
+    block.extend_from_slice(&[0, 0, 0xc4, 0xc4, 0xc4, 0xc4]);
+    let bytes = common::riff_chunks(&[(b"fmt ", &fmt), (b"fact", &9_u32.to_le_bytes()), (b"data", &block)]);
+    let pcm = decode::decode(Arc::from(bytes)).unwrap().0;
+    let expected: Vec<_> =
+        [1000_i16, 1007, 997, 1009, 995, 1013, 992, 1017, 986].iter().map(|v| f32::from(*v) / 32768.0).collect();
+    assert_eq!(pcm.samples, expected);
+}
+
+#[test]
 fn limiter_powers_and_sixty_four_voices() {
     let mut previous = 0.0;
     for x in (0..128).map(|p| 2.0_f32.powi(p)).chain([f32::MAX, f32::INFINITY]) {
@@ -80,9 +102,8 @@ fn hostile_non_wave_containers() {
         files.push(b);
     }
     let mut chunks = aiff.clone();
-    for _ in 0..10000 {
-        chunks.extend_from_slice(b"JUNK\0\0\0\0");
-    }
+    let junk = b"JUNK\0\0\0\0".repeat(10000);
+    chunks.splice(12..12, junk);
     let len = chunks.len() as u32 - 8;
     chunks[4..8].copy_from_slice(&len.to_be_bytes());
     files.push(chunks);
