@@ -12,7 +12,9 @@
 //    opened again): the editor's state and working copy must be exactly the window's, and the document untouched.
 //
 // Each case starts from the sample document (reopened) with the editor open on its "Dialogue" (one placement, frames
-// 1-8, `line1.wav`, in 0 s, out 2.5 s) at zoom 25.
+// 1-8, `line1.wav`, in 0 s, out 2.5 s) at zoom 25 (or the case's own). The axes may be scrolled (C81B-R1S-02): the
+// points, the planner's replay and the release are all in the scroll each canvas publishes (`data-tt-scroll`) at the
+// press, and its height (the current-sound panel is lower in a low dock).
 import type { HostApi } from '../ipc';
 import type { EngineApi } from '../ipc/engine';
 import {
@@ -69,6 +71,12 @@ interface Geometry {
   readonly sourceHeight: number;
 }
 
+/** The scroll a canvas publishes (C81B-R1S-02). */
+function scrollOf(e: HTMLElement | null): number {
+  const v = Number(e?.dataset['ttScroll'] ?? 0);
+  return Number.isFinite(v) ? v : 0;
+}
+
 interface EditorCase {
   readonly name: string;
   readonly spec: string;
@@ -82,6 +90,12 @@ interface EditorCase {
   readonly shift?: boolean;
   /** Escape before the release: nothing may be sent or change. */
   readonly escape?: boolean;
+  /** The editor's zoom for the case (else ZOOM). */
+  readonly zoom?: number;
+  /** A horizontal wheel turn on the case's canvas before the gesture (pixels; C81B-R1S-02). */
+  readonly wheel?: number;
+  /** The case's axis must be scrolled at the press (it reaches content past the first view; C81B-R1S-02). */
+  readonly scrolled?: boolean;
 }
 
 const MID = ELEMENT.barTop + ELEMENT.barHeight / 2;
@@ -233,6 +247,46 @@ export const EDITOR_CASES: readonly EditorCase[] = [
       { x: g.time(1), y: g.sourceHeight + 24 },
     ],
   },
+  {
+    name: 'sound editor: a placement at frame 1000 dragged, the axis following it',
+    spec: '07 line 388; C81B-R1S-02',
+    panel: 'element',
+    command: 'sound.placement.move',
+    scrolled: true,
+    setup: [['sound.placement.move', { placementId: P1, startFrame: 1000 }]],
+    points: (g) => [
+      { x: g.frame(1003), y: g.barY },
+      { x: g.frame(1004), y: g.barY },
+      { x: g.frame(1006), y: g.barY },
+    ],
+  },
+  {
+    name: 'sound editor: a ruler click after a wheel turn sets that frame',
+    spec: '07 line 388; C81B-R1S-02',
+    panel: 'element',
+    command: 'sound.editor.state.set',
+    scrolled: true,
+    wheel: -400,
+    setup: [['sound.placement.move', { placementId: P1, startFrame: 200 }]],
+    points: (g) => [
+      { x: g.frame(120), y: g.rulerY },
+      { x: g.frame(120), y: g.rulerY },
+    ],
+  },
+  {
+    name: 'sound editor: the in-point handle past the first view dragged, the axis following the segment',
+    spec: '07 line 421; C81B-R1S-02',
+    panel: 'source',
+    command: 'sound.placement.set',
+    scrolled: true,
+    zoom: 100,
+    setup: [['sound.placement.set', { placementId: P1, inPoint: 2, outPoint: 2.5 }]],
+    points: (g) => [
+      { x: g.time(2) + 2, y: g.level(0.25) },
+      { x: g.time(2.1) + 2, y: g.level(0.25) },
+      { x: g.time(2.2) + 2, y: g.level(0.25) },
+    ],
+  },
 ];
 
 interface Sample {
@@ -330,7 +384,7 @@ export async function runSoundEditorCases(host: HostApi, options: EditorCheckOpt
     // of its own).
     await run('window.panel.move', { panelId: 'soundEditor', area: 'right', position: 'tab', size: 760 });
     await run('window.panel.set', { panelId: 'soundEditor', visible: true, focus: true });
-    await run('sound.editor.state.set', { zoom: ZOOM });
+    await run('sound.editor.state.set', { zoom: c.zoom ?? ZOOM });
     for (const [command, params] of c.setup ?? []) await run(command, params);
   };
 
@@ -367,18 +421,34 @@ export async function runSoundEditorCases(host: HostApi, options: EditorCheckOpt
         canvas = el(PANEL_ID[c.panel]);
         if (!canvas) throw new Error(`no ${PANEL_ID[c.panel]}`);
         canvas.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (c.wheel !== undefined) {
+          const from = scrollOf(canvas);
+          canvas.dispatchEvent(new WheelEvent('wheel', { deltaX: c.wheel, bubbles: true, cancelable: true }));
+          for (let i = 0; i < 40 && scrollOf(canvas) === from; i++) await sleep(50);
+        }
+        // The axis settles where it follows to (a wait for a state, D-45).
+        for (let i = 0; i < 40 && c.scrolled === true && scrollOf(canvas) === 0; i++) await sleep(50);
         await sleep(200);
         const box = canvas.getBoundingClientRect();
         const before = await read();
         const zoom = parseEditorState(before.state)?.zoom ?? ZOOM;
+        const frameAxis = { zoom, scroll: scrollOf(el(PANEL_ID.element)) };
+        const sourceCanvas = el(PANEL_ID.source);
+        const sourceHeight = sourceCanvas
+          ? Math.round(sourceCanvas.getBoundingClientRect().height)
+          : SOURCE_HEIGHT;
+        const sourceAxis = { zoom, scroll: scrollOf(sourceCanvas), height: sourceHeight };
+        row['scroll'] = { frame: frameAxis.scroll, source: sourceAxis.scroll, sourceHeight };
+        if (c.scrolled === true && scrollOf(canvas) === 0)
+          throw new Error('the axis did not scroll to the content past its first view');
         const g: Geometry = {
-          frame: (f) => frameLeft({ zoom, scroll: 0 }, f) + framePx(zoom) / 2,
-          edge: (f) => frameLeft({ zoom, scroll: 0 }, f),
+          frame: (f) => frameLeft(frameAxis, f) + framePx(zoom) / 2,
+          edge: (f) => frameLeft(frameAxis, f),
           barY: MID,
           rulerY: ELEMENT.ruler / 2,
-          time: (t) => timeX({ zoom, scroll: 0, height: SOURCE_HEIGHT }, t),
-          level: (l) => levelY({ zoom, scroll: 0, height: SOURCE_HEIGHT }, l),
-          sourceHeight: SOURCE_HEIGHT,
+          time: (t) => timeX(sourceAxis, t),
+          level: (l) => levelY(sourceAxis, l),
+          sourceHeight,
         };
         const points = c.points(g);
         const outside = points.slice(0, -1).filter((p) => p.x < 0 || p.x >= box.width);
@@ -478,14 +548,14 @@ export async function runSoundEditorCases(host: HostApi, options: EditorCheckOpt
           const st = parseEditorState(before.state);
           let planned: Command[] = [];
           if (c.panel === 'element') {
-            const axis = { zoom, scroll: 0 };
+            const axis = frameAxis;
             planned = [
               ...elementDrag(axis, list, elementTarget(axis, list, down.x, down.y), down.x, up.x).commands,
             ];
           } else {
             const selected = list.find((p) => p.id === st?.selectedPlacementId);
             if (!selected) throw new Error('no placement selected at the start');
-            const axis = { zoom, scroll: 0, height: SOURCE_HEIGHT };
+            const axis = sourceAxis;
             const target = sourceTarget(axis, selected, down.x, down.y);
             planned = [...sourceDrag(axis, selected, target, down, up, up.shift).commands];
           }

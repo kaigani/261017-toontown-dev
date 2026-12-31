@@ -27,6 +27,16 @@ import { useRenderProbe } from '../state/renderProbe';
 import { clips as clipsFullScale, useAssetWave, useWaveforms } from '../sound/waveforms';
 import { drawElement, drawSource } from './draw';
 import {
+  clampScroll,
+  follow,
+  frameContent,
+  frameSpan,
+  sourceContent,
+  TAIL,
+  timeSpan,
+  wheelPx,
+} from './scroll';
+import {
   ELEMENT,
   elementDrag,
   elementTarget,
@@ -66,16 +76,14 @@ const REREAD = new Set([
 const ELEMENT_HEIGHT = ELEMENT.barTop + ELEMENT.barHeight + ELEMENT.strip + 8;
 /** How often the panel reads the editor while one of its transports plays (milliseconds). */
 const POLL_MS = 40;
+/** The current-sound panel's least height (pixels): the ruler and an area to drag the envelope in. */
+const LEAST_SOURCE_HEIGHT = 64;
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
 
-/** A canvas sized to its box (device pixels), redrawn by `draw` whenever its inputs change. */
-function useCanvas(
-  ref: RefObject<HTMLCanvasElement | null>,
-  draw: (ctx: CanvasRenderingContext2D, width: number) => void,
-  height: number,
-): void {
+/** A canvas's width in CSS pixels, followed as its box changes (400 until it is measured). */
+function useWidth(ref: RefObject<HTMLCanvasElement | null>, open: boolean): number {
   const [width, setWidth] = useState(400);
   useEffect(() => {
     const c = ref.current;
@@ -87,7 +95,41 @@ function useCanvas(
     return () => {
       ro.disconnect();
     };
-  }, [ref]);
+  }, [ref, open]);
+  return width;
+}
+
+/** The current-sound panel's height: SOURCE_HEIGHT, or less when the box that scrolls the panel is lower, so the whole
+ *  canvas can be brought into view in a low dock (H-26 item 2: 115 pixels at 150 percent in a 1024 x 640 window). */
+function useFitHeight(ref: RefObject<HTMLElement | null>, open: boolean): number {
+  const [height, setHeight] = useState(SOURCE_HEIGHT);
+  useEffect(() => {
+    let box: HTMLElement | null = ref.current?.parentElement ?? null;
+    while (box && !/(auto|scroll|hidden|clip)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const scroller = box;
+    const fit = () => {
+      setHeight(
+        Math.round(Math.min(SOURCE_HEIGHT, Math.max(LEAST_SOURCE_HEIGHT, scroller.clientHeight - 8))),
+      );
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(scroller);
+    return () => {
+      ro.disconnect();
+    };
+  }, [ref, open]);
+  return height;
+}
+
+/** A canvas sized to its box (device pixels), redrawn by `draw` whenever its inputs change. */
+function useCanvas(
+  ref: RefObject<HTMLCanvasElement | null>,
+  draw: (ctx: CanvasRenderingContext2D, width: number) => void,
+  width: number,
+  height: number,
+): void {
   useEffect(() => {
     const c = ref.current;
     const ctx = c?.getContext('2d');
@@ -266,9 +308,108 @@ export function SoundEditorPanel() {
     : '';
   const selectedWave = selected ? waveforms.get(selected.id) : undefined;
   const clipping = selectedWave !== undefined && clipsFullScale(selectedWave);
-  const frameAxis = { zoom, scroll: 0 };
   const elementCanvas = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvas = useRef<HTMLCanvasElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const elementWidth = useWidth(elementCanvas, open);
+  const sourceWidth = useWidth(sourceCanvas, open);
+  const sourceHeight = useFitHeight(rootRef, open);
+
+  // ----- the two axes' scrolls (07 lines 388 and 421; C81B-R1S-02) ----------------------------------------------------
+  const currentFrame = state?.currentFrame ?? 1;
+  const pointer = state?.pointer ?? null;
+  const frameExtent = frameContent(placements, currentFrame, zoom);
+  const sourceExtent = sourceContent(sourceWave?.duration ?? null, selected, pointer, zoom);
+  const [frameScrollHeld, setFrameScroll] = useState(0);
+  const [sourceScrollHeld, setSourceScroll] = useState(0);
+  const frameScroll = clampScroll(frameScrollHeld, frameExtent, elementWidth);
+  const sourceScroll = clampScroll(sourceScrollHeld, sourceExtent, sourceWidth);
+  const frameAxis = { zoom, scroll: frameScroll };
+  const sourceAxis = { zoom, scroll: sourceScroll, height: sourceHeight };
+  /** The geometry the follow effects and the wheel read (current at each effect: the effect below runs first; a follow
+   *  chains on what an earlier follow of the same commit set, clamped). */
+  const geo = useRef({ frameExtent, sourceExtent, elementWidth, sourceWidth, frameScroll, sourceScroll });
+  useEffect(() => {
+    geo.current = { frameExtent, sourceExtent, elementWidth, sourceWidth, frameScroll, sourceScroll };
+  });
+  const dragging = () => elementDragRef.current !== null || sourceDragRef.current !== null;
+  // Following (never during a drag, whose points are in the axis it began in): the frame axis keeps the current frame
+  // in view, then the selected placement when it changes or moves; the time axis the kept segment, then the pointer.
+  useEffect(() => {
+    if (dragging()) return;
+    const g = geo.current;
+    setFrameScroll((s) =>
+      follow(clampScroll(s, g.frameExtent, g.elementWidth), ...frameSpan(currentFrame, zoom), g.elementWidth),
+    );
+  }, [currentFrame, zoom]);
+  const selectedId = selected?.id ?? null;
+  const selStart = selected?.startFrame ?? 0;
+  const selStop = selected?.stopFrame ?? 0;
+  const selIn = selected?.inPoint ?? 0;
+  const selOut = selected?.outPoint ?? 0;
+  useEffect(() => {
+    if (selectedId === null || dragging()) return;
+    const g = geo.current;
+    const [x0] = frameSpan(selStart, zoom);
+    const [, x1] = frameSpan(selStop, zoom);
+    setFrameScroll((s) => follow(clampScroll(s, g.frameExtent, g.elementWidth), x0, x1, g.elementWidth));
+  }, [selectedId, selStart, selStop, zoom]);
+  useEffect(() => {
+    if (selectedId === null || dragging()) return;
+    const g = geo.current;
+    setSourceScroll((s) =>
+      follow(clampScroll(s, g.sourceExtent, g.sourceWidth), ...timeSpan(selIn, selOut, zoom), g.sourceWidth),
+    );
+  }, [selectedId, selIn, selOut, zoom]);
+  useEffect(() => {
+    if (pointer === null || dragging()) return;
+    const g = geo.current;
+    setSourceScroll((s) =>
+      follow(
+        clampScroll(s, g.sourceExtent, g.sourceWidth),
+        ...timeSpan(pointer, pointer, zoom),
+        g.sourceWidth,
+      ),
+    );
+  }, [pointer, zoom]);
+  // A horizontal wheel turn (or Shift with the wheel) over a canvas scrolls its axis; the listener is not passive, so
+  // the turn is the axis's alone.
+  useEffect(() => {
+    const e1 = elementCanvas.current;
+    const e2 = sourceCanvas.current;
+    if (!e1 || !e2) return;
+    const onElement = (e: WheelEvent) => {
+      const g = geo.current;
+      const dx = wheelPx(e, g.elementWidth);
+      if (dx === 0 || dragging()) return;
+      e.preventDefault();
+      setFrameScroll(clampScroll(g.frameScroll + dx, g.frameExtent, g.elementWidth));
+    };
+    const onSource = (e: WheelEvent) => {
+      const g = geo.current;
+      const dx = wheelPx(e, g.sourceWidth);
+      if (dx === 0 || dragging()) return;
+      e.preventDefault();
+      setSourceScroll(clampScroll(g.sourceScroll + dx, g.sourceExtent, g.sourceWidth));
+    };
+    e1.addEventListener('wheel', onElement, { passive: false });
+    e2.addEventListener('wheel', onSource, { passive: false });
+    return () => {
+      e1.removeEventListener('wheel', onElement);
+      e2.removeEventListener('wheel', onSource);
+    };
+  }, [open]);
+  // The scrollbars show the held scrolls (a programmatic scroll answers with a scroll event of the same place).
+  const frameBar = useRef<HTMLDivElement | null>(null);
+  const sourceBar = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    for (const [bar, s] of [
+      [frameBar.current, frameScroll],
+      [sourceBar.current, sourceScroll],
+    ] as const)
+      if (bar && Math.abs(bar.scrollLeft - s) >= 1) bar.scrollLeft = s;
+  });
+
   useCanvas(
     elementCanvas,
     (ctx, width) => {
@@ -286,9 +427,9 @@ export function SoundEditorPanel() {
         ELEMENT_HEIGHT,
       );
     },
+    elementWidth,
     ELEMENT_HEIGHT,
   );
-  const sourceAxis = { zoom, scroll: 0, height: SOURCE_HEIGHT };
   useCanvas(
     sourceCanvas,
     (ctx, width) => {
@@ -305,7 +446,8 @@ export function SoundEditorPanel() {
         width,
       );
     },
-    SOURCE_HEIGHT,
+    sourceWidth,
+    sourceHeight,
   );
 
   // The drag keeps the pointer (a point dragged out of the panel removes it, 07 §9.5). A pointer the browser does not
@@ -544,6 +686,7 @@ export function SoundEditorPanel() {
 
   return (
     <div
+      ref={rootRef}
       className="panel-body sound-editor"
       data-tt-role="panel"
       data-tt-id="soundEditor"
@@ -563,8 +706,22 @@ export function SoundEditorPanel() {
         data-tt-id="soundEditor.elementPanel"
         data-tt-label="Element panel"
         data-tt-value={shown}
+        data-tt-scroll={String(frameScroll)}
         {...elementHandlers}
       />
+      <div
+        ref={frameBar}
+        className="sound-editor-scroll"
+        data-tt-role="group"
+        data-tt-id="soundEditor.elementScroll"
+        data-tt-label="Frame axis scroll"
+        data-tt-value={String(Math.round(frameScroll))}
+        onScroll={(e) => {
+          if (!dragging()) setFrameScroll(e.currentTarget.scrollLeft);
+        }}
+      >
+        <div style={{ width: frameExtent + TAIL, height: 1 }} />
+      </div>
       <div className="field sound-editor-transport">
         {stateButton('first', 'First Frame', { currentFrame: firstFrame })}
         {stateButton('previous', 'Previous Frame', { currentFrame: Math.max(1, frame - 1) })}
@@ -657,17 +814,31 @@ export function SoundEditorPanel() {
       <canvas
         ref={sourceCanvas}
         className="sound-editor-canvas"
-        style={{ width: '100%', height: SOURCE_HEIGHT, touchAction: 'none' }}
+        style={{ width: '100%', height: sourceHeight, touchAction: 'none' }}
         data-tt-role="canvas"
         data-tt-id="soundEditor.sourcePanel"
         data-tt-label="Current-sound panel"
         data-tt-value={shown}
+        data-tt-scroll={String(sourceScroll)}
         {...sourceHandlers}
         onContextMenu={(e) => {
           e.preventDefault();
           if (selected) setMenu(menuAt(e));
         }}
       />
+      <div
+        ref={sourceBar}
+        className="sound-editor-scroll"
+        data-tt-role="group"
+        data-tt-id="soundEditor.sourceScroll"
+        data-tt-label="Time axis scroll"
+        data-tt-value={String(Math.round(sourceScroll))}
+        onScroll={(e) => {
+          if (!dragging()) setSourceScroll(e.currentTarget.scrollLeft);
+        }}
+      >
+        <div style={{ width: sourceExtent + TAIL, height: 1 }} />
+      </div>
       <div className="field sound-editor-transport">
         {/* 07 §9.3: Rewind puts the pointer at the in-point; play/stop plays this placement from the pointer. */}
         {selected ? stateButton('rewind', 'Rewind', { pointer: selected.inPoint }) : null}

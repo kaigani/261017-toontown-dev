@@ -618,6 +618,13 @@ select:focus-visible {
   gap: 4px 12px;
 }
 
+/* The scrollbar under each of the editor's canvases (C81B-R1S-02): as wide as its canvas, the scrollbar alone. */
+.sound-editor-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 /* A field in Properties (ruling G-47 item 11): the label beside its control while both fit, above it when they do not, and
    whole at every width down to a float's 160 pixels. A box to tick stands beside its label always. */
 /* Nothing is wider than the page, a group whatever is in it and a control whatever it holds. */
