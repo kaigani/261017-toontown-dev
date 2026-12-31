@@ -163,7 +163,7 @@ describe('the sound element editor panel', () => {
 // a held edit changes it (no sound.element.changed follows one), always (Waveform Display governs the Timeline and the
 // Exposure Sheet only); the selected placement's source is read in seconds at the panel's zoom, with its duration.
 describe("the sound element editor's waveforms", () => {
-  it('reads the placement and its source; a held edit reads the placement again, a notice alone does not', async () => {
+  it('reads the placement and its source with its properties line; a held edit reads the placement again and shows a clip', async () => {
     let volume = -3;
     const h = createScriptedHost({
       'app.state.get': () => ok(STATE),
@@ -183,8 +183,24 @@ describe("the sound element editor's waveforms", () => {
       'sound.placement.list': () =>
         ok({ placements: [{ ...PLACEMENT, assetId: 'as_1', missing: false, volume }], streamed: false }),
       'element.get': () => ok({ id: 'el_s', name: 'Dialogue', elementType: 'sound' }),
-      'sound.asset.get': () => ok({ assetId: 'as_1', name: 'line1.wav', durationSec: 2.5, missing: false }),
-      'sound.waveform.get': () => ok({ fps: 24, startFrame: 1, endFrame: 1, frames: [] }),
+      'sound.asset.get': () =>
+        ok({
+          assetId: 'as_1',
+          name: 'line1.wav',
+          channels: 2,
+          bitDepth: 16,
+          sampleRate: 44100,
+          durationSec: 2.5,
+          missing: false,
+        }),
+      // The placement's mix passes full scale once its volume is raised (the clip indicator); the asset's does not.
+      'sound.waveform.get': (p) =>
+        ok({
+          fps: 24,
+          startFrame: 1,
+          endFrame: 1,
+          frames: [{ frame: 1, min: -0.5, max: 'placementId' in p && volume > 0 ? 1.25 : 0.9 }],
+        }),
     });
     render(
       <HostProvider api={createHostApi(h)}>
@@ -201,6 +217,13 @@ describe("the sound element editor's waveforms", () => {
     });
     expect(sent(h, 'sound.asset.get')).toEqual([{ assetId: 'as_1' }]);
     expect(sent(h, 'sound.settings.get')).toEqual([]);
+    // 07 §2.4's properties line in the current-sound header; no clip indicator at -3.
+    await waitFor(() => {
+      expect(el('soundEditor.currentSound', HTMLElement).textContent).toBe(
+        'line1.wav \u2014 Stereo, 16-bit, 44.100 kHz, 2.500 s',
+      );
+    });
+    expect(document.querySelector('[data-tt-id="soundEditor.clip"]')).toBeNull();
     // The editor asked for again with nothing changed: no waveform read.
     act(() => {
       h.event('shell.soundEditor', { open: true, elementId: 'el_s', editorId: 'sound-editor-1' });
@@ -211,12 +234,16 @@ describe("the sound element editor's waveforms", () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(placementReads()).toHaveLength(1);
     // A held volume change: the working copy's waveform is read again.
-    volume = 0;
+    volume = 20;
     act(() => {
       h.event('shell.soundEditor', { open: true, elementId: 'el_s', editorId: 'sound-editor-1' });
     });
     await waitFor(() => {
       expect(placementReads()).toHaveLength(2);
+    });
+    // Its peak after the raised volume passes full scale: the clip indicator shows (07 §9.5).
+    await waitFor(() => {
+      expect(el('soundEditor.clip', HTMLElement).textContent).toBe('Clip');
     });
   });
 });

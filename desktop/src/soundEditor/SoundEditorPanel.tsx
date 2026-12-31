@@ -24,7 +24,7 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
-import { useAssetWave, useWaveforms } from '../sound/waveforms';
+import { clips as clipsFullScale, useAssetWave, useWaveforms } from '../sound/waveforms';
 import { drawElement, drawSource } from './draw';
 import {
   ELEMENT,
@@ -44,6 +44,7 @@ import {
 import {
   parseEditorState,
   parsePlacements,
+  propertiesLine,
   parseStreamed,
   shownKey,
   startRange,
@@ -259,6 +260,12 @@ export function SoundEditorPanel() {
     selected && !selected.missing ? selected.assetId || null : null,
     secondPx(zoom),
   );
+  // 07 §2.4: the selected sound's properties line; 07 §9.5: the clip indicator, its peak after gain past full scale.
+  const sourceLine = sourceWave
+    ? propertiesLine({ ...sourceWave.format, duration: sourceWave.duration })
+    : '';
+  const selectedWave = selected ? waveforms.get(selected.id) : undefined;
+  const clipping = selectedWave !== undefined && clipsFullScale(selectedWave);
   const frameAxis = { zoom, scroll: 0 };
   const elementCanvas = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -643,7 +650,9 @@ export function SoundEditorPanel() {
 
       {/* 07 §9.3: the current-sound panel (source-time axis). */}
       <div className="field" data-tt-role="text" data-tt-id="soundEditor.currentSound">
-        {selected ? `${selected.file} — ${selected.missing ? 'missing' : '—'}` : 'No placement selected.'}
+        {selected
+          ? `${selected.file} — ${selected.missing ? 'missing' : sourceLine || '…'}`
+          : 'No placement selected.'}
       </div>
       <canvas
         ref={sourceCanvas}
@@ -745,6 +754,17 @@ export function SoundEditorPanel() {
             onCommit={(v) => actions.submitTyped('sound.placement.set', { placementId: pid, volume: v })}
           />
         </label>
+        {clipping && (
+          <span
+            className="sound-editor-clip"
+            style={{ color: '#ff5a5a', fontWeight: 'bold' }}
+            data-tt-role="text"
+            data-tt-id="soundEditor.clip"
+            title="The placement's peak after its volume and envelope passes full scale"
+          >
+            Clip
+          </span>
+        )}
       </div>
 
       {/* 07 §9.4: zoom and scrubbing. */}

@@ -2,10 +2,10 @@
 // from its lowest to its highest sample about the bar's middle.
 import { describe, expect, it } from 'vitest';
 
-import { clipKey, drawWave, drawWaveAcross, frameAt, parseWaveform } from './waveforms';
+import { clipKey, clips, drawWave, drawWaveAcross, frameAt, parseWaveform } from './waveforms';
 
 describe('the waveform answer', () => {
-  it('keeps each frame with its lowest and highest sample, clamped to full scale', () => {
+  it('keeps each frame with its lowest and highest sample, a peak past full scale too (the clip indicator)', () => {
     expect(
       parseWaveform({
         fps: 24,
@@ -18,8 +18,15 @@ describe('the waveform answer', () => {
       }),
     ).toEqual([
       { frame: 1, min: -0.5, max: 0.25 },
-      { frame: 2, min: -1, max: 1 },
+      { frame: 2, min: -1.5, max: 1.2 },
     ]);
+  });
+
+  it('clips when a frame passes full scale either way, not at it', () => {
+    expect(clips([{ frame: 1, min: -1, max: 1 }])).toBe(false);
+    expect(clips([{ frame: 1, min: -0.5, max: 1.01 }])).toBe(true);
+    expect(clips([{ frame: 1, min: -1.2, max: 0.5 }])).toBe(true);
+    expect(clips([])).toBe(false);
   });
 
   it('is nothing for a pending or malformed answer', () => {
@@ -76,6 +83,16 @@ describe('the drawn waveform', () => {
       [10, 40, 50, 19, '#000'],
       // Silence: a line down the middle.
       [50, 60, 1, 19, '#000'],
+    ]);
+  });
+
+  it('draws a peak past full scale at the edge of the bar, not outside it', () => {
+    const { ctx, rects } = recorder();
+    drawWave(ctx, [{ frame: 1, min: -1.5, max: 1.2 }], 1, 1, () => 0, 10, 0, 20, '#000');
+    drawWaveAcross(ctx, { frame: 1, min: -1.5, max: 1.2 }, 10, 80, 40, 20, '#000');
+    expect(rects).toEqual([
+      [0, 0, 9, 20, '#000'],
+      [10, 40, 80, 19, '#000'],
     ]);
   });
 });

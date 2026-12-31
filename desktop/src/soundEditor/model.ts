@@ -172,3 +172,21 @@ export function shownKey(state: EditorState | null, placements: readonly EditorP
     ]),
   });
 }
+
+/** 07 §2.4's one-line summary of a sound: the channel layout (Mono / Stereo), the bit depth, the sample rate in kHz
+ *  with 3 decimals and the duration in seconds with 3 decimals; a member the file does not have (an MP3's bit depth)
+ *  or not yet known is left out. Empty when nothing is known. */
+export function propertiesLine(f: {
+  readonly channels: number | null;
+  readonly bitDepth: number | null;
+  readonly sampleRate: number | null;
+  readonly duration: number | null;
+}): string {
+  const parts: string[] = [];
+  if (f.channels !== null)
+    parts.push(f.channels === 1 ? 'Mono' : f.channels === 2 ? 'Stereo' : `${String(f.channels)} channels`);
+  if (f.bitDepth !== null) parts.push(`${String(f.bitDepth)}-bit`);
+  if (f.sampleRate !== null) parts.push(`${(f.sampleRate / 1000).toFixed(3)} kHz`);
+  if (f.duration !== null) parts.push(`${f.duration.toFixed(3)} s`);
+  return parts.join(', ');
+}

@@ -17,7 +17,14 @@ import {
   sourceTarget,
   timeX,
 } from './gesture';
-import { parseEditorState, parsePlacements, startRange, stopRange, type EditorPlacement } from './model';
+import {
+  parseEditorState,
+  parsePlacements,
+  propertiesLine,
+  startRange,
+  stopRange,
+  type EditorPlacement,
+} from './model';
 
 const P = (
   id: string,
@@ -230,5 +237,21 @@ describe('sendPlanned', () => {
         [id, { n: id.length }],
       );
     expect(sent).toEqual(ids.map((id) => [id, { n: id.length }]));
+  });
+});
+
+describe("a sound's properties line (07 §2.4)", () => {
+  it('names the layout, the bit depth, kHz and seconds with 3 decimals, leaving out what is not known', () => {
+    expect(propertiesLine({ channels: 1, bitDepth: 24, sampleRate: 48000, duration: 61.25 })).toBe(
+      'Mono, 24-bit, 48.000 kHz, 61.250 s',
+    );
+    // An MP3 has no bit depth.
+    expect(propertiesLine({ channels: 2, bitDepth: null, sampleRate: 22050, duration: 0.0004 })).toBe(
+      'Stereo, 22.050 kHz, 0.000 s',
+    );
+    expect(propertiesLine({ channels: 6, bitDepth: 16, sampleRate: 96000, duration: 1 })).toBe(
+      '6 channels, 16-bit, 96.000 kHz, 1.000 s',
+    );
+    expect(propertiesLine({ channels: null, bitDepth: null, sampleRate: null, duration: null })).toBe('');
   });
 });

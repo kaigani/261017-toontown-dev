@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { EngineApi } from '../ipc';
 
-/** One frame's summary: the lowest and highest sample, -1..1 (07 §15.4 `WaveformSummary`). */
+/** One frame's summary: the lowest and highest sample (07 §15.4 `WaveformSummary`), -1..1 unless the placement's
+ *  gain takes it past full scale (the kernel reads before the limiter, SI-286); drawings clamp it. */
 export interface WaveFrame {
   readonly frame: number;
   readonly min: number;
@@ -30,7 +31,8 @@ export type Waveforms = ReadonlyMap<string, readonly WaveFrame[]>;
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
-/** The frames of a `sound.waveform.get` answer; null for a pending or malformed one. */
+/** The frames of a `sound.waveform.get` answer, as read (a peak past full scale kept); null for a pending or
+ *  malformed one. */
 export function parseWaveform(v: unknown): WaveFrame[] | null {
   if (typeof v !== 'object' || v === null) return null;
   const frames = (v as Record<string, unknown>)['frames'];
@@ -40,10 +42,13 @@ export function parseWaveform(v: unknown): WaveFrame[] | null {
     if (typeof f !== 'object' || f === null) return null;
     const r = f as Record<string, unknown>;
     if (!num(r['frame']) || !num(r['min']) || !num(r['max'])) return null;
-    out.push({ frame: r['frame'], min: clamp(r['min']), max: clamp(r['max']) });
+    out.push({ frame: r['frame'], min: r['min'], max: r['max'] });
   }
   return out;
 }
+
+/** Whether a waveform's peak passes full scale (07 §9.5: the editor's clip indicator). */
+export const clips = (frames: readonly WaveFrame[]): boolean => frames.some((f) => f.max > 1 || f.min < -1);
 
 /** What a clip's waveform is read again on. */
 export const clipKey = (c: WaveClip): string => `${c.clipId}|${c.from}|${c.to}|${c.file}|${c.rev ?? ''}`;
@@ -174,8 +179,8 @@ export function drawWave(
   ctx.fillStyle = colour;
   for (const f of frames) {
     if (f.frame < first || f.frame > last) continue;
-    const y0 = mid - f.max * half;
-    const y1 = mid - f.min * half;
+    const y0 = mid - clamp(f.max) * half;
+    const y1 = mid - clamp(f.min) * half;
     // At least a line, so a silent frame shows as the middle line.
     ctx.fillRect(x(f.frame), y0, Math.max(1, cw - (cw > 3 ? 1 : 0)), Math.max(1, y1 - y0));
   }
@@ -206,16 +211,24 @@ export function drawWaveAcross(
 ): void {
   const mid = left + width / 2;
   const half = width / 2;
-  const x0 = mid + w.min * half;
-  const x1 = mid + w.max * half;
+  const x0 = mid + clamp(w.min) * half;
+  const x1 = mid + clamp(w.max) * half;
   ctx.fillStyle = colour;
   // At least a line, so a silent frame shows as the middle line.
   ctx.fillRect(x0, y, Math.max(1, x1 - x0), Math.max(1, rh - (rh > 3 ? 1 : 0)));
 }
 
 /** A sound asset's waveform on the editor's seconds axis (07 §9.3): its duration and one summary a bucket. */
+export interface AssetFormat {
+  readonly channels: number | null;
+  readonly bitDepth: number | null;
+  readonly sampleRate: number | null;
+}
+
 export interface AssetWave {
   readonly duration: number | null;
+  /** The asset's format as `sound.asset.get` gives it (07 §2.4's properties line); null members are unknown. */
+  readonly format: AssetFormat;
   /** Bucket seconds; bucket `frame` n covers (n - 1) * bucket .. n * bucket. */
   readonly bucket: number;
   readonly frames: readonly WaveFrame[];
@@ -264,8 +277,13 @@ export function useAssetWave(
     void (async () => {
       const info = await engine.run('sound.asset.get', { assetId }).done;
       if (!live()) return;
-      const d = info.status === 'ok' ? (info.result as { durationSec?: unknown } | null)?.durationSec : null;
-      const duration = num(d) ? d : null;
+      const r = (info.status === 'ok' ? info.result : null) as Record<string, unknown> | null;
+      const n = (k: string): number | null => {
+        const v = r?.[k];
+        return num(v) ? v : null;
+      };
+      const duration = n('durationSec');
+      const format = { channels: n('channels'), bitDepth: n('bitDepth'), sampleRate: n('sampleRate') };
       const count =
         duration === null ? MAX_BUCKETS : Math.max(1, Math.min(MAX_BUCKETS, Math.ceil(duration / bucket)));
       const env = await engine.run('sound.waveform.get', {
@@ -276,7 +294,7 @@ export function useAssetWave(
       }).done;
       if (!live()) return;
       const frames = env.status === 'ok' ? (parseWaveform(env.result) ?? []) : [];
-      setAnswer({ key: `${assetId}|${bucket}`, wave: { duration, bucket, frames } });
+      setAnswer({ key: `${assetId}|${bucket}`, wave: { duration, format, bucket, frames } });
     })().catch(() => undefined);
     return () => {
       run.live = false;

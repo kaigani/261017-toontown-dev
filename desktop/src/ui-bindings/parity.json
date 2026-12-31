@@ -45968,6 +45968,12 @@
       ]
     },
     {
+      "command": "soundEditor.clip",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "soundEditor.contextMenu",
       "files": [
         "desktop/src/soundEditor/SoundEditorPanel.tsx"

@@ -105,7 +105,12 @@ describe("the sound element editor's waveforms", () => {
     const frames = Array.from({ length: 8 }, (_, i) => ({ frame: i + 1, min: -0.5, max: 0.5 }));
     drawSource(
       ctx,
-      { placement, ghost: null, duration: 2, wave: { duration: 2, bucket: 0.25, frames } },
+      {
+        placement,
+        ghost: null,
+        duration: 2,
+        wave: { duration: 2, format: { channels: 1, bitDepth: 16, sampleRate: 48000 }, bucket: 0.25, frames },
+      },
       { zoom: 50, scroll: 0, height: SOURCE_HEIGHT },
       400,
     );
