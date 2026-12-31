@@ -920,7 +920,14 @@ export function ExposureSheetPanel() {
       const sel = w.cells;
       const inSel = sel?.elementIds.includes(col.elementId) === true && frame >= sel.from && frame <= sel.to;
       const target = inSel
-        ? { elementIds: sel.elementIds, from: sel.from, to: sel.to, elementId: col.elementId, frame }
+        ? {
+            elementIds: sel.elementIds,
+            from: sel.from,
+            to: sel.to,
+            elementId: col.elementId,
+            frame,
+            selected: true,
+          }
         : { elementIds: [col.elementId], from: frame, to: frame, elementId: col.elementId, frame };
       const run = col.runs.find((x) => frame >= x.from && frame <= x.to);
       const drawing: CellDrawing | null = run

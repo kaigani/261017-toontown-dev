@@ -11890,8 +11890,9 @@ async def sound_rows(t: Table, bob: str) -> list:
                  "effect": lambda b, a, k: mine(b) is not None and mine(a) is None})
     rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Play", "spec": f"{sp('sound.play')}; 07 §7.2",
                  "action": sheet_item("play"), "label": None, "wait": 0.4,
-                 "expect": lambda b: ("sound.play", {"elementId": ctx["snd"]}),
-                 # The scene's play, not the editor's: what is heard is the one-shot of the element.
+                 # 07 line 280: only the placement under the cell, from its start with nothing selected within it
+                 # (C81B-R1S-01, C81B-R1L-02: it sent the element, whose other placements then played too).
+                 "expect": lambda b: ("sound.play", pid()),
                  "effect": lambda b, a, k: True})
     rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Stop", "spec": f"{sp('sound.stop')}; 07 §7.2",
                  "setup": setup(on_sheet, lambda: cmd("sound.play", {"elementId": ctx["snd"], "loop": True})),

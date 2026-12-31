@@ -128,6 +128,39 @@ describe("the Exposure Sheet's cell contexts (04 §12.8's table)", () => {
     );
   });
 
+  it('07 line 280: Play plays the placement under the cell, from the selection within it (C81B-R1S-01)', () => {
+    const two: SheetColumn = {
+      ...column('sound'),
+      clips: [
+        { clipId: 'pl_1', file: 'a.wav', from: 1, to: 8, continues: null },
+        { clipId: 'pl_2', file: 'a.wav', from: 25, to: 32, continues: null },
+      ],
+    };
+    const play = (t: CellTarget) =>
+      sheetCellMenu(two, t, null)
+        .flatMap((g) => g.items)
+        .find((i) => i.id === 'xsheet.cell.play');
+    const at = (frame: number, from = frame, to = frame, selected = false): CellTarget => ({
+      elementIds: ['el_a'],
+      from,
+      to,
+      elementId: 'el_a',
+      frame,
+      selected,
+    });
+    // Nothing selected: the second placement alone, from its start.
+    expect(play(at(27))?.params).toEqual({ placementId: 'pl_2' });
+    expect(play(at(27))?.unavailable).toBeUndefined();
+    // A selection within the placement: from its first frame.
+    expect(play(at(29, 28, 30, true))?.params).toEqual({ placementId: 'pl_2', fromFrame: 28 });
+    // A selection that starts before the placement: from the placement's start.
+    expect(play(at(27, 3, 30, true))?.params).toEqual({ placementId: 'pl_2', fromFrame: 25 });
+    // A blank cell: disabled with its reason, never asked of the kernel.
+    const blank = play(at(15));
+    expect(blank?.unavailable).toBe('No sound under this cell');
+    expect(blank?.command).toBe('sound.play');
+  });
+
   it('13.20: no cycle or columnate on sound; no drawing commands on media', () => {
     expect(ids(sheetCellMenu(column('sound'), T, null))).not.toContain('xsheet.cell.cycle');
     const media = ids(sheetCellMenu(column('media'), T, null));

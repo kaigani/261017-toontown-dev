@@ -28,6 +28,23 @@ export interface CellTarget {
   /** The clicked cell. */
   readonly elementId: string;
   readonly frame: number;
+  /** Whether `from`-`to` is the sheet's selection (the clicked cell is in it), not the clicked cell alone. */
+  readonly selected?: boolean;
+}
+
+/** 07 line 280: the sheet's Play plays only the placement under the cell, from the start of the selection within it, or
+ *  from the placement's start when nothing within it is selected; on a blank cell it is disabled with its reason
+ *  (C81B-R1S-01, C81B-R1L-02: it sent the element, so the element's other placements played too). */
+function playItem(t: CellTarget, clip: { clipId: string; from: number; to: number } | undefined): SheetItem {
+  const item = { id: 'xsheet.cell.play', label: 'Play', command: 'sound.play' };
+  if (!clip) return { ...item, params: {}, unavailable: 'No sound under this cell' };
+  const within = t.selected === true && t.from <= clip.to && t.to >= clip.from;
+  return {
+    ...item,
+    params: within
+      ? { placementId: clip.clipId, fromFrame: Math.max(t.from, clip.from) }
+      : { placementId: clip.clipId },
+  };
 }
 
 /** The drawing at the clicked cell, with its lock (read from the bank when the menu opens). */
@@ -268,7 +285,7 @@ export function sheetCellMenu(
             command: 'sound.range.select',
             params: clip ? { placementId: clip.clipId, mode: 'toEnd', frame: t.frame } : {},
           },
-          { id: 'xsheet.cell.play', label: 'Play', command: 'sound.play', params: el },
+          playItem(t, clip),
           { id: 'xsheet.cell.stop', label: 'Stop', command: 'sound.stop', params: {} },
           {
             id: 'xsheet.cell.deleteSound',
