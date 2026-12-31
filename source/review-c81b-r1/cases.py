@@ -4,6 +4,8 @@ from run import L, shot, position, reach
 async def editor(t):
     await t.c('sound.editor.open',{'elementId':t.ids['Dialogue'],'placementId':t.ids['p']})
     await t.c('window.panel.set',{'panelId':'soundEditor','visible':True,'floating':False,'focus':True})
+    layout={'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['soundEditor'],'current':'soundEditor','size':600}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'soundTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':['playStop']},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
+    await t.c('workspace.layout.set',{'layout':layout})
     await asyncio.sleep(1)
 
 async def run(t,n):
@@ -92,12 +94,17 @@ async def run(t,n):
         t.rec('menu',t.tree('xsheet.cellMenu'))
         await shot(t,'sheet-menu')
         if n==7:
-            target='xsheet.cellMenu.xsheet.cell.play';reach(t,target);t.click(target)
+            target='xsheet.cellMenu.xsheet.cell.play';reach(t,target)
+            t.rec('playReference',t.js('({command:'+t.q(target)+'.dataset.ttCommand,params:'+t.q(target)+'.dataset.ttParams})'))
+            t.rec('placements',await c('sound.placement.list',{'elementId':t.ids['Dialogue']}))
+            t.click(target)
             await asyncio.sleep(.3)
             t.rec('playing',await c('sound.settings.get',{}))
             t.rec('startHeard',t.js('window.__TAURI_INTERNALS__.invoke("timing_sync",{op:"heard"})'))
             await asyncio.sleep(1.3)
             t.rec('afterFirstPlacement',t.js('window.__TAURI_INTERNALS__.invoke("timing_sync",{op:"heard"})'))
+            await asyncio.sleep(.65)
+            t.rec('duringSecondPlacement',t.js('window.__TAURI_INTERNALS__.invoke("timing_sync",{op:"heard"})'))
             L.key(0x1b,h=t.handle)
             t.rec('stopped',await c('sound.settings.get',{}))
     elif n==6:
