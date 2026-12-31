@@ -280,6 +280,7 @@ drawings' number; and the count if it is ready, else `null`. A test compares it 
 - **Ten presets without scrolling** (448-449). The Properties panel is 330 px wide by default: four columns of 72 px, three rows for a type's nine or ten, about 220 px high, four for
   the fifteen that seven of the types have. The presets stand above the values so that block, type and ten presets fit the panel's default height. At 160 px two columns hold ten in five rows, 350 px. The layout check measures both.
   *Ruling G-64 item 2:* the block's own type's heading comes first, the others after it in their order, so its group starts under the type buttons whichever type it is; the columns are at least 52 px (five at 330 px, two at 160), the picture as wide as its column up to 64 px and a name on two lines at most, so that ten stand in two rows, 142 px with the heading, which also fits the Default workspace's Properties at 150 percent (190 px of view).
+  *Ruling G-69 item 4:* in a lower window the view is less: 136 px at 150 percent in a window whose view is 640 high (the macOS runner's, 642). A Properties view under 200 px high (a size query on the panel) shows the pictures at most 36 px wide and each name on one line (the whole of it in the button's title), so that ten stand in two rows under their heading there too. The layout check judges every row in a view of 1280 x 640 on both systems.
 - Opening another type's heading changes nothing; a preset from it sets the type too (441-443), and its title says so.
 
 ### 6.3 Each control's rules
@@ -360,6 +361,7 @@ answer, does not take the place of the frame shown.
 - **Playback** (E-84): the image area is one component on the allow-list, "shows the frame". The controls render once when playback starts and once when it stops.
 - **Open and close:** Window > Effect Preview runs `fx.preview.open`, the panel's tab closes with `fx.preview.close`. `window.panel.set` still does both.
 - **Narrow:** the controls wrap; at 160 px each label stands whole over its control, as §6.6.
+- **Low:** the image area has at least 120 px, by scrolling, and never more than the panel's own height, so that once scrolled to, the picture and its caption show whole in a low panel too (ruling G-69 item 4: 83 px at 150 percent in a view 640 high).
 
 The nine bindings and the six `fx.block.*` of §6 end the 15 deferred entries of `M7 C7.3`. Preferences' cache size loses "used from M7 C7.3".
 

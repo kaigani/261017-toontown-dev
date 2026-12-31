@@ -49,8 +49,8 @@ pub fn layout_check_get() -> Value {
     EDITOR.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
 }
 
-/// The main window at `zoom` (1.5 lays out as a display at 150 percent does), and the editor's window at its least
-/// size (`editor: "least"`).
+/// The main window at `size` (logical pixels) and at `zoom` (1.5 lays out as a display at 150 percent does), and the
+/// editor's window at its least size (`editor: "least"`).
 ///
 /// # Errors
 /// `internal` when the window system refuses.
@@ -59,12 +59,16 @@ pub fn layout_check_view(
     app: AppHandle,
     zoom: Option<f64>,
     editor: Option<String>,
+    size: Option<(f64, f64)>,
 ) -> Result<(), tt_engine::ErrorInfo> {
     let failed = |e: tauri::Error| tt_engine::ErrorInfo {
         code: "internal".to_owned(),
         message: e.to_string(),
         details: serde_json::json!({}),
     };
+    if let (Some((w, h)), Some(main)) = (size, app.get_webview_window("main")) {
+        main.set_size(LogicalSize::new(w, h)).map_err(failed)?;
+    }
     if let (Some(zoom), Some(main)) = (zoom, app.get_webview_window("main")) {
         main.set_zoom(zoom).map_err(failed)?;
     }

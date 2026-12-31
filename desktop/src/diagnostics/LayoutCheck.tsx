@@ -103,6 +103,23 @@ async function judgeEditor(host: HostApi, stopped: () => boolean) {
 }
 
 const BONE_COLOUR = 'properties.skeleton.boneColour';
+/** The main window's view for every row it judges, in logical pixels. */
+const MAIN_VIEW = [1280, 640] as const;
+
+/** The window's view once it has moved from `was` (2 s at most) and then held its size for 300 ms. */
+async function viewSettled(was: readonly [number, number]): Promise<void> {
+  const now = () => `${String(window.innerWidth)} ${String(window.innerHeight)}`;
+  const before = `${String(was[0])} ${String(was[1])}`;
+  for (let t = 0; t < 40 && now() === before; t += 1) await pause(50);
+  let last = '';
+  let same = 0;
+  await until('the window to hold its size', async () => {
+    await pause(100);
+    same = now() === last ? same + 1 : 0;
+    last = now();
+    return same >= 3;
+  });
+}
 
 /** The Properties panel in its floating window: the colour chooser opened over and over, its answer left for the main
  *  window with the width it was judged at. */
@@ -168,6 +185,27 @@ async function runChecks(
   const gone = (id: string) => until(`${id} to close`, () => el(id) === null);
   const strings = (v: unknown) =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+
+  // The main window's view, the same on both systems (ruling G-69 item 4). The window opens at 1280 x 800; the macOS
+  // runner gave it a view of 1280 x 642 (run 52809834970: the system fits a window to the height its screen has free),
+  // so the rows at 150 percent were judged in a view 428 high there and 533 high on Windows. The check asks for a view
+  // of 1280 x 640 on both. A window's view on macOS is lower than the size asked (32 px: the colour editor's 600 gave
+  // 568), so the size is asked once more with the difference.
+  const [width, height] = MAIN_VIEW;
+  await row(`The main window's view at ${String(width)} x ${String(height)}`, async () => {
+    for (let ask = 0; ask < 2; ask += 1) {
+      const [w, h] = [window.innerWidth, window.innerHeight];
+      if (w === width && h === height) break;
+      await host.layoutCheckView({ size: ask === 0 ? MAIN_VIEW : [2 * width - w, 2 * height - h] });
+      await viewSettled([w, h]);
+    }
+    const [w, h] = [window.innerWidth, window.innerHeight];
+    const problems: LayoutProblem[] =
+      w === width && h === height
+        ? []
+        : [{ id: 'main', rule: 'size', detail: `${String(w)} x ${String(h)}` }];
+    return { controls: 1, problems };
+  });
 
   const made = await run('colour.palette.create', {
     name: 'Layout',
