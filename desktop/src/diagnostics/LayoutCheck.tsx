@@ -113,7 +113,7 @@ async function judgeEditor(host: HostApi, stopped: () => boolean) {
 
 const BONE_COLOUR = 'properties.skeleton.boneColour';
 /** The main window's view asked for every row it judges, in logical pixels: the height is judged. */
-const MAIN_VIEW = [1280, 640] as const;
+const MAIN_VIEW = [1024, 640] as const;
 
 /** The window's view once it has moved from `was` (2 s at most) and then held its size for 300 ms. */
 async function viewSettled(was: readonly [number, number]): Promise<void> {
@@ -196,12 +196,12 @@ async function runChecks(
     Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
   // The main window's view, the same height on both systems (rulings G-69 item 4, G-70 item 4). The window opens at
-  // 1280 x 800; the macOS runner gave it a view of 1280 x 642 (run 52809834970: the system fits a window to the height
+  // 1280 x 800; the macOS runner gave it a view of 1280 x 642 (run 52809834970: the system fits a window to the room
   // its screen has free), so the rows at 150 percent were judged in a view 428 high there and 533 high on Windows. The
-  // check asks for a view of 1280 x 640 on both. A window's view on macOS is lower than the size asked (32 px: the
-  // colour editor's 600 gave 568), so the height is asked once more with the difference. The height is what the rows
-  // depend on (Properties and the Effect preview share the right column; the right area keeps its 330 px at any width)
-  // and is judged; the width is reported: the Windows runner gave 1536 for 1280 (run 52875910717).
+  // check asks for a view of 1024 x 640: asked for 1280 wide, the macOS runner gave 1024 and the Windows runner 1536 (run
+  // 52875910717). A window's view on macOS is lower than the size asked (32 px: the colour editor's 600 gave 568), so
+  // the height is asked once more with the difference. The height is what the rows depend on and is judged; the width
+  // a runner gives is reported.
   const [width, height] = MAIN_VIEW;
   await row(`The main window's view, ${String(height)} high`, async () => {
     for (let ask = 0; ask < 2; ask += 1) {

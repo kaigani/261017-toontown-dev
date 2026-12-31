@@ -887,8 +887,20 @@ select:focus-visible {
   line-height: 13px;
 }
 /* A short view of Properties (a low window, or 150 percent: 136 px in a window 640 high, ruling G-69 item 4): a name
-   takes one line and the pictures are smaller, so that ten presets of a type still show under their heading. */
+   takes one line and the pictures are smaller, so that ten presets of a type still show under their heading. The
+   window's own height says so too (ruling G-70 item 4: the macOS runner's Properties, 141 px in a view 426 high, kept
+   the large presets): Properties shares the right column, so a view under 520 px leaves it under 180. */
 @container properties-view (max-height: 200px) {
+  .preset-button > img,
+  .preset-blank {
+    max-width: 36px;
+  }
+  .preset-name {
+    -webkit-line-clamp: 1;
+    min-height: 13px;
+  }
+}
+@media (max-height: 519px) {
   .preset-button > img,
   .preset-blank {
     max-width: 36px;
