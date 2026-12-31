@@ -70,17 +70,26 @@ async def run(t,n):
             t.rec(target,{'historyBefore':before,'historyAfter':await position(t),'selection':await c('cell.selection.get',{})})
             await shot(t,target.replace('.','-'))
         t.rec('remaining','Main menu, row menu, sheet import, filter readback, progress cancel, D1 and invalid-file messages not exercised.')
-    elif n==2:
+    elif n in (2,102):
         await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1})
         await asyncio.sleep(.7)
         row=t.rect('timeline.row.'+t.ids['Dialogue']);tracks=t.rect('timeline.tracks')
         x=tracks['x']+40;y=row['y']+row['height']/2
         t.move(x,y);L.button(True);L.button(False);await asyncio.sleep(.4)
         t.rec('selection',await c('cell.selection.get',{}))
+        if n==102:
+            t.rec('beforeDelete',await c('sound.placement.list',{'elementId':t.ids['Dialogue']}))
+            L.key(0x2e,h=t.handle);await asyncio.sleep(.7)
+            t.rec('afterDeleteSelection',await c('cell.selection.get',{}))
+            t.rec('afterDeleteApp',await c('app.state.get',{}))
+            await shot(t,'direct-delete')
+            t.rec('afterDelete',await c('sound.placement.list',{'elementId':t.ids['Dialogue']}))
+            return
         t.drag((x,y),(x+48,y))
         t.rec('moved',await c('sound.placement.list',{'elementId':t.ids['Dialogue']}))
         L.key(0x5a,0x11,h=t.handle);await asyncio.sleep(.5)
         t.rec('undo',await c('sound.placement.list',{'elementId':t.ids['Dialogue']}))
+        t.rec('selectionAfterUndo',await c('cell.selection.get',{}))
         await shot(t,'timeline')
         L.key(0x2e,h=t.handle);await asyncio.sleep(.5)
         t.rec('delete',await c('sound.placement.list',{'elementId':t.ids['Dialogue']}))
